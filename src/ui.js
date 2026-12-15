@@ -57,7 +57,6 @@ function renderBoard(){
       }
     }
     g.onclick=()=>clickGem(r,c);
-    g.addEventListener('pointerdown',(e)=>{e.preventDefault();clickGem(r,c);});
     el.appendChild(g);
   }
 }

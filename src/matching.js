@@ -131,6 +131,24 @@ function fillBoard(){
 }
 
 // ── SHAPE DETECT ─────────────────────────────────────
+// Partition only the triggered cells, before the board is cleared.
+function matchComponents(cells){
+  const remaining=new Set(cells.map(([r,c])=>r*COLS+c));
+  const groups=[];
+  for(const [r,c] of cells){
+    if(!remaining.delete(r*COLS+c))continue;
+    const color=board[r][c];
+    const group=[[r,c]];
+    for(const [y,x] of group){
+      for(const [nr,nc] of [[y-1,x],[y+1,x],[y,x-1],[y,x+1]]){
+        if(board[nr]?.[nc]===color&&remaining.delete(nr*COLS+nc))group.push([nr,nc]);
+      }
+    }
+    groups.push({color,cells:group,shape:detectShape(group)});
+  }
+  return groups;
+}
+
 function detectShape(cells){
   if(cells.length<4)return null;
   const s=new Set(cells.map(([r,c])=>`${r},${c}`));

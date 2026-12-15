@@ -32,7 +32,8 @@ let deletePurgeAvail=1;
 let baState={mode:null,extSrc:null};
 let goldArmorAvail=false;     // merchant skill
 let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
-let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield
+let pendingConsumables={};   // purchases awaiting the next combat node
+let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
 let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────

@@ -208,7 +208,11 @@ function checkEggClusters(){
     addLog(`🐉 Egg cluster! Dragon strikes ${totalAttacks}×! -${dmg} HP!`,'atk');
     floatTxt(`-${dmg} HP`,'#e84545');
     updateUI();
-    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}
+    if(player.hp<=0){
+      transitioning=true;
+      clearTimeout(stuckTimer);
+      setTimeout(playerDied,350);
+    }
   }
 }
 // ── Cave Bat corruption ───────────────────────────────

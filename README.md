@@ -4,7 +4,7 @@ Browser-based match-3 roguelike RPG. The original `gem-crawler-v16.html` is an i
 
 ## Run locally
 
-From the repository root, run `python -m http.server 8000` and open http://localhost:8000. No build step required. Google Fonts are optional external styling.
+From the repository root, run `python -m http.server 8765` and open http://localhost:8765. No build step required. Google Fonts are optional external styling.
 
 ## Development
 
@@ -16,3 +16,5 @@ From the repository root, run `python -m http.server 8000` and open http://local
 ## Checks
 
 Run `node --check src/matching.js` (and the other scripts) and `node --test tests/*.test.cjs`. Browser smoke tests and complete runs still required before release.
+
+With the server running on port 8765, run `python tests/browser_smoke.py` using Python Playwright and Chromium. This compares seeded opening states against the archive for all six classes and checks desktop and mobile input. The test controls randomness and animation waits in isolated browser contexts. It never uses an existing browser profile.

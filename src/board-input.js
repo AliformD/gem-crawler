@@ -56,6 +56,7 @@ async function doSwap(r1,c1,r2,c2){
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }
   checkEggClusters();
+  if(transitioning)return;
   if(movesLeft<=0){
     try { await enemyTurn(); } catch(e){ console.error('enemyTurn:',e); }
     resolving=false;

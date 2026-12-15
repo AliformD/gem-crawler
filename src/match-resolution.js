@@ -7,7 +7,8 @@
 async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   if(!cells||!cells.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
-  const shape=detectShape(cells);
+  const groups=matchComponents(cells);
+  const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
   for(const[r,c]of cells){
     const t=board[r][c];
@@ -16,12 +17,11 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
   }
 
-  // Check for White (N) row-break: need 4+ N in the match
-  let whiteBreakRows=[];
-  if((tally.N||0)>=4){
-    // find all rows that had N gems in this match
-    const rows=new Set(cells.filter(([r,c])=>board[r][c]==='N').map(([r])=>r));
-    whiteBreakRows=[...rows];
+  const whiteBreakRows=new Set();
+  for(const group of groups){
+    if(group.color==='N'&&group.cells.length>=4){
+      for(const [row] of group.cells)whiteBreakRows.add(row);
+    }
   }
 
   // Animate clear
@@ -64,7 +64,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
 
   // White row sweep
   let sweepTally={};
-  if(whiteBreakRows.length){
+  if(whiteBreakRows.size){
     for(const row of whiteBreakRows){
       const swept=sweepRow(row);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
@@ -73,8 +73,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   }
 
   // Combo
-  const matchSize=cells.length+(Object.values(sweepTally).reduce((a,b)=>a+b,0));
-  if(matchSize>=4){
+  if(bigMatch){
     combo++;clearTimeout(comboTimer);
     comboTimer=setTimeout(()=>{combo=0;updateComboBadge();},4000);
     updateComboBadge();
@@ -82,9 +81,9 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   }
 
   // Shape bonus
-  let shapeMult=1;
-  if(shape){
-    shapeMult=shape.mult;showShape(shape.name);addLog(`${shape.icon} ${shape.name} ×${shape.mult}`,'shape');
+  for(const {shape} of groups){
+    if(!shape)continue;
+    showShape(shape.name);addLog(`${shape.icon} ${shape.name} ×${shape.mult}`,'shape');
     if(shape.shards>0){gcMeta.shards+=shape.shards;saveMeta();addLog(`💎 +${shape.shards} Shards!`,'xp');updateShardUI();}
   }
 
@@ -96,22 +95,8 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
-  const bigMatch=cells.length>=4;
-  applyEffects(allTally,shapeMult,bigMatch);
+  applyEffects(allTally,groups,sweepTally,bigMatch);
   playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
-
-  // Wild contagion
-  if(tally.W&&skillsTaken.has('wc_contagion')){
-    for(let i=0;i<(tally.W||0);i++){
-      if(Math.random()<0.4){
-        const row=Math.floor(Math.random()*ROWS),col=Math.floor(Math.random()*COLS);
-        if(board[row][col]&&board[row][col]!=='S'&&board[row][col]!=='W'){
-          board[row][col]=['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
-          addLog('🌀 Wild contagion spreads!','shape');
-        }
-      }
-    }
-  }
 
   const movedByGravity=dropGems();
   // Wild gems that fell via gravity adopt the best real color if they form a match.
