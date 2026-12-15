@@ -144,7 +144,19 @@ function applyMageShieldTracking(tally){
 // ─────────────────────────────────────────────────────
 //  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
 // ─────────────────────────────────────────────────────
-function applyEffects(tally, groups, sweepTally, bigMatch){
+function spreadContagion(r,c){
+  if(Math.random()>=0.4)return;
+  const colors=['R','B','G','Y','P','N'];
+  const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
+    .filter(([y,x])=>colors.includes(board[y]?.[x]));
+  if(!neighbors.length)return;
+  const [y,x]=neighbors[Math.floor(Math.random()*neighbors.length)];
+  const choices=colors.filter(color=>color!==board[y][x]);
+  board[y][x]=choices[Math.floor(Math.random()*choices.length)];
+  addLog('🌀 Wild contagion spreads!','shape');
+}
+
+function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
     spellChainBonus=false;
@@ -175,17 +187,8 @@ function applyEffects(tally, groups, sweepTally, bigMatch){
   // BUG FIX: reset enemy colossus heal streak on any 4+ match (was using orphaned global)
   if(bigMatch) enemy.colossusNoHitTurns = 0;
 
-  // Wild contagion (needs live board access — stays in applyEffects)
-  if(tally.W && skillsTaken.has('wc_contagion')){
-    for(let i = 0; i < tally.W; i++){
-      if(Math.random() < 0.4){
-        const row = Math.floor(Math.random() * ROWS), col = Math.floor(Math.random() * COLS);
-        if(board[row][col] && board[row][col] !== 'S' && board[row][col] !== 'W'){
-          board[row][col] = ['R','B','G','Y','P','N'][Math.floor(Math.random() * 6)];
-          addLog('🌀 Wild contagion spreads!','shape');
-        }
-      }
-    }
+  if(skillsTaken.has('wc_contagion')){
+    for(const [r,c] of wildOrigins)spreadContagion(r,c);
   }
 
   applyMageShieldTracking(tally);

@@ -7,6 +7,7 @@
 async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   if(!cells||!cells.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
+  const wildOrigins=[];
   const groups=matchComponents(cells);
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
@@ -14,6 +15,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     const t=board[r][c];
     const key=(typeof t==='object'&&t?.special==='egg')?null:t;
     if(key!==null)tally[key]=(tally[key]||0)+1;
+    if(t==='W'||adoptedWildKeys?.has(`${r},${c}`))wildOrigins.push([r,c]);
     if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
   }
 
@@ -69,7 +71,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   let sweepTally={};
   if(whiteBreakRows.size){
     for(const [row,origins] of whiteBreakRows){
-      const swept=sweepRow(row,origins);
+      const swept=sweepRow(row,origins,wildOrigins);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
     await sleep(200);
@@ -98,7 +100,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
-  applyEffects(allTally,groups,sweepTally,bigMatch);
+  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
   playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
 
   const movedByGravity=dropGems();
@@ -117,7 +119,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
 }
 
 // ── White gem row sweep ─────────────────────────────
-function sweepRow(row,origins){
+function sweepRow(row,origins,wildOrigins){
   const tally={};
   const el=document.getElementById('board');
   // Expand from each qualifying white tile, visiting a shared segment only once.
@@ -131,6 +133,7 @@ function sweepRow(row,origins){
         if(t==='S'||t==='K')break;
         seen.add(c);
         if(!t||typeof t==='object')continue;
+        if(t==='W')wildOrigins.push([row,c]);
         tally[t]=(tally[t]||0)+1;
         el.children[row*COLS+c]?.classList.add('sweeping');
         board[row][c]=null;

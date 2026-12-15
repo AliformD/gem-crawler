@@ -68,3 +68,10 @@ test('Cascade only boosts qualifying attack groups',async()=>{
   const ctx=await wave(['RRRR','SSSS','RRRS'],null,[{id:'cascade'}]);
   assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5)-18);
 });
+
+test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
+  const ctx=vm.createContext({board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/gem-effects.js'),'utf8'),ctx);
+  vm.runInContext('Math.random=()=>0;spreadContagion(1,1)',ctx);
+  assert.deepEqual(ctx.board,[['B','K','P'],['S',null,'D'],['G','R','R']]);
+});
