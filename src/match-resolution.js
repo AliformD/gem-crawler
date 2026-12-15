@@ -98,19 +98,6 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   applyEffects(allTally,groups,sweepTally,bigMatch);
   playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
 
-  // Wild contagion
-  if(tally.W&&skillsTaken.has('wc_contagion')){
-    for(let i=0;i<(tally.W||0);i++){
-      if(Math.random()<0.4){
-        const row=Math.floor(Math.random()*ROWS),col=Math.floor(Math.random()*COLS);
-        if(board[row][col]&&board[row][col]!=='S'&&board[row][col]!=='W'){
-          board[row][col]=['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
-          addLog('🌀 Wild contagion spreads!','shape');
-        }
-      }
-    }
-  }
-
   const movedByGravity=dropGems();
   // Wild gems that fell via gravity adopt the best real color if they form a match.
   // Track which positions were adopted so they credit as W in the tally too.

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 
-async function wave(rows){
+async function wave(rows, adopted){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
@@ -20,7 +20,12 @@ async function wave(rows){
   for(const file of ['matching','match-resolution','gem-effects']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
-  await ctx.resolveMatches(ctx.findMatches());
+  ctx.rolls=0;
+  if(adopted){
+    ctx.skillsTaken.add("wc_contagion");
+    vm.runInContext("Math.random=()=>{ rolls++; return 0.9; }",ctx);
+  }
+  await ctx.resolveMatches(ctx.findMatches(),0,adopted);
   return ctx;
 }
 
@@ -52,4 +57,9 @@ test('independent plus and long chain each score once within one wave',async()=>
 test('separate white triples cannot sweep rows',async()=>{
   const ctx=await wave(['NNNY','SSSS','NNNY']);
   assert.equal(ctx.player.gold,0);
+});
+
+test('Contagion rolls once per adopted wild',async()=>{
+  const ctx=await wave(['RRR'],new Set(['0,1']));
+  assert.equal(ctx.rolls,1);
 });
