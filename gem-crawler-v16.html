@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gem Crawler v15</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap');
+:root{
+  --bg:#07080f;--panel:#0e1020;--panel2:#141728;--border:#1e2340;
+  --red:#e84545;--blue:#4a9eff;--green:#4ecb71;--yellow:#f5c842;
+  --purple:#b06ef3;--wild:#ff9f43;--white:#d0e8ff;--stone:#6878a8;
+  --gs:44px;--gap:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(74,158,255,.05) 0%,transparent 65%);}
+
+/* SCREENS */
+.screen{width:100%;display:none}
+.screen.active{display:flex;flex-direction:column;align-items:center}
+
+/* TITLE */
+#screen-title{min-height:100vh;justify-content:center;padding:40px 20px;
+  background-image:radial-gradient(ellipse 80% 50% at 50% 30%,rgba(176,110,243,.08) 0%,transparent 70%)}
+.title-gems{display:flex;gap:8px;margin-bottom:28px;animation:titleFloat 4s ease-in-out infinite}
+@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tg{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;border:1px solid rgba(255,255,255,.1)}
+.game-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,6vw,3.6rem);
+  background:linear-gradient(135deg,#f5c842 0%,#e84545 40%,#b06ef3 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:.1em;margin-bottom:6px}
+.game-sub{color:#2a3050;font-style:italic;font-size:.95rem;letter-spacing:.2em;margin-bottom:40px}
+.class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  max-width:780px;width:100%;padding:0 16px;margin-bottom:24px}
+.cc{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 12px;
+  cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;
+  text-align:center;position:relative;overflow:hidden}
+.cc::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.cc:hover{transform:translateY(-4px)}
+.cc:hover::before{opacity:1}
+.cc[data-c="R"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(232,69,69,.12),transparent 70%)}
+.cc[data-c="G"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(78,203,113,.12),transparent 70%)}
+.cc[data-c="B"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(74,158,255,.12),transparent 70%)}
+.cc[data-c="Y"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,.12),transparent 70%)}
+.cc[data-c="P"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(176,110,243,.12),transparent 70%)}
+.cc[data-c="W"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,159,67,.12),transparent 70%)}
+.cc[data-c="R"]:hover{border-color:var(--red);box-shadow:0 0 18px rgba(232,69,69,.5)}
+.cc[data-c="G"]:hover{border-color:var(--green);box-shadow:0 0 18px rgba(78,203,113,.5)}
+.cc[data-c="B"]:hover{border-color:var(--blue);box-shadow:0 0 18px rgba(74,158,255,.5)}
+.cc[data-c="Y"]:hover{border-color:var(--yellow);box-shadow:0 0 18px rgba(245,200,66,.5)}
+.cc[data-c="P"]:hover{border-color:var(--purple);box-shadow:0 0 18px rgba(176,110,243,.5)}
+.cc[data-c="W"]:hover{border-color:var(--wild);box-shadow:0 0 18px rgba(255,159,67,.5)}
+.cc-icon{font-size:2.2rem;margin-bottom:7px}
+.cc-name{font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.12em;margin-bottom:5px}
+.cc-desc{font-size:.7rem;color:#4a5070;line-height:1.5}
+.cc-passive{margin-top:7px;font-size:.65rem;padding:4px 8px;border-radius:6px;
+  background:rgba(255,255,255,.04);color:#6070a0;line-height:1.4;font-style:italic}
+
+/* GAME SCREEN */
+#screen-game{padding:10px 14px 20px;gap:10px}
+.top-bar{width:100%;max-width:1280px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ts{display:flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--border);
+  border-radius:7px;padding:5px 10px;font-size:.85rem}
+.ts .lbl{color:#2a3050}.ts .val{color:#c0c8e8;font-weight:600;font-size:1rem}
+.ts .val.gold{color:var(--yellow)}.ts .val.floor{color:var(--blue)}.ts .val.lvl{color:var(--purple)}
+.combo-disp{margin-left:auto;font-family:'Cinzel Decorative',serif;font-size:.65rem;letter-spacing:.1em;
+  padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:var(--panel);color:#2a3050;transition:all .2s}
+.combo-disp.on{border-color:var(--yellow);color:var(--yellow);
+  box-shadow:0 0 14px rgba(245,200,66,.3);animation:comboPop .4s ease}
+@keyframes comboPop{0%{transform:scale(1.2)}100%{transform:scale(1)}}
+.shape-banner{padding:3px 12px;border-radius:7px;font-family:'Cinzel Decorative',serif;font-size:.6rem;
+  letter-spacing:.12em;background:linear-gradient(90deg,rgba(245,200,66,.15),rgba(176,110,243,.15));
+  border:1px solid rgba(245,200,66,.3);color:var(--yellow);display:none;animation:shapePop .35s ease}
+.shape-banner.on{display:inline-block}
+@keyframes shapePop{0%{transform:scale(.8) translateY(-6px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+
+/* TURN INDICATOR */
+.turn-row{display:flex;align-items:center;gap:10px}
+.turn-badge{padding:4px 16px;border-radius:20px;font-family:'Cinzel Decorative',serif;
+  font-size:.58rem;letter-spacing:.12em;background:var(--panel2);border:1px solid var(--border);
+  color:#2a3050;transition:all .2s}
+.turn-badge.your{border-color:#4ecb71;color:#4ecb71;box-shadow:0 0 8px rgba(78,203,113,.2)}
+.turn-badge.enemy{border-color:#e84545;color:#e84545;box-shadow:0 0 8px rgba(232,69,69,.2)}
+.turn-badge.chain{border-color:var(--yellow);color:var(--yellow);
+  animation:badgePulse .6s ease infinite alternate}
+@keyframes badgePulse{from{box-shadow:0 0 4px rgba(245,200,66,.2)}to{box-shadow:0 0 16px rgba(245,200,66,.5)}}
+.move-pip{width:11px;height:11px;border-radius:50%;background:#1e2340;border:1px solid var(--border);transition:all .2s}
+.move-pip.used{background:#4ecb71;border-color:#4ecb71;box-shadow:0 0 5px rgba(78,203,113,.5)}
+.move-hint{font-size:.65rem;color:#2a3050;font-style:italic}
+
+/* MAIN LAYOUT */
+.main-area{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:1280px;
+  flex-wrap:wrap;justify-content:center}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px}
+.card-title{font-family:'Cinzel Decorative',serif;font-size:.52rem;letter-spacing:.2em;
+  color:#1e2540;text-transform:uppercase;margin-bottom:9px}
+.left-col{display:flex;flex-direction:column;gap:10px;width:185px}
+.right-col{display:flex;flex-direction:column;gap:10px;width:195px}
+
+/* BARS */
+.bar-row{display:flex;justify-content:space-between;font-size:.82rem;color:#2a3050;margin-bottom:2px}
+.bar-track{height:7px;background:#080a15;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s ease}
+.bf-ehp{background:linear-gradient(90deg,#6a1010,#e84545)}
+.bf-php{background:linear-gradient(90deg,#1a6a30,#4ecb71)}
+.bf-shield{background:linear-gradient(90deg,#c8d8f0,#e8f0ff)}
+.bf-mp{background:linear-gradient(90deg,#200840,#b06ef3)}
+.bf-xp{background:linear-gradient(90deg,#2a0850,#b06ef3)}
+.bf-white{background:linear-gradient(90deg,#2a3a55,#d0e8ff)}
+.shield-wrap{display:none}.shield-wrap.on{display:block}
+
+/* ENEMY */
+.e-art{text-align:center;font-size:2.8rem;margin-bottom:4px;
+  animation:float 3s ease-in-out infinite;transition:filter .3s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.e-name{text-align:center;font-size:1.1rem;font-weight:600;color:#e8d5b0;margin-bottom:2px}
+.e-type-badge{text-align:center;font-size:.62rem;padding:2px 7px;border-radius:9px;
+  background:rgba(255,255,255,.05);color:#4a5070;margin-bottom:5px}
+.e-intent{text-align:center;font-size:.88rem;color:#e87070;margin-bottom:6px}
+.enemy-incoming{animation:incomingPulse .7s ease-in-out infinite alternate;border-color:rgba(232,69,69,.5)!important}
+@keyframes incomingPulse{from{box-shadow:0 0 0 rgba(232,69,69,0)}to{box-shadow:0 0 18px 4px rgba(232,69,69,.4)}}
+.poison-badge{display:inline-block;background:rgba(180,60,180,.18);border:1px solid rgba(176,110,243,.3);
+  border-radius:5px;padding:2px 6px;font-size:.65rem;color:#c080ff;margin-top:3px}
+/* Mage shield bar */
+.mage-shield-wrap{display:none;margin-top:4px}.mage-shield-wrap.on{display:block}
+.mage-color-dot{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}
+
+/* PLAYER */
+.class-badge{font-family:'Cinzel Decorative',serif;font-size:.7rem;letter-spacing:.13em;
+  padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:#4a5070;margin-bottom:7px;display:inline-block}
+.stat-row{display:flex;justify-content:space-between;font-size:.85rem;color:#2a3050;margin-bottom:3px}
+.stat-val{color:#c0c8e8;font-weight:600}
+.passive-hint{font-size:.8rem;color:#2a3050;margin-top:5px;font-style:italic;line-height:1.4}
+
+/* RELICS */
+.relics{display:flex;flex-wrap:wrap;gap:4px}
+.relic{background:var(--panel2);border:1px solid var(--border);border-radius:5px;
+  padding:2px 6px;font-size:.62rem;color:#5a6080;cursor:default;position:relative}
+.relic:hover::after{content:attr(data-tip);position:absolute;bottom:110%;left:50%;
+  transform:translateX(-50%);background:#050710;border:1px solid var(--border);
+  color:#c0c8e8;font-size:.65rem;padding:5px 8px;border-radius:6px;white-space:nowrap;
+  z-index:99;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.8)}
+
+/* BOARD */
+.board-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.board{display:grid;gap:var(--gap);background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:8px;
+  box-shadow:0 0 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.03)}
+.gem{width:var(--gs);height:var(--gs);border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-size:1.2rem;cursor:pointer;user-select:none;
+  transition:transform .1s,box-shadow .1s;position:relative;border:2px solid transparent}
+.gem::after{content:'';position:absolute;inset:2px;border-radius:5px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,transparent 55%);pointer-events:none}
+.gem:hover{transform:scale(1.1);z-index:2}
+.gem.sel{border-color:rgba(255,255,255,.75);transform:scale(1.14);z-index:3;
+  box-shadow:0 0 0 3px rgba(255,255,255,.15),0 0 20px rgba(255,255,255,.1)}
+.gem.inrange{box-shadow:0 0 0 2px rgba(245,200,66,.5);
+  animation:rangePulse 1s ease-in-out infinite alternate}
+@keyframes rangePulse{from{box-shadow:0 0 0 2px rgba(245,200,66,.3)}to{box-shadow:0 0 0 2px rgba(245,200,66,.7)}}
+.gem.clearing{animation:clearPop .36s ease forwards}
+@keyframes clearPop{0%{transform:scale(1.25);opacity:1}55%{transform:scale(1.6);opacity:.4}100%{transform:scale(0);opacity:0}}
+.gem.sweeping{animation:sweepPop .28s ease forwards}
+@keyframes sweepPop{0%{transform:scale(1.1);filter:brightness(2)}100%{transform:scale(0);opacity:0}}
+/* extend highlight */
+.gem.ext-src{border-color:var(--wild)!important;box-shadow:0 0 0 3px rgba(255,159,67,.45),0 0 18px rgba(255,159,67,.5)!important;transform:scale(1.16)!important;z-index:4}
+.gem.ext-tgt{box-shadow:0 0 0 2px rgba(255,159,67,.55)!important;animation:extP .65s ease-in-out infinite alternate}
+@keyframes extP{from{box-shadow:0 0 0 2px rgba(255,159,67,.3)}to{box-shadow:0 0 12px 3px rgba(255,159,67,.7)}}
+/* gem colors */
+.gem[data-t="R"]{background:linear-gradient(135deg,#5a0d0d,#e84545);box-shadow:0 2px 8px rgba(232,69,69,.3)}
+.gem[data-t="B"]{background:linear-gradient(135deg,#0a1a45,#4a9eff);box-shadow:0 2px 8px rgba(74,158,255,.3)}
+.gem[data-t="G"]{background:linear-gradient(135deg,#082810,#4ecb71);box-shadow:0 2px 8px rgba(78,203,113,.3)}
+.gem[data-t="Y"]{background:linear-gradient(135deg,#3a2000,#f5c842);box-shadow:0 2px 8px rgba(245,200,66,.3)}
+.gem[data-t="P"]{background:linear-gradient(135deg,#200840,#b06ef3);box-shadow:0 2px 8px rgba(176,110,243,.3)}
+.gem[data-t="W"]{background:linear-gradient(135deg,#3a1800,#ff9f43);box-shadow:0 2px 8px rgba(255,159,67,.4);animation:wildPulse 2s ease-in-out infinite}
+@keyframes wildPulse{0%,100%{box-shadow:0 2px 8px rgba(255,159,67,.4)}50%{box-shadow:0 2px 16px rgba(255,159,67,.7)}}
+.gem[data-t="N"]{background:linear-gradient(135deg,#1a2840,#d0e8ff);box-shadow:0 2px 8px rgba(208,232,255,.35)}
+.gem[data-t="S"]{background:linear-gradient(135deg,#181e38,#6878a8);box-shadow:0 2px 6px rgba(104,120,168,.2);font-size:.95rem;cursor:not-allowed}
+.gem[data-t="K"]{background:linear-gradient(135deg,#1a0500,#cc4400);box-shadow:0 2px 10px rgba(255,80,0,.5);animation:bombPulse 0.9s ease-in-out infinite alternate}
+@keyframes bombPulse{from{box-shadow:0 2px 8px rgba(255,60,0,.4);filter:brightness(1)}to{box-shadow:0 0 22px 6px rgba(255,100,0,.8);filter:brightness(1.3)}}
+/* special tiles */
+@keyframes eggRainbow{
+  0%  {background:linear-gradient(135deg,#5a0d0d,#e84545);border-color:#e84545;box-shadow:0 0 14px rgba(232,69,69,.7)}
+  16% {background:linear-gradient(135deg,#3a2800,#f5c842);border-color:#f5c842;box-shadow:0 0 14px rgba(245,200,66,.7)}
+  33% {background:linear-gradient(135deg,#082810,#4ecb71);border-color:#4ecb71;box-shadow:0 0 14px rgba(78,203,113,.7)}
+  50% {background:linear-gradient(135deg,#0a1a45,#4a9eff);border-color:#4a9eff;box-shadow:0 0 14px rgba(74,158,255,.7)}
+  66% {background:linear-gradient(135deg,#200840,#b06ef3);border-color:#b06ef3;box-shadow:0 0 14px rgba(176,110,243,.7)}
+  83% {background:linear-gradient(135deg,#3a1800,#ff9f43);border-color:#ff9f43;box-shadow:0 0 14px rgba(255,159,67,.7)}
+  100%{background:linear-gradient(135deg,#5a0d0d,#e84545);border-color:#e84545;box-shadow:0 0 14px rgba(232,69,69,.7)}
+}
+.gem[data-special="egg"]{animation:eggRainbow 1.8s linear infinite;border-width:3px!important}
+.egg-timer{position:absolute;bottom:1px;right:3px;font-size:.55rem;font-weight:700;color:#fff;
+  text-shadow:0 0 4px #000;pointer-events:none;z-index:5}
+.mage-shield-gem{position:absolute;inset:0;border-radius:5px;
+  animation:mageShieldGem .8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes mageShieldGem{from{opacity:.3}to{opacity:.7}}
+
+/* LEGEND */
+.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.leg{display:flex;align-items:center;gap:3px;font-size:.64rem;color:#2a3050}
+.leg-dot{width:9px;height:9px;border-radius:2px}
+
+/* ABILITIES */
+.ab-btn{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;
+  color:#c0c8e8;font-family:'Crimson Pro',serif;font-size:.75rem;padding:7px 9px;cursor:pointer;
+  text-align:left;transition:all .12s;display:flex;align-items:center;gap:6px}
+.ab-btn:hover:not(:disabled){background:#1a1e35;transform:translateX(2px)}
+.ab-btn:disabled{opacity:.3;cursor:not-allowed}
+.ab-cost{font-size:.63rem;color:#4a9eff;margin-left:auto;white-space:nowrap}
+.ab-btn.class-ab{border-left:3px solid}
+.ab-btn[data-c="R"]{border-left-color:var(--red)}
+.ab-btn[data-c="G"]{border-left-color:var(--green)}
+.ab-btn[data-c="B"]{border-left-color:var(--blue)}
+.ab-btn[data-c="Y"]{border-left-color:var(--yellow)}
+.ab-btn[data-c="P"]{border-left-color:var(--purple)}
+.ab-btn[data-c="W"]{border-left-color:var(--wild)}
+
+/* BOARD POWERS */
+.bp-btn{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;
+  color:#c0c8e8;font-family:'Crimson Pro',serif;font-size:.72rem;padding:6px 9px;cursor:pointer;
+  text-align:left;transition:all .12s;position:relative;overflow:hidden;margin-bottom:4px}
+.bp-btn:disabled{opacity:.3;cursor:not-allowed}
+.bp-btn:hover:not(:disabled){border-color:var(--yellow)}
+.bp-btn.active{border-color:var(--yellow);animation:activePulse 1s infinite alternate}
+@keyframes activePulse{from{box-shadow:none}to{box-shadow:0 0 10px rgba(245,200,66,.3)}}
+/* progress bar inside button */
+.bp-progress{position:absolute;left:0;bottom:0;height:2px;background:var(--yellow);
+  transition:width .3s ease;border-radius:0 0 8px 8px}
+.bp-label{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.bp-charge{font-size:.62rem;color:#4a5070}
+/* locked power */
+.bp-btn.locked{opacity:.2;cursor:not-allowed}
+.bp-btn.locked::after{content:'🔒';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.8rem}
+
+/* LOG */
+.log-box{height:200px;overflow-y:auto;background:#050710;border-radius:7px;padding:7px;
+  display:flex;flex-direction:column-reverse;gap:2px;scrollbar-width:thin;scrollbar-color:#1e2340 transparent}
+.ll{font-size:.88rem;color:#1e2540;line-height:1.4;animation:fadeLog .25s ease}
+@keyframes fadeLog{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.ll.atk{color:#e87878}.ll.heal{color:#6cd98a}.ll.mana{color:#9080ff}
+.ll.gold{color:#f5d060}.ll.xp{color:#c090ff}.ll.sys{color:#4a5580;font-style:italic}
+.ll.combo{color:var(--yellow);font-weight:600}.ll.shape{color:var(--wild);font-weight:600}
+.ll.warn{color:#ff8844;font-weight:600}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(3,4,10,.93);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:14px;
+  backdrop-filter:blur(6px)}
+.ov-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,5vw,3.4rem);text-align:center}
+.ov-sub{color:#6878a8;font-style:italic;font-size:clamp(.95rem,2vw,1.15rem);max-width:560px;text-align:center;line-height:1.6}
+.reward-grid{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:800px}
+.reward-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:22px 18px;cursor:pointer;text-align:center;transition:all .14s;width:195px}
+.reward-card:hover{border-color:var(--purple);transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(176,110,243,.2)}
+.ri{font-size:2.4rem;margin-bottom:8px}.rn{font-size:1rem;font-weight:600;color:#e8d5b0;margin-bottom:5px}
+.rd{font-size:.82rem;color:#4a5580;line-height:1.5}
+.btn-main{background:linear-gradient(135deg,#1a2555,#4a9eff);border:none;border-radius:8px;
+  color:#fff;font-family:'Cinzel Decorative',serif;font-size:.88rem;letter-spacing:.1em;
+  padding:14px 34px;cursor:pointer;transition:all .14s}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,158,255,.4)}
+
+/* SKILL TREE overlay */
+.skill-tree-grid{display:flex;flex-direction:column;gap:10px;max-width:520px;width:100%}
+.skill-row{display:flex;gap:10px;justify-content:center}
+.skill-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:14px 12px;cursor:pointer;text-align:center;transition:all .14s;width:200px;flex:1}
+.skill-card:hover{border-color:var(--purple);transform:translateY(-2px)}
+.skill-card.taken{opacity:.5;cursor:not-allowed;border-color:var(--border)!important}
+.sk-icon{font-size:1.6rem;margin-bottom:5px}
+.sk-name{font-size:.75rem;font-weight:600;color:#e8d5b0;margin-bottom:3px}
+.sk-desc{font-size:.64rem;color:#3a4060;line-height:1.4}
+
+/* HIT FX */
+.hit-vignette{position:fixed;inset:0;pointer-events:none;z-index:250;opacity:0}
+.hit-vignette.flash{animation:vigFlash .55s ease forwards}
+@keyframes vigFlash{0%{opacity:0;box-shadow:inset 0 0 120px 60px rgba(232,69,69,0)}
+  15%{opacity:1;box-shadow:inset 0 0 160px 80px rgba(232,69,69,.55)}
+  100%{opacity:0;box-shadow:inset 0 0 120px 60px rgba(232,69,69,0)}}
+.screen-shake{animation:sShake .45s cubic-bezier(.36,.07,.19,.97) forwards}
+@keyframes sShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-8px) rotate(-.4deg)}
+  30%{transform:translateX(7px) rotate(.3deg)}45%{transform:translateX(-5px) rotate(-.2deg)}
+  60%{transform:translateX(4px) rotate(.1deg)}75%{transform:translateX(-2px)}}
+.hp-flash{animation:hpFlash .5s ease}
+@keyframes hpFlash{0%,100%{filter:brightness(1)}30%{filter:brightness(2.5) saturate(.3)}}
+.float-txt{position:fixed;font-family:'Cinzel Decorative',serif;font-size:.85rem;font-weight:700;
+  pointer-events:none;z-index:300;animation:floatUp 1.1s ease forwards}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-65px) scale(.8);opacity:0}}
+
+/* extend CSS */
+.gem.ext-src{border-color:var(--wild)!important;
+  box-shadow:0 0 0 3px rgba(255,159,67,.45),0 0 18px rgba(255,159,67,.5)!important;
+  transform:scale(1.16)!important;z-index:4}
+.gem.ext-tgt{box-shadow:0 0 0 2px rgba(255,159,67,.55)!important;
+  animation:extP2 .65s ease-in-out infinite alternate}
+@keyframes extP2{from{box-shadow:0 0 0 2px rgba(255,159,67,.3)}to{box-shadow:0 0 12px 3px rgba(255,159,67,.7)}}
+#screen-map{min-height:100vh;justify-content:center;padding:40px 20px;
+  background-image:radial-gradient(ellipse 80% 50% at 50% 30%,rgba(245,200,66,.05) 0%,transparent 70%)}
+.big-dmg-number{
+  position:fixed;top:38%;left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(3rem,8vw,6rem);font-weight:900;
+  color:#ff2222;
+  text-shadow:0 0 40px rgba(255,30,30,.9),0 0 80px rgba(255,30,30,.5),0 4px 12px rgba(0,0,0,.9);
+  pointer-events:none;z-index:500;
+  animation:bigDmgAnim 1.6s ease-out forwards}
+@keyframes bigDmgAnim{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  18% {opacity:1;transform:translate(-50%,-50%) scale(1.25)}
+  40% {opacity:1;transform:translate(-50%,-50%) scale(1.0)}
+  75% {opacity:1;transform:translate(-50%,-55%) scale(1.0)}
+  100%{opacity:0;transform:translate(-50%,-70%) scale(.85)}}
+@keyframes enemyLunge{
+  0%  {transform:translateX(0) scale(1)}
+  25% {transform:translateX(28px) scale(1.08)}
+  55% {transform:translateX(-8px) scale(.97)}
+  100%{transform:translateX(0) scale(1)}}
+.enemy-lunging{animation:enemyLunge .45s ease!important}
+
+/* ── TOUCH / MOBILE ────────────────────────────────── */
+/* Suppress 300ms iOS tap delay globally; gems override to none (no scroll/zoom either) */
+body{touch-action:manipulation}
+.board{touch-action:none}
+.gem{touch-action:none}
+/* Prevent tap flash and text selection on all interactive elements */
+.gem,.cc,.ab-btn,.bp-btn,.btn-main,.reward-card,.skill-card,.relic,.bp-btn{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+@media(max-width:700px){
+  :root{--gs:28px;--gap:2px}
+  .main-area{flex-direction:column;align-items:center}
+  .left-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
+  .right-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
+  .left-col .card,.right-col .card{flex:1 1 45%;min-width:160px}
+  .board-col{width:100%}
+  .ts{font-size:.72rem;padding:4px 7px}
+  .ts .val{font-size:.85rem}
+  .log-box{height:110px}
+  .ab-btn{padding:10px 9px;font-size:.8rem}
+  .bp-btn{padding:9px 9px;font-size:.78rem}
+  .class-grid{grid-template-columns:repeat(2,1fr)}
+  .reward-grid{gap:10px}
+  .reward-card{width:155px;padding:16px 12px}
+  .skill-row{flex-direction:column;align-items:center}
+  .skill-card{width:90%}
+}
+</style>
+</head>
+<body>
+<div class="hit-vignette" id="hit-vignette"></div>
+
+<!-- ══ TITLE ══ -->
+<div id="screen-title" class="screen active">
+  <div class="title-gems">
+    <div class="tg" style="background:linear-gradient(135deg,#5a0d0d,#e84545)">⚔️</div>
+    <div class="tg" style="background:linear-gradient(135deg,#082810,#4ecb71)">💚</div>
+    <div class="tg" style="background:linear-gradient(135deg,#0a1a45,#4a9eff)">💧</div>
+    <div class="tg" style="background:linear-gradient(135deg,#3a2000,#f5c842)">✨</div>
+    <div class="tg" style="background:linear-gradient(135deg,#200840,#b06ef3)">🔮</div>
+    <div class="tg" style="background:linear-gradient(135deg,#3a1800,#ff9f43)">🌀</div>
+    <div class="tg" style="background:linear-gradient(135deg,#1a2840,#d0e8ff)">❄️</div>
+  </div>
+  <div class="game-title">Gem Crawler</div>
+  <div class="game-sub">— choose your path —</div>
+  <div class="class-grid">
+    <div class="cc" data-c="R" onclick="startGame('warlord')">
+      <div class="cc-icon">🗡️</div>
+      <div class="cc-name" style="color:var(--red)">Warlord</div>
+      <div class="cc-desc">Master of the blade. Every 4th Red match triggers Frenzy.</div>
+      <div class="cc-passive">Starts with: 💉 Inject Red<br>⚡ Frenzy: every 4th ⚔️ match → ×3 damage</div>
+    </div>
+    <div class="cc" data-c="G" onclick="startGame('sentinel')">
+      <div class="cc-icon">🛡️</div>
+      <div class="cc-name" style="color:var(--green)">Sentinel</div>
+      <div class="cc-desc">Overheal converts to a damage shield that shatters back.</div>
+      <div class="cc-passive">Starts with: 🔨 Smash Stone<br>💚 Overheal → shield. Shield pop deals ½ dmg</div>
+    </div>
+    <div class="cc" data-c="P" onclick="startGame('arcanist')">
+      <div class="cc-icon">🔮</div>
+      <div class="cc-name" style="color:var(--purple)">Arcanist</div>
+      <div class="cc-desc">Mana hoarder. Hold full mana 3 turns for a triple cast.</div>
+      <div class="cc-passive">Starts with: 🎨 Recolor Gem<br>🔮 Full mana 3 turns → triple cast next spell</div>
+    </div>
+    <div class="cc" data-c="Y" onclick="startGame('merchant')">
+      <div class="cc-icon">💰</div>
+      <div class="cc-name" style="color:var(--yellow)">Merchant</div>
+      <div class="cc-desc">Gold is power. Spend it to delay attacks and buy relics.</div>
+      <div class="cc-passive">Starts with: 💥 Color Purge<br>✨ Every 10 gold delays enemy 1 turn</div>
+    </div>
+    <div class="cc" data-c="W" onclick="startGame('wildcard')">
+      <div class="cc-icon">🌀</div>
+      <div class="cc-name" style="color:var(--wild)">Wildcard</div>
+      <div class="cc-desc">Board manipulator. Extended reach at combo ×2+.</div>
+      <div class="cc-passive">Starts with: 🔀 Extended Swap<br>🌀 Wild gems 3× more common</div>
+    </div>
+    <div class="cc" data-c="B" onclick="startGame('templar')">
+      <div class="cc-icon">⚡</div>
+      <div class="cc-name" style="color:var(--blue)">Templar</div>
+      <div class="cc-desc">Balanced warrior. Blue gems deal damage and restore mana.</div>
+      <div class="cc-passive">Starts with: 💉 Inject Blue<br>💧 Blue gems deal 1 dmg each + mana</div>
+    </div>
+  </div>
+  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Click a class to begin your run</div>
+  <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
+    <button onclick="showMetaScreen()" style="background:rgba(176,110,243,.12);border:1px solid rgba(176,110,243,.4);border-radius:10px;padding:8px 22px;color:#b06ef3;font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;cursor:pointer">💎 Upgrades</button>
+    <span id="title-shards" style="color:#b06ef3;font-size:.8rem">💎 <span id="title-shards-val">0</span> Shards</span>
+  </div>
+</div>
+
+<!-- META UPGRADE OVERLAY -->
+<div id="meta-overlay" style="display:none;position:fixed;inset:0;background:rgba(7,8,15,.92);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:#b06ef3;margin-bottom:6px">💎 Shard Upgrades</div>
+  <div style="color:#4a5070;font-size:.78rem;margin-bottom:4px">Permanent bonuses that carry across every run</div>
+  <div style="color:#b06ef3;font-size:.85rem;margin-bottom:20px">You have <span id="meta-shards-disp">0</span> 💎 Shards</div>
+  <div id="meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;margin-bottom:20px"></div>
+  <button onclick="document.getElementById('meta-overlay').style.display='none'" style="background:rgba(255,255,255,.05);border:1px solid #1e2340;border-radius:8px;padding:8px 24px;color:#6070a0;font-size:.75rem;cursor:pointer">Close</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="screen-game" class="screen">
+  <div class="top-bar">
+    <div class="ts"><span class="lbl">Floor</span><span class="val floor" id="t-floor">1</span></div>
+    <div class="ts"><span class="lbl">Gold</span><span class="val gold" id="t-gold">0</span></div>
+    <div class="ts"><span class="lbl">Level</span><span class="val lvl" id="t-lvl">1</span></div>
+    <div class="ts"><span class="lbl">Score</span><span class="val" id="t-score">0</span></div>
+    <div class="ts"><span class="lbl">💎</span><span class="val" style="color:#b06ef3" id="t-shards">0</span></div>
+    <div class="ts"><span class="lbl">Ver</span><span class="val" style="color:#2a3050">v15</span></div>
+    <div class="ts" style="gap:6px">
+      <span class="lbl">🔊</span>
+      <input type="range" id="vol-slider" min="0" max="100" value="40"
+        style="width:60px;accent-color:var(--blue);cursor:pointer;vertical-align:middle"
+        oninput="masterVol=this.value/100">
+    </div>
+    <div class="ts"><span class="lbl">Kills</span><span class="val" id="t-kills">0</span></div>
+    <div class="shape-banner" id="shape-banner">✦ BONUS ✦</div>
+    <div class="combo-disp" id="combo-disp">COMBO ×1</div>
+  </div>
+  <div class="main-area">
+    <!-- LEFT -->
+    <div class="left-col">
+      <div class="card" id="enemy-card">
+        <div class="card-title">Enemy</div>
+        <div class="e-art" id="e-art">👹</div>
+        <div class="e-name" id="e-name">Goblin</div>
+        <div class="e-type-badge" id="e-type">Standard</div>
+        <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
+        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ <span id="e-poison-v">0</span> stacks · <span id="e-poison-dmg">0</span>/turn</div></div>
+        <div class="bar-row"><span>HP</span><span id="e-hp-v">30/30</span></div>
+        <div class="bar-track"><div class="bar-fill bf-ehp" id="e-hp-bar" style="width:100%"></div></div>
+        <!-- enemy shield (armored) -->
+        <div id="e-sh-wrap" class="shield-wrap">
+          <div class="bar-row"><span>🛡 Shield</span><span id="e-sh-v">0</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="e-sh-bar" style="width:0%"></div></div>
+        </div>
+        <!-- mage color shield -->
+        <div id="mage-sh-wrap" class="mage-shield-wrap">
+          <div class="bar-row"><span id="mage-sh-lbl">🔵 Color Shield</span><span id="mage-sh-v">0/20</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="mage-sh-bar" style="width:0%"></div></div>
+        </div>
+        <!-- sentinel heal warning -->
+        <div id="colossus-warn" style="display:none;font-size:.65rem;color:#f5c842;text-align:center;margin-top:3px;font-style:italic"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Hero</div>
+        <div class="class-badge" id="p-class-badge">Warlord</div>
+        <div class="bar-row"><span>HP</span><span id="p-hp-v">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill bf-php" id="p-hp-bar" style="width:100%"></div></div>
+        <div id="p-sh-wrap" class="shield-wrap">
+          <div class="bar-row"><span>Shield</span><span id="p-sh-v">0</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="p-sh-bar" style="width:0%"></div></div>
+        </div>
+        <div class="bar-row"><span>Mana</span><span id="p-mp-v">0/30</span></div>
+        <div class="bar-track"><div class="bar-fill bf-mp" id="p-mp-bar" style="width:0%"></div></div>
+        <div class="bar-row"><span>XP</span><span id="p-xp-v">0/20</span></div>
+        <div class="bar-track"><div class="bar-fill bf-xp" id="p-xp-bar" style="width:0%"></div></div>
+        <div id="p-passive" class="passive-hint"></div>
+        <!-- player debuffs -->
+        <div id="p-debuffs" style="margin-top:4px;display:flex;flex-direction:column;gap:2px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Relics</div>
+        <div class="relics" id="relic-list"></div>
+      </div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-col">
+      <div class="turn-row">
+        <div class="turn-badge your" id="turn-badge">YOUR TURN</div>
+        <div class="move-pip" id="mp0"></div>
+        <div class="move-pip" id="mp1"></div>
+        <div class="move-pip" id="mp2"></div>
+        <div class="move-hint" id="move-hint">3 moves → enemy acts</div>
+        <button id="unlock-btn" onclick="emergencyUnlock()" title="Click if game gets stuck resolving"
+          style="display:none;background:rgba(232,69,69,0.15);border:1px solid #e84545;border-radius:6px;
+          color:#e84545;font-size:0.62rem;padding:3px 8px;cursor:pointer;margin-left:4px">
+          ⚠️ Unstick
+        </button>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Attack</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mana</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Heal</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--yellow)"></div>Gold</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>XP</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--wild)"></div>Wild★</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--white)"></div>White⁴→Row</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--stone)"></div>Stone</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title">Spells</div>
+        <div id="spell-list" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Board Powers <span style="font-size:.55rem;color:#2a3050">(charges fill as you match)</span></div>
+        <div id="bp-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Battle Log</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HIT VIGNETTE -->
+
+<!-- MAP -->
+<div id="screen-map" class="screen">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
+  <div style="font-size:.8rem;color:#3a4060;margin-bottom:22px;font-style:italic">Click a glowing node to travel there</div>
+  <div id="map-graph" style="width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px 16px;"></div>
+  <div style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:.72rem;">
+    <span style="color:#e84545">Basic</span>
+    <span style="color:#b06ef3">Elite</span>
+    <span style="color:#f5c842">Shop</span>
+    <span style="color:#ff9f43">Boss</span>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="ov-title" id="ov-title" style="color:var(--yellow)">Victory!</div>
+  <div class="ov-sub" id="ov-sub"></div>
+  <div class="reward-grid" id="ov-grid"></div>
+  <div class="skill-tree-grid" id="ov-skill" style="display:none"></div>
+  <button class="btn-main" id="ov-btn" onclick="overlayAction()" style="display:none">Continue</button>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  SOUND SYSTEM  (Web Audio API — no external files)
+// ═══════════════════════════════════════════════════════
+let _audioCtx=null;
+let masterVol=0.4;
+function _ctx(){
+  if(!_audioCtx){try{_audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  return _audioCtx;
+}
+function playSound(type, cascadeDepth=0){
+  const ctx=_ctx();if(!ctx||masterVol===0)return;
+  if(ctx.state==='suspended')ctx.resume();
+  const g=ctx.createGain();g.gain.setValueAtTime(masterVol*0.6,ctx.currentTime);g.connect(ctx.destination);
+  const o=ctx.createOscillator();o.connect(g);
+  const now=ctx.currentTime;
+  switch(type){
+    case 'match': { // gem clear — bright chime, pitch rises one semitone per cascade level
+      // Each cascade level multiplies all frequencies by 2^(1/12) ≈ 1.0595
+      const shift=Math.pow(2,cascadeDepth/12);
+      const dur=Math.min(0.35, 0.22+cascadeDepth*0.025); // slightly longer at deeper cascades
+      o.type='sine';
+      o.frequency.setValueAtTime(520*shift,now);
+      o.frequency.exponentialRampToValueAtTime(880*shift,now+0.12);
+      g.gain.setValueAtTime(Math.min(0.95, masterVol*0.6+cascadeDepth*0.05), now); // slightly louder
+      g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+      o.start(now);o.stop(now+dur);break;
+    }
+    case 'hit': // player takes damage — low thud
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(180,now);
+      o.frequency.exponentialRampToValueAtTime(60,now+0.35);
+      g.gain.setValueAtTime(masterVol*0.8,now);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+      o.start(now);o.stop(now+0.4);break;
+    case 'spell': // spell cast — ascending whoosh
+      o.type='sine';
+      o.frequency.setValueAtTime(440,now);
+      o.frequency.exponentialRampToValueAtTime(1200,now+0.18);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.28);
+      o.start(now);o.stop(now+0.28);break;
+    case 'defeat': // enemy defeated — victory notes
+      [0,0.12,0.26].forEach((t,i)=>{
+        const oo=ctx.createOscillator();const gg=ctx.createGain();
+        oo.connect(gg);gg.connect(ctx.destination);
+        oo.type='square';
+        oo.frequency.setValueAtTime([330,440,660][i],now+t);
+        gg.gain.setValueAtTime(masterVol*0.4,now+t);
+        gg.gain.exponentialRampToValueAtTime(0.001,now+t+0.18);
+        oo.start(now+t);oo.stop(now+t+0.2);
+      });return;
+    case 'egg': // egg crack
+      o.type='triangle';
+      o.frequency.setValueAtTime(300,now);
+      o.frequency.exponentialRampToValueAtTime(150,now+0.2);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.25);
+      o.start(now);o.stop(now+0.25);break;
+    case 'gold': // gold collected — coin ting
+      o.type='sine';
+      o.frequency.setValueAtTime(1200,now);
+      o.frequency.exponentialRampToValueAtTime(900,now+0.15);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+      o.start(now);o.stop(now+0.2);break;
+    case 'bomb': // deep explosion
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(110,now);
+      o.frequency.exponentialRampToValueAtTime(28,now+0.55);
+      g.gain.setValueAtTime(Math.min(0.9,masterVol*1.3),now);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.65);
+      o.start(now);o.stop(now+0.65);break;
+  }
+}
+// ═══════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════
+const COLS=13,ROWS=13;
+const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
+const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
+
+// ── CLASSES ──────────────────────────────────────────
+const CLASSES={
+  warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:120,mp:18,manaRate:1,wildRate:.04,
+    startPower:'inject', passive:'Frenzy every 4th ⚔️ match'},
+  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:120,mp:14,manaRate:1,wildRate:.04,
+    startPower:'smash', passive:'Overheal → shield'},
+  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:120,mp:36,manaRate:2,wildRate:.04,
+    startPower:'recolor',passive:'Triple cast on full mana ×3 turns'},
+  merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,manaRate:1,wildRate:.04,
+    startPower:'delete', passive:'Gold delays enemy attacks'},
+  wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,manaRate:1,wildRate:.13,
+    startPower:'extend', passive:'Combo ×2+ → extended swap range'},
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:120,mp:30,manaRate:1,wildRate:.04,
+    startPower:'inject', passive:'Blue gems deal 1 dmg each'},
+};
+
+// ── SKILL TREES ──────────────────────────────────────
+// Each class has tiers 0-3, each tier offers [optionA, optionB]
+// Effects are applied via applySkill(id)
+const SKILL_TREES={
+  warlord:[
+    [{id:'w_dmg1',    icon:'🗡️',name:'Blade Honing',    desc:'+2 dmg per ⚔️ gem matched'},
+     {id:'w_frenzy2', icon:'⚡',name:'Quick Fury',       desc:'Frenzy triggers every 3rd ⚔️ match (was 4th)'}],
+    [{id:'w_berserker',icon:'💢',name:'Berserker',       desc:'Below 40% HP: ⚔️ matches deal +50% dmg'},
+     {id:'w_splash',  icon:'💥',name:'Cleave',           desc:'On Frenzy, also deal 5 dmg to adjacent rows'}],
+    [{id:'w_unlock_smash',icon:'🔨',name:'War Hammer',   desc:'Unlock Smash Stone board power'},
+     {id:'w_unlock_extend',icon:'🔀',name:'Reach',       desc:'Unlock Extended Swap board power'}],
+    [{id:'w_execute', icon:'☠️',name:'Execute',          desc:'Killing blow heals 15 HP'},
+     {id:'w_critmass',icon:'🎯',name:'Critical Mass',   desc:'5+ ⚔️ in one match deals ×2 dmg'}],
+  ],
+  sentinel:[
+    [{id:'s_regen1',  icon:'💚',name:'Thick Skin',       desc:'+3 HP healed per 💚 gem matched'},
+     {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',        desc:'Max shield increased to 80'}],
+    [{id:'s_thorn',   icon:'🌹',name:'Thorn Armor',      desc:'Being hit reflects 3 dmg back'},
+     {id:'s_desperation',icon:'❤️',name:'Desperation',  desc:'Below 30% HP: 💚 heals double'}],
+    [{id:'s_unlock_recolor',icon:'🎨',name:'Warden\'s Eye',desc:'Unlock Recolor Gem board power'},
+     {id:'s_unlock_inject', icon:'💉',name:'Mend the Rift',desc:'Unlock Inject Color board power'}],
+    [{id:'s_colossus_passive',icon:'🗿',name:'Unbreakable',desc:'Every 3 turns without taking 4+ dmg: heal 8 HP'},
+     {id:'s_shieldburst',icon:'💣',name:'Shield Burst',  desc:'Shield pop deals full value as dmg (not half)'}],
+  ],
+  arcanist:[
+    [{id:'a_discount',icon:'💸',name:'Arcane Savings',   desc:'All spells cost 2 less MP'},
+     {id:'a_mpbonus', icon:'🔋',name:'Deep Reserves',    desc:'+15 max mana'}],
+    [{id:'a_chain',   icon:'⛓️',name:'Spell Chain',     desc:'After casting, next match gives +3 MP'},
+     {id:'a_overload',icon:'💜',name:'Overload',         desc:'Casting at full mana deals 8 bonus dmg'}],
+    [{id:'a_unlock_delete',icon:'💥',name:'Unravel',     desc:'Unlock Color Purge board power'},
+     {id:'a_unlock_smash',icon:'🔨',name:'Stone Shatter',desc:'Unlock Smash Stone board power'}],
+    [{id:'a_quadcast',icon:'✨',name:'Quad Cast',        desc:'Triple Cast becomes Quad Cast (×4)'},
+     {id:'a_manaburn',icon:'🔥',name:'Mana Burn',        desc:'Each 🔮 gem matched also deals 2 dmg'}],
+  ],
+  merchant:[
+    [{id:'m_goldbonus',icon:'💰',name:'Sharp Eye',       desc:'+2 gold per ✨ gem matched'},
+     {id:'m_golddelay2',icon:'⏱️',name:'Bribery',       desc:'Every 8 gold (not 10) delays enemy 1 turn'}],
+    [{id:'m_buy_cheap',icon:'🏷️',name:'Haggler',        desc:'Relic costs reduced by 4 gold'},
+     {id:'m_purge2',   icon:'💥',name:'Double Purge',    desc:'Color Purge clears 2 colors at once'}],
+    [{id:'m_unlock_inject',icon:'💉',name:'Import Gems', desc:'Unlock Inject Color board power'},
+     {id:'m_unlock_recolor',icon:'🎨',name:'Transmute',  desc:'Unlock Recolor Gem board power'}],
+    [{id:'m_goldarmor',icon:'🥇',name:'Gold Armor',      desc:'Spend 5 gold to absorb an enemy hit (1/fight)'},
+     {id:'m_treasure', icon:'💎',name:'Treasure Hunter', desc:'Yellow 5-chains give +15 bonus gold'}],
+  ],
+  wildcard:[
+    [{id:'wc_wildrate',icon:'🌀',name:'Chaos Magnet',    desc:'Wild gems spawn 50% more often'},
+     {id:'wc_comboless',icon:'🔓',name:'Loose Joints',   desc:'Extended swap unlocks at combo ×1 (any combo)'}],
+    [{id:'wc_contagion',icon:'🦠',name:'Contagion',      desc:'Wild clear has 40% chance to convert neighbor'},
+     {id:'wc_wildpower',icon:'💥',name:'Wild Power',     desc:'Wild gems also deal 3 dmg when cleared'}],
+    [{id:'wc_unlock_inject',icon:'💉',name:'Wild Injection',desc:'Unlock Inject Color board power'},
+     {id:'wc_unlock_delete',icon:'💥',name:'Wild Purge',  desc:'Unlock Color Purge board power'}],
+    [{id:'wc_range3',  icon:'🎯',name:'Far Reach',        desc:'Extended swap reaches 4 tiles at combo ×3+'},
+     {id:'wc_reroll',  icon:'🎲',name:'Reroll',           desc:'Once per fight: reroll the board (keeps stones)'}],
+  ],
+  templar:[
+    [{id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal +1 extra dmg each (total 2)'},
+     {id:'t_mpbig',    icon:'🔋',name:'Capacitor',       desc:'+20 max mana'}],
+    [{id:'t_barrier',  icon:'🛡️',name:'Mana Barrier',   desc:'Every 15 MP banked gives 1 temp shield'},
+     {id:'t_thunder',  icon:'🌩️',name:'Thunderstrike',  desc:'4+ blue match: bonus 8 lightning dmg'}],
+    [{id:'t_unlock_smash',icon:'🔨',name:'Holy Hammer',  desc:'Unlock Smash Stone board power'},
+     {id:'t_unlock_recolor',icon:'🎨',name:'Sanctify',   desc:'Unlock Recolor Gem board power'}],
+    [{id:'t_allspells', icon:'📜',name:'Grand Library',  desc:'Unlock all 4 spells (if not already)'},
+     {id:'t_mana_surge',icon:'💜',name:'Mana Surge',     desc:'When mana is full, auto-deal 2 dmg per turn'}],
+  ],
+};
+
+// ── ENEMIES ──────────────────────────────────────────
+const ENEMY_TEMPLATES=[
+  {id:'slime',       name:'Green Slime',      art:'🟢',type:'Basic',  maxHp:105, atk:60, turns:3,gold:4, xp:5},
+  {id:'cave_rat',    name:'Cave Rat',          art:'🐀',type:'Basic',  maxHp:80,  atk:70, turns:2,gold:3, xp:4},
+  {id:'skel_war',    name:'Skeleton Warrior',  art:'💀',type:'Basic',  maxHp:160, atk:55, turns:2,gold:5, xp:6},
+  {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8},
+  {id:'goblin',   name:'Goblin Scout',    art:'👹',type:'Standard', maxHp:300, atk:68,  turns:2,gold:9,  xp:12},
+  {id:'bat',      name:'Cave Bat',        art:'🦇',type:'Berserker',maxHp:350, atk:75,  turns:3,gold:8,  xp:10,
+   berserk:true,berserkAt:4,berserkBonus:30},
+  {id:'guardian', name:'Stone Guardian', art:'🪨',type:'Armored',  maxHp:500, atk:88,  turns:2,gold:14, xp:18,
+   shield:30},
+  {id:'mage',     name:'Skeleton Mage',  art:'💀',type:'Caster',   maxHp:320, atk:72,  turns:1,gold:13, xp:16,
+   mageShield:true,shieldHp:20,shieldMax:20},
+  {id:'lizard',   name:'Poison Lizard',  art:'🦎',type:'Toxic',    maxHp:380, atk:65,  turns:2,gold:12, xp:15,
+   poisonPlayer:true,poisonAmt:2},
+  {id:'fish',     name:'Mana Fish',      art:'🐟',type:'Drainer',  maxHp:300, atk:68,  turns:2,gold:11, xp:14,
+   manaDrain:true,drainTurns:2},
+  {id:'orc',      name:'Orc Brute',      art:'👺',type:'Berserker',maxHp:550, atk:90,  turns:2,gold:18, xp:22,
+   berserk:true,berserkAt:3,berserkBonus:40},
+  {id:'witch',    name:'Dark Witch',     art:'🧙',type:'Caster',   maxHp:250, atk:78,  turns:1,gold:20, xp:28,
+   mageShield:true,shieldHp:25,shieldMax:25},
+  {id:'colossus', name:'Stone Colossus', art:'🗿',type:'Healer',   maxHp:700, atk:65,  turns:1,gold:30, xp:40,
+   colossus:true,healThreshold:2,healAmt:.25},
+  {id:'vampire',  name:'Vampire Lord',   art:'🧛',type:'Standard', maxHp:600, atk:95,  turns:2,gold:30, xp:38},
+  {id:'petrifier',name:'Stone Shaper',   art:'⛰️',type:'Petrifier',maxHp:420, atk:72,  turns:2,gold:20, xp:15,
+   petrify:true,petrifyEvery:2,petrifyCount:3},
+  {id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:550,  atk:145, turns:2,gold:90, xp:72,
+   isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50},
+];
+
+// ── RELIC POOL ────────────────────────────────────────
+const RELIC_POOL=[
+  {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
+  {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
+  {id:'thorn',   icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
+  {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give double gold'},
+  {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +60% XP'},
+  {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ matches deal +50% bonus dmg'},
+  {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge 50% faster'},
+  {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
+  {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +4 bonus dmg'},
+  {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo ×3+: damage doubled'},
+  {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
+  {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
+];
+
+// ── CONSUMABLES ───────────────────────────────────────
+// One-time-use items that appear on the reward screen alongside relics.
+// Instant-effect consumables fire immediately on purchase.
+// Fight-scoped consumables set a flag in consumableBonuses that resets each floor.
+const CONSUMABLE_POOL=[
+  {id:'hpot',  icon:'🧪',name:'Health Potion', cost:12,  desc:'Restore 40 HP immediately',       kind:'instant'},
+  {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Fill mana to max immediately',     kind:'instant'},
+  {id:'egreed',icon:'✨',name:'Elixir of Greed',cost:18,desc:'+50% gold from gems next fight',   kind:'fight',flag:'goldBoost'},
+  {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
+  {id:'ward',  icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
+];
+
+// ── BOARD POWERS ──────────────────────────────────────
+const BP_DATA={
+  extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
+  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Cycle a gem\'s color'},
+  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
+  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Place 2 gems of a random color in 3×3 region'},
+  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
+  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Next ⚔️ match deals ×3 damage — Warlord only (free action)'},
+};
+
+// ═══════════════════════════════════════════════════════
+//  MAP SYSTEM
+// ═══════════════════════════════════════════════════════
+function generateMap(){
+  const layerDefs=[
+    ['basic','basic','basic'],   // 0 — starting choice (all basic)
+    ['basic','shop','elite'],    // 1
+    ['basic','elite','basic'],   // 2
+    ['shop','elite'],            // 3
+    ['basic','elite','basic'],   // 4
+    ['basic','shop'],            // 5
+    ['elite','elite'],           // 6
+    ['shop','elite'],            // 7
+    ['boss'],                    // 8 — always boss
+  ];
+  const nodes=[];
+  let id=0;
+  for(let layer=0;layer<layerDefs.length;layer++){
+    const types=[...layerDefs[layer]];
+    if(layer>0&&layer<layerDefs.length-1)types.sort(()=>Math.random()-.5);
+    for(let slot=0;slot<types.length;slot++){
+      const nodeType=types[slot];
+      const node={id:id++,type:nodeType,layer,slot,slotCount:types.length,edges:[],completed:false,_x:0,_y:0};
+      // Pre-assign enemy for elite nodes so the player can see what they're getting into
+      if(nodeType==='elite'){
+        const elitePool=ENEMY_TEMPLATES.filter(e=>!e.isBoss&&e.type!=='Basic');
+        const tmpl=elitePool[Math.floor(Math.random()*elitePool.length)];
+        node.enemyId=tmpl.id; node.enemyName=tmpl.name; node.enemyArt=tmpl.art;
+        node.enemyType=tmpl.type;
+      }
+      nodes.push(node);
+    }
+  }
+  const byLayer=l=>nodes.filter(n=>n.layer===l);
+  for(let layer=0;layer<layerDefs.length-1;layer++){
+    const cur=byLayer(layer),nxt=byLayer(layer+1);
+    const covered=new Set();
+    for(const c of cur){
+      const t=nxt[Math.floor(Math.random()*nxt.length)];
+      c.edges.push(t.id);covered.add(t.id);
+    }
+    for(const n of nxt){
+      if(!covered.has(n.id)){
+        const c=cur[Math.floor(Math.random()*cur.length)];
+        if(!c.edges.includes(n.id))c.edges.push(n.id);
+      }
+    }
+    for(const c of cur){
+      if(Math.random()<0.35&&nxt.length>1){
+        const cands=nxt.filter(n=>!c.edges.includes(n.id));
+        if(cands.length)c.edges.push(cands[Math.floor(Math.random()*cands.length)].id);
+      }
+    }
+  }
+  mapData={nodes};
+}
+
+function showMapScreen(){
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('screen-map').classList.add('active');
+  renderMap();
+}
+
+// Tooltip descriptions for each map node type
+const NODE_MECHANIC_TIPS={
+  Standard: 'Straightforward fighter — no special tricks.',
+  Berserker: '⚠️ Goes berserk at low HP — damage spikes!',
+  Armored:   '🛡️ Has an armor shield that absorbs damage first.',
+  Caster:    '🔵 Protected by a color shield — match that gem type to break it.',
+  Toxic:     '☠️ Poisons you on each attack. Green gems cure stacks.',
+  Drainer:   '🐟 Halves your mana and blocks spells for 2 turns on hit.',
+  Healer:    '🗿 Heals itself every 2 turns without a big match — keep pressure on!',
+  Petrifier: '⛰️ Converts gems to stones every 2 turns. Use Smash Stone to clear them.',
+  BOSS:      '🐉 Lays eggs every turn. Clusters of 3+ eggs trigger chain attacks. Clear adjacent gems to crack eggs.',
+};
+function getNodeTooltip(n){
+  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
+  const col=typeColors[n.type]||'#c0c8e8';
+  const status=n.completed?'<span style="color:#2a4020">✓ Completed</span>':'';
+  if(n.type==='basic'){
+    return `<b style="color:${col}">⚔️ Basic Fight</b> ${status}<br>A filler enemy with no special mechanic.<br>Good for building mana and gold before tougher fights.`;
+  }
+  if(n.type==='shop'){
+    return `<b style="color:${col}">🛒 Shop</b> ${status}<br>Browse <b>relics</b> (permanent upgrades),<br><b>consumables</b> (one-time use),<br>and try the <b>Mystery Bag</b> gamble.`;
+  }
+  if(n.type==='boss'){
+    return `<b style="color:${col}">👑 Dragon Boss</b> ${status}<br>3000 HP · 145 ATK · Attacks every 2 turns<br><br>${NODE_MECHANIC_TIPS['BOSS']}`;
+  }
+  if(n.type==='elite'&&n.enemyName){
+    const mechanic=NODE_MECHANIC_TIPS[n.enemyType]||'';
+    return `<b style="color:${col}">${n.enemyArt} ${n.enemyName}</b> <span style="font-size:.75rem;color:#4a5070">[Elite]</span> ${status}<br>${mechanic}`;
+  }
+  return `<b style="color:${col}">💀 Elite Fight</b> ${status}<br>A powerful enemy with a unique ability.<br>Higher rewards, higher risk.`;
+}
+
+function renderMap(){
+  const container=document.getElementById('map-graph');
+  container.innerHTML='';
+  if(!mapData)return;
+  const W=680,H=400;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.style.cssText='width:100%;max-width:'+W+'px;overflow:visible';
+
+  const layerCount=9; // 9 layers (0-8): 8 intermediate + 1 boss
+  for(const n of mapData.nodes){
+    n._x=60+n.layer*(W-120)/(layerCount-1);
+    n._y=(H/(n.slotCount+1))*(n.slot+1);
+  }
+
+  for(const n of mapData.nodes){
+    for(const eid of n.edges){
+      const t=mapData.nodes[eid];
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',n._x);line.setAttribute('y1',n._y);
+      line.setAttribute('x2',t._x);line.setAttribute('y2',t._y);
+      line.setAttribute('stroke',n.completed?'#1a2040':'#2a3560');
+      line.setAttribute('stroke-width','2');
+      svg.appendChild(line);
+    }
+  }
+
+  const available=new Set();
+  if(currentNodeId===null){
+    mapData.nodes.filter(n=>n.layer===0).forEach(n=>available.add(n.id));
+  } else {
+    const cur=mapData.nodes[currentNodeId];
+    if(cur)cur.edges.forEach(eid=>available.add(eid));
+  }
+
+  const typeIcons={basic:'SWORD',elite:'SKULL',shop:'SHOP',boss:'BOSS'};
+  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
+  const typeEmoji={basic:'⚔️',elite:'💀',shop:'🛒',boss:'👑'};
+
+  for(const n of mapData.nodes){
+    const isAvail=available.has(n.id);
+    const isDone=n.completed;
+    const isCurrent=n.id===currentNodeId;
+    const col=typeColors[n.type];
+
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('transform','translate('+n._x+','+n._y+')');
+    if(isAvail)g.style.cursor='pointer';
+
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('r','24');
+    circle.setAttribute('fill',isDone?'#080a15':isCurrent?col+'33':'#0e1020');
+    circle.setAttribute('stroke',isDone?'#1e2340':isAvail||isCurrent?col:'#1e2340');
+    circle.setAttribute('stroke-width',isAvail?'3':'1.5');
+    circle.setAttribute('opacity',isDone?'0.4':'1');
+    if(isAvail)circle.setAttribute('filter','url(#glow_'+n.type+')');
+    g.appendChild(circle);
+
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('dominant-baseline','central');
+    txt.setAttribute('font-size','15');
+    txt.style.pointerEvents='none';
+    txt.textContent=isDone?'✓':typeEmoji[n.type];
+    txt.setAttribute('opacity',isDone?'0.3':'1');
+    g.appendChild(txt);
+
+    if(isAvail){
+      g.addEventListener('click',(function(nid){return function(){travelToNode(nid);};})(n.id));
+      g.addEventListener('pointerup',(function(nid){return function(e){e.preventDefault();travelToNode(nid);};})(n.id));
+    }
+
+    // Hover tooltip — visible on ALL nodes (available, completed, locked)
+    const _tip=document.getElementById('map-tooltip');
+    g.addEventListener('mouseenter',function(e){
+      const lines=getNodeTooltip(n);
+      _tip.innerHTML=lines;
+      _tip.style.display='block';
+      _tip.style.left=(e.clientX+14)+'px';
+      _tip.style.top=(e.clientY-10)+'px';
+    });
+    g.addEventListener('mousemove',function(e){
+      _tip.style.left=(e.clientX+14)+'px';
+      _tip.style.top=(e.clientY-10)+'px';
+    });
+    g.addEventListener('mouseleave',function(){_tip.style.display='none';});
+    // Mobile tooltip: tap to preview node info, auto-hides after 2s
+    g.addEventListener('pointerdown',function(e){
+      const lines=getNodeTooltip(n);
+      _tip.innerHTML=lines;
+      _tip.style.display='block';
+      _tip.style.left=(e.clientX+14)+'px';
+      _tip.style.top=(e.clientY-10)+'px';
+      clearTimeout(_tip._hideTimer);
+      _tip._hideTimer=setTimeout(function(){_tip.style.display='none';},2000);
+    });
+
+    svg.appendChild(g);
+  }
+
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  for(const type of Object.keys(typeColors)){
+    const col=typeColors[type];
+    const filter=document.createElementNS('http://www.w3.org/2000/svg','filter');
+    filter.setAttribute('id','glow_'+type);
+    filter.setAttribute('x','-50%');filter.setAttribute('y','-50%');
+    filter.setAttribute('width','200%');filter.setAttribute('height','200%');
+    const fe=document.createElementNS('http://www.w3.org/2000/svg','feDropShadow');
+    fe.setAttribute('dx','0');fe.setAttribute('dy','0');fe.setAttribute('stdDeviation','6');
+    fe.setAttribute('flood-color',col);fe.setAttribute('flood-opacity','0.8');
+    filter.appendChild(fe);defs.appendChild(filter);
+  }
+  svg.insertBefore(defs,svg.firstChild);
+  container.appendChild(svg);
+}
+
+function travelToNode(id){
+  const node=mapData.nodes.find(n=>n.id===id);
+  if(!node)return;
+
+  // ── CRITICAL: fully reset all lock/state flags before starting a new node ──
+  // These must be cleared FIRST or the new fight starts with the game locked.
+  resolving=false;
+  transitioning=false;
+  movesLeft=3;
+  selected=null;
+  combo=0;
+  clearTimeout(stuckTimer);
+  clearTimeout(comboTimer);
+  const unlockBtn=document.getElementById('unlock-btn');
+  if(unlockBtn)unlockBtn.style.display='none';
+
+  currentNodeId=id;
+  currentMapDepth=node.layer;
+  document.getElementById('screen-map').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  floor=currentMapDepth+1;
+
+  if(node.type==='shop'){
+    node.completed=true;completedNodes.add(id);
+    showShopScreen();
+  } else {
+    poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
+    deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+    baState={mode:null,extSrc:null};
+    const _ward=consumableBonuses.wardShield;
+    consumableBonuses={};
+    pShield=0;      // shield resets each fight — earn it fresh
+    if(_ward){pShield=Math.min(maxShield,20);addLog('🛡️ Ward Stone: +20 shield','sys');}
+    player.mp=0;    // mana resets each fight — no hoarding between enemies
+    spawnEnemy(node.type, node.layer, node.enemyId||null);
+    buildBoard();renderAll();buildSpellList();buildBPList();
+    const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
+    addLog(label,'sys');
+    setTurn('your');
+  }
+}
+
+function genMysteryBag(){
+  const cost=3+Math.floor(Math.random()*10);
+  const minPrize=Math.ceil(cost*1.8);
+  const maxPrize=cost*6;
+  const prize=minPrize+Math.floor(Math.random()*(maxPrize-minPrize+1));
+  const winProb=Math.min(0.75,(cost/prize)*0.85);
+  return{cost,prize,winProb};
+}
+
+function showShopScreen(){
+  const owned=relics.map(r=>r.id);
+  const relicPicks=shuffle(RELIC_POOL.filter(r=>!owned.includes(r.id))).slice(0,2);
+  const consPicks=shuffle([...CONSUMABLE_POOL]).slice(0,2);
+  const bag=genMysteryBag();
+  const disc=skillsTaken.has('m_buy_cheap')?4:0;
+
+  document.getElementById('ov-title').textContent='Shop';
+  document.getElementById('ov-title').style.color='var(--yellow)';
+  document.getElementById('ov-sub').textContent='You have '+player.gold+' gold. Buy what you need.';
+  document.getElementById('ov-btn').textContent='Leave Shop';
+  document.getElementById('ov-btn').style.display='inline-block';
+  document.getElementById('ov-skill').style.display='none';
+  overlayMode='shop';
+
+  const g=document.getElementById('ov-grid');g.innerHTML='';
+
+  function addCard(icon,name,desc,tag,tagColor,cost,onClick){
+    const can=player.gold>=cost;
+    const card=document.createElement('div');card.className='reward-card';
+    card.style.opacity=can?'1':'0.4';card.style.cursor=can?'pointer':'not-allowed';
+    card.innerHTML='<div class="ri">'+icon+'</div><div class="rn">'+name+'</div><div class="rd">'+desc+'</div>'
+      +'<div style="margin-top:5px;font-size:.6rem;color:'+tagColor+';font-style:italic">'+tag+'</div>'
+      +'<div style="margin-top:4px;font-size:.7rem;color:'+(can?tagColor:'#664422')+';font-weight:600">'+(can?'Cost: '+cost+'g':'Need '+cost+'g')+'</div>';
+    if(can)card.onclick=function(){onClick();updateUI();showShopScreen();};
+    g.appendChild(card);
+  }
+
+  for(const r of relicPicks){
+    const cost=Math.max(1,r.cost-disc);
+    (function(relic,rcost){
+      addCard(relic.icon,relic.name,relic.desc,'Permanent relic','#f5c842',rcost,function(){
+        player.gold-=rcost;relics.push(relic);
+        const el=document.getElementById('relic-list');
+        const d=document.createElement('div');d.className='relic';d.dataset.tip=relic.desc;
+        d.textContent=relic.icon+' '+relic.name;el.appendChild(d);
+        addLog('Bought: '+relic.name+' (-'+rcost+'g)','gold');
+      });
+    })(r,cost);
+  }
+  for(const c of consPicks){
+    const cost=Math.max(1,c.cost-Math.floor(disc/2));
+    (function(cons,ccost){
+      addCard(cons.icon,cons.name,cons.desc,'One-time use','#4ecb71',ccost,function(){
+        player.gold-=ccost;
+        if(cons.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('+40 HP','heal');floatTxt('+40 HP','#4ecb71');}
+        else if(cons.id==='mpot'){player.mp=player.maxMp;addLog('Mana filled!','mana');}
+        else{consumableBonuses[cons.flag]=true;addLog(cons.name+' active next fight!','sys');}
+      });
+    })(c,cost);
+  }
+
+  const bagCan=player.gold>=bag.cost;
+  const bagCard=document.createElement('div');bagCard.className='reward-card';
+  bagCard.style.opacity=bagCan?'1':'0.4';
+  bagCard.style.cursor=bagCan?'pointer':'not-allowed';
+  bagCard.style.borderColor='rgba(176,110,243,.35)';
+  bagCard.innerHTML='<div class="ri">🎲</div><div class="rn">Mystery Bag</div>'
+    +'<div class="rd">Pay '+bag.cost+'g — chance to win '+bag.prize+'g</div>'
+    +'<div style="margin-top:5px;font-size:.6rem;color:#b06ef3;font-style:italic">Gamble — odds unknown</div>'
+    +'<div style="margin-top:4px;font-size:.7rem;color:'+(bagCan?'#b06ef3':'#664422')+';font-weight:600">'+(bagCan?'Cost: '+bag.cost+'g':'Need '+bag.cost+'g')+'</div>';
+  if(bagCan)bagCard.onclick=(function(bc,bp,bw){return function(){
+    player.gold-=bc;
+    if(Math.random()<bw){
+      player.gold+=bp;
+      addLog('Mystery Bag: WON '+bp+'g!','gold');floatTxt('+'+bp+'g!','#f5c842');
+    } else {
+      addLog('Mystery Bag: Lost it all...','sys');floatTxt('Lost!','#e84545');
+    }
+    updateUI();showShopScreen();
+  };})(bag.cost,bag.prize,bag.winProb);
+  g.appendChild(bagCard);
+  document.getElementById('overlay').style.display='flex';
+}
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let board=[], selected=null;
+let resolving=false;   // board logic lock
+let transitioning=false; // floor transition lock — blocks ALL input
+let movesLeft=3, floor=1, score=0;
+let combo=0, comboTimer=null;
+let classKey='warlord', classData=null;
+
+let player={hp:110,maxHp:110,mp:0,maxMp:25,xp:0,xpNext:20,level:1,gold:0};
+let pShield=0, maxShield=60;
+let poisonStacks=0;           // stacks on ENEMY
+let playerPoison=0;           // stacks on PLAYER (Poison Lizard)
+let manaDrainTurns=0;         // player mana drain turns remaining
+let frenzyCount=0, frenzyReady=false;
+let manaFullTurns=0, tripleReady=false;
+let goldBank=0, goldDelays=0;
+let spellChainBonus=false;    // arcanist chain skill
+let rerollAvail=true;         // wildcard reroll skill
+
+let enemy=null;
+let relics=[];
+let skillsTaken=new Set();
+let skillPoints=0;            // pending upgrade points
+let pendingSkillTiers=[];     // queue of tiers to show
+
+let bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+let bpUnlocked=new Set(['delete']); // delete always available (1/fight)
+let deletePurgeAvail=1;
+let baState={mode:null,extSrc:null};
+let goldArmorAvail=false;     // merchant skill
+let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
+let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield
+let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
+
+// ── META-PROGRESSION (persists via localStorage) ──────
+const META_UPGRADES=[
+  {id:'hp',    icon:'❤️', name:'+5 Max HP',      desc:'All classes start with 5 more HP per purchase',     cost:20},
+  {id:'atk',   icon:'⚔️', name:'+1 Red Dmg',     desc:'+1 damage per red gem per purchase',                cost:25},
+  {id:'xp',    icon:'🔮', name:'+1 XP/gem',       desc:'+1 XP per purple gem per purchase',                 cost:15},
+  {id:'gold',  icon:'✨', name:'+1 Gold/gem',      desc:'+1 gold per yellow gem per purchase',               cost:15},
+  {id:'mana',  icon:'💧', name:'+1 Mana/gem',      desc:'+1 mana per blue gem per purchase',                 cost:20},
+  {id:'lvlhp', icon:'⬆️', name:'+2 HP on Level',  desc:'+2 extra HP gained on each level-up per purchase',  cost:20},
+];
+function loadMeta(){return JSON.parse(localStorage.getItem('gc_meta')||'{"shards":0,"upg":{}}');}
+function saveMeta(){localStorage.setItem('gc_meta',JSON.stringify(gcMeta));}
+let gcMeta=loadMeta();
+// Module-level meta bonus vars (applied in startGame)
+let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;
+
+let overlayMode='';
+let killCount=0;
+let mapData=null;
+let currentNodeId=null;
+let completedNodes=new Set();
+let currentMapDepth=0;
+
+// Colossus tracking (NOTE: enemy.colossusNoHitTurns is the canonical counter;
+// this global is kept only for legacy references — do not add new uses of it)
+let colossusNoHitTurns=0;     // turns since last 4+ match hit
+
+// ═══════════════════════════════════════════════════════
+//  INIT / START
+// ═══════════════════════════════════════════════════════
+function startGame(cls){
+  classKey=cls; classData=CLASSES[cls];
+  // Reset state
+  floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;
+  poisonStacks=0;playerPoison=0;manaDrainTurns=0;
+  frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleReady=false;
+  goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
+  pShield=0;maxShield=60;relics=[];skillsTaken=new Set();
+  skillPoints=0;pendingSkillTiers=[];
+  bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+  bpUnlocked=new Set(['delete',classData.startPower]);
+  if(cls==='warlord')bpUnlocked.add('rage');
+  deletePurgeAvail=1;goldArmorAvail=false;baState={mode:null,extSrc:null};
+  colossusNoHitTurns=0;sentinelNoHitTurns=0;consumableBonuses={};killCount=0;
+  mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
+
+  // Apply meta-progression bonuses
+  gcMeta=loadMeta();
+  metaAtk  =(gcMeta.upg.atk  ||0);
+  metaXp   =(gcMeta.upg.xp   ||0);
+  metaGold =(gcMeta.upg.gold ||0);
+  metaMana =(gcMeta.upg.mana ||0);
+  metaLvlHp=(gcMeta.upg.lvlhp||0);
+  const metaHpBonus=(gcMeta.upg.hp||0)*5;
+  player={hp:classData.hp+metaHpBonus,maxHp:classData.hp+metaHpBonus,mp:0,maxMp:classData.mp,
+          xp:0,xpNext:20,level:1,gold:0};
+
+  generateMap();
+  document.getElementById('screen-title').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  addLog('Your run begins — choose your path!','sys');
+  showMapScreen();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENEMY SPAWN
+// ═══════════════════════════════════════════════════════
+function spawnEnemy(nodeType, depth, specificId=null){
+  depth=depth||0;
+  const scale=1+(depth*0.12); // natural growth per map layer
+  let template;
+  const basicPool=ENEMY_TEMPLATES.filter(e=>e.type==='Basic');
+  const elitePool=ENEMY_TEMPLATES.filter(e=>!e.isBoss&&e.type!=='Basic');
+  const bossTemplate=ENEMY_TEMPLATES.find(e=>e.isBoss);
+  if(nodeType==='basic'){
+    template=basicPool[Math.floor(Math.random()*basicPool.length)];
+  } else if(nodeType==='elite'){
+    // Use pre-assigned enemy ID so tooltip matches actual fight
+    template=specificId
+      ? (ENEMY_TEMPLATES.find(e=>e.id===specificId)||elitePool[Math.floor(Math.random()*elitePool.length)])
+      : elitePool[Math.floor(Math.random()*elitePool.length)];
+  } else {
+    template=bossTemplate;
+  }
+  enemy={
+    ...template,
+    hp:Math.floor(template.maxHp*scale),
+    maxHp:Math.floor(template.maxHp*scale),
+    atk:Math.floor(template.atk*scale),
+    timer:template.turns,
+    turnsAlive:0,
+    berserkTriggered:false,
+    eShield:template.shield||0,
+    maxEShield:template.shield||0,
+    mageShieldHp:template.shieldHp||0,
+    mageShieldMax:template.shieldMax||0,
+    mageShieldColor:randomGemColor(),
+    mageShieldProgress:0,
+    mageShieldGoal:20,
+    mageShieldOpen:false,
+    mageShieldOpenTurns:0,
+    colossusNoHitTurns:0,
+    eggTimer:template.eggEvery||0,
+    eggBonus:0,
+    weakenTurns:0,
+  };
+  if(enemy.mageShield)pickNewMageColor();
+  colossusNoHitTurns=0;
+}
+
+function randomGemColor(){
+  return ['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
+}
+function pickNewMageColor(){
+  const colors=['R','B','G','Y','P','N'];
+  enemy.mageShieldColor=colors[Math.floor(Math.random()*colors.length)];
+  enemy.mageShieldProgress=0;
+  enemy.mageShieldGoal=18+Math.floor(floor*2);
+  enemy.mageShieldOpen=false;
+  enemy.mageShieldOpenTurns=0;
+  addLog(`🧙 Mage raises a new ${GEM_ICONS[enemy.mageShieldColor]} shield — clear ${enemy.mageShieldGoal} to break it!`,'warn');
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOARD BUILD
+// ═══════════════════════════════════════════════════════
+function buildBoard(){
+  board=[];
+  for(let r=0;r<ROWS;r++){board[r]=[];for(let c=0;c<COLS;c++)board[r][c]=randGem();}
+  // Pass 1: fast same-color prevention (doesn't catch wild-gem matches)
+  for(let pass=0;pass<2;pass++){
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(board[r][c]==='S'||board[r][c]==='W'||board[r][c]==='K'||board[r][c]==='D')continue;
+      let t=board[r][c],tries=0;
+      while(tries<40&&(
+        (c>=2&&board[r][c-1]===t&&board[r][c-2]===t)||
+        (r>=2&&board[r-1][c]===t&&board[r-2][c]===t)||
+        (c>=1&&r>=1&&c+1<COLS&&board[r][c-1]===t&&board[r][c+1]===t)||
+        (r>=1&&c>=1&&r+1<ROWS&&board[r-1][c]===t&&board[r+1][c]===t)
+      )){board[r][c]=randGem();t=board[r][c];tries++;}
+    }
+  }
+  // Pass 2: BUG FIX — use findMatches (which handles wild-gem runs) to catch
+  // anything the fast pass missed. Re-randomize matched cells until board is clean.
+  // Cap at 30 iterations to prevent any possible infinite loop.
+  let _stale=findMatches(),_safety=0;
+  while(_stale.length&&_safety<30){
+    for(const[r,c]of _stale) board[r][c]=randGem();
+    _stale=findMatches(); _safety++;
+  }
+  // Cap stones+bombs at 10 for a fresh board. Replace excess with normal gems.
+  let _sc=0;
+  const _normBase=['R','B','G','Y','P'];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(board[r][c]==='S'||board[r][c]==='K'){
+      if(++_sc>10)board[r][c]=_normBase[Math.floor(Math.random()*_normBase.length)];
+    }
+  }
+}
+
+function randGem(){
+  const wr=classData?classData.wildRate:.05;
+  const boost=skillsTaken.has('wc_wildrate')?1.5:1;
+  // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.
+  // Dragon special-case keeps it low; Stone Shaper gets +10%.
+  const _stoneBase=1/50, _stoneMax=1/20;
+  const _t=Math.min((playerHitsThisFight||0)/8,1); // reaches max after 8 hits
+  const _stoneRate=
+    (enemy&&enemy.id==='dragon')?0.01:
+    (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:
+    (_stoneBase+(_stoneMax-_stoneBase)*_t);
+  if(Math.random()<_stoneRate)return'S';
+  if(Math.random()<1/28)return'K';  // bombs: ~3.6%
+  if(Math.random()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
+  if(Math.random()<wr*boost)return'W';
+  const r=Math.random();
+  if(r<.12)return'N';
+  const base=['R','B','G','Y','P'];
+  return base[Math.floor(Math.random()*base.length)];
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+function renderAll(){renderBoard();updateUI();}
+
+function renderBoard(){
+  const el=document.getElementById('board');
+  el.style.gridTemplateColumns=`repeat(${COLS},var(--gs))`;
+  el.style.gridTemplateRows=`repeat(${ROWS},var(--gs))`;
+  el.innerHTML='';
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const t=board[r][c];
+    const g=document.createElement('div');
+    g.className='gem';
+    g.dataset.r=r; g.dataset.c=c;
+    // null check FIRST — typeof null === 'object' in JS, would crash on .type
+    if(t===null||t===undefined){
+      g.dataset.t='S'; g.style.opacity='0'; g.onclick=()=>{};
+      el.appendChild(g); continue;
+    }
+    g.dataset.t=(typeof t==='object') ? t.type : t;
+    // special tile rendering
+    if(typeof t==='object'&&t.special==='egg'){
+      g.dataset.t='Y'; // eggs look like yellow/golden
+      g.dataset.special='egg';
+      g.textContent='🥚';
+      const timerEl=document.createElement('div');
+      timerEl.className='egg-timer';
+      timerEl.textContent=t.counter;
+      g.appendChild(timerEl);
+    } else {
+      g.textContent = (t && GEM_ICONS[t]) || '?';
+    }
+    // Mage shield highlight on matching gems
+    if(enemy.mageShield&&!enemy.mageShieldOpen&&t===enemy.mageShieldColor){
+      const overlay=document.createElement('div');
+      overlay.className='mage-shield-gem';
+      overlay.style.background=gemColorCSS(t)+'44';
+      overlay.style.border='1px solid '+gemColorHex(t);
+      g.appendChild(overlay);
+    }
+    // selection
+    if(selected&&selected[0]===r&&selected[1]===c)g.classList.add('sel');
+    // normal range highlight
+    if(selected&&!resolving&&!baState.mode){
+      const range=getSwapRange();
+      const dr=Math.abs(r-selected[0]),dc=Math.abs(c-selected[1]);
+      if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('inrange');
+    }
+    // extend mode
+    if(baState.mode==='extend'){
+      if(baState.extSrc){
+        const[sr,sc]=baState.extSrc;
+        if(r===sr&&c===sc)g.classList.add('ext-src');
+        else{const dr=Math.abs(r-sr),dc=Math.abs(c-sc);if(dr<=3&&dc<=3&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('ext-tgt');}
+      }
+    }
+    g.onclick=()=>clickGem(r,c);
+    g.addEventListener('pointerdown',(e)=>{e.preventDefault();clickGem(r,c);});
+    el.appendChild(g);
+  }
+}
+
+function gemColorCSS(t){
+  const map={R:'rgba(232,69,69',B:'rgba(74,158,255',G:'rgba(78,203,113',
+             Y:'rgba(245,200,66',P:'rgba(176,110,243',N:'rgba(208,232,255',W:'rgba(255,159,67'};
+  return(map[t]||'rgba(100,100,100')+',0.5)';
+}
+function gemColorHex(t){
+  const map={R:'#e84545',B:'#4a9eff',G:'#4ecb71',Y:'#f5c842',P:'#b06ef3',N:'#d0e8ff',W:'#ff9f43'};
+  return map[t]||'#888';
+}
+
+function getSwapRange(){
+  if(classKey==='wildcard'){
+    const comboNeeded=skillsTaken.has('wc_comboless')?1:2;
+    const range3=skillsTaken.has('wc_range3')&&combo>=3;
+    if(range3)return 4;
+    if(combo>=comboNeeded)return 2;
+  }
+  return 1;
+}
+
+function updateUI(){
+  const e=enemy;
+  // enemy
+  document.getElementById('e-art').textContent=e.art;
+  document.getElementById('e-name').textContent=e.name;
+  document.getElementById('e-type').textContent=e.type+(e.berserkTriggered?' 🔥':'');
+  const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
+  const _prev=e.weakenTurns>0?Math.floor(e.atk*0.6):e.atk;
+  const _wk=e.weakenTurns>0?' <span style="color:#9080ff;font-size:.75em">(weakened)</span>':'';
+  document.getElementById('e-intent').innerHTML=`${e.berserkTriggered?'💥':'⚔️'} Attacks in <span style="color:${tc};font-weight:700">${e.timer}</span> · <span style="color:#ff7070;font-weight:700">${_prev} dmg</span>${_wk}`;
+  setBar('e-hp-bar','e-hp-v',e.hp,e.maxHp);
+  // enemy armored shield
+  const eshWrap=document.getElementById('e-sh-wrap');
+  if(e.eShield>0){eshWrap.classList.add('on');setBar('e-sh-bar','e-sh-v',e.eShield,e.maxEShield);}
+  else eshWrap.classList.remove('on');
+  // enemy mage shield
+  const mshWrap=document.getElementById('mage-sh-wrap');
+  if(e.mageShield){
+    mshWrap.classList.add('on');
+    const col=e.mageShieldColor;
+    document.getElementById('mage-sh-lbl').innerHTML=`<span style="color:${gemColorHex(col)}">${GEM_ICONS[col]}</span> Color Shield${e.mageShieldOpen?' 🔓 OPEN!':''}`;
+    const prog=e.mageShieldOpen?e.mageShieldMax:e.mageShieldProgress;
+    const goal=e.mageShieldOpen?e.mageShieldMax:e.mageShieldGoal;
+    setBar('mage-sh-bar','mage-sh-v',prog,goal);
+    document.getElementById('mage-sh-bar').style.background=`linear-gradient(90deg,${gemColorHex(col)}88,${gemColorHex(col)})`;
+  } else mshWrap.classList.remove('on');
+  // incoming attack pulse
+  document.getElementById('enemy-card').classList.toggle('enemy-incoming',e.timer<=1);
+  // enemy poison
+  const pd=document.getElementById('e-poison-disp');
+  if(poisonStacks>0){pd.style.display='block';document.getElementById('e-poison-v').textContent=poisonStacks;document.getElementById('e-poison-dmg').textContent=poisonStacks*2;}
+  else pd.style.display='none';
+  // colossus warn
+  const cw=document.getElementById('colossus-warn');
+  if(e.colossus){cw.style.display='block';cw.textContent=`⚠️ Heals in ${Math.max(0,e.healThreshold-e.colossusNoHitTurns)} turns without a 4+ match`;}
+  else cw.style.display='none';
+
+  // player
+  setBar('p-hp-bar','p-hp-v',player.hp,player.maxHp);
+  setBar('p-mp-bar','p-mp-v',player.mp,player.maxMp);
+  const psw=document.getElementById('p-sh-wrap');
+  if(pShield>0){psw.classList.add('on');setBar('p-sh-bar','p-sh-v',pShield,maxShield);}
+  else psw.classList.remove('on');
+  setBar('p-xp-bar','p-xp-v',player.xp,player.xpNext);
+  updateShardUI();
+  document.getElementById('t-floor').textContent=floor;
+  document.getElementById('t-gold').textContent=player.gold;
+  document.getElementById('t-lvl').textContent=player.level;
+  document.getElementById('t-score').textContent=score.toLocaleString();
+  const tk=document.getElementById('t-kills');if(tk)tk.textContent=killCount;
+  document.getElementById('p-class-badge').textContent=classData.badge;
+  // passive hint
+  let ph='';
+  if(classKey==='warlord'){const _ft=skillsTaken.has('w_frenzy2')?3:4,_rem=_ft-(frenzyCount%_ft);ph=frenzyReady?'😤 FRENZY READY — next ⚔️ match ×3 dmg!':`Frenzy: ${_rem} more ⚔️ match${_rem===1?'':'es'} → ×3 dmg`;}
+  if(classKey==='sentinel')ph=`Shield: ${pShield} HP`;
+  if(classKey==='arcanist')ph=tripleReady?'⚡ TRIPLE CAST READY':`Triple: ${3-manaFullTurns} turns at full mana`;
+  if(classKey==='merchant')ph=`Bribery — 4+ gold match delays enemy (bank: ${goldBank}g, ${goldDelays} delay${goldDelays!==1?'s':''} used)`;
+  if(classKey==='wildcard'){const r=getSwapRange();ph=r>1?`Extended range ACTIVE (×${combo})`:`Extended range at combo ×${skillsTaken.has('wc_comboless')?1:2}`;}
+  if(classKey==='templar')ph='💧 gems deal '+(skillsTaken.has('t_blueatkbonus')?2:1)+' dmg each';
+  document.getElementById('p-passive').textContent=ph;
+  // player debuffs
+  const deb=document.getElementById('p-debuffs');
+  deb.innerHTML='';
+  if(playerPoison>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4ecb71';d.textContent=`🤢 Poisoned: ${playerPoison} stacks (${playerPoison} HP/turn)`;deb.appendChild(d);}
+  if(manaDrainTurns>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4a9eff';d.textContent=`🐟 Mana Drain: ${manaDrainTurns} turns remaining`;deb.appendChild(d);}
+  // move pips
+  for(let i=0;i<3;i++){const p=document.getElementById('mp'+i);if(p)p.className='move-pip'+(i<(3-movesLeft)?' used':'');}
+  // bp charges
+  updateBPUI();
+  updateSpellButtons();
+}
+
+function updateShardUI(){
+  const el=document.getElementById('t-shards');if(el)el.textContent=gcMeta.shards;
+  const tv=document.getElementById('title-shards-val');if(tv)tv.textContent=gcMeta.shards;
+  const md=document.getElementById('meta-shards-disp');if(md)md.textContent=gcMeta.shards;
+}
+
+function showMetaScreen(){
+  gcMeta=loadMeta();updateShardUI();
+  const g=document.getElementById('meta-grid');g.innerHTML='';
+  for(const upg of META_UPGRADES){
+    const lvl=gcMeta.upg[upg.id]||0;
+    const cost=upg.cost+Math.floor(lvl*upg.cost*0.5); // each level costs 50% more
+    const can=gcMeta.shards>=cost;
+    const card=document.createElement('div');
+    card.style.cssText='background:#0e1020;border:1px solid '+(can?'rgba(176,110,243,.5)':'#1e2340')+';border-radius:12px;padding:14px 16px;width:200px;text-align:center;opacity:'+(can?'1':'0.5');
+    card.innerHTML=`<div style="font-size:1.6rem;margin-bottom:5px">${upg.icon}</div>
+      <div style="font-family:\'Cinzel Decorative\',serif;font-size:.55rem;color:#c0c8e8;margin-bottom:4px">${upg.name}</div>
+      <div style="font-size:.65rem;color:#4a5070;margin-bottom:8px">${upg.desc}</div>
+      <div style="font-size:.65rem;color:#b06ef3;margin-bottom:6px">Level ${lvl}</div>
+      <button style="background:${can?'rgba(176,110,243,.2)':'rgba(255,255,255,.03)'};border:1px solid ${can?'#b06ef3':'#1e2340'};border-radius:7px;padding:5px 14px;color:${can?'#b06ef3':'#4a5070'};font-size:.65rem;cursor:${can?'pointer':'not-allowed'}"
+        onclick="buyMetaUpg('${upg.id}',${cost})">${can?'Buy — '+cost+' 💎':'Need '+cost+' 💎'}</button>`;
+    g.appendChild(card);
+  }
+  document.getElementById('meta-overlay').style.display='flex';
+}
+
+function buyMetaUpg(id,cost){
+  gcMeta=loadMeta();
+  if(gcMeta.shards<cost)return;
+  gcMeta.shards-=cost;
+  gcMeta.upg[id]=(gcMeta.upg[id]||0)+1;
+  saveMeta();updateShardUI();
+  showMetaScreen(); // refresh
+}
+function setBar(barId,valId,cur,max){
+  const pct=Math.max(0,Math.min(100,cur/max*100)).toFixed(1);
+  const b=document.getElementById(barId);if(b)b.style.width=pct+'%';
+  const v=document.getElementById(valId);if(v)v.textContent=`${Math.max(0,Math.round(cur))}/${Math.round(max)}`;
+}
+
+// ── SPELL LIST ────────────────────────────────────────
+function getSpells(){
+  const base=[
+    {id:'fireball',icon:'🔥',name:'Fireball',   cost:10,desc:'Deal 20 damage'},
+    {id:'mend',    icon:'✨',name:'Mend',        cost:8, desc:'Heal 22 HP'},
+    {id:'venom',   icon:'☠️',name:'Venom',       cost:20,desc:'Apply 2 poison stacks (max 6) — 2 dmg/stack/enemy turn'},
+    {id:'weaken',  icon:'🌀',name:'Weaken',      cost:12,desc:'Enemy ATK -40% for 2 turns'},
+  ];
+  if(classKey==='warlord'){base.splice(1,1);} // Bloodrage is now a board power, not a spell
+  if(classKey==='templar')return base; // all 4
+  const extra=skillsTaken.has('t_allspells');
+  return extra?base:base.slice(0,3);
+}
+function buildSpellList(){
+  const el=document.getElementById('spell-list');el.innerHTML='';
+  for(const sp of getSpells()){
+    const btn=document.createElement('button');
+    btn.className='ab-btn class-ab';btn.dataset.c=classData.color;btn.dataset.id=sp.id;
+    const disc=skillsTaken.has('a_discount')?2:0;
+    const cost=Math.max(1,sp.cost-disc);
+    btn.innerHTML=`${sp.icon} ${sp.name}<span class="ab-cost">${cost} MP</span>`;
+    btn.title=sp.desc;btn.onclick=()=>castSpell(sp.id);
+    el.appendChild(btn);
+  }
+}
+function updateSpellButtons(){
+  const disc=skillsTaken.has('a_discount')?2:0;
+  for(const sp of getSpells()){
+    const btn=document.querySelector(`[data-id="${sp.id}"]`);if(!btn)continue;
+    btn.disabled=player.mp<Math.max(1,sp.cost-disc)||(manaDrainTurns>0&&sp.id!='rage');
+  }
+}
+
+// ── BOARD POWERS ──────────────────────────────────────
+function buildBPList(){
+  const el=document.getElementById('bp-list');el.innerHTML='';
+  for(const[id,bp]of Object.entries(BP_DATA)){
+    if(id==='rage'&&classKey!=='warlord')continue; // Bloodrage is Warlord-exclusive
+    const btn=document.createElement('button');
+    btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>activateBP(id);
+    const locked=!bpUnlocked.has(id);
+    if(locked)btn.classList.add('locked');
+    const isDelete=(id==='delete');
+    const prog=document.createElement('div');prog.className='bp-progress';prog.id='bp-prog-'+id;
+    prog.style.width=isDelete?'100%':'0%';
+    const lbl=document.createElement('div');lbl.className='bp-label';
+    const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
+    chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
+    lbl.innerHTML=`${bp.icon} ${bp.name}`;lbl.appendChild(chargeSpan);
+    btn.appendChild(lbl);btn.appendChild(prog);btn.title=bp.desc;
+    el.appendChild(btn);
+  }
+}
+function updateBPUI(){
+  for(const[id,bp]of Object.entries(BP_DATA)){
+    const btn=document.getElementById('bp-'+id);if(!btn)continue;
+    const chg=document.getElementById('bp-chg-'+id);
+    const prog=document.getElementById('bp-prog-'+id);
+    const locked=!bpUnlocked.has(id);
+    btn.classList.toggle('locked',locked);
+    if(id==='delete'){
+      if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
+      if(prog)prog.style.width='100%';
+      btn.disabled=locked||deletePurgeAvail<=0;
+    } else {
+      const c=bpCharges[id]||0;const t=bp.threshold;
+      if(chg)chg.textContent=`${c} / ${t}`;
+      if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
+      btn.disabled=locked||c<t;
+    }
+    if(baState.mode===id)btn.classList.add('active');else btn.classList.remove('active');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  GEM CLICK
+// ═══════════════════════════════════════════════════════
+function clickGem(r,c){
+  if(resolving||transitioning)return;
+  if(baState.mode){handleBPTarget(r,c);return;}
+  if(movesLeft<=0)return;
+  const t=board[r][c];
+  if(t==='S'||t==='K'||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
+  if(enemy.mageShield&&!enemy.mageShieldOpen&&t==='S')return;
+
+  if(!selected){selected=[r,c];renderBoard();return;}
+  const[sr,sc]=selected;
+  if(sr===r&&sc===c){selected=null;renderBoard();return;}
+  const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
+  const range=getSwapRange();
+  if(dr>range||dc>range||(dr+dc===0)){selected=[r,c];renderBoard();return;}
+  selected=null;
+  doSwap(sr,sc,r,c);
+}
+
+// ═══════════════════════════════════════════════════════
+//  SWAP
+// ═══════════════════════════════════════════════════════
+async function doSwap(r1,c1,r2,c2){
+  resolving=true;setTurn('chain');
+  // Save originals so we can restore on undo (including wild adoption rollback)
+  const _orig1=board[r1][c1],_orig2=board[r2][c2];
+  [board[r1][c1],board[r2][c2]]=[board[r2][c2],board[r1][c1]];
+  renderBoard();await sleep(100);
+  // Wild gems adopt the best real color when swapped — pick whichever color creates the largest match
+  const _adoptedWilds=new Set();
+  if(board[r1][c1]==='W'){if(adoptWildColorInPlace(r1,c1))_adoptedWilds.add(`${r1},${c1}`);}
+  if(board[r2][c2]==='W'){if(adoptWildColorInPlace(r2,c2))_adoptedWilds.add(`${r2},${c2}`);}
+  const _swapKeys=new Set([`${r1},${c1}`,`${r2},${c2}`]);
+  const _triggered=findMatchRuns().filter(run=>run.cells.some(([r,c])=>_swapKeys.has(`${r},${c}`)));
+  const m=[...new Set(_triggered.flatMap(run=>run.cells.map(([r,c])=>`${r},${c}`)))].map(k=>k.split(',').map(Number));
+  if(!m.length){
+    // Restore originals (including any wild that adopted a color but found no match)
+    board[r1][c1]=_orig1;board[r2][c2]=_orig2;
+    renderBoard();resolving=false;setTurn('your');addLog('No match — swap undone.');return;
+  }
+  movesLeft--;
+  // 💎 Shard gem: award shards equal to match size when a Shard gem was involved in the swap
+  if((_orig1==='D'||_orig2==='D')&&m.length>0){
+    gcMeta.shards+=m.length;saveMeta();
+    addLog(`💎 Shard gem! +${m.length} Shards (total: ${gcMeta.shards})`,'xp');
+    floatTxt(`+${m.length} 💎`,'#b06ef3');updateShardUI();
+  }
+  // Convert any Shard gem that stayed on board (wasn't cleared) into a normal gem
+  if(_orig1==='D'&&board[r2]&&board[r2][c2]==='D'){const b=['R','B','G','Y','P'];board[r2][c2]=b[Math.floor(Math.random()*5)];}
+  if(_orig2==='D'&&board[r1]&&board[r1][c1]==='D'){const b=['R','B','G','Y','P'];board[r1][c1]=b[Math.floor(Math.random()*5)];}
+  try { await resolveMatches(m,0,_adoptedWilds); } catch(e){ console.error('resolveMatches:',e); }
+  // ALWAYS clear resolving — never leave the game locked
+  resolving=false;
+  if(transitioning){ setTurn('chain'); return; }
+  checkEggClusters();
+  if(movesLeft<=0){
+    try { await enemyTurn(); } catch(e){ console.error('enemyTurn:',e); }
+    resolving=false;
+    if(transitioning){ setTurn('chain'); return; }
+    movesLeft=3;
+    if(classKey==='arcanist'){
+      if(player.mp>=player.maxMp)manaFullTurns++;else{manaFullTurns=0;tripleReady=false;}
+      if(manaFullTurns>=3)tripleReady=true;
+    }
+    if(classKey==='templar'&&skillsTaken.has('t_mana_surge')&&player.mp>=player.maxMp){
+      dealEnemyDmg(2);addLog('⚡ Mana Surge: 2 dmg','atk');
+    }
+  }
+  renderAll();resolving=false;setTurn('your');
+}
+
+// ── BOMB GEM SYSTEM ───────────────────────────────────
+function bombBlastZone(cluster){
+  const cells=new Set();
+  if(cluster.length===1){
+    const[br,bc]=cluster[0];
+    cells.add(`${br},${bc}`);
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(dr===0&&dc===0)continue;
+      const nr=br+dr,nc=bc+dc;
+      if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS)cells.add(`${nr},${nc}`);
+    }
+  } else if(cluster.length===2){
+    const[r0,c0]=cluster[0],[r1,c1]=cluster[1];
+    if(r0===r1){
+      for(let c=0;c<COLS;c++){cells.add(`${r0},${c}`);cells.add(`${r1},${c}`);}
+    } else if(c0===c1){
+      for(let r=0;r<ROWS;r++){cells.add(`${r},${c0}`);cells.add(`${r},${c1}`);}
+    } else {
+      for(const[br,bc]of cluster){
+        cells.add(`${br},${bc}`);
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+          const nr=br+dr,nc=bc+dc;
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS)cells.add(`${nr},${nc}`);
+        }
+      }
+    }
+  } else {
+    for(const[br,bc]of cluster){
+      cells.add(`${br},${bc}`);
+      for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+        const nr=br+dr,nc=bc+dc;
+        if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS)cells.add(`${nr},${nc}`);
+      }
+    }
+  }
+  return cells;
+}
+
+async function resolveBombs(initialPositions){
+  const visitedBombs=new Set();
+  const toBlast=new Set();
+  const queue=[...initialPositions];
+  queue.forEach(([r,c])=>visitedBombs.add(`${r},${c}`));
+
+  while(queue.length){
+    const clusterQueue=[...queue];queue.length=0;
+    const processed=new Set();
+    while(clusterQueue.length){
+      const start=clusterQueue.shift();
+      const sk=`${start[0]},${start[1]}`;
+      if(processed.has(sk))continue;
+      const cluster=[];const bfsQ=[start];const bfsVisited=new Set([sk]);
+      while(bfsQ.length){
+        const[cr,cc]=bfsQ.shift();cluster.push([cr,cc]);processed.add(`${cr},${cc}`);
+        for(const[nr,nc]of[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]]){
+          const nk=`${nr},${nc}`;
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&board[nr][nc]==='K'&&!bfsVisited.has(nk)){
+            bfsVisited.add(nk);bfsQ.push([nr,nc]);
+            if(!visitedBombs.has(nk))visitedBombs.add(nk);
+          }
+        }
+      }
+      const zone=bombBlastZone(cluster);
+      zone.forEach(k=>toBlast.add(k));
+    }
+    for(const key of toBlast){
+      const[r,c]=key.split(',').map(Number);
+      if(board[r][c]==='K'&&!visitedBombs.has(key)){
+        visitedBombs.add(key);queue.push([r,c]);
+      }
+    }
+  }
+
+  if(toBlast.size===0)return;
+  const el=document.getElementById('board');
+  let blastCount=0;
+  for(const key of toBlast){
+    const[r,c]=key.split(',').map(Number);
+    if(board[r][c]!==null){
+      const idx=r*COLS+c;const g=el.children[idx];
+      if(g){g.style.filter='brightness(4)';g.classList.add('clearing');}
+      board[r][c]=null;blastCount++;
+    }
+  }
+  playSound('bomb');
+  addLog(`💣 BOOM! ${blastCount} cells blasted!`,'shape');
+  floatTxt('BOOM!','#ff6600');
+  await sleep(420);
+}
+
+// Bombs only detonate when gravity drops them adjacent to other bombs (cluster ≥ 2).
+// Chain reactions (a blast zone contains another bomb) are handled inside resolveBombs.
+async function detonateBombClusters(){
+  const visited=new Set(), toTrigger=[];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const k=`${r},${c}`;
+    if(board[r][c]==='K'&&!visited.has(k)){
+      const cluster=[],q=[[r,c]];visited.add(k);
+      while(q.length){
+        const[cr,cc]=q.shift();cluster.push([cr,cc]);
+        for(const[nr,nc]of[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]]){
+          const nk=`${nr},${nc}`;
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&board[nr][nc]==='K'&&!visited.has(nk)){
+            visited.add(nk);q.push([nr,nc]);
+          }
+        }
+      }
+      if(cluster.length>=2)toTrigger.push(...cluster);
+    }
+  }
+  if(!toTrigger.length)return;
+  await resolveBombs(toTrigger);
+  dropGems();
+  await detonateBombClusters(); // re-check in case gravity created new clusters
+}
+
+// ═══════════════════════════════════════════════════════
+//  MATCH RESOLUTION
+// ═══════════════════════════════════════════════════════
+// adoptedWildKeys: Set of "r,c" strings for positions that were W before adoption this match.
+// Those cells are tallied as both their adopted color AND as W (for Volatile/Wild Power bonuses).
+async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
+  if(!cells||!cells.length)return;
+  watchForStuck(); // reset stuck timer — proves we are actively working
+  const shape=detectShape(cells);
+  const tally={};
+  for(const[r,c]of cells){
+    const t=board[r][c];
+    const key=(typeof t==='object'&&t?.special==='egg')?null:t;
+    if(key!==null)tally[key]=(tally[key]||0)+1;
+    if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
+  }
+
+  // Check for White (N) row-break: need 4+ N in the match
+  let whiteBreakRows=[];
+  if((tally.N||0)>=4){
+    // find all rows that had N gems in this match
+    const rows=new Set(cells.filter(([r,c])=>board[r][c]==='N').map(([r])=>r));
+    whiteBreakRows=[...rows];
+  }
+
+  // Animate clear
+  const el=document.getElementById('board');
+  for(const[r,c]of cells){
+    const idx=r*COLS+c;const g=el.children[idx];
+    if(g)g.classList.add('clearing');
+    board[r][c]=null;
+  }
+  // NEW EGG MECHANIC: decrement counters of eggs adjacent to cleared cells
+  const _eggsSeen=new Set();
+  const _eggsToRemove=[];
+  for(const[r,c]of cells){
+    for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
+      const nk=`${nr},${nc}`;
+      if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&!_eggsSeen.has(nk)){
+        const cell=board[nr][nc];
+        if(typeof cell==='object'&&cell?.special==='egg'){
+          _eggsSeen.add(nk);
+          cell.counter--;
+          if(cell.counter<=0)_eggsToRemove.push([nr,nc]);
+        }
+      }
+    }
+  }
+  if(_eggsToRemove.length){
+    for(const[r2,c2]of _eggsToRemove){
+      const idx2=r2*COLS+c2;const g2=el.children[idx2];
+      if(g2)g2.classList.add('clearing');
+      board[r2][c2]=null;
+    }
+  }
+  await sleep(350);
+  if(_eggsToRemove.length){
+    playSound('egg');
+    dealEnemyDmg(_eggsToRemove.length*5);
+    addLog(`🥚 ${_eggsToRemove.length} egg(s) cracked! Dragon -${_eggsToRemove.length*5} HP!`,'shape');
+    floatTxt(`-${_eggsToRemove.length*5} HP`,'#f5c842');
+  }
+
+  // White row sweep
+  let sweepTally={};
+  if(whiteBreakRows.length){
+    for(const row of whiteBreakRows){
+      const swept=sweepRow(row);
+      for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
+    }
+    await sleep(200);
+  }
+
+  // Combo
+  const matchSize=cells.length+(Object.values(sweepTally).reduce((a,b)=>a+b,0));
+  if(matchSize>=4){
+    combo++;clearTimeout(comboTimer);
+    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();},4000);
+    updateComboBadge();
+    if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
+  }
+
+  // Shape bonus
+  let shapeMult=1;
+  if(shape){
+    shapeMult=shape.mult;showShape(shape.name);addLog(`${shape.icon} ${shape.name} ×${shape.mult}`,'shape');
+    if(shape.shards>0){gcMeta.shards+=shape.shards;saveMeta();addLog(`💎 +${shape.shards} Shards!`,'xp');updateShardUI();}
+  }
+
+  // Board power charges
+  const magnet=relics.some(r=>r.id==='magnet');
+  const chgAmt=Math.max(1,Math.floor(cells.length/3))*(magnet?2:1);
+  for(const k of Object.keys(bpCharges))bpCharges[k]=Math.min(bpCharges[k]+chgAmt,99);
+
+  // Apply gem effects
+  const allTally={...tally};
+  for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
+  const bigMatch=cells.length>=4;
+  applyEffects(allTally,shapeMult,bigMatch);
+  playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
+
+  // Wild contagion
+  if(tally.W&&skillsTaken.has('wc_contagion')){
+    for(let i=0;i<(tally.W||0);i++){
+      if(Math.random()<0.4){
+        const row=Math.floor(Math.random()*ROWS),col=Math.floor(Math.random()*COLS);
+        if(board[row][col]&&board[row][col]!=='S'&&board[row][col]!=='W'){
+          board[row][col]=['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
+          addLog('🌀 Wild contagion spreads!','shape');
+        }
+      }
+    }
+  }
+
+  const movedByGravity=dropGems();
+  // Wild gems that fell via gravity adopt the best real color if they form a match.
+  // Track which positions were adopted so they credit as W in the tally too.
+  const _gravityWilds=new Set();
+  for(const key of movedByGravity){
+    const[gr,gc]=key.split(',').map(Number);
+    if(board[gr][gc]==='W'){if(adoptWildColorInPlace(gr,gc))_gravityWilds.add(key);}
+  }
+  checkEggsAtBottom();
+  await detonateBombClusters(); // fires only if gravity dropped bombs into adjacency with other bombs
+  fillBoard(); // fills nulls with new gems; spawned gems intentionally NOT in allMoved
+  // BUG FIX: only physically fallen gems trigger cascades. Newly spawned gems appearing
+  // at the top of columns are random and should not auto-cascade with their neighbors —
+  // the player must create that match intentionally on a future move.
+  const allMoved=movedByGravity;
+  renderBoard();await sleep(260);
+
+  if(transitioning)return;
+  const next=findCascadeMatches(allMoved);
+  if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth+1,_gravityWilds);}
+}
+
+// ── White gem row sweep ─────────────────────────────
+function sweepRow(row){
+  const tally={};
+  const el=document.getElementById('board');
+  // Sweep left from match
+  for(let c=0;c<COLS;c++){
+    const t=board[row][c];
+    if(t==='S'||t==='K')break; // stops at stone/bomb
+    if(t&&t!==null&&typeof t!=='object'){
+      const k=t==='W'?'W':t;
+      tally[k]=(tally[k]||0)+1;
+      const idx=row*COLS+c;const g=el.children[idx];
+      if(g)g.classList.add('sweeping');
+      board[row][c]=null;
+    }
+  }
+  // also sweep right if no stone hit yet going left... actually sweep full row stopping at stones
+  // (already done above — we iterate full row, break at stone)
+  return tally;
+}
+
+// ═══════════════════════════════════════════════════════
+//  GEM EFFECT SUB-HANDLERS
+//  One function per gem colour, called from applyEffects().
+//  Keeping each handler isolated makes bugs easier to find.
+// ═══════════════════════════════════════════════════════
+
+function applyRedGems(tally, dmgMult){
+  // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
+  // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
+  // and respects the w_frenzy2 custom threshold.
+  if(!tally.R) return;
+  let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
+  if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
+  let frenzyFired = false;
+  if(classKey === 'warlord'){
+    const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
+    frenzyCount++;
+    if(frenzyCount % threshold === 0){ frenzyReady = true; addLog('😤 Frenzy charged!','sys'); }
+    if(frenzyReady){ dmg *= 3; frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
+    if(skillsTaken.has('w_berserker') && player.hp / player.maxHp < 0.4) dmg = Math.floor(dmg * 1.5);
+  }
+  if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 2;
+  dmg = Math.round(dmg * dmgMult);
+  dealEnemyDmg(dmg);
+  addLog(`⚔️ ${tally.R} Attack → ${dmg} dmg` + (dmgMult > 1 ? ` ×${dmgMult.toFixed(1)}` : ''), 'atk');
+  // BUG FIX: Cleave now fires iff frenzy actually triggered this match (any source)
+  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(5); addLog('⚔️ Cleave: +5 dmg','atk'); }
+  score += dmg * 10;
+}
+
+function applyBlueGems(tally){
+  if(!tally.B) return;
+  const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
+    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0)
+    + (spellChainBonus ? 3 : 0);
+  if(manaDrainTurns <= 0) player.mp = Math.min(player.maxMp, player.mp + manaGain);
+  if(classKey === 'templar'){
+    const bd = (skillsTaken.has('t_blueatkbonus') ? 2 : 1) * tally.B;
+    dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
+  }
+  if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
+  if(classKey === 'arcanist' && skillsTaken.has('a_chain')) spellChainBonus = true;
+  addLog(`💧 ${tally.B} Mana → +${manaGain} MP` + (manaDrainTurns > 0 ? ' (blocked!)' : ''), 'mana');
+  score += manaGain * 5;
+}
+
+function applyGreenGems(tally){
+  if(!tally.G) return;
+  let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
+  if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
+  if(classKey === 'sentinel'){
+    const overflow = Math.max(0, player.hp + heal - player.maxHp);
+    if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
+  }
+  player.hp = Math.min(player.maxHp, player.hp + heal);
+  // Each green gem removes one player poison stack
+  if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - tally.G); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
+  addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
+  score += heal * 8;
+}
+
+function applyYellowGems(tally, mult, bigMatch=false){
+  if(!tally.Y) return;
+  // BALANCE: base gold 3→2, greed relic 6→4 (was too generous)
+  let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
+    + (skillsTaken.has('m_goldbonus') ? tally.Y * 1 : 0)
+    + tally.Y * metaGold;
+  if(classKey === 'merchant'){
+    const cappedMult = Math.min(mult, 2.5); // cap so late combos don't explode gold
+    gold = Math.round(gold * cappedMult);
+    if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
+    // Delay passive only counts on big matches (4+ gems) — each cascade level evaluated independently
+    if(tally.Y >= 4){
+      goldBank += gold;
+      const thresh = skillsTaken.has('m_golddelay2') ? 8 : 10;
+      const newD = Math.floor(goldBank / thresh) - goldDelays;
+      if(newD > 0){ enemy.timer += newD; goldDelays += newD; addLog(`💰 Bribery! Enemy delayed +${newD} turn${newD!==1?'s':''}!`,'gold'); }
+    }
+  }
+  if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
+  player.gold += gold;
+  if(gold>0)playSound('gold');
+  addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
+  score += gold * 6;
+}
+
+function applyPurpleGems(tally, dmgMult){
+  if(!tally.P) return;
+  // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
+  let xp = (tally.P * 2 + tally.P * metaXp) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
+  if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
+  if(classKey === 'arcanist' && skillsTaken.has('a_manaburn')){
+    dealEnemyDmg(tally.P * 2); addLog(`💜 Mana Burn: ${tally.P * 2} dmg`,'atk');
+  }
+  player.xp += xp;
+  addLog(`🔮 ${tally.P} XP → +${Math.round(xp)}` + (consumableBonuses.xpBoost?' 📖':''),'xp');
+  score += xp * 4;
+  checkLevelUp();
+}
+
+function applyWhiteGems(tally){
+  if(!tally.N) return;
+  if(tally.N < 4) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
+  else addLog(`❄️ White row-break triggered!`,'shape');
+  if(relics.some(r=>r.id==='icepick') && tally.N >= 4){
+    const swept = Object.values(tally).reduce((a,b) => a+b, 0);
+    dealEnemyDmg(swept); addLog(`🧊 Ice Pick: +${swept} dmg from row break!`,'atk');
+  }
+}
+
+function applyWildGems(tally){
+  if(!tally.W) return;
+  if(relics.some(r=>r.id==='volatile')){ dealEnemyDmg(tally.W * 7); addLog(`💥 Volatile: ${tally.W * 7} dmg`,'atk'); }
+  if(skillsTaken.has('wc_wildpower')){ dealEnemyDmg(tally.W * 3); addLog(`🌀 Wild Power: ${tally.W * 3} dmg`,'atk'); }
+}
+
+function applyEggClear(tally){
+  if(!tally.egg) return;
+  addLog(`🥚 Eggs cleared: ${tally.egg}!`,'shape');
+  dealEnemyDmg(tally.egg * 5);
+}
+
+function applyMageShieldTracking(tally){
+  if(!enemy.mageShield || enemy.mageShieldOpen) return;
+  const cleared = tally[enemy.mageShieldColor] || 0;
+  if(cleared <= 0) return;
+  enemy.mageShieldProgress += cleared;
+  addLog(`🔵 Shield progress: ${enemy.mageShieldProgress}/${enemy.mageShieldGoal}`,'sys');
+  if(enemy.mageShieldProgress >= enemy.mageShieldGoal){
+    enemy.mageShieldOpen = true; enemy.mageShieldOpenTurns = 3;
+    addLog(`💥 Color Shield BROKEN! ${enemy.name} is vulnerable for 3 turns!`,'shape');
+    floatTxt('SHIELD BROKEN!','#f5c842');
+  }
+}
+
+// ─────────────────────────────────────────────────────
+//  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
+// ─────────────────────────────────────────────────────
+function applyEffects(tally, shapeMult, bigMatch){
+  const mult    = Math.max(1, combo) * shapeMult;
+  const dmgMult = mult * (relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1);
+
+  applyRedGems   (tally, dmgMult);
+  applyBlueGems  (tally);
+  applyGreenGems (tally);
+  applyYellowGems(tally, mult, bigMatch);
+  applyPurpleGems(tally, dmgMult);
+  applyWhiteGems (tally);
+  applyWildGems  (tally);
+  applyEggClear  (tally);
+
+  // BUG FIX: reset enemy colossus heal streak on any 4+ match (was using orphaned global)
+  if(bigMatch) enemy.colossusNoHitTurns = 0;
+
+  // Wild contagion (needs live board access — stays in applyEffects)
+  if(tally.W && skillsTaken.has('wc_contagion')){
+    for(let i = 0; i < tally.W; i++){
+      if(Math.random() < 0.4){
+        const row = Math.floor(Math.random() * ROWS), col = Math.floor(Math.random() * COLS);
+        if(board[row][col] && board[row][col] !== 'S' && board[row][col] !== 'W'){
+          board[row][col] = ['R','B','G','Y','P','N'][Math.floor(Math.random() * 6)];
+          addLog('🌀 Wild contagion spreads!','shape');
+        }
+      }
+    }
+  }
+
+  applyMageShieldTracking(tally);
+  // playSound removed — sound is called in resolveMatches where cascadeDepth is in scope
+  updateUI();
+  checkEnemyDead();
+}
+
+function dealEnemyDmg(dmg){
+  if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
+  if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
+  enemy.hp=Math.max(0,enemy.hp-dmg);
+}
+
+function checkEnemyDead(){
+  if(enemy.hp<=0&&!transitioning){
+    transitioning=true;
+    resolving=false; // clear immediately so no concurrent chain races enemyDefeated
+    clearTimeout(stuckTimer);
+    const btn=document.getElementById('unlock-btn');if(btn)btn.style.display='none';
+    setTimeout(enemyDefeated,350);
+  }
+}
+
+// ── MATCH DETECTION ───────────────────────────────────
+// findMatchRuns() is the single source of truth.
+// It returns every match as a labelled { color, cells:[[r,c],...] } object.
+// Both findMatches() and findCascadeMatches() call this so they always agree
+// on what counts as a run.
+//
+// ROOT-CAUSE FIX for the "random gems clearing" bug:
+// The old findCascadeMatches did a color-blind BFS over all match cells.
+// Two runs of DIFFERENT colors that happened to be adjacent (e.g. R R W | B B B)
+// would be bridged by the shared wild gem cell and merged into one super-run.
+// If any cell in that super-run was touched by a falling gem, ALL of them cleared —
+// including the completely unrelated color on the other side of the wild gem.
+// The fix: keep runs as separate objects and never merge across color boundaries.
+
+// Wild gems (W) are inert when sitting statically on the board.
+// They only participate in matches after being SWAPPED by the player or FALLEN via gravity,
+// in which case adoptWildColorInPlace() converts them to the best real color first.
+function findMatchRuns(){
+  const runs=[];
+
+  // ── horizontal ──
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS-2;c++){
+      const t=board[r][c];
+      if(!t||t==='S'||t==='K'||t==='D'||typeof t==='object'||t==='W')continue;
+      if(board[r][c+1]===t && board[r][c+2]===t){
+        let e=c+2;
+        while(e+1<COLS&&board[r][e+1]===t)e++;
+        const cells=[];
+        for(let x=c;x<=e;x++)cells.push([r,x]);
+        runs.push({color:t,cells});
+        c=e;
+      }
+    }
+  }
+
+  // ── vertical ──
+  for(let c=0;c<COLS;c++){
+    for(let r=0;r<ROWS-2;r++){
+      const t=board[r][c];
+      if(!t||t==='S'||t==='K'||t==='D'||typeof t==='object'||t==='W')continue;
+      if(board[r+1][c]===t && board[r+2][c]===t){
+        let e=r+2;
+        while(e+1<ROWS&&board[e+1][c]===t)e++;
+        const cells=[];
+        for(let y=r;y<=e;y++)cells.push([y,c]);
+        runs.push({color:t,cells});
+        r=e;
+      }
+    }
+  }
+
+  return runs;
+}
+
+// Adopts the best real color for a wild gem at (r,c) — whichever color produces the
+// largest combined match. Returns true if adopted, false if no match possible (stays W).
+function adoptWildColorInPlace(r,c){
+  if(board[r][c]!=='W')return false;
+  const colors=['R','B','G','Y','P','N'];
+  let bestColor=null,bestSize=0;
+  for(const col of colors){
+    board[r][c]=col;
+    const runs=findMatchRuns();
+    const size=runs.filter(run=>run.cells.some(([cr,cc])=>cr===r&&cc===c))
+                    .reduce((s,run)=>s+run.cells.length,0);
+    if(size>bestSize){bestSize=size;bestColor=col;}
+  }
+  board[r][c]=bestColor||'W';
+  return bestSize>0;
+}
+
+// findCascadeMatches: returns only cells from runs that contain at least one
+// gem that actually moved (fell or was freshly spawned). Each run is kept or
+// discarded as an atomic unit — runs of different colors are never merged.
+function findCascadeMatches(movedCells){
+  if(!movedCells||movedCells.size===0)return [];
+  const runs=findMatchRuns();
+  const kept=new Set();
+  for(const run of runs){
+    if(run.cells.some(([r,c])=>movedCells.has(`${r},${c}`))){
+      run.cells.forEach(([r,c])=>kept.add(`${r},${c}`));
+    }
+  }
+  return[...kept].map(k=>k.split(',').map(Number));
+}
+
+// findMatches: flat deduplicated list of all matched cells (used for the
+// initial post-swap match check and for resolveMatches).
+function findMatches(){
+  const runs=findMatchRuns();
+  const seen=new Set();
+  const cells=[];
+  for(const run of runs){
+    for(const[r,c]of run.cells){
+      const k=`${r},${c}`;
+      if(!seen.has(k)){seen.add(k);cells.push([r,c]);}
+    }
+  }
+  return cells;
+}
+
+// ── DROP & FILL ───────────────────────────────────────
+function dropGems(){
+  // Returns a Set of "row,col" strings for every cell that moved during gravity
+  const moved=new Set();
+  for(let c=0;c<COLS;c++){
+    let w=ROWS-1;
+    for(let r=ROWS-1;r>=0;r--){
+      if(board[r][c]!==null){
+        if(w!==r){
+          board[w][c]=board[r][c];
+          board[r][c]=null;
+          moved.add(`${w},${c}`); // this cell received a falling gem
+        }
+        w--;
+      }
+    }
+    while(w>=0){board[w][c]=null;w--;}
+  }
+  return moved;
+}
+function fillBoard(){
+  // Returns a Set of "row,col" strings for every cell that was filled with a new gem
+  const spawned=new Set();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(board[r][c]===null){board[r][c]=randGem();spawned.add(`${r},${c}`);}
+  }
+  return spawned;
+}
+
+// ── SHAPE DETECT ─────────────────────────────────────
+function detectShape(cells){
+  if(cells.length<4)return null;
+  const s=new Set(cells.map(([r,c])=>`${r},${c}`));
+  const has=(r,c)=>s.has(`${r},${c}`);
+  // Plus shape — perpendicular in both directions from middle cell
+  for(let r=0;r<ROWS;r++)for(let c=1;c<COLS-1;c++){
+    if(has(r,c-1)&&has(r,c)&&has(r,c+1)&&has(r-1,c)&&has(r+1,c))return{name:'PLUS SHAPE',icon:'➕',mult:2.5,shards:5};
+  }
+  // T-shape — 3-in-a-line with perpendicular off the middle cell
+  for(let r=0;r<ROWS;r++)for(let c=1;c<COLS-1;c++){
+    if(has(r,c-1)&&has(r,c)&&has(r,c+1)&&(has(r-1,c)||has(r+1,c)))return{name:'T-SHAPE',icon:'✦',mult:2.0,shards:3};
+  }
+  for(let r=1;r<ROWS-1;r++)for(let c=0;c<COLS;c++){
+    if(has(r-1,c)&&has(r,c)&&has(r+1,c)&&(has(r,c-1)||has(r,c+1)))return{name:'T-SHAPE',icon:'✦',mult:2.0,shards:3};
+  }
+  // L-shape — 3-in-a-line with perpendicular off one END (T already caught middle case)
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){
+    if(has(r,c)&&has(r,c+1)&&has(r,c+2)){
+      if(has(r-1,c)||has(r+1,c))return{name:'L-SHAPE',icon:'📐',mult:1.7,shards:2};
+      if(has(r-1,c+2)||has(r+1,c+2))return{name:'L-SHAPE',icon:'📐',mult:1.7,shards:2};
+    }
+  }
+  for(let r=0;r<ROWS-2;r++)for(let c=0;c<COLS;c++){
+    if(has(r,c)&&has(r+1,c)&&has(r+2,c)){
+      if(has(r,c-1)||has(r,c+1))return{name:'L-SHAPE',icon:'📐',mult:1.7,shards:2};
+      if(has(r+2,c-1)||has(r+2,c+1))return{name:'L-SHAPE',icon:'📐',mult:1.7,shards:2};
+    }
+  }
+  if(cells.length>=6)return{name:'LONG CHAIN',icon:'⛓️',mult:1.6,shards:2};
+  if(cells.length>=4)return{name:'4-MATCH',icon:'⚡',mult:1.3,shards:0};
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENEMY TURN
+// ═══════════════════════════════════════════════════════
+async function enemyTurn(){
+  watchForStuck(); // reset timer — enemy turn is legitimate activity
+  setTurn('enemy');addLog(`— ${enemy.name}'s turn —`,'sys');await sleep(450);
+  if(transitioning)return;
+  enemy.turnsAlive++;
+  // berserk
+  if(enemy.berserk&&!enemy.berserkTriggered&&enemy.turnsAlive>=enemy.berserkAt){
+    enemy.berserkTriggered=true;enemy.atk+=enemy.berserkBonus;enemy.turns=Math.max(1,enemy.turns-1);
+    addLog(`💢 ${enemy.name} BERSERK! ATK +${enemy.berserkBonus}!`,'shape');
+  }
+  // poison tick on enemy
+  if(poisonStacks>0){
+    enemy.hp-=poisonStacks*2;addLog(`☠️ Poison: -${poisonStacks*2} HP to enemy`,'atk');
+    if(enemy.hp<=0){enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);setTimeout(enemyDefeated,200);return;}
+  }
+  // Dragon: lay eggs
+  if(enemy.id==='dragon'&&enemy.turnsAlive%enemy.eggTimer===0){
+    layEggs(Math.min(5,1+(enemy.eggBonus||0)));
+  }
+  // Bat: column corruption
+  if(enemy.id==='bat'&&enemy.turnsAlive%3===0){
+    batCorruptColumn();
+  }
+  // Stone Shaper: converts random gems to stones every 2 turns
+  if(enemy.petrify&&enemy.turnsAlive%enemy.petrifyEvery===0){
+    let petrified=0;
+    for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
+      const pr=Math.floor(Math.random()*ROWS),pc=Math.floor(Math.random()*COLS);
+      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
+        board[pr][pc]='S';petrified++;
+      }
+    }
+    if(petrified){addLog(`⛰️ Stone Shaper petrifies ${petrified} gems! Use Smash Stone to clear them.`,'warn');renderBoard();}
+  }
+  // Mage shield refresh
+  if(enemy.mageShield&&enemy.mageShieldOpen){
+    enemy.mageShieldOpenTurns--;
+    if(enemy.mageShieldOpenTurns<=0){pickNewMageColor();addLog(`🔵 ${enemy.name}'s shield returns as a new color!`,'warn');}
+  }
+  // Colossus heal
+  if(enemy.colossus){
+    enemy.colossusNoHitTurns=(enemy.colossusNoHitTurns||0)+1;
+    if(enemy.colossusNoHitTurns>=enemy.healThreshold){
+      const healAmt=Math.floor(enemy.maxHp*enemy.healAmt);
+      enemy.hp=Math.min(enemy.maxHp,enemy.hp+healAmt);
+      enemy.colossusNoHitTurns=0;
+      addLog(`🗿 Stone Colossus heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
+    }
+  }
+  // weaken decay
+  if(enemy.weakenTurns>0)enemy.weakenTurns--;
+  // attack
+  // playerTookDmg tracks net HP damage this turn for the Sentinel 'Unbreakable' passive
+  let playerTookDmg = 0;
+  enemy.timer--;
+  if(enemy.timer<=0){
+    let dmg=enemy.atk;
+    if(enemy.weakenTurns>0)dmg=Math.floor(dmg*0.6);
+    // Poison Lizard: apply player poison
+    if(enemy.id==='lizard'||enemy.poisonPlayer){
+      playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
+      addLog(`🦎 ${enemy.name} poisons you! +${enemy.poisonAmt} stacks (${playerPoison} total)`,'warn');
+    }
+    // Mana Fish: drain mana
+    if(enemy.id==='fish'||enemy.manaDrain){
+      player.mp=Math.floor(player.mp/2);manaDrainTurns=enemy.drainTurns;
+      addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
+    }
+    // Gold armor
+    if(goldArmorAvail&&classKey==='merchant'){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    // pShield absorb
+    if(pShield>0){
+      const absorbed=Math.min(pShield,dmg);
+      if(classKey==='sentinel'){
+        const sd=skillsTaken.has('s_shieldburst')?absorbed:Math.floor(absorbed/2);
+        if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
+      }
+      pShield-=absorbed;dmg-=absorbed;
+      if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
+    }
+    if(relics.some(r=>r.id==='thorn')&&dmg>0){dealEnemyDmg(3);addLog('🌹 Thorn: 3 dmg back','atk');}
+    if(dmg>0){
+      player.hp=Math.max(0,player.hp-dmg);
+      playerTookDmg=dmg; // record for sentinel passive
+      playerHitsThisFight++;
+      flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
+    } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    enemy.timer=enemy.turns;
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+  }
+  // player poison tick
+  if(playerPoison>0){
+    player.hp=Math.max(0,player.hp-playerPoison);
+    playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
+    addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
+    if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+  }
+  // mana drain countdown
+  if(manaDrainTurns>0)manaDrainTurns--;
+  // BUG FIX: implement Sentinel 'Unbreakable' passive (s_colossus_passive)
+  // "Every 3 turns without taking 4+ dmg: heal 8 HP"
+  if(classKey==='sentinel'&&skillsTaken.has('s_colossus_passive')){
+    if(playerTookDmg>=4){
+      sentinelNoHitTurns=0;
+    } else {
+      sentinelNoHitTurns++;
+      if(sentinelNoHitTurns>=3){
+        player.hp=Math.min(player.maxHp,player.hp+8);
+        sentinelNoHitTurns=0;
+        addLog('🛡️ Unbreakable: +8 HP (3 turns without major damage)','heal');
+        floatTxt('+8 HP','#4ecb71');
+      }
+    }
+  }
+  updateUI();
+}
+
+// ── Dragon Eggs ───────────────────────────────────────
+function eggStartCounter(){
+  if(!enemy||enemy.id!=='dragon')return 3;
+  const pct=enemy.hp/enemy.maxHp;
+  if(pct>0.65)return 2;
+  if(pct>0.35)return 3;
+  return 4;
+}
+function layEggs(count){
+  let placed=0;
+  for(let attempt=0;attempt<80&&placed<count;attempt++){
+    const r=Math.floor(Math.random()*ROWS),c=Math.floor(Math.random()*COLS);
+    if(typeof board[r][c]==='string'&&board[r][c]!=='S'){
+      board[r][c]={special:'egg',type:'Y',counter:eggStartCounter()};placed++;
+    }
+  }
+  if(placed)addLog(`🥚 Dragon lays ${placed} egg(s)! Clear adjacent gems to crack them!`,'warn');
+  renderBoard();
+}
+function tickEggs(){
+  let hatched=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(typeof board[r][c]==='object'&&board[r][c]?.special==='egg'){
+      board[r][c].timer--;
+      if(board[r][c].timer<=0){
+        hatched++;
+        player.hp=Math.max(0,player.hp-15);
+        // convert neighbors to eggs
+        [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc])=>{
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&Math.random()<0.5){
+            board[nr][nc]={special:'egg',type:'Y',timer:3};
+          }
+        });
+        board[r][c]=randGem();
+      }
+    }
+  }
+  if(hatched){flashPlayerHit(hatched*15);addLog(`💥 ${hatched} egg(s) hatched! -${hatched*15} HP!`,'atk');}
+}
+
+function checkEggsAtBottom(){
+  let hit=false;
+  for(let c=0;c<COLS;c++){
+    const cell=board[ROWS-1][c];
+    if(typeof cell==='object'&&cell?.special==='egg'){
+      board[ROWS-1][c]=null;
+      player.mp=Math.floor(player.mp/2);
+      const dmg=enemy?enemy.atk:10;
+      player.hp=Math.max(0,player.hp-dmg);
+      flashPlayerHit(dmg);
+      addLog(`💥 Egg reached the bottom! Dragon strikes! -${dmg} HP, mana halved!`,'atk');
+      floatTxt('EGG ESCAPED!','#e84545');
+      hit=true;
+    }
+  }
+  // renderBoard intentionally removed — resolveMatches calls it after fillBoard() runs
+  if(hit){if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}}
+}
+function checkEggClusters(){
+  if(!enemy||enemy.id!=='dragon')return;
+  const eggCells=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+    if(typeof board[r][c]==='object'&&board[r][c]?.special==='egg')eggCells.push([r,c]);
+  if(eggCells.length<3)return;
+  const eggSet=new Set(eggCells.map(([r,c])=>`${r},${c}`));
+  const visited=new Set();
+  let totalAttacks=0;
+  for(const[r,c]of eggCells){
+    const key=`${r},${c}`;
+    if(visited.has(key))continue;
+    const cluster=[];const q=[[r,c]];visited.add(key);
+    while(q.length){
+      const[cr,cc]=q.shift();cluster.push([cr,cc]);
+      for(const[nr,nc]of[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]]){
+        const nk=`${nr},${nc}`;
+        if(!visited.has(nk)&&eggSet.has(nk)){visited.add(nk);q.push([nr,nc]);}
+      }
+    }
+    if(cluster.length>=3)totalAttacks+=cluster.length;
+  }
+  if(totalAttacks>0){
+    const dmg=enemy.atk*totalAttacks;
+    player.hp=Math.max(0,player.hp-dmg);
+    flashPlayerHit(dmg);
+    addLog(`🐉 Egg cluster! Dragon strikes ${totalAttacks}×! -${dmg} HP!`,'atk');
+    floatTxt(`-${dmg} HP`,'#e84545');
+    updateUI();
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}
+  }
+}
+// ── Cave Bat corruption ───────────────────────────────
+function batCorruptColumn(){
+  const col=Math.floor(Math.random()*COLS);
+  addLog(`🦇 Cave Bat targets column ${col+1}! Every other gem turns to stone!`,'warn');
+  for(let r=0;r<ROWS;r+=2){
+    if(typeof board[r][col]==='string'&&board[r][col]!=='S')board[r][col]='S';
+  }
+  renderBoard();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SPELLS
+// ═══════════════════════════════════════════════════════
+async function castSpell(id){
+  if(resolving||transitioning)return;
+  if(movesLeft<=0)return; // spell casting costs a move
+  const disc=skillsTaken.has('a_discount')?2:0;
+  const spells=getSpells();const sp=spells.find(s=>s.id===id);if(!sp)return;
+  const cost=Math.max(1,sp.cost-disc);
+  if(player.mp<cost){addLog('Not enough mana!');return;}
+  let casts=1;
+  const castCount=skillsTaken.has('a_quadcast')?4:3;
+  if(classKey==='arcanist'&&tripleReady){casts=castCount;tripleReady=false;manaFullTurns=0;addLog(`⚡ TRIPLE CAST! (×${castCount})`,'shape');}
+  for(let i=0;i<casts;i++){
+    if(player.mp<cost)break;
+    player.mp-=cost;playSound('spell');spellChainBonus=false;
+    if(id==='fireball'){const d=20+(skillsTaken.has('a_overload')&&player.mp+cost>=player.maxMp?8:0);dealEnemyDmg(d);addLog(`🔥 Fireball! ${d} dmg`,'atk');flashEnemy();}
+    if(id==='mend'){
+      const _mheal=22;
+      if(classKey==='sentinel'){
+        const _mov=Math.max(0,player.hp+_mheal-player.maxHp);
+        if(_mov>0){pShield=Math.min(maxShield,pShield+_mov);addLog(`🛡️ Mend overheal → +${_mov} shield`,'heal');}
+      }
+      player.hp=Math.min(player.maxHp,player.hp+_mheal);addLog('✨ Mend: +22 HP','heal');
+    }
+    if(id==='venom'){poisonStacks=Math.min(6,poisonStacks+2);addLog(`☠️ Venom: ${poisonStacks} stacks (${poisonStacks*2}/turn max 6)`,'atk');}
+    if(id==='weaken'){enemy.weakenTurns=(enemy.weakenTurns||0)+2;addLog('🌀 Weaken: ATK -40% × 2 turns','sys');}
+  }
+  checkEnemyDead();
+  if(transitioning){updateUI();return;} // enemy just died — don't burn the move
+  // Spell costs one of the player's 3 moves
+  movesLeft--;
+  updateUI();
+  if(movesLeft<=0){
+    resolving=true;
+    try{await enemyTurn();}catch(e){console.error('enemyTurn after spell:',e);}
+    resolving=false;
+    if(!transitioning){
+      movesLeft=3;
+      if(classKey==='arcanist'){
+        if(player.mp>=player.maxMp)manaFullTurns++;else{manaFullTurns=0;tripleReady=false;}
+        if(manaFullTurns>=3)tripleReady=true;
+      }
+      renderAll();setTurn('your');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOARD POWERS
+// ═══════════════════════════════════════════════════════
+function activateBP(id){
+  if(resolving||transitioning)return;
+  if(!bpUnlocked.has(id))return;
+  if(id==='rage'){
+    if(classKey!=='warlord')return;
+    const thresh=BP_DATA.rage.threshold;
+    if((bpCharges.rage||0)<thresh)return;
+    bpCharges.rage=0;frenzyReady=true;
+    addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
+    floatTxt('BLOODRAGE!','#e84545');
+    updateBPUI();return;
+  }
+  if(id==='delete'){
+    if(deletePurgeAvail<=0)return;
+    deletePurgeAvail--;
+    let count={R:0,B:0,G:0,Y:0,P:0,N:0};
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(count[board[r][c]]!==undefined)count[board[r][c]]++;
+    let cols=[Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[0]];
+    if(skillsTaken.has('m_purge2'))cols.push(Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[1]);
+    for(const col of cols){
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===col)board[r][c]=null;
+      addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
+    }
+    dropGems();fillBoard();renderBoard();updateBPUI();return;
+  }
+  const thresh=BP_DATA[id].threshold;
+  if((bpCharges[id]||0)<thresh)return;
+  if(baState.mode===id){baState.mode=null;baState.extSrc=null;selected=null;renderBoard();updateBPUI();return;}
+  bpCharges[id]=0;baState.mode=id;baState.extSrc=null;selected=null;
+  const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Click gem to cycle color',
+               smash:'🔨 Click a Stone to break it',inject:'💉 Click center of 3×3 region'};
+  addLog(hints[id]||'','sys');renderBoard();updateBPUI();
+}
+
+function handleBPTarget(r,c){
+  const mode=baState.mode;
+  if(mode==='extend'){
+    if(!baState.extSrc){
+      if(board[r][c]==='S'||typeof board[r][c]==='object')return;
+      baState.extSrc=[r,c];addLog(`🔀 Source: ${GEM_ICONS[board[r][c]]} — click target (3-tile range)`,'sys');renderBoard();return;
+    }
+    const[sr,sc]=baState.extSrc;
+    if(sr===r&&sc===c){baState.extSrc=null;renderBoard();return;}
+    const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
+    if(dr>3||dc>3){addLog('Too far — max 3 tiles');return;}
+    baState.mode=null;baState.extSrc=null;updateBPUI();doSwap(sr,sc,r,c);return;
+  }
+  if(mode==='recolor'){
+    if(board[r][c]==='S'||board[r][c]==='K'||board[r][c]==='W'||typeof board[r][c]==='object'){addLog("Can't recolor that");return;}
+    const cols=['R','B','G','Y','P','N'];
+    board[r][c]=cols[(cols.indexOf(board[r][c])+1)%cols.length];
+    baState.mode=null;addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();return;
+  }
+  if(mode==='smash'){
+    if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
+    // Set the stone cell to null first, then let the column drop naturally
+    board[r][c]=null;
+    // Drop: shift everything above this cell down by one
+    for(let row=r;row>0;row--){
+      board[row][c]=board[row-1][c];
+      board[row-1][c]=null;
+    }
+    // Fill any remaining nulls from the top
+    fillBoard();
+    baState.mode=null;
+    addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
+    renderBoard();updateBPUI();return;
+  }
+  if(mode==='inject'){
+    const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
+    // Selected gem always changes; each other gem in 3×3 has 11% chance (no stones/bombs/eggs)
+    board[r][c]=col;let placed=1;
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(dr===0&&dc===0)continue;
+      const nr=r+dr,nc=c+dc;
+      if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS){
+        const cell=board[nr][nc];
+        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;}
+      }
+    }
+    baState.mode=null;addLog(`💉 Injected ${placed} ${GEM_ICONS[col]} gem${placed!==1?'s':''}!`,'shape');renderBoard();updateBPUI();return;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  LEVEL UP & SKILL TREE
+// ═══════════════════════════════════════════════════════
+function checkLevelUp(){
+  while(player.xp>=player.xpNext){
+    player.xp-=player.xpNext;player.level++;
+    player.maxHp+=15+metaLvlHp*2;player.hp=Math.min(player.maxHp,player.hp+(15+metaLvlHp*2));
+    player.maxMp+=5;player.xpNext=Math.floor(player.xpNext*1.6); // BALANCE: 1.45→1.6 steeper curve
+    addLog(`⬆️ Level ${player.level}! +10 HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
+    // BALANCE: skill point every 3 levels (was 2 — too frequent)
+    if(player.level>=4&&(player.level-4)%3===0){
+      const tier=Math.floor((player.level-2)/2);
+      const tree=SKILL_TREES[classKey];
+      if(tier<tree.length)pendingSkillTiers.push(tier);
+    }
+  }
+}
+
+function showNextSkillTier(){
+  if(!pendingSkillTiers.length)return;
+  const tier=pendingSkillTiers.shift();
+  const tree=SKILL_TREES[classKey];
+  if(!tree||tier>=tree.length)return;
+  const opts=tree[tier];
+  document.getElementById('ov-title').textContent='Level Up!';
+  document.getElementById('ov-title').style.color='var(--purple)';
+  document.getElementById('ov-sub').textContent=`Choose an upgrade (Tier ${tier+1} of ${tree.length}):`;
+  document.getElementById('ov-grid').innerHTML='';
+  document.getElementById('ov-btn').style.display='none';
+  document.getElementById('ov-skill').style.display='flex';
+  const sg=document.getElementById('ov-skill');sg.innerHTML='';
+  const row=document.createElement('div');row.className='skill-row';
+  for(const sk of opts){
+    const taken=skillsTaken.has(sk.id);
+    const card=document.createElement('div');
+    card.className='skill-card'+(taken?' taken':'');
+    card.innerHTML=`<div class="sk-icon">${sk.icon}</div><div class="sk-name">${sk.name}</div><div class="sk-desc">${sk.desc}</div>`;
+    if(!taken)card.onclick=()=>pickSkill(sk,tier);
+    row.appendChild(card);
+  }
+  sg.appendChild(row);
+  overlayMode='skill';document.getElementById('overlay').style.display='flex';
+}
+
+function pickSkill(sk,tier){
+  skillsTaken.add(sk.id);
+  applySkill(sk.id);
+  addLog(`🌟 Skill: ${sk.name}!`,'xp');
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('ov-skill').style.display='none';
+  buildSpellList();buildBPList();
+  // show next pending tier if any
+  if(pendingSkillTiers.length)setTimeout(showNextSkillTier,300);
+}
+
+function applySkill(id){
+  if(id==='a_discount'){}// handled in getSpells cost calc
+  if(id==='a_mpbonus'){player.maxMp+=15;addLog('+15 max mana','sys');}
+  if(id==='s_shieldmax'){maxShield=80;}
+  if(id==='s_colossus_passive'){}// passive, handled in enemy turn
+  if(id==='m_buy_cheap'){}// handled in reward screen
+  if(id==='m_goldarmor'){goldArmorAvail=true;}
+  // unlock board powers
+  const unlockMap={
+    w_unlock_smash:'smash',w_unlock_extend:'extend',
+    s_unlock_recolor:'recolor',s_unlock_inject:'inject',
+    a_unlock_delete:'delete',a_unlock_smash:'smash',
+    m_unlock_inject:'inject',m_unlock_recolor:'recolor',
+    wc_unlock_inject:'inject',wc_unlock_delete:'delete',
+    t_unlock_smash:'smash',t_unlock_recolor:'recolor',
+    t_allspells:'allspells',
+  };
+  if(unlockMap[id]&&unlockMap[id]!=='allspells')bpUnlocked.add(unlockMap[id]);
+  if(id==='t_allspells'){buildSpellList();}
+}
+
+// ═══════════════════════════════════════════════════════
+//  VICTORY / DEFEAT
+// ═══════════════════════════════════════════════════════
+function enemyDefeated(){
+  resolving=false;
+  killCount++;playSound('defeat');
+  if(currentNodeId!==null){const cn=mapData.nodes.find(n=>n.id===currentNodeId);if(cn)cn.completed=true;}
+  addLog(`🏆 ${enemy.name} defeated!`,'xp');
+  player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
+  score+=enemy.maxHp*20;checkLevelUp();updateUI();
+  // Show skill tiers first, then rewards
+  if(pendingSkillTiers.length){showNextSkillTier();return;}
+  showRewardScreen();
+}
+
+function showRewardScreen(){
+  const owned=relics.map(r=>r.id);
+  const relicPool=RELIC_POOL.filter(r=>!owned.includes(r.id));
+  // Later floors offer 1 relic + 2 consumables; early floors 2 relics + 1 consumable
+  const relicCount=floor>=4?1:2;
+  const consCount=floor>=4?2:1;
+  const relicPicks=shuffle(relicPool).slice(0,relicCount);
+  const consPicks=shuffle([...CONSUMABLE_POOL]).slice(0,consCount);
+
+  document.getElementById('ov-title').textContent='Enemy Defeated!';
+  document.getElementById('ov-title').style.color='var(--yellow)';
+  document.getElementById('ov-sub').textContent=`Choose a reward — or skip and keep your ${player.gold} gold.`;
+  document.getElementById('ov-btn').textContent='Skip (keep gold)';
+  document.getElementById('ov-btn').style.display='inline-block';
+  document.getElementById('ov-skill').style.display='none';
+  overlayMode='reward';
+  const g=document.getElementById('ov-grid');g.innerHTML='';
+  const disc=skillsTaken.has('m_buy_cheap')?4:0;
+
+  // Build a unified pool: relics + consumables + unowned board powers (with a gold cost).
+  // Shuffle everything together and pick 3 — BPs compete naturally and won't always appear.
+  const _bpPool=shuffle(['extend','recolor','smash','inject'].filter(id=>!bpUnlocked.has(id)))
+    .map(id=>({_kind:'bp',id,cost:Math.max(1,16-disc),...BP_DATA[id]}));
+  const pool=shuffle([
+    ...relicPicks.map(r=>({_kind:'relic',cost:Math.max(1,r.cost-disc),...r})),
+    ...consPicks.map(c=>({_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2)),...c})),
+    ..._bpPool,
+  ]).slice(0,3);
+
+  for(const item of pool){
+    const canAfford=player.gold>=item.cost;
+    const card=document.createElement('div');card.className='reward-card';
+    if(item._kind==='bp')card.style.borderColor='rgba(74,158,255,.35)';
+    else if(item._kind==='cons')card.style.borderColor=canAfford?'rgba(78,203,113,.3)':'';
+    card.style.opacity=canAfford?'1':'0.45';card.style.cursor=canAfford?'pointer':'not-allowed';
+    const tagColor=item._kind==='relic'?'#f5c842':item._kind==='cons'?'#4ecb71':'var(--blue)';
+    const tagLabel=item._kind==='relic'?'Permanent relic':item._kind==='cons'?'One-time use':'Board Power Unlock';
+    card.innerHTML=`<div class="ri">${item.icon}</div><div class="rn">${item.name}</div><div class="rd">${item.desc}</div>
+      <div style="margin-top:5px;font-size:.6rem;color:${tagColor};font-style:italic">${tagLabel}</div>
+      <div style="margin-top:4px;font-size:.7rem;color:${canAfford?tagColor:'#664422'};font-weight:600">${canAfford?'💰 '+item.cost+' gold':'Need '+item.cost+' gold'}</div>`;
+    if(canAfford){
+      if(item._kind==='relic')card.onclick=()=>pickRelic(item,item.cost);
+      else if(item._kind==='cons')card.onclick=()=>pickConsumable(item,item.cost);
+      else card.onclick=()=>{player.gold-=item.cost;bpUnlocked.add(item.id);buildBPList();addLog(`🔓 Unlocked: ${item.name} (-${item.cost}g)!`,'sys');document.getElementById('overlay').style.display='none';updateUI();showMapScreen();};
+    }
+    g.appendChild(card);
+  }
+
+  document.getElementById('overlay').style.display='flex';
+}
+
+function pickConsumable(c,cost){
+  player.gold-=cost;
+  addLog(`${c.icon} Used: ${c.name} (-${cost}g)`,'xp');
+  if(c.kind==='instant'){
+    if(c.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('🧪 +40 HP','heal');floatTxt('+40 HP','#4ecb71');}
+    if(c.id==='mpot'){player.mp=player.maxMp;addLog('💧 Mana filled!','mana');floatTxt('MANA FULL','#4a9eff');}
+  } else {
+    consumableBonuses[c.flag]=true;
+    addLog(`${c.icon} ${c.name} active next fight!`,'sys');
+  }
+  document.getElementById('overlay').style.display='none';
+  updateUI();showMapScreen();
+}
+
+function pickRelic(r,cost){
+  player.gold-=cost;relics.push(r);
+  const el=document.getElementById('relic-list');
+  const d=document.createElement('div');d.className='relic';d.dataset.tip=r.desc;d.textContent=`${r.icon} ${r.name}`;
+  el.appendChild(d);addLog(`✨ Relic: ${r.name} (-${cost}g)`,'xp');
+  document.getElementById('overlay').style.display='none';
+  showMapScreen();
+}
+
+function playerDied(){
+  resolving=false;
+  document.getElementById('ov-title').textContent='You Fell...';
+  document.getElementById('ov-title').style.color='var(--red)';
+  document.getElementById('ov-sub').textContent=`Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g`;
+  document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';
+  document.getElementById('ov-btn').textContent='Try Again';document.getElementById('ov-btn').style.display='inline-block';
+  overlayMode='death';document.getElementById('overlay').style.display='flex';
+}
+
+function overlayAction(){
+  document.getElementById('overlay').style.display='none';
+  if(overlayMode==='death'){
+    document.getElementById('screen-game').classList.remove('active');
+    document.getElementById('screen-title').classList.add('active');
+  } else if(overlayMode==='reward'){
+    addLog('Skipped reward.','sys');showMapScreen();
+  } else if(overlayMode==='shop'){ showMapScreen();
+  } else if(overlayMode==='skill'){
+    // Skipped skill tier — just advance
+    document.getElementById('ov-skill').style.display='none';
+    if(pendingSkillTiers.length)setTimeout(showNextSkillTier,200);
+    else showRewardScreen();
+  }
+}
+
+function nextFloor(){
+  floor++;resolving=false;transitioning=false;movesLeft=3;combo=0;selected=null;
+  poisonStacks=0;deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+  baState={mode:null,extSrc:null};goldArmorAvail=skillsTaken.has('m_goldarmor');
+  colossusNoHitTurns=0;sentinelNoHitTurns=0;
+  // Apply ward shield consumable at start of new fight
+  if(consumableBonuses.wardShield){pShield=Math.min(maxShield,pShield+20);addLog('🛡️ Ward Stone: +20 shield','sys');}
+  consumableBonuses={}; // clear all fight-scoped bonuses
+  // HP/mana persist — intentional
+  spawnEnemy();buildBoard();renderAll();buildSpellList();buildBPList();
+  addLog(`⬇️ Floor ${floor} — HP:${player.hp}/${player.maxHp} MP:${player.mp}/${player.maxMp}`,'sys');
+  setTurn('your');
+}
+
+// ═══════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════
+function setTurn(t){
+  const b=document.getElementById('turn-badge');
+  b.className='turn-badge '+t;
+  b.textContent=t==='your'?'YOUR TURN':t==='enemy'?"ENEMY'S TURN":'RESOLVING...';
+  watchForStuck();
+}
+function updateComboBadge(){
+  const d=document.getElementById('combo-disp');
+  d.textContent=`COMBO ×${Math.max(1,combo)}`;
+  d.classList.toggle('on',combo>=2);
+}
+function showShape(name){
+  const b=document.getElementById('shape-banner');b.textContent=`✦ ${name} ✦`;
+  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2200);
+}
+function addLog(msg,cls=''){
+  const box=document.getElementById('log-box');
+  const l=document.createElement('div');l.className='ll'+(cls?' '+cls:'');l.textContent=msg;
+  box.prepend(l);while(box.children.length>50)box.lastChild.remove();
+}
+function flashPlayerHit(dmg){
+  // Screen vignette + shake (existing)
+  const v=document.getElementById('hit-vignette');v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');
+  const g=document.getElementById('screen-game');g.classList.remove('screen-shake');void g.offsetWidth;g.classList.add('screen-shake');setTimeout(()=>g.classList.remove('screen-shake'),500);
+  const bar=document.getElementById('p-hp-bar');bar.classList.add('hp-flash');setTimeout(()=>bar.classList.remove('hp-flash'),550);
+  // Big damage number centred on screen
+  const el=document.createElement('div');
+  el.className='big-dmg-number';
+  el.textContent='-'+dmg+' HP';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1700);
+  // Enemy lunge animation
+  const eArt=document.getElementById('e-art');
+  if(eArt){eArt.classList.remove('enemy-lunging');void eArt.offsetWidth;eArt.classList.add('enemy-lunging');setTimeout(()=>eArt.classList.remove('enemy-lunging'),500);}
+  playSound('hit');
+}
+function flashEnemy(){
+  const e=document.getElementById('e-art');e.style.filter='drop-shadow(0 0 22px rgba(255,50,50,.95))';
+  setTimeout(()=>e.style.filter='',350);
+}
+function floatTxt(txt,color='#f5c842'){
+  const el=document.createElement('div');el.className='float-txt';el.textContent=txt;el.style.color=color;
+  el.style.left=(20+Math.random()*60)+'%';el.style.top='35%';document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1300);
+}
+function shakeGem(r,c){
+  const el=document.getElementById('board').children[r*COLS+c];
+  if(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';}
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ── EMERGENCY UNLOCK ─────────────────────────────────
+// Shows an "Unstick" button if resolving is true for > 4 seconds
+// Clicking it force-resets all locks so the player can continue
+let stuckTimer=null;
+function watchForStuck(){
+  // Reset the timer every time this is called (called each cascade step and setTurn).
+  // A 13x13 board cascade can take 8+ seconds legitimately — only fire after 12s of silence.
+  clearTimeout(stuckTimer);
+  if(resolving||transitioning){
+    stuckTimer=setTimeout(()=>{
+      // Double-check we are still actually stuck before showing the button
+      if(resolving||transitioning){
+        const btn=document.getElementById('unlock-btn');
+        if(btn)btn.style.display='inline-block';
+      }
+    },12000);
+  } else {
+    clearTimeout(stuckTimer);
+    const btn=document.getElementById('unlock-btn');
+    if(btn)btn.style.display='none';
+  }
+}
+function emergencyUnlock(){
+  resolving=false;transitioning=false;
+  if(movesLeft<=0)movesLeft=3;
+  baState={mode:null,extSrc:null};
+  selected=null;
+  dropGems();fillBoard();
+  renderAll();setTurn('your');
+  const btn=document.getElementById('unlock-btn');if(btn)btn.style.display='none';
+  addLog('\u26a0\ufe0f Emergency unlock used.','sys');
+}
+// Show shard count on title screen at page load
+updateShardUI();
+
+// ── iOS TOUCH FIX ─────────────────────────────────────
+// 1. Doc-level passive touchstart suppresses 300ms click delay on all elements
+document.addEventListener('touchstart',function(){},{passive:true});
+// 2. Wire pointerdown on title class cards (they only had onclick, which iOS local files ignore)
+document.querySelectorAll('.cc').forEach(function(el){
+  el.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    var match=(el.getAttribute('onclick')||'').match(/startGame\('(\w+)'\)/);
+    if(match)startGame(match[1]);
+  });
+});
+</script>
+<div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
+</body>
+</html>
