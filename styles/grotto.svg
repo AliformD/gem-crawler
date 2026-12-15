@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#080d22"/><stop offset=".54" stop-color="#28204b"/><stop offset=".8" stop-color="#17375a"/><stop offset="1" stop-color="#05071b"/>
+    </linearGradient>
+    <linearGradient id="amethyst" x2=".2" y2="1">
+      <stop stop-color="#d2bbff"/><stop offset=".26" stop-color="#744dc2"/><stop offset="1" stop-color="#161333"/>
+    </linearGradient>
+    <g id="spire">
+      <path fill="url(#amethyst)" d="M0 0 24-157 73-211 88-147 60 0Z"/>
+      <path fill="#06092d" opacity=".68" d="M45 0 64-138 73-211 88-147 60 0Z"/>
+      <path fill="#c69aff" opacity=".27" d="M24-157 64-138 73-211Z"/>
+      <path stroke="#c9cdff" stroke-opacity=".4" fill="none" d="M0 0 24-157 73-211 64-138 24-157"/>
+    </g>
+    <g id="wall">
+      <path fill="#161630" d="M0 0H430L325 51 313 103 281 84 241 207 230 135 184 232 116 386 0 411ZM0 314L120 455 183 589 211 569 269 708 496 900H0Z"/>
+      <path fill="#0a0c20" d="M0 0H291L209 49 163 153 151 99 105 219 90 340 69 282 0 512Z"/>
+      <path fill="#10122e" d="M0 0H153L78 143 0 177Z"/>
+      <use xlink:href="#spire" transform="translate(92 770) scale(.81)"/>
+      <use xlink:href="#spire" transform="translate(110 760) rotate(23) scale(.47)"/>
+      <path fill="#0a0c21" d="M0 397L65 547 140 704 191 695 260 775 440 842 554 900H0Z"/>
+      <use xlink:href="#spire" transform="translate(-41 827) rotate(-10) scale(1.65)"/>
+      <use xlink:href="#spire" transform="translate(18 860) scale(1.05)"/>
+      <use xlink:href="#spire" transform="translate(68 874) rotate(34) scale(.68)"/>
+      <path fill="#050817" d="M0 762L117 836 179 822 365 880 496 900H0Z"/>
+    </g>
+    <pattern id="dust" width="333" height="221" patternUnits="userSpaceOnUse">
+      <path fill="#fce4a5" d="M83 99l1 6 5 1-5 1-1 6-1-6-5-1 5-1Z"/>
+      <g fill="#d8d9ff"><circle cx="151" cy="155" r="1.4"/><circle cx="286" cy="37" r="1"/><circle cx="198" cy="111" r=".9"/><circle cx="24" cy="192" r="1"/><circle cx="140" cy="18" r=".8"/></g>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1440V900H0Z"/>
+  <use xlink:href="#wall"/><use xlink:href="#wall" transform="translate(1440 0) scale(-1 1)"/>
+  <path fill="url(#dust)" opacity=".6" d="M0 0H1440V900H0Z"/>
+</svg>

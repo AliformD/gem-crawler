@@ -80,13 +80,15 @@ function getNodeTooltip(n){
   const col=typeColors[n.type]||'#c0c8e8';
   const status=n.completed?'<span style="color:#2a4020">✓ Completed</span>':'';
   if(n.type==='basic'){
-    return `<b style="color:${col}">⚔️ Basic Fight</b> ${status}<br>A filler enemy with no special mechanic.<br>Good for building mana and gold before tougher fights.`;
+    return `<b style="color:${col}">⚔️ Basic Fight</b> ${status}<br>A filler enemy with no special mechanic.<br>Good for building experience and gold before tougher fights.`;
   }
   if(n.type==='shop'){
     return `<b style="color:${col}">🛒 Shop</b> ${status}<br>Browse <b>relics</b> (permanent upgrades),<br><b>consumables</b> (one-time use),<br>and try the <b>Mystery Bag</b> gamble.`;
   }
   if(n.type==='boss'){
-    return `<b style="color:${col}">👑 Dragon Boss</b> ${status}<br>3000 HP · 145 ATK · Attacks every 2 turns<br><br>${NODE_MECHANIC_TIPS['BOSS']}`;
+    const boss=ENEMY_TEMPLATES.find(e=>e.isBoss);
+    const scale=1+n.layer*0.12;
+    return `<b style="color:${col}">👑 Dragon Boss</b> ${status}<br>${Math.floor(boss.maxHp*scale)} HP · ${Math.floor(boss.atk*scale)} ATK · Attacks every ${boss.turns} turns<br><br>${NODE_MECHANIC_TIPS['BOSS']}`;
   }
   if(n.type==='elite'&&n.enemyName){
     const mechanic=NODE_MECHANIC_TIPS[n.enemyType]||'';
@@ -163,6 +165,9 @@ function renderMap(){
     g.appendChild(txt);
 
     if(isAvail){
+      g.setAttribute('tabindex','0');
+      g.setAttribute('role','button');
+      g.setAttribute('aria-label',`Path ${n.slot+1}, ${n.type} ${n.enemyId||''}`);
       g.addEventListener('click',(function(nid){return function(){travelToNode(nid);};})(n.id));
     }
 

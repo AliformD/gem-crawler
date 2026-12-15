@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════
 //  CONSTANTS
 // ═══════════════════════════════════════════════════════
-const COLS=13,ROWS=13;
+let COLS=13,ROWS=13;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 

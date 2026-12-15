@@ -40,7 +40,7 @@ def smoke(browser, width, height, mobile):
         else:
             control.click()
 
-    page.keyboard.press("Tab")
+    page.locator('button[onclick="showMetaScreen()"]').focus()
     page.keyboard.press("Enter")
     activate('#meta-overlay button:has-text("Close")')
     activate(".cc")

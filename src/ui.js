@@ -13,6 +13,7 @@ function renderBoard(){
     const t=board[r][c];
     const g=document.createElement('div');
     g.className='gem';
+    g.id=`cell-${r}-${c}`;
     g.dataset.r=r; g.dataset.c=c;
     // null check FIRST — typeof null === 'object' in JS, would crash on .type
     if(t===null||t===undefined){
