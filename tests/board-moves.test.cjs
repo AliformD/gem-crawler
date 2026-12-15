@@ -1,0 +1,36 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+function fixture(rows){
+  const ctx=vm.createContext({
+    ROWS:rows.length,COLS:rows[0].length,
+    board:rows.map(row=>[...row].map(tile=>tile==='E'?{special:'egg'}:tile)),
+  });
+  for(const name of ['matching','board-generation']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),ctx);
+  }
+  return ctx;
+}
+
+test('a diagonal swap can be the only legal move',()=>{
+  const ctx=fixture(['RRB','SRS']);
+  assert.equal(ctx.hasLegalSwap(1),true);
+});
+test('wild and shard swaps use the actual swap range and leave the board unchanged',()=>{
+  for(const tile of ['R','W']){
+    const ctx=fixture(['RRD','SSS','SS'+tile]);
+    const snapshot=structuredClone(ctx.board);
+    assert.equal(ctx.hasLegalSwap(1),false);
+    assert.equal(ctx.hasLegalSwap(2),true);
+    assert.deepEqual(ctx.board,snapshot);
+  }
+});
+test('immovable objects cannot complete a swap on a dead board',()=>{
+  for(const tile of ['S','K','E']){
+    const ctx=fixture(['RR'+tile,'SSR']);
+    assert.equal(ctx.hasLegalSwap(1),false);
+  }
+});

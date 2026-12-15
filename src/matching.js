@@ -72,7 +72,7 @@ function adoptWildColorInPlace(r,c){
 }
 
 // findCascadeMatches: returns only cells from runs that contain at least one
-// gem that actually moved (fell or was freshly spawned). Each run is kept or
+// gem that fell under gravity (never a fresh spawn). Each run is kept or
 // discarded as an atomic unit — runs of different colors are never merged.
 function findCascadeMatches(movedCells){
   if(!movedCells||movedCells.size===0)return [];
@@ -102,17 +102,24 @@ function findMatches(){
 }
 
 // ── DROP & FILL ───────────────────────────────────────
-function dropGems(){
-  // Returns a Set of "row,col" strings for every cell that moved during gravity
-  const moved=new Set();
+function dropGems(moved=new Set(),adoptedWilds=new Set()){
+  // Carry provenance through consecutive drops. A blast may have destroyed
+  // an earlier fall, so forget empty positions before compacting each column.
   for(let c=0;c<COLS;c++){
     let w=ROWS-1;
     for(let r=ROWS-1;r>=0;r--){
-      if(board[r][c]!==null){
+      const from=`${r},${c}`;
+      if(board[r][c]===null){
+        moved.delete(from);
+        adoptedWilds.delete(from);
+      }else{
         if(w!==r){
           board[w][c]=board[r][c];
           board[r][c]=null;
-          moved.add(`${w},${c}`); // this cell received a falling gem
+          const to=`${w},${c}`;
+          moved.delete(from);
+          moved.add(to);
+          if(adoptedWilds.delete(from))adoptedWilds.add(to);
         }
         w--;
       }
@@ -120,6 +127,12 @@ function dropGems(){
     while(w>=0){board[w][c]=null;w--;}
   }
   return moved;
+}
+function adoptFallenWilds(moved,adoptedWilds){
+  for(const key of moved){
+    const [r,c]=key.split(',').map(Number);
+    if(board[r][c]==='W'&&adoptWildColorInPlace(r,c))adoptedWilds.add(key);
+  }
 }
 function fillBoard(){
   // Returns a Set of "row,col" strings for every cell that was filled with a new gem
@@ -182,3 +195,32 @@ function detectShape(cells){
   return null;
 }
 
+
+// Only a run touching a swap endpoint can validate the swap. Read the
+// hypothetical board locally so probes never mutate tiles or consume RNG.
+function hasLegalSwap(range){
+  const movable=t=>typeof t==='string'&&t!=='S'&&t!=='K';
+  function matchesAt(r,c,fromR,fromC){
+    const incoming=board[fromR][fromC];
+    if(incoming==='D')return false;
+    const at=(y,x)=>y===fromR&&x===fromC?board[r][c]:board[y]?.[x];
+    for(const [dy,dx] of [[1,0],[0,1]]){
+      for(const [a,b] of [[-2,-1],[-1,1],[1,2]]){
+        const color=at(r+a*dy,c+a*dx);
+        if(!movable(color)||color==='W'||color==='D')continue;
+        if((incoming===color||incoming==='W')&&at(r+b*dy,c+b*dx)===color)return true;
+      }
+    }
+    return false;
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(!movable(board[r][c]))continue;
+    for(let y=r;y<=Math.min(ROWS-1,r+range);y++){
+      for(let x=y===r?c+1:Math.max(0,c-range);x<=Math.min(COLS-1,c+range);x++){
+        if(!movable(board[y][x]))continue;
+        if(matchesAt(r,c,y,x)||matchesAt(y,x,r,c))return true;
+      }
+    }
+  }
+  return false;
+}

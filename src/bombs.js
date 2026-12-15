@@ -91,7 +91,7 @@ async function resolveBombs(initialPositions){
 
 // Bombs only detonate when gravity drops them adjacent to other bombs (cluster ≥ 2).
 // Chain reactions (a blast zone contains another bomb) are handled inside resolveBombs.
-async function detonateBombClusters(){
+async function detonateBombClusters(moved=new Set(),adoptedWilds=new Set()){
   const visited=new Set(), toTrigger=[];
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     const k=`${r},${c}`;
@@ -111,7 +111,9 @@ async function detonateBombClusters(){
   }
   if(!toTrigger.length)return;
   await resolveBombs(toTrigger);
-  dropGems();
-  await detonateBombClusters(); // re-check in case gravity created new clusters
+  dropGems(moved,adoptedWilds);
+  adoptFallenWilds(moved,adoptedWilds);
+  checkEggsAtBottom(moved);
+  await detonateBombClusters(moved,adoptedWilds); // re-check in case gravity created new clusters
 }
 

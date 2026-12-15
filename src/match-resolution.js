@@ -102,21 +102,14 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Wild gems that fell via gravity adopt the best real color if they form a match.
   // Track which positions were adopted so they credit as W in the tally too.
   const _gravityWilds=new Set();
-  for(const key of movedByGravity){
-    const[gr,gc]=key.split(',').map(Number);
-    if(board[gr][gc]==='W'){if(adoptWildColorInPlace(gr,gc))_gravityWilds.add(key);}
-  }
-  checkEggsAtBottom();
-  await detonateBombClusters(); // fires only if gravity dropped bombs into adjacency with other bombs
-  fillBoard(); // fills nulls with new gems; spawned gems intentionally NOT in allMoved
-  // BUG FIX: only physically fallen gems trigger cascades. Newly spawned gems appearing
-  // at the top of columns are random and should not auto-cascade with their neighbors —
-  // the player must create that match intentionally on a future move.
-  const allMoved=movedByGravity;
+  adoptFallenWilds(movedByGravity,_gravityWilds);
+  checkEggsAtBottom(movedByGravity);
+  await detonateBombClusters(movedByGravity,_gravityWilds);
+  fillBoard(); // Freshly spawned gems cannot trigger cascades.
   renderBoard();await sleep(260);
 
   if(transitioning)return;
-  const next=findCascadeMatches(allMoved);
+  const next=findCascadeMatches(movedByGravity);
   if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth+1,_gravityWilds);}
 }
 
