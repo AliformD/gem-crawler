@@ -329,7 +329,7 @@ body{touch-action:manipulation}
 }
 
 @media(max-width:700px){
-  :root{--gs:28px;--gap:2px}
+  :root{--gs:min(28px,calc((100vw - 70px) / 13));--gap:2px}
   .main-area{flex-direction:column;align-items:center}
   .left-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
   .right-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
@@ -346,3 +346,7 @@ body{touch-action:manipulation}
   .skill-row{flex-direction:column;align-items:center}
   .skill-card{width:90%}
 }
+
+/* Keep the dialog controls reachable on short screens. */
+#meta-grid{min-height:0;overflow-y:auto}
+#meta-overlay > button{flex-shrink:0}
