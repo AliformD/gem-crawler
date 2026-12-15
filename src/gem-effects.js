@@ -75,8 +75,8 @@ function applyYellowGems(tally, mult){
     + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
     + tally.Y * metaGold;
   if(classKey === 'merchant'){
-    const cappedMult = Math.min(mult, 2.5); // cap so late combos don't explode gold
-    gold = Math.round(gold * cappedMult);
+    mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
+    gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
     // Delay passive only counts on big matches (4+ gems) — each cascade level evaluated independently
     if(tally.Y >= 4){

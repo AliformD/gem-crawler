@@ -49,7 +49,7 @@ test('independent plus and long chain each score once within one wave',async()=>
   const ctx=await wave(['SRSSSSSSSS','RRRSSSSSSS','SRSSYYYYYY']);
   assert.equal(ctx.gcMeta.shards,7);
   assert.equal(ctx.enemy.hp,350);
-  assert.equal(ctx.player.gold,25);
+  assert.equal(ctx.player.gold,6*1.5+15); // Merchant multiplier cap plus Treasure Hunter
   assert.equal(ctx.combo,1);
   assert.equal(ctx.enemy.colossusNoHitTurns,0);
 });

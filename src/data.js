@@ -18,7 +18,7 @@ const CLASSES={
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,manaRate:1,wildRate:.13,
     startPower:'extend', passive:'Combo ×2+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:120,mp:30,manaRate:1,wildRate:.04,
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:135,mp:30,manaRate:1,wildRate:.04,
     startPower:'inject', passive:'Blue gems deal 1 dmg each'},
 };
 
