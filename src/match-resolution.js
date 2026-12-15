@@ -17,10 +17,13 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
   }
 
-  const whiteBreakRows=new Set();
+  const whiteBreakRows=new Map();
   for(const group of groups){
     if(group.color==='N'&&group.cells.length>=4){
-      for(const [row] of group.cells)whiteBreakRows.add(row);
+      for(const [row,col] of group.cells){
+        if(!whiteBreakRows.has(row))whiteBreakRows.set(row,new Set());
+        whiteBreakRows.get(row).add(col);
+      }
     }
   }
 
@@ -65,8 +68,8 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // White row sweep
   let sweepTally={};
   if(whiteBreakRows.size){
-    for(const row of whiteBreakRows){
-      const swept=sweepRow(row);
+    for(const [row,origins] of whiteBreakRows){
+      const swept=sweepRow(row,origins);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
     await sleep(200);
@@ -114,23 +117,25 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
 }
 
 // ── White gem row sweep ─────────────────────────────
-function sweepRow(row){
+function sweepRow(row,origins){
   const tally={};
   const el=document.getElementById('board');
-  // Sweep left from match
-  for(let c=0;c<COLS;c++){
-    const t=board[row][c];
-    if(t==='S'||t==='K')break; // stops at stone/bomb
-    if(t&&t!==null&&typeof t!=='object'){
-      const k=t==='W'?'W':t;
-      tally[k]=(tally[k]||0)+1;
-      const idx=row*COLS+c;const g=el.children[idx];
-      if(g)g.classList.add('sweeping');
-      board[row][c]=null;
+  // Expand from each qualifying white tile, visiting a shared segment only once.
+  const seen=new Set();
+  for(const origin of origins){
+    if(seen.has(origin))continue;
+    seen.add(origin);
+    for(const direction of [-1,1]){
+      for(let c=origin+direction;c>=0&&c<COLS;c+=direction){
+        const t=board[row][c];
+        if(t==='S'||t==='K')break;
+        seen.add(c);
+        if(!t||typeof t==='object')continue;
+        tally[t]=(tally[t]||0)+1;
+        el.children[row*COLS+c]?.classList.add('sweeping');
+        board[row][c]=null;
+      }
     }
   }
-  // also sweep right if no stone hit yet going left... actually sweep full row stopping at stones
-  // (already done above — we iterate full row, break at stone)
   return tally;
 }
-
