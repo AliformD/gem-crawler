@@ -34,8 +34,18 @@ function applyBlueGems(tally){
   if(!tally.B) return;
   const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
     + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
-  if(manaDrainTurns <= 0) player.mp = Math.min(player.maxMp, player.mp + manaGain);
+  const banked = manaDrainTurns > 0 ? 0 : Math.min(manaGain, player.maxMp - player.mp);
+  player.mp += banked;
   if(classKey === 'templar'){
+    if(skillsTaken.has('t_barrier')){
+      const total = (player.barrierMana ?? 0) + banked;
+      player.barrierMana = total % 15;
+      const shield = Math.min(maxShield - pShield, Math.floor(total / 15));
+      if(shield > 0){
+        pShield += shield;
+        addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
+      }
+    }
     const bd = (skillsTaken.has('t_blueatkbonus') ? 2 : 1) * tally.B;
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
@@ -61,9 +71,8 @@ function applyGreenGems(tally){
 
 function applyYellowGems(tally, mult){
   if(!tally.Y) return;
-  // BALANCE: base gold 3→2, greed relic 6→4 (was too generous)
   let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
-    + (skillsTaken.has('m_goldbonus') ? tally.Y * 1 : 0)
+    + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
     + tally.Y * metaGold;
   if(classKey === 'merchant'){
     const cappedMult = Math.min(mult, 2.5); // cap so late combos don't explode gold

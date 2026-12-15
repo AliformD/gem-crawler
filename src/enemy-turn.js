@@ -93,7 +93,8 @@ async function enemyTurn(){
       pShield-=absorbed;dmg-=absorbed;
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
-    if(relics.some(r=>r.id==='thorn')&&dmg>0){dealEnemyDmg(3);addLog('🌹 Thorn: 3 dmg back','atk');}
+    const thorns=(skillsTaken.has('s_thorn')?3:0)+(relics.some(r=>r.id==='thorn')?3:0);
+    if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
       playerTookDmg=dmg; // record for sentinel passive
