@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gem Crawler v15</title>
+<link rel="stylesheet" href="styles/game.css">
+</head>
+<body>
+<div class="hit-vignette" id="hit-vignette"></div>
+
+<!-- ══ TITLE ══ -->
+<div id="screen-title" class="screen active">
+  <div class="title-gems">
+    <div class="tg" style="background:linear-gradient(135deg,#5a0d0d,#e84545)">⚔️</div>
+    <div class="tg" style="background:linear-gradient(135deg,#082810,#4ecb71)">💚</div>
+    <div class="tg" style="background:linear-gradient(135deg,#0a1a45,#4a9eff)">💧</div>
+    <div class="tg" style="background:linear-gradient(135deg,#3a2000,#f5c842)">✨</div>
+    <div class="tg" style="background:linear-gradient(135deg,#200840,#b06ef3)">🔮</div>
+    <div class="tg" style="background:linear-gradient(135deg,#3a1800,#ff9f43)">🌀</div>
+    <div class="tg" style="background:linear-gradient(135deg,#1a2840,#d0e8ff)">❄️</div>
+  </div>
+  <div class="game-title">Gem Crawler</div>
+  <div class="game-sub">— choose your path —</div>
+  <div class="class-grid">
+    <div class="cc" data-c="R" onclick="startGame('warlord')">
+      <div class="cc-icon">🗡️</div>
+      <div class="cc-name" style="color:var(--red)">Warlord</div>
+      <div class="cc-desc">Master of the blade. Every 4th Red match triggers Frenzy.</div>
+      <div class="cc-passive">Starts with: 💉 Inject Red<br>⚡ Frenzy: every 4th ⚔️ match → ×3 damage</div>
+    </div>
+    <div class="cc" data-c="G" onclick="startGame('sentinel')">
+      <div class="cc-icon">🛡️</div>
+      <div class="cc-name" style="color:var(--green)">Sentinel</div>
+      <div class="cc-desc">Overheal converts to a damage shield that shatters back.</div>
+      <div class="cc-passive">Starts with: 🔨 Smash Stone<br>💚 Overheal → shield. Shield pop deals ½ dmg</div>
+    </div>
+    <div class="cc" data-c="P" onclick="startGame('arcanist')">
+      <div class="cc-icon">🔮</div>
+      <div class="cc-name" style="color:var(--purple)">Arcanist</div>
+      <div class="cc-desc">Mana hoarder. Hold full mana 3 turns for a triple cast.</div>
+      <div class="cc-passive">Starts with: 🎨 Recolor Gem<br>🔮 Full mana 3 turns → triple cast next spell</div>
+    </div>
+    <div class="cc" data-c="Y" onclick="startGame('merchant')">
+      <div class="cc-icon">💰</div>
+      <div class="cc-name" style="color:var(--yellow)">Merchant</div>
+      <div class="cc-desc">Gold is power. Spend it to delay attacks and buy relics.</div>
+      <div class="cc-passive">Starts with: 💥 Color Purge<br>✨ Every 10 gold delays enemy 1 turn</div>
+    </div>
+    <div class="cc" data-c="W" onclick="startGame('wildcard')">
+      <div class="cc-icon">🌀</div>
+      <div class="cc-name" style="color:var(--wild)">Wildcard</div>
+      <div class="cc-desc">Board manipulator. Extended reach at combo ×2+.</div>
+      <div class="cc-passive">Starts with: 🔀 Extended Swap<br>🌀 Wild gems 3× more common</div>
+    </div>
+    <div class="cc" data-c="B" onclick="startGame('templar')">
+      <div class="cc-icon">⚡</div>
+      <div class="cc-name" style="color:var(--blue)">Templar</div>
+      <div class="cc-desc">Balanced warrior. Blue gems deal damage and restore mana.</div>
+      <div class="cc-passive">Starts with: 💉 Inject Blue<br>💧 Blue gems deal 1 dmg each + mana</div>
+    </div>
+  </div>
+  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Click a class to begin your run</div>
+  <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
+    <button onclick="showMetaScreen()" style="background:rgba(176,110,243,.12);border:1px solid rgba(176,110,243,.4);border-radius:10px;padding:8px 22px;color:#b06ef3;font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;cursor:pointer">💎 Upgrades</button>
+    <span id="title-shards" style="color:#b06ef3;font-size:.8rem">💎 <span id="title-shards-val">0</span> Shards</span>
+  </div>
+</div>
+
+<!-- META UPGRADE OVERLAY -->
+<div id="meta-overlay" style="display:none;position:fixed;inset:0;background:rgba(7,8,15,.92);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:#b06ef3;margin-bottom:6px">💎 Shard Upgrades</div>
+  <div style="color:#4a5070;font-size:.78rem;margin-bottom:4px">Permanent bonuses that carry across every run</div>
+  <div style="color:#b06ef3;font-size:.85rem;margin-bottom:20px">You have <span id="meta-shards-disp">0</span> 💎 Shards</div>
+  <div id="meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;margin-bottom:20px"></div>
+  <button onclick="document.getElementById('meta-overlay').style.display='none'" style="background:rgba(255,255,255,.05);border:1px solid #1e2340;border-radius:8px;padding:8px 24px;color:#6070a0;font-size:.75rem;cursor:pointer">Close</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="screen-game" class="screen">
+  <div class="top-bar">
+    <div class="ts"><span class="lbl">Floor</span><span class="val floor" id="t-floor">1</span></div>
+    <div class="ts"><span class="lbl">Gold</span><span class="val gold" id="t-gold">0</span></div>
+    <div class="ts"><span class="lbl">Level</span><span class="val lvl" id="t-lvl">1</span></div>
+    <div class="ts"><span class="lbl">Score</span><span class="val" id="t-score">0</span></div>
+    <div class="ts"><span class="lbl">💎</span><span class="val" style="color:#b06ef3" id="t-shards">0</span></div>
+    <div class="ts"><span class="lbl">Ver</span><span class="val" style="color:#2a3050">v15</span></div>
+    <div class="ts" style="gap:6px">
+      <span class="lbl">🔊</span>
+      <input type="range" id="vol-slider" min="0" max="100" value="40"
+        style="width:60px;accent-color:var(--blue);cursor:pointer;vertical-align:middle"
+        oninput="masterVol=this.value/100">
+    </div>
+    <div class="ts"><span class="lbl">Kills</span><span class="val" id="t-kills">0</span></div>
+    <div class="shape-banner" id="shape-banner">✦ BONUS ✦</div>
+    <div class="combo-disp" id="combo-disp">COMBO ×1</div>
+  </div>
+  <div class="main-area">
+    <!-- LEFT -->
+    <div class="left-col">
+      <div class="card" id="enemy-card">
+        <div class="card-title">Enemy</div>
+        <div class="e-art" id="e-art">👹</div>
+        <div class="e-name" id="e-name">Goblin</div>
+        <div class="e-type-badge" id="e-type">Standard</div>
+        <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
+        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ <span id="e-poison-v">0</span> stacks · <span id="e-poison-dmg">0</span>/turn</div></div>
+        <div class="bar-row"><span>HP</span><span id="e-hp-v">30/30</span></div>
+        <div class="bar-track"><div class="bar-fill bf-ehp" id="e-hp-bar" style="width:100%"></div></div>
+        <!-- enemy shield (armored) -->
+        <div id="e-sh-wrap" class="shield-wrap">
+          <div class="bar-row"><span>🛡 Shield</span><span id="e-sh-v">0</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="e-sh-bar" style="width:0%"></div></div>
+        </div>
+        <!-- mage color shield -->
+        <div id="mage-sh-wrap" class="mage-shield-wrap">
+          <div class="bar-row"><span id="mage-sh-lbl">🔵 Color Shield</span><span id="mage-sh-v">0/20</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="mage-sh-bar" style="width:0%"></div></div>
+        </div>
+        <!-- sentinel heal warning -->
+        <div id="colossus-warn" style="display:none;font-size:.65rem;color:#f5c842;text-align:center;margin-top:3px;font-style:italic"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Hero</div>
+        <div class="class-badge" id="p-class-badge">Warlord</div>
+        <div class="bar-row"><span>HP</span><span id="p-hp-v">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill bf-php" id="p-hp-bar" style="width:100%"></div></div>
+        <div id="p-sh-wrap" class="shield-wrap">
+          <div class="bar-row"><span>Shield</span><span id="p-sh-v">0</span></div>
+          <div class="bar-track"><div class="bar-fill bf-shield" id="p-sh-bar" style="width:0%"></div></div>
+        </div>
+        <div class="bar-row"><span>Mana</span><span id="p-mp-v">0/30</span></div>
+        <div class="bar-track"><div class="bar-fill bf-mp" id="p-mp-bar" style="width:0%"></div></div>
+        <div class="bar-row"><span>XP</span><span id="p-xp-v">0/20</span></div>
+        <div class="bar-track"><div class="bar-fill bf-xp" id="p-xp-bar" style="width:0%"></div></div>
+        <div id="p-passive" class="passive-hint"></div>
+        <!-- player debuffs -->
+        <div id="p-debuffs" style="margin-top:4px;display:flex;flex-direction:column;gap:2px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Relics</div>
+        <div class="relics" id="relic-list"></div>
+      </div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-col">
+      <div class="turn-row">
+        <div class="turn-badge your" id="turn-badge">YOUR TURN</div>
+        <div class="move-pip" id="mp0"></div>
+        <div class="move-pip" id="mp1"></div>
+        <div class="move-pip" id="mp2"></div>
+        <div class="move-hint" id="move-hint">3 moves → enemy acts</div>
+        <button id="unlock-btn" onclick="emergencyUnlock()" title="Click if game gets stuck resolving"
+          style="display:none;background:rgba(232,69,69,0.15);border:1px solid #e84545;border-radius:6px;
+          color:#e84545;font-size:0.62rem;padding:3px 8px;cursor:pointer;margin-left:4px">
+          ⚠️ Unstick
+        </button>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Attack</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mana</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Heal</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--yellow)"></div>Gold</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>XP</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--wild)"></div>Wild★</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--white)"></div>White⁴→Row</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--stone)"></div>Stone</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title">Spells</div>
+        <div id="spell-list" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Board Powers <span style="font-size:.55rem;color:#2a3050">(charges fill as you match)</span></div>
+        <div id="bp-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Battle Log</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HIT VIGNETTE -->
+
+<!-- MAP -->
+<div id="screen-map" class="screen">
+  <div style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
+  <div style="font-size:.8rem;color:#3a4060;margin-bottom:22px;font-style:italic">Click a glowing node to travel there</div>
+  <div id="map-graph" style="width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px 16px;"></div>
+  <div style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:.72rem;">
+    <span style="color:#e84545">Basic</span>
+    <span style="color:#b06ef3">Elite</span>
+    <span style="color:#f5c842">Shop</span>
+    <span style="color:#ff9f43">Boss</span>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="ov-title" id="ov-title" style="color:var(--yellow)">Victory!</div>
+  <div class="ov-sub" id="ov-sub"></div>
+  <div class="reward-grid" id="ov-grid"></div>
+  <div class="skill-tree-grid" id="ov-skill" style="display:none"></div>
+  <button class="btn-main" id="ov-btn" onclick="overlayAction()" style="display:none">Continue</button>
+</div>
+
+<script src="src/audio.js"></script>
+<script src="src/data.js"></script>
+<script src="src/map.js"></script>
+<script src="src/state.js"></script>
+<script src="src/run.js"></script>
+<script src="src/enemies.js"></script>
+<script src="src/board-generation.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/board-input.js"></script>
+<script src="src/bombs.js"></script>
+<script src="src/match-resolution.js"></script>
+<script src="src/gem-effects.js"></script>
+<script src="src/matching.js"></script>
+<script src="src/enemy-turn.js"></script>
+<script src="src/spells.js"></script>
+<script src="src/board-powers.js"></script>
+<script src="src/progression.js"></script>
+<script src="src/rewards.js"></script>
+<script src="src/ui-helpers.js"></script>
+<script src="src/bootstrap.js"></script>
+<div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
+</body>
+</html>

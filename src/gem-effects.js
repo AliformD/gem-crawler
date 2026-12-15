@@ -1,0 +1,190 @@
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  GEM EFFECT SUB-HANDLERS
+//  One function per gem colour, called from applyEffects().
+//  Keeping each handler isolated makes bugs easier to find.
+// ═══════════════════════════════════════════════════════
+
+function applyRedGems(tally, dmgMult){
+  // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
+  // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
+  // and respects the w_frenzy2 custom threshold.
+  if(!tally.R) return;
+  let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
+  if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
+  let frenzyFired = false;
+  if(classKey === 'warlord'){
+    const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
+    frenzyCount++;
+    if(frenzyCount % threshold === 0){ frenzyReady = true; addLog('😤 Frenzy charged!','sys'); }
+    if(frenzyReady){ dmg *= 3; frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
+    if(skillsTaken.has('w_berserker') && player.hp / player.maxHp < 0.4) dmg = Math.floor(dmg * 1.5);
+  }
+  if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 2;
+  dmg = Math.round(dmg * dmgMult);
+  dealEnemyDmg(dmg);
+  addLog(`⚔️ ${tally.R} Attack → ${dmg} dmg` + (dmgMult > 1 ? ` ×${dmgMult.toFixed(1)}` : ''), 'atk');
+  // BUG FIX: Cleave now fires iff frenzy actually triggered this match (any source)
+  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(5); addLog('⚔️ Cleave: +5 dmg','atk'); }
+  score += dmg * 10;
+}
+
+function applyBlueGems(tally){
+  if(!tally.B) return;
+  const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
+    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0)
+    + (spellChainBonus ? 3 : 0);
+  if(manaDrainTurns <= 0) player.mp = Math.min(player.maxMp, player.mp + manaGain);
+  if(classKey === 'templar'){
+    const bd = (skillsTaken.has('t_blueatkbonus') ? 2 : 1) * tally.B;
+    dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
+  }
+  if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
+  if(classKey === 'arcanist' && skillsTaken.has('a_chain')) spellChainBonus = true;
+  addLog(`💧 ${tally.B} Mana → +${manaGain} MP` + (manaDrainTurns > 0 ? ' (blocked!)' : ''), 'mana');
+  score += manaGain * 5;
+}
+
+function applyGreenGems(tally){
+  if(!tally.G) return;
+  let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
+  if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
+  if(classKey === 'sentinel'){
+    const overflow = Math.max(0, player.hp + heal - player.maxHp);
+    if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
+  }
+  player.hp = Math.min(player.maxHp, player.hp + heal);
+  // Each green gem removes one player poison stack
+  if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - tally.G); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
+  addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
+  score += heal * 8;
+}
+
+function applyYellowGems(tally, mult, bigMatch=false){
+  if(!tally.Y) return;
+  // BALANCE: base gold 3→2, greed relic 6→4 (was too generous)
+  let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
+    + (skillsTaken.has('m_goldbonus') ? tally.Y * 1 : 0)
+    + tally.Y * metaGold;
+  if(classKey === 'merchant'){
+    const cappedMult = Math.min(mult, 2.5); // cap so late combos don't explode gold
+    gold = Math.round(gold * cappedMult);
+    if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
+    // Delay passive only counts on big matches (4+ gems) — each cascade level evaluated independently
+    if(tally.Y >= 4){
+      goldBank += gold;
+      const thresh = skillsTaken.has('m_golddelay2') ? 8 : 10;
+      const newD = Math.floor(goldBank / thresh) - goldDelays;
+      if(newD > 0){ enemy.timer += newD; goldDelays += newD; addLog(`💰 Bribery! Enemy delayed +${newD} turn${newD!==1?'s':''}!`,'gold'); }
+    }
+  }
+  if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
+  player.gold += gold;
+  if(gold>0)playSound('gold');
+  addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
+  score += gold * 6;
+}
+
+function applyPurpleGems(tally, dmgMult){
+  if(!tally.P) return;
+  // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
+  let xp = (tally.P * 2 + tally.P * metaXp) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
+  if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
+  if(classKey === 'arcanist' && skillsTaken.has('a_manaburn')){
+    dealEnemyDmg(tally.P * 2); addLog(`💜 Mana Burn: ${tally.P * 2} dmg`,'atk');
+  }
+  player.xp += xp;
+  addLog(`🔮 ${tally.P} XP → +${Math.round(xp)}` + (consumableBonuses.xpBoost?' 📖':''),'xp');
+  score += xp * 4;
+  checkLevelUp();
+}
+
+function applyWhiteGems(tally){
+  if(!tally.N) return;
+  if(tally.N < 4) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
+  else addLog(`❄️ White row-break triggered!`,'shape');
+  if(relics.some(r=>r.id==='icepick') && tally.N >= 4){
+    const swept = Object.values(tally).reduce((a,b) => a+b, 0);
+    dealEnemyDmg(swept); addLog(`🧊 Ice Pick: +${swept} dmg from row break!`,'atk');
+  }
+}
+
+function applyWildGems(tally){
+  if(!tally.W) return;
+  if(relics.some(r=>r.id==='volatile')){ dealEnemyDmg(tally.W * 7); addLog(`💥 Volatile: ${tally.W * 7} dmg`,'atk'); }
+  if(skillsTaken.has('wc_wildpower')){ dealEnemyDmg(tally.W * 3); addLog(`🌀 Wild Power: ${tally.W * 3} dmg`,'atk'); }
+}
+
+function applyEggClear(tally){
+  if(!tally.egg) return;
+  addLog(`🥚 Eggs cleared: ${tally.egg}!`,'shape');
+  dealEnemyDmg(tally.egg * 5);
+}
+
+function applyMageShieldTracking(tally){
+  if(!enemy.mageShield || enemy.mageShieldOpen) return;
+  const cleared = tally[enemy.mageShieldColor] || 0;
+  if(cleared <= 0) return;
+  enemy.mageShieldProgress += cleared;
+  addLog(`🔵 Shield progress: ${enemy.mageShieldProgress}/${enemy.mageShieldGoal}`,'sys');
+  if(enemy.mageShieldProgress >= enemy.mageShieldGoal){
+    enemy.mageShieldOpen = true; enemy.mageShieldOpenTurns = 3;
+    addLog(`💥 Color Shield BROKEN! ${enemy.name} is vulnerable for 3 turns!`,'shape');
+    floatTxt('SHIELD BROKEN!','#f5c842');
+  }
+}
+
+// ─────────────────────────────────────────────────────
+//  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
+// ─────────────────────────────────────────────────────
+function applyEffects(tally, shapeMult, bigMatch){
+  const mult    = Math.max(1, combo) * shapeMult;
+  const dmgMult = mult * (relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1);
+
+  applyRedGems   (tally, dmgMult);
+  applyBlueGems  (tally);
+  applyGreenGems (tally);
+  applyYellowGems(tally, mult, bigMatch);
+  applyPurpleGems(tally, dmgMult);
+  applyWhiteGems (tally);
+  applyWildGems  (tally);
+  applyEggClear  (tally);
+
+  // BUG FIX: reset enemy colossus heal streak on any 4+ match (was using orphaned global)
+  if(bigMatch) enemy.colossusNoHitTurns = 0;
+
+  // Wild contagion (needs live board access — stays in applyEffects)
+  if(tally.W && skillsTaken.has('wc_contagion')){
+    for(let i = 0; i < tally.W; i++){
+      if(Math.random() < 0.4){
+        const row = Math.floor(Math.random() * ROWS), col = Math.floor(Math.random() * COLS);
+        if(board[row][col] && board[row][col] !== 'S' && board[row][col] !== 'W'){
+          board[row][col] = ['R','B','G','Y','P','N'][Math.floor(Math.random() * 6)];
+          addLog('🌀 Wild contagion spreads!','shape');
+        }
+      }
+    }
+  }
+
+  applyMageShieldTracking(tally);
+  // playSound removed — sound is called in resolveMatches where cascadeDepth is in scope
+  updateUI();
+  checkEnemyDead();
+}
+
+function dealEnemyDmg(dmg){
+  if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
+  if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
+  enemy.hp=Math.max(0,enemy.hp-dmg);
+}
+
+function checkEnemyDead(){
+  if(enemy.hp<=0&&!transitioning){
+    transitioning=true;
+    resolving=false; // clear immediately so no concurrent chain races enemyDefeated
+    clearTimeout(stuckTimer);
+    const btn=document.getElementById('unlock-btn');if(btn)btn.style.display='none';
+    setTimeout(enemyDefeated,350);
+  }
+}
+

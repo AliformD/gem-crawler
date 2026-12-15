@@ -1,0 +1,223 @@
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  ENEMY TURN
+// ═══════════════════════════════════════════════════════
+async function enemyTurn(){
+  watchForStuck(); // reset timer — enemy turn is legitimate activity
+  setTurn('enemy');addLog(`— ${enemy.name}'s turn —`,'sys');await sleep(450);
+  if(transitioning)return;
+  enemy.turnsAlive++;
+  // berserk
+  if(enemy.berserk&&!enemy.berserkTriggered&&enemy.turnsAlive>=enemy.berserkAt){
+    enemy.berserkTriggered=true;enemy.atk+=enemy.berserkBonus;enemy.turns=Math.max(1,enemy.turns-1);
+    addLog(`💢 ${enemy.name} BERSERK! ATK +${enemy.berserkBonus}!`,'shape');
+  }
+  // poison tick on enemy
+  if(poisonStacks>0){
+    enemy.hp-=poisonStacks*2;addLog(`☠️ Poison: -${poisonStacks*2} HP to enemy`,'atk');
+    if(enemy.hp<=0){enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);setTimeout(enemyDefeated,200);return;}
+  }
+  // Dragon: lay eggs
+  if(enemy.id==='dragon'&&enemy.turnsAlive%enemy.eggTimer===0){
+    layEggs(Math.min(5,1+(enemy.eggBonus||0)));
+  }
+  // Bat: column corruption
+  if(enemy.id==='bat'&&enemy.turnsAlive%3===0){
+    batCorruptColumn();
+  }
+  // Stone Shaper: converts random gems to stones every 2 turns
+  if(enemy.petrify&&enemy.turnsAlive%enemy.petrifyEvery===0){
+    let petrified=0;
+    for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
+      const pr=Math.floor(Math.random()*ROWS),pc=Math.floor(Math.random()*COLS);
+      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
+        board[pr][pc]='S';petrified++;
+      }
+    }
+    if(petrified){addLog(`⛰️ Stone Shaper petrifies ${petrified} gems! Use Smash Stone to clear them.`,'warn');renderBoard();}
+  }
+  // Mage shield refresh
+  if(enemy.mageShield&&enemy.mageShieldOpen){
+    enemy.mageShieldOpenTurns--;
+    if(enemy.mageShieldOpenTurns<=0){pickNewMageColor();addLog(`🔵 ${enemy.name}'s shield returns as a new color!`,'warn');}
+  }
+  // Colossus heal
+  if(enemy.colossus){
+    enemy.colossusNoHitTurns=(enemy.colossusNoHitTurns||0)+1;
+    if(enemy.colossusNoHitTurns>=enemy.healThreshold){
+      const healAmt=Math.floor(enemy.maxHp*enemy.healAmt);
+      enemy.hp=Math.min(enemy.maxHp,enemy.hp+healAmt);
+      enemy.colossusNoHitTurns=0;
+      addLog(`🗿 Stone Colossus heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
+    }
+  }
+  // weaken decay
+  if(enemy.weakenTurns>0)enemy.weakenTurns--;
+  // attack
+  // playerTookDmg tracks net HP damage this turn for the Sentinel 'Unbreakable' passive
+  let playerTookDmg = 0;
+  enemy.timer--;
+  if(enemy.timer<=0){
+    let dmg=enemy.atk;
+    if(enemy.weakenTurns>0)dmg=Math.floor(dmg*0.6);
+    // Poison Lizard: apply player poison
+    if(enemy.id==='lizard'||enemy.poisonPlayer){
+      playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
+      addLog(`🦎 ${enemy.name} poisons you! +${enemy.poisonAmt} stacks (${playerPoison} total)`,'warn');
+    }
+    // Mana Fish: drain mana
+    if(enemy.id==='fish'||enemy.manaDrain){
+      player.mp=Math.floor(player.mp/2);manaDrainTurns=enemy.drainTurns;
+      addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
+    }
+    // Gold armor
+    if(goldArmorAvail&&classKey==='merchant'){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    // pShield absorb
+    if(pShield>0){
+      const absorbed=Math.min(pShield,dmg);
+      if(classKey==='sentinel'){
+        const sd=skillsTaken.has('s_shieldburst')?absorbed:Math.floor(absorbed/2);
+        if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
+      }
+      pShield-=absorbed;dmg-=absorbed;
+      if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
+    }
+    if(relics.some(r=>r.id==='thorn')&&dmg>0){dealEnemyDmg(3);addLog('🌹 Thorn: 3 dmg back','atk');}
+    if(dmg>0){
+      player.hp=Math.max(0,player.hp-dmg);
+      playerTookDmg=dmg; // record for sentinel passive
+      playerHitsThisFight++;
+      flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
+    } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    enemy.timer=enemy.turns;
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+  }
+  // player poison tick
+  if(playerPoison>0){
+    player.hp=Math.max(0,player.hp-playerPoison);
+    playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
+    addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
+    if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+  }
+  // mana drain countdown
+  if(manaDrainTurns>0)manaDrainTurns--;
+  // BUG FIX: implement Sentinel 'Unbreakable' passive (s_colossus_passive)
+  // "Every 3 turns without taking 4+ dmg: heal 8 HP"
+  if(classKey==='sentinel'&&skillsTaken.has('s_colossus_passive')){
+    if(playerTookDmg>=4){
+      sentinelNoHitTurns=0;
+    } else {
+      sentinelNoHitTurns++;
+      if(sentinelNoHitTurns>=3){
+        player.hp=Math.min(player.maxHp,player.hp+8);
+        sentinelNoHitTurns=0;
+        addLog('🛡️ Unbreakable: +8 HP (3 turns without major damage)','heal');
+        floatTxt('+8 HP','#4ecb71');
+      }
+    }
+  }
+  updateUI();
+}
+
+// ── Dragon Eggs ───────────────────────────────────────
+function eggStartCounter(){
+  if(!enemy||enemy.id!=='dragon')return 3;
+  const pct=enemy.hp/enemy.maxHp;
+  if(pct>0.65)return 2;
+  if(pct>0.35)return 3;
+  return 4;
+}
+function layEggs(count){
+  let placed=0;
+  for(let attempt=0;attempt<80&&placed<count;attempt++){
+    const r=Math.floor(Math.random()*ROWS),c=Math.floor(Math.random()*COLS);
+    if(typeof board[r][c]==='string'&&board[r][c]!=='S'){
+      board[r][c]={special:'egg',type:'Y',counter:eggStartCounter()};placed++;
+    }
+  }
+  if(placed)addLog(`🥚 Dragon lays ${placed} egg(s)! Clear adjacent gems to crack them!`,'warn');
+  renderBoard();
+}
+function tickEggs(){
+  let hatched=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(typeof board[r][c]==='object'&&board[r][c]?.special==='egg'){
+      board[r][c].timer--;
+      if(board[r][c].timer<=0){
+        hatched++;
+        player.hp=Math.max(0,player.hp-15);
+        // convert neighbors to eggs
+        [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc])=>{
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&Math.random()<0.5){
+            board[nr][nc]={special:'egg',type:'Y',timer:3};
+          }
+        });
+        board[r][c]=randGem();
+      }
+    }
+  }
+  if(hatched){flashPlayerHit(hatched*15);addLog(`💥 ${hatched} egg(s) hatched! -${hatched*15} HP!`,'atk');}
+}
+
+function checkEggsAtBottom(){
+  let hit=false;
+  for(let c=0;c<COLS;c++){
+    const cell=board[ROWS-1][c];
+    if(typeof cell==='object'&&cell?.special==='egg'){
+      board[ROWS-1][c]=null;
+      player.mp=Math.floor(player.mp/2);
+      const dmg=enemy?enemy.atk:10;
+      player.hp=Math.max(0,player.hp-dmg);
+      flashPlayerHit(dmg);
+      addLog(`💥 Egg reached the bottom! Dragon strikes! -${dmg} HP, mana halved!`,'atk');
+      floatTxt('EGG ESCAPED!','#e84545');
+      hit=true;
+    }
+  }
+  // renderBoard intentionally removed — resolveMatches calls it after fillBoard() runs
+  if(hit){if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}}
+}
+function checkEggClusters(){
+  if(!enemy||enemy.id!=='dragon')return;
+  const eggCells=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+    if(typeof board[r][c]==='object'&&board[r][c]?.special==='egg')eggCells.push([r,c]);
+  if(eggCells.length<3)return;
+  const eggSet=new Set(eggCells.map(([r,c])=>`${r},${c}`));
+  const visited=new Set();
+  let totalAttacks=0;
+  for(const[r,c]of eggCells){
+    const key=`${r},${c}`;
+    if(visited.has(key))continue;
+    const cluster=[];const q=[[r,c]];visited.add(key);
+    while(q.length){
+      const[cr,cc]=q.shift();cluster.push([cr,cc]);
+      for(const[nr,nc]of[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]]){
+        const nk=`${nr},${nc}`;
+        if(!visited.has(nk)&&eggSet.has(nk)){visited.add(nk);q.push([nr,nc]);}
+      }
+    }
+    if(cluster.length>=3)totalAttacks+=cluster.length;
+  }
+  if(totalAttacks>0){
+    const dmg=enemy.atk*totalAttacks;
+    player.hp=Math.max(0,player.hp-dmg);
+    flashPlayerHit(dmg);
+    addLog(`🐉 Egg cluster! Dragon strikes ${totalAttacks}×! -${dmg} HP!`,'atk');
+    floatTxt(`-${dmg} HP`,'#e84545');
+    updateUI();
+    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}
+  }
+}
+// ── Cave Bat corruption ───────────────────────────────
+function batCorruptColumn(){
+  const col=Math.floor(Math.random()*COLS);
+  addLog(`🦇 Cave Bat targets column ${col+1}! Every other gem turns to stone!`,'warn');
+  for(let r=0;r<ROWS;r+=2){
+    if(typeof board[r][col]==='string'&&board[r][col]!=='S')board[r][col]='S';
+  }
+  renderBoard();
+}
+
