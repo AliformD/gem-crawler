@@ -15,7 +15,7 @@ function startGame(cls){
   bpUnlocked=new Set(['delete',classData.startPower]);
   if(cls==='warlord')bpUnlocked.add('rage');
   deletePurgeAvail=1;goldArmorAvail=false;baState={mode:null,extSrc:null};
-  colossusNoHitTurns=0;sentinelNoHitTurns=0;consumableBonuses={};killCount=0;
+  colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
 
   // Apply meta-progression bonuses

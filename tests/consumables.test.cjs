@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+function game() {
+  const noop = () => {};
+  const cards = [];
+  const context = vm.createContext({
+    stuckTimer: null, clearTimeout, localStorage: {getItem: () => null},
+    document: {
+      getElementById: () => ({
+        style: {}, classList: {add: noop, remove: noop},
+        set innerHTML(value) { cards.length = 0; },
+        appendChild(card) { cards.push(card); }
+      }),
+      createElement: () => ({style: {}})
+    },
+    shuffle: items => items.sort((a,b) => Number(b.id === 'etome') - Number(a.id === 'etome')),
+    addLog: noop, updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
+    buildSpellList: noop, buildBPList: noop, setTurn: noop, playSound: noop, checkLevelUp: noop
+  });
+  const run = code => vm.runInContext(code, context);
+  for (const file of ['data','state','map','rewards','run','gem-effects']) {
+    run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'), 'utf8'));
+  }
+  run(`
+    showMapScreen = () => {};
+    generateMap = () => { mapData = {nodes: ['shop','fight','boss'].map((type,id) => ({id,type,layer:id}))}; };
+    function buy(id) {
+      const item = CONSUMABLE_POOL.find(c => c.id === id);
+      pickConsumable(item,item.cost);
+    }
+    startGame('warlord');
+    player.gold = 200;
+  `);
+  return {run,cards};
+}
+
+test('reward and shop bonuses survive travel and expire after one fight', () => {
+  const {run,cards} = game();
+  run("buy('egreed'); buy('ward'); travelToNode(0)");
+  cards.find(card => card.innerHTML.includes('Tome of Knowledge')).onclick();
+  run('travelToNode(1)');
+  assert.equal(run('pShield'), 20);
+  for (const [round,gain] of [6,6,4].entries()) {
+    run('player.gold = player.xp = 0; applyYellowGems({Y:4},1); applyPurpleGems({P:4},1)');
+    assert.equal(run('player.gold'), gain);
+    assert.equal(run('player.xp'), 2 * gain);
+    if (round === 1) run('travelToNode(2)');
+  }
+  assert.equal(run('pShield'), 0);
+});
+
+test('new runs discard active and pending bonuses', () => {
+  const {run} = game();
+  run("buy('egreed'); travelToNode(1); buy('etome'); buy('ward'); startGame('warlord')");
+  assert.equal(run('Object.keys(consumableBonuses).length'), 0);
+  run('travelToNode(1)');
+  assert.equal(run('Object.keys(consumableBonuses).length'), 0);
+  assert.equal(run('pShield'), 0);
+});
+
+test('Mana Draught fills mana only when the next combat starts', () => {
+  const {run} = game();
+  run("buy('mpot'); travelToNode(0)");
+  assert.equal(run('player.mp'), 0);
+  run('travelToNode(1)');
+  assert.equal(run('player.mp'), run('player.maxMp'));
+  run('travelToNode(2)');
+  assert.equal(run('player.mp'), 0);
+});

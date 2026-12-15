@@ -137,10 +137,10 @@ const RELIC_POOL=[
 // ── CONSUMABLES ───────────────────────────────────────
 // One-time-use items that appear on the reward screen alongside relics.
 // Instant-effect consumables fire immediately on purchase.
-// Fight-scoped consumables set a flag in consumableBonuses that resets each floor.
+// Fight-scoped purchases wait in pendingConsumables until the next combat node.
 const CONSUMABLE_POOL=[
   {id:'hpot',  icon:'🧪',name:'Health Potion', cost:12,  desc:'Restore 40 HP immediately',       kind:'instant'},
-  {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Fill mana to max immediately',     kind:'instant'},
+  {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Start next fight with full mana', kind:'fight',flag:'fullMana'},
   {id:'egreed',icon:'✨',name:'Elixir of Greed',cost:18,desc:'+50% gold from gems next fight',   kind:'fight',flag:'goldBoost'},
   {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
   {id:'ward',  icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},

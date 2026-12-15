@@ -70,9 +70,8 @@ function pickConsumable(c,cost){
   addLog(`${c.icon} Used: ${c.name} (-${cost}g)`,'xp');
   if(c.kind==='instant'){
     if(c.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('🧪 +40 HP','heal');floatTxt('+40 HP','#4ecb71');}
-    if(c.id==='mpot'){player.mp=player.maxMp;addLog('💧 Mana filled!','mana');floatTxt('MANA FULL','#4a9eff');}
   } else {
-    consumableBonuses[c.flag]=true;
+    pendingConsumables[c.flag]=true;
     addLog(`${c.icon} ${c.name} active next fight!`,'sys');
   }
   document.getElementById('overlay').style.display='none';
@@ -114,14 +113,22 @@ function overlayAction(){
   }
 }
 
+function activateConsumables(){
+  consumableBonuses=pendingConsumables;
+  pendingConsumables={};
+  if(consumableBonuses.fullMana){player.mp=player.maxMp;addLog('💧 Mana filled!','mana');}
+  if(consumableBonuses.wardShield){
+    pShield=Math.min(maxShield,pShield+20);
+    addLog('🛡️ Ward Stone: +20 shield','sys');
+  }
+}
+
 function nextFloor(){
   floor++;resolving=false;transitioning=false;movesLeft=3;combo=0;selected=null;
   poisonStacks=0;deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
   baState={mode:null,extSrc:null};goldArmorAvail=skillsTaken.has('m_goldarmor');
   colossusNoHitTurns=0;sentinelNoHitTurns=0;
-  // Apply ward shield consumable at start of new fight
-  if(consumableBonuses.wardShield){pShield=Math.min(maxShield,pShield+20);addLog('🛡️ Ward Stone: +20 shield','sys');}
-  consumableBonuses={}; // clear all fight-scoped bonuses
+  activateConsumables();
   // HP/mana persist — intentional
   spawnEnemy();buildBoard();renderAll();buildSpellList();buildBPList();
   addLog(`⬇️ Floor ${floor} — HP:${player.hp}/${player.maxHp} MP:${player.mp}/${player.maxMp}`,'sys');

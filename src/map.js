@@ -240,11 +240,9 @@ function travelToNode(id){
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
     deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
     baState={mode:null,extSrc:null};
-    const _ward=consumableBonuses.wardShield;
-    consumableBonuses={};
     pShield=0;      // shield resets each fight — earn it fresh
-    if(_ward){pShield=Math.min(maxShield,20);addLog('🛡️ Ward Stone: +20 shield','sys');}
-    player.mp=0;    // mana resets each fight — no hoarding between enemies
+    player.mp=0;    // mana resets each fight
+    activateConsumables();
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();renderAll();buildSpellList();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
@@ -308,8 +306,7 @@ function showShopScreen(){
       addCard(cons.icon,cons.name,cons.desc,'One-time use','#4ecb71',ccost,function(){
         player.gold-=ccost;
         if(cons.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('+40 HP','heal');floatTxt('+40 HP','#4ecb71');}
-        else if(cons.id==='mpot'){player.mp=player.maxMp;addLog('Mana filled!','mana');}
-        else{consumableBonuses[cons.flag]=true;addLog(cons.name+' active next fight!','sys');}
+        else{pendingConsumables[cons.flag]=true;addLog(cons.name+' active next fight!','sys');}
       });
     })(c,cost);
   }
