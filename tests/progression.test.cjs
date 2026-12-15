@@ -42,3 +42,10 @@ test('corrupt saves survive without blocking play or being overwritten',()=>{
   run('saveMeta()');
   assert.equal(stored(),'invalid');
 });
+
+test('Blood Siphon heals on victory without exceeding maximum HP',()=>{
+  const {run}=game();
+  run(`player.xp=0;player.hp=95;relics=[{id:'siphon'}];
+       enemy={name:'Slime',xp:1,gold:5,maxHp:20};enemyDefeated()`);
+  assert.equal(run('player.hp'),100);
+});

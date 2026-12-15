@@ -12,6 +12,7 @@ function enemyDefeated(){
   }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
   player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
+  if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   score+=enemy.maxHp*20;checkLevelUp();updateUI();
   if(node?.type==='boss'){finishRun(true);return;}
   // Show skill tiers first, then rewards
@@ -43,8 +44,8 @@ function showRewardScreen(){
   const _bpPool=shuffle(['extend','recolor','smash','inject'].filter(id=>!bpUnlocked.has(id)))
     .map(id=>({_kind:'bp',id,cost:Math.max(1,16-disc),...BP_DATA[id]}));
   const pool=shuffle([
-    ...relicPicks.map(r=>({_kind:'relic',cost:Math.max(1,r.cost-disc),...r})),
-    ...consPicks.map(c=>({_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2)),...c})),
+    ...relicPicks.map(r=>({...r,_kind:'relic',cost:Math.max(1,r.cost-disc)})),
+    ...consPicks.map(c=>({...c,_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2))})),
     ..._bpPool,
   ]).slice(0,3);
 

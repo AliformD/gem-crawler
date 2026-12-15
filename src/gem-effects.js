@@ -10,6 +10,7 @@ function applyRedGems(tally, dmgMult){
   // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
   // and respects the w_frenzy2 custom threshold.
   if(!tally.R) return;
+  if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
   let frenzyFired = false;
