@@ -60,7 +60,7 @@ function applyGreenGems(tally){
   score += heal * 8;
 }
 
-function applyYellowGems(tally, mult, bigMatch=false){
+function applyYellowGems(tally, mult){
   if(!tally.Y) return;
   // BALANCE: base gold 3→2, greed relic 6→4 (was too generous)
   let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
@@ -80,7 +80,6 @@ function applyYellowGems(tally, mult, bigMatch=false){
   }
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
   player.gold += gold;
-  if(gold>0)playSound('gold');
   addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
   score += gold * 6;
 }
@@ -99,11 +98,11 @@ function applyPurpleGems(tally, dmgMult){
   checkLevelUp();
 }
 
-function applyWhiteGems(tally){
+function applyWhiteGems(tally, rowBreak){
   if(!tally.N) return;
-  if(tally.N < 4) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
+  if(!rowBreak) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
   else addLog(`❄️ White row-break triggered!`,'shape');
-  if(relics.some(r=>r.id==='icepick') && tally.N >= 4){
+  if(relics.some(r=>r.id==='icepick') && rowBreak){
     const swept = Object.values(tally).reduce((a,b) => a+b, 0);
     dealEnemyDmg(swept); addLog(`🧊 Ice Pick: +${swept} dmg from row break!`,'atk');
   }
@@ -137,16 +136,22 @@ function applyMageShieldTracking(tally){
 // ─────────────────────────────────────────────────────
 //  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
 // ─────────────────────────────────────────────────────
-function applyEffects(tally, shapeMult, bigMatch){
-  const mult    = Math.max(1, combo) * shapeMult;
-  const dmgMult = mult * (relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1);
+function applyEffects(tally, groups, sweepTally, bigMatch){
+  const comboMult = Math.max(1, combo);
+  const focus = relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1;
 
-  applyRedGems   (tally, dmgMult);
-  applyBlueGems  (tally);
-  applyGreenGems (tally);
-  applyYellowGems(tally, mult, bigMatch);
-  applyPurpleGems(tally, dmgMult);
-  applyWhiteGems (tally);
+  // Preserve color order. Swept gems earn base effects without borrowing a shape.
+  const handlers={R:applyRedGems,B:applyBlueGems,G:applyGreenGems,Y:applyYellowGems,P:applyPurpleGems};
+  const startingGold=player.gold;
+  for(const [color,apply] of Object.entries(handlers)){
+    const mult=comboMult*(color==='R'?focus:1);
+    for(const group of groups){
+      if(group.color===color)apply({[color]:group.cells.length},mult*(group.shape?.mult??1));
+    }
+    if(sweepTally[color])apply(sweepTally,mult);
+  }
+  if(player.gold>startingGold)playSound('gold');
+  applyWhiteGems(tally,groups.some(group=>group.color==='N'&&group.cells.length>=4));
   applyWildGems  (tally);
   applyEggClear  (tally);
 
