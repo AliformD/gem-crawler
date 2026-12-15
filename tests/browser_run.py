@@ -1,0 +1,122 @@
+"""Seeded end-to-end Chromium checks. Run against the README server."""
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+# Evaluate legal one-step moves, prioritizing XP until level 4, red damage and mage shields.
+# Restore the board before clicking the two rendered gems. This policy does not cast spells.
+SWAP = """() => {
+    let best = 0, move;
+    for (let r=0; r<ROWS; r++) for (let c=0; c<COLS; c++) {
+        for (const [y,x] of [[r,c+1],[r+1,c-1],[r+1,c],[r+1,c+1]]) {
+            const a = board[r][c], b = board[y]?.[x];
+            if (!['R','G','B','Y','P','W','D','N'].includes(a) ||
+                !['R','G','B','Y','P','W','D','N'].includes(b) || a===b) continue;
+            board[r][c]=b; board[y][x]=a;
+            if (b==='W') adoptWildColorInPlace(r,c);
+            if (a==='W') adoptWildColorInPlace(y,x);
+            const runs = findMatchRuns().filter(run => run.cells.some(
+                ([i,j]) => (i===r && j===c) || (i===y && j===x)));
+            board[r][c]=a; board[y][x]=b;
+            let weight=0;
+            for (const {color,cells} of runs) {
+                const shield = enemy.mageShield && !enemy.mageShieldOpen && color===enemy.mageShieldColor;
+                weight += cells.length * (color==='P' && player.level<4 ? 11 : shield ? 30 : color==='R' ? 10 :
+                    color==='G' && player.hp<player.maxHp-20 ? 7 : 1);
+            }
+            if (weight>best) { best=weight; move=[[r,c],[y,x]]; }
+        }
+    }
+    if (!move) throw Error('No legal move');
+    for (const [r,c] of move) document.querySelector('[data-r="'+r+'"][data-c="'+c+'"]').click();
+}"""
+
+
+def play(page):
+    page.locator('.cc').first.click()
+    shops = fights = purchases = swaps = 0
+    for layer in range(9):
+        page.wait_for_selector('#screen-map.active')
+        node = page.evaluate("""() => {
+            const options = mapData.nodes.filter(n => currentNodeId===null ?
+                n.layer===0 : mapData.nodes[currentNodeId].edges.includes(n.id));
+            return options.find(n=>n.type==='shop') || options.find(n=>n.type==='basic') || options[0];
+        }""")
+        assert node["layer"] == layer
+        page.locator('#map-graph g').nth(node['id']).locator("circle").click()
+        assert page.evaluate("currentNodeId") == node["id"]
+        if node["type"] == "shop":
+            shops += 1
+            assert page.evaluate("overlayMode") == "shop"
+            card = page.locator('#ov-grid .reward-card[style*="pointer"]').first
+            if card.count():
+                gold = page.evaluate('player.gold')
+                card.click()
+                assert page.evaluate('player.gold') < gold
+                purchases += 1
+        else:
+            fights += 1
+            for _ in range(120):
+                page.evaluate(SWAP)
+                swaps += 1
+                page.wait_for_function("!resolving && !selected")
+                if page.evaluate("transitioning || player.hp<=0"):
+                    break
+            page.wait_for_selector('#overlay:visible')
+            print(layer, page.evaluate('[enemy.name, enemy.hp, player.hp, player.level, overlayMode]'))
+            assert page.evaluate('enemy.hp<=0 && player.hp>0')
+            while page.evaluate('overlayMode') == 'skill':
+                page.locator('.skill-card').first.click()
+                page.wait_for_selector('#overlay:visible')
+            if node['type'] == 'boss':
+                assert page.evaluate('enemy.isBoss && overlayMode==="victory"')
+            else:
+                assert page.evaluate('overlayMode') == 'reward'
+        assert page.evaluate('mapData.nodes[currentNodeId].completed')
+        page.locator('#ov-btn').click()
+    assert shops and purchases and page.evaluate('killCount') == fights
+    print(f'Dragon victory, {fights} fights, {swaps} swaps, {shops} shops, {purchases} purchases')
+
+
+def death_and_persistence(page):
+    page.wait_for_selector('#screen-title.active')
+    assert page.evaluate('skillsTaken.size > 0')
+    save = page.evaluate('gcMeta')
+    assert save['shards'] > 0
+    page.reload()
+    assert page.evaluate('gcMeta') == save
+    page.locator('.cc').first.click()
+    page.locator('g[style*="pointer"] circle').first.click()
+    # Lethal next attack fixture. Trigger it through a normal swap.
+    page.evaluate("""() => {
+        sleep=async()=>{};
+        enemy.timer=1;
+        enemy.atk=10000;
+        movesLeft=1;
+    }""")
+    page.evaluate(SWAP)
+    page.wait_for_selector('#overlay:visible')
+    assert page.evaluate('player.hp===0 && overlayMode==="death" && transitioning')
+    page.locator('#ov-btn').click()
+    page.wait_for_selector('#screen-title.active')
+    print("Save reload and lethal attack passed")
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    page = browser.new_page(viewport=dict(width=1440, height=900))
+    page.set_default_timeout(3000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda e: errors.append(e.text) if e.type == 'error' and
+            not e.text.startswith('Failed to load resource') else None)
+    page.route("https://**", lambda route: route.abort())
+    page.add_init_script("""let seed=4321;
+        Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;""")
+    page.goto("http://127.0.0.1:8765/")
+    page.evaluate("sleep=async()=>{}")
+    try:
+        play(page)
+        death_and_persistence(page)
+    finally:
+        assert not errors, errors
+    browser.close()

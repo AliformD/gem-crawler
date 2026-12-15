@@ -16,7 +16,7 @@ def openings(browser, file):
         """ + SEED + """
         startGame(c);
         travelToNode(mapData.nodes[0].id);
-        return JSON.stringify({c, player, enemy, mapData, board, movesLeft});
+        return JSON.parse(JSON.stringify({c, player, enemy, mapData, board, movesLeft}));
     })""")
     page.close()
     assert len(states) == 6
@@ -69,10 +69,39 @@ def smoke(browser, width, height, mobile):
     print(f"{width}x{height} passed")
 
 
+def keyboard_run(browser, size):
+    page = browser.new_page(viewport=dict(width=390, height=844))
+    page.route("https://**", lambda route: route.abort())
+    page.add_init_script(SEED)
+    page.goto(BASE)
+    page.select_option("#size", str(size))
+    page.locator("#motion").check()
+    page.locator(".cc").first.press("Enter")
+    page.locator("g[role=button]").first.press("Space")
+    assert page.locator("#board .gem").count() == size * size
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("document.documentElement.classList.contains('reduce-motion')")
+    # Y N Y Y becomes N Y Y Y at the top left for all three sizes.
+    page.locator("#board").press("Enter")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("Space")
+    page.wait_for_function("movesLeft === 2 && !resolving", timeout=12000)
+    assert page.evaluate("player.gold >= 3 && document.activeElement.id === 'board'")
+    page.close()
+    print(f"Keyboard {size} passed")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
-    assert openings(browser, "index.html") == openings(browser, "gem-crawler-v16.html")
+    expected = openings(browser, "gem-crawler-v16.html")
+    # The only intentional opening-stat delta for this basic encounter.
+    templar = next(state for state in expected if state["c"] == "templar")
+    assert templar["player"]["hp"] == templar["player"]["maxHp"] == 120
+    templar["player"].update(hp=135, maxHp=135)
+    assert openings(browser, "index.html") == expected
     smoke(browser, 1440, 900, False)
     smoke(browser, 390, 844, True)
     smoke(browser, 360, 740, True)
+    for size in [12, 11, 13]:
+        keyboard_run(browser, size)
     browser.close()
