@@ -95,10 +95,12 @@ function pickRelic(r,cost){
 
 function playerDied(){finishRun(false);}
 
-function finishRun(won){
+function finishRun(won,reason='You Fell...'){
+  clearTimeout(comboTimer);
+  clearTimeout(stuckTimer);
   transitioning=true;
   resolving=false;
-  document.getElementById('ov-title').textContent=won?'Dragon Defeated!':'You Fell...';
+  document.getElementById('ov-title').textContent=won?'Dragon Defeated!':reason;
   document.getElementById('ov-title').style.color=won?'var(--yellow)':'var(--red)';
   document.getElementById('ov-sub').textContent=`Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g`;
   document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';

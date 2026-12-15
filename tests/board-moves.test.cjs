@@ -34,3 +34,21 @@ test('immovable objects cannot complete a swap on a dead board',()=>{
     assert.equal(ctx.hasLegalSwap(1),false);
   }
 });
+
+test('only a settled dead board ends a run, exactly once',()=>{
+  const ctx=fixture(['RRD','SSS','SSR']);
+  Object.assign(ctx,{resolving:true,transitioning:false,range:1,
+    getSwapRange:()=>ctx.range,finishRun:(won,reason)=>{
+      assert.equal(won,false);
+      assert.match(reason,/swap/i);
+      ctx.transitioning=true;
+    }});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui-helpers.js'),'utf8'),ctx);
+  assert.equal(ctx.checkForDeadBoard(),false);
+  ctx.resolving=false;
+  ctx.range=2;
+  assert.equal(ctx.checkForDeadBoard(),false);
+  ctx.range=1;
+  assert.equal(ctx.checkForDeadBoard(),true);
+  assert.equal(ctx.checkForDeadBoard(),false);
+});

@@ -2,7 +2,14 @@
 // ═══════════════════════════════════════════════════════
 //  UI HELPERS
 // ═══════════════════════════════════════════════════════
+function checkForDeadBoard(){
+  if(resolving||transitioning||hasLegalSwap(getSwapRange()))return false;
+  finishRun(false,'No Legal Swaps');
+  return true;
+}
+
 function setTurn(t){
+  if(t==='your'&&checkForDeadBoard())return;
   const b=document.getElementById('turn-badge');
   b.className='turn-badge '+t;
   b.textContent=t==='your'?'YOUR TURN':t==='enemy'?"ENEMY'S TURN":'RESOLVING...';

@@ -69,7 +69,7 @@
       <div class="cc-passive">Starts with: 💉 Inject Blue<br>💧 Blue gems deal 1 dmg each + mana</div>
     </div>
   </div>
-  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Choose a class to begin your run</div>
+  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Plan ahead. If no legal swap remains, your run ends.</div>
   <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
     <button onclick="showMetaScreen()" style="background:rgba(176,110,243,.12);border:1px solid rgba(176,110,243,.4);border-radius:10px;padding:8px 22px;color:#b06ef3;font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;cursor:pointer">💎 Upgrades</button>
     <span id="title-shards" style="color:#b06ef3;font-size:.8rem">💎 <span id="title-shards-val">0</span> Shards</span>
@@ -93,7 +93,7 @@
     <div class="ts"><span class="lbl">Level</span><span class="val lvl" id="t-lvl">1</span></div>
     <div class="ts"><span class="lbl">Score</span><span class="val" id="t-score">0</span></div>
     <div class="ts"><span class="lbl">💎</span><span class="val" style="color:#b06ef3" id="t-shards">0</span></div>
-    <div class="ts"><span class="lbl">Ver</span><span class="val" style="color:#2a3050">v15</span></div>
+    <div class="ts" title="Plan your swaps carefully">No swaps left = run over</div>
     <div class="ts" style="gap:6px">
       <span class="lbl">🔊</span>
       <input type="range" id="vol-slider" min="0" max="100" value="40"

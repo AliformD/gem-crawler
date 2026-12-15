@@ -10,7 +10,7 @@ function game(raw=null){
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value}},
     document:{getElementById:()=>({style:{}})},
     addLog:noop,floatTxt:noop,buildSpellList:noop,buildBPList:noop,
-    updateUI:noop,playSound:noop,clearTimeout:noop,setTimeout:fn=>fn()
+    updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);
   for(const name of ['data','state','progression','rewards']){

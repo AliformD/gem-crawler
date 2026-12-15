@@ -78,7 +78,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Combo
   if(bigMatch){
     combo++;clearTimeout(comboTimer);
-    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();},4000);
+    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();if(classKey==='wildcard')checkForDeadBoard();},4000);
     updateComboBadge();
     if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
   }
