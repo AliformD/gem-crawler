@@ -13,6 +13,7 @@ function enemyDefeated(){
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
   player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
+  if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
   score+=enemy.maxHp*20;checkLevelUp();updateUI();
   if(node?.type==='boss'){finishRun(true);return;}
   // Show skill tiers first, then rewards

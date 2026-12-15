@@ -86,3 +86,18 @@ function handleBPTarget(r,c){
   }
 }
 
+
+function rerollBoard(){
+  if(resolving||transitioning||!rerollAvail||!skillsTaken.has('wc_reroll'))return;
+  rerollAvail=false;
+  selected=null;
+  baState={mode:null,extSrc:null};
+  for(const row of board){
+    for(let c=0;c<row.length;c++){
+      if(typeof row[c]==='string'&&row[c]!=='S'&&row[c]!=='K')row[c]=randGem();
+    }
+  }
+  renderBoard();
+  buildBPList();
+  checkForDeadBoard();
+}

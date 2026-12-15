@@ -232,6 +232,11 @@ function updateSpellButtons(){
 // ── BOARD POWERS ──────────────────────────────────────
 function buildBPList(){
   const el=document.getElementById('bp-list');el.innerHTML='';
+  if(skillsTaken.has('wc_reroll')){
+    const btn=document.createElement('button');
+    btn.className='bp-btn';btn.textContent='🎲 Reroll';btn.disabled=!rerollAvail;
+    btn.onclick=rerollBoard;el.appendChild(btn);
+  }
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(id==='rage'&&classKey!=='warlord')continue; // Bloodrage is Warlord-exclusive
     const btn=document.createElement('button');

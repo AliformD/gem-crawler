@@ -52,3 +52,17 @@ test('only a settled dead board ends a run, exactly once',()=>{
   assert.equal(ctx.checkForDeadBoard(),true);
   assert.equal(ctx.checkForDeadBoard(),false);
 });
+
+test('Wild Reroll refreshes the board once and preserves fixed hazards',()=>{
+  const ctx=fixture(['RRR','SKE']);
+  Object.assign(ctx,{baState:{},selected:null,skillsTaken:new Set(['wc_reroll']),rerollAvail:true,
+    resolving:false,transitioning:false,renderBoard(){},buildBPList(){},checkForDeadBoard(){},
+    randGem:()=>'B'});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/board-powers.js'),'utf8'),ctx);
+  ctx.rerollBoard();
+  assert.equal(ctx.board[0].join(''),'BBB');
+  assert.deepEqual(ctx.board[1],['S','K',{special:'egg'}]);
+  ctx.randGem=()=>'G';
+  ctx.rerollBoard();
+  assert.equal(ctx.board[0].join(''),'BBB');
+});

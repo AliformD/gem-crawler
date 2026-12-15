@@ -247,6 +247,8 @@ function travelToNode(id){
     pShield=0;      // shield resets each fight — earn it fresh
     player.mp=0;    // mana resets each fight
     spellChainBonus=false;
+    rerollAvail=true;
+    if(skillsTaken.has("t_barrier"))player.barrierMana=0;
     goldArmorAvail=skillsTaken.has('m_goldarmor');
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();

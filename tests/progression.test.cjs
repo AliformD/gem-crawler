@@ -49,3 +49,20 @@ test('Blood Siphon heals on victory without exceeding maximum HP',()=>{
        enemy={name:'Slime',xp:1,gold:5,maxHp:20};enemyDefeated()`);
   assert.equal(run('player.hp'),100);
 });
+
+test('Templar Capacitor increases maximum mana',()=>{
+  const {run}=game();
+  assert.equal(run("applySkill('t_mpbig');player.maxMp"),30);
+});
+test('Execute heals after a killing blow',()=>{
+  const {run}=game();
+  run(`player.xp=0;player.hp=50;skillsTaken.add('w_execute');
+       enemy={name:'Slime',xp:1,gold:5,maxHp:20};enemyDefeated()`);
+  assert.equal(run('player.hp'),65);
+});
+
+test('a tier already unlocked by purchases cannot block rewards',()=>{
+  const {run}=game();
+  assert.equal(run(`bpUnlocked=new Set(['smash','extend']);
+    pendingSkillTiers=[2];showNextSkillTier();overlayMode`),'reward');
+});
