@@ -154,6 +154,8 @@ function updateUI(){
 }
 
 function updateShardUI(){
+  const status=document.getElementById('save-status');
+  if(status)status.hidden=storageAvailable;
   const el=document.getElementById('t-shards');if(el)el.textContent=gcMeta.shards;
   const tv=document.getElementById('title-shards-val');if(tv)tv.textContent=gcMeta.shards;
   const md=document.getElementById('meta-shards-disp');if(md)md.textContent=gcMeta.shards;

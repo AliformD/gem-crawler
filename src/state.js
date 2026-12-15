@@ -45,8 +45,26 @@ const META_UPGRADES=[
   {id:'mana',  icon:'💧', name:'+1 Mana/gem',      desc:'+1 mana per blue gem per purchase',                 cost:20},
   {id:'lvlhp', icon:'⬆️', name:'+2 HP on Level',  desc:'+2 extra HP gained on each level-up per purchase',  cost:20},
 ];
-function loadMeta(){return JSON.parse(localStorage.getItem('gc_meta')||'{"shards":0,"upg":{}}');}
-function saveMeta(){localStorage.setItem('gc_meta',JSON.stringify(gcMeta));}
+let storageAvailable=true;
+function loadMeta(){
+  try{
+    const raw=localStorage.getItem('gc_meta');
+    if(raw===null)return {shards:0,upg:{}};
+    const data=JSON.parse(raw);
+    const valid=n=>Number.isSafeInteger(n)&&n>=0;
+    if(!valid(data.shards)||!data.upg||typeof data.upg!=='object'||Array.isArray(data.upg)
+       ||META_UPGRADES.some(({id})=>id in data.upg&&!valid(data.upg[id])))throw Error('Invalid upgrades');
+    return data;
+  }catch{
+    storageAvailable=false;
+    return {shards:0,upg:{}};
+  }
+}
+function saveMeta(){
+  if(!storageAvailable)return;
+  try{localStorage.setItem('gc_meta',JSON.stringify(gcMeta));}
+  catch{storageAvailable=false;}
+}
 let gcMeta=loadMeta();
 // Module-level meta bonus vars (applied in startGame)
 let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;

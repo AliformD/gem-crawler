@@ -5,10 +5,15 @@
 function enemyDefeated(){
   resolving=false;
   killCount++;playSound('defeat');
-  if(currentNodeId!==null){const cn=mapData.nodes.find(n=>n.id===currentNodeId);if(cn)cn.completed=true;}
+  const node=mapData?.nodes.find(n=>n.id===currentNodeId);
+  if(node){
+    node.completed=true;
+    completedNodes.add(node.id);
+  }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
   player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
   score+=enemy.maxHp*20;checkLevelUp();updateUI();
+  if(node?.type==='boss'){finishRun(true);return;}
   // Show skill tiers first, then rewards
   if(pendingSkillTiers.length){showNextSkillTier();return;}
   showRewardScreen();
@@ -87,19 +92,22 @@ function pickRelic(r,cost){
   showMapScreen();
 }
 
-function playerDied(){
+function playerDied(){finishRun(false);}
+
+function finishRun(won){
+  transitioning=true;
   resolving=false;
-  document.getElementById('ov-title').textContent='You Fell...';
-  document.getElementById('ov-title').style.color='var(--red)';
+  document.getElementById('ov-title').textContent=won?'Dragon Defeated!':'You Fell...';
+  document.getElementById('ov-title').style.color=won?'var(--yellow)':'var(--red)';
   document.getElementById('ov-sub').textContent=`Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g`;
   document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';
-  document.getElementById('ov-btn').textContent='Try Again';document.getElementById('ov-btn').style.display='inline-block';
-  overlayMode='death';document.getElementById('overlay').style.display='flex';
+  document.getElementById('ov-btn').textContent=won?'New Run':'Try Again';document.getElementById('ov-btn').style.display='inline-block';
+  overlayMode=won?'victory':'death';document.getElementById('overlay').style.display='flex';
 }
 
 function overlayAction(){
   document.getElementById('overlay').style.display='none';
-  if(overlayMode==='death'){
+  if(overlayMode==='death'||overlayMode==='victory'){
     document.getElementById('screen-game').classList.remove('active');
     document.getElementById('screen-title').classList.add('active');
   } else if(overlayMode==='reward'){

@@ -7,10 +7,10 @@ function checkLevelUp(){
     player.xp-=player.xpNext;player.level++;
     player.maxHp+=15+metaLvlHp*2;player.hp=Math.min(player.maxHp,player.hp+(15+metaLvlHp*2));
     player.maxMp+=5;player.xpNext=Math.floor(player.xpNext*1.6); // BALANCE: 1.45→1.6 steeper curve
-    addLog(`⬆️ Level ${player.level}! +10 HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
+    addLog(`⬆️ Level ${player.level}! +${15+metaLvlHp*2} HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
     // BALANCE: skill point every 3 levels (was 2 — too frequent)
     if(player.level>=4&&(player.level-4)%3===0){
-      const tier=Math.floor((player.level-2)/2);
+      const tier=Math.floor((player.level-4)/3);
       const tree=SKILL_TREES[classKey];
       if(tier<tree.length)pendingSkillTiers.push(tier);
     }
@@ -52,6 +52,7 @@ function pickSkill(sk,tier){
   buildSpellList();buildBPList();
   // show next pending tier if any
   if(pendingSkillTiers.length)setTimeout(showNextSkillTier,300);
+  else showRewardScreen();
 }
 
 function applySkill(id){

@@ -241,6 +241,9 @@ function travelToNode(id){
     baState={mode:null,extSrc:null};
     pShield=0;      // shield resets each fight — earn it fresh
     player.mp=0;    // mana resets each fight
+    spellChainBonus=false;
+    goldArmorAvail=skillsTaken.has('m_goldarmor');
+    colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();renderAll();buildSpellList();buildBPList();
