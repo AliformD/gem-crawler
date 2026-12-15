@@ -32,15 +32,13 @@ function applyRedGems(tally, dmgMult){
 function applyBlueGems(tally){
   if(!tally.B) return;
   const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
-    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0)
-    + (spellChainBonus ? 3 : 0);
+    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
   if(manaDrainTurns <= 0) player.mp = Math.min(player.maxMp, player.mp + manaGain);
   if(classKey === 'templar'){
     const bd = (skillsTaken.has('t_blueatkbonus') ? 2 : 1) * tally.B;
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
-  if(classKey === 'arcanist' && skillsTaken.has('a_chain')) spellChainBonus = true;
   addLog(`💧 ${tally.B} Mana → +${manaGain} MP` + (manaDrainTurns > 0 ? ' (blocked!)' : ''), 'mana');
   score += manaGain * 5;
 }
@@ -137,6 +135,15 @@ function applyMageShieldTracking(tally){
 //  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
 // ─────────────────────────────────────────────────────
 function applyEffects(tally, groups, sweepTally, bigMatch){
+  // Consume once per match resolution, independent of color or group count.
+  if(spellChainBonus && groups.length){
+    spellChainBonus=false;
+    if(manaDrainTurns<=0){
+      player.mp=Math.min(player.maxMp,player.mp+3);
+      score+=15;
+      addLog('⛓️ Spell Chain: +3 MP','mana');
+    }
+  }
   const comboMult = Math.max(1, combo);
   const focus = relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1;
 

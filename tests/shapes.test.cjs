@@ -10,7 +10,7 @@ async function wave(rows, adopted){
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
-    combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass']),
+    spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass']),
     relics:[],transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,sleep:noop,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,saveMeta:noop,updateShardUI:noop,updateUI:noop,
