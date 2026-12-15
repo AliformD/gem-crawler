@@ -164,7 +164,6 @@ function renderMap(){
 
     if(isAvail){
       g.addEventListener('click',(function(nid){return function(){travelToNode(nid);};})(n.id));
-      g.addEventListener('pointerup',(function(nid){return function(e){e.preventDefault();travelToNode(nid);};})(n.id));
     }
 
     // Hover tooltip — visible on ALL nodes (available, completed, locked)
