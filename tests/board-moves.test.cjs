@@ -1,0 +1,68 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+function fixture(rows){
+  const ctx=vm.createContext({
+    ROWS:rows.length,COLS:rows[0].length,
+    board:rows.map(row=>[...row].map(tile=>tile==='E'?{special:'egg'}:tile)),
+  });
+  for(const name of ['matching','board-generation']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),ctx);
+  }
+  return ctx;
+}
+
+test('a diagonal swap can be the only legal move',()=>{
+  const ctx=fixture(['RRB','SRS']);
+  assert.equal(ctx.hasLegalSwap(1),true);
+});
+test('wild and shard swaps use the actual swap range and leave the board unchanged',()=>{
+  for(const tile of ['R','W']){
+    const ctx=fixture(['RRD','SSS','SS'+tile]);
+    const snapshot=structuredClone(ctx.board);
+    assert.equal(ctx.hasLegalSwap(1),false);
+    assert.equal(ctx.hasLegalSwap(2),true);
+    assert.deepEqual(ctx.board,snapshot);
+  }
+});
+test('immovable objects cannot complete a swap on a dead board',()=>{
+  for(const tile of ['S','K','E']){
+    const ctx=fixture(['RR'+tile,'SSR']);
+    assert.equal(ctx.hasLegalSwap(1),false);
+  }
+});
+
+test('only a settled dead board ends a run, exactly once',()=>{
+  const ctx=fixture(['RRD','SSS','SSR']);
+  Object.assign(ctx,{resolving:true,transitioning:false,range:1,
+    getSwapRange:()=>ctx.range,finishRun:(won,reason)=>{
+      assert.equal(won,false);
+      assert.match(reason,/swap/i);
+      ctx.transitioning=true;
+    }});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui-helpers.js'),'utf8'),ctx);
+  assert.equal(ctx.checkForDeadBoard(),false);
+  ctx.resolving=false;
+  ctx.range=2;
+  assert.equal(ctx.checkForDeadBoard(),false);
+  ctx.range=1;
+  assert.equal(ctx.checkForDeadBoard(),true);
+  assert.equal(ctx.checkForDeadBoard(),false);
+});
+
+test('Wild Reroll refreshes the board once and preserves fixed hazards',()=>{
+  const ctx=fixture(['RRR','SKE']);
+  Object.assign(ctx,{baState:{},selected:null,skillsTaken:new Set(['wc_reroll']),rerollAvail:true,
+    resolving:false,transitioning:false,renderBoard(){},buildBPList(){},checkForDeadBoard(){},
+    randGem:()=>'B'});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/board-powers.js'),'utf8'),ctx);
+  ctx.rerollBoard();
+  assert.equal(ctx.board[0].join(''),'BBB');
+  assert.deepEqual(ctx.board[1],['S','K',{special:'egg'}]);
+  ctx.randGem=()=>'G';
+  ctx.rerollBoard();
+  assert.equal(ctx.board[0].join(''),'BBB');
+});

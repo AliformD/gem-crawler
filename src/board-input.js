@@ -58,6 +58,7 @@ async function doSwap(r1,c1,r2,c2){
   checkEggClusters();
   if(transitioning)return;
   if(movesLeft<=0){
+    resolving=true;
     try { await enemyTurn(); } catch(e){ console.error('enemyTurn:',e); }
     resolving=false;
     if(transitioning){ setTurn('chain'); return; }
@@ -67,9 +68,9 @@ async function doSwap(r1,c1,r2,c2){
       if(manaFullTurns>=3)tripleReady=true;
     }
     if(classKey==='templar'&&skillsTaken.has('t_mana_surge')&&player.mp>=player.maxMp){
-      dealEnemyDmg(2);addLog('⚡ Mana Surge: 2 dmg','atk');
+      dealEnemyDmg(2);checkEnemyDead();addLog('⚡ Mana Surge: 2 dmg','atk');
     }
   }
-  renderAll();resolving=false;setTurn('your');
+  if(!transitioning){renderAll();resolving=false;setTurn('your');}
 }
 

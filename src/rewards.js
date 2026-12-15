@@ -5,10 +5,17 @@
 function enemyDefeated(){
   resolving=false;
   killCount++;playSound('defeat');
-  if(currentNodeId!==null){const cn=mapData.nodes.find(n=>n.id===currentNodeId);if(cn)cn.completed=true;}
+  const node=mapData?.nodes.find(n=>n.id===currentNodeId);
+  if(node){
+    node.completed=true;
+    completedNodes.add(node.id);
+  }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
   player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
+  if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
+  if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
   score+=enemy.maxHp*20;checkLevelUp();updateUI();
+  if(node?.type==='boss'){finishRun(true);return;}
   // Show skill tiers first, then rewards
   if(pendingSkillTiers.length){showNextSkillTier();return;}
   showRewardScreen();
@@ -38,8 +45,8 @@ function showRewardScreen(){
   const _bpPool=shuffle(['extend','recolor','smash','inject'].filter(id=>!bpUnlocked.has(id)))
     .map(id=>({_kind:'bp',id,cost:Math.max(1,16-disc),...BP_DATA[id]}));
   const pool=shuffle([
-    ...relicPicks.map(r=>({_kind:'relic',cost:Math.max(1,r.cost-disc),...r})),
-    ...consPicks.map(c=>({_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2)),...c})),
+    ...relicPicks.map(r=>({...r,_kind:'relic',cost:Math.max(1,r.cost-disc)})),
+    ...consPicks.map(c=>({...c,_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2))})),
     ..._bpPool,
   ]).slice(0,3);
 
@@ -87,19 +94,24 @@ function pickRelic(r,cost){
   showMapScreen();
 }
 
-function playerDied(){
+function playerDied(){finishRun(false);}
+
+function finishRun(won,reason='You Fell...'){
+  clearTimeout(comboTimer);
+  clearTimeout(stuckTimer);
+  transitioning=true;
   resolving=false;
-  document.getElementById('ov-title').textContent='You Fell...';
-  document.getElementById('ov-title').style.color='var(--red)';
+  document.getElementById('ov-title').textContent=won?'Dragon Defeated!':reason;
+  document.getElementById('ov-title').style.color=won?'var(--yellow)':'var(--red)';
   document.getElementById('ov-sub').textContent=`Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g`;
   document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';
-  document.getElementById('ov-btn').textContent='Try Again';document.getElementById('ov-btn').style.display='inline-block';
-  overlayMode='death';document.getElementById('overlay').style.display='flex';
+  document.getElementById('ov-btn').textContent=won?'New Run':'Try Again';document.getElementById('ov-btn').style.display='inline-block';
+  overlayMode=won?'victory':'death';document.getElementById('overlay').style.display='flex';
 }
 
 function overlayAction(){
   document.getElementById('overlay').style.display='none';
-  if(overlayMode==='death'){
+  if(overlayMode==='death'||overlayMode==='victory'){
     document.getElementById('screen-game').classList.remove('active');
     document.getElementById('screen-title').classList.add('active');
   } else if(overlayMode==='reward'){

@@ -7,14 +7,20 @@ function checkLevelUp(){
     player.xp-=player.xpNext;player.level++;
     player.maxHp+=15+metaLvlHp*2;player.hp=Math.min(player.maxHp,player.hp+(15+metaLvlHp*2));
     player.maxMp+=5;player.xpNext=Math.floor(player.xpNext*1.6); // BALANCE: 1.45→1.6 steeper curve
-    addLog(`⬆️ Level ${player.level}! +10 HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
+    addLog(`⬆️ Level ${player.level}! +${15+metaLvlHp*2} HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
     // BALANCE: skill point every 3 levels (was 2 — too frequent)
     if(player.level>=4&&(player.level-4)%3===0){
-      const tier=Math.floor((player.level-2)/2);
+      const tier=Math.floor((player.level-4)/3);
       const tree=SKILL_TREES[classKey];
       if(tier<tree.length)pendingSkillTiers.push(tier);
     }
   }
+}
+
+function canLearnSkill({id}){
+  if(skillsTaken.has(id)||id==='t_allspells')return false;
+  const power=id.split('_unlock_')[1];
+  return !power||!bpUnlocked.has(power);
 }
 
 function showNextSkillTier(){
@@ -22,7 +28,12 @@ function showNextSkillTier(){
   const tier=pendingSkillTiers.shift();
   const tree=SKILL_TREES[classKey];
   if(!tree||tier>=tree.length)return;
-  const opts=tree[tier];
+  const opts=tree[tier].filter(canLearnSkill);
+  if(!opts.length){
+    if(pendingSkillTiers.length)showNextSkillTier();
+    else showRewardScreen();
+    return;
+  }
   document.getElementById('ov-title').textContent='Level Up!';
   document.getElementById('ov-title').style.color='var(--purple)';
   document.getElementById('ov-sub').textContent=`Choose an upgrade (Tier ${tier+1} of ${tree.length}):`;
@@ -32,11 +43,10 @@ function showNextSkillTier(){
   const sg=document.getElementById('ov-skill');sg.innerHTML='';
   const row=document.createElement('div');row.className='skill-row';
   for(const sk of opts){
-    const taken=skillsTaken.has(sk.id);
     const card=document.createElement('div');
-    card.className='skill-card'+(taken?' taken':'');
+    card.className='skill-card';
     card.innerHTML=`<div class="sk-icon">${sk.icon}</div><div class="sk-name">${sk.name}</div><div class="sk-desc">${sk.desc}</div>`;
-    if(!taken)card.onclick=()=>pickSkill(sk,tier);
+    card.onclick=()=>pickSkill(sk,tier);
     row.appendChild(card);
   }
   sg.appendChild(row);
@@ -52,9 +62,11 @@ function pickSkill(sk,tier){
   buildSpellList();buildBPList();
   // show next pending tier if any
   if(pendingSkillTiers.length)setTimeout(showNextSkillTier,300);
+  else showRewardScreen();
 }
 
 function applySkill(id){
+  if(id==="t_mpbig")player.maxMp+=20;
   if(id==='a_discount'){}// handled in getSpells cost calc
   if(id==='a_mpbonus'){player.maxMp+=15;addLog('+15 max mana','sys');}
   if(id==='s_shieldmax'){maxShield=80;}

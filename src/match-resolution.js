@@ -7,6 +7,7 @@
 async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   if(!cells||!cells.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
+  const wildOrigins=[];
   const groups=matchComponents(cells);
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
@@ -14,13 +15,17 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     const t=board[r][c];
     const key=(typeof t==='object'&&t?.special==='egg')?null:t;
     if(key!==null)tally[key]=(tally[key]||0)+1;
+    if(t==='W'||adoptedWildKeys?.has(`${r},${c}`))wildOrigins.push([r,c]);
     if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
   }
 
-  const whiteBreakRows=new Set();
+  const whiteBreakRows=new Map();
   for(const group of groups){
     if(group.color==='N'&&group.cells.length>=4){
-      for(const [row] of group.cells)whiteBreakRows.add(row);
+      for(const [row,col] of group.cells){
+        if(!whiteBreakRows.has(row))whiteBreakRows.set(row,new Set());
+        whiteBreakRows.get(row).add(col);
+      }
     }
   }
 
@@ -65,8 +70,8 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // White row sweep
   let sweepTally={};
   if(whiteBreakRows.size){
-    for(const row of whiteBreakRows){
-      const swept=sweepRow(row);
+    for(const [row,origins] of whiteBreakRows){
+      const swept=sweepRow(row,origins,wildOrigins);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
     await sleep(200);
@@ -75,7 +80,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Combo
   if(bigMatch){
     combo++;clearTimeout(comboTimer);
-    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();},4000);
+    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();if(classKey==='wildcard')checkForDeadBoard();},4000);
     updateComboBadge();
     if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
   }
@@ -95,49 +100,45 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
-  applyEffects(allTally,groups,sweepTally,bigMatch);
+  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
   playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
 
   const movedByGravity=dropGems();
   // Wild gems that fell via gravity adopt the best real color if they form a match.
   // Track which positions were adopted so they credit as W in the tally too.
   const _gravityWilds=new Set();
-  for(const key of movedByGravity){
-    const[gr,gc]=key.split(',').map(Number);
-    if(board[gr][gc]==='W'){if(adoptWildColorInPlace(gr,gc))_gravityWilds.add(key);}
-  }
-  checkEggsAtBottom();
-  await detonateBombClusters(); // fires only if gravity dropped bombs into adjacency with other bombs
-  fillBoard(); // fills nulls with new gems; spawned gems intentionally NOT in allMoved
-  // BUG FIX: only physically fallen gems trigger cascades. Newly spawned gems appearing
-  // at the top of columns are random and should not auto-cascade with their neighbors —
-  // the player must create that match intentionally on a future move.
-  const allMoved=movedByGravity;
+  adoptFallenWilds(movedByGravity,_gravityWilds);
+  checkEggsAtBottom(movedByGravity);
+  await detonateBombClusters(movedByGravity,_gravityWilds);
+  fillBoard(); // Freshly spawned gems cannot trigger cascades.
   renderBoard();await sleep(260);
 
   if(transitioning)return;
-  const next=findCascadeMatches(allMoved);
+  const next=findCascadeMatches(movedByGravity);
   if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth+1,_gravityWilds);}
 }
 
 // ── White gem row sweep ─────────────────────────────
-function sweepRow(row){
+function sweepRow(row,origins,wildOrigins){
   const tally={};
   const el=document.getElementById('board');
-  // Sweep left from match
-  for(let c=0;c<COLS;c++){
-    const t=board[row][c];
-    if(t==='S'||t==='K')break; // stops at stone/bomb
-    if(t&&t!==null&&typeof t!=='object'){
-      const k=t==='W'?'W':t;
-      tally[k]=(tally[k]||0)+1;
-      const idx=row*COLS+c;const g=el.children[idx];
-      if(g)g.classList.add('sweeping');
-      board[row][c]=null;
+  // Expand from each qualifying white tile, visiting a shared segment only once.
+  const seen=new Set();
+  for(const origin of origins){
+    if(seen.has(origin))continue;
+    seen.add(origin);
+    for(const direction of [-1,1]){
+      for(let c=origin+direction;c>=0&&c<COLS;c+=direction){
+        const t=board[row][c];
+        if(t==='S'||t==='K')break;
+        seen.add(c);
+        if(!t||typeof t==='object')continue;
+        if(t==='W')wildOrigins.push([row,c]);
+        tally[t]=(tally[t]||0)+1;
+        el.children[row*COLS+c]?.classList.add('sweeping');
+        board[row][c]=null;
+      }
     }
   }
-  // also sweep right if no stone hit yet going left... actually sweep full row stopping at stones
-  // (already done above — we iterate full row, break at stone)
   return tally;
 }
-

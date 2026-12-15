@@ -13,6 +13,7 @@ function renderBoard(){
     const t=board[r][c];
     const g=document.createElement('div');
     g.className='gem';
+    g.id=`cell-${r}-${c}`;
     g.dataset.r=r; g.dataset.c=c;
     // null check FIRST — typeof null === 'object' in JS, would crash on .type
     if(t===null||t===undefined){
@@ -154,6 +155,8 @@ function updateUI(){
 }
 
 function updateShardUI(){
+  const status=document.getElementById('save-status');
+  if(status)status.hidden=storageAvailable;
   const el=document.getElementById('t-shards');if(el)el.textContent=gcMeta.shards;
   const tv=document.getElementById('title-shards-val');if(tv)tv.textContent=gcMeta.shards;
   const md=document.getElementById('meta-shards-disp');if(md)md.textContent=gcMeta.shards;
@@ -229,6 +232,11 @@ function updateSpellButtons(){
 // ── BOARD POWERS ──────────────────────────────────────
 function buildBPList(){
   const el=document.getElementById('bp-list');el.innerHTML='';
+  if(skillsTaken.has('wc_reroll')){
+    const btn=document.createElement('button');
+    btn.className='bp-btn';btn.textContent='🎲 Reroll';btn.disabled=!rerollAvail;
+    btn.onclick=rerollBoard;el.appendChild(btn);
+  }
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(id==='rage'&&classKey!=='warlord')continue; // Bloodrage is Warlord-exclusive
     const btn=document.createElement('button');

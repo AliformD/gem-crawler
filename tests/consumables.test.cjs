@@ -11,7 +11,7 @@ function game() {
     stuckTimer: null, clearTimeout, localStorage: {getItem: () => null},
     document: {
       getElementById: () => ({
-        style: {}, classList: {add: noop, remove: noop},
+        style: {}, dataset: {}, classList: {add: noop, remove: noop},
         set innerHTML(value) { cards.length = 0; },
         appendChild(card) { cards.push(card); }
       }),

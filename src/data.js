@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════
 //  CONSTANTS
 // ═══════════════════════════════════════════════════════
-const COLS=13,ROWS=13;
+let COLS=13,ROWS=13;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 
@@ -18,7 +18,7 @@ const CLASSES={
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,manaRate:1,wildRate:.13,
     startPower:'extend', passive:'Combo ×2+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:120,mp:30,manaRate:1,wildRate:.04,
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:135,mp:30,manaRate:1,wildRate:.04,
     startPower:'inject', passive:'Blue gems deal 1 dmg each'},
 };
 
@@ -99,22 +99,22 @@ const ENEMY_TEMPLATES=[
    berserk:true,berserkAt:4,berserkBonus:30},
   {id:'guardian', name:'Stone Guardian', art:'🪨',type:'Armored',  maxHp:500, atk:88,  turns:2,gold:14, xp:18,
    shield:30},
-  {id:'mage',     name:'Skeleton Mage',  art:'💀',type:'Caster',   maxHp:320, atk:72,  turns:1,gold:13, xp:16,
+  {id:'mage',     name:'Skeleton Mage',  art:'💀',type:'Caster',   maxHp:320, atk:72,  turns:2,gold:13, xp:16,
    mageShield:true,shieldHp:20,shieldMax:20},
   {id:'lizard',   name:'Poison Lizard',  art:'🦎',type:'Toxic',    maxHp:380, atk:65,  turns:2,gold:12, xp:15,
    poisonPlayer:true,poisonAmt:2},
   {id:'fish',     name:'Mana Fish',      art:'🐟',type:'Drainer',  maxHp:300, atk:68,  turns:2,gold:11, xp:14,
    manaDrain:true,drainTurns:2},
-  {id:'orc',      name:'Orc Brute',      art:'👺',type:'Berserker',maxHp:550, atk:90,  turns:2,gold:18, xp:22,
-   berserk:true,berserkAt:3,berserkBonus:40},
-  {id:'witch',    name:'Dark Witch',     art:'🧙',type:'Caster',   maxHp:250, atk:78,  turns:1,gold:20, xp:28,
+  {id:'orc',      name:'Orc Brute',      art:'👺',type:'Berserker',maxHp:425, atk:82,  turns:2,gold:18, xp:22,
+   berserk:true,berserkAt:3,berserkBonus:15},
+  {id:'witch',    name:'Dark Witch',     art:'🧙',type:'Caster',   maxHp:250, atk:78,  turns:2,gold:20, xp:28,
    mageShield:true,shieldHp:25,shieldMax:25},
-  {id:'colossus', name:'Stone Colossus', art:'🗿',type:'Healer',   maxHp:700, atk:65,  turns:1,gold:30, xp:40,
-   colossus:true,healThreshold:2,healAmt:.25},
+  {id:'colossus', name:'Stone Colossus', art:'🗿',type:'Healer',   maxHp:480, atk:60,  turns:2,gold:30, xp:40,
+   colossus:true,healThreshold:2,healAmt:.05},
   {id:'vampire',  name:'Vampire Lord',   art:'🧛',type:'Standard', maxHp:600, atk:95,  turns:2,gold:30, xp:38},
   {id:'petrifier',name:'Stone Shaper',   art:'⛰️',type:'Petrifier',maxHp:420, atk:72,  turns:2,gold:20, xp:15,
    petrify:true,petrifyEvery:2,petrifyCount:3},
-  {id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:550,  atk:145, turns:2,gold:90, xp:72,
+  {id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50},
 ];
 
@@ -123,12 +123,12 @@ const RELIC_POOL=[
   {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
   {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
   {id:'thorn',   icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
-  {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give double gold'},
-  {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +60% XP'},
-  {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ matches deal +50% bonus dmg'},
-  {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge 50% faster'},
+  {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give triple base gold'},
+  {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +40% XP'},
+  {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ attack matches deal +50% bonus dmg'},
+  {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge twice as fast'},
   {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
-  {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +4 bonus dmg'},
+  {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
   {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo ×3+: damage doubled'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},

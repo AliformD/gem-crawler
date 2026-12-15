@@ -19,11 +19,13 @@ function spawnEnemy(nodeType, depth, specificId=null){
   } else {
     template=bossTemplate;
   }
+  const hp=Math.floor(template.maxHp*scale*(nodeType==='elite' ? 0.7 : 1));
+  const atk=Math.floor(template.atk*scale*(nodeType==='elite' ? 0.55 : 1));
   enemy={
     ...template,
-    hp:Math.floor(template.maxHp*scale),
-    maxHp:Math.floor(template.maxHp*scale),
-    atk:Math.floor(template.atk*scale),
+    hp,
+    maxHp:hp,
+    atk,
     timer:template.turns,
     turnsAlive:0,
     berserkTriggered:false,
@@ -52,7 +54,7 @@ function pickNewMageColor(){
   const colors=['R','B','G','Y','P','N'];
   enemy.mageShieldColor=colors[Math.floor(Math.random()*colors.length)];
   enemy.mageShieldProgress=0;
-  enemy.mageShieldGoal=18+Math.floor(floor*2);
+  enemy.mageShieldGoal=6+floor;
   enemy.mageShieldOpen=false;
   enemy.mageShieldOpenTurns=0;
   addLog(`🧙 Mage raises a new ${GEM_ICONS[enemy.mageShieldColor]} shield — clear ${enemy.mageShieldGoal} to break it!`,'warn');

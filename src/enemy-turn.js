@@ -2,7 +2,17 @@
 // ═══════════════════════════════════════════════════════
 //  ENEMY TURN
 // ═══════════════════════════════════════════════════════
+function schedulePlayerDeath(){
+  if(transitioning)return;
+  transitioning=true;
+  resolving=false;
+  clearTimeout(stuckTimer);
+  updateUI();
+  setTimeout(playerDied,350);
+}
+
 async function enemyTurn(){
+  if(transitioning)return;
   watchForStuck(); // reset timer — enemy turn is legitimate activity
   setTurn('enemy');addLog(`— ${enemy.name}'s turn —`,'sys');await sleep(450);
   if(transitioning)return;
@@ -51,15 +61,16 @@ async function enemyTurn(){
       addLog(`🗿 Stone Colossus heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
     }
   }
-  // weaken decay
-  if(enemy.weakenTurns>0)enemy.weakenTurns--;
+  // Count this turn before expiring Weaken, even if no attack is due.
+  const weakened=enemy.weakenTurns>0;
+  if(weakened)enemy.weakenTurns--;
   // attack
   // playerTookDmg tracks net HP damage this turn for the Sentinel 'Unbreakable' passive
   let playerTookDmg = 0;
   enemy.timer--;
   if(enemy.timer<=0){
     let dmg=enemy.atk;
-    if(enemy.weakenTurns>0)dmg=Math.floor(dmg*0.6);
+    if(weakened)dmg=Math.floor(dmg*0.6);
     // Poison Lizard: apply player poison
     if(enemy.id==='lizard'||enemy.poisonPlayer){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
@@ -71,7 +82,7 @@ async function enemyTurn(){
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(goldArmorAvail&&classKey==='merchant'){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
@@ -82,7 +93,8 @@ async function enemyTurn(){
       pShield-=absorbed;dmg-=absorbed;
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
-    if(relics.some(r=>r.id==='thorn')&&dmg>0){dealEnemyDmg(3);addLog('🌹 Thorn: 3 dmg back','atk');}
+    const thorns=(skillsTaken.has('s_thorn')?3:0)+(relics.some(r=>r.id==='thorn')?3:0);
+    if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
       playerTookDmg=dmg; // record for sentinel passive
@@ -91,7 +103,7 @@ async function enemyTurn(){
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
     } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;
-    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+    if(player.hp<=0){schedulePlayerDeath();return;}
   }
   // player poison tick
   if(playerPoison>0){
@@ -99,8 +111,10 @@ async function enemyTurn(){
     playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
     addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
     if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);
-    if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);return;}
+    if(player.hp<=0){schedulePlayerDeath();return;}
   }
+  // Finish incoming damage and poison before resolving a reflected kill.
+  if(enemy.hp<=0){updateUI();checkEnemyDead();return;}
   // mana drain countdown
   if(manaDrainTurns>0)manaDrainTurns--;
   // BUG FIX: implement Sentinel 'Unbreakable' passive (s_colossus_passive)
@@ -161,12 +175,14 @@ function tickEggs(){
   if(hatched){flashPlayerHit(hatched*15);addLog(`💥 ${hatched} egg(s) hatched! -${hatched*15} HP!`,'atk');}
 }
 
-function checkEggsAtBottom(){
+function checkEggsAtBottom(moved){
+  if(transitioning)return;
   let hit=false;
   for(let c=0;c<COLS;c++){
     const cell=board[ROWS-1][c];
     if(typeof cell==='object'&&cell?.special==='egg'){
       board[ROWS-1][c]=null;
+      moved?.delete(`${ROWS-1},${c}`);
       player.mp=Math.floor(player.mp/2);
       const dmg=enemy?enemy.atk:10;
       player.hp=Math.max(0,player.hp-dmg);
@@ -177,10 +193,10 @@ function checkEggsAtBottom(){
     }
   }
   // renderBoard intentionally removed — resolveMatches calls it after fillBoard() runs
-  if(hit){if(player.hp<=0){player.hp=0;updateUI();setTimeout(playerDied,350);}}
+  if(hit&&player.hp<=0)schedulePlayerDeath();
 }
 function checkEggClusters(){
-  if(!enemy||enemy.id!=='dragon')return;
+  if(transitioning||!enemy||enemy.id!=='dragon')return;
   const eggCells=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
     if(typeof board[r][c]==='object'&&board[r][c]?.special==='egg')eggCells.push([r,c]);
@@ -207,12 +223,8 @@ function checkEggClusters(){
     flashPlayerHit(dmg);
     addLog(`🐉 Egg cluster! Dragon strikes ${totalAttacks}×! -${dmg} HP!`,'atk');
     floatTxt(`-${dmg} HP`,'#e84545');
-    updateUI();
-    if(player.hp<=0){
-      transitioning=true;
-      clearTimeout(stuckTimer);
-      setTimeout(playerDied,350);
-    }
+    if(player.hp<=0)schedulePlayerDeath();
+    else updateUI();
   }
 }
 // ── Cave Bat corruption ───────────────────────────────
