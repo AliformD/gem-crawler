@@ -482,3 +482,37 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
   box-shadow:0 0 0 6px #070719,0 0 14px 6px #ffe0ab
 }
 .board:focus-visible .cursor.sel{outline-color:#ffce4c}
+
+/* The illustration sits behind the whole viewport, including long mobile fights. */
+.screen{isolation:isolate;--cave:url(caves/arcanist.webp);--glow:#c684ff}
+[data-cave=warlord]{--cave:url(caves/warlord.webp);--glow:#ff725b}
+[data-cave=sentinel]{--cave:url(caves/sentinel.webp);--glow:#60ffc1}
+[data-cave=merchant]{--cave:url(caves/merchant.webp);--glow:#ffce68}
+[data-cave=wildcard]{--cave:url(caves/wildcard.webp);--glow:#ff914b}
+[data-cave=templar]{--cave:url(caves/templar.webp);--glow:#7acaff}
+#meta-overlay{--cave:url(caves/frost.webp);background:#070a1b}
+.screen.active::before,#meta-overlay::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(ellipse at center,#050819bb 0%,#06091991 40%,#03041312 82%),
+    var(--cave) center/100% 100% no-repeat;
+}
+#screen-game .board,#map-graph{
+  border-color:var(--glow)!important;
+  box-shadow:0 0 26px color-mix(in srgb,var(--glow) 25%,transparent),0 10px 35px #000b
+}
+#screen-map>div:first-child{color:var(--glow)!important;text-shadow:0 2px 6px black}
+#screen-title .class-grid+div{color:#fff1cb!important;text-align:center;font-size:.94rem!important}
+.run-options,#screen-title .class-grid+div,#screen-title>div:last-child,
+#screen-map>div:not(#map-graph),.turn-row,.legend{
+  background:#070919cc;border-radius:10px;padding:5px 12px
+}
+#screen-title button,#meta-overlay>button{background:#131733!important;color:#e4ddff!important}
+#meta-overlay>div:not(#meta-grid){background:#080d21ee;color:#e1dfff!important;padding:5px 12px;border-radius:8px;text-align:center}
+@media(max-aspect-ratio:1/1){
+  .screen.active::before,#meta-overlay::before{
+    background:
+      linear-gradient(#06091a48,#06091ac4 55%,#06091a48),
+      var(--cave) 12% center/cover no-repeat;
+  }
+}
