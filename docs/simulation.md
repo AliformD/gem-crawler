@@ -1,0 +1,46 @@
+# Seeded combat study
+
+Run `node tools/simulate.cjs` for CSV summaries or append `--raw` for a JSON array of fights. The optional integer argument sets the number of seeds (default 8, starting at 1). Append `--baseline` to run exactly the same harness against PR #2 at 77fb926. That option requires the Git object locally. A shallow checkout may need `git fetch origin 77fb92659a7d747c7225d922cc7a360b76e25048`. The normal run needs only Node and the working tree.
+
+Each sweep covers sizes 12, 11, 13 in that order, six classes, no permanent bonuses or one of each, and two policies per seed. The harness loads the real scripts into an isolated Node VM, overrides dimensions, seeds Math.random with a 32-bit linear congruential generator and replaces rendering, sound and timers. Each run takes the leftmost starting node and first outgoing edge, passes through shops, takes the first available skill per offered tier and buys the first affordable relic card if offered. No consumables or board powers. After each ordinary route, a separate stress test starts directly at the depth-eight dragon with no acquired items or levels. These stress tests never enter route summaries.
+
+- Both policies scan adjacent pairs in row order, including diagonals and excluding identical tiles. They rank swaps by total lengths of lines through the two endpoints, with the first tie winning. Swapped wilds adopt in game order. Neither policy plans ahead or uses extra swap range. Both use Fireball to finish at 20 HP or less, or if no swap exists, with at least 10 MP.
+- **Largest** weights all colors equally.
+- **Combat** weights attack gems (or the required shield color while blocked) ×6, green below half health ×4 and blue ×2. Other colors count once.
+
+The harness uses actual swaps, gravity, cascades, enemy turns and victory rewards. A fight ends on death, defeat, no chosen action or 100 actions. Time estimates include requested animation waits and 1.5 seconds per decision, with a simulated four-second combo timeout. They exclude navigation, real thinking time and rendering. The seed set samples only eight map layouts. These policies measure sensitivity to rules and pacing, not human skill or enjoyment.
+
+## Reading the output
+
+Runs count depth-zero starts. Clears count defeated dragons. Fights and wins are encounter counts. Other columns are per-fight means except choices, which counts candidate swaps per action. Special counts opening stones, bombs, shards and wilds. Cascades exclude the initial match. Damage is net enemy HP reduction per action including enemy healing. Received, healed and mana measure changes between actions, so simultaneous gains and losses can cancel. Gold is net of rewards and purchases. XP includes kill rewards. Skills, relics and level are cumulative at fight end. Compare depth groups for the power curve, with survivorship bias. For run totals or first skill timing, group non-bossOnly JSON rows by size, class (cls), seed, policy and upgraded, then sum per-fight flows or locate the first positive skill count.
+
+## Trials on Node 24.22.3
+
+The PR #2 baseline cleared 0/576 routes. After the stability fixes the same policies cleared 1/576, and only 9 runs reached the dragon. Trying progressively less punishing encounter numbers in memory yielded the following results. Each row includes the preceding changes. These are experimental values, independent of which settings ship.
+
+| Trial | Change before normal depth scaling | Clears out of 576 |
+| --- | --- | ---: |
+| 1 | Elite HP ×0.70 and ATK ×0.55, dragon HP 550→330 and ATK 145→45, Colossus heal 25%→5%, mage shield goal 18 + 2×floor → 6 + floor | 46 |
+| 2 | Colossus HP 700→480, ATK 65→60, interval 1→2. Orc HP 550→425, ATK 90→82, berserk bonus 40→15 | 65 |
+| 3 | Both casters attack every 2 turns instead of every turn | 74 |
+
+### Trial 3
+
+| Grid | Route clears | Choices per action | Cascades per fight | Opening specials | Actions per fight | Estimated fight seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 24/192 | 53.18 | 6.62 | 17.31 | 16.76 | 43.55 |
+| 11 | 10/192 | 40.84 | 5.81 | 14.63 | 18.05 | 46.17 |
+| 13 | 40/192 | 67.45 | 7.14 | 20.16 | 14.64 | 38.94 |
+
+Caster fights improved from 13/75 Witch and 0/23 Mage in trial 2 to 47/90 and 11/23. Dragon wins were 74/185 encounters. Across 96 starts per class, Warlord cleared 22 and Merchant 16. Sentinel, Arcanist, Wildcard and Templar each cleared 9. Combat cleared 34/288 and Largest 40/288. One upgrade in every category increased clears from 20/288 to 54/288. Class comparisons are sensitive to omitted powers, spells and shopping decisions.
+
+The trial averaged 81 actions and about 211 simulated seconds per start, including losses. Mean levels at depths 0, 4 and 8 were 1.69, 4.40 and 5.86. At those depths mean skills rose from 0 to 0.78 to 1.04 and relics from 0.13 to 1.16 to 2.08. More routes surviving longer raised average net gold per fight from 21.29 to 36.93, XP from 34.47 to 54.06 and shards from 4.90 to 6.52 compared with the stable untuned build. Test longer runs and intentional shopping before changing prices or progression caps.
+
+## Release comparison
+
+The final [CSV](balance.csv) includes the connected white sweep, no-swap defeat, skill fixes and reward purchases after skill selection. Earlier trials skipped the reward on skill floors. Use the final CSV for current values. The legacy baseline simulates continuing past the skill screen to compare combat despite the original progression bug.
+
+- All three encounter trials were retained. Across 576 routes, clears increased from 0 on the merged foundation and stability build to 79. Of 197 dragon encounters, 79 ended in victory. Fresh runs cleared 20/288 and upgraded runs cleared 59/288. The separate dragon stress test cleared 49/576.
+- The final default is 13×13. It offered 67 candidate swaps per action, averaged 38 simulated seconds per fight and cleared 43/192 routes. The 12×12 option averaged 54 candidates, 42 seconds and 22 clears. The 11×11 option averaged 41 candidates, 44 seconds and 14 clears. Smaller grids offer larger touch targets and fewer escape routes. Spawn rates are unchanged.
+- A class trial tested 135 starting HP instead of 120 for Arcanist, Wildcard and Templar, plus a Merchant gold multiplier cap of 1.5 instead of 2.5. Templar clears rose from 6 to 10 of 96. Merchant clears fell from 21 to 14 and net gold per encounter from 92 to 66. Those two changes shipped. Extra HP did not improve Arcanist or Wildcard results and was dropped. The final Contagion fix also restricts conversion to ordinary neighbors.
+- Final class clears per 96 starts were Warlord 22, Sentinel 14, Arcanist 4, Merchant 14, Wildcard 15 and Templar 10. Arcanist merits human testing with intentional spell use. Neither bot exploits triple casting well. There is no evidence here for changing permanent upgrade caps.
