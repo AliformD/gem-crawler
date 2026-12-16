@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100">
+  <g transform="translate(0 0)">
+    <linearGradient id="ruby" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ff6460"/>
+      <stop offset=".38" stop-color="#c92640"/>
+      <stop offset="1" stop-color="#59091e"/>
+    </linearGradient>
+    <polygon points="14,4 86,4 98,17 92,71 70,89 50,99 30,89 8,71 2,17" fill="#59091e" stroke="#c92640" stroke-width="1.5"/>
+    <polygon points="14,4 86,4 76,16 24,16" fill="#ff6460" opacity="0.78"/>
+    <polygon points="14,4 86,4 24,16" fill="#59091e" opacity=".38"/>
+    <polygon points="86,4 98,17 84,26 76,16" fill="#ff6460" opacity="0.32"/>
+    <polygon points="86,4 98,17 76,16" fill="#ff6460" opacity=".38"/>
+    <polygon points="98,17 92,71 80,64 84,26" fill="#ff6460" opacity="0.14"/>
+    <polygon points="98,17 92,71 84,26" fill="#59091e" opacity=".38"/>
+    <polygon points="92,71 70,89 64,77 80,64" fill="#ff6460" opacity="0.04"/>
+    <polygon points="92,71 70,89 80,64" fill="#ff6460" opacity=".38"/>
+    <polygon points="70,89 50,99 50,84 64,77" fill="#ff6460" opacity="0.45"/>
+    <polygon points="70,89 50,99 64,77" fill="#59091e" opacity=".38"/>
+    <polygon points="50,99 30,89 36,77 50,84" fill="#ff6460" opacity="0.17"/>
+    <polygon points="50,99 30,89 50,84" fill="#ff6460" opacity=".38"/>
+    <polygon points="30,89 8,71 20,64 36,77" fill="#ff6460" opacity="0.06"/>
+    <polygon points="30,89 8,71 36,77" fill="#59091e" opacity=".38"/>
+    <polygon points="8,71 2,17 16,26 20,64" fill="#ff6460" opacity="0.38"/>
+    <polygon points="8,71 2,17 20,64" fill="#ff6460" opacity=".38"/>
+    <polygon points="2,17 14,4 24,16 16,26" fill="#ff6460" opacity="0.12"/>
+    <polygon points="2,17 14,4 16,26" fill="#59091e" opacity=".38"/>
+    <polygon points="24,16 76,16 84,26 80,64 64,77 50,84 36,77 20,64 16,26" fill="url(#ruby)" stroke="#ff6460" stroke-opacity=".55"/>
+    <polygon points="24,16 76,16 84,26 16,26" fill="#ff6460" opacity=".13"/>
+    <path d="M14,4 L86,4" stroke="#ff6460" stroke-width="2"/>
+  </g>
+  <g transform="translate(100 0)">
+    <linearGradient id="sapphire" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#49bdff"/>
+      <stop offset=".38" stop-color="#165dd1"/>
+      <stop offset="1" stop-color="#092267"/>
+    </linearGradient>
+    <polygon points="50,1 81,20 97,47 88,80 65,96 35,96 12,80 3,47 19,20" fill="#092267" stroke="#165dd1" stroke-width="1.5"/>
+    <polygon points="50,1 81,20 72,28 50,14" fill="#49bdff" opacity="0.32"/>
+    <polygon points="50,1 81,20 50,14" fill="#49bdff" opacity=".38"/>
+    <polygon points="81,20 97,47 83,47 72,28" fill="#49bdff" opacity="0.14"/>
+    <polygon points="81,20 97,47 72,28" fill="#092267" opacity=".38"/>
+    <polygon points="97,47 88,80 77,70 83,47" fill="#49bdff" opacity="0.04"/>
+    <polygon points="97,47 88,80 83,47" fill="#49bdff" opacity=".38"/>
+    <polygon points="88,80 65,96 61,82 77,70" fill="#49bdff" opacity="0.45"/>
+    <polygon points="88,80 65,96 77,70" fill="#092267" opacity=".38"/>
+    <polygon points="65,96 35,96 39,82 61,82" fill="#49bdff" opacity="0.17"/>
+    <polygon points="65,96 35,96 61,82" fill="#49bdff" opacity=".38"/>
+    <polygon points="35,96 12,80 23,70 39,82" fill="#49bdff" opacity="0.06"/>
+    <polygon points="35,96 12,80 39,82" fill="#092267" opacity=".38"/>
+    <polygon points="12,80 3,47 17,47 23,70" fill="#49bdff" opacity="0.38"/>
+    <polygon points="12,80 3,47 23,70" fill="#49bdff" opacity=".38"/>
+    <polygon points="3,47 19,20 28,28 17,47" fill="#49bdff" opacity="0.12"/>
+    <polygon points="3,47 19,20 17,47" fill="#092267" opacity=".38"/>
+    <polygon points="19,20 50,1 50,14 28,28" fill="#49bdff" opacity="0.78"/>
+    <polygon points="19,20 50,1 28,28" fill="#092267" opacity=".38"/>
+    <polygon points="50,14 72,28 83,47 77,70 61,82 39,82 23,70 17,47 28,28" fill="url(#sapphire)" stroke="#49bdff" stroke-opacity=".55"/>
+    <polygon points="50,14 72,28 83,47 28,28" fill="#49bdff" opacity=".13"/>
+    <path d="M19,20 L50,1" stroke="#49bdff" stroke-width="2"/>
+  </g>
+  <g transform="translate(200 0)">
+    <linearGradient id="emerald" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#51ee9f"/>
+      <stop offset=".38" stop-color="#07945b"/>
+      <stop offset="1" stop-color="#034332"/>
+    </linearGradient>
+    <polygon points="36,3 95,3 95,63 64,96 5,96 5,36" fill="#034332" stroke="#07945b" stroke-width="1.5"/>
+    <polygon points="36,3 95,3 82,16 40,16" fill="#51ee9f" opacity="0.14"/>
+    <polygon points="36,3 95,3 40,16" fill="#034332" opacity=".38"/>
+    <polygon points="95,3 95,63 82,58 82,16" fill="#51ee9f" opacity="0.04"/>
+    <polygon points="95,3 95,63 82,16" fill="#51ee9f" opacity=".38"/>
+    <polygon points="95,63 64,96 60,82 82,58" fill="#51ee9f" opacity="0.45"/>
+    <polygon points="95,63 64,96 82,58" fill="#034332" opacity=".38"/>
+    <polygon points="64,96 5,96 18,82 60,82" fill="#51ee9f" opacity="0.17"/>
+    <polygon points="64,96 5,96 60,82" fill="#51ee9f" opacity=".38"/>
+    <polygon points="5,96 5,36 18,39 18,82" fill="#51ee9f" opacity="0.78"/>
+    <polygon points="5,96 5,36 18,82" fill="#034332" opacity=".38"/>
+    <polygon points="5,36 36,3 40,16 18,39" fill="#51ee9f" opacity="0.32"/>
+    <polygon points="5,36 36,3 18,39" fill="#51ee9f" opacity=".38"/>
+    <polygon points="40,16 82,16 82,58 60,82 18,82 18,39" fill="url(#emerald)" stroke="#51ee9f" stroke-opacity=".55"/>
+    <polygon points="40,16 82,16 82,58 18,39" fill="#51ee9f" opacity=".13"/>
+    <path d="M5,96 L5,36" stroke="#51ee9f" stroke-width="2"/>
+  </g>
+  <g transform="translate(300 0)">
+    <linearGradient id="citrine" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffdd54"/>
+      <stop offset=".38" stop-color="#dc980d"/>
+      <stop offset="1" stop-color="#783604"/>
+    </linearGradient>
+    <polygon points="23,6 77,6 99,43 77,93 23,93 1,43" fill="#783604" stroke="#dc980d" stroke-width="1.5"/>
+    <polygon points="23,6 77,6 69,18 31,18" fill="#ffdd54" opacity="0.17"/>
+    <polygon points="23,6 77,6 31,18" fill="#ffdd54" opacity=".38"/>
+    <polygon points="77,6 99,43 85,44 69,18" fill="#ffdd54" opacity="0.78"/>
+    <polygon points="77,6 99,43 69,18" fill="#783604" opacity=".38"/>
+    <polygon points="99,43 77,93 69,80 85,44" fill="#ffdd54" opacity="0.32"/>
+    <polygon points="99,43 77,93 85,44" fill="#ffdd54" opacity=".38"/>
+    <polygon points="77,93 23,93 31,80 69,80" fill="#ffdd54" opacity="0.14"/>
+    <polygon points="77,93 23,93 69,80" fill="#783604" opacity=".38"/>
+    <polygon points="23,93 1,43 15,44 31,80" fill="#ffdd54" opacity="0.04"/>
+    <polygon points="23,93 1,43 31,80" fill="#ffdd54" opacity=".38"/>
+    <polygon points="1,43 23,6 31,18 15,44" fill="#ffdd54" opacity="0.45"/>
+    <polygon points="1,43 23,6 15,44" fill="#783604" opacity=".38"/>
+    <polygon points="31,18 69,18 85,44 69,80 31,80 15,44" fill="url(#citrine)" stroke="#ffdd54" stroke-opacity=".55"/>
+    <polygon points="31,18 69,18 85,44 15,44" fill="#ffdd54" opacity=".13"/>
+    <path d="M77,6 L99,43" stroke="#ffdd54" stroke-width="2"/>
+  </g>
+  <g transform="translate(400 0)">
+    <linearGradient id="amethyst" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#d58aff"/>
+      <stop offset=".38" stop-color="#8a39c8"/>
+      <stop offset="1" stop-color="#3b116c"/>
+    </linearGradient>
+    <polygon points="50,1 84,14 97,50 92,84 77,96 23,96 8,84 3,50 16,14" fill="#3b116c" stroke="#8a39c8" stroke-width="1.5"/>
+    <polygon points="50,1 84,14 74,23 50,14" fill="#d58aff" opacity="0.14"/>
+    <polygon points="50,1 84,14 50,14" fill="#3b116c" opacity=".38"/>
+    <polygon points="84,14 97,50 83,49 74,23" fill="#d58aff" opacity="0.04"/>
+    <polygon points="84,14 97,50 74,23" fill="#d58aff" opacity=".38"/>
+    <polygon points="97,50 92,84 80,73 83,49" fill="#d58aff" opacity="0.45"/>
+    <polygon points="97,50 92,84 83,49" fill="#3b116c" opacity=".38"/>
+    <polygon points="92,84 77,96 69,82 80,73" fill="#d58aff" opacity="0.17"/>
+    <polygon points="92,84 77,96 80,73" fill="#d58aff" opacity=".38"/>
+    <polygon points="77,96 23,96 31,82 69,82" fill="#d58aff" opacity="0.06"/>
+    <polygon points="77,96 23,96 69,82" fill="#3b116c" opacity=".38"/>
+    <polygon points="23,96 8,84 20,73 31,82" fill="#d58aff" opacity="0.38"/>
+    <polygon points="23,96 8,84 31,82" fill="#d58aff" opacity=".38"/>
+    <polygon points="8,84 3,50 17,49 20,73" fill="#d58aff" opacity="0.12"/>
+    <polygon points="8,84 3,50 20,73" fill="#3b116c" opacity=".38"/>
+    <polygon points="3,50 16,14 26,23 17,49" fill="#d58aff" opacity="0.78"/>
+    <polygon points="3,50 16,14 17,49" fill="#3b116c" opacity=".38"/>
+    <polygon points="16,14 50,1 50,14 26,23" fill="#d58aff" opacity="0.32"/>
+    <polygon points="16,14 50,1 26,23" fill="#d58aff" opacity=".38"/>
+    <polygon points="50,14 74,23 83,49 80,73 69,82 31,82 20,73 17,49 26,23" fill="url(#amethyst)" stroke="#d58aff" stroke-opacity=".55"/>
+    <polygon points="50,14 74,23 83,49 26,23" fill="#d58aff" opacity=".13"/>
+    <path d="M3,50 L16,14" stroke="#d58aff" stroke-width="2"/>
+  </g>
+  <g transform="translate(500 0)">
+    <linearGradient id="fire-opal" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffa644"/>
+      <stop offset=".38" stop-color="#e56215"/>
+      <stop offset="1" stop-color="#792309"/>
+    </linearGradient>
+    <polygon points="50,0 87,17 100,50 82,84 50,100 13,83 0,50 18,16" fill="#792309" stroke="#e56215" stroke-width="1.5"/>
+    <polygon points="50,0 87,17 76,26 50,14" fill="#ffa644" opacity="0.17"/>
+    <polygon points="50,0 87,17 50,14" fill="#ffa644" opacity=".38"/>
+    <polygon points="87,17 100,50 86,49 76,26" fill="#ffa644" opacity="0.06"/>
+    <polygon points="87,17 100,50 76,26" fill="#792309" opacity=".38"/>
+    <polygon points="100,50 82,84 73,73 86,49" fill="#ffa644" opacity="0.38"/>
+    <polygon points="100,50 82,84 86,49" fill="#ffa644" opacity=".38"/>
+    <polygon points="82,84 50,100 50,85 73,73" fill="#ffa644" opacity="0.78"/>
+    <polygon points="82,84 50,100 73,73" fill="#792309" opacity=".38"/>
+    <polygon points="50,100 13,83 24,72 50,85" fill="#ffa644" opacity="0.32"/>
+    <polygon points="50,100 13,83 50,85" fill="#ffa644" opacity=".38"/>
+    <polygon points="13,83 0,50 15,49 24,72" fill="#ffa644" opacity="0.14"/>
+    <polygon points="13,83 0,50 24,72" fill="#792309" opacity=".38"/>
+    <polygon points="0,50 18,16 27,25 15,49" fill="#ffa644" opacity="0.04"/>
+    <polygon points="0,50 18,16 15,49" fill="#ffa644" opacity=".38"/>
+    <polygon points="18,16 50,0 50,14 27,25" fill="#ffa644" opacity="0.45"/>
+    <polygon points="18,16 50,0 27,25" fill="#792309" opacity=".38"/>
+    <polygon points="50,14 76,26 86,49 73,73 50,85 24,72 15,49 27,25" fill="url(#fire-opal)" stroke="#ffa644" stroke-opacity=".55"/>
+    <polygon points="50,14 76,26 86,49 27,25" fill="#ffa644" opacity=".13"/>
+    <path d="M82,84 L50,100" stroke="#ffa644" stroke-width="2"/>
+  </g>
+  <g transform="translate(600 0)">
+    <linearGradient id="ice" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#d1ecff"/>
+      <stop offset=".38" stop-color="#91aec8"/>
+      <stop offset="1" stop-color="#395476"/>
+    </linearGradient>
+    <polygon points="17,5 83,5 95,17 95,83 83,95 17,95 5,83 5,17" fill="#395476" stroke="#91aec8" stroke-width="1.5"/>
+    <polygon points="17,5 83,5 73,17 27,17" fill="#d1ecff" opacity="0.14"/>
+    <polygon points="17,5 83,5 27,17" fill="#395476" opacity=".38"/>
+    <polygon points="83,5 95,17 82,26 73,17" fill="#d1ecff" opacity="0.04"/>
+    <polygon points="83,5 95,17 73,17" fill="#d1ecff" opacity=".38"/>
+    <polygon points="95,17 95,83 82,72 82,26" fill="#d1ecff" opacity="0.45"/>
+    <polygon points="95,17 95,83 82,26" fill="#395476" opacity=".38"/>
+    <polygon points="95,83 83,95 73,81 82,72" fill="#d1ecff" opacity="0.17"/>
+    <polygon points="95,83 83,95 82,72" fill="#d1ecff" opacity=".38"/>
+    <polygon points="83,95 17,95 27,81 73,81" fill="#d1ecff" opacity="0.06"/>
+    <polygon points="83,95 17,95 73,81" fill="#395476" opacity=".38"/>
+    <polygon points="17,95 5,83 18,72 27,81" fill="#d1ecff" opacity="0.38"/>
+    <polygon points="17,95 5,83 27,81" fill="#d1ecff" opacity=".38"/>
+    <polygon points="5,83 5,17 18,26 18,72" fill="#d1ecff" opacity="0.78"/>
+    <polygon points="5,83 5,17 18,72" fill="#395476" opacity=".38"/>
+    <polygon points="5,17 17,5 27,17 18,26" fill="#d1ecff" opacity="0.32"/>
+    <polygon points="5,17 17,5 18,26" fill="#d1ecff" opacity=".38"/>
+    <polygon points="27,17 73,17 82,26 82,72 73,81 27,81 18,72 18,26" fill="url(#ice)" stroke="#d1ecff" stroke-opacity=".55"/>
+    <polygon points="27,17 73,17 82,26 18,26" fill="#d1ecff" opacity=".13"/>
+    <path d="M5,83 L5,17" stroke="#d1ecff" stroke-width="2"/>
+  </g>
+  <g transform="translate(700 0)">
+    <linearGradient id="slate" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#6d7285"/>
+      <stop offset=".38" stop-color="#394059"/>
+      <stop offset="1" stop-color="#141627"/>
+    </linearGradient>
+    <polygon points="28,11 78,7 94,45 82,86 34,95 6,68 8,32" fill="#141627" stroke="#394059" stroke-width="1.5"/>
+    <polygon points="28,11 78,7 70,18 34,21" fill="#6d7285" opacity="0.04"/>
+    <polygon points="28,11 78,7 34,21" fill="#6d7285" opacity=".38"/>
+    <polygon points="78,7 94,45 81,45 70,18" fill="#6d7285" opacity="0.45"/>
+    <polygon points="78,7 94,45 70,18" fill="#141627" opacity=".38"/>
+    <polygon points="94,45 82,86 73,75 81,45" fill="#6d7285" opacity="0.17"/>
+    <polygon points="94,45 82,86 81,45" fill="#6d7285" opacity=".38"/>
+    <polygon points="82,86 34,95 39,81 73,75" fill="#6d7285" opacity="0.06"/>
+    <polygon points="82,86 34,95 73,75" fill="#141627" opacity=".38"/>
+    <polygon points="34,95 6,68 19,62 39,81" fill="#6d7285" opacity="0.78"/>
+    <polygon points="34,95 6,68 39,81" fill="#141627" opacity=".38"/>
+    <polygon points="6,68 8,32 20,36 19,62" fill="#6d7285" opacity="0.32"/>
+    <polygon points="6,68 8,32 19,62" fill="#6d7285" opacity=".38"/>
+    <polygon points="8,32 28,11 34,21 20,36" fill="#6d7285" opacity="0.14"/>
+    <polygon points="8,32 28,11 20,36" fill="#141627" opacity=".38"/>
+    <polygon points="34,21 70,18 81,45 73,75 39,81 19,62 20,36" fill="url(#slate)" stroke="#6d7285" stroke-opacity=".55"/>
+    <polygon points="34,21 70,18 81,45 20,36" fill="#6d7285" opacity=".13"/>
+    <path d="M34,95 L6,68" stroke="#6d7285" stroke-width="2"/>
+  </g>
+  <g transform="translate(800 0)">
+    <linearGradient id="obsidian" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fa5320"/>
+      <stop offset=".38" stop-color="#582130"/>
+      <stop offset="1" stop-color="#230f22"/>
+    </linearGradient>
+    <polygon points="32,5 68,5 95,32 95,68 68,95 32,95 5,68 5,32" fill="#230f22" stroke="#582130" stroke-width="1.5"/>
+    <polygon points="32,5 68,5 63,17 37,17" fill="#fa5320" opacity="0.06"/>
+    <polygon points="32,5 68,5 37,17" fill="#230f22" opacity=".38"/>
+    <polygon points="68,5 95,32 82,36 63,17" fill="#fa5320" opacity="0.38"/>
+    <polygon points="68,5 95,32 63,17" fill="#fa5320" opacity=".38"/>
+    <polygon points="95,32 95,68 82,62 82,36" fill="#fa5320" opacity="0.78"/>
+    <polygon points="95,32 95,68 82,36" fill="#230f22" opacity=".38"/>
+    <polygon points="95,68 68,95 63,81 82,62" fill="#fa5320" opacity="0.32"/>
+    <polygon points="95,68 68,95 82,62" fill="#fa5320" opacity=".38"/>
+    <polygon points="68,95 32,95 37,81 63,81" fill="#fa5320" opacity="0.14"/>
+    <polygon points="68,95 32,95 63,81" fill="#230f22" opacity=".38"/>
+    <polygon points="32,95 5,68 18,62 37,81" fill="#fa5320" opacity="0.04"/>
+    <polygon points="32,95 5,68 37,81" fill="#fa5320" opacity=".38"/>
+    <polygon points="5,68 5,32 18,36 18,62" fill="#fa5320" opacity="0.45"/>
+    <polygon points="5,68 5,32 18,62" fill="#230f22" opacity=".38"/>
+    <polygon points="5,32 32,5 37,17 18,36" fill="#fa5320" opacity="0.17"/>
+    <polygon points="5,32 32,5 18,36" fill="#fa5320" opacity=".38"/>
+    <polygon points="37,17 63,17 82,36 82,62 63,81 37,81 18,62 18,36" fill="url(#obsidian)" stroke="#fa5320" stroke-opacity=".55"/>
+    <polygon points="37,17 63,17 82,36 18,36" fill="#fa5320" opacity=".13"/>
+    <path d="M95,32 L95,68" stroke="#fa5320" stroke-width="2"/>
+  </g>
+  <g transform="translate(900 0)">
+    <linearGradient id="diamond" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#87ffff"/>
+      <stop offset=".38" stop-color="#118ba6"/>
+      <stop offset="1" stop-color="#093859"/>
+    </linearGradient>
+    <polygon points="22,10 78,10 99,41 50,99 1,41" fill="#093859" stroke="#118ba6" stroke-width="1.5"/>
+    <polygon points="22,10 78,10 70,21 30,21" fill="#87ffff" opacity="0.78"/>
+    <polygon points="22,10 78,10 30,21" fill="#093859" opacity=".38"/>
+    <polygon points="78,10 99,41 85,43 70,21" fill="#87ffff" opacity="0.32"/>
+    <polygon points="78,10 99,41 70,21" fill="#87ffff" opacity=".38"/>
+    <polygon points="99,41 50,99 50,84 85,43" fill="#87ffff" opacity="0.14"/>
+    <polygon points="99,41 50,99 85,43" fill="#093859" opacity=".38"/>
+    <polygon points="50,99 1,41 15,43 50,84" fill="#87ffff" opacity="0.04"/>
+    <polygon points="50,99 1,41 50,84" fill="#87ffff" opacity=".38"/>
+    <polygon points="1,41 22,10 30,21 15,43" fill="#87ffff" opacity="0.45"/>
+    <polygon points="1,41 22,10 15,43" fill="#093859" opacity=".38"/>
+    <polygon points="30,21 70,21 85,43 50,84 15,43" fill="url(#diamond)" stroke="#87ffff" stroke-opacity=".55"/>
+    <polygon points="30,21 70,21 85,43 15,43" fill="#87ffff" opacity=".13"/>
+    <path d="M22,10 L78,10" stroke="#87ffff" stroke-width="2"/>
+  </g>
+</svg>
