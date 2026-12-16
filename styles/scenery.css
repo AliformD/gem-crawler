@@ -54,3 +54,5 @@ body::before{
 #screen-map>div:first-child{color:#eddaaa!important;text-shadow:0 2px 6px black}
 #screen-map>div:not(#map-graph){background:#07091966;border-radius:10px;padding:5px 12px}
 #map-graph{box-shadow:0 0 36px #7892de24,0 10px 35px #000b}
+/* A map tap may leave its timed tooltip open after navigation. */
+#screen-map:not(.active) ~ #map-tooltip{display:none!important}
