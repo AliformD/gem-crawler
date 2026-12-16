@@ -1,0 +1,7 @@
+/* The canvas is outside grid flow and follows the board during scrolling. */
+#board{position:relative}
+.clear-effects{position:absolute;z-index:8;pointer-events:none;mix-blend-mode:screen}
+html.reduce-motion .clear-effects{display:none}
+@media(prefers-reduced-motion:reduce){
+  .clear-effects{display:none}
+}
