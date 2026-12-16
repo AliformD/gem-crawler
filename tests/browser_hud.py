@@ -16,7 +16,30 @@ def check(browser, width, mobile, offline):
     page.context.set_offline(offline)
     page.add_init_script("""let seed=4321;
         Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;""")
-    page.goto(Path(sys.argv[1]).resolve().as_uri() if offline else 'http://127.0.0.1:8765/')
+    if offline:
+        # Cloud Chromium blocks file navigation. Serve only the packed bytes
+        # from an isolated origin and leave all network access disabled.
+        url = 'https://gem-crawler.invalid/play'
+        page.route(url, lambda route: route.fulfill(
+            path=Path(sys.argv[1]).resolve(), content_type='text/html'))
+        page.goto(url)
+        assert page.evaluate(r'''async () => {
+            const images = new Set();
+            for(const sheet of document.styleSheets) for(const rule of sheet.cssRules){
+                for(const [,src] of rule.cssText.matchAll(/url\("([^"]+)"\)/g)){
+                    if(!src.startsWith('data:image/')) return false;
+                    images.add(src);
+                }
+            }
+            await Promise.all([...images].map(src=>{
+                const img = new Image();
+                img.src = src;
+                return img.decode();
+            }));
+            return images.size >= 11 && !navigator.onLine;
+        }''')
+    else:
+        page.goto('http://127.0.0.1:8765/')
 
     def press(selector):
         item = page.locator(selector).first
