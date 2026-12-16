@@ -4,8 +4,6 @@
 // ═══════════════════════════════════════════════════════
 function startGame(cls){
   classKey=cls; classData=CLASSES[cls];
-  document.getElementById("screen-game").dataset.cave=cls;
-  document.getElementById("screen-map").dataset.cave=cls;
   document.getElementById('relic-list').innerHTML='';
   document.getElementById('log-box').innerHTML='';
   // Reset state
