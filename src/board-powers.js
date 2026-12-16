@@ -2,6 +2,17 @@
 // ═══════════════════════════════════════════════════════
 //  BOARD POWERS
 // ═══════════════════════════════════════════════════════
+function setPowerTarget(mode){
+  selected=null;
+  baState={mode,extSrc:null};
+}
+
+// Entering target mode is free. Spend the charge only on a valid choice.
+function commitPowerTarget(){
+  bpCharges[baState.mode]=0;
+  setPowerTarget(null);
+}
+
 function activateBP(id){
   if(resolving||transitioning)return;
   if(!bpUnlocked.has(id))return;
@@ -9,6 +20,7 @@ function activateBP(id){
     if(classKey!=='warlord')return;
     const thresh=BP_DATA.rage.threshold;
     if((bpCharges.rage||0)<thresh)return;
+    setPowerTarget(null);renderBoard();
     bpCharges.rage=0;frenzyReady=true;
     addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
     floatTxt('BLOODRAGE!','#e84545');
@@ -16,6 +28,7 @@ function activateBP(id){
   }
   if(id==='delete'){
     if(deletePurgeAvail<=0)return;
+    setPowerTarget(null);
     deletePurgeAvail--;
     let count={R:0,B:0,G:0,Y:0,P:0,N:0};
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(count[board[r][c]]!==undefined)count[board[r][c]]++;
@@ -27,33 +40,40 @@ function activateBP(id){
     }
     dropGems();fillBoard();renderBoard();updateBPUI();checkForDeadBoard();return;
   }
+  if(baState.mode===id){
+    setPowerTarget(null);
+    renderBoard();updateBPUI();return;
+  }
   const thresh=BP_DATA[id].threshold;
   if((bpCharges[id]||0)<thresh)return;
-  if(baState.mode===id){baState.mode=null;baState.extSrc=null;selected=null;renderBoard();updateBPUI();checkForDeadBoard();return;}
-  bpCharges[id]=0;baState.mode=id;baState.extSrc=null;selected=null;
+  setPowerTarget(id);
   const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Click gem to cycle color',
-               smash:'🔨 Click a Stone to break it',inject:'💉 Click center of 3×3 region'};
+               smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Click center of 3×3 region'};
   addLog(hints[id]||'','sys');renderBoard();updateBPUI();
 }
 
 function handleBPTarget(r,c){
   const mode=baState.mode;
+  const tile=board[r][c];
+  if(mode!=='smash'&&(tile==='S'||tile==='K'||typeof tile!=='string')){
+    addLog('Choose a movable gem.');
+    return;
+  }
   if(mode==='extend'){
     if(!baState.extSrc){
-      if(board[r][c]==='S'||typeof board[r][c]==='object')return;
       baState.extSrc=[r,c];addLog(`🔀 Source: ${GEM_ICONS[board[r][c]]} — click target (3-tile range)`,'sys');renderBoard();return;
     }
     const[sr,sc]=baState.extSrc;
     if(sr===r&&sc===c){baState.extSrc=null;renderBoard();return;}
     const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
     if(dr>3||dc>3){addLog('Too far — max 3 tiles');return;}
-    baState.mode=null;baState.extSrc=null;updateBPUI();doSwap(sr,sc,r,c);return;
+    commitPowerTarget();updateBPUI();doSwap(sr,sc,r,c);return;
   }
   if(mode==='recolor'){
-    if(board[r][c]==='S'||board[r][c]==='K'||board[r][c]==='W'||typeof board[r][c]==='object'){addLog("Can't recolor that");return;}
+    if(tile==='W'){addLog("Can't recolor that");return;}
     const cols=['R','B','G','Y','P','N'];
     board[r][c]=cols[(cols.indexOf(board[r][c])+1)%cols.length];
-    baState.mode=null;addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();checkForDeadBoard();return;
+    commitPowerTarget();addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();checkForDeadBoard();return;
   }
   if(mode==='smash'){
     if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
@@ -66,7 +86,7 @@ function handleBPTarget(r,c){
     }
     // Fill any remaining nulls from the top
     fillBoard();
-    baState.mode=null;
+    commitPowerTarget();
     addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
     renderBoard();updateBPUI();checkForDeadBoard();return;
   }
@@ -82,7 +102,7 @@ function handleBPTarget(r,c){
         if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;}
       }
     }
-    baState.mode=null;addLog(`💉 Injected ${placed} ${GEM_ICONS[col]} gem${placed!==1?'s':''}!`,'shape');renderBoard();updateBPUI();checkForDeadBoard();return;
+    commitPowerTarget();addLog(`💉 Injected ${placed} ${GEM_ICONS[col]} gem${placed!==1?'s':''}!`,'shape');renderBoard();updateBPUI();checkForDeadBoard();return;
   }
 }
 
@@ -90,8 +110,7 @@ function handleBPTarget(r,c){
 function rerollBoard(){
   if(resolving||transitioning||!rerollAvail||!skillsTaken.has('wc_reroll'))return;
   rerollAvail=false;
-  selected=null;
-  baState={mode:null,extSrc:null};
+  setPowerTarget(null);
   for(const row of board){
     for(let c=0;c<row.length;c++){
       if(typeof row[c]==='string'&&row[c]!=='S'&&row[c]!=='K')row[c]=randGem();

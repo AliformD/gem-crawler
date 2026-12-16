@@ -49,6 +49,11 @@ function renderBoard(){
       const dr=Math.abs(r-selected[0]),dc=Math.abs(c-selected[1]);
       if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('inrange');
     }
+    if(baState.mode==='smash'&&t==='S'){
+      g.classList.add('smash-target');
+      g.setAttribute('role','button');
+      g.setAttribute('aria-label',`Smash stone at row ${r+1}, column ${c+1}`);
+    }
     // extend mode
     if(baState.mode==='extend'){
       if(baState.extSrc){
@@ -253,13 +258,17 @@ function buildBPList(){
     btn.appendChild(lbl);btn.appendChild(prog);btn.title=bp.desc;
     el.appendChild(btn);
   }
+  updateBPUI();
 }
 function updateBPUI(){
   for(const[id,bp]of Object.entries(BP_DATA)){
     const btn=document.getElementById('bp-'+id);if(!btn)continue;
     const chg=document.getElementById('bp-chg-'+id);
     const prog=document.getElementById('bp-prog-'+id);
+    const active=baState.mode===id;
     const locked=!bpUnlocked.has(id);
+    btn.classList.toggle('active',active);
+    if(id!=='delete'&&id!=='rage')btn.setAttribute('aria-pressed',active);
     btn.classList.toggle('locked',locked);
     if(id==='delete'){
       if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
@@ -267,11 +276,10 @@ function updateBPUI(){
       btn.disabled=locked||deletePurgeAvail<=0;
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
-      if(chg)chg.textContent=`${c} / ${t}`;
+      if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
       btn.disabled=locked||c<t;
     }
-    if(baState.mode===id)btn.classList.add('active');else btn.classList.remove('active');
   }
 }
 
