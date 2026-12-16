@@ -114,6 +114,7 @@ async function detonateBombClusters(moved=new Set(),adoptedWilds=new Set()){
   dropGems(moved,adoptedWilds);
   adoptFallenWilds(moved,adoptedWilds);
   checkEggsAtBottom(moved);
+  if(transitioning)return;
   await detonateBombClusters(moved,adoptedWilds); // re-check in case gravity created new clusters
 }
 

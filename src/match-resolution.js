@@ -29,6 +29,17 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     }
   }
 
+  // The initial swap qualifies the entire chain. Only direct matches count,
+  // not swept tiles or egg damage. Shapes still score within their own group.
+  const qualifies=cascadeDepth===0 ? cells.length>=4 : combo>0;
+  combo=qualifies ? combo+groups.length : 0;
+  updateComboBadge();
+  if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
+
+  // Start the sound and visual cues together, before the tiles disappear.
+  playSound('match',cascadeDepth,groups);
+  if(typeof playClearEffects==='function')playClearEffects(groups,cascadeDepth);
+
   // Animate clear
   const el=document.getElementById('board');
   for(const[r,c]of cells){
@@ -77,14 +88,6 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
     await sleep(200);
   }
 
-  // Combo
-  if(bigMatch){
-    combo++;clearTimeout(comboTimer);
-    comboTimer=setTimeout(()=>{combo=0;updateComboBadge();if(classKey==='wildcard')checkForDeadBoard();},4000);
-    updateComboBadge();
-    if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
-  }
-
   // Shape bonus
   for(const {shape} of groups){
     if(!shape)continue;
@@ -101,7 +104,8 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
-  playSound('match',cascadeDepth); // FIX: moved here where cascadeDepth is in scope
+  // A terminal wave must not schedule gravity or blasts in the next encounter.
+  if(transitioning)return;
 
   const movedByGravity=dropGems();
   // Wild gems that fell via gravity adopt the best real color if they form a match.
@@ -109,7 +113,9 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   const _gravityWilds=new Set();
   adoptFallenWilds(movedByGravity,_gravityWilds);
   checkEggsAtBottom(movedByGravity);
+  if(transitioning)return;
   await detonateBombClusters(movedByGravity,_gravityWilds);
+  if(transitioning)return;
   fillBoard(); // Freshly spawned gems cannot trigger cascades.
   renderBoard();await sleep(260);
 

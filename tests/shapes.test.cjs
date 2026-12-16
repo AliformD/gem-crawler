@@ -32,25 +32,25 @@ async function wave(rows, adopted, relics=[]){
 test('adjacent triples of different colors do not make a T',async()=>{
   const ctx=await wave(['RRR','YYY']);
   assert.equal(ctx.gcMeta.shards,0);
-  assert.equal(ctx.enemy.hp,482);
-  assert.equal(ctx.player.gold,3);
-  assert.equal(ctx.combo,0);
+  assert.equal(ctx.enemy.hp,500-18*2);
+  assert.equal(ctx.player.gold,Math.round(3*1.5));
+  assert.equal(ctx.combo,2);
   assert.equal(ctx.enemy.colossusNoHitTurns,3);
 });
 
 test('diagonally touching triples do not combine into a long chain',async()=>{
   const ctx=await wave(['YYYSSS','SSSYYY']);
-  assert.equal(ctx.player.gold,6);
+  assert.equal(ctx.player.gold,2*Math.round(3*1.5));
   assert.equal(ctx.goldBank,0);
-  assert.deepEqual(ctx.sounds,['gold','match']);
+  assert.deepEqual(ctx.sounds,['match','gold']);
 });
 
 test('independent plus and long chain each score once within one wave',async()=>{
   const ctx=await wave(['SRSSSSSSSS','RRRSSSSSSS','SRSSYYYYYY']);
   assert.equal(ctx.gcMeta.shards,7);
-  assert.equal(ctx.enemy.hp,350);
+  assert.equal(ctx.enemy.hp,500-150*2);
   assert.equal(ctx.player.gold,6*1.5+15); // Merchant multiplier cap plus Treasure Hunter
-  assert.equal(ctx.combo,1);
+  assert.equal(ctx.combo,2);
   assert.equal(ctx.enemy.colossusNoHitTurns,0);
 });
 
@@ -66,7 +66,7 @@ test('Contagion rolls once per adopted wild',async()=>{
 
 test('Cascade only boosts qualifying attack groups',async()=>{
   const ctx=await wave(['RRRR','SSSS','RRRS'],null,[{id:'cascade'}]);
-  assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5)-18);
+  assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5*2)-18*2);
 });
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
