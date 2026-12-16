@@ -87,10 +87,30 @@ function getSwapRange(){
   return 1;
 }
 
+// The portrait atlas is arranged in four rows of four enemies.
+const portraits=[
+  'slime','cave_rat','skel_war','forest_troll',
+  'goblin','bat','guardian','mage',
+  'lizard','fish','orc','witch',
+  'colossus','vampire','petrifier','dragon'
+];
+function renderEnemyPortrait(e){
+  const art=document.getElementById('e-art');
+  if(art.dataset.enemy===e.id)return;
+  art.dataset.enemy=e.id;
+  const tile=portraits.indexOf(e.id);
+  art.classList.toggle('illustrated',tile>=0);
+  art.textContent=tile<0?e.art:'';
+  art.style.backgroundPosition=(tile%4*100/3)+'% '+(Math.floor(tile/4)*100/3)+'%';
+  art.classList.remove('reeling','enemy-lunging');
+  document.getElementById('e-hp-bar').parentElement.removeAttribute('aria-valuenow');
+}
+
 function updateUI(){
+  updateComboBadge();
   const e=enemy;
   // enemy
-  document.getElementById('e-art').textContent=e.art;
+  renderEnemyPortrait(e);
   document.getElementById('e-name').textContent=e.name;
   document.getElementById('e-type').textContent=e.type+(e.berserkTriggered?' 🔥':'');
   const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
@@ -152,8 +172,9 @@ function updateUI(){
   deb.innerHTML='';
   if(playerPoison>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4ecb71';d.textContent=`🤢 Poisoned: ${playerPoison} stacks (${playerPoison} HP/turn)`;deb.appendChild(d);}
   if(manaDrainTurns>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4a9eff';d.textContent=`🐟 Mana Drain: ${manaDrainTurns} turns remaining`;deb.appendChild(d);}
+  document.getElementById('move-hint').textContent=movesLeft+' move'+(movesLeft===1?'':'s')+' left';
   // move pips
-  for(let i=0;i<3;i++){const p=document.getElementById('mp'+i);if(p)p.className='move-pip'+(i<(3-movesLeft)?' used':'');}
+  for(let i=0;i<3;i++){const p=document.getElementById('mp'+i);if(p)p.className='move-pip'+(i<movesLeft?' used':'');}
   // bp charges
   updateBPUI();
   updateSpellButtons();
@@ -197,7 +218,28 @@ function buyMetaUpg(id,cost){
 }
 function setBar(barId,valId,cur,max){
   const pct=Math.max(0,Math.min(100,cur/max*100)).toFixed(1);
-  const b=document.getElementById(barId);if(b)b.style.width=pct+'%';
+  const b=document.getElementById(barId);
+  if(b){
+    const track=b.parentElement;
+    const previous=Number(track.getAttribute('aria-valuenow'));
+    track.setAttribute('role','meter');
+    track.setAttribute('aria-label',track.previousElementSibling.firstElementChild.textContent);
+    track.setAttribute('aria-valuemin',0);
+    track.setAttribute('aria-valuemax',max);
+    track.setAttribute('aria-valuenow',Math.max(0,Math.min(max,cur)));
+    if(previous!==cur){
+      track.classList.remove('changed');
+      void track.offsetWidth;
+      track.classList.add('changed');
+      if(barId==='e-hp-bar'&&previous>cur){
+        const art=document.getElementById('e-art');
+        art.classList.remove('reeling');
+        void art.offsetWidth;
+        art.classList.add('reeling');
+      }
+    }
+    b.style.width=pct+'%';
+  }
   const v=document.getElementById(valId);if(v)v.textContent=`${Math.max(0,Math.round(cur))}/${Math.round(max)}`;
 }
 
@@ -222,9 +264,10 @@ function buildSpellList(){
     const disc=skillsTaken.has('a_discount')?2:0;
     const cost=Math.max(1,sp.cost-disc);
     btn.innerHTML=`${sp.icon} ${sp.name}<span class="ab-cost">${cost} MP</span>`;
-    btn.title=sp.desc;btn.onclick=()=>castSpell(sp.id);
+    btn.title=sp.desc;btn.setAttribute("aria-description",sp.desc);btn.onclick=()=>castSpell(sp.id);
     el.appendChild(btn);
   }
+  updateSpellButtons();
 }
 function updateSpellButtons(){
   const disc=skillsTaken.has('a_discount')?2:0;
@@ -255,7 +298,7 @@ function buildBPList(){
     const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
     chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
     lbl.innerHTML=`${bp.icon} ${bp.name}`;lbl.appendChild(chargeSpan);
-    btn.appendChild(lbl);btn.appendChild(prog);btn.title=bp.desc;
+    btn.appendChild(lbl);btn.appendChild(prog);btn.title=bp.desc;btn.setAttribute("aria-description",bp.desc);
     el.appendChild(btn);
   }
   updateBPUI();

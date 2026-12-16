@@ -26,7 +26,7 @@ function announceTile(){
   if(!cell)return;
   boardElement.querySelector('.cursor')?.classList.remove('cursor');
   cell.classList.add('cursor');
-  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:tileNames[tile]||'Empty';
+  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:cell.classList.contains('smash-target')?'Smash Stone target':tileNames[tile]||'Empty';
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;

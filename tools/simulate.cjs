@@ -8,12 +8,12 @@ const read=file=>baseline
   ? execFileSync('git',['show','77fb92659a7d747c7225d922cc7a360b76e25048:'+file],{cwd:__dirname,encoding:'utf8'})
   : fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const scripts = [...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)]
-  .map(m=>m[1]).filter(file=>!file.endsWith('bootstrap.js')).map(read).join('\n');
+  .map(m=>m[1]).filter(file=>!['src/bootstrap.js','src/hud.js'].includes(file)).map(read).join('\n');
 
 async function simulate(seed, cls, upgraded, bossOnly, policy) {
   let randomState=seed;
   Math.random=()=> (randomState=(Math.imul(1664525,randomState)+1013904223)>>>0)/4294967296;
-  let row, clock=0, expires=Infinity;
+  let row, clock=0, expires=Infinity; // Only the archived baseline sets a combo timer.
   function advance(ms) {
     clock+=ms;
     if(clock>=expires){combo=0;expires=Infinity;}
