@@ -1,72 +1,98 @@
 'use strict';
-// ═══════════════════════════════════════════════════════
-//  SOUND SYSTEM  (Web Audio API — no external files)
-// ═══════════════════════════════════════════════════════
-let _audioCtx=null;
+// All voices share one gain node so volume changes also reach ringing notes.
 let masterVol=0.4;
-function _ctx(){
-  if(!_audioCtx){try{_audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  return _audioCtx;
+let soundContext=null, soundOutput=null;
+
+function setMasterVolume(value){
+  if(!Number.isFinite(value))return;
+  masterVol=Math.max(0,Math.min(1,value));
+  if(soundOutput)soundOutput.gain.setTargetAtTime(masterVol,soundContext.currentTime,0.006);
 }
-function playSound(type, cascadeDepth=0){
-  const ctx=_ctx();if(!ctx||masterVol===0)return;
-  if(ctx.state==='suspended')ctx.resume();
-  const g=ctx.createGain();g.gain.setValueAtTime(masterVol*0.6,ctx.currentTime);g.connect(ctx.destination);
-  const o=ctx.createOscillator();o.connect(g);
-  const now=ctx.currentTime;
+
+function unlockSound(){
+  if(!masterVol)return;
+  if(!soundContext){
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const output=ctx.createGain();
+      output.gain.setValueAtTime(masterVol,ctx.currentTime);
+      output.connect(ctx.destination);
+      soundContext=ctx;
+      soundOutput=output;
+    }catch{return;}
+  }
+  if(soundContext.state==='suspended')soundContext.resume().catch(()=>{});
+}
+
+// On mobile a delayed match sound may fall outside the user gesture.
+if(typeof window!=='undefined' && window.addEventListener){
+  window.addEventListener('pointerup',unlockSound,{once:true});
+  window.addEventListener('keydown',unlockSound,{once:true});
+}
+
+function soundNote(start,hz,duration,level,wave='sine',endHz=hz){
+  const voice=soundContext.createOscillator();
+  const envelope=soundContext.createGain();
+  voice.type=wave;
+  voice.frequency.setValueAtTime(hz,start);
+  if(endHz!==hz)voice.frequency.exponentialRampToValueAtTime(endHz,start+duration*0.7);
+  // Round the attack and fade to silence to avoid a click at either end.
+  envelope.gain.setValueAtTime(0,start);
+  envelope.gain.linearRampToValueAtTime(level,start+0.004);
+  envelope.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+  voice.connect(envelope);
+  envelope.connect(soundOutput);
+  voice.start(start);
+  voice.stop(start+duration+0.01);
+}
+
+// D-major pentatonic pitches, upper partial ratio, ring duration.
+const gemVoices={
+  R:[293.66,2.02,0.29], G:[369.99,1.5,0.46], B:[440,2.01,0.42],
+  P:[493.88,2.5,0.48], Y:[587.33,2,0.31], W:[659.26,1.51,0.43],
+  N:[739.99,2.03,0.52]
+};
+const shapeMelodies={
+  '4-MATCH':  [1.5,2],
+  'T-SHAPE':  [2,1.5,1],
+  'L-SHAPE':  [1.25,1.5,2],
+  'PLUS SHAPE':[1.25,1.5,2,3],
+  'LONG CHAIN':[1.5,2,2.5,3]
+};
+
+function soundMatch(now,depth,groups){
+  const shift=2**(Math.min(12,depth)/12);
+  // A crowded cascade gets one short chord. Give special shapes priority.
+  const notes=groups.length ? [...groups].sort((a,b)=>(b.shape?.mult||1)-(a.shape?.mult||1)).slice(0,4)
+                            : [{color:'B'}];
+  const volume=0.27/Math.sqrt(notes.length);
+  notes.forEach(({color,shape},i)=>{
+    const [base,partial,ring]=gemVoices[color]||gemVoices.B;
+    const hz=base*shift;
+    const start=now+i*0.027;
+    soundNote(start,hz,ring,volume,color==='R'?'triangle':'sine');
+    soundNote(start,hz*partial,0.14,volume*0.42);
+    const melody=shapeMelodies[shape?.name];
+    melody?.forEach((ratio,j)=>{
+      soundNote(start+0.055*(j+1),hz*ratio,0.3,volume*0.65);
+    });
+  });
+}
+
+function playSound(type,cascadeDepth=0,groups=[]){
+  if(!masterVol)return;
+  unlockSound();
+  if(!soundContext)return;
+  const now=soundContext.currentTime;
   switch(type){
-    case 'match': { // gem clear — bright chime, pitch rises one semitone per cascade level
-      // Each cascade level multiplies all frequencies by 2^(1/12) ≈ 1.0595
-      const shift=Math.pow(2,cascadeDepth/12);
-      const dur=Math.min(0.35, 0.22+cascadeDepth*0.025); // slightly longer at deeper cascades
-      o.type='sine';
-      o.frequency.setValueAtTime(520*shift,now);
-      o.frequency.exponentialRampToValueAtTime(880*shift,now+0.12);
-      g.gain.setValueAtTime(Math.min(0.95, masterVol*0.6+cascadeDepth*0.05), now); // slightly louder
-      g.gain.exponentialRampToValueAtTime(0.001,now+dur);
-      o.start(now);o.stop(now+dur);break;
-    }
-    case 'hit': // player takes damage — low thud
-      o.type='sawtooth';
-      o.frequency.setValueAtTime(180,now);
-      o.frequency.exponentialRampToValueAtTime(60,now+0.35);
-      g.gain.setValueAtTime(masterVol*0.8,now);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.4);
-      o.start(now);o.stop(now+0.4);break;
-    case 'spell': // spell cast — ascending whoosh
-      o.type='sine';
-      o.frequency.setValueAtTime(440,now);
-      o.frequency.exponentialRampToValueAtTime(1200,now+0.18);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.28);
-      o.start(now);o.stop(now+0.28);break;
-    case 'defeat': // enemy defeated — victory notes
-      [0,0.12,0.26].forEach((t,i)=>{
-        const oo=ctx.createOscillator();const gg=ctx.createGain();
-        oo.connect(gg);gg.connect(ctx.destination);
-        oo.type='square';
-        oo.frequency.setValueAtTime([330,440,660][i],now+t);
-        gg.gain.setValueAtTime(masterVol*0.4,now+t);
-        gg.gain.exponentialRampToValueAtTime(0.001,now+t+0.18);
-        oo.start(now+t);oo.stop(now+t+0.2);
-      });return;
-    case 'egg': // egg crack
-      o.type='triangle';
-      o.frequency.setValueAtTime(300,now);
-      o.frequency.exponentialRampToValueAtTime(150,now+0.2);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.25);
-      o.start(now);o.stop(now+0.25);break;
-    case 'gold': // gold collected — coin ting
-      o.type='sine';
-      o.frequency.setValueAtTime(1200,now);
-      o.frequency.exponentialRampToValueAtTime(900,now+0.15);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
-      o.start(now);o.stop(now+0.2);break;
-    case 'bomb': // deep explosion
-      o.type='sawtooth';
-      o.frequency.setValueAtTime(110,now);
-      o.frequency.exponentialRampToValueAtTime(28,now+0.55);
-      g.gain.setValueAtTime(Math.min(0.9,masterVol*1.3),now);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.65);
-      o.start(now);o.stop(now+0.65);break;
+    case 'match': soundMatch(now,cascadeDepth,groups);break;
+    case 'hit': soundNote(now,180,0.4,0.38,'triangle',60);break;
+    case 'spell': soundNote(now,440,0.28,0.25,'sine',1200);break;
+    case 'defeat':
+      [330,440,660].forEach((hz,i)=>soundNote(now+i*0.13,hz,0.32,0.3,'triangle'));
+      break;
+    case 'egg': soundNote(now,300,0.25,0.26,'triangle',150);break;
+    case 'gold': soundNote(now,1200,0.2,0.12,'sine',900);break;
+    case 'bomb': soundNote(now,110,0.65,0.47,'sawtooth',28);break;
   }
 }
