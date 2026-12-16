@@ -15,3 +15,12 @@ No save migration, board-size change, or balance tuning. Revert the relevant com
 - Added keyboard controls, reduced motion, responsive layouts, original faceted gems and seven generated cave illustrations. The purple title returns after each run. Shard upgrades use the ice cavern.
 - The existing gc_meta save format is unchanged. A malformed save remains untouched and play continues with temporary progress. No migration is needed. Roll back the release by reverting its merge commit. Keep existing player saves.
 - Validation covers Chromium desktop and emulated mobile, including a seeded full Warlord victory. Physical phones, other browser engines and human difficulty testing remain outside this automated pass.
+
+## Combat interface and home playtest
+
+- Class art follows hover and keyboard focus at the entrance. The map and battle use a quieter backdrop. New illustrated portraits cover all 16 enemies.
+- Rebuilt the [combat HUD](screenshots/combat.png) with grouped stats, mute and volume controls, animated meters, clearer ability costs, a combo readout and a more legible log.
+- Connected groups now count separately toward a combo after a four-gem opening. A gravity triple adds one. The timer is gone. A spent move that does not qualify resets the display to zero.
+- Each gem color has a distinct sound. Four-matches, long chains, L, T and plus shapes have musical accents. Colored bursts trace connected matches and respect reduced motion.
+- [Smash Stone](screenshots/smash.png) marks all legal stones and can be canceled without paying. Invalid targets no longer consume charges. A terminal match cannot detonate bombs in the next fight.
+- The optional standalone file embeds the assets and scripts. The save format and original archive are unchanged. Roll back by reverting the merge or using the previous build. Keep existing browser data.

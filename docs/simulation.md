@@ -8,7 +8,7 @@ Each sweep covers sizes 12, 11, 13 in that order, six classes, no permanent bonu
 - **Largest** weights all colors equally.
 - **Combat** weights attack gems (or the required shield color while blocked) ×6, green below half health ×4 and blue ×2. Other colors count once.
 
-The harness uses actual swaps, gravity, cascades, enemy turns and victory rewards. A fight ends on death, defeat, no chosen action or 100 actions. Time estimates include requested animation waits and 1.5 seconds per decision, with a simulated four-second combo timeout. They exclude navigation, real thinking time and rendering. The seed set samples only eight map layouts. These policies measure sensitivity to rules and pacing, not human skill or enjoyment.
+The harness uses actual swaps, gravity, cascades, enemy turns and victory rewards. A fight ends on death, defeat, no chosen action or 100 actions. Time estimates include requested animation waits and 1.5 seconds per decision, with the four-second combo timeout simulated only for the historical baseline. They exclude navigation, real thinking time and rendering. The seed set samples only eight map layouts. These policies measure sensitivity to rules and pacing, not human skill or enjoyment.
 
 ## Reading the output
 
@@ -44,3 +44,21 @@ The final [CSV](balance.csv) includes the connected white sweep, no-swap defeat,
 - The final default is 13×13. It offered 67 candidate swaps per action, averaged 38 simulated seconds per fight and cleared 43/192 routes. The 12×12 option averaged 54 candidates, 42 seconds and 22 clears. The 11×11 option averaged 41 candidates, 44 seconds and 14 clears. Smaller grids offer larger touch targets and fewer escape routes. Spawn rates are unchanged.
 - A class trial tested 135 starting HP instead of 120 for Arcanist, Wildcard and Templar, plus a Merchant gold multiplier cap of 1.5 instead of 2.5. Templar clears rose from 6 to 10 of 96. Merchant clears fell from 21 to 14 and net gold per encounter from 92 to 66. Those two changes shipped. Extra HP did not improve Arcanist or Wildcard results and was dropped. The final Contagion fix also restricts conversion to ordinary neighbors.
 - Final class clears per 96 starts were Warlord 22, Sentinel 14, Arcanist 4, Merchant 14, Wildcard 15 and Templar 10. Arcanist merits human testing with intentional spell use. Neither bot exploits triple casting well. There is no evidence here for changing permanent upgrade caps.
+
+
+## Home playtest
+
+Run `node tools/simulate.cjs` to regenerate [the current CSV](home-balance.csv). The earlier [release CSV](balance.csv) remains available for comparison. The two policies and eight seeds are the same. Ending a fight immediately on a lethal wave changes subsequent random draws, so these are aggregate comparisons.
+
+| Measure | Before | Home build |
+| --- | ---: | ---: |
+| Route clears | 79/576 | 210/576 |
+| Fresh clears | 20/288 | 84/288 |
+| Upgraded clears | 59/288 | 126/288 |
+| 13×13 clears | 43/192 | 100/192 |
+| 12×12 clears | 22/192 | 63/192 |
+| 11×11 clears | 14/192 | 47/192 |
+| Mean actions per encounter | 15.91 | 10.93 |
+| Estimated seconds per encounter | 41.44 | 28.35 |
+
+The combo now includes connected clears across cascades and continues across qualifying swaps regardless of elapsed time. These changes increase damage and interact with class passives. The home build keeps the existing enemy and class numbers. The bot policies never exploit extended range. Watch for long early streaks and whether upgraded characters bypass too many enemy actions in human play.
