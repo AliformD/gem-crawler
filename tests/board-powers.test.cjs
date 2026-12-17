@@ -1,0 +1,105 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+function fixture(){
+  const noop=()=>{};
+  const bpCharges={extend:5,recolor:5,smash:4,inject:7};
+  const ctx=vm.createContext({
+    board:[['R','R','B'],['B','G','R']],ROWS:2,COLS:3,
+    bpCharges,bpUnlocked:new Set(Object.keys(bpCharges)),baState:{mode:null,extSrc:null},
+    BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
+    selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
+    addLog:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
+    GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[]
+  });
+  for(const file of ['board-input','board-powers']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
+  }
+  ctx.doSwap=(...args)=>ctx.swaps.push(args);
+  return ctx;
+}
+
+test('Smash on a board without stones can be cancelled and ordinary swaps resume',()=>{
+  const ctx=fixture();
+  ctx.activateBP('smash');
+  ctx.clickGem(0,2);
+  assert.equal(ctx.bpCharges.smash,4);
+  ctx.activateBP('smash');
+  ctx.clickGem(0,2);
+  ctx.clickGem(1,2);
+  assert.deepEqual(ctx.swaps,[[0,2,1,2]]);
+});
+
+for(const mode of ['extend','inject','recolor']){
+  test(mode+' leaves hazards intact and charges untouched until a valid target',()=>{
+    const ctx=fixture();
+    ctx.board[0]=['K','S',{special:'egg',counter:3}];
+    const before=structuredClone(ctx.board);
+    const charge=ctx.bpCharges[mode];
+    ctx.activateBP(mode);
+    for(let c=0;c<3;c++)ctx.clickGem(0,c);
+    assert.deepEqual(ctx.board,before);
+    assert.equal(ctx.baState.extSrc,null);
+    if(mode==='extend'){
+      ctx.clickGem(1,0);
+      for(let c=0;c<3;c++)ctx.clickGem(0,c);
+      assert.equal(ctx.swaps.length,0);
+    }
+    assert.equal(ctx.bpCharges[mode],charge);
+    ctx.clickGem(1,1);
+    if(mode==='extend')assert.deepEqual(ctx.swaps,[[1,0,1,1]]);
+    assert.equal(ctx.bpCharges[mode],0);
+    assert.equal(ctx.baState.mode,null);
+    assert.deepEqual(ctx.board[0],before[0]);
+  });
+}
+
+test('switching powers clears an extended swap source and charges only the used power',()=>{
+  const ctx=fixture();
+  ctx.board[1][0]='S';
+  ctx.activateBP('extend');
+  ctx.clickGem(0,1);
+  ctx.activateBP('smash');
+  ctx.clickGem(1,0);
+  assert.equal(ctx.board[1][0],'R');
+  assert.equal(ctx.baState.extSrc,null);
+  assert.equal(ctx.bpCharges.extend,5);
+  assert.equal(ctx.bpCharges.smash,0);
+});
+
+test('Smash marks only stone tiles and keeps the cancel button usable',()=>{
+  const ctx=fixture();
+  ctx.board[0]=['K','S',{special:'egg',counter:2}];
+  ctx.board[1][1]='S';
+  const element=()=>({
+    children:[],dataset:{},style:{},classList:new Set(),
+    appendChild(child){this.children.push(child);},
+    setAttribute(key,value){this[key]=String(value);},
+    set innerHTML(value){this.children=[];}
+  });
+  const grid=element(),smash=element();
+  smash.classList.toggle=(name,on)=>on?smash.classList.add(name):smash.classList.delete(name);
+  smash.classList.remove=name=>smash.classList.delete(name);
+  ctx.document={
+    createElement:element,
+    getElementById:id=>({'board':grid,'bp-smash':smash}[id])
+  };
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8'),ctx);
+  const targets=()=>grid.children.filter(cell=>cell.classList.has('smash-target'));
+  ctx.activateBP('smash');
+  assert.deepEqual(targets().map(cell=>cell.id),['cell-0-1','cell-1-1']);
+  assert.match(targets()[0]['aria-label'],/stone/i);
+  assert.equal(smash.disabled,false);
+  assert.equal(smash['aria-pressed'],'true');
+  ctx.activateBP('smash');
+  assert.equal(targets().length,0);
+  assert.equal(smash['aria-pressed'],'false');
+  assert.equal(ctx.bpCharges.smash,4);
+  ctx.activateBP('smash');
+  ctx.clickGem(1,1);
+  assert.equal(targets().length,0);
+  assert.equal(smash.disabled,true);
+});

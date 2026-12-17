@@ -1,0 +1,58 @@
+/* Amethyst is the resting scene. Keep the menu art separate from the dungeon. */
+#screen-title{isolation:isolate}
+.cave-previews,#meta-overlay::before{
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
+  --veil:radial-gradient(ellipse at center,#050819bb 0%,#06091991 40%,#03041312 82%);
+  --framing:center/100% 100%;
+  background:var(--veil),url(caves/arcanist.webp) var(--framing) no-repeat;
+}
+.cave-previews [data-cave]{
+  position:absolute;inset:0;opacity:0;
+  background:var(--veil),var(--art) var(--framing) no-repeat;
+  transition:opacity .32s ease;
+}
+.cave-previews [data-cave].visible{opacity:1}
+[data-cave=warlord]{--art:url(caves/warlord.webp)}
+[data-cave=sentinel]{--art:url(caves/sentinel.webp)}
+[data-cave=arcanist]{--art:url(caves/arcanist.webp)}
+[data-cave=merchant]{--art:url(caves/merchant.webp)}
+[data-cave=wildcard]{--art:url(caves/wildcard.webp)}
+[data-cave=templar]{--art:url(caves/templar.webp)}
+#meta-overlay{background:#070a1b}
+#meta-overlay::before{
+  content:"";background:var(--veil),url(caves/frost.webp) var(--framing) no-repeat;
+}
+@media(max-aspect-ratio:1/1){
+  .cave-previews,#meta-overlay::before{
+    --veil:linear-gradient(#06091a48,#06091ac4 55%,#06091a48);
+    --framing:12% center/cover;
+  }
+}
+#screen-title .class-grid+div{color:#fff1cb!important;text-align:center;font-size:.94rem!important}
+.run-options,#screen-title .class-grid+div,#screen-title>div:last-child{
+  background:#070919cc;border-radius:10px;padding:5px 12px;
+}
+#screen-title button,#meta-overlay>button{background:#131733!important;color:#e4ddff!important}
+#meta-overlay>div:not(#meta-grid){background:#080d21ee;color:#e1dfff!important;padding:5px 12px;border-radius:8px;text-align:center}
+
+/* Subdued facets and reflected light at the edges leave the play area quiet.
+   Anchor the backdrop to the viewport so taking a hit shakes only the game. */
+body{background:#070b17;isolation:isolate}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(ellipse 59% 98% at center,#080b18 14%,#080b18ba 62%,transparent),
+    linear-gradient(110deg,#030713a6 4%,#4c659034 4.1%,transparent 12%),
+    linear-gradient(68deg,#020715b3 10%,#3b598528 10.1%,transparent 19%),
+    linear-gradient(245deg,#040619ad 11%,#64579626 11.1%,transparent 19%),
+    linear-gradient(295deg,#060a18bf 7%,#4d518826 7.1%,transparent 19%),
+    radial-gradient(ellipse 27% 80% at 0 54%,#172f46,transparent),
+    radial-gradient(ellipse 27% 80% at 100% 40%,#272044,transparent),
+    radial-gradient(ellipse 70% 46% at 50% 0,#1d2842,transparent),
+    #090d1c;
+}
+#screen-map>div:first-child{color:#eddaaa!important;text-shadow:0 2px 6px black}
+#screen-map>div:not(#map-graph){background:#07091966;border-radius:10px;padding:5px 12px}
+#map-graph{box-shadow:0 0 36px #7892de24,0 10px 35px #000b}
+/* A map tap may leave its timed tooltip open after navigation. */
+#screen-map:not(.active) ~ #map-tooltip{display:none!important}

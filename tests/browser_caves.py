@@ -1,15 +1,15 @@
-"""Check each class background on map and board, plus the title and upgrades."""
+"""Verify menu-only class previews and the shared low-contrast dungeon."""
 from shutil import which
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
-def check_cave(page, selector, name):
-    url = page.locator(selector).evaluate("""element => {
-        const style = getComputedStyle(element, '::before');
+def check_cave(locator, name, pseudo=None):
+    url = locator.evaluate("""(element, pseudo) => {
+        const style = getComputedStyle(element, pseudo);
         return style.backgroundImage.match(/url\\("([^"]+)"\\)/)[1];
-    }""")
+    }""", pseudo)
     assert url.endswith(f'/caves/{name}.webp'), url
-    assert page.evaluate("""async url => {
+    assert locator.evaluate("""async (element, url) => {
         const img = new Image();
         img.src = url;
         await img.decode();
@@ -17,22 +17,60 @@ def check_cave(page, selector, name):
     }""", url)
 
 
+def check_dungeon(page, selector):
+    assert not page.locator('.cave-previews').is_visible()
+    screen = page.locator(selector)
+    expect(screen).to_be_visible()
+    assert screen.evaluate("""element => {
+        const backdrop = getComputedStyle(document.body, '::before').backgroundImage;
+        return backdrop.includes('gradient') && !backdrop.includes('url(')
+            && [element, document.body].every(el =>
+                [null, '::before', '::after'].every(pseudo =>
+                    !getComputedStyle(el, pseudo).backgroundImage.includes('/caves/')));
+    }""")
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     page = browser.new_page(viewport=dict(width=1440, height=900))
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
-    check_cave(page, '#screen-title', 'arcanist')
+    previews = page.locator('.cave-previews')
+    check_cave(previews, 'arcanist')
     page.locator('button[onclick="showMetaScreen()"]').click()
-    check_cave(page, '#meta-overlay', 'frost')
+    check_cave(page.locator('#meta-overlay'), 'frost', '::before')
     page.get_by_role('button', name='Close').click()
+
     for name in page.evaluate('Object.keys(CLASSES)'):
-        page.locator(f'.cc[onclick*="{name}"]').click()
-        check_cave(page, '#screen-map', name)
+        card = page.locator(f'.cc[onclick*="{name}"]')
+        scene = previews.locator(f'[data-cave="{name}"]')
+        card.hover()
+        expect(scene).to_have_css("opacity", "1")
+        check_cave(scene, name)
+        page.mouse.move(1, 1)
+        expect(scene).to_have_css("opacity", "0")
+        card.focus()
+        expect(scene).to_have_css("opacity", "1")
+        page.keyboard.press('Enter')
+        check_dungeon(page, '#screen-map')
         page.locator('g[role=button] circle').first.click()
-        check_cave(page, '#screen-game', name)
+        check_dungeon(page, '#screen-game')
         page.evaluate('playerDied()')
         page.get_by_role('button', name='Try Again').click()
-        check_cave(page, '#screen-title', 'arcanist')
+        page.mouse.move(1, 1)
+        expect(previews).to_be_visible()
+        expect(previews.locator('.visible')).to_have_count(0)
         print(name, 'passed')
+
+    page.emulate_media(reduced_motion='reduce')
+    page.locator('.cc').first.hover()
+    expect(previews.locator('.visible')).to_have_css('transition-duration', '0s')
+    phone = browser.new_page(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True)
+    phone.route('https://**', lambda route: route.abort())
+    phone.goto('http://127.0.0.1:8765/')
+    phone.locator('.cc').first.tap()
+    check_dungeon(phone, '#screen-map')
+    phone.locator('g[role=button] circle').first.tap()
+    check_dungeon(phone, '#screen-game')
+    assert not phone.locator('#map-tooltip').is_visible()
     browser.close()

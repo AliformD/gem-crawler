@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gem Crawler</title>
 <link rel="stylesheet" href="styles/game.css">
+<link rel="stylesheet" href="styles/scenery.css">
+<link rel="stylesheet" href="styles/effects.css">
+<link rel="stylesheet" href="styles/hud.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -87,29 +90,48 @@
 
 <!-- ══ GAME ══ -->
 <div id="screen-game" class="screen">
-  <div class="top-bar">
-    <div class="ts"><span class="lbl">Floor</span><span class="val floor" id="t-floor">1</span></div>
-    <div class="ts"><span class="lbl">Gold</span><span class="val gold" id="t-gold">0</span></div>
-    <div class="ts"><span class="lbl">Level</span><span class="val lvl" id="t-lvl">1</span></div>
-    <div class="ts"><span class="lbl">Score</span><span class="val" id="t-score">0</span></div>
-    <div class="ts"><span class="lbl">💎</span><span class="val" style="color:#b06ef3" id="t-shards">0</span></div>
-    <div class="ts" title="Plan your swaps carefully">No swaps left = run over</div>
-    <div class="ts" style="gap:6px">
-      <span class="lbl">🔊</span>
-      <input type="range" id="vol-slider" min="0" max="100" value="40"
-        style="width:60px;accent-color:var(--blue);cursor:pointer;vertical-align:middle"
-        oninput="masterVol=this.value/100">
+  <header class="top-bar" aria-label="Run statistics">
+    <div class="ts stat-floor">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M4 16h4v-4h4V8h4V4h4M4 4v4h4M4 8l5-5"/></svg>
+      <span class="lbl">Floor</span><span class="val" id="t-floor">1</span>
     </div>
-    <div class="ts"><span class="lbl">Kills</span><span class="val" id="t-kills">0</span></div>
-    <div class="shape-banner" id="shape-banner">✦ BONUS ✦</div>
-    <div class="combo-disp" id="combo-disp">COMBO ×1</div>
-  </div>
+    <div class="ts stat-lvl">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4 4 5-7 5 7 4-4-2 10H5ZM6 20h12"/></svg>
+      <span class="lbl">Level</span><span class="val" id="t-lvl">1</span>
+    </div>
+    <div class="ts stat-gold">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a8 8 0 1 1-2 0ZM12 7l3 4-3 4-3-4Z"/></svg>
+      <span class="lbl">Gold</span><span class="val" id="t-gold">0</span>
+    </div>
+    <div class="ts stat-shards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l4-5h10l4 5-9 12ZM3 9h18M9 9l3 12 3-12-3-5Z"/></svg>
+      <span class="lbl">Shards</span><span class="val" id="t-shards">0</span>
+    </div>
+    <div class="ts stat-score">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></svg>
+      <span class="lbl">Score</span><span class="val" id="t-score">0</span>
+    </div>
+    <div class="ts stat-kills">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16C0 13 3 3 12 3s12 10 6 13v4H6ZM8 10l2 2H8Zm8 0-2 2h2Zm-6 10v-3m4 3v-3"/></svg>
+      <span class="lbl">Kills</span><span class="val" id="t-kills">0</span>
+    </div>
+    <div class="sound-dial">
+      <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l6-5v16l-6-5H3Z"/>
+          <path class="sound-on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+          <path class="sound-off" d="M16 9l6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <input type="range" id="vol-slider" aria-label="Volume" min="0" max="100" value="40">
+    </div>
+  </header>
   <div class="main-area">
     <!-- LEFT -->
     <div class="left-col">
       <div class="card" id="enemy-card">
         <div class="card-title">Enemy</div>
-        <div class="e-art" id="e-art">👹</div>
+        <div class="portrait"><div class="e-art" id="e-art">👹</div></div>
         <div class="e-name" id="e-name">Goblin</div>
         <div class="e-type-badge" id="e-type">Standard</div>
         <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
@@ -160,6 +182,11 @@
         <div class="move-pip" id="mp1"></div>
         <div class="move-pip" id="mp2"></div>
         <div class="move-hint" id="move-hint">3 moves → enemy acts</div>
+        <div class="combo-disp" id="combo-disp" role="status" aria-live="polite" title="Clear 4+ gems to start a combo. Each matched group adds one.">
+          <span>Combo</span><strong id="combo-value">×0</strong>
+          <span class="combo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="shape-banner" id="shape-banner" role="status"></div>
         <button id="unlock-btn" onclick="emergencyUnlock()" title="Click if game gets stuck resolving"
           style="display:none;background:rgba(232,69,69,0.15);border:1px solid #e84545;border-radius:6px;
           color:#e84545;font-size:0.62rem;padding:3px 8px;cursor:pointer;margin-left:4px">
@@ -186,12 +213,12 @@
         <div id="spell-list" style="display:flex;flex-direction:column;gap:4px"></div>
       </div>
       <div class="card">
-        <div class="card-title">Board Powers <span style="font-size:.55rem;color:#2a3050">(charges fill as you match)</span></div>
+        <div class="card-title">Board Powers <span>Charge by matching</span></div>
         <div id="bp-list"></div>
       </div>
       <div class="card">
         <div class="card-title">Battle Log</div>
-        <div class="log-box" id="log-box" role="log"></div>
+        <div class="log-box" id="log-box" role="log" tabindex="0" aria-label="Battle log"></div>
       </div>
     </div>
   </div>
@@ -231,6 +258,7 @@
 <script src="src/ui.js"></script>
 <script src="src/board-input.js"></script>
 <script src="src/bombs.js"></script>
+<script src="src/clear-effects.js"></script>
 <script src="src/match-resolution.js"></script>
 <script src="src/gem-effects.js"></script>
 <script src="src/matching.js"></script>
@@ -241,6 +269,7 @@
 <script src="src/rewards.js"></script>
 <script src="src/ui-helpers.js"></script>
 <script src="src/bootstrap.js"></script>
+<script src="src/hud.js"></script>
 <div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
 </body>
 </html>

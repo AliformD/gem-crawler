@@ -1,5 +1,7 @@
 """Seeded end-to-end Chromium checks. Run against the README server."""
 from shutil import which
+from pathlib import Path
+import sys
 from playwright.sync_api import sync_playwright
 
 # Evaluate legal one-step moves, prioritizing XP until level 4, red damage and mage shields.
@@ -31,7 +33,7 @@ SWAP = """() => {
 }"""
 
 
-def play(page):
+def play(page, expected_outcome):
     page.locator('.cc').first.click()
     shops = fights = purchases = swaps = 0
     for layer in range(9):
@@ -63,18 +65,29 @@ def play(page):
                     break
             page.wait_for_selector('#overlay:visible')
             print(layer, page.evaluate('[enemy.name, enemy.hp, player.hp, player.level, overlayMode]'))
-            assert page.evaluate('enemy.hp<=0 && player.hp>0')
+            if node['type'] == 'boss' and expected_outcome == 'death':
+                assert page.evaluate('''enemy.isBoss && enemy.hp > 0 && player.hp === 0 &&
+                    overlayMode === "death" && transitioning && !resolving &&
+                    !mapData.nodes[currentNodeId].completed && !completedNodes.has(currentNodeId)''')
+                assert page.locator('#ov-title').inner_text() == 'You Fell...'
+                page.locator('#ov-btn').click()
+                break
+            assert page.evaluate('enemy.hp===0 && player.hp>0')
             while page.evaluate('overlayMode') == 'skill':
                 page.locator('.skill-card').first.click()
                 page.wait_for_selector('#overlay:visible')
             if node['type'] == 'boss':
-                assert page.evaluate('enemy.isBoss && overlayMode==="victory"')
+                assert page.evaluate('''enemy.isBoss && overlayMode === "victory" &&
+                    transitioning && !resolving && completedNodes.has(currentNodeId)''')
+                assert page.locator('#ov-title').inner_text() == 'Dragon Defeated!'
             else:
                 assert page.evaluate('overlayMode') == 'reward'
         assert page.evaluate('mapData.nodes[currentNodeId].completed')
         page.locator('#ov-btn').click()
-    assert shops and purchases and page.evaluate('killCount') == fights
-    print(f'Dragon victory, {fights} fights, {swaps} swaps, {shops} shops, {purchases} purchases')
+    assert shops and purchases and fights + shops == 9
+    assert page.evaluate('overlayMode') == expected_outcome
+    assert page.evaluate('killCount') == fights - int(expected_outcome == 'death')
+    print(f'Boss fight ended in player {expected_outcome}, {fights} fights, {swaps} swaps, {shops} shops, {purchases} purchases')
 
 
 def death_and_persistence(page):
@@ -101,8 +114,9 @@ def death_and_persistence(page):
     print("Save reload and lethal attack passed")
 
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=which('chromium'))
+def verify_run(browser, seed, outcome):
+    # A fresh browser context isolates progression between the two seeded runs.
+    print(f'Run seed {seed}')
     page = browser.new_page(viewport=dict(width=1440, height=900))
     page.set_default_timeout(3000)
     errors = []
@@ -110,13 +124,27 @@ with sync_playwright() as pw:
     page.on("console", lambda e: errors.append(e.text) if e.type == 'error' and
             not e.text.startswith('Failed to load resource') else None)
     page.route("https://**", lambda route: route.abort())
-    page.add_init_script("""let seed=4321;
+    page.add_init_script(f"""let seed={seed};
         Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;""")
-    page.goto("http://127.0.0.1:8765/")
+    if len(sys.argv) > 1:
+        page.context.set_offline(True)
+        url = 'https://gem-crawler.invalid/play'
+        page.route(url, lambda route: route.fulfill(
+            path=Path(sys.argv[1]).resolve(), content_type='text/html'))
+        page.goto(url)
+    else:
+        page.goto("http://127.0.0.1:8765/")
     page.evaluate("sleep=async()=>{}")
     try:
-        play(page)
+        play(page, outcome)
         death_and_persistence(page)
     finally:
+        page.close()
         assert not errors, errors
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    verify_run(browser, 4321, 'death')
+    verify_run(browser, 2, 'victory')
     browser.close()

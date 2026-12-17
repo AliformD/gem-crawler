@@ -6,7 +6,7 @@ let board=[], selected=null;
 let resolving=false;   // board logic lock
 let transitioning=false; // floor transition lock — blocks ALL input
 let movesLeft=3, floor=1, score=0;
-let combo=0, comboTimer=null;
+let combo=0;
 let classKey='warlord', classData=null;
 
 let player={hp:110,maxHp:110,mp:0,maxMp:25,xp:0,xpNext:20,level:1,gold:0};

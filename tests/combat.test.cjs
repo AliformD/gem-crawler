@@ -124,3 +124,11 @@ test('Overload applies once when casting any spell from full mana',async ()=>{
   await run("player.mp=36; castSpell('fireball')");
   assert.equal(run('enemy.hp'),44);
 });
+
+test('a paid spell consumes a move without a match, a failed cast preserves the streak',async()=>{
+  const {run}=combat("combo=3;player.mp=0");
+  await run("castSpell('weaken')");
+  assert.equal(run('combo'),3);
+  await run("player.mp=20;castSpell('weaken')");
+  assert.equal(run('combo'),0);
+});

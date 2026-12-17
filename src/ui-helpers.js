@@ -16,13 +16,27 @@ function setTurn(t){
   watchForStuck();
 }
 function updateComboBadge(){
-  const d=document.getElementById('combo-disp');
-  d.textContent=`COMBO ×${Math.max(1,combo)}`;
-  d.classList.toggle('on',combo>=2);
+  const badge=document.getElementById('combo-disp');
+  const value=document.getElementById('combo-value');
+  const text='×'+combo;
+  if(value.textContent===text)return;
+  value.textContent=text;
+  badge.classList.toggle('on',combo>0);
+  badge.classList.toggle('blazing',combo>=5);
+  badge.querySelectorAll('i').forEach((pip,i)=>pip.classList.toggle('lit',i<combo));
+  badge.classList.remove('bump');
+  if(combo){
+    void badge.offsetWidth;
+    badge.classList.add('bump');
+  }
 }
+let shapeTimer;
 function showShape(name){
-  const b=document.getElementById('shape-banner');b.textContent=`✦ ${name} ✦`;
-  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2200);
+  const b=document.getElementById('shape-banner');
+  b.textContent='✦ '+name+' ✦';
+  b.classList.add('on');
+  clearTimeout(shapeTimer);
+  shapeTimer=setTimeout(()=>b.classList.remove('on'),1250);
 }
 function addLog(msg,cls=''){
   const box=document.getElementById('log-box');

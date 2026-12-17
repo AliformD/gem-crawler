@@ -88,7 +88,7 @@ function pickConsumable(c,cost){
 function pickRelic(r,cost){
   player.gold-=cost;relics.push(r);
   const el=document.getElementById('relic-list');
-  const d=document.createElement('div');d.className='relic';d.dataset.tip=r.desc;d.textContent=`${r.icon} ${r.name}`;
+  const d=document.createElement('div');d.className='relic';d.tabIndex=0;d.dataset.tip=r.desc;d.textContent=`${r.icon} ${r.name}`;
   el.appendChild(d);addLog(`✨ Relic: ${r.name} (-${cost}g)`,'xp');
   document.getElementById('overlay').style.display='none';
   showMapScreen();
@@ -97,7 +97,6 @@ function pickRelic(r,cost){
 function playerDied(){finishRun(false);}
 
 function finishRun(won,reason='You Fell...'){
-  clearTimeout(comboTimer);
   clearTimeout(stuckTimer);
   transitioning=true;
   resolving=false;

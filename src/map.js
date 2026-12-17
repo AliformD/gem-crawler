@@ -227,7 +227,7 @@ function travelToNode(id){
   selected=null;
   combo=0;
   clearTimeout(stuckTimer);
-  clearTimeout(comboTimer);
+
   const unlockBtn=document.getElementById('unlock-btn');
   if(unlockBtn)unlockBtn.style.display='none';
 
@@ -303,7 +303,7 @@ function showShopScreen(){
       addCard(relic.icon,relic.name,relic.desc,'Permanent relic','#f5c842',rcost,function(){
         player.gold-=rcost;relics.push(relic);
         const el=document.getElementById('relic-list');
-        const d=document.createElement('div');d.className='relic';d.dataset.tip=relic.desc;
+        const d=document.createElement('div');d.className='relic';d.tabIndex=0;d.dataset.tip=relic.desc;
         d.textContent=relic.icon+' '+relic.name;el.appendChild(d);
         addLog('Bought: '+relic.name+' (-'+rcost+'g)','gold');
       });

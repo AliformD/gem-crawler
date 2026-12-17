@@ -26,7 +26,7 @@ function announceTile(){
   if(!cell)return;
   boardElement.querySelector('.cursor')?.classList.remove('cursor');
   cell.classList.add('cursor');
-  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:tileNames[tile]||'Empty';
+  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:cell.classList.contains('smash-target')?'Smash Stone target':tileNames[tile]||'Empty';
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;
@@ -73,3 +73,35 @@ for(const dialog of dialogs){
     observer.observe(grid,{childList:true});
   }
 }
+
+// Keep all art on the title screen. Opacity transitions preserve the framing
+// while moving between cards, and a touch still selects with a single tap.
+function setupCavePreviews(){
+  const title=document.getElementById('screen-title');
+  const layers=document.createElement('div');
+  layers.className='cave-previews';
+  layers.setAttribute('aria-hidden','true');
+  title.prepend(layers);
+  let hovered=null;
+  let focused=null;
+
+  function preview(layer){
+    for(const child of layers.children)child.classList.toggle('visible',child===layer);
+  }
+
+  for(const [name,hero] of Object.entries(CLASSES)){
+    const card=title.querySelector(`.cc[data-c="${hero.color}"]`);
+    const layer=document.createElement('div');
+    layer.dataset.cave=name;
+    layers.append(layer);
+    card.addEventListener('pointerenter',()=>{hovered=layer;preview(layer);});
+    card.addEventListener('pointerleave',()=>{hovered=null;preview(focused);});
+    card.addEventListener('focus',()=>{focused=layer;preview(layer);});
+    card.addEventListener('blur',()=>{focused=null;preview(hovered);});
+    card.addEventListener('click',()=>{
+      hovered=focused=null;
+      preview(null);
+    });
+  }
+}
+setupCavePreviews();

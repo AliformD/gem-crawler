@@ -9,6 +9,7 @@ async function castSpell(id){
   const spells=getSpells();const sp=spells.find(s=>s.id===id);if(!sp)return;
   const cost=Math.max(1,sp.cost-disc);
   if(player.mp<cost){addLog('Not enough mana!');return;}
+  combo=0; // A paid spell spends an action without matching gems.
   let casts=1;
   const castCount=skillsTaken.has('a_quadcast')?4:3;
   if(classKey==='arcanist'&&tripleReady){casts=castCount;tripleReady=false;manaFullTurns=0;addLog(`⚡ TRIPLE CAST! (×${castCount})`,'shape');}
