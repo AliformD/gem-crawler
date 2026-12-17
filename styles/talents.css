@@ -1,0 +1,51 @@
+#ov-skill{
+  max-width:720px;
+  gap:20px;
+}
+.talent-path{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:linear-gradient(#544677,#544677) center / 94% 1px no-repeat;
+}
+.talent-path span{
+  display:grid;
+  place-items:center;
+  width:clamp(24px,6vw,34px);
+  aspect-ratio:1;
+  border:1px solid #52466c;
+  background:#101124;
+  border-radius:50%;
+  color:#a6a3be;
+  font-size:.84rem;
+}
+.talent-path .learned{color:#dbbaff;border-color:#9264bb}
+.talent-path .current{color:#ffdb8f;border-color:currentColor;box-shadow:0 0 15px #de963955}
+#ov-skill .skill-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 15px;
+  gap:9px;
+  background:linear-gradient(160deg,#2b2145,#121329 72%);
+  color:#e7dbff;
+  font:inherit;
+  border-color:#665289;
+}
+#ov-skill .skill-card:is(:focus-visible,:hover){border-color:#ffd989;box-shadow:0 0 18px #9153bd55}
+#ov-skill .sk-icon{font-size:2.2rem}
+#ov-skill .sk-name{font-size:1.1rem;color:#f8dda9}
+#ov-skill .sk-desc{font-size:1rem;color:#cfcee6}
+.talent-build{text-align:center;color:#bcb6d7;line-height:1.5}
+@media(max-width:620px){
+  #ov-skill .skill-row{flex-direction:column}
+  #ov-skill .skill-card{
+    width:100%;
+    display:grid;
+    grid-template-columns:48px 1fr;
+    text-align:left;
+    padding:13px;
+    gap:3px 12px;
+  }
+  #ov-skill .sk-icon{grid-row:span 2;text-align:center}
+}

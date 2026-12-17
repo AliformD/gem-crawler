@@ -8,7 +8,7 @@ const read=file=>baseline
   ? execFileSync('git',['show','77fb92659a7d747c7225d922cc7a360b76e25048:'+file],{cwd:__dirname,encoding:'utf8'})
   : fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const scripts = [...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)]
-  .map(m=>m[1]).filter(file=>!['src/bootstrap.js','src/hud.js'].includes(file)).map(read).join('\n');
+  .map(m=>m[1]).filter(file=>!['src/bootstrap.js','src/hud.js','src/menu.js'].includes(file)).map(read).join('\n');
 
 async function simulate(seed, cls, upgraded, bossOnly, policy) {
   let randomState=seed;
@@ -33,9 +33,13 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
   setTimeout=(cb,ms)=>{if(ms===4000) expires=clock+ms;};
   const cards=[];
   const element=()=>({style:{},classList:{add:noop,remove:noop},dataset:{},children:[],
-    appendChild(card){if(card.onclick && card.innerHTML.includes('Permanent relic'))cards.push(card);}});
+    appendChild(card){if(card.onclick && /Permanent relic|Free/.test(card.innerHTML))cards.push(card);}});
   document.getElementById=document.createElement=element;
-  localStorage.getItem=()=>JSON.stringify({shards:0,upg:upgraded?{hp:1,atk:1,gold:1,xp:1,mana:1,lvlhp:1}:{}});
+  const bonuses=upgraded?{hp:1,atk:1,gold:1,xp:1,mana:1,lvlhp:1}:{};
+  if(typeof HERO_GATES!=='undefined'){
+    loadMeta(cls).upg=bonuses;
+    if(HERO_GATES[cls])loadMeta(HERO_GATES[cls]).bestWorld=1;
+  }else localStorage.getItem=()=>JSON.stringify({shards:0,upg:bonuses});
   startGame(cls);
   const nodes=mapData.nodes;
   let node=bossOnly?nodes.find(n=>n.type==='boss'):nodes[0];
@@ -81,7 +85,24 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
     row.choices+=count;
     return move;
   }
+  function spendTalents(){
+    while(pendingSkillTiers.length){
+      const options=SKILL_TREES[cls][pendingSkillTiers.shift()];
+      const skill=typeof canLearnSkill==='function'?options.find(canLearnSkill):options[0];
+      if(!skill)continue;
+      skillsTaken.add(skill.id);
+      applySkill(skill.id);
+    }
+  }
   while(node){
+    if(node.type==='shop'&&typeof shopStock==='function'){
+      travelToNode(node.id);
+      const item=shopStock().find(item=>item.tag==='Run relic'&&item.cost<=player.gold);
+      if(item){
+        player.gold-=item.cost;
+        item.grant();
+      }
+    }
     if(node.type!=='shop'){
       const start=clock, shards=gcMeta.shards, gold=player.gold;
       expires=Infinity;
@@ -112,14 +133,13 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
         enemyDefeated();
         row.xp+=enemy.xp;
         const choosingSkill=pendingSkillTiers.length>0;
-        while(pendingSkillTiers.length && node.type!=='boss'){
-          const options=SKILL_TREES[cls][pendingSkillTiers.shift()];
-          const skill=typeof canLearnSkill==='function'?options.find(canLearnSkill):options[0];
-          if(!skill)continue;
-          skillsTaken.add(skill.id);applySkill(skill.id);
-        }
+        spendTalents();
         if(typeof canLearnSkill==='function'&&choosingSkill&&node.type!=='boss')showRewardScreen();
-        if(node.type!=='boss')cards[0]?.onclick();
+        if(node.type!=='boss'){
+          const heal=cards.find(card=>card.innerHTML.includes(' health'));
+          (heal||cards[0])?.onclick();
+          spendTalents();
+        }
       }
       rows.push({...row,win,turns:enemy.turnsAlive,seconds:(clock-start)/1000,
         goldNet:player.gold-gold,shards:gcMeta.shards-shards,relics:relics.length,

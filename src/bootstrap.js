@@ -63,7 +63,7 @@ function syncDialogs(){
     card.setAttribute('role','button');
   }
   if(!active.contains(document.activeElement)){
-    active.querySelector('[tabindex="0"],button:not([style*="display: none"])')?.focus({preventScroll:true});
+    active.querySelector('[tabindex="0"]:not(:disabled),button:not(.pause-button,:disabled,[style*="display: none"])')?.focus({preventScroll:true});
   }
 }
 const observer=new MutationObserver(syncDialogs);

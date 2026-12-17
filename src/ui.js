@@ -98,7 +98,7 @@ function renderEnemyPortrait(e){
   const art=document.getElementById('e-art');
   if(art.dataset.enemy===e.id)return;
   art.dataset.enemy=e.id;
-  const tile=portraits.indexOf(e.id);
+  const tile=portraits.indexOf(e.portrait || e.id);
   art.classList.toggle('illustrated',tile>=0);
   art.textContent=tile<0?e.art:'';
   art.style.backgroundPosition=(tile%4*100/3)+'% '+(Math.floor(tile/4)*100/3)+'%';
@@ -183,39 +183,121 @@ function updateUI(){
 function updateShardUI(){
   const status=document.getElementById('save-status');
   if(status)status.hidden=storageAvailable;
-  const el=document.getElementById('t-shards');if(el)el.textContent=gcMeta.shards;
-  const tv=document.getElementById('title-shards-val');if(tv)tv.textContent=gcMeta.shards;
-  const md=document.getElementById('meta-shards-disp');if(md)md.textContent=gcMeta.shards;
+  const el=document.getElementById('t-shards');
+  if(el)el.textContent=practiceMode?'Practice':gcMeta.shards;
 }
 
-function showMetaScreen(){
-  gcMeta=loadMeta();updateShardUI();
-  const g=document.getElementById('meta-grid');g.innerHTML='';
-  for(const upg of META_UPGRADES){
-    const lvl=gcMeta.upg[upg.id]||0;
-    const cost=upg.cost+Math.floor(lvl*upg.cost*0.5); // each level costs 50% more
-    const can=gcMeta.shards>=cost;
-    const card=document.createElement('div');
-    card.style.cssText='background:#0e1020;border:1px solid '+(can?'rgba(176,110,243,.5)':'#1e2340')+';border-radius:12px;padding:14px 16px;width:200px;text-align:center;opacity:'+(can?'1':'0.5');
-    card.innerHTML=`<div style="font-size:1.6rem;margin-bottom:5px">${upg.icon}</div>
-      <div style="font-family:\'Cinzel Decorative\',serif;font-size:.55rem;color:#c0c8e8;margin-bottom:4px">${upg.name}</div>
-      <div style="font-size:.65rem;color:#4a5070;margin-bottom:8px">${upg.desc}</div>
-      <div style="font-size:.65rem;color:#b06ef3;margin-bottom:6px">Level ${lvl}</div>
-      <button style="background:${can?'rgba(176,110,243,.2)':'rgba(255,255,255,.03)'};border:1px solid ${can?'#b06ef3':'#1e2340'};border-radius:7px;padding:5px 14px;color:${can?'#b06ef3':'#4a5070'};font-size:.65rem;cursor:${can?'pointer':'not-allowed'}"
-        onclick="buyMetaUpg('${upg.id}',${cost})">${can?'Buy — '+cost+' 💎':'Need '+cost+' 💎'}</button>`;
-    g.appendChild(card);
-  }
-  document.getElementById('meta-overlay').style.display='flex';
-}
-
-function buyMetaUpg(id,cost){
+function updateClassCards(){
+  practiceMode=false;
   gcMeta=loadMeta();
-  if(gcMeta.shards<cost)return;
-  gcMeta.shards-=cost;
-  gcMeta.upg[id]=(gcMeta.upg[id]||0)+1;
-  saveMeta();updateShardUI();
-  showMetaScreen(); // refresh
+  let practice=document.getElementById('class-practice');
+  if(!practice){
+    const label=document.createElement('label');
+    label.innerHTML='<input id="class-practice" type="checkbox"> Practice · no upgrades or saves';
+    document.querySelector('.run-options').append(label);
+    practice=label.querySelector('input');
+    practice.onchange=updateClassCards;
+  }
+  for(const [key,hero] of Object.entries(CLASSES)){
+    const card=document.querySelector(`.cc[data-c="${hero.color}"]`);
+    const locked=!isHeroUnlocked(key)&&!practice.checked;
+    card.setAttribute('aria-disabled',String(locked));
+    let info=card.querySelector('.hero-progress');
+    if(!info){
+      info=document.createElement('div');
+      info.className='hero-progress';
+      card.append(info);
+    }
+    if(locked){
+      info.textContent=`🔒 Beat the first boss as ${CLASSES[HERO_GATES[key]].name}`;
+    }else{
+      const heroSave=loadMeta(key);
+      const progress=heroSave.bestWorld?` · World ${heroSave.bestWorld} cleared`:'';
+      info.textContent=practice.checked?'Practice run':`💎 ${heroSave.shards} · ${Math.floor(heroSave.lifetimeXP)} XP${progress}`;
+    }
+  }
+  const title=document.getElementById('title-shards');
+  title.hidden=!profile.legacy;
+  title.textContent=profile.legacy?`Claim ${profile.legacy} legacy shards in Upgrades`:'';
+  updateShardUI();
 }
+
+function showMetaScreen(key=classKey){
+  if(!isHeroUnlocked(key))key='warlord';
+  const overlay=document.getElementById('meta-overlay');
+  const grid=document.getElementById('meta-grid');
+  const hero=loadMeta(key);
+  const name=CLASSES[key].name;
+  const nextHero=Object.keys(HERO_GATES).find(id=>HERO_GATES[id]===key);
+  overlay.setAttribute('role','dialog');
+  overlay.setAttribute('aria-label','Class upgrades');
+  overlay.children[1].textContent='Shards and upgrades belong to the selected hero.';
+  document.getElementById('meta-shards-disp').textContent=hero.shards;
+  grid.replaceChildren();
+  const panel=document.createElement('div');
+  panel.className='hero-ledger';
+  const options=Object.entries(CLASSES).map(([id,data])=>
+    `<option value="${id}" ${id===key?'selected':''} ${isHeroUnlocked(id)?'':'disabled'}>${data.name}${isHeroUnlocked(id)?'':' · locked'}</option>`
+  );
+  const progress=hero.bestWorld?`Highest world cleared · ${hero.bestWorld}`:`Defeat the first boss${nextHero?' to unlock '+CLASSES[nextHero].name:''}`;
+  const ranks=[[3000,'Master'],[1000,'Veteran'],[300,'Adept'],[0,'Novice']];
+  const rank=ranks.findIndex(([threshold])=>hero.lifetimeXP>=threshold);
+  const career=`${ranks[rank][1]} · ${Math.floor(hero.lifetimeXP)} career XP`;
+  const target=rank>0?`Next rank · ${ranks[rank-1][1]} at ${ranks[rank-1][0]} XP`:'Highest rank reached';
+  panel.innerHTML=`<select aria-label="Upgrade hero" tabindex="0">${options.join('')}</select>
+    <span>${career}</span><span>${target}</span><span>${progress}</span>`;
+  panel.querySelector('select').onchange=event=>showMetaScreen(event.target.value);
+  grid.append(panel);
+  if(!storageAvailable){
+    const warning=document.createElement('p');
+    warning.className='hero-ledger';
+    warning.textContent='Progress is temporary. Reload the game to check your save.';
+    grid.append(warning);
+  }
+  if(profile.legacy){
+    const claim=document.createElement('button');
+    claim.className='hero-claim';
+    claim.textContent=`Claim ${profile.legacy} legacy shards for ${name}`;
+    claim.onclick=()=>{
+      if(!confirm(`Assign your old balance and refunded upgrade costs to ${name}? This one-time transfer is permanent.`))return;
+      claimLegacy(key);
+      showMetaScreen(key);
+    };
+    grid.append(claim);
+  }
+  for(const upg of META_UPGRADES){
+    const level=hero.upg[upg.id]||0;
+    const cost=upgradeCost(upg,level);
+    const card=document.createElement('button');
+    card.className='hero-upgrade';
+    card.disabled=hero.shards<cost;
+    card.innerHTML=`<strong>${upg.icon} ${upg.name} · ${level}</strong>
+      <span>${upg.desc}</span><b>${card.disabled?'Cost':'Buy'} · ${cost} 💎</b>`;
+    card.onclick=()=>{
+      spendShards(key,upg.id);
+      showMetaScreen(key);
+    };
+    grid.append(card);
+  }
+  const spent=upgradeSpend(hero);
+  if(spent){
+    const reset=document.createElement('button');
+    reset.className='hero-refund';
+    reset.textContent=`Reset ${name} upgrades · Refund ${spent} 💎`;
+    reset.onclick=()=>{
+      if(!confirm(`Reset all ${name} upgrades and refund ${spent} shards to ${name}?`))return;
+      refundUpgrades(key);
+      showMetaScreen(key);
+    };
+    grid.append(reset);
+  }
+  updateClassCards();
+  overlay.style.display='flex';
+}
+
+if(typeof document!=='undefined'&&document.querySelector?.('.class-grid'))updateClassCards();
+
+
 function setBar(barId,valId,cur,max){
   const pct=Math.max(0,Math.min(100,cur/max*100)).toFixed(1);
   const b=document.getElementById(barId);
@@ -246,7 +328,7 @@ function setBar(barId,valId,cur,max){
 // ── SPELL LIST ────────────────────────────────────────
 function getSpells(){
   const base=[
-    {id:'fireball',icon:'🔥',name:'Fireball',   cost:10,desc:'Deal 20 damage'},
+    {id:'fireball',icon:'🔥',name:'Fireball',   cost:10,desc:skillsTaken.has('a_bolt')?'Deal 44 damage':'Deal 20 damage'},
     {id:'mend',    icon:'✨',name:'Mend',        cost:8, desc:'Heal 22 HP'},
     {id:'venom',   icon:'☠️',name:'Venom',       cost:20,desc:'Apply 2 poison stacks (max 6) — 2 dmg/stack/enemy turn'},
     {id:'weaken',  icon:'🌀',name:'Weaken',      cost:12,desc:'Enemy ATK -40% for 2 turns'},

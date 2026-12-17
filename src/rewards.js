@@ -11,87 +11,120 @@ function enemyDefeated(){
     completedNodes.add(node.id);
   }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
-  player.xp+=enemy.xp;player.gold+=enemy.gold;poisonStacks=0;
+  const elite=node?.type==='elite'||node?.type==='boss';
+  const xp=enemy.xp+(relics.some(r=>r.id==='scholar')?12:0);
+  player.xp+=xp;
+  recordClassXP(xp);
+  player.gold+=enemy.gold+(elite&&relics.some(r=>r.id==='bounty')?15:0);
+  poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
-  score+=enemy.maxHp*20;checkLevelUp();updateUI();
-  if(node?.type==='boss'){finishRun(true);return;}
-  // Show skill tiers first, then rewards
-  if(pendingSkillTiers.length){showNextSkillTier();return;}
-  showRewardScreen();
+  if(node?.type==='boss')node.unlockedHero=recordBossWin(world);
+  score+=enemy.maxHp*20;
+  checkLevelUp();
+  updateUI();
+  if(pendingSkillTiers.length)showNextSkillTier();
+  else showRewardScreen();
+}
+
+function offerCard(item){
+  const card=document.createElement('button');
+  card.className='reward-card';
+  card.disabled=player.gold<(item.cost||0);
+  const price=item.cost?` · ${item.cost} gold`:'';
+  card.innerHTML=`<div class="ri">${item.icon}</div><div class="rn">${item.name}</div>
+    <div class="rd">${item.desc}</div><div class="offer-tag">${item.tag}${price}</div>`;
+  return card;
+}
+
+function spoils(boss){
+  const gold=boss?30:5+Math.floor(Math.random()*5);
+  const xp=boss?36:8+Math.floor(Math.random()*7);
+  const hp=Math.min(player.maxHp-player.hp,boss?55:15);
+  const mp=Math.min(player.maxMp-player.mp,boss?30:10);
+  const options=[
+    {icon:'🪙',name:`+${gold} gold`,desc:'Save for the next shop.',grant:()=>{player.gold+=gold;}},
+    {icon:'📖',name:`+${xp} XP`,desc:`${player.xpNext-player.xp} XP to level ${player.level+1}.`,
+      grant:()=>{player.xp+=xp;recordClassXP(xp);checkLevelUp();}}
+  ];
+  if(hp>0)options.push({icon:'❤️',name:`+${hp} health`,desc:`${player.hp} / ${player.maxHp} HP`,grant:()=>{player.hp+=hp;}});
+  if(mp>0)options.push({icon:'💧',name:`+${mp} mana`,desc:`${player.mp} / ${player.maxMp} MP`,grant:()=>{player.mp+=mp;}});
+  const picks=shuffle(options).slice(0,3).map(item=>({...item,tag:'Free'}));
+  if(Math.random()<.02){
+    const relic=shuffle(RELIC_POOL.filter(r=>!relics.some(owned=>owned.id===r.id)))[0];
+    if(relic)picks.push({...relic,tag:'Rare trade',grant:()=>equipRelic(relic)});
+  }
+  return picks;
 }
 
 function showRewardScreen(){
-  const owned=relics.map(r=>r.id);
-  const relicPool=RELIC_POOL.filter(r=>!owned.includes(r.id));
-  // Later floors offer 1 relic + 2 consumables; early floors 2 relics + 1 consumable
-  const relicCount=floor>=4?1:2;
-  const consCount=floor>=4?2:1;
-  const relicPicks=shuffle(relicPool).slice(0,relicCount);
-  const consPicks=shuffle([...CONSUMABLE_POOL]).slice(0,consCount);
-
-  document.getElementById('ov-title').textContent='Enemy Defeated!';
+  const node=mapData.nodes.find(n=>n.id===currentNodeId);
+  const boss=node.type==='boss';
+  document.getElementById('ov-title').textContent=boss?`World ${world} cleared`:`${enemy.name} defeated`;
   document.getElementById('ov-title').style.color='var(--yellow)';
-  document.getElementById('ov-sub').textContent=`Choose a reward — or skip and keep your ${player.gold} gold.`;
-  document.getElementById('ov-btn').textContent='Skip (keep gold)';
+  const destination=boss?`Next · ${regionForWorld(world+1).name}`:`${player.gold} gold`;
+  const unlocked=node.unlockedHero?`${node.unlockedHero} unlocked! · `:'';
+  document.getElementById('ov-sub').textContent=`${unlocked}Choose one reward · ${destination}`;
+  document.getElementById('ov-btn').textContent='Skip reward';
   document.getElementById('ov-btn').style.display='inline-block';
   document.getElementById('ov-skill').style.display='none';
   overlayMode='reward';
-  const g=document.getElementById('ov-grid');g.innerHTML='';
-  const disc=skillsTaken.has('m_buy_cheap')?4:0;
-
-  // Build a unified pool: relics + consumables + unowned board powers (with a gold cost).
-  // Shuffle everything together and pick 3 — BPs compete naturally and won't always appear.
-  const _bpPool=shuffle(['extend','recolor','smash','inject'].filter(id=>!bpUnlocked.has(id)))
-    .map(id=>({_kind:'bp',id,cost:Math.max(1,16-disc),...BP_DATA[id]}));
-  const pool=shuffle([
-    ...relicPicks.map(r=>({...r,_kind:'relic',cost:Math.max(1,r.cost-disc)})),
-    ...consPicks.map(c=>({...c,_kind:'cons',cost:Math.max(1,c.cost-Math.floor(disc/2))})),
-    ..._bpPool,
-  ]).slice(0,3);
-
-  for(const item of pool){
-    const canAfford=player.gold>=item.cost;
-    const card=document.createElement('div');card.className='reward-card';
-    if(item._kind==='bp')card.style.borderColor='rgba(74,158,255,.35)';
-    else if(item._kind==='cons')card.style.borderColor=canAfford?'rgba(78,203,113,.3)':'';
-    card.style.opacity=canAfford?'1':'0.45';card.style.cursor=canAfford?'pointer':'not-allowed';
-    const tagColor=item._kind==='relic'?'#f5c842':item._kind==='cons'?'#4ecb71':'var(--blue)';
-    const tagLabel=item._kind==='relic'?'Permanent relic':item._kind==='cons'?'One-time use':'Board Power Unlock';
-    card.innerHTML=`<div class="ri">${item.icon}</div><div class="rn">${item.name}</div><div class="rd">${item.desc}</div>
-      <div style="margin-top:5px;font-size:.6rem;color:${tagColor};font-style:italic">${tagLabel}</div>
-      <div style="margin-top:4px;font-size:.7rem;color:${canAfford?tagColor:'#664422'};font-weight:600">${canAfford?'💰 '+item.cost+' gold':'Need '+item.cost+' gold'}</div>`;
-    if(canAfford){
-      if(item._kind==='relic')card.onclick=()=>pickRelic(item,item.cost);
-      else if(item._kind==='cons')card.onclick=()=>pickConsumable(item,item.cost);
-      else card.onclick=()=>{player.gold-=item.cost;bpUnlocked.add(item.id);buildBPList();addLog(`🔓 Unlocked: ${item.name} (-${item.cost}g)!`,'sys');document.getElementById('overlay').style.display='none';updateUI();showMapScreen();};
-    }
-    g.appendChild(card);
+  const grid=document.getElementById('ov-grid');
+  grid.innerHTML='';
+  for(const item of spoils(boss)){
+    const card=offerCard(item);
+    if(!card.disabled)card.onclick=()=>{
+      if(overlayMode!=='reward'||node.rewardClaimed||player.gold<(item.cost||0))return;
+      node.rewardClaimed=true;
+      player.gold-=item.cost||0;
+      item.grant();
+      addLog(item.name,'xp');
+      updateUI();
+      if(pendingSkillTiers.length)showNextSkillTier();
+      else onSkillsComplete();
+    };
+    grid.appendChild(card);
   }
-
   document.getElementById('overlay').style.display='flex';
 }
 
-function pickConsumable(c,cost){
-  player.gold-=cost;
-  addLog(`${c.icon} Used: ${c.name} (-${cost}g)`,'xp');
+// A level can come from either the kill or the XP card. Only the former still
+// has a reward pending when talent selection ends.
+function onSkillsComplete(){
+  const node=mapData?.nodes.find(n=>n.id===currentNodeId);
+  if(!node?.rewardClaimed){
+    showRewardScreen();
+    return;
+  }
+  if(node.type==='boss'){
+    world++;
+    currentNodeId=null;
+    currentMapDepth=0;
+    completedNodes.clear();
+    generateMap(true);
+    addLog(`World ${world} · ${regionForWorld(world).name}`,'sys');
+  }
+  overlayMode='';
+  showMapScreen();
+}
+
+function useConsumable(c){
   if(c.kind==='instant'){
-    if(c.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('🧪 +40 HP','heal');floatTxt('+40 HP','#4ecb71');}
-  } else {
+    if(c.id==='hpot')player.hp=Math.min(player.maxHp,player.hp+40);
+  }else{
     pendingConsumables[c.flag]=true;
     addLog(`${c.icon} ${c.name} active next fight!`,'sys');
   }
-  document.getElementById('overlay').style.display='none';
-  updateUI();showMapScreen();
 }
 
-function pickRelic(r,cost){
-  player.gold-=cost;relics.push(r);
-  const el=document.getElementById('relic-list');
-  const d=document.createElement('div');d.className='relic';d.tabIndex=0;d.dataset.tip=r.desc;d.textContent=`${r.icon} ${r.name}`;
-  el.appendChild(d);addLog(`✨ Relic: ${r.name} (-${cost}g)`,'xp');
-  document.getElementById('overlay').style.display='none';
-  showMapScreen();
+function equipRelic(relic){
+  relics.push(relic);
+  const label=document.createElement('div');
+  label.className='relic';
+  label.tabIndex=0;
+  label.dataset.tip=relic.desc;
+  label.textContent=`${relic.icon} ${relic.name}`;
+  document.getElementById('relic-list').appendChild(label);
 }
 
 function playerDied(){finishRun(false);}
@@ -102,7 +135,10 @@ function finishRun(won,reason='You Fell...'){
   resolving=false;
   document.getElementById('ov-title').textContent=won?'Dragon Defeated!':reason;
   document.getElementById('ov-title').style.color=won?'var(--yellow)':'var(--red)';
-  document.getElementById('ov-sub').textContent=`Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g`;
+  const progress=practiceMode?'Practice · no progress saved':
+    `${classData.name} · +${gcMeta.shards-runStartShards} shards · +${Math.floor(gcMeta.lifetimeXP-runStartXP)} career XP`;
+  document.getElementById('ov-sub').textContent=
+    `World ${world} · Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g\n${progress}`;
   document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';
   document.getElementById('ov-btn').textContent=won?'New Run':'Try Again';document.getElementById('ov-btn').style.display='inline-block';
   overlayMode=won?'victory':'death';document.getElementById('overlay').style.display='flex';
@@ -112,15 +148,16 @@ function overlayAction(){
   document.getElementById('overlay').style.display='none';
   if(overlayMode==='death'||overlayMode==='victory'){
     document.getElementById('screen-game').classList.remove('active');
-    document.getElementById('screen-title').classList.add('active');
+    returnToTitle();
   } else if(overlayMode==='reward'){
-    addLog('Skipped reward.','sys');showMapScreen();
+    mapData.nodes.find(n=>n.id===currentNodeId).rewardClaimed=true;
+    onSkillsComplete();
   } else if(overlayMode==='shop'){ showMapScreen();
   } else if(overlayMode==='skill'){
     // Skipped skill tier — just advance
     document.getElementById('ov-skill').style.display='none';
-    if(pendingSkillTiers.length)setTimeout(showNextSkillTier,200);
-    else showRewardScreen();
+    if(pendingSkillTiers.length)showNextSkillTier();
+    else onSkillsComplete();
   }
 }
 
@@ -133,16 +170,3 @@ function activateConsumables(){
     addLog('🛡️ Ward Stone: +20 shield','sys');
   }
 }
-
-function nextFloor(){
-  floor++;resolving=false;transitioning=false;movesLeft=3;combo=0;selected=null;
-  poisonStacks=0;deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
-  baState={mode:null,extSrc:null};goldArmorAvail=skillsTaken.has('m_goldarmor');
-  colossusNoHitTurns=0;sentinelNoHitTurns=0;
-  activateConsumables();
-  // HP/mana persist — intentional
-  spawnEnemy();buildBoard();renderAll();buildSpellList();buildBPList();
-  addLog(`⬇️ Floor ${floor} — HP:${player.hp}/${player.maxHp} MP:${player.mp}/${player.maxMp}`,'sys');
-  setTurn('your');
-}
-

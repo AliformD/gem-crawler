@@ -8,7 +8,7 @@ function schedulePlayerDeath(){
   resolving=false;
   clearTimeout(stuckTimer);
   updateUI();
-  setTimeout(playerDied,350);
+  (typeof gameDelay==='function'?gameDelay:setTimeout)(playerDied,350);
 }
 
 async function enemyTurn(){
@@ -25,7 +25,11 @@ async function enemyTurn(){
   // poison tick on enemy
   if(poisonStacks>0){
     enemy.hp-=poisonStacks*2;addLog(`☠️ Poison: -${poisonStacks*2} HP to enemy`,'atk');
-    if(enemy.hp<=0){enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);setTimeout(enemyDefeated,200);return;}
+    if(enemy.hp<=0){
+      enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
+      (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
+      return;
+    }
   }
   // Dragon: lay eggs
   if(enemy.id==='dragon'&&enemy.turnsAlive%enemy.eggTimer===0){
@@ -58,7 +62,7 @@ async function enemyTurn(){
       const healAmt=Math.floor(enemy.maxHp*enemy.healAmt);
       enemy.hp=Math.min(enemy.maxHp,enemy.hp+healAmt);
       enemy.colossusNoHitTurns=0;
-      addLog(`🗿 Stone Colossus heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
+      addLog(`🗿 ${enemy.name} heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
     }
   }
   // Count this turn before expiring Weaken, even if no attack is due.

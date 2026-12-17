@@ -125,10 +125,51 @@ test('Overload applies once when casting any spell from full mana',async ()=>{
   assert.equal(run('enemy.hp'),44);
 });
 
-test('a paid spell consumes a move without a match, a failed cast preserves the streak',async()=>{
-  const {run}=combat("combo=3;player.mp=0");
+test('spells preserve the gem streak and only successful casts spend mana and moves',async()=>{
+  const {run}=combat("combo=3;player.mp=0;movesLeft=2");
   await run("castSpell('weaken')");
   assert.equal(run('combo'),3);
+  assert.equal(run('movesLeft'),2);
   await run("player.mp=20;castSpell('weaken')");
-  assert.equal(run('combo'),0);
+  assert.equal(run('combo'),3);
+  assert.equal(run('movesLeft'),1);
+  assert.equal(run('player.mp'),8);
+  await run("castSpell('mend')");
+  assert.equal(run('combo'),3);
+  assert.equal(run('player.mp'),0);
+  assert.equal(run('enemy.turnsAlive'),1);
+  assert.equal(run('movesLeft'),3);
+});
+
+test('Brand and Conduit use the live combo and discounted mana actually paid',async()=>{
+  const {run}=combat(`classKey='arcanist';combo=2;
+    skillsTaken=new Set(['brand','conduit','a_discount']);`);
+  await run("castSpell('fireball')");
+  assert.equal(run('player.mp'),12);
+  assert.equal(run('enemy.hp'),54);
+  assert.equal(run('combo'),2);
+});
+
+test('Tidal Wall and Discharge use only real overflow and respect mana drain',()=>{
+  const {run}=combat(`classKey='templar';classData={color:'B',manaRate:1};
+    skillsTaken=new Set(['reservoir','t_discharge']);
+    player.mp=24;player.maxMp=25;match('B');`);
+  assert.equal(run('player.mp'),25);
+  assert.equal(run('pShield'),4);
+  assert.equal(run('enemy.hp'),81);
+  run("manaDrainTurns=1;match('B')");
+  assert.equal(run('pShield'),4);
+  assert.equal(run('enemy.hp'),78);
+});
+
+test('signature talents use the class gem and still trigger once per wave',()=>{
+  const {run}=combat(`classKey='sentinel';classData={color:'G'};
+    skillsTaken=new Set(['attune','nova']);player.mp=0;
+    const group={color:'G',cells:[1,2,3]};
+    applyEffects({G:6},[group,group],{},false);`);
+  assert.equal(run('player.mp'),3);
+  assert.equal(run('enemy.hp'),52);
+  run("match('N')");
+  assert.equal(run('player.mp'),3);
+  assert.equal(run('enemy.hp'),52);
 });

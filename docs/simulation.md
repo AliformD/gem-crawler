@@ -1,5 +1,20 @@
 # Seeded combat study
 
+## Expedition playtest
+
+The comparison used `node tools/simulate.cjs 3` with three seeds, six classes, two policies, three board sizes and two upgrade states. It stops at the first boss. The previous local build included spell combo retention. Its bots bought between fights. Expedition bots choose healing first, then the first free card, and buy the first affordable relic at each shop. These are comparisons of the whole builds. The three Expedition trials isolate the damage curve.
+
+| Build | Fresh clears / 108 | Upgraded clears / 108 | Mean actions per encounter |
+| --- | ---: | ---: | ---: |
+| Previous | 15 | 21 | 12.51 |
+| 35% extra HP | 22 | 30 | 14.72 |
+| Extra HP and 2% additional attack per map step | 15 | 23 | 14.16 |
+| Extra HP and 3% additional attack per map step | 13 | 24 | 13.64 |
+
+The selected 2% curve gives the first boss 16% more attack, leaving the opening encounters at the original attack. World transitions compound health by 32% and attack by 17%. The selected build averaged 36.5 simulated seconds per encounter including 1.5 seconds per decision. Human timing and later-world balance need playtesting. Wildcard cleared only 2 of 36 starts with a policy that cannot use its extended range. Arcanist cleared 4 of 36 with limited spell usage.
+
+## Earlier revival study
+
 Run `node tools/simulate.cjs` for CSV summaries or append `--raw` for a JSON array of fights. The optional integer argument sets the number of seeds (default 8, starting at 1). Append `--baseline` to run exactly the same harness against PR #2 at 77fb926. That option requires the Git object locally. A shallow checkout may need `git fetch origin 77fb92659a7d747c7225d922cc7a360b76e25048`. The normal run needs only Node and the working tree.
 
 Each sweep covers sizes 12, 11, 13 in that order, six classes, no permanent bonuses or one of each, and two policies per seed. The harness loads the real scripts into an isolated Node VM, overrides dimensions, seeds Math.random with a 32-bit linear congruential generator and replaces rendering, sound and timers. Each run takes the leftmost starting node and first outgoing edge, passes through shops, takes the first available skill per offered tier and buys the first affordable relic card if offered. No consumables or board powers. After each ordinary route, a separate stress test starts directly at the depth-eight dragon with no acquired items or levels. These stress tests never enter route summaries.

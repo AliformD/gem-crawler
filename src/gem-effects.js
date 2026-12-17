@@ -5,6 +5,18 @@
 //  Keeping each handler isolated makes bugs easier to find.
 // ═══════════════════════════════════════════════════════
 
+function talentMana(amount){
+  if(manaDrainTurns<=0)player.mp=Math.min(player.maxMp,player.mp+amount);
+}
+
+function talentShield(amount){
+  pShield=Math.min(maxShield,pShield+amount);
+}
+
+function talentHeal(amount){
+  player.hp=Math.min(player.maxHp,player.hp+amount);
+}
+
 function applyRedGems(tally, dmgMult){
   // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
   // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
@@ -13,6 +25,9 @@ function applyRedGems(tally, dmgMult){
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
+  if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
+  if(skillsTaken.has('w_vanguard'))talentShield(4);
+  if(skillsTaken.has('bounty')&&combo>=2)player.gold+=2;
   let frenzyFired = false;
   if(classKey === 'warlord'){
     const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
@@ -23,10 +38,13 @@ function applyRedGems(tally, dmgMult){
   }
   if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 2;
   dmg = Math.round(dmg * dmgMult);
+  if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
+  if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)talentHeal(10);
   dealEnemyDmg(dmg);
   addLog(`⚔️ ${tally.R} Attack → ${dmg} dmg` + (dmgMult > 1 ? ` ×${dmgMult.toFixed(1)}` : ''), 'atk');
   // BUG FIX: Cleave now fires iff frenzy actually triggered this match (any source)
-  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(5); addLog('⚔️ Cleave: +5 dmg','atk'); }
+  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(20); addLog('⚔️ Cleave: +20 dmg','atk'); }
+  if(skillsTaken.has('w_blood') && frenzyFired)talentHeal(15);
   score += dmg * 10;
 }
 
@@ -36,6 +54,10 @@ function applyBlueGems(tally){
     + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
   const banked = manaDrainTurns > 0 ? 0 : Math.min(manaGain, player.maxMp - player.mp);
   player.mp += banked;
+  const overflow=manaDrainTurns>0?0:manaGain-banked;
+  if(skillsTaken.has('reservoir'))talentShield(Math.floor(overflow/2));
+  if(skillsTaken.has('t_discharge'))dealEnemyDmg(overflow*2);
+  if(skillsTaken.has('t_grace'))talentHeal(4);
   if(classKey === 'templar'){
     if(skillsTaken.has('t_barrier')){
       const total = (player.barrierMana ?? 0) + banked;
@@ -56,6 +78,8 @@ function applyBlueGems(tally){
 
 function applyGreenGems(tally){
   if(!tally.G) return;
+  if(skillsTaken.has('s_briar'))dealEnemyDmg(2*tally.G);
+  if(skillsTaken.has('s_fortress'))talentShield(6);
   let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
@@ -87,7 +111,11 @@ function applyYellowGems(tally, mult){
     }
   }
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
+  if(tally.Y>=4&&skillsTaken.has('mint'))gold+=5;
   player.gold += gold;
+  if(skillsTaken.has('m_toll'))dealEnemyDmg(6);
+  if(skillsTaken.has('m_credit'))talentMana(4);
+  if(skillsTaken.has('m_interest'))dealEnemyDmg(Math.min(40,Math.floor(player.gold/4)));
   addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
   score += gold * 6;
 }
@@ -97,10 +125,13 @@ function applyPurpleGems(tally, dmgMult){
   // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
   let xp = (tally.P * 2 + tally.P * metaXp) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
+  if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
+  if(skillsTaken.has('a_flux'))talentMana(4);
   if(classKey === 'arcanist' && skillsTaken.has('a_manaburn')){
     dealEnemyDmg(tally.P * 2); addLog(`💜 Mana Burn: ${tally.P * 2} dmg`,'atk');
   }
   player.xp += xp;
+  if(typeof recordClassXP==='function')recordClassXP(xp);
   addLog(`🔮 ${tally.P} XP → +${Math.round(xp)}` + (consumableBonuses.xpBoost?' 📖':''),'xp');
   score += xp * 4;
   checkLevelUp();
@@ -108,6 +139,7 @@ function applyPurpleGems(tally, dmgMult){
 
 function applyWhiteGems(tally, rowBreak){
   if(!tally.N) return;
+  if(skillsTaken.has('ice'))dealEnemyDmg(tally.N*3);
   if(!rowBreak) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
   else addLog(`❄️ White row-break triggered!`,'shape');
   if(relics.some(r=>r.id==='icepick') && rowBreak){
@@ -118,6 +150,9 @@ function applyWhiteGems(tally, rowBreak){
 
 function applyWildGems(tally){
   if(!tally.W) return;
+  if(skillsTaken.has('wc_fortune'))player.gold+=2*tally.W;
+  if(skillsTaken.has('wc_bluff'))talentShield(3*tally.W);
+  if(skillsTaken.has('wc_jackpot')&&tally.W>=2)dealEnemyDmg(35);
   if(relics.some(r=>r.id==='volatile')){ dealEnemyDmg(tally.W * 7); addLog(`💥 Volatile: ${tally.W * 7} dmg`,'atk'); }
   if(skillsTaken.has('wc_wildpower')){ dealEnemyDmg(tally.W * 3); addLog(`🌀 Wild Power: ${tally.W * 3} dmg`,'atk'); }
 }
@@ -179,10 +214,24 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     }
     if(sweepTally[color])apply(sweepTally,mult);
   }
-  if(player.gold>startingGold)playSound('gold');
   applyWhiteGems(tally,groups.some(group=>group.color==='N'&&group.cells.length>=4));
   applyWildGems  (tally);
   applyEggClear  (tally);
+  if(player.gold>startingGold)playSound('gold');
+
+  if(skillsTaken.has('attune')||skillsTaken.has('nova')||skillsTaken.has('sanctum')){
+    const signatureCount=tally[classData.color]||0;
+    if(signatureCount&&skillsTaken.has('attune'))talentMana(3);
+    if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
+    if(signatureCount&&skillsTaken.has('sanctum'))talentShield(4*signatureCount);
+  }
+  if(bigMatch&&skillsTaken.has('ward'))talentShield(5);
+  if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
+  if(skillsTaken.has('mosaic')){
+    const shapes=groups.filter(group=>group.shape).length;
+    talentHeal(10*shapes);
+    talentMana(5*shapes);
+  }
 
   // BUG FIX: reset enemy colossus heal streak on any 4+ match (was using orphaned global)
   if(bigMatch) enemy.colossusNoHitTurns = 0;
@@ -209,7 +258,7 @@ function checkEnemyDead(){
     resolving=false; // clear immediately so no concurrent chain races enemyDefeated
     clearTimeout(stuckTimer);
     const btn=document.getElementById('unlock-btn');if(btn)btn.style.display='none';
-    setTimeout(enemyDefeated,350);
+    (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,350);
   }
 }
 

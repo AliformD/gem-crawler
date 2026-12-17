@@ -1,26 +1,64 @@
 'use strict';
-// ═══════════════════════════════════════════════════════
-//  ENEMY SPAWN
-// ═══════════════════════════════════════════════════════
-function spawnEnemy(nodeType, depth, specificId=null){
-  depth=depth||0;
-  const scale=1+(depth*0.12); // natural growth per map layer
-  let template;
-  const basicPool=ENEMY_TEMPLATES.filter(e=>e.type==='Basic');
-  const elitePool=ENEMY_TEMPLATES.filter(e=>!e.isBoss&&e.type!=='Basic');
-  const bossTemplate=ENEMY_TEMPLATES.find(e=>e.isBoss);
-  if(nodeType==='basic'){
-    template=basicPool[Math.floor(Math.random()*basicPool.length)];
-  } else if(nodeType==='elite'){
-    // Use pre-assigned enemy ID so tooltip matches actual fight
-    template=specificId
-      ? (ENEMY_TEMPLATES.find(e=>e.id===specificId)||elitePool[Math.floor(Math.random()*elitePool.length)])
-      : elitePool[Math.floor(Math.random()*elitePool.length)];
-  } else {
-    template=bossTemplate;
+
+// New foes combine existing combat traits, so shield, poison and stone counters
+// still work as the expedition enters more dangerous regions.
+const regions=[
+  {name:'Ember Hollow',boss:ENEMY_TEMPLATES.find(e=>e.id==='dragon'),
+    tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},
+  {name:'Sunken Vault',boss:{
+    id:'tide_queen',name:'Tide Queen',portrait:'witch',art:'🔱',type:'BOSS',isBoss:true,
+    maxHp:320,atk:42,turns:2,gold:96,xp:85,shield:65,manaDrain:true,drainTurns:1},
+    tip:'Starts with 65 armor. Her strikes drain half your mana. Spend it before she hits.'},
+  {name:'Hollow Spire',boss:{
+    id:'basalt_king',name:'Basalt King',portrait:'colossus',art:'🗿',type:'BOSS',isBoss:true,
+    maxHp:355,atk:41,turns:2,gold:108,xp:94,petrify:true,petrifyEvery:2,petrifyCount:4,
+    berserk:true,berserkAt:7,berserkBonus:24},
+    tip:'Turns four gems to stone every two turns and goes berserk on turn seven.'},
+  {name:'Verdant Crypt',boss:{
+    id:'briar_wyrm',name:'Briar Wyrm',portrait:'dragon',art:'🐲',type:'BOSS',isBoss:true,
+    maxHp:335,atk:44,turns:2,gold:120,xp:105,poisonPlayer:true,poisonAmt:3,
+    colossus:true,healThreshold:2,healAmt:.03},
+    tip:'Venom on hit. Match green to cure poison and make large matches to interrupt regeneration.'}
+];
+const roamingEnemies=[
+  {id:'lantern_rat',name:'Lantern Rat',portrait:'cave_rat',art:'🐀',type:'Basic',maxHp:128,atk:56,turns:2,gold:7,xp:8,shield:15},
+  {id:'flood_wight',name:'Flood Wight',portrait:'skel_war',art:'👻',type:'Drainer',maxHp:330,atk:60,turns:2,gold:20,xp:21,manaDrain:true,drainTurns:1,shield:22},
+  {id:'crag_troll',name:'Crag Troll',portrait:'forest_troll',art:'🪨',type:'Basic',maxHp:185,atk:52,turns:3,gold:8,xp:12,petrify:true,petrifyEvery:3,petrifyCount:2},
+  {id:'thorn_orc',name:'Thorn Orc',portrait:'orc',art:'👹',type:'Toxic',maxHp:400,atk:66,turns:2,gold:23,xp:25,poisonPlayer:true,poisonAmt:2,berserk:true,berserkAt:4,berserkBonus:12}
+];
+
+function regionForWorld(number){
+  return regions[(number-1)%regions.length];
+}
+
+function bossForWorld(number){
+  return regionForWorld(number).boss;
+}
+
+function encounterPool(nodeType){
+  const unlocked=roamingEnemies.slice(0,2*(world-1));
+  return ENEMY_TEMPLATES.concat(unlocked).filter(e=>!e.isBoss && (e.type==='Basic')===(nodeType==='basic'));
+}
+
+function encounterStats(template,nodeType,depth){
+  const layerScale=1+depth*.12;
+  const healthScale=1.35*1.32**(world-1);
+  // Keep the opening safe to learn, then increase pressure toward the boss.
+  const attackScale=(1+depth*.02)*1.17**(world-1);
+  const elite=nodeType==='elite';
+  return {
+    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .7 : 1)),
+    atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1))
+  };
+}
+
+function spawnEnemy(nodeType, depth=0, specificId=null){
+  let template=bossForWorld(world);
+  if(nodeType==='basic'||nodeType==='elite'){
+    const pool=encounterPool(nodeType);
+    template=pool.find(e=>e.id===specificId)||pool[Math.floor(Math.random()*pool.length)];
   }
-  const hp=Math.floor(template.maxHp*scale*(nodeType==='elite' ? 0.7 : 1));
-  const atk=Math.floor(template.atk*scale*(nodeType==='elite' ? 0.55 : 1));
+  const {hp,atk}=encounterStats(template,nodeType,depth);
   enemy={
     ...template,
     hp,

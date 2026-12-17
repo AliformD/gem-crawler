@@ -73,7 +73,7 @@ function shakeGem(r,c){
   if(el){el.style.animation='none';void el.offsetWidth;el.style.animation='';}
 }
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function sleep(ms){return new Promise(resolve=>gameDelay(resolve,ms));}
 
 // ── EMERGENCY UNLOCK ─────────────────────────────────
 // Shows an "Unstick" button if resolving is true for > 4 seconds

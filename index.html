@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="styles/scenery.css">
 <link rel="stylesheet" href="styles/effects.css">
 <link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/worlds.css">
+<link rel="stylesheet" href="styles/talents.css">
+<link rel="stylesheet" href="styles/classes.css">
+<link rel="stylesheet" href="styles/menu.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -26,12 +30,9 @@
   <div class="game-title">Gem Crawler</div>
   <div class="game-sub">— choose your path —</div>
   <div class="run-options">
-    <label>Board <select id="size">
-      <option value="13">13 × 13</option>
-      <option value="12">12 × 12</option>
-      <option value="11">11 × 11</option>
-    </select></label>
-    <label><input type="checkbox" id="motion"> Reduce motion</label>
+    <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
+    <button type="button" class="pause-button" onclick="showMetaScreen()">💎 Upgrades</button>
+    <span id="title-shards" hidden></span>
   </div>
   <div id="save-status" role="status" hidden>Save unavailable. Progress is temporary. Existing data will be preserved.</div>
   <div class="class-grid">
@@ -73,10 +74,6 @@
     </div>
   </div>
   <div style="color:#1e2540;font-size:.78rem;font-style:italic">Plan ahead. If no legal swap remains, your run ends.</div>
-  <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
-    <button onclick="showMetaScreen()" style="background:rgba(176,110,243,.12);border:1px solid rgba(176,110,243,.4);border-radius:10px;padding:8px 22px;color:#b06ef3;font-family:'Cinzel Decorative',serif;font-size:.6rem;letter-spacing:.1em;cursor:pointer">💎 Upgrades</button>
-    <span id="title-shards" style="color:#b06ef3;font-size:.8rem">💎 <span id="title-shards-val">0</span> Shards</span>
-  </div>
 </div>
 
 <!-- META UPGRADE OVERLAY -->
@@ -124,6 +121,7 @@
         </svg>
       </button>
       <input type="range" id="vol-slider" aria-label="Volume" min="0" max="100" value="40">
+      <button class="pause-button" onclick="openGameMenu()" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button>
     </div>
   </header>
   <div class="main-area">
@@ -228,8 +226,9 @@
 
 <!-- MAP -->
 <div id="screen-map" class="screen">
-  <div style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
-  <div style="font-size:.8rem;color:#3a4060;margin-bottom:22px;font-style:italic">Select a glowing node to travel there</div>
+  <div id="world-title" style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
+  <div id="world-summary" style="font-size:.9rem;color:#bec9e7;margin-bottom:12px">Select a glowing node to travel there</div>
+  <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
   <div id="map-graph" style="width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px 16px;"></div>
   <div style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:.72rem;">
     <span style="color:#e84545">Basic</span>
@@ -241,6 +240,7 @@
 
 <!-- OVERLAY -->
 <div class="overlay" id="overlay" style="display:none">
+  <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
   <div class="ov-title" id="ov-title" style="color:var(--yellow)">Victory!</div>
   <div class="ov-sub" id="ov-sub"></div>
   <div class="reward-grid" id="ov-grid"></div>
@@ -248,6 +248,28 @@
   <button class="btn-main" id="ov-btn" onclick="overlayAction()" style="display:none">Continue</button>
 </div>
 
+<dialog id="game-menu" aria-labelledby="menu-heading">
+  <h2 id="menu-heading">Settings</h2>
+  <p id="menu-stats"></p>
+  <div id="menu-options">
+    <button id="resume" autofocus>Resume</button>
+    <label>Volume <input id="menu-volume" type="range" min="0" max="100"><output id="volume-label"></output></label>
+    <label>Reduce motion <input type="checkbox" id="motion"></label>
+    <label>Gem particles <input type="checkbox" id="particles" checked></label>
+    <label id="board-setting">Board size <select id="size">
+      <option value="13">13 × 13</option>
+      <option value="12">12 × 12</option>
+      <option value="11">11 × 11</option>
+    </select></label>
+    <details id="build-details"><summary>Talents and relics</summary><ul id="menu-build"></ul></details>
+    <button id="leave-run">Return to main menu</button>
+  </div>
+  <div id="confirm-leave" hidden>
+    <p id="leave-warning"></p>
+    <button id="keep-playing">Keep playing</button>
+    <button id="end-run">End run</button>
+  </div>
+</dialog>
 <script src="src/audio.js"></script>
 <script src="src/data.js"></script>
 <script src="src/map.js"></script>
@@ -270,6 +292,7 @@
 <script src="src/ui-helpers.js"></script>
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
+<script src="src/menu.js"></script>
 <div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
 </body>
 </html>

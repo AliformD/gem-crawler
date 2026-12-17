@@ -23,69 +23,129 @@ const CLASSES={
 };
 
 // ── SKILL TREES ──────────────────────────────────────
-// Each class has tiers 0-3, each tier offers [optionA, optionB]
-// Effects are applied via applySkill(id)
+// Alternating class and common talents let two heroes pursue different economies
+// while still specializing in the gems that drive their own abilities.
+const TALENT_LEVELS=[3,5,7,9,11,13,15,17,19];
+const TALENT_THEMES=['Calling','Fortune','Discipline','Technique','Spellcraft','Formation','Legacy','Survival','Mastery'];
+
+function talentTree(hero,calling,technique,legacy){
+  const gem=GEM_ICONS[CLASSES[hero].color];
+  return [
+    calling,
+    [
+      {id:'study',icon:'📚',name:'Field Study',desc:'Each purple group of 4+ gives 6 extra XP.'},
+      {id:'mint',icon:'🪙',name:'Royal Mint',desc:'Each yellow group of 4+ gives 5 extra gold.'},
+      {id:'bounty',icon:'💰',name:'Bounty Hunter',desc:'Gain 2 gold on every red group at combo ×2 or higher.'},
+    ],
+    [
+      {id:'attune',icon:gem,name:'Attunement',desc:`Each wave with ${gem} restores 3 mana.`},
+      {id:'ward',icon:'🛡️',name:'Stoneguard',desc:'Gain 5 shield on each wave with a group of 4+.'},
+      {id:'ice',icon:'❄️',name:'Ice Lance',desc:'Each white gem cleared deals 3 damage, even in triples.'},
+    ],
+    technique,
+    [
+      {id:'brand',icon:'🔥',name:'Brand',desc:'Each cast deals 10 extra damage at combo ×2 or higher.'},
+      {id:'aegis',icon:'🔰',name:'Spellguard',desc:'Each cast grants 8 shield.'},
+      {id:'toxin',icon:'☠️',name:'Catalyst',desc:'Each cast adds 1 poison stack, up to 6.'},
+    ],
+    [
+      {id:'echo',icon:'🌊',name:'Aftershock',desc:'Waves with two or more groups deal 25 extra damage.'},
+      {id:'mosaic',icon:'💠',name:'Mosaic',desc:'Each special shape restores 10 HP and 5 mana.'},
+      {id:'duelist',icon:'⚔️',name:'Duelist',desc:'Red groups of exactly 3 deal 12 extra damage before multipliers.'},
+    ],
+    legacy,
+    [
+      {id:'resolve',icon:'❤️',name:'Resolve',desc:'Gain 45 maximum HP and heal 45 immediately.'},
+      {id:'reversal',icon:'🩸',name:'Reversal',desc:'When below half HP, each red group also heals 10 HP.'},
+      {id:'reservoir',icon:'🌊',name:'Tidal Wall',desc:'Blue gems grant 1 shield for every 2 mana that overflow.'},
+    ],
+    [
+      {id:'nova',icon:gem,name:'Supernova',desc:`Each ${gem} cleared deals 8 extra damage.`},
+      {id:'sanctum',icon:'🏰',name:'Sanctum',desc:`Raise maximum shield by 40. Gain 4 shield per ${gem} cleared.`},
+      {id:'conduit',icon:'🌩️',name:'Conduit',desc:'Casts also deal damage equal to twice their mana cost.'},
+    ]
+  ];
+}
+
 const SKILL_TREES={
-  warlord:[
-    [{id:'w_dmg1',    icon:'🗡️',name:'Blade Honing',    desc:'+2 dmg per ⚔️ gem matched'},
-     {id:'w_frenzy2', icon:'⚡',name:'Quick Fury',       desc:'Frenzy triggers every 3rd ⚔️ match (was 4th)'}],
-    [{id:'w_berserker',icon:'💢',name:'Berserker',       desc:'Below 40% HP: ⚔️ matches deal +50% dmg'},
-     {id:'w_splash',  icon:'💥',name:'Cleave',           desc:'On Frenzy, also deal 5 dmg to adjacent rows'}],
-    [{id:'w_unlock_smash',icon:'🔨',name:'War Hammer',   desc:'Unlock Smash Stone board power'},
-     {id:'w_unlock_extend',icon:'🔀',name:'Reach',       desc:'Unlock Extended Swap board power'}],
-    [{id:'w_execute', icon:'☠️',name:'Execute',          desc:'Killing blow heals 15 HP'},
-     {id:'w_critmass',icon:'🎯',name:'Critical Mass',   desc:'5+ ⚔️ in one match deals ×2 dmg'}],
-  ],
-  sentinel:[
-    [{id:'s_regen1',  icon:'💚',name:'Thick Skin',       desc:'+3 HP healed per 💚 gem matched'},
-     {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',        desc:'Max shield increased to 80'}],
-    [{id:'s_thorn',   icon:'🌹',name:'Thorn Armor',      desc:'Being hit reflects 3 dmg back'},
-     {id:'s_desperation',icon:'❤️',name:'Desperation',  desc:'Below 30% HP: 💚 heals double'}],
-    [{id:'s_unlock_recolor',icon:'🎨',name:'Warden\'s Eye',desc:'Unlock Recolor Gem board power'},
-     {id:'s_unlock_inject', icon:'💉',name:'Mend the Rift',desc:'Unlock Inject Color board power'}],
-    [{id:'s_colossus_passive',icon:'🗿',name:'Unbreakable',desc:'Every 3 turns without taking 4+ dmg: heal 8 HP'},
-     {id:'s_shieldburst',icon:'💣',name:'Shield Burst',  desc:'Shield pop deals full value as dmg (not half)'}],
-  ],
-  arcanist:[
-    [{id:'a_discount',icon:'💸',name:'Arcane Savings',   desc:'All spells cost 2 less MP'},
-     {id:'a_mpbonus', icon:'🔋',name:'Deep Reserves',    desc:'+15 max mana'}],
-    [{id:'a_chain',   icon:'⛓️',name:'Spell Chain',     desc:'After casting, next match gives +3 MP'},
-     {id:'a_overload',icon:'💜',name:'Overload',         desc:'Casting at full mana deals 8 bonus dmg'}],
-    [{id:'a_unlock_delete',icon:'💥',name:'Unravel',     desc:'Unlock Color Purge board power'},
-     {id:'a_unlock_smash',icon:'🔨',name:'Stone Shatter',desc:'Unlock Smash Stone board power'}],
-    [{id:'a_quadcast',icon:'✨',name:'Quad Cast',        desc:'Triple Cast becomes Quad Cast (×4)'},
-     {id:'a_manaburn',icon:'🔥',name:'Mana Burn',        desc:'Each 🔮 gem matched also deals 2 dmg'}],
-  ],
-  merchant:[
-    [{id:'m_goldbonus',icon:'💰',name:'Sharp Eye',       desc:'+2 gold per ✨ gem matched'},
-     {id:'m_golddelay2',icon:'⏱️',name:'Bribery',       desc:'Every 8 gold (not 10) delays enemy 1 turn'}],
-    [{id:'m_buy_cheap',icon:'🏷️',name:'Haggler',        desc:'Relic costs reduced by 4 gold'},
-     {id:'m_purge2',   icon:'💥',name:'Double Purge',    desc:'Color Purge clears 2 colors at once'}],
-    [{id:'m_unlock_inject',icon:'💉',name:'Import Gems', desc:'Unlock Inject Color board power'},
-     {id:'m_unlock_recolor',icon:'🎨',name:'Transmute',  desc:'Unlock Recolor Gem board power'}],
-    [{id:'m_goldarmor',icon:'🥇',name:'Gold Armor',      desc:'Spend 5 gold to absorb an enemy hit (1/fight)'},
-     {id:'m_treasure', icon:'💎',name:'Treasure Hunter', desc:'Yellow 5-chains give +15 bonus gold'}],
-  ],
-  wildcard:[
-    [{id:'wc_wildrate',icon:'🌀',name:'Chaos Magnet',    desc:'Wild gems spawn 50% more often'},
-     {id:'wc_comboless',icon:'🔓',name:'Loose Joints',   desc:'Extended swap unlocks at combo ×1 (any combo)'}],
-    [{id:'wc_contagion',icon:'🦠',name:'Contagion',      desc:'Wild clear has 40% chance to convert neighbor'},
-     {id:'wc_wildpower',icon:'💥',name:'Wild Power',     desc:'Wild gems also deal 3 dmg when cleared'}],
-    [{id:'wc_unlock_inject',icon:'💉',name:'Wild Injection',desc:'Unlock Inject Color board power'},
-     {id:'wc_unlock_delete',icon:'💥',name:'Wild Purge',  desc:'Unlock Color Purge board power'}],
-    [{id:'wc_range3',  icon:'🎯',name:'Far Reach',        desc:'Extended swap reaches 4 tiles at combo ×3+'},
-     {id:'wc_reroll',  icon:'🎲',name:'Reroll',           desc:'Once per fight: reroll the board (keeps stones)'}],
-  ],
-  templar:[
-    [{id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal +1 extra dmg each (total 2)'},
-     {id:'t_mpbig',    icon:'🔋',name:'Capacitor',       desc:'+20 max mana'}],
-    [{id:'t_barrier',  icon:'🛡️',name:'Mana Barrier',   desc:'Every 15 MP banked gives 1 temp shield'},
-     {id:'t_thunder',  icon:'🌩️',name:'Thunderstrike',  desc:'4+ blue match: bonus 8 lightning dmg'}],
-    [{id:'t_unlock_smash',icon:'🔨',name:'Holy Hammer',  desc:'Unlock Smash Stone board power'},
-     {id:'t_unlock_recolor',icon:'🎨',name:'Sanctify',   desc:'Unlock Recolor Gem board power'}],
-    [{id:'t_allspells', icon:'📜',name:'Grand Library',  desc:'Unlock all 4 spells (if not already)'},
-     {id:'t_mana_surge',icon:'💜',name:'Mana Surge',     desc:'When mana is full, auto-deal 2 dmg per turn'}],
-  ],
+  warlord:talentTree('warlord',[
+    {id:'w_dmg1',icon:'🗡️',name:'Blade Honing',desc:'+2 damage per red gem.'},
+    {id:'w_frenzy2',icon:'⚡',name:'Quick Fury',desc:'Trigger Frenzy every third red group.'},
+    {id:'w_vanguard',icon:'🛡️',name:'Vanguard',desc:'Each red group grants 4 shield.'},
+  ],[
+    {id:'w_berserker',icon:'💢',name:'Berserker',desc:'Deal 50% more red damage below 40% HP.'},
+    {id:'w_splash',icon:'💥',name:'Cleave',desc:'Frenzy deals 20 extra damage.'},
+    {id:'w_blood',icon:'🩸',name:'Blood Pact',desc:'Each Frenzy heals 15 HP.'},
+  ],[
+    {id:'w_execute',icon:'☠️',name:'Execute',desc:'Heal 15 HP after each victory.'},
+    {id:'w_critmass',icon:'🎯',name:'Critical Mass',desc:'Red groups of 5+ deal double damage.'},
+    {id:'w_rally',icon:'📯',name:'Rally',desc:'Casting a spell primes Frenzy for your next red match.'},
+  ]),
+  sentinel:talentTree('sentinel',[
+    {id:'s_regen1',icon:'💚',name:'Thick Skin',desc:'+3 healing per green gem.'},
+    {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',desc:'Raise maximum shield to 80.'},
+    {id:'s_briar',icon:'🌿',name:'Briar',desc:'Green groups deal 2 damage per gem.'},
+  ],[
+    {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:'Reflect 3 damage on hits that reach HP.'},
+    {id:'s_desperation',icon:'❤️',name:'Desperation',desc:'Double green healing below 30% HP.'},
+    {id:'s_fortress',icon:'🏰',name:'Fortress',desc:'Each green group grants 6 shield before healing.'},
+  ],[
+    {id:'s_colossus_passive',icon:'🗿',name:'Unbreakable',desc:'Heal 8 HP every 3 enemy turns taking under 4 damage each.'},
+    {id:'s_shieldburst',icon:'💥',name:'Shield Burst',desc:'Reflect all damage your shield absorbs.'},
+    {id:'s_ram',icon:'🐏',name:'Battering Ram',desc:'Red groups deal extra damage equal to half your shield after multipliers.'},
+  ]),
+  arcanist:talentTree('arcanist',[
+    {id:'a_discount',icon:'💸',name:'Arcane Savings',desc:'All spells cost 2 less mana.'},
+    {id:'a_mpbonus',icon:'🔋',name:'Deep Reserves',desc:'Gain 15 maximum mana.'},
+    {id:'a_flux',icon:'💧',name:'Arcane Flux',desc:'Purple groups restore 4 mana.'},
+  ],[
+    {id:'a_chain',icon:'⛓️',name:'Spell Chain',desc:'After a cast, the next match restores 3 mana.'},
+    {id:'a_overload',icon:'💜',name:'Overload',desc:'Casting at full mana deals 8 extra damage.'},
+    {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Each cast gives 4 XP.'},
+  ],[
+    {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
+    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Each purple gem deals 2 damage.'},
+    {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Fireball deals 24 extra damage per cast.'},
+  ]),
+  merchant:talentTree('merchant',[
+    {id:'m_goldbonus',icon:'💰',name:'Sharp Eye',desc:'+2 gold per yellow gem.'},
+    {id:'m_golddelay2',icon:'⏱️',name:'Bribery',desc:'Delay the enemy for every 8 gold from yellow groups of 4+.'},
+    {id:'m_toll',icon:'⚖️',name:'Toll Collector',desc:'Each yellow group deals 6 damage.'},
+  ],[
+    {id:'m_buy_cheap',icon:'🏷️',name:'Haggler',desc:'Relics cost 4 less gold.'},
+    {id:'m_purge2',icon:'💥',name:'Double Purge',desc:'Color Purge removes the two most common colors.'},
+    {id:'m_credit',icon:'💧',name:'Store Credit',desc:'Each yellow group restores 4 mana.'},
+  ],[
+    {id:'m_goldarmor',icon:'🥇',name:'Gold Armor',desc:'Once per fight, automatically spend 5 gold to block a hit.'},
+    {id:'m_treasure',icon:'💎',name:'Treasure Hunter',desc:'Yellow groups of 5+ give 15 extra gold.'},
+    {id:'m_interest',icon:'🏦',name:'Compound Interest',desc:'Yellow groups deal 1 damage per 4 gold held, up to 40.'},
+  ]),
+  wildcard:talentTree('wildcard',[
+    {id:'wc_wildrate',icon:'🌀',name:'Chaos Magnet',desc:'Wild gems spawn 50% more often.'},
+    {id:'wc_comboless',icon:'🔓',name:'Loose Joints',desc:'Extended range starts at combo ×1.'},
+    {id:'wc_fortune',icon:'🎲',name:'Lucky Roll',desc:'Each wild gem gives 2 gold.'},
+  ],[
+    {id:'wc_contagion',icon:'🦠',name:'Contagion',desc:'Each cleared wild has a 40% chance to recolor a neighbor.'},
+    {id:'wc_wildpower',icon:'💥',name:'Wild Power',desc:'Each wild gem deals 3 damage.'},
+    {id:'wc_bluff',icon:'🃏',name:'Bluff',desc:'Each wild gem grants 3 shield.'},
+  ],[
+    {id:'wc_range3',icon:'🎯',name:'Far Reach',desc:'Swap up to 4 tiles away at combo ×3 or higher.'},
+    {id:'wc_reroll',icon:'🎲',name:'Reroll',desc:'Once per fight, reroll the board and keep stones.'},
+    {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
+  ]),
+  templar:talentTree('templar',[
+    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 2 damage each.'},
+    {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:'Gain 20 maximum mana.'},
+    {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue group heals 4 HP.'},
+  ],[
+    {id:'t_barrier',icon:'🛡️',name:'Mana Barrier',desc:'Each 15 mana banked from blue gems gives 1 shield.'},
+    {id:'t_thunder',icon:'🌩️',name:'Thunderstrike',desc:'Blue groups of 4+ deal 8 extra damage.'},
+    {id:'t_judgment',icon:'⚖️',name:'Judgment',desc:'Each cast deals 8 extra damage while the enemy is weakened.'},
+  ],[
+    {id:'t_halo',icon:'☀️',name:'Halo',desc:'Each cast heals 12 HP.'},
+    {id:'t_mana_surge',icon:'💜',name:'Mana Surge',desc:'End a swap turn at full mana to deal 2 damage.'},
+    {id:'t_discharge',icon:'⚡',name:'Discharge',desc:'Each point of overflowing blue mana deals 2 damage.'},
+  ])
 };
 
 // ── ENEMIES ──────────────────────────────────────────
@@ -135,7 +195,7 @@ const RELIC_POOL=[
 ];
 
 // ── CONSUMABLES ───────────────────────────────────────
-// One-time-use items that appear on the reward screen alongside relics.
+// Shops stock a rotating selection of single-use items.
 // Instant-effect consumables fire immediately on purchase.
 // Fight-scoped purchases wait in pendingConsumables until the next combat node.
 const CONSUMABLE_POOL=[

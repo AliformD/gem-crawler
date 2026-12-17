@@ -9,7 +9,6 @@ async function castSpell(id){
   const spells=getSpells();const sp=spells.find(s=>s.id===id);if(!sp)return;
   const cost=Math.max(1,sp.cost-disc);
   if(player.mp<cost){addLog('Not enough mana!');return;}
-  combo=0; // A paid spell spends an action without matching gems.
   let casts=1;
   const castCount=skillsTaken.has('a_quadcast')?4:3;
   if(classKey==='arcanist'&&tripleReady){casts=castCount;tripleReady=false;manaFullTurns=0;addLog(`⚡ TRIPLE CAST! (×${castCount})`,'shape');}
@@ -17,9 +16,24 @@ async function castSpell(id){
     if(player.mp<cost)break;
     const overload=skillsTaken.has('a_overload')&&player.mp===player.maxMp;
     player.mp-=cost;playSound('spell');
+    if(skillsTaken.has('w_rally'))frenzyReady=true;
+    if(skillsTaken.has('brand')&&combo>=2)dealEnemyDmg(10);
+    if(skillsTaken.has('aegis'))talentShield(8);
+    if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
+    if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
+    if(skillsTaken.has('t_halo'))talentHeal(12);
+    if(skillsTaken.has('t_judgment')&&enemy.weakenTurns>0)dealEnemyDmg(8);
+    if(skillsTaken.has('a_grimoire')){
+      player.xp+=4;
+      if(typeof recordClassXP==='function')recordClassXP(4);
+      checkLevelUp();
+    }
     if(classKey==='arcanist'&&skillsTaken.has('a_chain'))spellChainBonus=true;
     if(overload){dealEnemyDmg(8);addLog('💜 Overload: 8 dmg','atk');}
-    if(id==='fireball'){dealEnemyDmg(20);addLog('🔥 Fireball! 20 dmg','atk');flashEnemy();}
+    if(id==='fireball'){
+      const damage=skillsTaken.has('a_bolt')?44:20;
+      dealEnemyDmg(damage);addLog(`🔥 Fireball! ${damage} dmg`,'atk');flashEnemy();
+    }
     if(id==='mend'){
       const _mheal=22;
       if(classKey==='sentinel'){

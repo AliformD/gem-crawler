@@ -1,0 +1,38 @@
+.paused :is(.screen,.overlay) *,.paused .screen{animation-play-state:paused!important}
+#title-shards{flex-basis:100%;text-align:center;color:#ffdfa3;order:1}
+.run-options{padding:6px 12px;row-gap:6px}
+.run-options label{font-size:15px}
+.pause-button,#game-menu button,#game-menu select{
+  font:600 14px/1.35 system-ui;color:#f5e8bf;
+  background:linear-gradient(#293554,#171e38);border:1px solid #857255;
+  border-radius:8px;padding:8px 16px;cursor:pointer;
+}
+.pause-button:hover,#game-menu button:hover{border-color:#f3ce83;filter:brightness(1.17)}
+.sound-dial .pause-button{font:700 17px Georgia;padding:5px 10px;margin-left:5px}
+#screen-map .pause-button,#overlay .pause-button{margin-bottom:14px}
+#game-menu{
+  margin:auto;width:min(420px,94vw);max-height:92dvh;
+  padding:clamp(18px,4vw,32px);border:1px solid #a38b63;border-radius:18px;
+  color:#e2e6fa;background:linear-gradient(#10132888,#0c1127 150px),url(caves/arcanist.webp) top center/cover;
+  box-shadow:0 25px 90px #000c,inset 0 0 0 5px #101329;
+  font:15px/1.45 system-ui;accent-color:#edca86;color-scheme:dark;
+}
+#game-menu::backdrop{background:#030410cf;backdrop-filter:blur(4px)}
+#game-menu h2{text-align:center;font:700 28px 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px black}
+#game-menu p{margin:10px auto 18px;text-align:center;color:#d7ddf9}
+#menu-stats{font-size:14px}
+#game-menu [hidden]{display:none}
+#game-menu button{width:100%;margin:8px 0}
+#game-menu :is(#resume,#keep-playing){background:linear-gradient(#f5d99d,#d5a55e);color:#241727}
+#game-menu label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #94a2ce33}
+#game-menu input[type=range]{flex:1;min-width:0}
+#game-menu output{min-width:44px;text-align:right}
+#game-menu input[type=checkbox]{width:20px;height:20px}
+#game-menu details{padding:14px 0;color:#b9cdfc}
+#game-menu summary{cursor:pointer}
+#game-menu ul{margin:12px 0 0 18px;font-size:14px}
+#game-menu li{margin:6px 0}
+#game-menu #end-run{background:#641f32;color:#fff;border-color:#aa5364}
+@media(max-width:850px){
+  .sound-dial .pause-button{font-size:14px;padding:3px 10px;margin:3px 0 0}
+}

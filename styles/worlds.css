@@ -1,0 +1,21 @@
+#world-title, #world-summary {text-align:center}
+#ov-sub {white-space:pre-line;text-align:center}
+#ov-grid {width:min(100%, 810px);gap:12px}
+#ov-grid .reward-card {
+  width:min(190px, 46%);padding:14px 12px;
+  display:flex;flex-direction:column;align-items:center;
+  font-family:inherit;color:inherit;
+}
+#ov-grid .reward-card:disabled {opacity:.57;cursor:not-allowed;transform:none;box-shadow:none}
+#ov-grid .reward-card:focus-visible {outline:2px solid var(--yellow);outline-offset:2px}
+#ov-grid .ri {font-size:1.65rem;margin-bottom:4px}
+#ov-grid .rd {font-size:.94rem}
+.offer-tag {margin-top:auto;padding-top:8px;color:#ffdc86;font-weight:600;font-size:.9rem}
+#e-art[data-enemy="tide_queen"], #e-art[data-enemy="flood_wight"] {filter:hue-rotate(-60deg) saturate(1.35)}
+#e-art[data-enemy="basalt_king"], #e-art[data-enemy="crag_troll"] {filter:sepia(.55) contrast(1.15)}
+#e-art[data-enemy="briar_wyrm"], #e-art[data-enemy="thorn_orc"] {filter:hue-rotate(95deg)}
+#e-art[data-enemy="lantern_rat"] {filter:sepia(.85) saturate(2)}
+@media(max-width:560px){
+  #ov-grid {gap:8px}
+  #ov-grid .reward-card {padding:10px;width:calc(50% - 5px)}
+}
