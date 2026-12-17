@@ -30,7 +30,8 @@ function game() {
     generateMap = () => { mapData = {nodes: ['shop','fight','boss'].map((type,id) => ({id,type,layer:id}))}; };
     function buy(id) {
       const item = CONSUMABLE_POOL.find(c => c.id === id);
-      pickConsumable(item,item.cost);
+      player.gold-=item.cost;
+      useConsumable(item);
     }
     startGame('warlord');
     player.gold = 200;
@@ -62,12 +63,12 @@ test('new runs discard active and pending bonuses', () => {
   assert.equal(run('pShield'), 0);
 });
 
-test('Mana Draught fills mana only when the next combat starts', () => {
+test('Mana Draught fills the next combat and unspent mana crosses shops and fights', () => {
   const {run} = game();
   run("buy('mpot'); travelToNode(0)");
   assert.equal(run('player.mp'), 0);
   run('travelToNode(1)');
   assert.equal(run('player.mp'), run('player.maxMp'));
-  run('travelToNode(2)');
-  assert.equal(run('player.mp'), 0);
+  run('player.mp=9; travelToNode(0); travelToNode(2)');
+  assert.equal(run('player.mp'), 9);
 });

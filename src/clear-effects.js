@@ -2,7 +2,7 @@
 
 // A wave shares one small canvas. It never delays gravity or consumes game RNG.
 function playClearEffects(groups, cascadeDepth=0){
-  if(typeof window==='undefined'||!groups.length||
+  if(typeof window==='undefined'||!groups.length||document.documentElement.classList.contains('no-particles')||
       document.documentElement.classList.contains('reduce-motion')||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 

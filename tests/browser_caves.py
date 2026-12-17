@@ -42,6 +42,7 @@ with sync_playwright() as pw:
     page.get_by_role('button', name='Close').click()
 
     for name in page.evaluate('Object.keys(CLASSES)'):
+        page.locator('#class-practice').check()
         card = page.locator(f'.cc[onclick*="{name}"]')
         scene = previews.locator(f'[data-cave="{name}"]')
         card.hover()

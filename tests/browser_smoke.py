@@ -12,6 +12,8 @@ def openings(browser, file):
     page = browser.new_page()
     page.route("https://**", lambda route: route.abort())
     page.goto(BASE + file)
+    if file == "index.html":
+        page.locator("#class-practice").check()
     states = page.evaluate("""() => Object.keys(CLASSES).map(c => {
         """ + SEED + """
         startGame(c);
@@ -74,8 +76,10 @@ def keyboard_run(browser, size):
     page.route("https://**", lambda route: route.abort())
     page.add_init_script(SEED)
     page.goto(BASE)
+    page.get_by_role("button", name="Settings").click()
     page.select_option("#size", str(size))
     page.locator("#motion").check()
+    page.locator("#resume").click()
     page.locator(".cc").first.press("Enter")
     page.locator("g[role=button]").first.press("Space")
     assert page.locator("#board .gem").count() == size * size
@@ -94,7 +98,10 @@ def keyboard_run(browser, size):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
     expected = openings(browser, "gem-crawler-v16.html")
-    # The only intentional opening-stat delta for this basic encounter.
+    # First-world opponents gain 35% HP, before any depth scaling.
+    for state in expected:
+        enemy = state["enemy"]
+        enemy["hp"] = enemy["maxHp"] = int(enemy["maxHp"] * 1.35)
     templar = next(state for state in expected if state["c"] == "templar")
     assert templar["player"]["hp"] == templar["player"]["maxHp"] == 120
     templar["player"].update(hp=135, maxHp=135)

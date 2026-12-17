@@ -4,7 +4,7 @@ Browser-based match-3 roguelike RPG. The original `gem-crawler-v16.html` is an i
 
 ## Play offline
 
-Open the standalone **Gem-Crawler.html** in a desktop browser. It contains all game logic, cave artwork, portraits and sound synthesis. To create your own copy, run `node tools/pack.cjs ../Gem-Crawler.html` from this directory with Node installed. Choose a fresh output filename. The packer skips the optional web fonts.
+Open **index.html** directly in a browser. Keep the src and styles folders alongside it. To make a single offline file, run `node tools/pack.cjs ../Gem-Crawler.html` from this directory with Node installed. Choose a fresh output filename. The packer skips the optional web fonts.
 
 Keep the file in one location and use the same browser profile for repeat sessions. Shard storage for local files depends on the browser and is separate from play on a website. Runs are not saved midway through combat.
 
@@ -14,7 +14,7 @@ From the repository root, run `python -m http.server 8765` and open http://local
 
 ## Development
 
-- `src/`: 22 focused classic JavaScript scripts, loaded in order by index.html. Shared globals remain intentionally during extraction; later PRs isolate state and pure rules.
+- `src/` contains classic JavaScript scripts loaded in order by index.html.
 - `styles/game.css`: base presentation. The other stylesheets cover the HUD, scenery and effects.
 - `docs/ROADMAP.md`: agreed goals and dependency order.
 - Keep the archived original unchanged. Keep refactoring, bug fixes, visual changes and tuning separate. Test before merging.
@@ -27,11 +27,17 @@ With the server running on port 8765, run `python tests/browser_smoke.py` using 
 
 ## Playing the revival
 
-Choose a board size and class, then follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. Plan ahead. A board with no legal swap ends the run. Defeat the dragon to win. Shards carry over in this browser.
+Choose a class and follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. A board with no legal swap ends the run. Each boss opens a harder world.
+
+- Press Escape or Pause to inspect your build, change settings or end the run. Board size is in the title screen settings.
+- Practice starts any class without upgrades and discards the results. A regular run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
+- Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
+- Defeat the dragon as Warlord, Arcanist or Sentinel to unlock Merchant, Wildcard or Templar respectively.
+- Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Shops stock extra powers, relics and supplies. Talents arrive every two levels from 3 through 19.
 
 ### Combat feedback
 
-- A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show ×1 then ×2. A lone opening triple or paid spell resets the streak. An undone swap preserves it. Take as long as you like between moves.
+- A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show ×1 then ×2. A lone opening triple resets the streak. Casting a spell costs mana and a move while preserving your current combo. An undone swap preserves it. Take as long as you like between moves.
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
 - Select the speaker to mute or restore sound. The slider changes volume during playback. Reduce motion disables particles and animations.
 - Hover over a class or focus it with the keyboard to preview its cavern. The map and battle share a quieter backdrop.

@@ -1,89 +1,102 @@
 'use strict';
-// ═══════════════════════════════════════════════════════
-//  LEVEL UP & SKILL TREE
-// ═══════════════════════════════════════════════════════
+
 function checkLevelUp(){
   while(player.xp>=player.xpNext){
-    player.xp-=player.xpNext;player.level++;
-    player.maxHp+=15+metaLvlHp*2;player.hp=Math.min(player.maxHp,player.hp+(15+metaLvlHp*2));
-    player.maxMp+=5;player.xpNext=Math.floor(player.xpNext*1.6); // BALANCE: 1.45→1.6 steeper curve
-    addLog(`⬆️ Level ${player.level}! +${15+metaLvlHp*2} HP +5 MP`,'xp');floatTxt(`Level ${player.level}!`,'#b06ef3');
-    // BALANCE: skill point every 3 levels (was 2 — too frequent)
-    if(player.level>=4&&(player.level-4)%3===0){
-      const tier=Math.floor((player.level-4)/3);
-      const tree=SKILL_TREES[classKey];
-      if(tier<tree.length)pendingSkillTiers.push(tier);
-    }
+    player.xp-=player.xpNext;
+    player.level++;
+    // A linear XP curve keeps late talents within reach across multiple worlds.
+    player.xpNext+=10;
+    const hpGain=(player.level<=4 ? 15 : 6)+metaLvlHp*2;
+    player.maxHp+=hpGain;
+    player.hp=Math.min(player.maxHp,player.hp+hpGain);
+    player.maxMp+=5;
+    addLog(`⬆️ Level ${player.level}! +${hpGain} HP +5 MP`,'xp');
+    floatTxt(`Level ${player.level}!`,'#b06ef3');
+    const tier=TALENT_LEVELS.indexOf(player.level);
+    if(tier>=0)pendingSkillTiers.push(tier);
   }
 }
 
+function learnedTalents(){
+  return SKILL_TREES[classKey].flat().filter(skill=>skillsTaken.has(skill.id));
+}
+
+function nextTalentLevel(){
+  return TALENT_LEVELS.find(level=>level>player.level)??null;
+}
+
 function canLearnSkill({id}){
-  if(skillsTaken.has(id)||id==='t_allspells')return false;
-  const power=id.split('_unlock_')[1];
-  return !power||!bpUnlocked.has(power);
+  return !skillsTaken.has(id);
 }
 
 function showNextSkillTier(){
   if(!pendingSkillTiers.length)return;
   const tier=pendingSkillTiers.shift();
   const tree=SKILL_TREES[classKey];
-  if(!tree||tier>=tree.length)return;
-  const opts=tree[tier].filter(canLearnSkill);
-  if(!opts.length){
-    if(pendingSkillTiers.length)showNextSkillTier();
-    else showRewardScreen();
-    return;
-  }
-  document.getElementById('ov-title').textContent='Level Up!';
-  document.getElementById('ov-title').style.color='var(--purple)';
-  document.getElementById('ov-sub').textContent=`Choose an upgrade (Tier ${tier+1} of ${tree.length}):`;
+  const title=document.getElementById('ov-title');
+  title.textContent=CLASSES[classKey].name+' · '+TALENT_THEMES[tier];
+  title.style.color='var(--purple)';
+  document.getElementById('ov-sub').textContent=
+    `Level ${TALENT_LEVELS[tier]} · Choose one talent for this run`;
   document.getElementById('ov-grid').innerHTML='';
   document.getElementById('ov-btn').style.display='none';
-  document.getElementById('ov-skill').style.display='flex';
-  const sg=document.getElementById('ov-skill');sg.innerHTML='';
-  const row=document.createElement('div');row.className='skill-row';
-  for(const sk of opts){
-    const card=document.createElement('div');
+  const grid=document.getElementById('ov-skill');
+  grid.style.display='flex';
+  grid.innerHTML='';
+  const path=document.createElement('div');
+  path.className='talent-path';
+  TALENT_LEVELS.forEach((level,index)=>{
+    const step=document.createElement('span');
+    step.className=index===tier?'current':index<tier?'learned':'';
+    step.textContent=level;
+    step.title=TALENT_THEMES[index];
+    path.appendChild(step);
+  });
+  grid.appendChild(path);
+  const row=document.createElement('div');
+  row.className='skill-row';
+  for(const sk of tree[tier]){
+    const card=document.createElement('button');
     card.className='skill-card';
-    card.innerHTML=`<div class="sk-icon">${sk.icon}</div><div class="sk-name">${sk.name}</div><div class="sk-desc">${sk.desc}</div>`;
+    card.innerHTML=`<span class="sk-icon">${sk.icon}</span><span class="sk-name">${sk.name}</span><span class="sk-desc">${sk.desc}</span>`;
     card.onclick=()=>pickSkill(sk,tier);
     row.appendChild(card);
   }
-  sg.appendChild(row);
-  overlayMode='skill';document.getElementById('overlay').style.display='flex';
+  grid.appendChild(row);
+  const chosen=learnedTalents();
+  if(chosen.length){
+    const build=document.createElement('div');
+    build.className='talent-build';
+    build.textContent='Learned · '+chosen.map(skill=>skill.name).join(' · ');
+    grid.appendChild(build);
+  }
+  overlayMode='skill';
+  document.getElementById('overlay').style.display='flex';
 }
 
 function pickSkill(sk,tier){
+  const options=SKILL_TREES[classKey][tier];
+  if(!options.includes(sk)||options.some(option=>skillsTaken.has(option.id)))return;
   skillsTaken.add(sk.id);
   applySkill(sk.id);
-  addLog(`🌟 Skill: ${sk.name}!`,'xp');
+  addLog(`🌟 Talent: ${sk.name}!`,'xp');
   document.getElementById('overlay').style.display='none';
   document.getElementById('ov-skill').style.display='none';
-  buildSpellList();buildBPList();
-  // show next pending tier if any
-  if(pendingSkillTiers.length)setTimeout(showNextSkillTier,300);
-  else showRewardScreen();
+  buildSpellList();
+  buildBPList();
+  updateUI();
+  if(pendingSkillTiers.length)showNextSkillTier();
+  else onSkillsComplete();
 }
 
 function applySkill(id){
-  if(id==="t_mpbig")player.maxMp+=20;
-  if(id==='a_discount'){}// handled in getSpells cost calc
-  if(id==='a_mpbonus'){player.maxMp+=15;addLog('+15 max mana','sys');}
-  if(id==='s_shieldmax'){maxShield=80;}
-  if(id==='s_colossus_passive'){}// passive, handled in enemy turn
-  if(id==='m_buy_cheap'){}// handled in reward screen
-  if(id==='m_goldarmor'){goldArmorAvail=true;}
-  // unlock board powers
-  const unlockMap={
-    w_unlock_smash:'smash',w_unlock_extend:'extend',
-    s_unlock_recolor:'recolor',s_unlock_inject:'inject',
-    a_unlock_delete:'delete',a_unlock_smash:'smash',
-    m_unlock_inject:'inject',m_unlock_recolor:'recolor',
-    wc_unlock_inject:'inject',wc_unlock_delete:'delete',
-    t_unlock_smash:'smash',t_unlock_recolor:'recolor',
-    t_allspells:'allspells',
-  };
-  if(unlockMap[id]&&unlockMap[id]!=='allspells')bpUnlocked.add(unlockMap[id]);
-  if(id==='t_allspells'){buildSpellList();}
+  if(id==='t_mpbig')player.maxMp+=20;
+  if(id==='a_mpbonus')player.maxMp+=15;
+  if(id==='s_shieldmax')maxShield=80;
+  if(id==='m_goldarmor')goldArmorAvail=true;
+  if(id==='sanctum')maxShield+=40;
+  if(id==='resolve'){
+    player.maxHp+=45;
+    player.hp+=45;
+  }
 }
-

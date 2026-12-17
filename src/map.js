@@ -2,7 +2,9 @@
 // ═══════════════════════════════════════════════════════
 //  MAP SYSTEM
 // ═══════════════════════════════════════════════════════
-function generateMap(){
+let world=1;
+function generateMap(keepWorld=false){
+  if(!keepWorld)world=1;
   const layerDefs=[
     ['basic','basic','basic'],   // 0 — starting choice (all basic)
     ['basic','shop','elite'],    // 1
@@ -22,12 +24,12 @@ function generateMap(){
     for(let slot=0;slot<types.length;slot++){
       const nodeType=types[slot];
       const node={id:id++,type:nodeType,layer,slot,slotCount:types.length,edges:[],completed:false,_x:0,_y:0};
-      // Pre-assign enemy for elite nodes so the player can see what they're getting into
-      if(nodeType==='elite'){
-        const elitePool=ENEMY_TEMPLATES.filter(e=>!e.isBoss&&e.type!=='Basic');
-        const tmpl=elitePool[Math.floor(Math.random()*elitePool.length)];
-        node.enemyId=tmpl.id; node.enemyName=tmpl.name; node.enemyArt=tmpl.art;
-        node.enemyType=tmpl.type;
+      // Show the actual opponent and stats before committing to a path.
+      if(nodeType!=='shop'){
+        const pool=nodeType==='boss'?[bossForWorld(world)]:encounterPool(nodeType);
+        const foe=pool[Math.floor(Math.random()*pool.length)];
+        node.enemyId=foe.id;
+        node.foe=foe;
       }
       nodes.push(node);
     }
@@ -66,38 +68,31 @@ function showMapScreen(){
 // Tooltip descriptions for each map node type
 const NODE_MECHANIC_TIPS={
   Standard: 'Straightforward fighter — no special tricks.',
-  Berserker: '⚠️ Goes berserk at low HP — damage spikes!',
+  Berserker: 'Goes berserk during long fights.',
   Armored:   '🛡️ Has an armor shield that absorbs damage first.',
   Caster:    '🔵 Protected by a color shield — match that gem type to break it.',
   Toxic:     '☠️ Poisons you on each attack. Green gems cure stacks.',
-  Drainer:   '🐟 Halves your mana and blocks spells for 2 turns on hit.',
+  Drainer:   '🐟 Halves your mana on hit.',
   Healer:    '🗿 Heals itself every 2 turns without a big match — keep pressure on!',
   Petrifier: '⛰️ Converts gems to stones every 2 turns. Use Smash Stone to clear them.',
-  BOSS:      '🐉 Lays eggs every turn. Clusters of 3+ eggs trigger chain attacks. Clear adjacent gems to crack eggs.',
 };
 function getNodeTooltip(n){
   const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
   const col=typeColors[n.type]||'#c0c8e8';
   const status=n.completed?'<span style="color:#2a4020">✓ Completed</span>':'';
-  if(n.type==='basic'){
-    return `<b style="color:${col}">⚔️ Basic Fight</b> ${status}<br>A filler enemy with no special mechanic.<br>Good for building experience and gold before tougher fights.`;
-  }
   if(n.type==='shop'){
-    return `<b style="color:${col}">🛒 Shop</b> ${status}<br>Browse <b>relics</b> (permanent upgrades),<br><b>consumables</b> (one-time use),<br>and try the <b>Mystery Bag</b> gamble.`;
+    return `<b style="color:${col}">Shop</b> ${status}<br>Buy relics, supplies and new board powers for this run.`;
   }
-  if(n.type==='boss'){
-    const boss=ENEMY_TEMPLATES.find(e=>e.isBoss);
-    const scale=1+n.layer*0.12;
-    return `<b style="color:${col}">👑 Dragon Boss</b> ${status}<br>${Math.floor(boss.maxHp*scale)} HP · ${Math.floor(boss.atk*scale)} ATK · Attacks every ${boss.turns} turns<br><br>${NODE_MECHANIC_TIPS['BOSS']}`;
-  }
-  if(n.type==='elite'&&n.enemyName){
-    const mechanic=NODE_MECHANIC_TIPS[n.enemyType]||'';
-    return `<b style="color:${col}">${n.enemyArt} ${n.enemyName}</b> <span style="font-size:.75rem;color:#4a5070">[Elite]</span> ${status}<br>${mechanic}`;
-  }
-  return `<b style="color:${col}">💀 Elite Fight</b> ${status}<br>A powerful enemy with a unique ability.<br>Higher rewards, higher risk.`;
+  const foe=n.foe;
+  const {hp,atk}=encounterStats(foe,n.type,n.layer);
+  const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
+  return `<b style="color:${col}">${foe.art} ${foe.name}</b> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
 }
 
 function renderMap(){
+  const region=regionForWorld(world);
+  document.getElementById('world-title').textContent=`World ${world} · ${region.name}`;
+  document.getElementById('world-summary').textContent=`${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP · ${player.gold} gold · Boss ${region.boss.name}`;
   const container=document.getElementById('map-graph');
   container.innerHTML='';
   if(!mapData)return;
@@ -231,6 +226,7 @@ function travelToNode(id){
   const unlockBtn=document.getElementById('unlock-btn');
   if(unlockBtn)unlockBtn.style.display='none';
 
+  document.getElementById('map-tooltip').style.display='none';
   currentNodeId=id;
   currentMapDepth=node.layer;
   document.getElementById('screen-map').classList.remove('active');
@@ -245,13 +241,15 @@ function travelToNode(id){
     deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
     baState={mode:null,extSrc:null};
     pShield=0;      // shield resets each fight — earn it fresh
-    player.mp=0;    // mana resets each fight
+
     spellChainBonus=false;
     rerollAvail=true;
     if(skillsTaken.has("t_barrier"))player.barrierMana=0;
     goldArmorAvail=skillsTaken.has('m_goldarmor');
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
+    if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
+    if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();renderAll();buildSpellList();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
@@ -269,77 +267,76 @@ function genMysteryBag(){
   return{cost,prize,winProb};
 }
 
-function showShopScreen(){
-  const owned=relics.map(r=>r.id);
-  const relicPicks=shuffle(RELIC_POOL.filter(r=>!owned.includes(r.id))).slice(0,2);
-  const consPicks=shuffle([...CONSUMABLE_POOL]).slice(0,2);
-  const bag=genMysteryBag();
-  const disc=skillsTaken.has('m_buy_cheap')?4:0;
+const expeditionRelics=[
+  {id:'bastion',icon:'🏰',name:'Gatekeeper',desc:'Start each battle with 12 shield.',cost:66},
+  {id:'spring',icon:'🪬',name:'Spring Charm',desc:'Recover 8 mana on entering each battle.',cost:55},
+  {id:'bounty',icon:'📜',name:'Bounty Seal',desc:'Earn 15 extra gold per elite or boss slain.',cost:45},
+  {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
+];
 
+function shopStock(){
+  const stock=[];
+  const discount=skillsTaken.has('m_buy_cheap')?4:0;
+  const owned=new Set(relics.map(r=>r.id));
+  const unowned=items=>shuffle(items.filter(item=>!owned.has(item.id)));
+  const picks=unowned(RELIC_POOL).slice(0,2).concat(unowned(expeditionRelics).slice(0,1));
+  for(const relic of picks){
+    stock.push({...relic,tag:'Run relic',cost:Math.ceil(relic.cost*1.2)-discount,
+      grant:()=>equipRelic(relic)});
+  }
+  const available=CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag] &&
+    !(item.id==='hpot' && player.hp===player.maxHp) &&
+    !(item.id==='mpot' && player.mp===player.maxMp));
+  for(const item of shuffle(available).slice(0,2)){
+    stock.push({...item,tag:item.kind==='instant'?'Immediate':'Next fight',
+      cost:item.cost,grant:()=>useConsumable(item)});
+  }
+  for(const id of ['extend','recolor','smash','inject']){
+    if(bpUnlocked.has(id))continue;
+    stock.push({...BP_DATA[id],tag:'Run power',cost:id==='extend'?145:115,
+      desc:BP_DATA[id].desc.replace(' (1 use)','')+'. Recharges throughout this run.',
+      grant:()=>{
+        bpUnlocked.add(id);
+        buildBPList();
+      }});
+  }
+  const bag=genMysteryBag();
+  stock.push({icon:'🎲',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
+    desc:`${Math.round(bag.winProb*100)}% chance to win ${bag.prize} gold.`,
+    grant:()=>{
+      const won=Math.random()<bag.winProb;
+      if(won)player.gold+=bag.prize;
+      floatTxt(won?`+${bag.prize} gold`:'Empty bag',won?'#f5c842':'#e84545');
+    }});
+  return stock;
+}
+
+function showShopScreen(){
+  const node=mapData.nodes.find(n=>n.id===currentNodeId);
+  // Buying one item must not reroll the rest of the shop.
+  node.stock??=shopStock();
   document.getElementById('ov-title').textContent='Shop';
   document.getElementById('ov-title').style.color='var(--yellow)';
-  document.getElementById('ov-sub').textContent='You have '+player.gold+' gold. Buy what you need.';
+  document.getElementById('ov-sub').textContent=`${player.gold} gold · ${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP`;
   document.getElementById('ov-btn').textContent='Leave Shop';
   document.getElementById('ov-btn').style.display='inline-block';
   document.getElementById('ov-skill').style.display='none';
   overlayMode='shop';
-
-  const g=document.getElementById('ov-grid');g.innerHTML='';
-
-  function addCard(icon,name,desc,tag,tagColor,cost,onClick){
-    const can=player.gold>=cost;
-    const card=document.createElement('div');card.className='reward-card';
-    card.style.opacity=can?'1':'0.4';card.style.cursor=can?'pointer':'not-allowed';
-    card.innerHTML='<div class="ri">'+icon+'</div><div class="rn">'+name+'</div><div class="rd">'+desc+'</div>'
-      +'<div style="margin-top:5px;font-size:.6rem;color:'+tagColor+';font-style:italic">'+tag+'</div>'
-      +'<div style="margin-top:4px;font-size:.7rem;color:'+(can?tagColor:'#664422')+';font-weight:600">'+(can?'Cost: '+cost+'g':'Need '+cost+'g')+'</div>';
-    if(can)card.onclick=function(){onClick();updateUI();showShopScreen();};
-    g.appendChild(card);
+  const grid=document.getElementById('ov-grid');
+  grid.innerHTML='';
+  for(const item of node.stock){
+    const card=offerCard(item);
+    if(!card.disabled)card.onclick=()=>{
+      if(overlayMode!=='shop'||!node.stock.includes(item)||player.gold<item.cost)return;
+      player.gold-=item.cost;
+      node.stock.splice(node.stock.indexOf(item),1);
+      item.grant();
+      addLog(`Bought ${item.name} for ${item.cost} gold.`,'gold');
+      updateUI();
+      showShopScreen();
+    };
+    grid.appendChild(card);
   }
-
-  for(const r of relicPicks){
-    const cost=Math.max(1,r.cost-disc);
-    (function(relic,rcost){
-      addCard(relic.icon,relic.name,relic.desc,'Permanent relic','#f5c842',rcost,function(){
-        player.gold-=rcost;relics.push(relic);
-        const el=document.getElementById('relic-list');
-        const d=document.createElement('div');d.className='relic';d.tabIndex=0;d.dataset.tip=relic.desc;
-        d.textContent=relic.icon+' '+relic.name;el.appendChild(d);
-        addLog('Bought: '+relic.name+' (-'+rcost+'g)','gold');
-      });
-    })(r,cost);
-  }
-  for(const c of consPicks){
-    const cost=Math.max(1,c.cost-Math.floor(disc/2));
-    (function(cons,ccost){
-      addCard(cons.icon,cons.name,cons.desc,'One-time use','#4ecb71',ccost,function(){
-        player.gold-=ccost;
-        if(cons.id==='hpot'){player.hp=Math.min(player.maxHp,player.hp+40);addLog('+40 HP','heal');floatTxt('+40 HP','#4ecb71');}
-        else{pendingConsumables[cons.flag]=true;addLog(cons.name+' active next fight!','sys');}
-      });
-    })(c,cost);
-  }
-
-  const bagCan=player.gold>=bag.cost;
-  const bagCard=document.createElement('div');bagCard.className='reward-card';
-  bagCard.style.opacity=bagCan?'1':'0.4';
-  bagCard.style.cursor=bagCan?'pointer':'not-allowed';
-  bagCard.style.borderColor='rgba(176,110,243,.35)';
-  bagCard.innerHTML='<div class="ri">🎲</div><div class="rn">Mystery Bag</div>'
-    +'<div class="rd">Pay '+bag.cost+'g — chance to win '+bag.prize+'g</div>'
-    +'<div style="margin-top:5px;font-size:.6rem;color:#b06ef3;font-style:italic">Gamble — odds unknown</div>'
-    +'<div style="margin-top:4px;font-size:.7rem;color:'+(bagCan?'#b06ef3':'#664422')+';font-weight:600">'+(bagCan?'Cost: '+bag.cost+'g':'Need '+bag.cost+'g')+'</div>';
-  if(bagCan)bagCard.onclick=(function(bc,bp,bw){return function(){
-    player.gold-=bc;
-    if(Math.random()<bw){
-      player.gold+=bp;
-      addLog('Mystery Bag: WON '+bp+'g!','gold');floatTxt('+'+bp+'g!','#f5c842');
-    } else {
-      addLog('Mystery Bag: Lost it all...','sys');floatTxt('Lost!','#e84545');
-    }
-    updateUI();showShopScreen();
-  };})(bag.cost,bag.prize,bag.winProb);
-  g.appendChild(bagCard);
+  if(!node.stock.length)document.getElementById('ov-sub').textContent='Sold out';
   document.getElementById('overlay').style.display='flex';
 }
-

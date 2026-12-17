@@ -49,7 +49,7 @@ def play(page, expected_outcome):
         if node["type"] == "shop":
             shops += 1
             assert page.evaluate("overlayMode") == "shop"
-            card = page.locator('#ov-grid .reward-card[style*="pointer"]').first
+            card = page.locator('#ov-grid .reward-card:enabled:not(:last-child)').first
             if card.count():
                 gold = page.evaluate('player.gold')
                 card.click()
@@ -65,8 +65,9 @@ def play(page, expected_outcome):
                     break
             page.wait_for_selector('#overlay:visible')
             print(layer, page.evaluate('[enemy.name, enemy.hp, player.hp, player.level, overlayMode]'))
-            if node['type'] == 'boss' and expected_outcome == 'death':
-                assert page.evaluate('''enemy.isBoss && enemy.hp > 0 && player.hp === 0 &&
+            if page.evaluate('overlayMode') == 'death':
+                assert expected_outcome == 'death'
+                assert page.evaluate('''enemy.hp > 0 && player.hp === 0 &&
                     overlayMode === "death" && transitioning && !resolving &&
                     !mapData.nodes[currentNodeId].completed && !completedNodes.has(currentNodeId)''')
                 assert page.locator('#ov-title').inner_text() == 'You Fell...'
@@ -76,16 +77,22 @@ def play(page, expected_outcome):
             while page.evaluate('overlayMode') == 'skill':
                 page.locator('.skill-card').first.click()
                 page.wait_for_selector('#overlay:visible')
-            if node['type'] == 'boss':
-                assert page.evaluate('''enemy.isBoss && overlayMode === "victory" &&
-                    transitioning && !resolving && completedNodes.has(currentNodeId)''')
-                assert page.locator('#ov-title').inner_text() == 'Dragon Defeated!'
-            else:
-                assert page.evaluate('overlayMode') == 'reward'
+            assert page.evaluate('overlayMode') == 'reward'
+            assert page.locator('#ov-grid .offer-tag', has_text='Free').count() >= 2
         assert page.evaluate('mapData.nodes[currentNodeId].completed')
-        page.locator('#ov-btn').click()
-    assert shops and purchases and fights + shops == 9
-    assert page.evaluate('overlayMode') == expected_outcome
+        heal = page.locator('#ov-grid button', has_text=' health')
+        if node['type'] != 'shop' and heal.count():
+            heal.first.click()
+        else:
+            page.locator('#ov-btn').click()
+    if expected_outcome == 'victory':
+        assert shops and purchases and fights + shops == 9
+        assert page.evaluate("world === 2 && currentNodeId === null && isHeroUnlocked('merchant')")
+        page.locator('#screen-map .pause-button').click()
+        page.locator('#leave-run').click()
+        page.locator('#end-run').click()
+    else:
+        assert page.evaluate('overlayMode') == 'death'
     assert page.evaluate('killCount') == fights - int(expected_outcome == 'death')
     print(f'Boss fight ended in player {expected_outcome}, {fights} fights, {swaps} swaps, {shops} shops, {purchases} purchases')
 
@@ -145,6 +152,6 @@ def verify_run(browser, seed, outcome):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
-    verify_run(browser, 4321, 'death')
-    verify_run(browser, 2, 'victory')
+    verify_run(browser, 12, 'death')
+    verify_run(browser, 6, 'victory')
     browser.close()

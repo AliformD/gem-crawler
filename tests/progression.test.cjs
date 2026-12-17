@@ -21,19 +21,24 @@ function game(raw=null){
   return {run,stored:()=>raw};
 }
 
-test('the first skill at level four opens tier one',()=>{
+test('the first talent opens at level three, after 50 total XP',()=>{
   const {run}=game();
-  assert.equal(run('checkLevelUp(); pendingSkillTiers[0]'),0);
+  assert.equal(run('player.xp=49;checkLevelUp(); pendingSkillTiers.length'),0);
+  assert.equal(run('player.xp++;checkLevelUp(); pendingSkillTiers[0]'),0);
+  assert.equal(run('player.level'),3);
 });
 test('last skill returns to rewards',()=>{
   const {run}=game();
   assert.equal(run("pickSkill(SKILL_TREES.warlord[0][0],0); overlayMode"),'reward');
 });
-test('dragon completes the last node and ends the run even with a skill pending',()=>{
+test('dragon records the world clear and offers pending skills before rewards',()=>{
   const {run}=game();
-  run(`currentNodeId=1;mapData={nodes:[{id:1,type:'boss'}]};
+  run(`let world=1;
+       showNextSkillTier=()=>overlayMode='skill';
+       currentNodeId=1;mapData={nodes:[{id:1,type:'boss'}]};
        enemy={name:'Dragon',xp:10,gold:15,maxHp:200};enemyDefeated()`);
-  assert.equal(run('overlayMode'),'victory');
+  assert.equal(run('overlayMode'),'skill');
+  assert.equal(run('gcMeta.bestWorld'),1);
   assert.ok(run('completedNodes.has(1)'));
 });
 test('corrupt saves survive without blocking play or being overwritten',()=>{
@@ -61,8 +66,28 @@ test('Execute heals after a killing blow',()=>{
   assert.equal(run('player.hp'),65);
 });
 
-test('a tier already unlocked by purchases cannot block rewards',()=>{
+test('shop powers do not remove talent choices for any class',()=>{
   const {run}=game();
-  assert.equal(run(`bpUnlocked=new Set(['smash','extend']);
-    pendingSkillTiers=[2];showNextSkillTier();overlayMode`),'reward');
+  assert.ok(run(`bpUnlocked=new Set(['smash','extend','delete','inject','recolor']);
+    Object.values(SKILL_TREES).every(tree=>tree.length===9 &&
+      tree.every(tier=>tier.filter(canLearnSkill).length===3) &&
+      tree.flat().every(skill=>!skill.id.includes('_unlock_')) &&
+      new Set(tree.flat().map(skill=>skill.id)).size===27)`));
+});
+
+test('late players can reach all nine talent tiers in order without repeats',()=>{
+  const {run}=game();
+  assert.equal(run('player.xp=1890;checkLevelUp();player.level'),19);
+  assert.equal(run('pendingSkillTiers.join()'),'0,1,2,3,4,5,6,7,8');
+  assert.equal(run('nextTalentLevel()'),null);
+  assert.equal(run('player.xp=1000;checkLevelUp();pendingSkillTiers.length'),9);
+});
+
+test('a tier grants exactly one talent and the menu lists only that choice',()=>{
+  const {run}=game();
+  run(`classKey='templar';
+       pickSkill(SKILL_TREES.templar[0][1],0);
+       pickSkill(SKILL_TREES.templar[0][0],0);`);
+  assert.equal(run('learnedTalents().map(t=>t.name).join()'),'Capacitor');
+  assert.equal(run('player.maxMp'),30);
 });

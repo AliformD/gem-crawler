@@ -3,6 +3,9 @@
 //  INIT / START
 // ═══════════════════════════════════════════════════════
 function startGame(cls){
+  const practice=document.getElementById('class-practice')?.checked===true;
+  if(!practice&&!isHeroUnlocked(cls))return;
+  practiceMode=practice;
   classKey=cls; classData=CLASSES[cls];
   document.getElementById('relic-list').innerHTML='';
   document.getElementById('log-box').innerHTML='';
@@ -21,7 +24,9 @@ function startGame(cls){
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
 
   // Apply meta-progression bonuses
-  gcMeta=loadMeta();
+  gcMeta=practiceMode?freshHero():loadMeta(cls);
+  runStartShards=gcMeta.shards;
+  runStartXP=gcMeta.lifetimeXP;
   metaAtk  =(gcMeta.upg.atk  ||0);
   metaXp   =(gcMeta.upg.xp   ||0);
   metaGold =(gcMeta.upg.gold ||0);

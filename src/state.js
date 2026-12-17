@@ -37,35 +37,140 @@ let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoos
 let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────
+// Each hero owns a wallet, permanent bonuses and a record of completed worlds.
+const HERO_GATES={merchant:'warlord',wildcard:'arcanist',templar:'sentinel'};
+const PROFILE_KEY='gc_classes_v1';
 const META_UPGRADES=[
-  {id:'hp',    icon:'❤️', name:'+5 Max HP',      desc:'All classes start with 5 more HP per purchase',     cost:20},
-  {id:'atk',   icon:'⚔️', name:'+1 Red Dmg',     desc:'+1 damage per red gem per purchase',                cost:25},
-  {id:'xp',    icon:'🔮', name:'+1 XP/gem',       desc:'+1 XP per purple gem per purchase',                 cost:15},
-  {id:'gold',  icon:'✨', name:'+1 Gold/gem',      desc:'+1 gold per yellow gem per purchase',               cost:15},
-  {id:'mana',  icon:'💧', name:'+1 Mana/gem',      desc:'+1 mana per blue gem per purchase',                 cost:20},
-  {id:'lvlhp', icon:'⬆️', name:'+2 HP on Level',  desc:'+2 extra HP gained on each level-up per purchase',  cost:20},
+  {id:'hp',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
+  {id:'atk',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
+  {id:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
+  {id:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
+  {id:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
+  {id:'lvlhp',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
 ];
 let storageAvailable=true;
-function loadMeta(){
+let practiceMode=false;
+let runStartShards=0,runStartXP=0;
+let lastProfileSave=null;
+
+function freshHero(){
+  return {shards:0,upg:{},bestWorld:0,lifetimeXP:0};
+}
+
+function validCount(value){
+  return Number.isSafeInteger(value)&&value>=0;
+}
+
+function validWallet(wallet){
+  return validCount(wallet?.shards)&&wallet.upg&&typeof wallet.upg==='object'&&!Array.isArray(wallet.upg)
+    &&META_UPGRADES.every(({id})=>!(id in wallet.upg)||validCount(wallet.upg[id]));
+}
+
+function upgradeCost(upgrade,level){
+  return upgrade.cost+Math.floor(level*upgrade.cost/2);
+}
+
+// Sum base + floor(base * level / 2) for all purchased levels, including odd costs.
+function upgradeSpend(wallet,price='cost'){
+  return META_UPGRADES.reduce((sum,upgrade)=>{
+    const levels=wallet.upg[upgrade.id]||0;
+    const base=upgrade[price];
+    const growth=base*levels*(levels-1)/4;
+    const rounding=base%2 ? Math.floor(levels/2)/2 : 0;
+    return sum+base*levels+growth-rounding;
+  },0);
+}
+
+function readProfile(){
+  const empty={heroes:{},legacy:0};
   try{
-    const raw=localStorage.getItem('gc_meta');
-    if(raw===null)return {shards:0,upg:{}};
-    const data=JSON.parse(raw);
-    const valid=n=>Number.isSafeInteger(n)&&n>=0;
-    if(!valid(data.shards)||!data.upg||typeof data.upg!=='object'||Array.isArray(data.upg)
-       ||META_UPGRADES.some(({id})=>id in data.upg&&!valid(data.upg[id])))throw Error('Invalid upgrades');
-    return data;
+    lastProfileSave=localStorage.getItem(PROFILE_KEY);
+    if(lastProfileSave!=null){
+      const data=JSON.parse(lastProfileSave);
+      if(!validCount(data.legacy)||!data.heroes||typeof data.heroes!=='object'||Array.isArray(data.heroes)
+        ||!Object.values(data.heroes).every(hero=>validWallet(hero)&&validCount(hero.bestWorld)&&Number.isFinite(hero.lifetimeXP)&&hero.lifetimeXP>=0)){
+        throw Error('Invalid class profile');
+      }
+      return data;
+    }
+    // Leave the old save intact. Its full value can be claimed once by one hero.
+    const legacy=localStorage.getItem('gc_meta');
+    if(legacy==null)return empty;
+    const old=JSON.parse(legacy);
+    if(!validWallet(old))throw Error('Invalid legacy wallet');
+    const amount=old.shards+upgradeSpend(old,'legacy');
+    if(!validCount(amount))throw Error('Invalid legacy balance');
+    return {heroes:{},legacy:amount};
   }catch{
     storageAvailable=false;
-    return {shards:0,upg:{}};
+    return empty;
   }
 }
-function saveMeta(){
-  if(!storageAvailable)return;
-  try{localStorage.setItem('gc_meta',JSON.stringify(gcMeta));}
-  catch{storageAvailable=false;}
+
+const profile=readProfile();
+function loadMeta(key=classKey){
+  return profile.heroes[key]??=freshHero();
 }
 let gcMeta=loadMeta();
+
+function saveMeta(){
+  if(!storageAvailable||practiceMode)return;
+  try{
+    // Never overwrite progress saved by a different game tab.
+    if(localStorage.getItem(PROFILE_KEY)!==lastProfileSave)throw Error('Save changed');
+    const next=JSON.stringify(profile);
+    localStorage.setItem(PROFILE_KEY,next);
+    lastProfileSave=next;
+  }catch{storageAvailable=false;}
+}
+
+function isHeroUnlocked(key){
+  const required=HERO_GATES[key];
+  return !required||profile.heroes[required]?.bestWorld>=1;
+}
+
+function recordBossWin(world){
+  if(practiceMode||world<=gcMeta.bestWorld)return '';
+  const unlock=Object.keys(HERO_GATES).find(key=>HERO_GATES[key]===classKey&&!isHeroUnlocked(key));
+  gcMeta.bestWorld=world;
+  saveMeta();
+  return unlock?CLASSES[unlock].name:'';
+}
+
+function recordClassXP(amount){
+  if(practiceMode||!Number.isFinite(amount)||amount<=0)return;
+  gcMeta.lifetimeXP=Math.round((gcMeta.lifetimeXP+amount)*100)/100;
+  saveMeta();
+}
+
+function spendShards(key,id){
+  const upgrade=META_UPGRADES.find(item=>item.id===id);
+  if(!upgrade||practiceMode||!isHeroUnlocked(key))return;
+  const hero=loadMeta(key);
+  const level=hero.upg[id]||0;
+  const cost=upgradeCost(upgrade,level);
+  if(hero.shards<cost)return;
+  hero.shards-=cost;
+  hero.upg[id]=level+1;
+  saveMeta();
+}
+
+function refundUpgrades(key){
+  if(practiceMode)return;
+  const hero=loadMeta(key);
+  hero.shards+=upgradeSpend(hero);
+  hero.upg={};
+  saveMeta();
+}
+
+function claimLegacy(key){
+  if(practiceMode||!isHeroUnlocked(key)||!profile.legacy)return;
+  loadMeta(key).shards+=profile.legacy;
+  profile.legacy=0;
+  saveMeta();
+}
+
+
 // Module-level meta bonus vars (applied in startGame)
 let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;
 

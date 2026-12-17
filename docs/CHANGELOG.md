@@ -1,3 +1,9 @@
+# Expedition playtest
+
+Added a pause menu, practice, class wallets and refunds, career ranks, three boss-based hero unlocks and nine three-way talent tiers. Spells preserve combos and mana carries forward. Shop purchases are separate from free battle rewards, with a 2% chance of an extra trade. Four regions repeat with progressively stronger enemies.
+
+The previous shared save remains under `gc_meta`. Class records use `gc_classes_v1`. Reopening an older build reads its original save and cannot see new progress.
+
 # Revival stability pass
 
 - Score orthogonally connected matches of one color separately. Each group gets its own shape, shards and color effects. A wave advances combo once if any group qualifies. Swept gems get base effects. White sweep obstacle geometry is unchanged.
