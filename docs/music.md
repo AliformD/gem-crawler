@@ -11,7 +11,7 @@ The direction is Dragon Quest XI: a real orchestra, strings in front, brass for 
 | village | Village | 84, in three | G major | Harp and plucked strings with one player at a time: clarinet, oboe, flute, one violin. No brass, no drums |
 | shop | Shops | 104 | F major | Plucked strings and woodwinds |
 | rest | Campsites and upgrades | 66 | F major | Harp, clarinet and one violin |
-| fight | Regular fights | 112 | B minor, then D major | A light trot under horns and violins. Halfway it plays the title theme |
+| fight | Regular fights | 112 | B minor, then D major | A light trot under horns and violins, with trumpet calls between the phrases and warm trombones. Halfway it plays the title theme |
 | boss | Bosses | 146 | D minor | High strings that never rest, low brass, a quiet break, then one step higher |
 
 ## How loud and wild a song may be
@@ -42,7 +42,7 @@ Suno can take a song and play it again in another style while keeping the tune. 
 | village | Small live ensemble, slow gentle waltz, harp and pizzicato strings, clarinet, oboe and solo violin take turns, cosy quiet village afternoon, no brass, no drums, 84 bpm, instrumental |
 | shop | Live pizzicato strings, clarinet, bassoon and flute, playful and friendly, light, 104 bpm, instrumental |
 | rest | Solo harp, solo violin and clarinet, very soft strings, calm night by a fire, 66 bpm, instrumental |
-| fight | Live orchestra, light adventurous skirmish music, trotting short strings, French horn melody, warm hopeful middle part, restrained, minor key, 112 bpm, instrumental |
+| fight | Live orchestra, light adventurous skirmish music, trotting short strings, French horn melody, bright trumpet calls, warm trombones, hopeful middle part, restrained, minor key, 112 bpm, instrumental |
 | boss | Live symphony orchestra, tense boss battle, relentless high string ostinato, powerful low brass, timpani, sudden quiet breakdown, minor key, 146 bpm, instrumental |
 
 Leave the names of other games and composers out of the description.

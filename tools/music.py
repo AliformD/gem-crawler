@@ -437,13 +437,15 @@ def rest():
 
 MARCH = ['3:1.5 4:.5 5:2', '8:1.5 7:.5 5:2', '6:1.5 7:.5 8:2', '7:1.5 6:.5 5:2', '4:1 5:.5 6:.5 8:2', '7:1 8:.5 7:.5 5:2', '6:1 5:1 4:1 6:1', '5:3 r:1']
 MARCH_CHORDS = ['1.3.5/1', '3.5.7/7', '6.1.3/6', '3.5.7/3', '4.6.1/4', '3.5.7/3', '4.6.1/4', '5.1.2/5:2 5.#7.2/5:2']
-MARCH_UNDER = ['1:2 3:2', '2:2 3:2', '1:2 3:2', '3:2 2:2', '1:2 4:2', '3:4', '4:2 1:2', '2:2 #7:2']
+MARCH_UNDER = ['1:2 3:2', '0:2 3:2', '1:2 3:2', '3:2 2:2', '1:2 4:2', '3:4', '4:2 1:2', '2:2 #7:2']
+CALLS = ['r:4', 'r:2 5:.5 5:.5 7:1', 'r:4', 'r:2 3:.5 3:.5 7:1', 'r:2 4:.5 4:.5 8:1', 'r:2 5:.5 5:.5 7:1', '8:3 r:1', 'r:2 4:.5 4:.5 7:1']
 GALLOP = '0 1 1 2 0 1 1 2'.split()
 
 
 def fight():
     """A skirmish on the road: the theme in minor, with the sun coming out halfway.
-    Lighter than the boss on purpose. No cymbals, no low brass tune, no restless high strings."""
+    Horns and trumpets carry it. Lighter than the boss on purpose: no cymbals, no low brass
+    tune, no restless high strings."""
     song = Song(112, 4, 59, 48, 'minor', seed=17)
     low = ((60, 71), (55, 66), (50, 61))
 
@@ -453,12 +455,16 @@ def fight():
     ready = ['1.3.5/1', '1.3.5/1', '6.1.3/1', '5.1.2/1']
     trot(0, ready, .44, -.08)
     song.timpani(0, 4, [0], '1', .24)
-    song.tune('horns', 2, ['r:2 3:1.5 4:.5', '5:3 r:1'], .36, 0)
-    song.tune('horns', 4, MARCH, .5)
+    song.tune('horns', 0, ['1:4', '1:2 1:.5 1:.5 3:1', '5:3 3:1', '5:3 r:1'], .46)
+    song.tune('horns', 4, MARCH, .58)
+    song.pad('trombones trombones', 8, MARCH_CHORDS[4:], .34, ((52, 62), (45, 55)))
     trot(4, MARCH_CHORDS)
     song.timpani(4, 8, [0], '1', .24)
     song.tune('violins', 12, MARCH[:7] + ['7:3 r:1'], .56)
-    song.tune('horns', 12, MARCH_UNDER[:7] + ['2:3 r:1'], .38)
+    song.tune('horns', 12, MARCH_UNDER[:7] + ['2:3 r:1'], .5)
+    # Trumpets answer whenever the tune holds a note.
+    song.tune('trumpets', 12, CALLS, .56)
+    song.pad('trombones trombones', 12, MARCH_CHORDS[:7] + ['7.2.4/7'], .34, ((52, 62), (45, 55)))
     trot(12, MARCH_CHORDS[:7] + ['7.2.4/7'], .36)
     song.figure('violins2', 12, MARCH_CHORDS[:7] + ['7.2.4/7'], '. 2 . 1'.split(), 1, .3, low, 'short')
     song.timpani(12, 8, [0, 2], '1', .26)
@@ -467,13 +473,17 @@ def fight():
     song.mode = 'major'
     song.tune('violins', 20, THEME, .6)
     song.tune('cellos', 20, THEME, .46, -1)
-    song.tune('horns', 20, UNDER, .42, -1)
+    song.tune('horns', 20, UNDER, .52, -1)
+    song.tune('trumpets', 24, THEME[4:], .46)
+    song.pad('trombones trombones', 20, THEME_CHORDS, .36, ((52, 62), (45, 55)), grow=.08)
+    song.bass('tuba', 20, THEME_CHORDS, '0:1', .36)
     song.figure('violas violins2', 20, THEME_CHORDS, '0 1 2 1 0 1 2 1'.split(), .5, .34, ((62, 73), (57, 67), (50, 62)), 'short')
     song.bass('basses', 20, THEME_CHORDS, '0:1.8 2:1.8', .4)
     # A breath behind the shields.
     song.tune('oboe', 28, SKY[:4], .44)
     song.tune('flute', 32, SKY[4:6], .46)
     song.pad(STRINGS3, 28, SKY_CHORDS[:6], .24, low)
+    song.pad('horns', 28, SKY_CHORDS[:6], .3, ((50, 62),))
     song.bass('cellos basses', 28, SKY_CHORDS[:6], '0:.8 2:.8', .34, 'pluck')
     song.figure('harp', 28, SKY_CHORDS[:6], '0 1 2 3 4 3 2 1'.split(), way='pluck', strength=.36)
     song.key(-3)
@@ -482,20 +492,23 @@ def fight():
     song.tune('flute', 34, ['6:1 8:3', '9:2 #7:2'], .46)
     song.pad(STRINGS3, 34, back, .28, low, grow=.06)
     trot(34, back, .28, .08)
+    song.tune('horns', 34, ['1:4', '2:2 #7:2'], .4, 0, grow=.12)
     song.roll(35, 2, '5', .3)
     song.tune('violins', 36, MARCH, .62)
-    song.tune('horns', 36, MARCH, .5)
-    song.tune('trumpets', 40, ['r:4', '3:2 5:2', '4:4', '2:2 #7:1 r:1'], .43)
-    song.pad('trombones', 36, MARCH_CHORDS, .28, ((47, 59),))
+    song.tune('horns', 36, MARCH, .62)
+    song.tune('trumpets', 36, CALLS[:4] + MARCH[4:], .5)
+    song.pad('trombones trombones', 36, MARCH_CHORDS, .42, ((52, 62), (45, 55)))
+    song.bass('tuba', 36, MARCH_CHORDS, '0:1', .4)
     song.figure('violins2', 36, MARCH_CHORDS, '. 2 . 1'.split(), 1, .34, low, 'short')
     trot(36, MARCH_CHORDS, .4)
     song.timpani(36, 8, [0, 2], '1', .3)
     # Steps back to the trot it started with.
     away = ['6.1.3/6', '4.6.1/4', '1.3.5/1', '5.1.2/1']
     trot(44, away, .42, -.1)
-    song.pad('violins2 horns', 44, away, .48, ((57, 69), (52, 62)), grow=-.3)
-    song.tune('violins', 44, ['3:1.5 4:.5 5:2', '6:4'], .58, 0, grow=-.12)
-    song.tune('clarinet', 46, ['5:1.5 4:.5 3:2', '2:3 r:1'], .4)
+    song.pad('violins2 violas', 44, away, .48, ((57, 69), (52, 62)), grow=-.3)
+    song.tune('violins horns', 44, ['3:1.5 4:.5 5:2', '6:4'], .56, 0, grow=-.12)
+    song.pad('trombones trombones', 44, away[:2], .38, ((52, 62), (45, 55)), grow=-.12)
+    song.tune('horns', 46, ['5:1.5 4:.5 3:2', '2:3 r:1'], .4)
     return song
 
 

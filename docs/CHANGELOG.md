@@ -4,7 +4,7 @@
 - A new theme runs through every song. It is slower and led by strings on the title, map and village. The boss song has restless high strings, low brass and a quiet break in the middle.
 - Songs are 88 to 128 seconds long before they repeat, up from 45 to 70, with several different parts each.
 - Songs wind down before they repeat, so there is no jump from full orchestra to quiet.
-- Regular fights have a lighter song than bosses, and the village has a slow, quiet one.
+- Regular fights have a lighter song than bosses, led by horns and trumpets, and the village has a slow, quiet one.
 
 # Cards come in during a fight
 
