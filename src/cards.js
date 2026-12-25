@@ -221,6 +221,8 @@ function addCombo(amount){
 }
 // Everything that waits for the combo to pass a milestone.
 function comboGrew(before){
+  best('bestCombo',combo);
+  for(const step of [5,10,20])if(before<step&&combo>=step)count(`combo${step}s`);
   if(combo>=UNLOCK_COMBO)unlockHero('wildcard');
   if(skillsTaken.has('omen')&&Math.floor(combo/5)>Math.floor(before/5))drawCards(1);
 }
@@ -250,6 +252,7 @@ function randomCards(count,rarities=[1,1,1,2,2,3]){
 const handLimit=()=>HAND_LIMIT+(skillsTaken.has('quick_hands')?2:0);
 function startFightCards(){
   drawPile=shuffle([...classCards,...deck]);
+  startCareerTurn();
   hand=[];
   discardPile=[];
   lasting={};
@@ -286,6 +289,7 @@ function retireCard(id){
 
 // Runs after every enemy turn.
 function startPlayerTurn(){
+  startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
   if(classKey==='arcanist'){
@@ -356,6 +360,8 @@ async function playCard(card){
   const index=hand.indexOf(card);
   if(index<0)return;
   hand.splice(index,1);
+  startAction();
+  count('cards');
   const used=newCard(card.id,card.rank);
   if(info.kind!=='lasting')discardPile.push(used);
 

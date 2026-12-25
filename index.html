@@ -37,6 +37,7 @@
   <div class="run-options">
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
+    <button type="button" class="pause-button" onclick="showCareer()">Career</button>
     <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
     <span id="title-shards" hidden></span>
@@ -278,10 +279,14 @@
     <div class="hero-panel" id="menu-hero"></div>
     <div id="menu-tabs" role="tablist">
       <button type="button" role="tab" data-tab="build">Your build</button>
+      <button type="button" role="tab" data-tab="career">Stats</button>
+      <button type="button" role="tab" data-tab="medals">Achievements</button>
       <button type="button" role="tab" data-tab="settings">Settings</button>
       <button type="button" role="tab" data-tab="dev" id="dev-tab">Dev tools</button>
     </div>
     <div class="menu-panel" data-panel="build" id="menu-build"></div>
+    <div class="menu-panel" data-panel="career" id="menu-career"></div>
+    <div class="menu-panel" data-panel="medals" id="menu-medals"></div>
     <div class="menu-panel" data-panel="settings">
       <h3>Sound</h3>
       <label>Master volume <input id="set-volume" type="range" min="0" max="100"><output id="set-volume-value"></output></label>
@@ -315,6 +320,16 @@
   </div>
 </dialog>
 
+<dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
+  <h2 id="career-heading">Career</h2>
+  <div class="tab-row" role="tablist">
+    <button type="button" role="tab" data-career="stats">Stats</button>
+    <button type="button" role="tab" data-career="medals">Achievements</button>
+  </div>
+  <div id="career-body"></div>
+  <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
 <dialog id="saves-menu" class="panel-menu" aria-labelledby="saves-heading">
   <h2 id="saves-heading">Save Slots</h2>
   <p>Each save has its own heroes, shards and upgrades.</p>
@@ -338,6 +353,7 @@
 <script src="src/cards.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
+<script src="src/career.js"></script>
 <script src="src/saves.js"></script>
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>

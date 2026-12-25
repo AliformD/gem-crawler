@@ -46,6 +46,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
 - Hover over a gem, or press and hold it on a touch screen, to see what it does. Relics, talents and powers explain themselves the same way.
 - The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
+- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 42 achievements. Every save has its own.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
 - Icons are from game-icons.net. See [the credits](docs/CREDITS.md).

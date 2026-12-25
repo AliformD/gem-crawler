@@ -318,6 +318,7 @@ function travelToNode(id){
     buildBoard();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(`${label} Row ${floor}: ${enemy.name}, ${enemy.maxHp} HP`,'sys');
+    hurtBefore=runStats.hurt||0;
     setTurn('your');
     restartHint();
   }

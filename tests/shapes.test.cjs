@@ -13,7 +13,7 @@ async function wave(rows, relics=[], talents=[]){
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,sleep:noop,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
-    showShape:noop,addLog:noop,saveMeta:noop,updateShardUI:noop,updateUI:noop,
+    showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,saveMeta:noop,updateShardUI:noop,updateUI:noop,
     checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',renderBoard:noop,
     sounds:[],playSound:name=>ctx.sounds.push(name)
   });

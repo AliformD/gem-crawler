@@ -9,6 +9,9 @@ function enemyDefeated(){
   resolving=false;
   combo=0;   // cards on the next screens show their plain numbers
   killCount++;playSound('defeat');
+  count('wins');
+  if(player.hp<=10)count('closeWins');
+  if(!(runStats.hurt>hurtBefore))count('cleanWins');
   const node=mapData?.nodes.find(n=>n.id===currentNodeId);
   if(node){
     node.completed=true;
@@ -18,6 +21,8 @@ function enemyDefeated(){
   // Warlord fights are short, so trophies make up for the shards missed on the board.
   if(classKey==='warlord')earnShards(TROPHY_SHARDS);
   const elite=node?.type==='elite'||node?.type==='boss';
+  if(node?.type==='elite')count('strongWins');
+  if(node?.type==='boss')count('bossWins');
   const xp=enemy.xp+(relics.some(r=>r.id==='scholar')?12:0);
   player.xp+=xp;
   recordClassXP(xp);
@@ -134,17 +139,23 @@ function finishRun(won,title='You Fell...',news=''){
   transitioning=true;
   resolving=false;
   const row=floor;
+  best('bestRow',(world-1)*15+row);
+  const stats=runStats;
   const shards=gcMeta.shards-runStartShards;
   const xp=Math.floor(gcMeta.lifetimeXP-runStartXP);
+  bankRun();
   forgetRun();
+  checkAchievements();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:won?'New Run':'Try Again',
     text:news||(row>=8?`So close. You reached row ${row} of 15.`:`You reached row ${row} of 15.`)});
   const facts=[['map',`World ${world}, row ${row}`,'Reached'],['level',player.level,'Level'],['wins',killCount,'Wins'],
-    ['shards',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',`+${xp}`,'Career XP'],['score',score.toLocaleString(),'Score']];
+    ['shards',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',`+${xp}`,'Career XP'],['score',score.toLocaleString(),'Score'],
+    ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],['heavy_strike',number(stats.bestTurn||0),'Best turn'],['jewel',number(stats.gems||0),'Gems cleared']];
+  const medals=runAchievements.map(item=>`<div class="found-hero">${itemArt(item)} <strong>${item.name}</strong> earned</div>`).join('');
   const found=heroesFound.map(key=>`<div class="found-hero">${art(key)} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
   document.getElementById('ov-extra').innerHTML=`<div class="run-facts">${facts.map(([icon,value,name])=>
-    `<div><span aria-hidden="true">${art(icon)}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}`;
+    `<div><span aria-hidden="true">${art(icon)}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}${medals}`;
 }
 
 function overlayAction(){

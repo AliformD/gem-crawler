@@ -46,6 +46,7 @@ async function play(seed, cls, o) {
     finishRun =
       noop;
   playSound = cardEffect = restartHint = kitTile = noop;
+  checkAchievements = noop;
   let shuf = 0;
   setTurn = (t) => {
     if (t === 'your' && checkForDeadBoard()) shuf++;

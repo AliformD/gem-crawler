@@ -36,6 +36,8 @@ async function doSwap(r1,c1,r2,c2){
     renderBoard();resolving=false;setTurn('your');addLog('No match — swap undone.');return;
   }
   movesLeft--;
+  startAction();
+  count('moves');
   // Convert any Shard gem that stayed on board (wasn't cleared) into a normal gem
   if(_orig1==='D'&&board[r2]&&board[r2][c2]==='D'){const b=['R','B','G','Y','P'];board[r2][c2]=b[Math.floor(Math.random()*5)];}
   if(_orig2==='D'&&board[r1]&&board[r1][c1]==='D'){const b=['R','B','G','Y','P'];board[r1][c1]=b[Math.floor(Math.random()*5)];}
