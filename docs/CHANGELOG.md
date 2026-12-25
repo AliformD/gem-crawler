@@ -13,6 +13,10 @@
 - Songs wind down before they repeat, so there is no jump from full orchestra to quiet.
 - Regular fights have a lighter song than bosses, led by horns and trumpets, and the village has a slow, quiet one.
 
+# Achievements survive a break
+
+- Achievements earned before closing the game in the middle of a run are listed when that run ends.
+
 # Cards come in during a fight
 
 - The first group of 4 or more between enemy attacks draws 1 extra card. Fights still start with 2.

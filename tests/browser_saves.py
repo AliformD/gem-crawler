@@ -44,8 +44,13 @@ def check(browser, width, mobile):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     before = page.evaluate('JSON.stringify([player,deck,currentNodeId,mapData.nodes.map(n=>n.type)])')
     page.locator('.map-node.open').first.click()   # leave in the middle of a stop
+    # The run remembers its achievements, also those earned since the map was last open.
+    page.evaluate("best('bestCombo',5);checkAchievements()")
+    medals = page.evaluate('runAchievements.map(item=>item.id).join()')
+    assert 'wins1' in medals and 'combo5' in medals
     page.reload()
     page.locator('#continue-run').click()
+    assert page.evaluate('runAchievements.map(item=>item.id).sort().join()') == ','.join(sorted(medals.split(',')))
     assert page.evaluate('JSON.stringify([player,deck,currentNodeId,mapData.nodes.map(n=>n.type)])') == before
     page.locator('.map-head .pause-button').click()
     page.locator('#save-quit').click()
