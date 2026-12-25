@@ -51,13 +51,16 @@ def step_of(text):
 
 
 class Song:
-    def __init__(self, tempo, beats, tonic, bars, mode='major', slow=0., seed=1):
+    def __init__(self, tempo, beats, tonic, bars, mode='major', slow=0., settle=0, seed=1):
         self.beats, self.tonic, self.mode, self.bars = beats, tonic, mode, bars
         # A living beat: every eight bars the music breathes out a little.
         pulse = np.full(bars * beats, 60 / tempo)
         for bar in range(7, bars, 8):
             last = (bar + 1) * beats
             pulse[last - beats:last] *= np.linspace(1 + slow * .3, 1 + slow, beats)
+        # The last bars slow down, for songs that come to rest before they repeat.
+        if settle:
+            pulse[-settle * beats:] *= np.linspace(1, 1.22, settle * beats)
         self.clock = np.concatenate([[0], np.cumsum(pulse)])
         self.random = np.random.default_rng(seed)
         self.notes, self.hits = [], []
@@ -227,7 +230,7 @@ STRINGS3 = 'violins2 violas cellos'
 
 def title():
     """A hero comes home. Warm strings lead, horns answer, brass only at the top."""
-    song = Song(80, 4, 62, 36, slow=.1, seed=3)
+    song = Song(80, 4, 62, 42, slow=.1, settle=4, seed=3)
     song.pad(STRINGS3, 0, ['1.3.5/1', '4.6.1/1', '1.3.5/1', '5.1.2/5:2 5.7.2/5:2'], .3)
     song.bass('basses', 0, ['1.3.5/1', '4.6.1/1', '1.3.5/1', '5.7.2/5'], strength=.32)
     song.figure('harp', 0, ['1.3.5/1', '4.6.1/1', '1.3.5/1', '5.1.2/5:2 5.7.2/5:2'], '0 1 2 3 4 3 2 1'.split(), way='pluck', strength=.45)
@@ -262,6 +265,15 @@ def title():
     song.timpani(28, 1, [0], '1', .45)
     song.timpani(34, 1, [0, 2], '5', .4)
     song.timpani(35, 1, [0], '1', .42)
+    # The players leave one by one, until only the harp is left to start again.
+    home = ['4.6.1/1', '1.3.5/1', '4.6.1/4', '5.1.2/5:2 5.7.2/5:2', '1.3.5/1', '1.3.5/1']
+    song.pad(STRINGS3, 36, home, .58, ((57, 69), (54, 64), (48, 59)), grow=-.42)
+    song.figure('harp', 36, home[:5], '0 1 2 3 4 3 2 1'.split(), way='pluck', strength=.42, grow=-.08)
+    song.bass('basses', 36, home[:2], strength=.42)
+    song.bass('basses', 38, home[2:5], strength=.26)
+    song.tune('horns', 36, ['6:1.5 7:.5 8:2', '5:4'], .58, -1, grow=-.14)
+    song.tune('clarinet', 38, ['6:1.5 5:.5 4:2', '5:2 2:2'], .4, grow=-.06)
+    song.tune('violins', 40, ['3:4', 'r:4'], .24)
     return song
 
 
@@ -274,7 +286,7 @@ DUSK_CHORDS = ['6.1.3/6', '3.#5.7/#5', '6.1.3/6', '2.4.6/4:2 3.#5.7/3:2', '4.6.1
 
 def map_():
     """A palace hall: strings in long lines over a walking bass."""
-    song = Song(76, 4, 58, 34, slow=.08, seed=5)
+    song = Song(76, 4, 58, 36, slow=.08, seed=5)
     walk = '0:1 v1:1'
     song.pad('violins2 violas', 0, COURT_CHORDS, .3, ((58, 69), (51, 63)))
     song.tune('violins', 0, COURT, .46)
@@ -299,65 +311,59 @@ def map_():
     song.bass('cellos basses', 24, END_CHORDS, '0:2 v2:2', .44)
     song.timpani(24, 1, [0], '1', .32)
     song.timpani(31, 1, [0], '1', .32)
-    tail = ['4.6.1/1', '5.1.2/1:2 5.7.2/7:2']
-    song.pad(STRINGS3, 32, tail, .32)
+    tail = ['4.6.1/1', '1.3.5/1', '2.4.6/4', '5.1.2/5:2 5.7.2/5:2']
+    song.pad(STRINGS3, 32, tail, .38, grow=-.08)
     song.bass('basses', 32, tail, '0:1', .32)
-    song.tune('clarinet', 32, ['6:1.5 7:.5 8:2', '9:1.5 8:.5 7:2'], .4)
+    song.tune('clarinet', 32, ['6:1.5 7:.5 8:2', '5:3 3:1', '4:1.5 5:.5 6:2', '5:2 2:2'], .42, grow=-.04)
     return song
 
 
-def in_three(bars):
-    """The theme as a slow dance: long notes lose a beat."""
-    return [bar.replace('5:2', '5:1').replace('8:2', '8:1') for bar in bars]
-
-
-VILLAGE = ['3:1.5 4:.5 5:1', '8:1.5 7:.5 5:1', '6:1 7:.5 8:.5 6:1', '5:2 3:1', '4:1 5:.5 6:.5 4:1', '5:1 3:1 8:1', '7:1 6:.5 5:.5 4:1', '3:.5 2:2.5']
-VILLAGE_END = VILLAGE[:4] + ['4:1 6:1 8:1', '10:1.5 9:.5 8:1', '9:1 8:.5 7:.5 5:1', '8:3']
-VILLAGE_CHORDS = THEME_CHORDS[:7] + ['5.7.2/5']
-GREEN = ['6:1 5:.5 6:.5 8:1', '7:1 6:.5 7:.5 5:1', '6:1 5:.5 4:.5 3:1', '4:1 3:1 2:1', '3:1 4:.5 5:.5 6:1', '7:1 8:.5 9:.5 10:1', '11:1 10:.5 9:.5 8:1', '7:1 9:1 5:1']
-SLOW3 = ['3:3', '2:3', '3:3', '5:3', '6:3', '5:3', '4:3', '2:3']
-SLOW3_END = SLOW3[:4] + ['6:3', '6:3', '4:3', '3:3']
+HEARTH = ['3:1 4:1 5:1', '8:2 5:1', '6:2 5:.5 4:.5', '3:3', '4:1 5:1 6:1', '5:2 3:1', '4:1.5 3:.5 2:1', '2:3']
+HEARTH_END = HEARTH[:4] + ['4:1 5:1 6:1', '8:2 6:1', '5:1.5 4:.5 2:1', '1:3']
+HEARTH_CHORDS = ['1.3.5/1', '1.3.5/3', '4.6.1/4', '1.3.5/1', '2.4.6/2', '1.3.5/3', '2.4.6/4', '5.7.2/5']
+HEARTH_CLOSE = HEARTH_CHORDS[:4] + ['2.4.6/4', '6.1.3/6', '5.7.2.4/5', '1.3.5/1']
+HEARTH_UNDER = ['1:3', '3:3', '1:3', '1:3', '2:3', '1:3', '2:3', '0:3']
+MEADOW = ['6:2 8:1', '5:3', '4:1 6:1 5:1', '3:3', '6:1 7:1 8:1', '10:2 8:1', '9:1.5 8:.5 6:1', '7:3']
+MEADOW_CHORDS = ['4.6.1/4', '1.3.5/3', '2.4.6/2', '6.1.3/6', '4.6.1/4', '1.3.5/3', '2.4.6/4', '5.7.2/5']
+MEADOW_UNDER = ['4:3', '3:3', '2:3', '1:3', '4:3', '5:3', '4:3', '2:3']
 
 
 def village():
-    """The same homecoming as a country dance."""
-    song = Song(104, 3, 67, 52, slow=.08, seed=7)
-    low = ((62, 74), (57, 67), (50, 60))
+    """An afternoon with nothing to do: one player at a time over harp and plucked strings."""
+    song = Song(84, 3, 67, 48, slow=.1, seed=7)
+    low = ((60, 71), (55, 66), (50, 60))
+    ripple = '0 1 2 3 2 1'.split()
 
-    def dance(bar, chords, strength=.36):
-        song.bass('basses cellos', bar, chords, '0:1.2', strength + .06, 'pluck')
-        song.figure('violas', bar, chords, '. 0 1'.split(), 1, strength, low, 'pluck')
-        song.figure('violins2', bar, chords, '. 2 2'.split(), 1, strength - .04, low, 'pluck')
-    opening = ['1.3.5/1', '4.6.1/1', '1.3.5/1', '5.7.2/5']
-    dance(0, opening)
-    song.figure('harp', 0, opening, '0 1 2 3 4 3'.split(), way='pluck', strength=.4)
-    song.tune('clarinet', 4, VILLAGE, .5)
-    dance(4, VILLAGE_CHORDS)
-    song.tune('violins', 12, VILLAGE_END, .54)
-    song.tune('flute', 12, VILLAGE_END, .4)
-    song.tune('horns', 12, SLOW3_END, .34, -1)
-    dance(12, END_CHORDS)
-    song.tune('oboe', 20, GREEN[:4], .48)
-    song.tune('flute', 24, GREEN[4:], .5)
-    song.pad(STRINGS3, 20, SKY_CHORDS, .3, low)
-    song.figure('harp', 20, SKY_CHORDS, '0 1 2 3 4 3'.split(), way='pluck', strength=.42)
-    song.bass('basses', 20, SKY_CHORDS, '0:1', .32)
-    song.tune('violins', 28, GREEN, .58, grow=.08)
-    song.tune('cellos', 28, SLOW3, .46, -1)
-    song.pad('violins2 violas horns', 28, SKY_CHORDS, .34, low, grow=.08)
-    song.bass('basses', 28, SKY_CHORDS, '0:1', .38)
-    song.tune('violins', 36, VILLAGE, .62)
-    song.tune('oboe', 36, VILLAGE, .44)
-    song.tune('horns', 36, SLOW3, .42, -1)
-    dance(36, VILLAGE_CHORDS, .42)
-    song.tune('violins', 44, VILLAGE_END, .64)
-    song.tune('flute', 44, VILLAGE_END, .46)
-    song.tune('trumpets', 48, ['6:1 r:2', '3:1.5 4:.5 5:1', '4:3', '3:3'], .32, -1 + 1)
-    song.tune('horns', 44, SLOW3_END, .46, -1)
-    dance(44, END_CHORDS, .44)
-    song.drums('triangle', 36, 16, [0], .4)
-    song.timpani(44, 1, [0], '1', .32)
-    song.timpani(51, 1, [0], '1', .32)
+    def stroll(bar, chords, strength=.32):
+        song.bass('cellos', bar, chords, '0:1.5', strength + .04, 'pluck')
+        song.figure('violas', bar, chords, '. 1 2'.split(), 1, strength - .04, low, 'pluck')
+    opening = ['1.3.5/1', '4.6.1/1', '1.3.5/1', '4.6.1/1']
+    song.figure('harp', 0, opening, ripple, way='pluck', strength=.46)
+    song.bass('cellos', 0, opening, '0:1.5', .36, 'pluck')
+    song.tune('clarinet', 4, HEARTH, .42)
+    song.figure('harp', 4, HEARTH_CHORDS, ripple, way='pluck', strength=.36)
+    song.bass('cellos', 4, HEARTH_CHORDS, '0:1.5', .34, 'pluck')
+    song.tune('oboe', 12, HEARTH_END, .42)
+    song.tune('clarinet', 12, HEARTH_UNDER[:4] + ['2:3', '3:3', '2:3', '1:3'], .28)
+    stroll(12, HEARTH_CLOSE)
+    song.tune('flute', 20, MEADOW, .44)
+    song.pad(STRINGS3, 20, MEADOW_CHORDS, .22, low)
+    song.figure('harp', 20, MEADOW_CHORDS, ripple, way='pluck', strength=.36)
+    song.tune('solo', 28, MEADOW, .46)
+    song.tune('clarinet', 28, MEADOW_UNDER, .3)
+    song.pad('violas cellos', 28, MEADOW_CHORDS, .22, ((55, 66), (48, 58)))
+    stroll(28, MEADOW_CHORDS)
+    song.tune('violins', 36, HEARTH_END, .36)
+    song.tune('flute', 36, HEARTH_END, .3)
+    song.pad('violins2 violas', 36, HEARTH_CLOSE, .22, ((57, 69), (52, 62)))
+    song.figure('harp', 36, HEARTH_CLOSE, ripple, way='pluck', strength=.36)
+    song.bass('cellos', 36, HEARTH_CLOSE, '0:1.5', .36, 'pluck')
+    # The tune wanders off, the harp keeps going.
+    evening = ['4.6.1/1', '1.3.5/1', '2.4.6/4', '5.7.2/5']
+    song.figure('harp', 44, evening, ripple, way='pluck', strength=.4)
+    song.pad('violins2 violas', 44, evening, .18, ((57, 69), (52, 62)), grow=-.12)
+    song.bass('cellos', 44, evening, '0:1.5', .3, 'pluck')
+    song.tune('clarinet', 44, ['6:2 4:1', '5:3', '4:1 3:1 2:1', '2:3'], .32, grow=-.12)
     return song
 
 
@@ -369,7 +375,7 @@ STALL_CHORDS = ['6.1.3/6:2 3.5.7/3:2', '4.6.1/4', '1.3.5/3', '2.4.6/4:2 5.7.2/5:
 
 def shop():
     """A friendly trader: plucked strings and woodwinds."""
-    song = Song(104, 4, 65, 34, slow=.05, seed=11)
+    song = Song(104, 4, 65, 38, slow=.05, seed=11)
     low = ((60, 72), (55, 66), (50, 60))
 
     def bounce(bar, chords, strength=.38):
@@ -392,12 +398,17 @@ def shop():
     song.pad('horns', 26, MARKET_CHORDS, .28, ((53, 65),))
     bounce(26, MARKET_CHORDS, .42)
     song.drums('triangle', 26, 8, [0, 2], .34)
+    # The customers leave and the shop goes quiet again.
+    bounce(34, ['1.3.5/1', '4.6.1/4'], .36)
+    bounce(36, ['2.4.6/2', '5.7.2/5'], .3)
+    song.tune('bassoon', 34, ['3:.5 4:.5 5:1 8:2', '6:3 r:1'], .46, -1)
+    song.tune('clarinet', 36, ['4:.5 5:.5 6:1 4:2', '2:3 r:1'], .38)
     return song
 
 
 def rest():
     """A fire in the dark: harp, one violin and very quiet strings."""
-    song = Song(66, 4, 65, 26, slow=.12, seed=13)
+    song = Song(66, 4, 65, 28, slow=.12, settle=2, seed=13)
     low = ((60, 70), (55, 65), (48, 58))
     harp = '0 1 2 3 4 3 2 1'.split()
     start = ['1.3.5/1', '4.6.1/1']
@@ -417,62 +428,74 @@ def rest():
     song.figure('harp', 18, END_CHORDS, harp, way='pluck', strength=.4)
     song.pad(STRINGS3, 18, END_CHORDS, .26, low)
     song.bass('basses', 18, END_CHORDS, strength=.28)
+    embers = ['4.6.1/1', '1.3.5/1']
+    song.figure('harp', 26, embers, harp, way='pluck', strength=.38, grow=-.06)
+    song.pad(STRINGS3, 26, embers, .22, low, grow=-.06)
+    song.tune('clarinet', 26, ['6:1.5 5:.5 4:2', '3:3 r:1'], .32)
     return song
 
 
-CHARGE = ['3:.5 4:.5 5:1 8:2', '7:.5 8:.5 7:.5 5:.5 6:2', '4:.5 5:.5 6:1 8:1.5 6:.5', '5:3 r:1', '3:.5 4:.5 5:1 10:2', '9:.5 10:.5 9:.5 8:.5 b7:2', '6:1 8:1 9:1.5 8:.5', '8:3 r:1']
-CHARGE_CHORDS = ['1.3.5/1', '5.7.2/7:2 4.6.1/6:2', '4.6.1/4', '1.3.5/5:2 5.7.2/5:2', '1.3.5/1', 'b7.2.4/b7', '4.6.1/4:2 5.7.2/5:2', '1.3.5/1']
-CLASH = ['6:1 8:.5 7:.5 6:1 3:1', '6:1 8:.5 9:.5 8:2', '10:1 9:.5 8:.5 5:2', '9:1 8:.5 7:.5 7:2', '6:1 8:.5 7:.5 6:1 10:1', '11:1 10:.5 9:.5 8:2', '9:.5 8:.5 6:1 4:1 6:1', '7:1.5 8:.5 9:2']
-CLASH_CHORDS = ['6.1.3/6', '4.6.1/4', '1.3.5/3', '5.7.2/5', '6.1.3/6', '4.6.1/4', '2.4.6/2', '5.7.2/5']
+MARCH = ['3:1.5 4:.5 5:2', '8:1.5 7:.5 5:2', '6:1.5 7:.5 8:2', '7:1.5 6:.5 5:2', '4:1 5:.5 6:.5 8:2', '7:1 8:.5 7:.5 5:2', '6:1 5:1 4:1 6:1', '5:3 r:1']
+MARCH_CHORDS = ['1.3.5/1', '3.5.7/7', '6.1.3/6', '3.5.7/3', '4.6.1/4', '3.5.7/3', '4.6.1/4', '5.1.2/5:2 5.#7.2/5:2']
+MARCH_UNDER = ['1:2 3:2', '2:2 3:2', '1:2 3:2', '3:2 2:2', '1:2 4:2', '3:4', '4:2 1:2', '2:2 #7:2']
 GALLOP = '0 1 1 2 0 1 1 2'.split()
 
 
 def fight():
-    """Swords out, spirits high. Busy strings under a broad horn call."""
-    song = Song(126, 4, 62, 52, seed=17)
-    low = ((62, 74), (57, 67), (50, 62))
+    """A skirmish on the road: the theme in minor, with the sun coming out halfway.
+    Lighter than the boss on purpose. No cymbals, no low brass tune, no restless high strings."""
+    song = Song(112, 4, 59, 48, 'minor', seed=17)
+    low = ((60, 71), (55, 66), (50, 61))
 
-    def drive(bar, chords, strength=.36, grow=0.):
+    def trot(bar, chords, strength=.32, grow=0.):
         song.figure('violas', bar, chords, GALLOP, .5, strength, low, 'short', grow)
-        song.figure('violins2', bar, chords, '2 1 2 1 2 1 2 1'.split(), .5, strength - .06, low, 'short', grow)
-        song.bass('cellos basses', bar, chords, '0:.8 1.5:.4 2:.8 3:.8', strength + .08, 'short')
-    drive(0, ['1.3.5/1'] * 4, .28, .1)
-    song.timpani(0, 4, [0, 2.5], '1', .3)
-    song.tune('horns', 4, CHARGE, .56, -1)
-    drive(4, CHARGE_CHORDS)
-    song.timpani(4, 8, [0], '1', .3)
-    song.tune('violins', 12, CHARGE, .6)
-    song.tune('trumpets', 16, CHARGE[4:], .4)
-    song.tune('horns', 12, ['1:2 3:2', '2:2 1:2', '1:4', '3:2 2:2', '3:2 5:2', '4:4', '4:2 5:2', '3:3 r:1'], .42, -1)
-    drive(12, CHARGE_CHORDS, .4)
-    song.drums('snare', 12, 8, [1, 3, 3.5], .32)
-    song.tune('violins', 20, CLASH, .58)
-    song.tune('cellos', 20, CLASH, .5, -1)
-    song.pad('horns trombones', 20, CLASH_CHORDS, .34, ((55, 66), (47, 59)))
-    song.figure('violas violins2', 20, CLASH_CHORDS, '0 1 2 1 0 1 2 1'.split(), .5, .34, low, 'short')
-    song.bass('basses', 20, CLASH_CHORDS, '0:.8 2:.8', .44, 'short')
-    # The fight holds its breath.
-    calm = ['4.6.1/4', '1.3.5/3', '2.4.6/2', '6.1.3/6', '4.6.1/4', '1.3.5/3', '2.4.6/4', '5.1.2/5:2 5.7.2/5:2']
-    song.pad(STRINGS3, 28, calm, .26, low, grow=.14)
-    song.tune('oboe', 28, ['6:2 8:2', '7:1 6:1 5:2', '4:2 6:2', '5:1 4:1 3:2'], .44)
-    song.tune('flute', 32, ['6:2 8:2', '10:1 9:1 8:2', '9:2 11:2', '9:2 7:2'], .46, grow=.1)
-    song.bass('cellos basses', 28, calm, '0:.8 2:.8', .34, 'pluck')
-    song.figure('harp', 28, calm, '0 1 2 3 4 3 2 1'.split(), way='pluck', strength=.4)
-    song.figure('violas', 34, calm[6:], GALLOP, .5, .26, low, 'short', .14)
-    song.roll(35, 4, '5', .4)
-    song.hits.append(('swell', song.at(144), .5))
-    song.tune('violins', 36, CHARGE, .66)
-    song.tune('horns', 36, CHARGE, .56, -1)
-    song.tune('trumpets', 36, ['r:4', 'r:4', '4:2 6:2', '5:3 r:1', '3:2 5:2', '4:4', '4:2 5:2', '5:3 r:1'], .42)
-    song.pad('trombones', 36, CHARGE_CHORDS, .36, ((47, 59),))
-    drive(36, CHARGE_CHORDS, .44)
-    song.drums('snare', 36, 8, [1, 3, 3.5], .36)
-    song.timpani(36, 8, [0, 2.5], '1', .36)
-    song.tune('violins', 44, CLASH, .6)
-    song.tune('horns', 44, ['1:4', '1:2 4:2', '3:2 5:2', '5:2 2:2', '3:4', '4:4', '2:2 4:2', '5:4'], .44, -1)
-    song.pad('trombones trombones', 44, CLASH_CHORDS, .32, ((52, 62), (45, 55)))
-    drive(44, CLASH_CHORDS, .4)
-    song.timpani(51, 1, [0, 1, 2, 3], '5', .34)
+        song.bass('cellos basses', bar, chords, '0:.8 2:.8 3:.8', strength + .06, 'short')
+    ready = ['1.3.5/1', '1.3.5/1', '6.1.3/1', '5.1.2/1']
+    trot(0, ready, .44, -.08)
+    song.timpani(0, 4, [0], '1', .24)
+    song.tune('horns', 2, ['r:2 3:1.5 4:.5', '5:3 r:1'], .36, 0)
+    song.tune('horns', 4, MARCH, .5)
+    trot(4, MARCH_CHORDS)
+    song.timpani(4, 8, [0], '1', .24)
+    song.tune('violins', 12, MARCH[:7] + ['7:3 r:1'], .56)
+    song.tune('horns', 12, MARCH_UNDER[:7] + ['2:3 r:1'], .38)
+    trot(12, MARCH_CHORDS[:7] + ['7.2.4/7'], .36)
+    song.figure('violins2', 12, MARCH_CHORDS[:7] + ['7.2.4/7'], '. 2 . 1'.split(), 1, .3, low, 'short')
+    song.timpani(12, 8, [0, 2], '1', .26)
+    # The same theme as on the title screen, in its own bright key.
+    song.key(3)
+    song.mode = 'major'
+    song.tune('violins', 20, THEME, .6)
+    song.tune('cellos', 20, THEME, .46, -1)
+    song.tune('horns', 20, UNDER, .42, -1)
+    song.figure('violas violins2', 20, THEME_CHORDS, '0 1 2 1 0 1 2 1'.split(), .5, .34, ((62, 73), (57, 67), (50, 62)), 'short')
+    song.bass('basses', 20, THEME_CHORDS, '0:1.8 2:1.8', .4)
+    # A breath behind the shields.
+    song.tune('oboe', 28, SKY[:4], .44)
+    song.tune('flute', 32, SKY[4:6], .46)
+    song.pad(STRINGS3, 28, SKY_CHORDS[:6], .24, low)
+    song.bass('cellos basses', 28, SKY_CHORDS[:6], '0:.8 2:.8', .34, 'pluck')
+    song.figure('harp', 28, SKY_CHORDS[:6], '0 1 2 3 4 3 2 1'.split(), way='pluck', strength=.36)
+    song.key(-3)
+    song.mode = 'minor'
+    back = ['4.6.1/4', '5.1.2/5:2 5.#7.2/5:2']
+    song.tune('flute', 34, ['6:1 8:3', '9:2 #7:2'], .46)
+    song.pad(STRINGS3, 34, back, .28, low, grow=.06)
+    trot(34, back, .28, .08)
+    song.roll(35, 2, '5', .3)
+    song.tune('violins', 36, MARCH, .62)
+    song.tune('horns', 36, MARCH, .5)
+    song.tune('trumpets', 40, ['r:4', '3:2 5:2', '4:4', '2:2 #7:1 r:1'], .43)
+    song.pad('trombones', 36, MARCH_CHORDS, .28, ((47, 59),))
+    song.figure('violins2', 36, MARCH_CHORDS, '. 2 . 1'.split(), 1, .34, low, 'short')
+    trot(36, MARCH_CHORDS, .4)
+    song.timpani(36, 8, [0, 2], '1', .3)
+    # Steps back to the trot it started with.
+    away = ['6.1.3/6', '4.6.1/4', '1.3.5/1', '5.1.2/1']
+    trot(44, away, .42, -.1)
+    song.pad('violins2 horns', 44, away, .48, ((57, 69), (52, 62)), grow=-.3)
+    song.tune('violins', 44, ['3:1.5 4:.5 5:2', '6:4'], .58, 0, grow=-.12)
+    song.tune('clarinet', 46, ['5:1.5 4:.5 3:2', '2:3 r:1'], .4)
     return song
 
 
@@ -552,6 +575,8 @@ def boss():
     return song
 
 
+# The village is the quietest song and the boss is the loudest.
+LOUDNESS = {'village': -21, 'rest': -20, 'fight': -20, 'boss': -18}
 SONGS = {'title': title, 'map': map_, 'village': village, 'shop': shop, 'rest': rest, 'fight': fight, 'boss': boss}
 
 
@@ -564,7 +589,7 @@ def render(name, samples, folder):
     soundfile.write(wave, np.concatenate([loop[-pad:], loop, loop[:pad]]), RATE, subtype='PCM_24')
     report = subprocess.run(['ffmpeg', '-hide_banner', '-i', wave, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     loudness = float(report.rsplit('I:', 1)[1].split('LUFS')[0])
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', wave, '-af', f'volume={-19 - loudness:.2f}dB,alimiter=limit=.89:level=false', '-ar', '44100', '-b:a', '128k', sound], check=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', wave, '-af', f'volume={LOUDNESS.get(name, -19) - loudness:.2f}dB,alimiter=limit=.89:level=false', '-ar', '44100', '-b:a', '128k', sound], check=True)
     out = ROOT / 'music' / (name + '.js')
     out.write_text(f"'use strict';\n// Made by tools/music.py.\nMUSIC.{name}={{loop:{seconds:.6f},pad:{PAD},sound:'{base64.b64encode(sound.read_bytes()).decode()}'}};\n")
     return f'{name}: {seconds:.1f} s, {len(song.notes)} notes, {out.stat().st_size // 1024} KB'
