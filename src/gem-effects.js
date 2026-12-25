@@ -227,7 +227,9 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
   for(const [color,apply] of Object.entries(handlers)){
     const mult=comboMult*(color==='R'?focus:1);
     for(const group of groups){
-      if(group.color===color)apply({[color]:group.cells.length},mult*(group.shape?.mult??1));
+      if(group.color!==color)continue;
+      const glancing=color==='R'&&enemy.hardBones&&group.cells.length<4?.5:1;
+      apply({[color]:group.cells.length},mult*(group.shape?.mult??1)*glancing);
     }
     if(sweepTally[color])apply(sweepTally,mult);
   }
@@ -257,6 +259,12 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     for(const [r,c] of wildOrigins)spreadContagion(r,c);
   }
 
+  if(tally[enemy.feedsOn]&&enemy.hp>0){
+    const meal=Math.ceil(enemy.maxHp*enemy.feedHeal*tally[enemy.feedsOn]);
+    enemy.hp=Math.min(enemy.maxHp,enemy.hp+meal);
+    addLog(`${GEM_ICONS[enemy.feedsOn]} ${enemy.name} feeds and heals ${meal} HP.`,'warn');
+  }
+  if(groups.some(group=>group.color==='R'&&group.cells.length>=4))enemy.burned=true;
   applyMageShieldTracking(tally);
   // playSound removed — sound is called in resolveMatches where cascadeDepth is in scope
   updateUI();

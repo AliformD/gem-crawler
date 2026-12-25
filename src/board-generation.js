@@ -18,21 +18,17 @@ function buildBoard(){
       )){board[r][c]=randGem();t=board[r][c];tries++;}
     }
   }
-  // Pass 2: BUG FIX — use findMatches (which handles wild-gem runs) to catch
-  // anything the fast pass missed. Re-randomize matched cells until board is clean.
-  // Cap at 30 iterations to prevent any possible infinite loop.
-  let _stale=findMatches(),_safety=0;
-  while(_stale.length&&_safety<30){
-    for(const[r,c]of _stale) board[r][c]=randGem();
-    _stale=findMatches(); _safety++;
-  }
-  // Cap stones+bombs at 10 for a fresh board. Replace excess with normal gems.
-  let _sc=0;
-  const _normBase=['R','B','G','Y','P'];
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    if(board[r][c]==='S'||board[r][c]==='K'){
-      if(++_sc>10)board[r][c]=_normBase[Math.floor(Math.random()*_normBase.length)];
-    }
+  // At most 10 stones and bombs on a fresh board.
+  const plain=()=>pickOne(['R','B','G','Y','P']);
+  let hazards=0;
+  for(const row of board)row.forEach((gem,c)=>{
+    if((gem==='S'||gem==='K')&&++hazards>10)row[c]=plain();
+  });
+  // Pass 2: findMatches also sees lines made with wild gems. Swap those gems
+  // for plain ones until the board starts clean.
+  for(let tries=0,stale=findMatches();stale.length&&tries<100;tries++){
+    for(const [r,c] of stale)board[r][c]=plain();
+    stale=findMatches();
   }
 }
 

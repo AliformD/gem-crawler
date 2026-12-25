@@ -65,6 +65,15 @@ async function enemyTurn(){
       addLog(`🗿 ${enemy.name} heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
     }
   }
+  // Forest Troll: a big red group keeps its wounds open for one turn
+  if(enemy.regrow){
+    const heal=Math.floor(enemy.maxHp*enemy.regrow);
+    if(!enemy.burned&&enemy.hp<enemy.maxHp){
+      enemy.hp=Math.min(enemy.maxHp,enemy.hp+heal);
+      addLog(`🧌 ${enemy.name} heals ${heal} HP. A red group of 4 or more would stop it.`,'warn');
+    }
+    enemy.burned=false;
+  }
   // Count this turn before expiring Weaken, even if no attack is due.
   const weakened=enemy.weakenTurns>0;
   if(weakened)enemy.weakenTurns--;
@@ -105,6 +114,20 @@ async function enemyTurn(){
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
       flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      if(enemy.steals){
+        const taken=Math.min(player.gold,enemy.steals);
+        player.gold-=taken;
+        enemy.stolen=(enemy.stolen||0)+taken;
+        if(taken)addLog(`🐀 ${enemy.name} steals ${taken} gold! Beat it to win back double.`,'warn');
+      }
+      if(enemy.drinks){
+        enemy.hp=Math.min(enemy.maxHp,enemy.hp+dmg);
+        addLog(`🧛 ${enemy.name} drinks ${dmg} HP!`,'warn');
+      }
+      if(enemy.bolder){
+        enemy.atk=Math.ceil(enemy.atk*(1+enemy.bolder));
+        addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
+      }
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
     } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;

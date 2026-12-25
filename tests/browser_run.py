@@ -63,7 +63,7 @@ def play(page, expected_outcome):
             continue
         else:
             fights += 1
-            for _ in range(120):
+            for _ in range(250):
                 page.evaluate(SWAP)
                 swaps += 1
                 page.wait_for_function("!resolving && !selected")

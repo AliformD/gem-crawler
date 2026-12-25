@@ -29,8 +29,8 @@ function fixture(rows,combo=0){
 test('four reds unlock the following green triple, with synchronized cues per wave',async()=>{
   const game=fixture(['SSGGS','RRRRG']);
   await game.resolveMatches(game.findMatchGroups());
-  assert.deepEqual(game.effects,[1,2]);
-  assert.equal(game.combo,2);
+  assert.deepEqual(game.effects,[1,1.25]);
+  assert.equal(game.combo,1.25);
   assert.deepEqual(game.events,[
     ['match',0,1],['fx',0,1],['wait',350],['wait',260],
     ['match',1,1],['fx',1,1],['wait',350],['wait',260]
@@ -38,23 +38,23 @@ test('four reds unlock the following green triple, with synchronized cues per wa
   assert.deepEqual(game.timers,[]);
 });
 
-test('each connected cascade clear advances the streak independently',async()=>{
+test('every falling group of three adds a quarter',async()=>{
   const game=fixture(['SGGBBS','GRRRRB'],2);
   await game.resolveMatches(game.findMatchGroups());
-  assert.deepEqual(game.effects,[3,5]);
+  assert.deepEqual(game.effects,[3,3.5]);
 });
 
-test('a triple breaks a prior streak before scoring, including its gravity triple',async()=>{
+test('a moved triple ends the old combo, and what falls after it starts a new one',async()=>{
   const game=fixture(['SGGS','RRRG'],3);
   await game.resolveMatches(game.findMatchGroups());
-  assert.deepEqual(game.effects,[0,0]);
-  assert.equal(game.combo,0);
+  assert.deepEqual(game.effects,[0,.25]);
+  assert.equal(game.combo,.25);
 });
 
 test('a plus is a single connected clear even where runs intersect',async()=>{
   const game=fixture(['SRS','RRR','SRS']);
   await game.resolveMatches(game.findMatchGroups());
-  assert.equal(game.combo,1);
+  assert.equal(game.combo,1.25);
   assert.deepEqual(game.timers,[]);
 });
 
@@ -63,4 +63,17 @@ test('a killing clear cannot start a delayed blast that outlives the encounter',
   game.applyEffects=()=>{game.transitioning=true;};
   await game.resolveMatches(game.findMatchGroups());
   assert.equal(game.events.some(([id])=>id==='bomb'),false);
+});
+
+test('bigger groups are worth more, and cards can start a combo',async()=>{
+  const worth=async(row,depth)=>{
+    const game=fixture([row]);
+    await game.resolveMatches(game.findMatchGroups(),depth);
+    return game.combo;
+  };
+  assert.equal(await worth('RRR',0),0);      // moved
+  assert.equal(await worth('RRR',1),.25);    // fell, or a card set it off
+  assert.equal(await worth('RRRR',1),1);
+  assert.equal(await worth('RRRRR',1),1.25);
+  assert.equal(await worth('RRRRRRRR',1),2);
 });

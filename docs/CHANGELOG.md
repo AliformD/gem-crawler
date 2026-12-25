@@ -1,3 +1,14 @@
+# Step 3: the big playtest list
+
+## Combos and enemies
+
+- Clears set off by cards and powers now build the combo, even as the first action of a fight. Before, they only counted if a combo was already running.
+- A group of 3 that falls into place adds 0.25. A group of 4 adds 1, and each gem past the fourth adds 0.25 more. Moving a gem for only 3 still ends the old combo, but what falls after it starts a new one.
+- A white row clear sets off the bombs in its path. Only stone stops it.
+- All enemies have 12% more health and 8% more attack.
+- Six enemies got their own behavior. Green Slime feeds on green gems, Cave Rat steals gold, Skeleton Warrior shrugs off small red groups, Forest Troll heals unless burned, Goblin Scout gets bolder with each hit, and Vampire Lord drinks blood. The fight and map both explain it.
+- A fresh board can no longer start with a finished line on it.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

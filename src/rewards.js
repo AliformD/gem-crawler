@@ -21,6 +21,10 @@ function enemyDefeated(){
   player.xp+=xp;
   recordClassXP(xp);
   player.gold+=enemy.gold+(elite&&relics.some(r=>r.id==='bounty')?15:0);
+  if(enemy.stolen){
+    player.gold+=enemy.stolen*2;
+    addLog(`🪙 You win back ${enemy.stolen*2} gold.`,'gold');
+  }
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);

@@ -36,7 +36,7 @@ test('a gem that joins a vertical line to a horizontal line clears both',async()
   const game=fixture(['.G...','.G...','.G...','GB...','GGGG.']);
   await game.doSwap(3,0,3,1);
   assert.deepEqual(waves(game),[[['G',8,'T-SHAPE']]]);
-  assert.equal(game.combo,1);
+  assert.equal(game.combo,2);
 });
 
 const shapes=[
@@ -99,7 +99,7 @@ test('Smash Stone and Purge clear what their falling gems complete, for no move'
     assert.equal(smash.resolving,true);
     await settled();
     assert.deepEqual(waves(smash),[[['G',3,null]]]);
-    assert.equal(smash.combo,combo&&combo+1);
+    assert.equal(smash.combo,combo+.25);
     assert.equal(smash.movesLeft,3);
     assert.equal(smash.resolving,false);
   }
