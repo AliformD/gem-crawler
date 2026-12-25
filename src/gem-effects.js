@@ -192,7 +192,7 @@ function spreadContagion(r,c){
 }
 
 // The first group in a combo pays normally. Each later one adds this much.
-const COMBO_STEP=1;
+const COMBO_STEP=.5;
 function comboBonus(){
   return 1+Math.max(0,combo-1)*COMBO_STEP;
 }
