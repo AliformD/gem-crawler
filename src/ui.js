@@ -123,6 +123,8 @@ function renderTurnTrack(damage){
 function updateUI(){
   if(!enemy)return;   // a loaded run has no fight on screen yet
   updateComboBadge();
+  countGold();
+  checkAchievements();
   document.getElementById('save-log').hidden=!devMode;
   const e=enemy;
   // enemy

@@ -37,6 +37,14 @@
 - **Hint:** after 45 seconds without input a good move flashes. It looks for 4 or more gems first, then for moves in the bottom third.
 - **Board size:** the option is gone. The board is always 12 by 12.
 
+## Achievements and career stats
+
+- **42 achievements:** big damage in one move or turn, combos, healing, clean wins, bosses, heroes and more. They pay nothing yet. Each one shows how far along you are.
+- **Career stats:** totals and records over every run of a save, such as total score, most damage in a run, health healed, gold, gems by color and combos of 5, 10 and 20 or more.
+- Open them from the title screen, from the pause menu during a run, or for any save in the save slots.
+- The end screen of a run shows its damage, best combo, best turn, gems cleared and new achievements.
+- Stats of a run join the career when the run ends. Replaying a fight after a reload never counts twice. Older saves start at zero, apart from bosses beaten and heroes unlocked.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

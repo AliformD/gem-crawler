@@ -12,7 +12,7 @@ function dragonFight(movesLeft,hp){
     lasting:{},player:{hp},enemy:{id:'dragon',atk:1},movesLeft,classKey:'warlord',
     transitioning:false,resolving:false,selected:null,baState:{mode:null},
     renderBoard:noop,sleep:noop,resolveMatches:noop,flashPlayerHit:noop,
-    addLog:noop,floatTxt:noop,updateUI:noop,renderAll:noop,stuckTimer:null,clearTimeout:noop,
+    addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,floatTxt:noop,updateUI:noop,renderAll:noop,stuckTimer:null,clearTimeout:noop,
     setTimeout:fn=>pending.push(fn),playerDied:()=>ctx.deaths++,deaths:0,
     setTurn:turn=>ctx.turn=turn,enemyActions:0
   });

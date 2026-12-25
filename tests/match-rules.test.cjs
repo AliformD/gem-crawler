@@ -17,7 +17,7 @@ function fixture(rows,refill=''){
     baState:{mode:null,extSrc:null},...require('./data-fixture.cjs'),GEM_ICONS:{},
     document:{getElementById:()=>({children:[]})},
     randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
-    sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,
+    sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,
     floatTxt:noop,showShape:noop,earnShards:n=>n,updateShardUI:noop,renderBoard:noop,renderAll:noop,
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))

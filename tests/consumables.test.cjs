@@ -18,7 +18,7 @@ function game() {
       createElement: () => ({style: {}})
     },
     shuffle: items => items.sort((a,b) => Number(b.id === 'etome') - Number(a.id === 'etome')),
-    addLog: noop,logLines:[], art: () => '', itemArt: () => '', kitTile: () => '', updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
+    addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[], art: () => '', itemArt: () => '', kitTile: () => '', updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
     startFightCards: noop, renderHand: noop, setupDeck: noop, unlockHero: noop, saveRun: noop, buildBPList: noop,
     newGrid: () => { cards.length = 0; return {appendChild: card => cards.push(card)}; }, announceHero: noop,
     offerCard: item => ({item}), randomCards: () => [], unlearned: () => [], deck: [], setTurn: noop, playSound: noop, checkLevelUp: noop

@@ -10,6 +10,16 @@ function comboWorth({cells}){
   return cells.length<4?(lasting.domino?1:FALLING_THREE):1+(cells.length-4)*EXTRA_GEM;
 }
 
+function countClear(cells,groups){
+  count('gems',cells.length);
+  for(const [r,c] of cells)count('gems'+baseGem(board[r][c]));
+  for(const {cells:shape,shape:special} of groups){
+    if(shape.length>=4)count('fours');
+    if(special)count('shapes');
+    best('bestGroup',shape.length);
+  }
+}
+
 // Takes the shapes to clear. A wild inside a shape counts as that color and
 // also as a wild, which is what the wild talents and relics look for.
 async function resolveMatches(groups, cascadeDepth=0){
@@ -45,6 +55,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   updateComboBadge();
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
   comboGrew(comboBefore);
+  countClear(cells,groups);
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);

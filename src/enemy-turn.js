@@ -33,7 +33,7 @@ async function enemyTurn(){
   // poison tick on enemy
   const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
   if(venom>0){
-    enemy.hp-=venom;addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
+    enemy.hp-=venom;countDamage(venom);addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
     if(enemy.hp<=0){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
       (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
@@ -113,7 +113,7 @@ async function enemyTurn(){
         const sd=skillsTaken.has('s_shieldburst')?absorbed*2:absorbed;
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
-      pShield-=absorbed;dmg-=absorbed;
+      pShield-=absorbed;dmg-=absorbed;count('blocked',absorbed);
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
@@ -121,6 +121,7 @@ async function enemyTurn(){
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
+      count('hurt',dmg);
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
       flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
@@ -148,6 +149,7 @@ async function enemyTurn(){
   // player poison tick
   if(playerPoison>0){
     player.hp=Math.max(0,player.hp-playerPoison);
+    count('hurt',playerPoison);
     playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
     addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
     if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);

@@ -22,7 +22,9 @@ function delayEnemy(){
 }
 
 function talentHeal(amount){
+  const before=player.hp;
   player.hp=Math.min(player.maxHp,player.hp+amount);
+  countHeal(before);
 }
 
 function applyRedGems(tally, dmgMult){
@@ -95,7 +97,9 @@ function applyGreenGems(tally){
     const overflow = Math.max(0, player.hp + heal - player.maxHp);
     if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
   }
+  const before=player.hp;
   player.hp = Math.min(player.maxHp, player.hp + heal);
+  countHeal(before);
   // Each green gem removes one player poison stack
   if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - tally.G); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
   addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
@@ -305,6 +309,7 @@ function dealEnemyDmg(dmg){
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);
+  countDamage(dmg);
 }
 
 function checkEnemyDead(){

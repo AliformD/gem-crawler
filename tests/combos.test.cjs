@@ -10,7 +10,7 @@ function fixture(rows,combo=0){
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     comboGrew(){},comboSaved:()=>false,lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
-    watchForStuck:noop,updateComboBadge:noop,addLog:noop,showShape:noop,
+    watchForStuck:noop,updateComboBadge:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,showShape:noop,
     earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
     clearTimeout:noop,randGem:()=>'S',floatTxt:noop,
     timers:[],setTimeout:(_,ms)=>game.timers.push(ms),

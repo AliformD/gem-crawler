@@ -37,6 +37,7 @@ let goldArmorAvail=false;     // merchant skill
 let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
 let pendingConsumables={};   // purchases awaiting the next combat node
 let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
+let hurtBefore=0;          // damage taken this run when the fight began
 let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────
@@ -222,6 +223,7 @@ function earnShards(amount){
   const whole=Math.floor(shardChange);
   shardChange-=whole;
   gcMeta.shards+=whole;
+  count('shards',whole);
   if(profile.run)profile.run.shardsSince+=whole;
   saveMeta();
   return whole;

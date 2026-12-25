@@ -10,7 +10,7 @@ function fixture(rows){
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?null:tile)),
     document:{getElementById:()=>({children:[]})},
-    transitioning:false,playSound:noop,addLog:noop,floatTxt:noop,sleep:noop,randGem:()=>'B'
+    transitioning:false,playSound:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,floatTxt:noop,sleep:noop,randGem:()=>'B'
   });
   for(const name of ['matching','bombs','enemy-turn']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),ctx);

@@ -123,6 +123,8 @@ function openGameMenu(){
   menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
   if(!atTitle){
     renderBuild();
+    menuElement('menu-career').innerHTML=statsHtml(profile);
+    menuElement('menu-medals').innerHTML=achievementsHtml(profile);
     menuElement('leave-warning').textContent=
       'End this run for good? Your hero keeps its shards. Levels, gold, cards and relics from this run will be lost.';
   }
@@ -153,6 +155,7 @@ function leaveRun(){
 }
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
+  bankRun();
   forgetRun();
   leaveRun();
 };

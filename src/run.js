@@ -20,6 +20,7 @@ function resetRun(cls){
   colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
   heroesFound=[];
+  runStats={};runAchievements=[];lastGold=0;
 
   // Apply meta-progression bonuses
   gcMeta=loadMeta(cls);
@@ -33,6 +34,10 @@ function resetRun(cls){
 
 function startGame(cls,chosenWorld){
   if(!isHeroUnlocked(cls))return;
+  if(profile.run){   // a saved run ends when a new one starts
+    bankRun(profile.run.stats??{},profile.run.score);
+    profile.run=null;
+  }
   resetRun(cls);
   runStartShards=gcMeta.shards;
   runStartXP=gcMeta.lifetimeXP;

@@ -66,7 +66,7 @@ const ART={
   wood:'wood-pile',stone:'stone-pile',worker:'miner',hurt:'arm-bandage',time:'sands-of-time',
   forest:'forest',quarry:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',caravan_job:'caravan',
   // Menus
-  career:'histogram',trophy:'trophy',settings:'cog',talents:'skills',relics:'gem-necklace',deck:'card-pickup',log:'scroll-unfurled',lock:'padlock'
+  career:'histogram',trophy:'trophy',star:'laurels-trophy',settings:'cog',talents:'skills',relics:'gem-necklace',deck:'card-pickup',log:'scroll-unfurled',lock:'padlock'
 };
 
 // A drawing as inline SVG, or the emoji when there is none.
