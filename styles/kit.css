@@ -40,7 +40,6 @@
 .bag-item.blocked{cursor:help}.bag-item.blocked .art{opacity:.55}
 .bag-item b{position:absolute;right:-5px;bottom:-5px;min-width:19px;padding:1px 4px;border-radius:9px;font:700 11px/1.4 system-ui;color:#1d1530;background:#ffd98c}
 .ov-extra{flex-flow:row wrap;justify-content:center}
-.run-facts{width:100%}
 
 #tip{
   position:fixed;z-index:1200;width:max-content;max-width:min(270px,88vw);padding:10px 14px;pointer-events:none;

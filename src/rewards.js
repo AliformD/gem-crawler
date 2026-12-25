@@ -153,16 +153,40 @@ function finishRun(won,title='You Fell...',news=''){
   bankRun();
   forgetRun();
   checkAchievements();
+  dropToasts();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:won?'New Run':'Try Again',
-    text:news||(row>=8?`So close. You reached row ${row} of 15.`:`You reached row ${row} of 15.`)});
-  const facts=[['map',`World ${world}, row ${row}`,'Reached'],['level',player.level,'Level'],['wins',killCount,'Wins'],
-    ['shards',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',`+${xp}`,'Career XP'],['score',score.toLocaleString(),'Score'],
-    ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],['heavy_strike',number(stats.bestTurn||0),'Best turn'],['jewel',number(stats.gems||0),'Gems cleared']];
-  const medals=runAchievements.map(item=>`<div class="found-hero">${itemArt(item)} <strong>${item.name}</strong> earned</div>`).join('');
-  const found=heroesFound.map(key=>`<div class="found-hero">${art(key)} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
-  document.getElementById('ov-extra').innerHTML=`<div class="run-facts">${facts.map(([icon,value,name])=>
-    `<div><span aria-hidden="true">${art(icon)}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}${medals}`;
+    text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in World ${world}.`});
+  document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements});
+  const more=document.getElementById('more-medals');
+  if(more)more.onclick=()=>{
+    const list=document.getElementById('run-medals');
+    const firstHidden=list.children[MEDALS_SHOWN];
+    list.classList.add('all');
+    more.remove();
+    firstHidden.focus();
+  };
+}
+
+// A run can end with no unlocks or with dozens, so the medal list starts short.
+const MEDALS_SHOWN=6;
+function runSummary({shards,xp,stats,heroes,medals}){
+  const gains=[['shards',shards,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',xp,'Career XP']];
+  const facts=[['level',player.level,'Level'],['wins',killCount,'Wins'],['score',score.toLocaleString(),'Score'],
+    ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],
+    ['heavy_strike',number(stats.bestTurn||0),'Best turn'],['jewel',number(stats.gems||0),'Gems cleared']];
+  const hidden=medals.length-MEDALS_SHOWN;
+  const heroPart=heroes.length?`<section><h3>${heroes.length>1?'New heroes':'New hero'}</h3>
+    <div class="run-heroes">${heroes.map(key=>`<div data-c="${CLASSES[key].color}"><span class="hero-face">${art(key)}</span><strong>${CLASSES[key].name}</strong></div>`).join('')}</div></section>`:'';
+  const medalPart=medals.length?`<section><h3>${medals.length>1?`${medals.length} achievements`:'Achievement'}</h3>
+    <div class="run-medals" id="run-medals" data-count="${medals.length}">${medals.map(item=>
+      `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc}</p></div>`).join('')}</div>
+    ${hidden>0?`<button class="more-medals" id="more-medals">Show ${hidden} more</button>`:''}</section>`:'';
+  return `<div class="run-summary">
+    <div class="run-gains">${gains.map(([icon,value,name])=>`<div class="${icon}"><span>${art(icon)}</span><strong>+${number(value)}</strong><small>${name}</small></div>`).join('')}</div>
+    ${heroPart}${medalPart}
+    <dl class="run-facts">${facts.map(([icon,value,name])=>`<div><dt><span>${art(icon)}</span>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
+  </div>`;
 }
 
 function overlayAction(){

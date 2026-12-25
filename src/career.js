@@ -154,6 +154,8 @@ function checkAchievements(){
     runAchievements.push(item);
     addLog(`🏅 Achievement: ${item.name}`,'xp');
   }
+  // A run left in the middle of a fight still lists them when it ends.
+  if(profile.run)profile.run.medals=runAchievements.map(({id})=>id);
   saveMeta();
   playSound('shape');
   // Several at once share one message, so they never cover each other.

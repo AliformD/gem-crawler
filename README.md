@@ -70,6 +70,7 @@ python tests/browser_deadboard.py
 python tests/browser_hud.py
 python tests/browser_run.py
 python tests/browser_saves.py
+python tests/browser_summary.py
 python tests/browser_village.py
 python tests/browser_music.py
 node tools/simulate.cjs

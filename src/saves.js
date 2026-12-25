@@ -22,7 +22,8 @@ function saveRun(){
     skills:[...skillsTaken],powers:[...bpUnlocked],
     deck,classCards,bag,campBoost,campRow,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
-    supplies:pendingConsumables,found:heroesFound,stats:runStats
+    supplies:pendingConsumables,found:heroesFound,stats:runStats,
+    medals:runAchievements.map(({id})=>id)
   };
   saveMeta();
 }
@@ -55,6 +56,8 @@ function resumeRun(){
   bpUnlocked=new Set(saved.powers);
   pendingConsumables=saved.supplies;
   heroesFound=saved.found;
+  // An older save does not list them.
+  runAchievements=allAchievements().filter(({id})=>saved.medals?.includes(id));
   mapData={nodes:saved.nodes};
   for(const node of mapData.nodes)if(node.enemyId)node.foe=foeById(node.enemyId);
   completedNodes=new Set(mapData.nodes.filter(node=>node.completed).map(node=>node.id));

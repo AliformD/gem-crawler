@@ -1,3 +1,10 @@
+# A calmer end-of-run screen
+
+- The summary is one panel in the middle: shards and career XP first, then new heroes, then achievements, then the run's numbers in one line.
+- The layout fits any number of unlocks. Empty parts are left out, and after 6 achievements the rest wait behind a "Show more" button.
+- Each achievement also says what it was for.
+- Unlock pop-ups no longer cover this screen, because it lists every unlock itself.
+
 # Orchestra music
 
 - All seven songs are new. They are played by recordings of real strings, brass, woodwinds, harp and drums instead of a small sound bank.
@@ -5,6 +12,10 @@
 - Songs are 88 to 128 seconds long before they repeat, up from 45 to 70, with several different parts each.
 - Songs wind down before they repeat, so there is no jump from full orchestra to quiet.
 - Regular fights have a lighter song than bosses, led by horns and trumpets, and the village has a slow, quiet one.
+
+# Achievements survive a break
+
+- Achievements earned before closing the game in the middle of a run are listed when that run ends.
 
 # Cards come in during a fight
 

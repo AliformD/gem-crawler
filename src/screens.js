@@ -96,6 +96,7 @@ function offerCard(item){
 // One message at a time, so they never cover each other.
 const TOAST_TIME=5200;
 const toasts=[];
+let toastTimer=0;
 function toast(icon,title,text,progress){
   toasts.push({icon,title,text,progress});
   if(toasts.length===1)showToast();
@@ -109,11 +110,20 @@ function showToast(){
     ${progress?`<progress max="${progress.goal}" value="${progress.now}"></progress><small>${progress.now.toLocaleString()} / ${progress.goal.toLocaleString()}</small>`:''}</div>`;
   // An open dialog hides everything outside it.
   (document.querySelector('dialog[open]')||document.body).appendChild(box);
-  setTimeout(()=>{
+  toastTimer=setTimeout(()=>{
     box.remove();
     toasts.shift();
     if(toasts.length)showToast();
   },TOAST_TIME);
+}
+// The run summary lists every unlock itself, so only progress messages stay.
+function dropToasts(){
+  const keep=toasts.filter(({progress})=>progress);
+  if(keep.length===toasts.length)return;
+  clearTimeout(toastTimer);
+  document.querySelector('.toast')?.remove();
+  toasts.splice(0,toasts.length,...keep);
+  if(toasts.length)showToast();
 }
 function announceHero(key){
   playSound('shape');
