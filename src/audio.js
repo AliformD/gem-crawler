@@ -90,6 +90,11 @@ function playSound(type,cascadeDepth=0,groups=[]){
     case 'match': soundMatch(now,cascadeDepth,groups);break;
     case 'hit': soundNote(now,180,0.4,0.38,'triangle',60);break;
     case 'spell': soundNote(now,440,0.28,0.25,'sine',1200);break;
+    case 'attack': soundNote(now,320,0.22,0.3,'sawtooth',70);break;
+    case 'guard': soundNote(now,220,0.35,0.3,'triangle',330);break;
+    case 'heal': [523,659].forEach((hz,i)=>soundNote(now+i*0.09,hz,0.35,0.22,'sine'));break;
+    case 'lasting': [262,392].forEach(hz=>soundNote(now,hz,0.7,0.2,'sine'));break;
+    case 'shape': [523,659,784].forEach((hz,i)=>soundNote(now+i*0.08,hz,0.4,0.22,'triangle'));break;
     case 'defeat':
       [330,440,660].forEach((hz,i)=>soundNote(now+i*0.13,hz,0.32,0.3,'triangle'));
       break;

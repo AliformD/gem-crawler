@@ -7,7 +7,8 @@
   --panel-face:linear-gradient(130deg,#1d2944,#111931 68%,#10182a);
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
-  --gs:min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)));
+  /* Leave room under the board for the hand of cards. */
+  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 345px) / var(--columns,13) - var(--gap))));
   --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 18px);
   padding:18px 16px;
   gap:16px;
@@ -139,13 +140,11 @@
   min-height:39px;background:linear-gradient(#273655,#1b2743);border:1px solid #43567b;
   box-shadow:inset 0 1px #ffffff0a,0 2px 3px #0003;color:#e7efff;border-radius:8px;padding:7px 9px}
 #screen-game :is(.ab-btn,.bp-btn):disabled{opacity:1;background:#131d35;color:#9daecc;border-color:#303f5e}
-#screen-game .bp-btn.locked{color:#9cabc5;font-weight:400}
 #screen-game :is(.ab-btn,.bp-btn):enabled:hover{border-color:#ecd28c;filter:brightness(1.15)}
 #screen-game .bp-btn.active{border-color:#ffda7e;color:#ffe6a5;background:#3e3340}
 #screen-game .ab-cost,.bp-charge{font:600 11px system-ui;padding:3px 5px;border-radius:4px;background:#0d162c;color:#98d1ff}
 .bp-label{width:100%;gap:3px;text-align:left}
 .bp-charge{white-space:nowrap;color:#ebcf91}
-.bp-btn.locked .bp-charge{display:none}
 .bp-progress{height:3px;background:linear-gradient(90deg,#c69544,#ffe296)}
 #screen-game .log-box{height:155px;gap:0;background:#0a1122;border:1px solid #2d3953;padding:0 9px}
 .log-box .ll{font:normal 13px/1.45 system-ui;padding:6px 0;border-bottom:1px solid #ffffff0e;overflow-wrap:anywhere}
@@ -217,7 +216,7 @@
 /* One illustrated portrait per encounter, using one cached texture. */
 #e-art.illustrated{
   width:100%;height:100%;border-radius:50%;
-  background-image:url(enemies.webp);background-size:400% 400%;background-repeat:no-repeat
+  background-image:var(--foes);background-size:400% 400%;background-repeat:no-repeat
 }
 .portrait{width:90px;height:90px}
 #enemy-card.enemy-incoming .portrait::before{border-block-color:#ff7764;animation-duration:4s}

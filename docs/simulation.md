@@ -1,5 +1,20 @@
 # Seeded combat study
 
+## Step 2: cards
+
+`node tools/simulate.cjs '{"mode":"campaign","seeds":[61,62,63],"max":24,"stop":2}'` plays heroes that keep their shards between runs. Six heroes, two policies (a careful player and one that just takes the largest match).
+
+| Median run of the first win | All | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Boss 1 | 5 | 3.5 | 7 | 7 | 6.5 | 4 | 5.5 |
+| Boss 2 | 13 | 15 | 14.5 | 11 | 13 | 11 | 13 |
+
+- Before retuning, cards and wild gems let most bots win on their first or second run. Combos of 40 multiplied damage by 20, so growth slows past Combo 9.
+- Unlimited delays let the Merchant and Arcanist stop enemies from ever acting. One delay per attack cut the Arcanist's test wins from 65% to 12%, level with the others.
+- Talents were compared by giving heroes random ones. With 180 runs per hero, no talent moved the average result by more than about half a row. Later tiers have fewer samples.
+
+The bots do not use Extended Swap, Recolor or Inject, and they count moves faster than people do. Worlds 3 to 5 have only light testing.
+
 ## Expedition playtest
 
 The comparison used `node tools/simulate.cjs 3` with three seeds, six classes, two policies, three board sizes and two upgrade states. It stops at the first boss. The previous local build included spell combo retention. Its bots bought between fights. Expedition bots choose healing first, then the first free card, and buy the first affordable relic at each shop. These are comparisons of the whole builds. The three Expedition trials isolate the damage curve.
@@ -77,3 +92,18 @@ Run `node tools/simulate.cjs` to regenerate [the current CSV](home-balance.csv).
 | Estimated seconds per encounter | 41.44 | 28.35 |
 
 The combo now includes connected clears across cascades and continues across qualifying swaps regardless of elapsed time. These changes increase damage and interact with class passives. The home build keeps the existing enemy and class numbers. The bot policies never exploit extended range. Watch for long early streaks and whether upgraded characters bypass too many enemy actions in human play.
+
+## Step 1 campaign pacing
+
+Bots played whole campaigns on a 12 by 12 board, starting each hero with nothing and buying shard upgrades between runs. They used the real map, stops, prizes and shard pay. Two swap policies and all six heroes were tested. The numbers show the run on which half of the heroes had beaten each boss.
+
+| Heroes | Boss 1 | Boss 2 | Boss 3 | Boss 4 | Boss 5 |
+|---|---|---|---|---|---|
+| 48, used for tuning | 5 | 14 | 26 | 44 | 59 |
+| 24, fresh seeds, stopped at boss 3 | 5 | 15 | 30 | | |
+
+Thirteen of the 48 had not beaten boss 5 after 75 runs. The spread is wide: the middle half beat boss 1 on runs 3 to 10, and the slowest hero needed 24. Wildcard and Arcanist are slower than the others.
+
+A hero with World 3 open earned 12 shards per ten minutes in World 1, 23 in World 2 and 52 in World 3, so the newest world is the best place to earn.
+
+Enemies are softer than the final plan because cards and the camp do not exist yet. Bots do not show how hard the game feels to a person.

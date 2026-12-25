@@ -9,7 +9,7 @@ async function sweep(...rows){
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     document:{getElementById:()=>({children:[]})},watchForStuck:noop,sleep:noop,
-    combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
+    UNLOCK_COMBO:25,combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,relics:[],bpCharges:{},playSound:noop,
     applyEffects:(_,groups,swept)=>{ctx.swept={...swept};},
     checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',
@@ -18,7 +18,7 @@ async function sweep(...rows){
   for(const file of ['matching','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
-  await ctx.resolveMatches(ctx.findMatches());
+  await ctx.resolveMatches(ctx.findMatchGroups());
   return ctx.swept;
 }
 

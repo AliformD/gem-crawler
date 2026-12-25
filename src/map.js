@@ -2,59 +2,111 @@
 // ═══════════════════════════════════════════════════════
 //  MAP SYSTEM
 // ═══════════════════════════════════════════════════════
+const MAP_COLUMNS=5;
+const MAP_PATHS=5;
+const MIN_FORKS=3;    // every way up offers at least this many choices of road
+const REST_ROW=13;    // everyone can rest once right before the boss
+const BOSS_ROW=14;
+const FIRST_HARD_ROW=4;
 let world=1;
-function generateMap(keepWorld=false){
-  if(!keepWorld)world=1;
-  const layerDefs=[
-    ['basic','basic','basic'],   // 0 — starting choice (all basic)
-    ['basic','shop','elite'],    // 1
-    ['basic','elite','basic'],   // 2
-    ['shop','elite'],            // 3
-    ['basic','elite','basic'],   // 4
-    ['basic','shop'],            // 5
-    ['elite','elite'],           // 6
-    ['shop','elite'],            // 7
-    ['boss'],                    // 8 — always boss
-  ];
+
+function pickOne(items){
+  return items[Math.floor(Math.random()*items.length)];
+}
+
+// Each path starts on the bottom row and climbs one row at a time, moving at
+// most one column sideways. Paths may join and split, but never cross.
+function drawPaths(){
+  const rows=Array.from({length:BOSS_ROW},()=>new Map());
+  const visit=(row,column)=>{
+    if(!rows[row].has(column))rows[row].set(column,new Set());
+    return rows[row].get(column);
+  };
+  let firstStart;
+  for(let path=0;path<MAP_PATHS;path++){
+    let column=Math.floor(Math.random()*MAP_COLUMNS);
+    // The first choice should always be a real choice.
+    if(path===1&&column===firstStart)column=(column+1)%MAP_COLUMNS;
+    firstStart??=column;
+    for(let row=0;row<BOSS_ROW;row++){
+      const exits=visit(row,column);
+      if(row===REST_ROW)break;
+      let next=column+Math.floor(Math.random()*3)-1;
+      next=Math.max(0,Math.min(MAP_COLUMNS-1,next));
+      if(next!==column&&rows[row].get(next)?.has(column))next=column;
+      exits.add(next);
+      column=next;
+    }
+  }
+  return rows;
+}
+
+// The fewest forks a player can meet on any way up from one starting square.
+function fewestForks(rows,column){
+  let best=new Map([[column,0]]);
+  for(let row=0;row<REST_ROW;row++){
+    const next=new Map();
+    for(const [from,forks] of best){
+      const exits=rows[row].get(from);
+      const total=forks+(exits.size>1?1:0);
+      for(const to of exits)next.set(to,Math.min(total,next.get(to)??Infinity));
+    }
+    best=next;
+  }
+  return Math.min(...best.values());
+}
+
+// Long quiet stretches are fine, but no start may lock the player into one road.
+function drawFairPaths(){
+  let rows;
+  do rows=drawPaths();
+  while([...rows[0].keys()].some(column=>fewestForks(rows,column)<MIN_FORKS));
+  return rows;
+}
+
+function pickNodeType(row,parentTypes){
+  if(row===0)return 'basic';
+  if(row===REST_ROW)return 'rest';
+  const choices=[['basic',45],['mystery',18]];
+  const breathers=[];
+  if(row>=2)breathers.push(['shop',9]);   // there is no gold to spend before this
+  if(row>=FIRST_HARD_ROW){
+    breathers.push(['elite',17]);
+    if(row!==REST_ROW-1)breathers.push(['rest',11]);
+  }
+  // Never offer two elites, two shops or two campsites back to back.
+  for(const choice of breathers)if(!parentTypes.has(choice[0]))choices.push(choice);
+  let roll=Math.random()*choices.reduce((sum,[,weight])=>sum+weight,0);
+  for(const [type,weight] of choices){
+    roll-=weight;
+    if(roll<0)return type;
+  }
+  return 'basic';
+}
+
+function generateMap(){
   const nodes=[];
-  let id=0;
-  for(let layer=0;layer<layerDefs.length;layer++){
-    const types=[...layerDefs[layer]];
-    if(layer>0&&layer<layerDefs.length-1)types.sort(()=>Math.random()-.5);
-    for(let slot=0;slot<types.length;slot++){
-      const nodeType=types[slot];
-      const node={id:id++,type:nodeType,layer,slot,slotCount:types.length,edges:[],completed:false,_x:0,_y:0};
-      // Show the actual opponent and stats before committing to a path.
-      if(nodeType!=='shop'){
-        const pool=nodeType==='boss'?[bossForWorld(world)]:encounterPool(nodeType);
-        const foe=pool[Math.floor(Math.random()*pool.length)];
-        node.enemyId=foe.id;
-        node.foe=foe;
-      }
-      nodes.push(node);
+  function addNode(type,layer,slot){
+    const node={id:nodes.length,type,layer,slot,edges:[],completed:false};
+    // Show the actual opponent and stats before committing to a path.
+    if(type==='basic'||type==='elite'||type==='boss'){
+      node.foe=type==='boss'?bossForWorld(world):pickOne(encounterPool(type));
+      node.enemyId=node.foe.id;
     }
+    nodes.push(node);
+    return node;
   }
-  const byLayer=l=>nodes.filter(n=>n.layer===l);
-  for(let layer=0;layer<layerDefs.length-1;layer++){
-    const cur=byLayer(layer),nxt=byLayer(layer+1);
-    const covered=new Set();
-    for(const c of cur){
-      const t=nxt[Math.floor(Math.random()*nxt.length)];
-      c.edges.push(t.id);covered.add(t.id);
+  const rows=drawFairPaths();
+  rows.forEach((columns,row)=>{
+    for(const column of [...columns.keys()].sort()){
+      const parents=nodes.filter(n=>n.layer===row-1&&rows[row-1].get(n.slot).has(column));
+      const type=pickNodeType(row,new Set(parents.map(n=>n.type)));
+      const node=addNode(type,row,column);
+      for(const parent of parents)parent.edges.push(node.id);
     }
-    for(const n of nxt){
-      if(!covered.has(n.id)){
-        const c=cur[Math.floor(Math.random()*cur.length)];
-        if(!c.edges.includes(n.id))c.edges.push(n.id);
-      }
-    }
-    for(const c of cur){
-      if(Math.random()<0.35&&nxt.length>1){
-        const cands=nxt.filter(n=>!c.edges.includes(n.id));
-        if(cands.length)c.edges.push(cands[Math.floor(Math.random()*cands.length)].id);
-      }
-    }
-  }
+  });
+  const boss=addNode('boss',BOSS_ROW,Math.floor(MAP_COLUMNS/2));
+  for(const node of nodes)if(node.layer===REST_ROW)node.edges.push(boss.id);
   mapData={nodes};
 }
 
@@ -62,6 +114,8 @@ function showMapScreen(){
   document.getElementById('screen-game').classList.remove('active');
   document.getElementById('overlay').style.display='none';
   document.getElementById('screen-map').classList.add('active');
+  overlayMode='';
+  saveRun();
   renderMap();
 }
 
@@ -76,138 +130,139 @@ const NODE_MECHANIC_TIPS={
   Healer:    '🗿 Heals itself every 2 turns without a big match — keep pressure on!',
   Petrifier: '⛰️ Converts gems to stones every 2 turns. Use Smash Stone to clear them.',
 };
+const NODE_LOOKS={
+  basic:{name:'Enemy',icon:'⚔️',color:'#e84545'},
+  elite:{name:'Strong enemy',icon:'💀',color:'#b06ef3'},
+  rest:{name:'Campsite',icon:'🔥',color:'#4ecb71',tip:'Rest, train, or make a card stronger.'},
+  shop:{name:'Shop',icon:'🛒',color:'#f5c842',tip:'Buy cards, relics and board powers. Sell cards you don\'t want.'},
+  mystery:{name:'Mystery',icon:'❓',color:'#4a9eff',tip:'Anything could be here. You choose what to risk.'},
+  boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
+};
 function getNodeTooltip(n){
-  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
-  const col=typeColors[n.type]||'#c0c8e8';
-  const status=n.completed?'<span style="color:#2a4020">✓ Completed</span>':'';
-  if(n.type==='shop'){
-    return `<b style="color:${col}">Shop</b> ${status}<br>Buy relics, supplies and new board powers for this run.`;
-  }
+  const look=NODE_LOOKS[n.type];
+  const status=n.completed?'<span style="color:#7fae6d">✓ Completed</span>':'';
+  if(!n.foe)return `<b style="color:${look.color}">${look.name}</b> ${status}<br>${look.tip}`;
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
-  return `<b style="color:${col}">${foe.art} ${foe.name}</b> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+}
+
+function reachableNodes(){
+  if(currentNodeId===null)return mapData.nodes.filter(n=>n.layer===0);
+  return mapData.nodes[currentNodeId].edges.map(id=>mapData.nodes[id]);
+}
+
+function svgPart(name,attributes){
+  const part=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,value] of Object.entries(attributes))part.setAttribute(key,value);
+  return part;
+}
+
+// The map climbs from the bottom row to the boss at the top.
+const MAP_SIZE={width:440,step:78,edge:62};
+const MAP_HEIGHT=2*MAP_SIZE.edge+BOSS_ROW*MAP_SIZE.step;
+function nodePosition(node){
+  const {width,step,edge}=MAP_SIZE;
+  // Shift rows and columns a little so the paths look less like a grid.
+  const wobble=node.type==='boss'?0:((node.layer*7+node.slot*5)%5-2)*6;
+  return {
+    x:edge+node.slot*(width-2*edge)/(MAP_COLUMNS-1)+wobble,
+    y:edge+(BOSS_ROW-node.layer)*step
+  };
+}
+
+function showNodeTip(node,event){
+  const tip=document.getElementById('map-tooltip');
+  tip.innerHTML=getNodeTooltip(node);
+  tip.style.display='block';
+  // Keep the whole box on screen near the right and bottom edges.
+  tip.style.left=Math.max(4,Math.min(event.clientX+14,innerWidth-tip.offsetWidth-4))+'px';
+  tip.style.top=Math.max(4,Math.min(event.clientY-10,innerHeight-tip.offsetHeight-4))+'px';
+  return tip;
+}
+
+// Enemies show their portrait, every other stop shows a badge.
+function drawNode(node,available){
+  const look=NODE_LOOKS[node.type];
+  const {x,y}=nodePosition(node);
+  const place=document.createElement('button');
+  place.className='map-node '+node.type;
+  if(available)place.classList.add('open');
+  if(node.completed)place.classList.add('done');
+  if(node.id===currentNodeId)place.classList.add('here');
+  place.style.left=x/MAP_SIZE.width*100+'%';
+  place.style.top=y/MAP_HEIGHT*100+'%';
+  place.style.setProperty('--tone',look.color);
+  place.innerHTML=(node.foe?foeFace(node.foe):`<span class="stop-badge">${look.icon}</span>`)+
+    (node.type==='elite'||node.type==='boss'?`<i aria-hidden="true">${look.icon}</i>`:'')+
+    (node.id===currentNodeId?`<b class="you" aria-hidden="true">${HERO_FACES[classKey]}</b>`:'');
+  place.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, row ${node.layer+1}, path ${node.slot+1}`);
+  place.setAttribute('aria-disabled',String(!available));
+  if(!available)place.tabIndex=-1;
+  place.onclick=()=>{if(available)travelToNode(node.id);};
+  const hide=()=>{document.getElementById('map-tooltip').style.display='none';};
+  place.onmouseenter=place.onmousemove=event=>showNodeTip(node,event);
+  place.onmouseleave=place.onblur=hide;
+  place.onfocus=()=>{
+    const box=place.getBoundingClientRect();
+    if(place.matches(':focus-visible'))showNodeTip(node,{clientX:box.right,clientY:box.top});
+  };
+  // On touch screens a tap shows the box for two seconds.
+  place.onpointerdown=event=>{
+    const tip=showNodeTip(node,event);
+    clearTimeout(tip._hideTimer);
+    tip._hideTimer=setTimeout(hide,2000);
+  };
+  return place;
+}
+
+function renderMapSides(region){
+  renderHeroPanel(document.getElementById('map-hero'));
+  const powers=[...bpUnlocked].map(id=>`<span class="chip" tabindex="0" title="${BP_DATA[id].desc}">${BP_DATA[id].icon} ${BP_DATA[id].name}</span>`);
+  const owned=relics.map(relic=>`<span class="chip" tabindex="0" title="${relic.desc}">${relic.icon} ${relic.name}</span>`);
+  document.getElementById('map-kit').innerHTML=`<h3>Board powers</h3><div class="chips">${powers.join('')}</div>
+    <h3>Relics</h3><div class="chips">${owned.join('')||'<small>None yet</small>'}</div>`;
+  document.getElementById('map-deck').textContent=`🃏 Cards · ${classCards.length+deck.length}`;
+  const boss=mapData.nodes.at(-1);
+  const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
+  const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
+  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${region.boss.name}</h3>
+    <p class="boss-facts"><span>❤️ ${hp}</span><span>⚔️ ${atk}</span><span>⏳ ${region.boss.turns} turns</span></p>
+    <p>${region.tip}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
 function renderMap(){
+  if(!mapData)return;
   const region=regionForWorld(world);
-  document.getElementById('world-title').textContent=`World ${world} · ${region.name}`;
-  document.getElementById('world-summary').textContent=`${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP · ${player.gold} gold · Boss ${region.boss.name}`;
+  document.getElementById('screen-map').dataset.cave=WORLD_ART[world-1];
+  document.getElementById('world-title').textContent=region.name;
+  document.getElementById('world-summary').textContent=`World ${world}`;
+  renderMapSides(region);
   const container=document.getElementById('map-graph');
   container.innerHTML='';
-  if(!mapData)return;
-  const W=680,H=400;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.style.cssText='width:100%;max-width:'+W+'px;overflow:visible';
-
-  const layerCount=9; // 9 layers (0-8): 8 intermediate + 1 boss
-  for(const n of mapData.nodes){
-    n._x=60+n.layer*(W-120)/(layerCount-1);
-    n._y=(H/(n.slotCount+1))*(n.slot+1);
-  }
-
-  for(const n of mapData.nodes){
-    for(const eid of n.edges){
-      const t=mapData.nodes[eid];
-      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1',n._x);line.setAttribute('y1',n._y);
-      line.setAttribute('x2',t._x);line.setAttribute('y2',t._y);
-      line.setAttribute('stroke',n.completed?'#1a2040':'#2a3560');
-      line.setAttribute('stroke-width','2');
-      svg.appendChild(line);
+  const svg=svgPart('svg',{viewBox:`0 0 ${MAP_SIZE.width} ${MAP_HEIGHT}`,'aria-hidden':'true'});
+  const reachable=new Set(reachableNodes());
+  for(const node of mapData.nodes){
+    const from=nodePosition(node);
+    for(const id of node.edges){
+      const next=mapData.nodes[id];
+      const to=nodePosition(next);
+      const middle=(from.y+to.y)/2;
+      const line=svgPart('path',{d:`M${from.x} ${from.y}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y}`});
+      if(node.completed&&next.completed)line.classList.add('walked');
+      else if(node.id===currentNodeId)line.classList.add('open');
+      svg.append(line);
     }
   }
-
-  const available=new Set();
-  if(currentNodeId===null){
-    mapData.nodes.filter(n=>n.layer===0).forEach(n=>available.add(n.id));
-  } else {
-    const cur=mapData.nodes[currentNodeId];
-    if(cur)cur.edges.forEach(eid=>available.add(eid));
+  container.append(svg);
+  let nextStop;
+  for(const node of mapData.nodes){
+    const part=drawNode(node,reachable.has(node));
+    if(reachable.has(node))nextStop??=part;
+    container.append(part);
   }
-
-  const typeIcons={basic:'SWORD',elite:'SKULL',shop:'SHOP',boss:'BOSS'};
-  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
-  const typeEmoji={basic:'⚔️',elite:'💀',shop:'🛒',boss:'👑'};
-
-  for(const n of mapData.nodes){
-    const isAvail=available.has(n.id);
-    const isDone=n.completed;
-    const isCurrent=n.id===currentNodeId;
-    const col=typeColors[n.type];
-
-    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('transform','translate('+n._x+','+n._y+')');
-    if(isAvail)g.style.cursor='pointer';
-
-    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('r','24');
-    circle.setAttribute('fill',isDone?'#080a15':isCurrent?col+'33':'#0e1020');
-    circle.setAttribute('stroke',isDone?'#1e2340':isAvail||isCurrent?col:'#1e2340');
-    circle.setAttribute('stroke-width',isAvail?'3':'1.5');
-    circle.setAttribute('opacity',isDone?'0.4':'1');
-    if(isAvail)circle.setAttribute('filter','url(#glow_'+n.type+')');
-    g.appendChild(circle);
-
-    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
-    txt.setAttribute('text-anchor','middle');
-    txt.setAttribute('dominant-baseline','central');
-    txt.setAttribute('font-size','15');
-    txt.style.pointerEvents='none';
-    txt.textContent=isDone?'✓':typeEmoji[n.type];
-    txt.setAttribute('opacity',isDone?'0.3':'1');
-    g.appendChild(txt);
-
-    if(isAvail){
-      g.setAttribute('tabindex','0');
-      g.setAttribute('role','button');
-      g.setAttribute('aria-label',`Path ${n.slot+1}, ${n.type} ${n.enemyId||''}`);
-      g.addEventListener('click',(function(nid){return function(){travelToNode(nid);};})(n.id));
-    }
-
-    // Hover tooltip — visible on ALL nodes (available, completed, locked)
-    const _tip=document.getElementById('map-tooltip');
-    g.addEventListener('mouseenter',function(e){
-      const lines=getNodeTooltip(n);
-      _tip.innerHTML=lines;
-      _tip.style.display='block';
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-    });
-    g.addEventListener('mousemove',function(e){
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-    });
-    g.addEventListener('mouseleave',function(){_tip.style.display='none';});
-    // Mobile tooltip: tap to preview node info, auto-hides after 2s
-    g.addEventListener('pointerdown',function(e){
-      const lines=getNodeTooltip(n);
-      _tip.innerHTML=lines;
-      _tip.style.display='block';
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-      clearTimeout(_tip._hideTimer);
-      _tip._hideTimer=setTimeout(function(){_tip.style.display='none';},2000);
-    });
-
-    svg.appendChild(g);
-  }
-
-  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
-  for(const type of Object.keys(typeColors)){
-    const col=typeColors[type];
-    const filter=document.createElementNS('http://www.w3.org/2000/svg','filter');
-    filter.setAttribute('id','glow_'+type);
-    filter.setAttribute('x','-50%');filter.setAttribute('y','-50%');
-    filter.setAttribute('width','200%');filter.setAttribute('height','200%');
-    const fe=document.createElementNS('http://www.w3.org/2000/svg','feDropShadow');
-    fe.setAttribute('dx','0');fe.setAttribute('dy','0');fe.setAttribute('stdDeviation','6');
-    fe.setAttribute('flood-color',col);fe.setAttribute('flood-opacity','0.8');
-    filter.appendChild(fe);defs.appendChild(filter);
-  }
-  svg.insertBefore(defs,svg.firstChild);
-  container.appendChild(svg);
+  nextStop?.scrollIntoView({block:'center'});
 }
 
 function travelToNode(id){
@@ -232,15 +287,19 @@ function travelToNode(id){
   document.getElementById('screen-map').classList.remove('active');
   document.getElementById('screen-game').classList.add('active');
   floor=currentMapDepth+1;
+  if(floor>=UNLOCK_ROW)unlockHero('sentinel');
+  if(node.type==='boss')unlockHero('arcanist');
 
-  if(node.type==='shop'){
+  if(node.type==='shop'||node.type==='rest'||node.type==='mystery'){
     node.completed=true;completedNodes.add(id);
-    showShopScreen();
+    if(node.type==='shop')showShopScreen();
+    else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
     deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
     baState={mode:null,extSrc:null};
-    pShield=0;      // shield resets each fight — earn it fresh
+    // Shields are earned fresh each fight, but a Sentinel keeps half.
+    pShield=classKey==='sentinel'?Math.floor(pShield/2):0;
 
     spellChainBonus=false;
     rerollAvail=true;
@@ -251,7 +310,7 @@ function travelToNode(id){
     if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
-    buildBoard();renderAll();buildSpellList();buildBPList();
+    buildBoard();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(label,'sys');
     setTurn('your');
@@ -274,34 +333,50 @@ const expeditionRelics=[
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 
+const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
+const HIRE_PRICE=150;
 function shopStock(){
   const stock=[];
   const discount=skillsTaken.has('m_buy_cheap')?4:0;
   const owned=new Set(relics.map(r=>r.id));
   const unowned=items=>shuffle(items.filter(item=>!owned.has(item.id)));
-  const picks=unowned(RELIC_POOL).slice(0,2).concat(unowned(expeditionRelics).slice(0,1));
+  const picks=unowned(RELIC_POOL).slice(0,1).concat(unowned(expeditionRelics).slice(0,1));
   for(const relic of picks){
-    stock.push({...relic,tag:'Run relic',cost:Math.ceil(relic.cost*1.2)-discount,
+    stock.push({...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-discount,
       grant:()=>equipRelic(relic)});
   }
   const available=CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag] &&
     !(item.id==='hpot' && player.hp===player.maxHp) &&
     !(item.id==='mpot' && player.mp===player.maxMp));
   for(const item of shuffle(available).slice(0,2)){
-    stock.push({...item,tag:item.kind==='instant'?'Immediate':'Next fight',
+    stock.push({...item,tone:'supply',tag:item.kind==='instant'?'Use now':'Next fight',
+      gain:item.id==='hpot'?{hp:40}:null,
       cost:item.cost,grant:()=>useConsumable(item)});
   }
-  for(const id of ['extend','recolor','smash','inject']){
-    if(bpUnlocked.has(id))continue;
-    stock.push({...BP_DATA[id],tag:'Run power',cost:id==='extend'?145:115,
-      desc:BP_DATA[id].desc.replace(' (1 use)','')+'. Recharges throughout this run.',
-      grant:()=>{
-        bpUnlocked.add(id);
-        buildBPList();
-      }});
+  for(const card of randomCards(3)){
+    const {name,rarity}=CARDS[card.id];
+    stock.push({card,name,cost:CARD_PRICE[rarity]-discount,grant:()=>deck.push(card)});
+  }
+  stock.push({icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+    grant:()=>{
+      const cards=randomCards(2,[1,1,2,2,3]);
+      deck.push(...cards);
+      const names=cards.map(card=>CARDS[card.id].name).join(' and ');
+      addLog(`🎴 ${names}`,'xp');
+      return `The pack held ${names}.`;
+    }});
+  // One lesson per shop, so a full set of powers takes some hunting.
+  const [power]=shuffle(unlearned());
+  if(power){
+    stock.push({...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
+      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)});
+  }
+  if(!isHeroUnlocked('merchant')){
+    stock.push({icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+      desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}});
   }
   const bag=genMysteryBag();
-  stock.push({icon:'🎲',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
+  stock.push({icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
     desc:`${Math.round(bag.winProb*100)}% chance to win ${bag.prize} gold.`,
     grant:()=>{
       const won=Math.random()<bag.winProb;
@@ -311,32 +386,29 @@ function shopStock(){
   return stock;
 }
 
-function showShopScreen(){
+function showShopScreen(news='Everything you buy lasts for this run.'){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   // Buying one item must not reroll the rest of the shop.
   node.stock??=shopStock();
-  document.getElementById('ov-title').textContent='Shop';
-  document.getElementById('ov-title').style.color='var(--yellow)';
-  document.getElementById('ov-sub').textContent=`${player.gold} gold · ${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP`;
-  document.getElementById('ov-btn').textContent='Leave Shop';
-  document.getElementById('ov-btn').style.display='inline-block';
-  document.getElementById('ov-skill').style.display='none';
-  overlayMode='shop';
-  const grid=document.getElementById('ov-grid');
-  grid.innerHTML='';
+  const grid=openScreen({mode:'shop',title:'Shop',button:'Leave Shop',text:node.stock.length?news:'Sold out'});
   for(const item of node.stock){
     const card=offerCard(item);
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='shop'||!node.stock.includes(item)||player.gold<item.cost)return;
       player.gold-=item.cost;
       node.stock.splice(node.stock.indexOf(item),1);
-      item.grant();
+      const result=item.grant();
+      playSound('gold');
       addLog(`Bought ${item.name} for ${item.cost} gold.`,'gold');
       updateUI();
-      showShopScreen();
+      showShopScreen(typeof result==='string'?result:`You bought ${item.name}.`);
     };
     grid.appendChild(card);
   }
-  if(!node.stock.length)document.getElementById('ov-sub').textContent='Sold out';
-  document.getElementById('overlay').style.display='flex';
+  const sell=document.createElement('button');
+  sell.className='pause-button';
+  sell.textContent=`🃏 Sell a card (${deck.length} in your deck)`;
+  sell.disabled=!deck.length;
+  sell.onclick=()=>showDeckScreen('sell',()=>showShopScreen());
+  document.getElementById('ov-extra').append(sell);
 }

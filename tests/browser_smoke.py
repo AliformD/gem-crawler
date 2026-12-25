@@ -8,21 +8,32 @@ Math.random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 429
 """
 
 
-def openings(browser, file):
+# A board with no matches and one legal swap: the first two gems of the top row.
+ONE_SWAP = """() => {
+    board = Array.from({length:ROWS}, (_,r) =>
+        Array.from({length:COLS}, (_,c) => 'RYBGP'[(2*r+c)%5]));
+    board[0].splice(0, 4, ...'YNYY');
+    renderBoard();
+}"""
+
+
+def openings(browser):
+    """Every hero opens a fight with their own cards, one power and a legal board."""
     page = browser.new_page()
     page.route("https://**", lambda route: route.abort())
-    page.goto(BASE + file)
-    if file == "index.html":
-        page.locator("#class-practice").check()
-    states = page.evaluate("""() => Object.keys(CLASSES).map(c => {
-        """ + SEED + """
-        startGame(c);
-        travelToNode(mapData.nodes[0].id);
-        return JSON.parse(JSON.stringify({c, player, enemy, mapData, board, movesLeft}));
+    page.goto(BASE)
+    states = page.evaluate("""() => Object.keys(CLASSES).map(key => {
+        profile.unlocked = Object.keys(CLASSES);
+        startGame(key);
+        travelToNode(0);
+        return {own: classCards.every(card => CARDS[card.id].hero === key), cards: classCards.length,
+            hand: hand.length, tiles: document.querySelectorAll('.hand-card').length,
+            powers: document.querySelectorAll('.bp-btn').length, moves: movesLeft,
+            legal: hasLegalSwap(1) && !findMatches().length, face: getComputedStyle(
+                document.querySelector('#e-art')).backgroundImage.includes('enemies.webp')};
     })""")
     page.close()
-    assert len(states) == 6
-    return states
+    assert states == [dict(own=True, cards=4, hand=3, tiles=7, powers=1, moves=3, legal=True, face=True)] * 6, states
 
 
 def smoke(browser, width, height, mobile):
@@ -52,14 +63,15 @@ def smoke(browser, width, height, mobile):
         const travel = travelToNode;
         travelToNode = id => { travels++; travel(id); };
     }""")
-    activate('g[style*="pointer"] circle')
+    activate('.map-node.open')
     assert page.evaluate("travels === 1 && player.mp === player.maxMp && !selected")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("#board .gem").count() == 169
+    assert page.locator("#board .gem").count() == 144
 
     # Use a fixed opening and real input. Accelerate only animation sleeps.
     page.evaluate("sleep = async () => {}")
-    for index, (row, col) in enumerate([(0, 3), (1, 9)]):
+    page.evaluate(ONE_SWAP)
+    for index, (row, col) in enumerate([(5, 5), (0, 0)]):
         before = page.evaluate("board")
         for c in (col, col + 1):
             activate(f'[data-r="{row}"][data-c="{c}"]')
@@ -76,16 +88,17 @@ def keyboard_run(browser, size):
     page.route("https://**", lambda route: route.abort())
     page.add_init_script(SEED)
     page.goto(BASE)
-    page.get_by_role("button", name="Settings").click()
+    page.locator(".run-options button", has_text="Settings").click()
     page.select_option("#size", str(size))
     page.locator("#motion").check()
     page.locator("#resume").click()
     page.locator(".cc").first.press("Enter")
-    page.locator("g[role=button]").first.press("Space")
+    page.locator(".map-node.open").first.press("Space")
     assert page.locator("#board .gem").count() == size * size
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.documentElement.classList.contains('reduce-motion')")
     # Y N Y Y becomes N Y Y Y at the top left for all three sizes.
+    page.evaluate(ONE_SWAP)
     page.locator("#board").press("Enter")
     page.keyboard.press("ArrowRight")
     page.keyboard.press("Space")
@@ -97,15 +110,7 @@ def keyboard_run(browser, size):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
-    expected = openings(browser, "gem-crawler-v16.html")
-    # First-world opponents gain 35% HP, before any depth scaling.
-    for state in expected:
-        enemy = state["enemy"]
-        enemy["hp"] = enemy["maxHp"] = int(enemy["maxHp"] * 1.35)
-    templar = next(state for state in expected if state["c"] == "templar")
-    assert templar["player"]["hp"] == templar["player"]["maxHp"] == 120
-    templar["player"].update(hp=135, maxHp=135)
-    assert openings(browser, "index.html") == expected
+    openings(browser)
     smoke(browser, 1440, 900, False)
     smoke(browser, 390, 844, True)
     smoke(browser, 360, 740, True)

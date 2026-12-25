@@ -1,102 +1,73 @@
 'use strict';
 // ── MATCH DETECTION ───────────────────────────────────
-// findMatchRuns() is the single source of truth.
-// It returns every match as a labelled { color, cells:[[r,c],...] } object.
-// Both findMatches() and findTriggeredMatches() rely on this so they always agree
-// on what counts as a run.
+// A wild gem (W) counts as every color at once. It can join a red line and a
+// blue line in the same move, and it never has to be the gem that moved.
 //
-// ROOT-CAUSE FIX for the "random gems clearing" bug:
-// The old findCascadeMatches did a color-blind BFS over all match cells.
-// Two runs of DIFFERENT colors that happened to be adjacent (e.g. R R W | B B B)
-// would be bridged by the shared wild gem cell and merged into one super-run.
-// If any cell in that super-run was touched by a falling gem, ALL of them cleared —
-// including the completely unrelated color on the other side of the wild gem.
-// The fix: keep runs as separate objects and never merge across color boundaries.
+// How many real gems a line needs depends on who made it:
+//   - The player moved a gem: one real gem and any number of wilds.
+//   - Gems fell on their own: two real gems. Two wilds beside one gem wait on
+//     the board, so the player can turn them into something bigger.
+const MATCH_COLORS=['R','B','G','Y','P','N'];
+const AUTO_MATCH=2;
+const PLAYER_MATCH=1;
 
-// Wild gems (W) are inert when sitting statically on the board.
-// They only participate in matches after being SWAPPED by the player or FALLEN via gravity,
-// in which case adoptWildColorInPlace() converts them to the best real color first.
-function findMatchRuns(){
+// Every straight line of three or more, as {color, cells:[[r,c],...]}.
+function findMatchRuns(realNeeded=AUTO_MATCH){
   const runs=[];
-
-  // ── horizontal ──
-  for(let r=0;r<ROWS;r++){
-    for(let c=0;c<COLS-2;c++){
-      const t=board[r][c];
-      if(!t||t==='S'||t==='K'||t==='D'||typeof t==='object'||t==='W')continue;
-      if(board[r][c+1]===t && board[r][c+2]===t){
-        let e=c+2;
-        while(e+1<COLS&&board[r][e+1]===t)e++;
-        const cells=[];
-        for(let x=c;x<=e;x++)cells.push([r,x]);
-        runs.push({color:t,cells});
-        c=e;
+  function scan(length,cellAt){
+    for(const color of MATCH_COLORS){
+      let start=0,real=0;
+      for(let i=0;i<=length;i++){
+        const tile=i<length?board[cellAt(i)[0]][cellAt(i)[1]]:null;
+        if(tile===color||tile==='W'){
+          if(tile===color)real++;
+          continue;
+        }
+        if(i-start>=3&&real>=realNeeded){
+          const cells=[];
+          for(let k=start;k<i;k++)cells.push(cellAt(k));
+          runs.push({color,cells});
+        }
+        start=i+1;
+        real=0;
       }
     }
   }
-
-  // ── vertical ──
-  for(let c=0;c<COLS;c++){
-    for(let r=0;r<ROWS-2;r++){
-      const t=board[r][c];
-      if(!t||t==='S'||t==='K'||t==='D'||typeof t==='object'||t==='W')continue;
-      if(board[r+1][c]===t && board[r+2][c]===t){
-        let e=r+2;
-        while(e+1<ROWS&&board[e+1][c]===t)e++;
-        const cells=[];
-        for(let y=r;y<=e;y++)cells.push([y,c]);
-        runs.push({color:t,cells});
-        r=e;
-      }
-    }
-  }
-
+  for(let r=0;r<ROWS;r++)scan(COLS,c=>[r,c]);
+  for(let c=0;c<COLS;c++)scan(ROWS,r=>[r,c]);
   return runs;
 }
 
-// Adopts the best real color for a wild gem at (r,c) — whichever color produces the
-// largest combined match. Returns true if adopted, false if no match possible (stays W).
-function adoptWildColorInPlace(r,c){
-  if(board[r][c]!=='W')return false;
-  const colors=['R','B','G','Y','P','N'];
-  let bestColor=null,bestSize=0;
-  for(const col of colors){
-    board[r][c]=col;
-    const size=findTriggeredMatches(new Set([`${r},${c}`])).length;
-    if(size>bestSize){bestSize=size;bestColor=col;}
-  }
-  board[r][c]=bestColor||'W';
-  return bestSize>0;
-}
-
-// findTriggeredMatches: every shape containing at least one of the given cells
-// (keys are "r,c" strings: the two swapped gems, or the gems that just fell).
 // Lines of one color that touch count as one shape, so joining the middle of an
-// H clears both long sides too, not only the line through the gem that moved.
-function findTriggeredMatches(keys){
-  if(!keys||keys.size===0)return [];
-  return connectedGroups(findMatches())
-    .filter(group=>group.some(([r,c])=>keys.has(`${r},${c}`)))
-    .flat();
+// H clears both long sides too. Colors are kept apart even when they share a wild.
+function findMatchGroups(realNeeded=AUTO_MATCH){
+  const byColor=new Map();
+  for(const {color,cells} of findMatchRuns(realNeeded)){
+    if(!byColor.has(color))byColor.set(color,new Map());
+    for(const [r,c] of cells)byColor.get(color).set(r*COLS+c,[r,c]);
+  }
+  return [...byColor].flatMap(([color,cells])=>
+    connectedGroups([...cells.values()]).map(group=>({color,cells:group,shape:detectShape(group)})));
 }
 
-// findMatches: flat deduplicated list of all matched cells (used for the
-// initial post-swap match check and for resolveMatches).
+// Only shapes that include one of the moved tiles (keys are "r,c" strings).
+function findTriggeredGroups(keys){
+  return findMatchGroups(PLAYER_MATCH)
+    .filter(({cells})=>cells.some(([r,c])=>keys.has(`${r},${c}`)));
+}
+
+// Each tile once, even a wild that belongs to two shapes.
+function uniqueCells(groups){
+  const seen=new Map();
+  for(const {cells} of groups)for(const [r,c] of cells)seen.set(r*COLS+c,[r,c]);
+  return [...seen.values()];
+}
 function findMatches(){
-  const runs=findMatchRuns();
-  const seen=new Set();
-  const cells=[];
-  for(const run of runs){
-    for(const[r,c]of run.cells){
-      const k=`${r},${c}`;
-      if(!seen.has(k)){seen.add(k);cells.push([r,c]);}
-    }
-  }
-  return cells;
+  return uniqueCells(findMatchGroups());
 }
 
 // ── DROP & FILL ───────────────────────────────────────
-function dropGems(moved=new Set(),adoptedWilds=new Set()){
+function dropGems(moved=new Set()){
   // Carry provenance through consecutive drops. A blast may have destroyed
   // an earlier fall, so forget empty positions before compacting each column.
   for(let c=0;c<COLS;c++){
@@ -105,7 +76,6 @@ function dropGems(moved=new Set(),adoptedWilds=new Set()){
       const from=`${r},${c}`;
       if(board[r][c]===null){
         moved.delete(from);
-        adoptedWilds.delete(from);
       }else{
         if(w!==r){
           board[w][c]=board[r][c];
@@ -113,7 +83,6 @@ function dropGems(moved=new Set(),adoptedWilds=new Set()){
           const to=`${w},${c}`;
           moved.delete(from);
           moved.add(to);
-          if(adoptedWilds.delete(from))adoptedWilds.add(to);
         }
         w--;
       }
@@ -121,12 +90,6 @@ function dropGems(moved=new Set(),adoptedWilds=new Set()){
     while(w>=0){board[w][c]=null;w--;}
   }
   return moved;
-}
-function adoptFallenWilds(moved,adoptedWilds){
-  for(const key of moved){
-    const [r,c]=key.split(',').map(Number);
-    if(board[r][c]==='W'&&adoptWildColorInPlace(r,c))adoptedWilds.add(key);
-  }
 }
 function fillBoard(){
   // Returns a Set of "row,col" strings for every cell that was filled with a new gem
@@ -138,29 +101,21 @@ function fillBoard(){
 }
 
 // ── SHAPE DETECT ─────────────────────────────────────
-// Split cells into groups of one color whose tiles touch along an edge.
+// Split cells into groups whose tiles touch along an edge.
 function connectedGroups(cells){
   const remaining=new Set(cells.map(([r,c])=>r*COLS+c));
   const groups=[];
   for(const [r,c] of cells){
     if(!remaining.delete(r*COLS+c))continue;
-    const color=board[r][c];
     const group=[[r,c]];
     for(const [y,x] of group){
       for(const [nr,nc] of [[y-1,x],[y+1,x],[y,x-1],[y,x+1]]){
-        if(board[nr]?.[nc]===color&&remaining.delete(nr*COLS+nc))group.push([nr,nc]);
+        if(nc>=0&&nc<COLS&&remaining.delete(nr*COLS+nc))group.push([nr,nc]);
       }
     }
     groups.push(group);
   }
   return groups;
-}
-
-// Label the triggered groups before the board is cleared.
-function matchComponents(cells){
-  return connectedGroups(cells).map(group=>({
-    color:board[group[0][0]][group[0][1]],cells:group,shape:detectShape(group)
-  }));
 }
 
 // H: two parallel lines joined by a bar that meets the middle of both.
@@ -242,9 +197,9 @@ function hasLegalSwap(range){
     const at=(y,x)=>y===fromR&&x===fromC?board[r][c]:board[y]?.[x];
     for(const [dy,dx] of [[1,0],[0,1]]){
       for(const [a,b] of [[-2,-1],[-1,1],[1,2]]){
-        const color=at(r+a*dy,c+a*dx);
-        if(!movable(color)||color==='W'||color==='D')continue;
-        if((incoming===color||incoming==='W')&&at(r+b*dy,c+b*dx)===color)return true;
+        const line=[incoming,at(r+a*dy,c+a*dx),at(r+b*dy,c+b*dx)];
+        const colors=new Set(line.filter(tile=>tile!=='W'));
+        if(colors.size===1&&MATCH_COLORS.includes([...colors][0]))return true;
       }
     }
     return false;

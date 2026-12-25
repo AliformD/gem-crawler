@@ -8,10 +8,10 @@ function fixture(rows,combo=0){
   const noop=()=>{};
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
+    UNLOCK_COMBO:25,combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,updateComboBadge:noop,addLog:noop,showShape:noop,
-    saveMeta:noop,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
+    earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
     clearTimeout:noop,randGem:()=>'S',floatTxt:noop,
     timers:[],setTimeout:(_,ms)=>game.timers.push(ms),
     effects:[],applyEffects:()=>game.effects.push(game.combo),
@@ -28,7 +28,7 @@ function fixture(rows,combo=0){
 
 test('four reds unlock the following green triple, with synchronized cues per wave',async()=>{
   const game=fixture(['SSGGS','RRRRG']);
-  await game.resolveMatches(game.findMatches());
+  await game.resolveMatches(game.findMatchGroups());
   assert.deepEqual(game.effects,[1,2]);
   assert.equal(game.combo,2);
   assert.deepEqual(game.events,[
@@ -40,20 +40,20 @@ test('four reds unlock the following green triple, with synchronized cues per wa
 
 test('each connected cascade clear advances the streak independently',async()=>{
   const game=fixture(['SGGBBS','GRRRRB'],2);
-  await game.resolveMatches(game.findMatches());
+  await game.resolveMatches(game.findMatchGroups());
   assert.deepEqual(game.effects,[3,5]);
 });
 
 test('a triple breaks a prior streak before scoring, including its gravity triple',async()=>{
   const game=fixture(['SGGS','RRRG'],3);
-  await game.resolveMatches(game.findMatches());
+  await game.resolveMatches(game.findMatchGroups());
   assert.deepEqual(game.effects,[0,0]);
   assert.equal(game.combo,0);
 });
 
 test('a plus is a single connected clear even where runs intersect',async()=>{
   const game=fixture(['SRS','RRR','SRS']);
-  await game.resolveMatches(game.findMatches());
+  await game.resolveMatches(game.findMatchGroups());
   assert.equal(game.combo,1);
   assert.deepEqual(game.timers,[]);
 });
@@ -61,6 +61,6 @@ test('a plus is a single connected clear even where runs intersect',async()=>{
 test('a killing clear cannot start a delayed blast that outlives the encounter',async()=>{
   const game=fixture(['KKSS','RRRR']);
   game.applyEffects=()=>{game.transitioning=true;};
-  await game.resolveMatches(game.findMatches());
+  await game.resolveMatches(game.findMatchGroups());
   assert.equal(game.events.some(([id])=>id==='bomb'),false);
 });

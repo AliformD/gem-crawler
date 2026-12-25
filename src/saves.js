@@ -1,0 +1,104 @@
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  SAVING A RUN
+// ═══════════════════════════════════════════════════════
+// A run is saved every time the map opens. Leaving during a fight brings the
+// player back to the map just before that fight.
+const allRelics=()=>[...RELIC_POOL,...expeditionRelics];
+function foeById(id){
+  return [...ENEMY_TEMPLATES,...roamingEnemies,...regions.map(region=>region.boss)].find(foe=>foe.id===id);
+}
+
+function saveRun(){
+  profile.run={
+    hero:classKey,world,score,killCount,currentNodeId,runShardPay,shardChange,
+    player:{...player},
+    startShards:runStartShards,startXP:runStartXP,shardsSince:0,
+    // Foes are looked up again by id, and a shop is never reopened.
+    nodes:mapData.nodes.map(({foe,stock,event,...node})=>node),
+    relics:relics.map(relic=>relic.id),
+    skills:[...skillsTaken],powers:[...bpUnlocked],
+    deck,classCards:classCards.map(({id,up})=>({id,up})),
+    maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
+    supplies:pendingConsumables,found:heroesFound
+  };
+  saveMeta();
+}
+function forgetRun(){
+  if(!profile.run)return;
+  profile.run=null;
+  saveMeta();
+}
+
+function resumeRun(){
+  const saved=structuredClone(profile.run);
+  // Shards from the unfinished fight are earned again when it is replayed.
+  loadMeta(saved.hero).shards=Math.max(0,loadMeta(saved.hero).shards-saved.shardsSince);
+  resetRun(saved.hero);
+  ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
+    maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
+  player=saved.player;
+  runStartShards=saved.startShards;
+  runStartXP=saved.startXP;
+  skillsTaken=new Set(saved.skills);
+  bpUnlocked=new Set(saved.powers);
+  pendingConsumables=saved.supplies;
+  heroesFound=saved.found;
+  mapData={nodes:saved.nodes};
+  for(const node of mapData.nodes)if(node.enemyId)node.foe=foeById(node.enemyId);
+  completedNodes=new Set(mapData.nodes.filter(node=>node.completed).map(node=>node.id));
+  for(const id of saved.relics)equipRelic(allRelics().find(relic=>relic.id===id));
+  document.getElementById('screen-title').classList.remove('active');
+  showMapScreen();
+}
+
+function describeRun(run){
+  const row=run.currentNodeId===null?1:run.nodes[run.currentNodeId].layer+2;
+  return `${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
+}
+
+// ── SAVE SLOTS ───────────────────────────────────────
+function describeSave(save){
+  if(!save)return 'Empty';
+  const heroes=save.unlocked.length;
+  const best=Math.max(0,...Object.values(save.heroes).map(hero=>hero.bestWorld));
+  const shards=Object.values(save.heroes).reduce((sum,hero)=>sum+hero.shards,0);
+  return `${heroes} hero${heroes===1?'':'es'} · ${best?`World ${best} cleared`:'World 1 not cleared yet'} · 💎 ${shards}`;
+}
+
+function showSaves(){
+  const dialog=document.getElementById('saves-menu');
+  const list=document.getElementById('save-list');
+  list.replaceChildren();
+  SLOT_KEYS.forEach((key,slot)=>{
+    const current=!devMode&&slot===activeSlot;
+    let save=null,broken=false;
+    try{save=peekProfile(key);}catch{broken=true;}
+    const row=document.createElement('section');
+    row.className='save-slot'+(current?' current':'');
+    row.innerHTML=`<h3>Save ${slot+1}${current?' <span>Playing now</span>':''}</h3>
+      <p>${broken?'This save can\'t be read. It was left untouched.':describeSave(save)}</p>
+      ${save?.run?`<p class="save-run">Run in progress: ${describeRun(save.run)}</p>`:''}`;
+    const buttons=document.createElement('div');
+    const add=(label,action,kind='')=>{
+      const button=document.createElement('button');
+      button.textContent=label;
+      button.className=kind;
+      button.onclick=()=>{action();updateClassCards();showSaves();};
+      buttons.append(button);
+    };
+    if(!current&&!broken)add(save?'Load':'Start new',()=>openProfile(slot,false),'main');
+    if(!current&&!broken)add('Copy my game here',()=>{
+      if(save&&!confirm(`Replace Save ${slot+1} with a copy of the game you are playing?`))return;
+      remember(key,JSON.stringify(profile));
+    });
+    if(save||broken)add('Erase',()=>{
+      if(!confirm(`Erase Save ${slot+1}? This can't be undone.`))return;
+      localStorage.removeItem(key);
+      if(current)openProfile(slot,false);
+    },'danger');
+    row.append(buttons);
+    list.append(row);
+  });
+  if(!dialog.open)dialog.showModal();
+}

@@ -87,26 +87,19 @@ function getSwapRange(){
   return 1;
 }
 
-// The portrait atlas is arranged in four rows of four enemies.
-const portraits=[
-  'slime','cave_rat','skel_war','forest_troll',
-  'goblin','bat','guardian','mage',
-  'lizard','fish','orc','witch',
-  'colossus','vampire','petrifier','dragon'
-];
 function renderEnemyPortrait(e){
   const art=document.getElementById('e-art');
   if(art.dataset.enemy===e.id)return;
   art.dataset.enemy=e.id;
-  const tile=portraits.indexOf(e.portrait || e.id);
-  art.classList.toggle('illustrated',tile>=0);
-  art.textContent=tile<0?e.art:'';
-  art.style.backgroundPosition=(tile%4*100/3)+'% '+(Math.floor(tile/4)*100/3)+'%';
+  art.classList.add('illustrated');
+  art.textContent='';
+  art.style.backgroundPosition=portraitPosition(e);
   art.classList.remove('reeling','enemy-lunging');
   document.getElementById('e-hp-bar').parentElement.removeAttribute('aria-valuenow');
 }
 
 function updateUI(){
+  if(!enemy)return;   // a loaded run has no fight on screen yet
   updateComboBadge();
   const e=enemy;
   // enemy
@@ -160,12 +153,12 @@ function updateUI(){
   document.getElementById('p-class-badge').textContent=classData.badge;
   // passive hint
   let ph='';
-  if(classKey==='warlord'){const _ft=skillsTaken.has('w_frenzy2')?3:4,_rem=_ft-(frenzyCount%_ft);ph=frenzyReady?'😤 FRENZY READY — next ⚔️ match ×3 dmg!':`Frenzy: ${_rem} more ⚔️ match${_rem===1?'':'es'} → ×3 dmg`;}
-  if(classKey==='sentinel')ph=`Shield: ${pShield} HP`;
+  if(classKey==='warlord'){const _ft=skillsTaken.has('w_frenzy2')?3:4,_rem=_ft-(frenzyCount%_ft);ph=frenzyReady?'😤 FRENZY READY - next ⚔️ match ×3 dmg!':`Frenzy: ${_rem} more ⚔️ match${_rem===1?'':'es'} → ×3 dmg`;}
+  if(classKey==='sentinel')ph='💚 gems deal '+(skillsTaken.has('s_briar')?6:3)+' dmg each. Extra healing becomes shield.';
   if(classKey==='arcanist')ph=tripleReady?'⚡ TRIPLE CAST READY':`Triple: ${3-manaFullTurns} turns at full mana`;
-  if(classKey==='merchant')ph=`Bribery — 4+ gold match delays enemy (bank: ${goldBank}g, ${goldDelays} delay${goldDelays!==1?'s':''} used)`;
-  if(classKey==='wildcard'){const r=getSwapRange();ph=r>1?`Extended range ACTIVE (×${combo})`:`Extended range at combo ×${skillsTaken.has('wc_comboless')?1:2}`;}
-  if(classKey==='templar')ph='💧 gems deal '+(skillsTaken.has('t_blueatkbonus')?2:1)+' dmg each';
+  if(classKey==='merchant')ph=enemy.delayed?'💰 Bribed: the enemy waits 1 more turn':'Groups of 4+ gold gems bribe the enemy to wait. Once per attack.';
+  if(classKey==='wildcard'){const r=getSwapRange();ph=r>1?`Extended range ACTIVE (combo ${combo})`:`Extended range at combo ${skillsTaken.has('wc_comboless')?1:2}`;}
+  if(classKey==='templar')ph='💧 gems deal '+(skillsTaken.has('t_blueatkbonus')?4:2)+' dmg each';
   document.getElementById('p-passive').textContent=ph;
   // player debuffs
   const deb=document.getElementById('p-debuffs');
@@ -177,48 +170,48 @@ function updateUI(){
   for(let i=0;i<3;i++){const p=document.getElementById('mp'+i);if(p)p.className='move-pip'+(i<movesLeft?' used':'');}
   // bp charges
   updateBPUI();
-  updateSpellButtons();
+  renderHand();
 }
 
 function updateShardUI(){
   const status=document.getElementById('save-status');
   if(status)status.hidden=storageAvailable;
   const el=document.getElementById('t-shards');
-  if(el)el.textContent=practiceMode?'Practice':gcMeta.shards;
+  if(el)el.textContent=gcMeta.shards;
+}
+
+// The first line of a hero card: its own board power and its four cards.
+function heroKit(key){
+  const power=BP_DATA[CLASSES[key].startPower];
+  const cards=Object.values(CARDS).filter(card=>card.hero===key);
+  return `${power.icon} ${power.name}<br>${cards.map(card=>`<span title="${card.name}">${card.icon}</span>`).join(' ')}`;
 }
 
 function updateClassCards(){
-  practiceMode=false;
   gcMeta=loadMeta();
-  let practice=document.getElementById('class-practice');
-  if(!practice){
-    const label=document.createElement('label');
-    label.innerHTML='<input id="class-practice" type="checkbox"> Practice · no upgrades or saves';
-    document.querySelector('.run-options').append(label);
-    practice=label.querySelector('input');
-    practice.onchange=updateClassCards;
-  }
   for(const [key,hero] of Object.entries(CLASSES)){
     const card=document.querySelector(`.cc[data-c="${hero.color}"]`);
-    const locked=!isHeroUnlocked(key)&&!practice.checked;
+    const locked=!isHeroUnlocked(key);
     card.setAttribute('aria-disabled',String(locked));
-    let info=card.querySelector('.hero-progress');
-    if(!info){
-      info=document.createElement('div');
-      info.className='hero-progress';
-      card.append(info);
-    }
+    card.querySelector('.cc-kit').innerHTML=heroKit(key);
+    const info=card.querySelector('.hero-progress');
     if(locked){
-      info.textContent=`🔒 Beat the first boss as ${CLASSES[HERO_GATES[key]].name}`;
+      info.textContent=`🔒 ${HERO_UNLOCKS[key]}`;
     }else{
       const heroSave=loadMeta(key);
       const progress=heroSave.bestWorld?` · World ${heroSave.bestWorld} cleared`:'';
-      info.textContent=practice.checked?'Practice run':`💎 ${heroSave.shards} · ${Math.floor(heroSave.lifetimeXP)} XP${progress}`;
+      info.textContent=`💎 ${heroSave.shards}${progress}`;
     }
   }
   const title=document.getElementById('title-shards');
   title.hidden=!profile.legacy;
   title.textContent=profile.legacy?`Claim ${profile.legacy} legacy shards in Upgrades`:'';
+  const resume=document.getElementById('continue-run');
+  resume.hidden=!profile.run;
+  if(profile.run)resume.innerHTML=`<strong>▶ Continue</strong><span>${describeRun(profile.run)}</span>`;
+  document.getElementById('open-saves').textContent=devMode?'💾 Saves':`💾 Save ${activeSlot+1}`;
+  document.getElementById('open-dev').hidden=!devMode;
+  document.getElementById('screen-title').classList.toggle('dev',devMode);
   updateShardUI();
 }
 
@@ -228,7 +221,6 @@ function showMetaScreen(key=classKey){
   const grid=document.getElementById('meta-grid');
   const hero=loadMeta(key);
   const name=CLASSES[key].name;
-  const nextHero=Object.keys(HERO_GATES).find(id=>HERO_GATES[id]===key);
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-label','Class upgrades');
   overlay.children[1].textContent='Shards and upgrades belong to the selected hero.';
@@ -239,7 +231,7 @@ function showMetaScreen(key=classKey){
   const options=Object.entries(CLASSES).map(([id,data])=>
     `<option value="${id}" ${id===key?'selected':''} ${isHeroUnlocked(id)?'':'disabled'}>${data.name}${isHeroUnlocked(id)?'':' · locked'}</option>`
   );
-  const progress=hero.bestWorld?`Highest world cleared · ${hero.bestWorld}`:`Defeat the first boss${nextHero?' to unlock '+CLASSES[nextHero].name:''}`;
+  const progress=hero.bestWorld?`Highest world cleared · ${hero.bestWorld}`:'No world cleared yet';
   const ranks=[[3000,'Master'],[1000,'Veteran'],[300,'Adept'],[0,'Novice']];
   const rank=ranks.findIndex(([threshold])=>hero.lifetimeXP>=threshold);
   const career=`${ranks[rank][1]} · ${Math.floor(hero.lifetimeXP)} career XP`;
@@ -295,7 +287,6 @@ function showMetaScreen(key=classKey){
   overlay.style.display='flex';
 }
 
-if(typeof document!=='undefined'&&document.querySelector?.('.class-grid'))updateClassCards();
 
 
 function setBar(barId,valId,cur,max){
@@ -325,40 +316,6 @@ function setBar(barId,valId,cur,max){
   const v=document.getElementById(valId);if(v)v.textContent=`${Math.max(0,Math.round(cur))}/${Math.round(max)}`;
 }
 
-// ── SPELL LIST ────────────────────────────────────────
-function getSpells(){
-  const base=[
-    {id:'fireball',icon:'🔥',name:'Fireball',   cost:10,desc:skillsTaken.has('a_bolt')?'Deal 44 damage':'Deal 20 damage'},
-    {id:'mend',    icon:'✨',name:'Mend',        cost:8, desc:'Heal 22 HP'},
-    {id:'venom',   icon:'☠️',name:'Venom',       cost:20,desc:'Apply 2 poison stacks (max 6) — 2 dmg/stack/enemy turn'},
-    {id:'weaken',  icon:'🌀',name:'Weaken',      cost:12,desc:'Enemy ATK -40% for 2 turns'},
-  ];
-  if(classKey==='warlord'){base.splice(1,1);} // Bloodrage is now a board power, not a spell
-  if(classKey==='templar')return base; // all 4
-  const extra=skillsTaken.has('t_allspells');
-  return extra?base:base.slice(0,3);
-}
-function buildSpellList(){
-  const el=document.getElementById('spell-list');el.innerHTML='';
-  for(const sp of getSpells()){
-    const btn=document.createElement('button');
-    btn.className='ab-btn class-ab';btn.dataset.c=classData.color;btn.dataset.id=sp.id;
-    const disc=skillsTaken.has('a_discount')?2:0;
-    const cost=Math.max(1,sp.cost-disc);
-    btn.innerHTML=`${sp.icon} ${sp.name}<span class="ab-cost">${cost} MP</span>`;
-    btn.title=sp.desc;btn.setAttribute("aria-description",sp.desc);btn.onclick=()=>castSpell(sp.id);
-    el.appendChild(btn);
-  }
-  updateSpellButtons();
-}
-function updateSpellButtons(){
-  const disc=skillsTaken.has('a_discount')?2:0;
-  for(const sp of getSpells()){
-    const btn=document.querySelector(`[data-id="${sp.id}"]`);if(!btn)continue;
-    btn.disabled=player.mp<Math.max(1,sp.cost-disc)||(manaDrainTurns>0&&sp.id!='rage');
-  }
-}
-
 // ── BOARD POWERS ──────────────────────────────────────
 function buildBPList(){
   const el=document.getElementById('bp-list');el.innerHTML='';
@@ -368,11 +325,9 @@ function buildBPList(){
     btn.onclick=rerollBoard;el.appendChild(btn);
   }
   for(const[id,bp]of Object.entries(BP_DATA)){
-    if(id==='rage'&&classKey!=='warlord')continue; // Bloodrage is Warlord-exclusive
+    if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
     const btn=document.createElement('button');
     btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>activateBP(id);
-    const locked=!bpUnlocked.has(id);
-    if(locked)btn.classList.add('locked');
     const isDelete=(id==='delete');
     const prog=document.createElement('div');prog.className='bp-progress';prog.id='bp-prog-'+id;
     prog.style.width=isDelete?'100%':'0%';
@@ -391,19 +346,18 @@ function updateBPUI(){
     const chg=document.getElementById('bp-chg-'+id);
     const prog=document.getElementById('bp-prog-'+id);
     const active=baState.mode===id;
-    const locked=!bpUnlocked.has(id);
     btn.classList.toggle('active',active);
     if(id!=='delete'&&id!=='rage')btn.setAttribute('aria-pressed',active);
-    btn.classList.toggle('locked',locked);
     if(id==='delete'){
       if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
       if(prog)prog.style.width='100%';
-      btn.disabled=locked||deletePurgeAvail<=0;
+      btn.disabled=deletePurgeAvail<=0;
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
       if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
-      btn.disabled=locked||c<t;
+      btn.disabled=c<t;
+      btn.classList.toggle('ready',c>=t&&!active);
     }
   }
 }

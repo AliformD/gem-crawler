@@ -1,5 +1,5 @@
 'use strict';
-updateShardUI();
+updateClassCards();
 const motion=document.getElementById('motion');
 motion.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function applyMotion(){

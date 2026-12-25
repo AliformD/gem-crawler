@@ -1,11 +1,11 @@
-"""Exercise the no-legal-swaps ending and restart against the README server."""
+"""A board with no legal swap is reshuffled for free. Run against the README server."""
 from shutil import which
 from playwright.sync_api import sync_playwright
 
 
 def enter_fight(page):
     page.locator('.cc').first.click()
-    page.locator('g[role="button"] circle').first.click()
+    page.locator('.map-node.open').first.click()
     page.wait_for_selector('#screen-game.active #board')
 
 
@@ -38,31 +38,15 @@ with sync_playwright() as pw:
     assert page.evaluate('!findMatches().length && hasLegalSwap(1)')
     for col in (2, 3):
         page.locator(f'#cell-0-{col}').click()
-    page.wait_for_selector('#overlay:visible')
-    assert page.locator('#ov-title').inner_text() == 'No Legal Swaps'
-    assert page.evaluate("""overlayMode==='death' && transitioning && !resolving &&
-        player.hp>0 && enemy.hp>0 && movesLeft===2 && !hasLegalSwap(1) &&
-        board.every((row,r)=>row.every((gem,c)=>gem==='RYBGP'[(2*r+c)%5]))""")
-
-    # Exercise the input guards directly as well as the modal's inert background.
-    assert page.evaluate("""document.querySelector('#screen-game').inert &&
-        player.mp>=8 && deletePurgeAvail===1""")
-    before = page.evaluate('[board,player,movesLeft]')
-    page.evaluate("""async () => {
-        clickGem(0,0);
-        activateBP('delete');
-        await castSpell('mend');
-    }""")
-    assert page.evaluate('!selected && deletePurgeAvail===1 && transitioning')
-    assert page.evaluate('[board,player,movesLeft]') == before
-
-    page.get_by_role('button', name='Try Again').click()
-    enter_fight(page)
-    assert page.evaluate('!transitioning && !resolving && movesLeft===3 && hasLegalSwap(1)')
+    page.wait_for_function("document.querySelector('#log-box').textContent.includes('reshuffled')")
+    assert page.evaluate("""!transitioning && !resolving && movesLeft===2 &&
+        hasLegalSwap(1) && !findMatches().length""")
+    assert not page.locator('#overlay').is_visible()
+    # Input still works afterwards.
     tile = page.locator('#board .gem[data-t=R]').first
     position = tile.evaluate('el => [Number(el.dataset.r), Number(el.dataset.c)]')
     tile.click()
     assert page.evaluate('selected') == position
     assert not errors, errors
     browser.close()
-    print('No legal swaps, input lock and restart passed')
+    print('Free reshuffle and input passed')

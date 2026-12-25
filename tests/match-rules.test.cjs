@@ -11,14 +11,14 @@ function fixture(rows,refill=''){
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
-    combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
+    UNLOCK_COMBO:25,cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
     enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
     bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
     baState:{mode:null,extSrc:null},BP_DATA:{smash:{threshold:4}},GEM_ICONS:{},
     document:{getElementById:()=>({children:[]})},
     randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
     sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,
-    floatTxt:noop,showShape:noop,saveMeta:noop,updateShardUI:noop,renderBoard:noop,renderAll:noop,
+    floatTxt:noop,showShape:noop,earnShards:n=>n,updateShardUI:noop,renderBoard:noop,renderAll:noop,
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
   });

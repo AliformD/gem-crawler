@@ -19,6 +19,7 @@ function dragonFight(movesLeft,hp){
   for(const file of ['matching','enemy-turn','board-input']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
+  ctx.startPlayerTurn=()=>{ctx.movesLeft=3;};
   ctx.enemyTurn=()=>ctx.enemyActions++;
   return {ctx,pending};
 }
@@ -41,7 +42,7 @@ for(const moves of [1,2]){
 test('surviving an egg cluster on the last move still triggers the enemy turn',async()=>{
   const {ctx,pending}=dragonFight(1,4);
   await ctx.doSwap(0,2,1,2);
-  assert.equal(ctx.player.hp,1);
+  assert.equal(ctx.player.hp,3);
   assert.equal(ctx.enemyActions,1);
   assert.equal(ctx.turn,'your');
   assert.equal(pending.length,0);

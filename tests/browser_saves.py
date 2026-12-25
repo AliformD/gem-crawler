@@ -1,0 +1,109 @@
+"""Cards, save slots, resuming a run and dev mode. Run against the README server."""
+from shutil import which
+from playwright.sync_api import sync_playwright, expect
+
+SEED = """let seed=4321;
+Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;"""
+
+
+def check(browser, width, mobile):
+    page = browser.new_page(viewport=dict(width=width, height=844), has_touch=mobile, is_mobile=mobile)
+    page.set_default_timeout(4000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('dialog', lambda dialog: dialog.accept())
+    page.route('https://**', lambda route: route.abort())
+    page.add_init_script(SEED)
+    page.goto('http://127.0.0.1:8765/')
+
+    # A new player owns the Warlord only.
+    assert page.locator('.cc[aria-disabled=false]').count() == 1
+    expect(page.locator('#continue-run')).to_be_hidden()
+    page.locator('.cc[data-c=B]').click(force=True)
+    assert page.locator('#screen-title.active').count() == 1
+    page.locator('.cc[data-c=R]').click()
+
+    # Play a hero card. On a phone the first tap only explains it.
+    page.locator('.map-node.open').first.click()
+    page.evaluate('player.mp=18;enemy.hp=enemy.maxHp=100;updateUI()')
+    card = page.locator('.hand-card[data-card=heavy_strike]')
+    card.tap() if mobile else card.click()
+    if mobile:
+        assert page.evaluate('enemy.hp') == 100
+        expect(page.locator('#hand-hint')).to_contain_text('Heavy Strike')
+        card.tap()
+    page.wait_for_function('enemy.hp===83 && !resolving')
+    assert page.evaluate('player.mp===10 && movesLeft===3 && combo===0')
+    expect(page.locator('.hand-card[data-card=heavy_strike]')).to_have_class('hand-card used blocked')
+
+    # Win, take a reward and come back to the saved run after a reload.
+    page.evaluate('enemy.hp=0;checkEnemyDead()')
+    page.locator('#ov-grid .reward-card').first.click()
+    page.wait_for_selector('#screen-map.active')
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    before = page.evaluate('JSON.stringify([player,deck,currentNodeId,mapData.nodes.map(n=>n.type)])')
+    page.locator('.map-node.open').first.click()   # leave in the middle of a stop
+    page.reload()
+    page.locator('#continue-run').click()
+    assert page.evaluate('JSON.stringify([player,deck,currentNodeId,mapData.nodes.map(n=>n.type)])') == before
+    page.locator('.map-head .pause-button').click()
+    page.locator('#save-quit').click()
+
+    # The other slots are separate games.
+    page.locator('#open-saves').click()
+    expect(page.locator('.save-slot').first).to_contain_text('Run in progress')
+    page.locator('.save-slot').nth(1).get_by_role('button', name='Start new').click()
+    page.locator('#saves-menu > button').click()
+    expect(page.locator('#open-saves')).to_have_text('💾 Save 2')
+    expect(page.locator('#continue-run')).to_be_hidden()
+    page.reload()
+    assert page.evaluate('activeSlot') == 1
+    page.locator('#open-saves').click()
+    page.locator('.save-slot').nth(2).get_by_role('button', name='Start new').click()
+    page.locator('.save-slot').first.get_by_role('button', name='Load').click()
+    page.locator('#saves-menu > button').click()
+    expect(page.locator('#continue-run')).to_be_visible()
+    real = page.evaluate('localStorage.gc_classes_v1')
+
+    # Dev mode: everything open, a test run high up, then one press back to nothing.
+    page.locator('.run-options button', has_text='Settings').click()
+    page.locator('#dev-mode').check()
+    page.locator('#resume').click()
+    assert page.locator('.cc[aria-disabled=false]').count() == 6
+    page.locator('#open-dev').click()
+    page.locator('#dev-options select').nth(0).select_option('templar')
+    page.locator('#dev-options select').nth(1).select_option('3')
+    page.locator('#dev-options select').nth(2).select_option('9')
+    page.locator('#dev-options select').nth(3).select_option('5')
+    page.get_by_role('button', name='Raise Strength').click()
+    page.get_by_role('button', name='Start test run').click()
+    for _ in range(2):
+        page.locator('.skill-card').first.click()
+    assert page.evaluate("[classKey,world,floor,player.level,metaAtk,overlayMode].join()") == 'templar,3,8,5,1,'
+    page.locator('.map-node.open').first.click()
+    page.keyboard.press('Escape')
+    page.locator('#dev-details summary').click()
+    page.get_by_role('button', name='+100 gold').click()
+    assert page.evaluate('player.gold') >= 100
+    page.keyboard.press('Escape')
+    page.locator('#save-quit').click()
+    page.locator('#open-dev').click()
+    page.get_by_role('button', name='Reset to a brand-new player').click()
+    page.locator('#dev-menu > button').click()
+    assert page.locator('.cc[aria-disabled=false]').count() == 1
+    assert page.evaluate('gcMeta.shards===0 && !profile.run && !everythingOpen()')
+    page.locator('.run-options button', has_text='Settings').click()
+    page.locator('#dev-mode').uncheck()
+    page.locator('#resume').click()
+    assert page.evaluate('localStorage.gc_classes_v1') == real
+    expect(page.locator('#continue-run')).to_be_visible()
+    assert not errors, errors
+    page.close()
+    print(width, 'cards, saves, resume and dev mode passed')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    check(browser, 1440, False)
+    check(browser, 390, True)
+    browser.close()

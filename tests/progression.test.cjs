@@ -9,7 +9,7 @@ function game(raw=null){
   const context=vm.createContext({
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value}},
     document:{getElementById:()=>({style:{}})},
-    addLog:noop,floatTxt:noop,buildSpellList:noop,buildBPList:noop,
+    addLog:noop,floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
     updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);
@@ -17,7 +17,7 @@ function game(raw=null){
     run(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'));
   }
   run(`player={level:1,xp:103,xpNext:20,maxHp:100,hp:100,maxMp:10,gold:0};
-       showRewardScreen=()=>overlayMode='reward';`);
+       showRewardScreen=()=>overlayMode='reward';showNextSkillTier=()=>{};var showMapScreen=()=>{};`);
   return {run,stored:()=>raw};
 }
 
@@ -29,17 +29,23 @@ test('the first talent opens at level three, after 50 total XP',()=>{
 });
 test('last skill returns to rewards',()=>{
   const {run}=game();
-  assert.equal(run("pickSkill(SKILL_TREES.warlord[0][0],0); overlayMode"),'reward');
+  assert.equal(run("currentNodeId=1;mapData={nodes:[{id:1,foe:{}}]};pickSkill(SKILL_TREES.warlord[0][0],0); overlayMode"),'reward');
 });
-test('dragon records the world clear and offers pending skills before rewards',()=>{
+test('beating a boss ends the run, saves the clear and pays a first-time prize',()=>{
   const {run}=game();
-  run(`let world=1;
-       showNextSkillTier=()=>overlayMode='skill';
-       currentNodeId=1;mapData={nodes:[{id:1,type:'boss'}]};
-       enemy={name:'Dragon',xp:10,gold:15,maxHp:200};enemyDefeated()`);
-  assert.equal(run('overlayMode'),'skill');
+  const win=`currentNodeId=1;mapData={nodes:[{id:1,type:'boss'}]};
+       enemy={name:'Dragon',xp:10,gold:15,maxHp:200};enemyDefeated()`;
+  run(`let world=1;var ended=[];finishRun=(...result)=>ended.push(result);${win}`);
   assert.equal(run('gcMeta.bestWorld'),1);
   assert.ok(run('completedNodes.has(1)'));
+  assert.equal(run('ended.length'),1);
+  assert.equal(run('ended[0][0]'),true);
+  assert.match(run('ended[0][2]'),/World 2 is now open/);
+  assert.equal(run("isHeroUnlocked('templar')"),true);
+  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+TROPHY_SHARDS'));
+  run(win);
+  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+BOSS_PRIZE.repeat+2*TROPHY_SHARDS'));
+  assert.doesNotMatch(run('ended[1][2]'),/is now open/);
 });
 test('corrupt saves survive without blocking play or being overwritten',()=>{
   const {run,stored}=game('invalid');

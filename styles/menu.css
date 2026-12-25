@@ -9,7 +9,6 @@
 }
 .pause-button:hover,#game-menu button:hover{border-color:#f3ce83;filter:brightness(1.17)}
 .sound-dial .pause-button{font:700 17px Georgia;padding:5px 10px;margin-left:5px}
-#screen-map .pause-button,#overlay .pause-button{margin-bottom:14px}
 #game-menu{
   margin:auto;width:min(420px,94vw);max-height:92dvh;
   padding:clamp(18px,4vw,32px);border:1px solid #a38b63;border-radius:18px;

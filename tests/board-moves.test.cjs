@@ -35,21 +35,29 @@ test('immovable objects cannot complete a swap on a dead board',()=>{
   }
 });
 
-test('only a settled dead board ends a run, exactly once',()=>{
+test('a stuck board is reshuffled once it settles, keeping its stones',()=>{
   const ctx=fixture(['RRD','SSS','SSR']);
-  Object.assign(ctx,{resolving:true,transitioning:false,range:1,
-    getSwapRange:()=>ctx.range,finishRun:(won,reason)=>{
-      assert.equal(won,false);
-      assert.match(reason,/swap/i);
-      ctx.transitioning=true;
-    }});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui-helpers.js'),'utf8'),ctx);
+  const logs=[];
+  Object.assign(ctx,{resolving:true,transitioning:false,range:1,selected:null,
+    getSwapRange:()=>ctx.range,renderBoard(){},buildBoard(){},floatTxt(){},addLog:text=>logs.push(text)});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui-helpers.js'),'utf8')
+    +';floatTxt=addLog=text=>{logs.push(text)}',Object.assign(ctx,{logs}));
   assert.equal(ctx.checkForDeadBoard(),false);
   ctx.resolving=false;
   ctx.range=2;
   assert.equal(ctx.checkForDeadBoard(),false);
-  ctx.range=1;
+  assert.equal(logs.length,0);
+
+  // Five loose gems with a legal swap available in some orders.
+  ctx.board=['RRB','GGB','SSR'].map(row=>[...row]);
+  ctx.board[0]=['R','B','G'];ctx.board[1]=['G','R','B'];ctx.board[2]=['S','S','R'];
+  ctx.range=0;
+  ctx.hasLegalSwap=()=>ctx.board[0][0]==='B';
+  const before=ctx.board.flat().sort().join('');
   assert.equal(ctx.checkForDeadBoard(),true);
+  assert.equal(ctx.board.flat().sort().join(''),before);
+  assert.deepEqual(ctx.board[2].slice(0,2),['S','S']);
+  assert.match(logs.join(),/reshuffled/i);
   assert.equal(ctx.checkForDeadBoard(),false);
 });
 

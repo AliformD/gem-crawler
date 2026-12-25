@@ -1,3 +1,28 @@
+# Step 2: cards, new screens and saves
+
+- Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.
+- Every way up the map now has at least three forks.
+- Cards replace spells. Each hero has 4 permanent cards and there are 20 deck cards. Cards cost mana, never a move. They come from strong enemies, shops, packs, mystery squares and sometimes normal wins. Campsites upgrade them and shops buy them back.
+- Each hero starts with one board power. The rest stay hidden until a shop or the rare Old Master teaches them.
+- Only the Warlord is open at first. Heroes unlock by progress, by hiring, or by a long combo.
+- Three save slots, runs that resume from the map, and a dev mode with a separate save. Practice is gone.
+- New map, reward, shop, campsite, talent, world and summary screens with enemy portraits and cave art. New effects for matches, cards and powers. They respect Reduce motion.
+- Normal wins pay less: 3 to 6 gold, 5 to 9 XP, 10 health or 8 mana.
+- Balance: combos past 9 grow a tenth as fast, delays count once per enemy attack, egg clusters bite for half a hit, and heroes, talents and enemies were retuned. See [the bot results](simulation.md).
+
+Old saves become slot 1 under the same `gc_classes_v1` name. They keep every hero already played, plus those their boss wins had opened. Opening that save in an older build still works, but the older build ignores unlocks and saved runs. Revert the step 2 commits to roll back.
+
+# Step 1: fifteen-row map and new balance
+
+- The map has 15 rows. Rows 1 to 14 mix enemies, strong enemies, campsites, shops and mystery squares. Row 14 is always a campsite and row 15 is the boss. Paths join and split but never cross.
+- A run covers one world. Beating its boss opens the next, up to World 5. Players pick any open world before a run. Each world back from the newest halves shards. Practice opens every world.
+- Beating a boss for the first time pays 60 shards times the world number. Later wins pay 10 times the world number, before the older-world cut.
+- A board with no legal swap is reshuffled for free instead of ending the run.
+- The default board is 12 by 12. Each group in a combo after the first adds 50% instead of 100%. The combo readout shows the real multiplier.
+- Enemy strength is set per world in `WORLD_STRENGTH`. See [the bot results](simulation.md).
+
+World 5 borrows the World 1 boss for now. Saves need no migration. The saved board size is stored under a new name, so everyone starts at 12 once. Revert the step 1 commits to roll back.
+
 # Shape and cascade matching
 
 - Lines of one color that touch now clear and score as one shape of any size. Before, only the line through the moved gem cleared, so joining the middle of an H left its sides behind. This applies to swaps and cascades.
