@@ -2,7 +2,7 @@
 // ── MATCH DETECTION ───────────────────────────────────
 // findMatchRuns() is the single source of truth.
 // It returns every match as a labelled { color, cells:[[r,c],...] } object.
-// Both findMatches() and findCascadeMatches() call this so they always agree
+// Both findMatches() and findTriggeredMatches() rely on this so they always agree
 // on what counts as a run.
 //
 // ROOT-CAUSE FIX for the "random gems clearing" bug:
@@ -62,28 +62,22 @@ function adoptWildColorInPlace(r,c){
   let bestColor=null,bestSize=0;
   for(const col of colors){
     board[r][c]=col;
-    const runs=findMatchRuns();
-    const size=runs.filter(run=>run.cells.some(([cr,cc])=>cr===r&&cc===c))
-                    .reduce((s,run)=>s+run.cells.length,0);
+    const size=findTriggeredMatches(new Set([`${r},${c}`])).length;
     if(size>bestSize){bestSize=size;bestColor=col;}
   }
   board[r][c]=bestColor||'W';
   return bestSize>0;
 }
 
-// findCascadeMatches: returns only cells from runs that contain at least one
-// gem that fell under gravity (never a fresh spawn). Each run is kept or
-// discarded as an atomic unit — runs of different colors are never merged.
-function findCascadeMatches(movedCells){
-  if(!movedCells||movedCells.size===0)return [];
-  const runs=findMatchRuns();
-  const kept=new Set();
-  for(const run of runs){
-    if(run.cells.some(([r,c])=>movedCells.has(`${r},${c}`))){
-      run.cells.forEach(([r,c])=>kept.add(`${r},${c}`));
-    }
-  }
-  return[...kept].map(k=>k.split(',').map(Number));
+// findTriggeredMatches: every shape containing at least one of the given cells
+// (keys are "r,c" strings: the two swapped gems, or the gems that just fell).
+// Lines of one color that touch count as one shape, so joining the middle of an
+// H clears both long sides too, not only the line through the gem that moved.
+function findTriggeredMatches(keys){
+  if(!keys||keys.size===0)return [];
+  return connectedGroups(findMatches())
+    .filter(group=>group.some(([r,c])=>keys.has(`${r},${c}`)))
+    .flat();
 }
 
 // findMatches: flat deduplicated list of all matched cells (used for the
@@ -144,8 +138,8 @@ function fillBoard(){
 }
 
 // ── SHAPE DETECT ─────────────────────────────────────
-// Partition only the triggered cells, before the board is cleared.
-function matchComponents(cells){
+// Split cells into groups of one color whose tiles touch along an edge.
+function connectedGroups(cells){
   const remaining=new Set(cells.map(([r,c])=>r*COLS+c));
   const groups=[];
   for(const [r,c] of cells){
@@ -157,13 +151,55 @@ function matchComponents(cells){
         if(board[nr]?.[nc]===color&&remaining.delete(nr*COLS+nc))group.push([nr,nc]);
       }
     }
-    groups.push({color,cells:group,shape:detectShape(group)});
+    groups.push(group);
   }
   return groups;
 }
 
+// Label the triggered groups before the board is cleared.
+function matchComponents(cells){
+  return connectedGroups(cells).map(group=>({
+    color:board[group[0][0]][group[0][1]],cells:group,shape:detectShape(group)
+  }));
+}
+
+// H: two parallel lines joined by a bar that meets the middle of both.
+// E: one spine with three or more separate arms on the same side.
+// Any size and any rotation counts.
+function detectLetter(cells){
+  for(const turned of [false,true]){
+    const points=turned?cells.map(([r,c])=>[c,r]):cells;
+    const filled=new Set(points.map(([r,c])=>`${r},${c}`));
+    const has=(r,c)=>filled.has(`${r},${c}`);
+    // The middle of a vertical line has a neighbor above and below.
+    const middle=(r,c)=>has(r-1,c)&&has(r,c)&&has(r+1,c);
+    for(const [r,c] of points){
+      if(!middle(r,c))continue;
+      // Follow the bar right while the space above and below it is open.
+      let x=c+1;
+      while(has(r,x)&&!has(r-1,x)&&!has(r+1,x))x++;
+      if(x>c+1&&middle(r,x))return 'H';
+    }
+    for(const [r,c] of points){
+      if(has(r-1,c))continue; // start at the top of each vertical line
+      for(const side of [-1,1]){
+        let arms=0,lastArm=-2;
+        for(let y=r;has(y,c);y++){
+          if(!has(y,c+side)||!has(y,c+2*side))continue;
+          if(y>lastArm+1)arms++;
+          lastArm=y;
+        }
+        if(arms>=3)return 'E';
+      }
+    }
+  }
+  return null;
+}
+
 function detectShape(cells){
   if(cells.length<4)return null;
+  const letter=detectLetter(cells);
+  if(letter)return{name:letter+'-SHAPE',icon:'🔠',mult:2.5,shards:5};
   const s=new Set(cells.map(([r,c])=>`${r},${c}`));
   const has=(r,c)=>s.has(`${r},${c}`);
   // Plus shape — perpendicular in both directions from middle cell

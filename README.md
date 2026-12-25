@@ -37,6 +37,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 
 ### Combat feedback
 
+- Lines of three or more that touch and share a color clear together as one shape. A gem that joins two lines clears both. T, L, plus, H and E shapes pay a bonus at any size. After gems fall, every finished line clears.
 - A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show ×1 then ×2. A lone opening triple resets the streak. Casting a spell costs mana and a move while preserving your current combo. An undone swap preserves it. Take as long as you like between moves.
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
 - Select the speaker to mute or restore sound. The slider changes volume during playback. Reduce motion disables particles and animations.

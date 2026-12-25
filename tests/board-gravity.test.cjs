@@ -25,7 +25,7 @@ test('bomb gravity triggers a cascade and adopts a falling wild, excluding the n
   ctx.fillBoard();
   assert.deepEqual(ctx.board,[['B','B','B'],['R','R','R']]);
   assert.deepEqual([...wilds],['1,1']);
-  assert.equal(ctx.findCascadeMatches(moved).length,3);
+  assert.equal(ctx.findTriggeredMatches(moved).length,3);
 });
 
 test('a second fall moves adopted wild credit and discards destroyed coordinates',async()=>{
@@ -36,7 +36,7 @@ test('a second fall moves adopted wild credit and discards destroyed coordinates
   ctx.fillBoard();
   assert.deepEqual([...wilds],['2,1']);
   assert.deepEqual([...moved].sort(),['2,0','2,1','2,2']);
-  assert.equal(ctx.findCascadeMatches(moved).length,3);
+  assert.equal(ctx.findTriggeredMatches(moved).length,3);
 });
 
 test('bombs that fell then exploded leave no provenance on refills',async()=>{
@@ -44,7 +44,7 @@ test('bombs that fell then exploded leave no provenance on refills',async()=>{
   const moved=ctx.dropGems();
   await ctx.detonateBombClusters(moved,new Set());
   ctx.fillBoard();
-  assert.equal(ctx.findCascadeMatches(moved).length,0);
+  assert.equal(ctx.findTriggeredMatches(moved).length,0);
 });
 
 test('an egg reaching bottom after a bomb attacks once and loses its movement credit',async()=>{
