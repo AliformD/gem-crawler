@@ -90,6 +90,7 @@ test('Smash marks only stone tiles and keeps the cancel button usable',()=>{
     getElementById:id=>({'board':grid,'bp-smash':smash}[id])
   };
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8'),ctx);
+  ctx.renderAll=ctx.renderBoard; // this fixture has no combat HUD to redraw
   const targets=()=>grid.children.filter(cell=>cell.classList.has('smash-target'));
   ctx.activateBP('smash');
   assert.deepEqual(targets().map(cell=>cell.id),['cell-0-1','cell-1-1']);
