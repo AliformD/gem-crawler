@@ -8,4 +8,4 @@ This license requires the credit to stay visible to players. The game shows it a
 
 ## Music
 
-The songs were written for this game by [tools/music.py](../tools/music.py). The instruments are from the MuseScore General soundfont by S. Christian Collins, based on FluidR3 by Frank Wen, used under the MIT license.
+The songs were written for this game by [tools/music.py](../tools/music.py). The players are recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), released into the public domain under CC0.

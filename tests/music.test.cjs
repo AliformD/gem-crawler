@@ -19,7 +19,7 @@ test('every song the game asks for is loaded and holds a whole loop',()=>{
   }
   assert.equal(vm.runInContext('Object.keys(MUSIC).sort().join()',context),'boss,fight,map,rest,shop,title,village');
   for(const [name,{loop,pad,sound}] of Object.entries(vm.runInContext('MUSIC',context))){
-    const seconds=Buffer.from(sound,'base64').length*8/96000;
+    const seconds=Buffer.from(sound,'base64').length*8/128000;
     assert.ok(Math.abs(seconds-loop-2*pad)<.2,`${name} is ${seconds} seconds long`);
   }
 });
