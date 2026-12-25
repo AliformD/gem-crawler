@@ -4,7 +4,8 @@
 // ═══════════════════════════════════════════════════════
 // Every card costs mana and never a move.
 //   Your deck holds four hero cards, which are never sold, plus any you find.
-//   You draw when the enemy attacks. A played card goes to the used pile. Once
+//   You draw when the enemy attacks, and on the first group of 4 or more each
+//   turn. A played card goes to the used pile. Once
 //   every card has been used, the pile is shuffled and becomes the deck again.
 //
 // There are two types. Instant cards work once, right away. Lasting cards stay
@@ -230,6 +231,7 @@ const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero&&!CARDS[id].from&&
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only
 let cardsPlayedThisTurn=0;
+let groupDrawUsed=false;
 
 const newCard=(id,rank=1)=>({id,rank});
 const cardValue=card=>CARDS[card.id].v[card.rank-1];
@@ -303,6 +305,7 @@ function startFightCards(){
   discardPile=[];
   lasting={};
   cardsPlayedThisTurn=0;
+  groupDrawUsed=false;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
 }
@@ -327,6 +330,13 @@ function drawAfterHit(){
   const drawn=drawCards(enemy.isBoss?2:1);
   if(drawn)addLog(`🃏 The attack lets you draw ${drawn===1?'a card':drawn+' cards'}.`,'sys');
 }
+// A big group pulls in a card, once between enemy attacks. A full hand keeps
+// the bonus for later.
+function drawAfterGroup(){
+  if(groupDrawUsed||!drawCards(1))return;
+  groupDrawUsed=true;
+  addLog('🃏 A group of 4 draws you a card.','sys');
+}
 function retireCard(id){
   discardPile.push(...lasting[id].cards);
   delete lasting[id];
@@ -338,6 +348,7 @@ function startPlayerTurn(){
   startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
+  groupDrawUsed=false;
   if(classKey==='arcanist'){
     if(player.mp>=player.maxMp)manaFullTurns++;
     else{manaFullTurns=0;tripleReady=false;}

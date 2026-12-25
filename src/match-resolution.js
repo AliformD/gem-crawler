@@ -56,6 +56,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
   comboGrew(comboBefore);
   countClear(cells,groups);
+  if(bigMatch)drawAfterGroup();
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);

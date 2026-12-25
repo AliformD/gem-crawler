@@ -20,7 +20,7 @@ function cardFace(card){
     <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
-const HAND_HELP='Cards cost mana. You draw one each time the enemy attacks.';
+const HAND_HELP='Cards cost mana. Draw on each enemy attack and your first group of 4 each turn.';
 let previewedCard=null;   // tapped once on a touch screen, waiting for a second tap
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
@@ -44,7 +44,7 @@ function renderHand(){
   if(!hand.includes(previewedCard))previewedCard=null;
   const focused=[...row.querySelectorAll('button')].indexOf(document.activeElement);
   row.replaceChildren(...hand.map(handCard));
-  if(!hand.length)row.innerHTML='<p class="empty-hand">No cards in hand. You draw one when the enemy attacks.</p>';
+  if(!hand.length)row.innerHTML='<p class="empty-hand">No cards in hand. Clear a group of 4 to draw one.</p>';
   drawPileInto('draw-pile','Deck',drawPile.length);
   drawPileInto('used-pile','Used',discardPile.length);
   const table=document.getElementById('in-play');
