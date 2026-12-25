@@ -178,3 +178,15 @@ test('a run saved on the map comes back the same after a reload',()=>{
   assert.equal(run('mapData.nodes[1].stock'),undefined);
   assert.equal(run('gcMeta.shards'),0,'shards of the unfinished fight are earned again, not twice');
 });
+
+test('a group of 4 draws one card, once between enemy attacks',()=>{
+  const {run}=expedition();
+  run(`enemy={isBoss:false};startCareerTurn=()=>{};renderHand=()=>{};startFightCards();deck=randomCards(8);drawPile=deck.slice()`);
+  assert.equal(run('hand.length'),2);
+  run('drawAfterGroup();drawAfterGroup()');
+  assert.equal(run('hand.length'),3);
+  run('groupDrawUsed=false;drawAfterGroup()');
+  assert.equal(run('hand.length'),4);
+  run('startFightCards()');
+  assert.equal(run('groupDrawUsed'),false);
+});

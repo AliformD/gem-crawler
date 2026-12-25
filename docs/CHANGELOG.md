@@ -1,3 +1,7 @@
+# Cards come in during a fight
+
+- The first group of 4 or more between enemy attacks draws 1 extra card. Fights still start with 2.
+
 # A growing village
 
 - The first finished job brings a second worker.
