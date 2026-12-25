@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════
 //  INIT / START
 // ═══════════════════════════════════════════════════════
-function startGame(cls){
+function startGame(cls,chosenWorld){
   const practice=document.getElementById('class-practice')?.checked===true;
   if(!practice&&!isHeroUnlocked(cls))return;
   practiceMode=practice;
@@ -36,6 +36,10 @@ function startGame(cls){
   player={hp:classData.hp+metaHpBonus,maxHp:classData.hp+metaHpBonus,mp:0,maxMp:classData.mp,
           xp:0,xpNext:20,level:1,gold:0};
 
+  const newest=practiceMode?LAST_WORLD:newestWorld();
+  world=Math.min(newest,chosenWorld??newestWorld());
+  runShardPay=shardPay(gcMeta,world);
+  shardChange=0;
   generateMap();
   document.getElementById('screen-title').classList.remove('active');
   document.getElementById('screen-game').classList.add('active');

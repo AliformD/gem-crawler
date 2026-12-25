@@ -35,8 +35,8 @@ SWAP = """() => {
 
 def play(page, expected_outcome):
     page.locator('.cc').first.click()
-    shops = fights = purchases = swaps = 0
-    for layer in range(9):
+    shops = stops = fights = purchases = swaps = 0
+    for layer in range(15):
         page.wait_for_selector('#screen-map.active')
         node = page.evaluate("""() => {
             const options = mapData.nodes.filter(n => currentNodeId===null ?
@@ -55,6 +55,15 @@ def play(page, expected_outcome):
                 card.click()
                 assert page.evaluate('player.gold') < gold
                 purchases += 1
+        elif node["type"] in ("rest", "mystery"):
+            stops += 1
+            assert page.evaluate("overlayMode") == "stop"
+            page.locator('#ov-grid .reward-card:enabled').first.click()
+            page.locator('#ov-btn').click()
+            while page.evaluate('overlayMode') == 'skill' and page.locator('#overlay').is_visible():
+                page.locator('.skill-card').first.click()
+            assert page.evaluate('mapData.nodes[currentNodeId].completed && player.hp > 0')
+            continue
         else:
             fights += 1
             for _ in range(120):
@@ -74,6 +83,8 @@ def play(page, expected_outcome):
                 page.locator('#ov-btn').click()
                 break
             assert page.evaluate('enemy.hp===0 && player.hp>0')
+            if node['type'] == 'boss':
+                break
             while page.evaluate('overlayMode') == 'skill':
                 page.locator('.skill-card').first.click()
                 page.wait_for_selector('#overlay:visible')
@@ -86,11 +97,10 @@ def play(page, expected_outcome):
         else:
             page.locator('#ov-btn').click()
     if expected_outcome == 'victory':
-        assert shops and purchases and fights + shops == 9
-        assert page.evaluate("world === 2 && currentNodeId === null && isHeroUnlocked('merchant')")
-        page.locator('#screen-map .pause-button').click()
-        page.locator('#leave-run').click()
-        page.locator('#end-run').click()
+        assert stops and fights + shops + stops == 15
+        assert page.evaluate("overlayMode === 'victory' && isHeroUnlocked('merchant')")
+        assert page.locator('#ov-title').inner_text() == 'World 1 cleared'
+        page.locator('#ov-btn').click()
     else:
         assert page.evaluate('overlayMode') == 'death'
     assert page.evaluate('killCount') == fights - int(expected_outcome == 'death')
@@ -105,6 +115,12 @@ def death_and_persistence(page):
     page.reload()
     assert page.evaluate('gcMeta') == save
     page.locator('.cc').first.click()
+    if save['bestWorld']:
+        # A second world opens the picker. The newest one is ready to go.
+        assert page.evaluate("document.activeElement.classList.contains('newest')")
+        assert page.locator('.world-card:enabled').count() == 2
+        page.keyboard.press('Enter')
+        assert page.evaluate('world') == 2
     page.locator('g[style*="pointer"] circle').first.click()
     # Lethal next attack fixture. Trigger it through a normal swap.
     page.evaluate("""() => {
@@ -133,6 +149,10 @@ def verify_run(browser, seed, outcome):
     page.route("https://**", lambda route: route.abort())
     page.add_init_script(f"""let seed={seed};
         Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;""")
+    if outcome == 'victory':
+        # A new hero is not meant to win this fast, so start with some upgrades.
+        page.add_init_script("""if (!localStorage.gc_classes_v1) localStorage.gc_classes_v1 = JSON.stringify(
+            {legacy:0, heroes:{warlord:{shards:0, bestWorld:0, lifetimeXP:0, upg:{hp:20, atk:12, lvlhp:10}}}});""")
     if len(sys.argv) > 1:
         page.context.set_offline(True)
         url = 'https://gem-crawler.invalid/play'

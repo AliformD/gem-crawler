@@ -191,6 +191,12 @@ function spreadContagion(r,c){
   addLog('🌀 Wild contagion spreads!','shape');
 }
 
+// The first group in a combo pays normally. Each later one adds this much.
+const COMBO_STEP=1;
+function comboBonus(){
+  return 1+Math.max(0,combo-1)*COMBO_STEP;
+}
+
 function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
@@ -201,7 +207,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
       addLog('⛓️ Spell Chain: +3 MP','mana');
     }
   }
-  const comboMult = Math.max(1, combo);
+  const comboMult = comboBonus();
   const focus = relics.some(r=>r.id==='focus') && combo >= 3 ? 2 : 1;
 
   // Preserve color order. Swept gems earn base effects without borrowing a shape.

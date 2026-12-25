@@ -30,7 +30,7 @@ function syncPreferences(){
 function savePreferences(){
   syncPreferences();
   const preferences={volume:Number(volumeSlider.value),particles:particles.checked,
-    motion:motion.checked,size:sizePicker.value};
+    motion:motion.checked,board:sizePicker.value};
   try{localStorage.setItem('gc_settings',JSON.stringify(preferences));}
   catch{/* Settings still apply for this session. */}
 }
@@ -39,7 +39,8 @@ try{
   if(Number.isFinite(prefs.volume))changeVolume(prefs.volume);
   if(typeof prefs.motion==='boolean')motion.checked=prefs.motion;
   if(typeof prefs.particles==='boolean')particles.checked=prefs.particles;
-  if(['11','12','13'].includes(prefs.size))sizePicker.value=prefs.size;
+  // Older saves kept a size the player may never have picked, so start at 12.
+  if(['11','12','13'].includes(prefs.board))sizePicker.value=prefs.board;
 }catch{/* Use the browser defaults. */}
 applyMotion();
 resizeBoard();

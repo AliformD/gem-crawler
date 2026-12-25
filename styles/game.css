@@ -458,19 +458,17 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
 #map-graph line{stroke:#445078}
 #map-graph text{fill:#f9e8c9}
 #map-graph g:focus-visible circle{stroke:#fff;stroke-width:5px}
-@media(max-width:620px) and (orientation:portrait){
-  /* Rotate the horizontal path to keep touch targets large. */
+#map-graph line.walked{stroke:#ffd08d}
+#map-graph line.open{stroke:#c0cdf5;stroke-dasharray:7 6}
+#map-graph svg{display:block;width:100%;max-width:460px;margin:auto}
+.map-bar{position:sticky;top:8px;z-index:2;display:flex;align-items:center;justify-content:center;
+  gap:6px 14px;margin-bottom:12px;font-size:.95rem;color:#dbe3ff}
+#screen-map .map-bar{background:#0b0f22ee}
+#screen-map .map-bar .pause-button{margin:0;flex-shrink:0}
+.map-key{margin-top:16px;display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center;font-size:.95rem}
+@media(max-width:620px){
   #screen-map{padding:18px 10px}
-  #map-graph{
-    position:relative;overflow:hidden;aspect-ratio:400/680;
-    max-width:min(480px,calc((100svh - 145px) * 400 / 680))!important
-  }
-  #map-graph svg{
-    position:absolute;top:0;left:100%;transform-origin:top left;transform:rotate(90deg);
-    width:170%!important;max-width:none!important
-  }
-  #map-graph text{transform:rotate(-90deg);font-size:20px}
-  #map-graph circle{r:28px}
+  #map-graph{padding:10px 4px!important}
 }
 
 .run-options,.run-options label{display:flex;align-items:center;justify-content:center}

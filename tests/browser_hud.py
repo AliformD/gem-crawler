@@ -50,7 +50,7 @@ def check(browser, width, mobile, offline):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.querySelector('#e-art').classList.contains('illustrated')")
     assert page.locator('[role=meter]').count() >= 4
-    expect(page.locator('#combo-value')).to_have_text('×0')
+    expect(page.locator('#combo-value')).to_have_text('×1')
     page.locator('#vol-slider').press('ArrowRight')
     press('#mute')
     assert page.evaluate('masterVol === 0')
@@ -66,6 +66,7 @@ def check(browser, width, mobile, offline):
     press('#bp-smash')
     press('.smash-target')
     assert page.evaluate("baState.mode===null && bpCharges.smash===0")
+    page.wait_for_function('!resolving')  # smashing a stone can start a cascade
 
     # Real adjacent swap makes four reds. Two greens fall in line with a third.
     page.evaluate("""() => {
@@ -82,7 +83,7 @@ def check(browser, width, mobile, offline):
     }""")
     press('#cell-0-0')
     press('#cell-1-0')
-    expect(page.locator('#combo-value')).to_have_text('×2')
+    expect(page.locator('#combo-value')).to_have_text('×1.5')
     assert page.evaluate('combo===2 && movesLeft===2')
     page.wait_for_function('!resolving')
     assert page.evaluate('bursts') == (0 if mobile else 2)

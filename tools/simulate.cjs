@@ -25,7 +25,7 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
   let deadBoard=false;
   setTurn=turn=>{
     if(turn==='your' && typeof checkForDeadBoard==='function'){
-      deadBoard=checkForDeadBoard();
+      checkForDeadBoard();
     }
   };
   sleep=advance;
@@ -103,7 +103,7 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
         item.grant();
       }
     }
-    if(node.type!=='shop'){
+    if(node.foe){
       const start=clock, shards=gcMeta.shards, gold=player.gold;
       expires=Infinity;
       travelToNode(node.id);
@@ -156,7 +156,7 @@ async function simulate(seed, cls, upgraded, bossOnly, policy) {
   if(!Number.isSafeInteger(count)||count<1)throw Error('Supply a positive integer seed count');
   const all=[];
   for(const size of [12,11,13]){
-    const src=scripts.replace(/(?:let|const) COLS=13,ROWS=13;/,`let COLS=${size},ROWS=${size};`);
+    const src=scripts.replace(/(?:let|const) COLS=\d+,ROWS=\d+;/,`let COLS=${size},ROWS=${size};`);
     const run=vm.runInNewContext(`(async function(seed,cls,upgraded,bossOnly,policy){
       ${src}
       return (${simulate})(seed,cls,upgraded,bossOnly,policy);

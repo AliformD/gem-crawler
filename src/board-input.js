@@ -48,8 +48,8 @@ async function doSwap(r1,c1,r2,c2){
   m=findTriggeredMatches(_swapKeys);
   // 💎 Shard gem: award shards equal to match size when a Shard gem was involved in the swap
   if(_orig1==='D'||_orig2==='D'){
-    gcMeta.shards+=m.length;saveMeta();
-    addLog(`💎 Shard gem! +${m.length} Shards (total: ${gcMeta.shards})`,'xp');
+    const paid=earnShards(m.length);
+    addLog(`💎 Shard gem! +${paid} Shards (total: ${gcMeta.shards})`,'xp');
     floatTxt(`+${m.length} 💎`,'#b06ef3');updateShardUI();
   }
   try { await resolveMatches(m,0,_adoptedWilds); } catch(e){ console.error('resolveMatches:',e); }

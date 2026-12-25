@@ -53,6 +53,7 @@ with sync_playwright() as pw:
         card.focus()
         expect(scene).to_have_css("opacity", "1")
         page.keyboard.press('Enter')
+        page.locator('.world-card').first.click()  # practice opens every world
         check_dungeon(page, '#screen-map')
         page.locator('g[role=button] circle').first.click()
         check_dungeon(page, '#screen-game')

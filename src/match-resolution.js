@@ -34,7 +34,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   const qualifies=cascadeDepth===0 ? cells.length>=4 : combo>0;
   combo=qualifies ? combo+groups.length : 0;
   updateComboBadge();
-  if(combo>=2)addLog(`💥 Combo ×${combo}!`,'combo');
+  if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
@@ -92,7 +92,7 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   for(const {shape} of groups){
     if(!shape)continue;
     showShape(shape.name);addLog(`${shape.icon} ${shape.name} ×${shape.mult}`,'shape');
-    if(shape.shards>0){gcMeta.shards+=shape.shards;saveMeta();addLog(`💎 +${shape.shards} Shards!`,'xp');updateShardUI();}
+    if(shape.shards>0){const paid=earnShards(shape.shards);addLog(`💎 +${paid} Shards!`,'xp');updateShardUI();}
   }
 
   // Board power charges

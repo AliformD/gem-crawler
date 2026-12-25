@@ -164,7 +164,7 @@ function updateUI(){
   if(classKey==='sentinel')ph=`Shield: ${pShield} HP`;
   if(classKey==='arcanist')ph=tripleReady?'⚡ TRIPLE CAST READY':`Triple: ${3-manaFullTurns} turns at full mana`;
   if(classKey==='merchant')ph=`Bribery — 4+ gold match delays enemy (bank: ${goldBank}g, ${goldDelays} delay${goldDelays!==1?'s':''} used)`;
-  if(classKey==='wildcard'){const r=getSwapRange();ph=r>1?`Extended range ACTIVE (×${combo})`:`Extended range at combo ×${skillsTaken.has('wc_comboless')?1:2}`;}
+  if(classKey==='wildcard'){const r=getSwapRange();ph=r>1?`Extended range ACTIVE (combo ${combo})`:`Extended range at combo ${skillsTaken.has('wc_comboless')?1:2}`;}
   if(classKey==='templar')ph='💧 gems deal '+(skillsTaken.has('t_blueatkbonus')?2:1)+' dmg each';
   document.getElementById('p-passive').textContent=ph;
   // player debuffs

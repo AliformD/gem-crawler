@@ -8,7 +8,7 @@ async function wave(rows, adopted, relics=[]){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},classKey:'merchant',
+    enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass']),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},

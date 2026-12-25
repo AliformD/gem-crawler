@@ -4,12 +4,32 @@
 // ═══════════════════════════════════════════════════════
 function checkForDeadBoard(){
   if(resolving||transitioning||hasLegalSwap(getSwapRange()))return false;
-  finishRun(false,'No Legal Swaps');
+  reshuffleBoard();
   return true;
 }
 
+// A stuck board is bad luck, not a mistake, so mix the loose gems for free.
+// Stones, bombs and eggs stay put unless mixing alone cannot open a move.
+function reshuffleBoard(){
+  const range=getSwapRange();
+  const ready=()=>!findMatches().length&&hasLegalSwap(range);
+  const places=[];
+  board.forEach((row,r)=>row.forEach((gem,c)=>{
+    if(typeof gem==='string'&&gem!=='S'&&gem!=='K')places.push([r,c]);
+  }));
+  for(let tries=0;tries<60&&!ready();tries++){
+    const gems=shuffle(places.map(([r,c])=>board[r][c]));
+    places.forEach(([r,c],i)=>{board[r][c]=gems[i];});
+  }
+  for(let tries=0;tries<20&&!ready();tries++)buildBoard();
+  selected=null;
+  addLog('🔄 No swaps left. The board was reshuffled for free.','sys');
+  floatTxt('Reshuffled!','#4a9eff');
+  renderBoard();
+}
+
 function setTurn(t){
-  if(t==='your'&&checkForDeadBoard())return;
+  if(t==='your')checkForDeadBoard();
   const b=document.getElementById('turn-badge');
   b.className='turn-badge '+t;
   b.textContent=t==='your'?'YOUR TURN':t==='enemy'?"ENEMY'S TURN":'RESOLVING...';
@@ -18,8 +38,11 @@ function setTurn(t){
 function updateComboBadge(){
   const badge=document.getElementById('combo-disp');
   const value=document.getElementById('combo-value');
-  const text='×'+combo;
-  if(value.textContent===text)return;
+  const text='×'+comboBonus();
+  const label=combo?'Combo '+combo:'Combo';
+  const name=document.getElementById('combo-label');
+  if(name.textContent===label)return;
+  name.textContent=label;
   value.textContent=text;
   badge.classList.toggle('on',combo>0);
   badge.classList.toggle('blazing',combo>=5);
@@ -81,7 +104,7 @@ function sleep(ms){return new Promise(resolve=>gameDelay(resolve,ms));}
 let stuckTimer=null;
 function watchForStuck(){
   // Reset the timer every time this is called (called each cascade step and setTurn).
-  // A 13x13 board cascade can take 8+ seconds legitimately — only fire after 12s of silence.
+  // A big board cascade can take 8+ seconds legitimately — only fire after 12s of silence.
   clearTimeout(stuckTimer);
   if(resolving||transitioning){
     stuckTimer=setTimeout(()=>{

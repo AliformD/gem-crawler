@@ -38,6 +38,7 @@ let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────
 // Each hero owns a wallet, permanent bonuses and a record of completed worlds.
+const LAST_WORLD=5;   // harder versions of old worlds come later
 const HERO_GATES={merchant:'warlord',wildcard:'arcanist',templar:'sentinel'};
 const PROFILE_KEY='gc_classes_v1';
 const META_UPGRADES=[
@@ -51,6 +52,7 @@ const META_UPGRADES=[
 let storageAvailable=true;
 let practiceMode=false;
 let runStartShards=0,runStartXP=0;
+let runShardPay=1,shardChange=0;
 let lastProfileSave=null;
 
 function freshHero(){
@@ -127,6 +129,26 @@ function saveMeta(){
 function isHeroUnlocked(key){
   const required=HERO_GATES[key];
   return !required||profile.heroes[required]?.bestWorld>=1;
+}
+
+// The hardest world this hero may enter. Beating a boss opens the next one.
+function newestWorld(hero=gcMeta){
+  return Math.min(LAST_WORLD,hero.bestWorld+1);
+}
+
+// Older worlds stay open, but each step back from the newest halves the shards.
+function shardPay(hero,number){
+  return practiceMode?1:.5**Math.max(0,newestWorld(hero)-number);
+}
+
+// Keep the leftover fraction so small finds still add up to the right total.
+function earnShards(amount){
+  shardChange+=amount*runShardPay;
+  const whole=Math.floor(shardChange);
+  shardChange-=whole;
+  gcMeta.shards+=whole;
+  saveMeta();
+  return whole;
 }
 
 function recordBossWin(world){

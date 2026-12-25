@@ -8,18 +8,39 @@ Math.random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 429
 """
 
 
+# A board with no matches and one legal swap: the first two gems of the top row.
+ONE_SWAP = """() => {
+    board = Array.from({length:ROWS}, (_,r) =>
+        Array.from({length:COLS}, (_,c) => 'RYBGP'[(2*r+c)%5]));
+    board[0].splice(0, 4, ...'YNYY');
+    renderBoard();
+}"""
+
+
 def openings(browser, file):
     page = browser.new_page()
     page.route("https://**", lambda route: route.abort())
     page.goto(BASE + file)
     if file == "index.html":
         page.locator("#class-practice").check()
-    states = page.evaluate("""() => Object.keys(CLASSES).map(c => {
+    states = page.evaluate("""resize => Object.keys(CLASSES).map(c => {
         """ + SEED + """
         startGame(c);
-        travelToNode(mapData.nodes[0].id);
-        return JSON.parse(JSON.stringify({c, player, enemy, mapData, board, movesLeft}));
-    })""")
+        // The map and default size changed on purpose. Compare the same fight.
+        if (resize) COLS = ROWS = 13;
+        mapData = {nodes: [{id:0, type:'basic', layer:0, edges:[], enemyId:'slime'}]};
+        // Both versions meet the first enemy, then deal the board from one seed.
+        const seeded = Math.random, spawn = spawnEnemy;
+        spawnEnemy = (...args) => {
+            Math.random = () => 0;
+            spawn(...args);
+            Math.random = seeded;
+            seed = 4321;
+        };
+        travelToNode(0);
+        spawnEnemy = spawn;
+        return JSON.parse(JSON.stringify({c, player, enemy, board, movesLeft}));
+    })""", file == "index.html")
     page.close()
     assert len(states) == 6
     return states
@@ -55,11 +76,12 @@ def smoke(browser, width, height, mobile):
     activate('g[style*="pointer"] circle')
     assert page.evaluate("travels === 1 && player.mp === player.maxMp && !selected")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("#board .gem").count() == 169
+    assert page.locator("#board .gem").count() == 144
 
     # Use a fixed opening and real input. Accelerate only animation sleeps.
     page.evaluate("sleep = async () => {}")
-    for index, (row, col) in enumerate([(0, 3), (1, 9)]):
+    page.evaluate(ONE_SWAP)
+    for index, (row, col) in enumerate([(5, 5), (0, 0)]):
         before = page.evaluate("board")
         for c in (col, col + 1):
             activate(f'[data-r="{row}"][data-c="{c}"]')
@@ -86,6 +108,7 @@ def keyboard_run(browser, size):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.documentElement.classList.contains('reduce-motion')")
     # Y N Y Y becomes N Y Y Y at the top left for all three sizes.
+    page.evaluate(ONE_SWAP)
     page.locator("#board").press("Enter")
     page.keyboard.press("ArrowRight")
     page.keyboard.press("Space")
@@ -98,10 +121,11 @@ def keyboard_run(browser, size):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
     expected = openings(browser, "gem-crawler-v16.html")
-    # First-world opponents gain 35% HP, before any depth scaling.
+    # First-world opponents gain 35% HP, then the World 1 strength of 0.86.
     for state in expected:
         enemy = state["enemy"]
-        enemy["hp"] = enemy["maxHp"] = int(enemy["maxHp"] * 1.35)
+        enemy["hp"] = enemy["maxHp"] = int(enemy["maxHp"] * 1.35 * .86)
+        enemy["atk"] = int(enemy["atk"] * .86 ** .5)
     templar = next(state for state in expected if state["c"] == "templar")
     assert templar["player"]["hp"] == templar["player"]["maxHp"] == 120
     templar["player"].update(hp=135, maxHp=135)

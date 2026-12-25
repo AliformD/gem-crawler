@@ -18,7 +18,7 @@ function fixture(rows,refill=''){
     document:{getElementById:()=>({children:[]})},
     randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
     sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,
-    floatTxt:noop,showShape:noop,saveMeta:noop,updateShardUI:noop,renderBoard:noop,renderAll:noop,
+    floatTxt:noop,showShape:noop,earnShards:n=>n,updateShardUI:noop,renderBoard:noop,renderAll:noop,
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
   });

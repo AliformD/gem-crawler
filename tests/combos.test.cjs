@@ -11,7 +11,7 @@ function fixture(rows,combo=0){
     combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,updateComboBadge:noop,addLog:noop,showShape:noop,
-    saveMeta:noop,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
+    earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
     clearTimeout:noop,randGem:()=>'S',floatTxt:noop,
     timers:[],setTimeout:(_,ms)=>game.timers.push(ms),
     effects:[],applyEffects:()=>game.effects.push(game.combo),

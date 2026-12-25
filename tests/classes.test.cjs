@@ -18,6 +18,7 @@ function game(storage=new Map(),practice=false){
     generateMap:noop,showMapScreen:noop,addLog:noop
   });
   const run=code=>vm.runInContext(code,ctx);
+  run('let world=1');
   for(const file of ['data','state','run']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
@@ -82,4 +83,29 @@ test('an old tab cannot overwrite a newer class save',()=>{
   older('recordClassXP(9)');
   assert.equal(older('storageAvailable'),false);
   assert.equal(game(storage)('gcMeta.lifetimeXP'),42);
+});
+
+test('a hero starts in the newest open world and may pick an older one',()=>{
+  const run=game();
+  run("startGame('warlord')");
+  assert.equal(run('world'),1);
+  run("startGame('warlord',4)");
+  assert.equal(run('world'),1);   // locked worlds fall back to the newest
+  run("loadMeta('warlord').bestWorld=2;startGame('warlord')");
+  assert.equal(run('world'),3);
+  run("startGame('warlord',1)");
+  assert.equal(run('world'),1);
+  run("loadMeta('warlord').bestWorld=9;startGame('warlord')");
+  assert.equal(run('world'),5);   // saves from the endless version still load
+});
+
+test('each world back halves shards without losing the leftovers',()=>{
+  const run=game();
+  run("loadMeta('warlord').bestWorld=2;startGame('warlord',1)");
+  assert.equal(run('runShardPay'),.25);
+  assert.equal(run('earnShards(3)'),0);
+  assert.equal(run('earnShards(5)'),2);
+  assert.equal(run("loadMeta('warlord').shards"),2);
+  run("startGame('warlord',3)");
+  assert.equal(run('earnShards(3)'),3);
 });

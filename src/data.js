@@ -17,7 +17,7 @@ const CLASSES={
   merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,manaRate:1,wildRate:.04,
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,manaRate:1,wildRate:.13,
-    startPower:'extend', passive:'Combo ×2+ → extended swap range'},
+    startPower:'extend', passive:'Combo 2+ → extended swap range'},
   templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:135,mp:30,manaRate:1,wildRate:.04,
     startPower:'inject', passive:'Blue gems deal 1 dmg each'},
 };
@@ -35,7 +35,7 @@ function talentTree(hero,calling,technique,legacy){
     [
       {id:'study',icon:'📚',name:'Field Study',desc:'Each purple group of 4+ gives 6 extra XP.'},
       {id:'mint',icon:'🪙',name:'Royal Mint',desc:'Each yellow group of 4+ gives 5 extra gold.'},
-      {id:'bounty',icon:'💰',name:'Bounty Hunter',desc:'Gain 2 gold on every red group at combo ×2 or higher.'},
+      {id:'bounty',icon:'💰',name:'Bounty Hunter',desc:'Gain 2 gold on every red group at combo 2 or higher.'},
     ],
     [
       {id:'attune',icon:gem,name:'Attunement',desc:`Each wave with ${gem} restores 3 mana.`},
@@ -44,7 +44,7 @@ function talentTree(hero,calling,technique,legacy){
     ],
     technique,
     [
-      {id:'brand',icon:'🔥',name:'Brand',desc:'Each cast deals 10 extra damage at combo ×2 or higher.'},
+      {id:'brand',icon:'🔥',name:'Brand',desc:'Each cast deals 10 extra damage at combo 2 or higher.'},
       {id:'aegis',icon:'🔰',name:'Spellguard',desc:'Each cast grants 8 shield.'},
       {id:'toxin',icon:'☠️',name:'Catalyst',desc:'Each cast adds 1 poison stack, up to 6.'},
     ],
@@ -122,14 +122,14 @@ const SKILL_TREES={
   ]),
   wildcard:talentTree('wildcard',[
     {id:'wc_wildrate',icon:'🌀',name:'Chaos Magnet',desc:'Wild gems spawn 50% more often.'},
-    {id:'wc_comboless',icon:'🔓',name:'Loose Joints',desc:'Extended range starts at combo ×1.'},
+    {id:'wc_comboless',icon:'🔓',name:'Loose Joints',desc:'Extended range starts at combo 1.'},
     {id:'wc_fortune',icon:'🎲',name:'Lucky Roll',desc:'Each wild gem gives 2 gold.'},
   ],[
     {id:'wc_contagion',icon:'🦠',name:'Contagion',desc:'Each cleared wild has a 40% chance to recolor a neighbor.'},
     {id:'wc_wildpower',icon:'💥',name:'Wild Power',desc:'Each wild gem deals 3 damage.'},
     {id:'wc_bluff',icon:'🃏',name:'Bluff',desc:'Each wild gem grants 3 shield.'},
   ],[
-    {id:'wc_range3',icon:'🎯',name:'Far Reach',desc:'Swap up to 4 tiles away at combo ×3 or higher.'},
+    {id:'wc_range3',icon:'🎯',name:'Far Reach',desc:'Swap up to 4 tiles away at combo 3 or higher.'},
     {id:'wc_reroll',icon:'🎲',name:'Reroll',desc:'Once per fight, reroll the board and keep stones.'},
     {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
   ]),
@@ -189,7 +189,7 @@ const RELIC_POOL=[
   {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge twice as fast'},
   {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
   {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
-  {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo ×3+: damage doubled'},
+  {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
 ];

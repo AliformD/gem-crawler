@@ -1,3 +1,14 @@
+# Step 1: fifteen-row map and new balance
+
+- The map has 15 rows. Rows 1 to 14 mix enemies, strong enemies, campsites, shops and mystery squares. Row 14 is always a campsite and row 15 is the boss. Paths join and split but never cross.
+- A run covers one world. Beating its boss opens the next, up to World 5. Players pick any open world before a run. Each world back from the newest halves shards. Practice opens every world.
+- Beating a boss for the first time pays 60 shards times the world number. Later wins pay 10 times the world number, before the older-world cut.
+- A board with no legal swap is reshuffled for free instead of ending the run.
+- The default board is 12 by 12. Each group in a combo after the first adds 50% instead of 100%. The combo readout shows the real multiplier.
+- Enemy strength is set per world in `WORLD_STRENGTH`. See [the bot results](simulation.md).
+
+World 5 borrows the World 1 boss for now. Saves need no migration. The saved board size is stored under a new name, so everyone starts at 12 once. Revert the step 1 commits to roll back.
+
 # Shape and cascade matching
 
 - Lines of one color that touch now clear and score as one shape of any size. Before, only the line through the moved gem cleared, so joining the middle of an H left its sides behind. This applies to swaps and cascades.

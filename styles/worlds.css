@@ -10,6 +10,8 @@
 #ov-grid .reward-card:focus-visible {outline:2px solid var(--yellow);outline-offset:2px}
 #ov-grid .ri {font-size:1.65rem;margin-bottom:4px}
 #ov-grid .rd {font-size:.94rem}
+#ov-grid .world-card {width:min(146px, 46%)}
+#ov-grid .world-card.newest {border-color:var(--yellow);box-shadow:0 0 16px #f5c84266}
 .offer-tag {margin-top:auto;padding-top:8px;color:#ffdc86;font-weight:600;font-size:.9rem}
 #e-art[data-enemy="tide_queen"], #e-art[data-enemy="flood_wight"] {filter:hue-rotate(-60deg) saturate(1.35)}
 #e-art[data-enemy="basalt_king"], #e-art[data-enemy="crag_troll"] {filter:sepia(.55) contrast(1.15)}

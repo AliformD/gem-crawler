@@ -2,6 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  VICTORY / DEFEAT
 // ═══════════════════════════════════════════════════════
+const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world number
+
 function enemyDefeated(){
   resolving=false;
   killCount++;playSound('defeat');
@@ -19,12 +21,24 @@ function enemyDefeated(){
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
-  if(node?.type==='boss')node.unlockedHero=recordBossWin(world);
   score+=enemy.maxHp*20;
+  if(node?.type==='boss'){
+    winWorld();
+    return;
+  }
   checkLevelUp();
   updateUI();
   if(pendingSkillTiers.length)showNextSkillTier();
   else showRewardScreen();
+}
+
+// A run covers one world. The prize is large the first time and small after that.
+function winWorld(){
+  const firstWin=world>gcMeta.bestWorld;
+  earnShards(firstWin?BOSS_PRIZE.first*world:BOSS_PRIZE.repeat*world);
+  const hero=recordBossWin(world);
+  const opened=firstWin&&!practiceMode&&world<LAST_WORLD?`World ${world+1} is now open!`:'';
+  finishRun(true,`World ${world} cleared`,[opened,hero&&`${hero} unlocked!`].filter(Boolean).join(' · '));
 }
 
 function offerCard(item){
@@ -37,11 +51,11 @@ function offerCard(item){
   return card;
 }
 
-function spoils(boss){
-  const gold=boss?30:5+Math.floor(Math.random()*5);
-  const xp=boss?36:8+Math.floor(Math.random()*7);
-  const hp=Math.min(player.maxHp-player.hp,boss?55:15);
-  const mp=Math.min(player.maxMp-player.mp,boss?30:10);
+function spoils(){
+  const gold=5+Math.floor(Math.random()*5);
+  const xp=8+Math.floor(Math.random()*7);
+  const hp=Math.min(player.maxHp-player.hp,15);
+  const mp=Math.min(player.maxMp-player.mp,10);
   const options=[
     {icon:'🪙',name:`+${gold} gold`,desc:'Save for the next shop.',grant:()=>{player.gold+=gold;}},
     {icon:'📖',name:`+${xp} XP`,desc:`${player.xpNext-player.xp} XP to level ${player.level+1}.`,
@@ -59,19 +73,16 @@ function spoils(boss){
 
 function showRewardScreen(){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
-  const boss=node.type==='boss';
-  document.getElementById('ov-title').textContent=boss?`World ${world} cleared`:`${enemy.name} defeated`;
+  document.getElementById('ov-title').textContent=`${enemy.name} defeated`;
   document.getElementById('ov-title').style.color='var(--yellow)';
-  const destination=boss?`Next · ${regionForWorld(world+1).name}`:`${player.gold} gold`;
-  const unlocked=node.unlockedHero?`${node.unlockedHero} unlocked! · `:'';
-  document.getElementById('ov-sub').textContent=`${unlocked}Choose one reward · ${destination}`;
+  document.getElementById('ov-sub').textContent=`Choose one reward · ${player.gold} gold`;
   document.getElementById('ov-btn').textContent='Skip reward';
   document.getElementById('ov-btn').style.display='inline-block';
   document.getElementById('ov-skill').style.display='none';
   overlayMode='reward';
   const grid=document.getElementById('ov-grid');
   grid.innerHTML='';
-  for(const item of spoils(boss)){
+  for(const item of spoils()){
     const card=offerCard(item);
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='reward'||node.rewardClaimed||player.gold<(item.cost||0))return;
@@ -95,14 +106,6 @@ function onSkillsComplete(){
   if(!node?.rewardClaimed){
     showRewardScreen();
     return;
-  }
-  if(node.type==='boss'){
-    world++;
-    currentNodeId=null;
-    currentMapDepth=0;
-    completedNodes.clear();
-    generateMap(true);
-    addLog(`World ${world} · ${regionForWorld(world).name}`,'sys');
   }
   overlayMode='';
   showMapScreen();
@@ -129,16 +132,17 @@ function equipRelic(relic){
 
 function playerDied(){finishRun(false);}
 
-function finishRun(won,reason='You Fell...'){
+function finishRun(won,reason='You Fell...',news=''){
   clearTimeout(stuckTimer);
   transitioning=true;
   resolving=false;
-  document.getElementById('ov-title').textContent=won?'Dragon Defeated!':reason;
+  document.getElementById('ov-title').textContent=reason;
   document.getElementById('ov-title').style.color=won?'var(--yellow)':'var(--red)';
   const progress=practiceMode?'Practice · no progress saved':
     `${classData.name} · +${gcMeta.shards-runStartShards} shards · +${Math.floor(gcMeta.lifetimeXP-runStartXP)} career XP`;
-  document.getElementById('ov-sub').textContent=
-    `World ${world} · Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g\n${progress}`;
+  const pay=runShardPay<1?`\nOlder world: ${runShardPay*100}% shards`:'';
+  document.getElementById('ov-sub').textContent=(news?news+'\n':'')+
+    `World ${world} · Floor ${floor} · Level ${player.level} · Score ${score.toLocaleString()} · ${player.gold}g\n${progress}${pay}`;
   document.getElementById('ov-grid').innerHTML='';document.getElementById('ov-skill').style.display='none';
   document.getElementById('ov-btn').textContent=won?'New Run':'Try Again';document.getElementById('ov-btn').style.display='inline-block';
   overlayMode=won?'victory':'death';document.getElementById('overlay').style.display='flex';
@@ -153,6 +157,9 @@ function overlayAction(){
     mapData.nodes.find(n=>n.id===currentNodeId).rewardClaimed=true;
     onSkillsComplete();
   } else if(overlayMode==='shop'){ showMapScreen();
+  } else if(overlayMode==='stop'){
+    if(pendingSkillTiers.length)showNextSkillTier();
+    else showMapScreen();
   } else if(overlayMode==='skill'){
     // Skipped skill tier — just advance
     document.getElementById('ov-skill').style.display='none';

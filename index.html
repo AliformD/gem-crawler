@@ -36,44 +36,44 @@
   </div>
   <div id="save-status" role="status" hidden>Save unavailable. Progress is temporary. Existing data will be preserved.</div>
   <div class="class-grid">
-    <div class="cc" tabindex="0" role="button" data-c="R" onclick="startGame('warlord')">
+    <div class="cc" tabindex="0" role="button" data-c="R" onclick="chooseWorld('warlord')">
       <div class="cc-icon">🗡️</div>
       <div class="cc-name" style="color:var(--red)">Warlord</div>
       <div class="cc-desc">Master of the blade. Every 4th Red match triggers Frenzy.</div>
       <div class="cc-passive">Starts with: 💉 Inject Red<br>⚡ Frenzy: every 4th ⚔️ match → ×3 damage</div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="G" onclick="startGame('sentinel')">
+    <div class="cc" tabindex="0" role="button" data-c="G" onclick="chooseWorld('sentinel')">
       <div class="cc-icon">🛡️</div>
       <div class="cc-name" style="color:var(--green)">Sentinel</div>
       <div class="cc-desc">Overheal converts to a damage shield that shatters back.</div>
       <div class="cc-passive">Starts with: 🔨 Smash Stone<br>💚 Overheal → shield. Shield pop deals ½ dmg</div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="P" onclick="startGame('arcanist')">
+    <div class="cc" tabindex="0" role="button" data-c="P" onclick="chooseWorld('arcanist')">
       <div class="cc-icon">🔮</div>
       <div class="cc-name" style="color:var(--purple)">Arcanist</div>
       <div class="cc-desc">Mana hoarder. Hold full mana 3 turns for a triple cast.</div>
       <div class="cc-passive">Starts with: 🎨 Recolor Gem<br>🔮 Full mana 3 turns → triple cast next spell</div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="Y" onclick="startGame('merchant')">
+    <div class="cc" tabindex="0" role="button" data-c="Y" onclick="chooseWorld('merchant')">
       <div class="cc-icon">💰</div>
       <div class="cc-name" style="color:var(--yellow)">Merchant</div>
       <div class="cc-desc">Gold is power. Spend it to delay attacks and buy relics.</div>
       <div class="cc-passive">Starts with: 💥 Color Purge<br>✨ Every 10 gold from 4+ matches delays attacks</div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="W" onclick="startGame('wildcard')">
+    <div class="cc" tabindex="0" role="button" data-c="W" onclick="chooseWorld('wildcard')">
       <div class="cc-icon">🌀</div>
       <div class="cc-name" style="color:var(--wild)">Wildcard</div>
-      <div class="cc-desc">Board manipulator. Extended reach at combo ×2+.</div>
+      <div class="cc-desc">Board manipulator. Extended reach at combo 2+.</div>
       <div class="cc-passive">Starts with: 🔀 Extended Swap<br>🌀 Wild gems 3× more common</div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="B" onclick="startGame('templar')">
+    <div class="cc" tabindex="0" role="button" data-c="B" onclick="chooseWorld('templar')">
       <div class="cc-icon">⚡</div>
       <div class="cc-name" style="color:var(--blue)">Templar</div>
       <div class="cc-desc">Balanced warrior. Blue gems deal damage and restore mana.</div>
       <div class="cc-passive">Starts with: 💉 Inject Blue<br>💧 Blue gems deal 1 dmg each + mana</div>
     </div>
   </div>
-  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Plan ahead. If no legal swap remains, your run ends.</div>
+  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Each run explores one world. Beat its boss to open the next.</div>
 </div>
 
 <!-- META UPGRADE OVERLAY -->
@@ -180,8 +180,8 @@
         <div class="move-pip" id="mp1"></div>
         <div class="move-pip" id="mp2"></div>
         <div class="move-hint" id="move-hint">3 moves → enemy acts</div>
-        <div class="combo-disp" id="combo-disp" role="status" aria-live="polite" title="Clear 4+ gems to start a combo. Each matched group adds one.">
-          <span>Combo</span><strong id="combo-value">×0</strong>
+        <div class="combo-disp" id="combo-disp" role="status" aria-live="polite" title="Clear 4+ gems to start a combo. Each matched group adds one, and the number on the right multiplies what gems do.">
+          <span id="combo-label">Combo</span><strong id="combo-value">×1</strong>
           <span class="combo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="shape-banner" id="shape-banner" role="status"></div>
@@ -227,14 +227,18 @@
 <!-- MAP -->
 <div id="screen-map" class="screen">
   <div id="world-title" style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
-  <div id="world-summary" style="font-size:.9rem;color:#bec9e7;margin-bottom:12px">Select a glowing node to travel there</div>
-  <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
+  <div class="map-bar">
+    <span id="world-summary">Select a glowing square to travel there</span>
+    <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
+  </div>
   <div id="map-graph" style="width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px 16px;"></div>
-  <div style="margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:.72rem;">
-    <span style="color:#e84545">Basic</span>
-    <span style="color:#b06ef3">Elite</span>
-    <span style="color:#f5c842">Shop</span>
-    <span style="color:#ff9f43">Boss</span>
+  <div class="map-key">
+    <span style="color:#ff8080">⚔️ Enemy</span>
+    <span style="color:#c99bf5">💀 Strong enemy</span>
+    <span style="color:#7ddc97">🔥 Campsite</span>
+    <span style="color:#f5c842">🛒 Shop</span>
+    <span style="color:#8cc2ff">❓ Mystery</span>
+    <span style="color:#ff9f43">👑 Boss</span>
   </div>
 </div>
 
@@ -257,9 +261,9 @@
     <label>Reduce motion <input type="checkbox" id="motion"></label>
     <label>Gem particles <input type="checkbox" id="particles" checked></label>
     <label id="board-setting">Board size <select id="size">
-      <option value="13">13 × 13</option>
       <option value="12">12 × 12</option>
-      <option value="11">11 × 11</option>
+      <option value="13">13 × 13 (easier)</option>
+      <option value="11">11 × 11 (harder)</option>
     </select></label>
     <details id="build-details"><summary>Talents and relics</summary><ul id="menu-build"></ul></details>
     <button id="leave-run">Return to main menu</button>
@@ -289,6 +293,8 @@
 <script src="src/board-powers.js"></script>
 <script src="src/progression.js"></script>
 <script src="src/rewards.js"></script>
+<script src="src/stops.js"></script>
+<script src="src/world-picker.js"></script>
 <script src="src/ui-helpers.js"></script>
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>

@@ -2,59 +2,86 @@
 // ═══════════════════════════════════════════════════════
 //  MAP SYSTEM
 // ═══════════════════════════════════════════════════════
+const MAP_COLUMNS=5;
+const MAP_PATHS=4;
+const REST_ROW=13;    // everyone can rest once right before the boss
+const BOSS_ROW=14;
+const FIRST_HARD_ROW=4;
 let world=1;
-function generateMap(keepWorld=false){
-  if(!keepWorld)world=1;
-  const layerDefs=[
-    ['basic','basic','basic'],   // 0 — starting choice (all basic)
-    ['basic','shop','elite'],    // 1
-    ['basic','elite','basic'],   // 2
-    ['shop','elite'],            // 3
-    ['basic','elite','basic'],   // 4
-    ['basic','shop'],            // 5
-    ['elite','elite'],           // 6
-    ['shop','elite'],            // 7
-    ['boss'],                    // 8 — always boss
-  ];
+
+function pickOne(items){
+  return items[Math.floor(Math.random()*items.length)];
+}
+
+// Each path starts on the bottom row and climbs one row at a time, moving at
+// most one column sideways. Paths may join and split, but never cross.
+function drawPaths(){
+  const rows=Array.from({length:BOSS_ROW},()=>new Map());
+  const visit=(row,column)=>{
+    if(!rows[row].has(column))rows[row].set(column,new Set());
+    return rows[row].get(column);
+  };
+  let firstStart;
+  for(let path=0;path<MAP_PATHS;path++){
+    let column=Math.floor(Math.random()*MAP_COLUMNS);
+    // The first choice should always be a real choice.
+    if(path===1&&column===firstStart)column=(column+1)%MAP_COLUMNS;
+    firstStart??=column;
+    for(let row=0;row<BOSS_ROW;row++){
+      const exits=visit(row,column);
+      if(row===REST_ROW)break;
+      let next=column+Math.floor(Math.random()*3)-1;
+      next=Math.max(0,Math.min(MAP_COLUMNS-1,next));
+      if(next!==column&&rows[row].get(next)?.has(column))next=column;
+      exits.add(next);
+      column=next;
+    }
+  }
+  return rows;
+}
+
+function pickNodeType(row,parentTypes){
+  if(row===0)return 'basic';
+  if(row===REST_ROW)return 'rest';
+  const choices=[['basic',45],['mystery',18]];
+  const breathers=[['shop',9]];
+  if(row>=FIRST_HARD_ROW){
+    breathers.push(['elite',17]);
+    if(row!==REST_ROW-1)breathers.push(['rest',11]);
+  }
+  // Never offer two elites, two shops or two campsites back to back.
+  for(const choice of breathers)if(!parentTypes.has(choice[0]))choices.push(choice);
+  let roll=Math.random()*choices.reduce((sum,[,weight])=>sum+weight,0);
+  for(const [type,weight] of choices){
+    roll-=weight;
+    if(roll<0)return type;
+  }
+  return 'basic';
+}
+
+function generateMap(){
   const nodes=[];
-  let id=0;
-  for(let layer=0;layer<layerDefs.length;layer++){
-    const types=[...layerDefs[layer]];
-    if(layer>0&&layer<layerDefs.length-1)types.sort(()=>Math.random()-.5);
-    for(let slot=0;slot<types.length;slot++){
-      const nodeType=types[slot];
-      const node={id:id++,type:nodeType,layer,slot,slotCount:types.length,edges:[],completed:false,_x:0,_y:0};
-      // Show the actual opponent and stats before committing to a path.
-      if(nodeType!=='shop'){
-        const pool=nodeType==='boss'?[bossForWorld(world)]:encounterPool(nodeType);
-        const foe=pool[Math.floor(Math.random()*pool.length)];
-        node.enemyId=foe.id;
-        node.foe=foe;
-      }
-      nodes.push(node);
+  function addNode(type,layer,slot){
+    const node={id:nodes.length,type,layer,slot,edges:[],completed:false};
+    // Show the actual opponent and stats before committing to a path.
+    if(type==='basic'||type==='elite'||type==='boss'){
+      node.foe=type==='boss'?bossForWorld(world):pickOne(encounterPool(type));
+      node.enemyId=node.foe.id;
     }
+    nodes.push(node);
+    return node;
   }
-  const byLayer=l=>nodes.filter(n=>n.layer===l);
-  for(let layer=0;layer<layerDefs.length-1;layer++){
-    const cur=byLayer(layer),nxt=byLayer(layer+1);
-    const covered=new Set();
-    for(const c of cur){
-      const t=nxt[Math.floor(Math.random()*nxt.length)];
-      c.edges.push(t.id);covered.add(t.id);
+  const rows=drawPaths();
+  rows.forEach((columns,row)=>{
+    for(const column of [...columns.keys()].sort()){
+      const parents=nodes.filter(n=>n.layer===row-1&&rows[row-1].get(n.slot).has(column));
+      const type=pickNodeType(row,new Set(parents.map(n=>n.type)));
+      const node=addNode(type,row,column);
+      for(const parent of parents)parent.edges.push(node.id);
     }
-    for(const n of nxt){
-      if(!covered.has(n.id)){
-        const c=cur[Math.floor(Math.random()*cur.length)];
-        if(!c.edges.includes(n.id))c.edges.push(n.id);
-      }
-    }
-    for(const c of cur){
-      if(Math.random()<0.35&&nxt.length>1){
-        const cands=nxt.filter(n=>!c.edges.includes(n.id));
-        if(cands.length)c.edges.push(cands[Math.floor(Math.random()*cands.length)].id);
-      }
-    }
-  }
+  });
+  const boss=addNode('boss',BOSS_ROW,Math.floor(MAP_COLUMNS/2));
+  for(const node of nodes)if(node.layer===REST_ROW)node.edges.push(boss.id);
   mapData={nodes};
 }
 
@@ -76,17 +103,93 @@ const NODE_MECHANIC_TIPS={
   Healer:    '🗿 Heals itself every 2 turns without a big match — keep pressure on!',
   Petrifier: '⛰️ Converts gems to stones every 2 turns. Use Smash Stone to clear them.',
 };
+const NODE_LOOKS={
+  basic:{name:'Enemy',icon:'⚔️',color:'#e84545'},
+  elite:{name:'Strong enemy',icon:'💀',color:'#b06ef3'},
+  rest:{name:'Campsite',icon:'🔥',color:'#4ecb71',tip:'Rest to recover health, or train for XP.'},
+  shop:{name:'Shop',icon:'🛒',color:'#f5c842',tip:'Buy relics, supplies and new board powers for this run.'},
+  mystery:{name:'Mystery',icon:'❓',color:'#4a9eff',tip:'Anything could be here. You choose what to risk.'},
+  boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
+};
 function getNodeTooltip(n){
-  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
-  const col=typeColors[n.type]||'#c0c8e8';
-  const status=n.completed?'<span style="color:#2a4020">✓ Completed</span>':'';
-  if(n.type==='shop'){
-    return `<b style="color:${col}">Shop</b> ${status}<br>Buy relics, supplies and new board powers for this run.`;
-  }
+  const look=NODE_LOOKS[n.type];
+  const status=n.completed?'<span style="color:#7fae6d">✓ Completed</span>':'';
+  if(!n.foe)return `<b style="color:${look.color}">${look.name}</b> ${status}<br>${look.tip}`;
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
-  return `<b style="color:${col}">${foe.art} ${foe.name}</b> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+  return `<b style="color:${look.color}">${foe.art} ${foe.name}</b> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+}
+
+function reachableNodes(){
+  if(currentNodeId===null)return mapData.nodes.filter(n=>n.layer===0);
+  return mapData.nodes[currentNodeId].edges.map(id=>mapData.nodes[id]);
+}
+
+function svgPart(name,attributes){
+  const part=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,value] of Object.entries(attributes))part.setAttribute(key,value);
+  return part;
+}
+
+// The map climbs from the bottom row to the boss at the top.
+const MAP_SIZE={width:440,step:66,edge:48};
+function nodePosition(node){
+  const {width,step,edge}=MAP_SIZE;
+  // Shift rows and columns a little so the paths look less like a grid.
+  const wobble=node.type==='boss'?0:((node.layer*7+node.slot*5)%5-2)*6;
+  return {
+    x:edge+node.slot*(width-2*edge)/(MAP_COLUMNS-1)+wobble,
+    y:edge+(BOSS_ROW-node.layer)*step
+  };
+}
+
+function showNodeTip(node,event){
+  const tip=document.getElementById('map-tooltip');
+  tip.innerHTML=getNodeTooltip(node);
+  tip.style.display='block';
+  // Keep the whole box on screen near the right and bottom edges.
+  tip.style.left=Math.max(4,Math.min(event.clientX+14,innerWidth-tip.offsetWidth-4))+'px';
+  tip.style.top=Math.max(4,Math.min(event.clientY-10,innerHeight-tip.offsetHeight-4))+'px';
+  return tip;
+}
+
+function drawNode(node,available){
+  const look=NODE_LOOKS[node.type];
+  const done=node.completed;
+  const current=node.id===currentNodeId;
+  const {x,y}=nodePosition(node);
+  const g=svgPart('g',{transform:`translate(${x},${y})`});
+  const circle=svgPart('circle',{
+    r:node.type==='boss'?32:24,
+    fill:done?'#080a15':'#0e1020',
+    stroke:available||current?look.color:'#3a4570',
+    'stroke-width':available?4:current?3:1.5,
+    opacity:done&&!current?.45:1
+  });
+  if(available)circle.setAttribute('filter',`url(#glow_${node.type})`);
+  const icon=svgPart('text',{'text-anchor':'middle','dominant-baseline':'central',
+    'font-size':node.type==='boss'?24:18,opacity:done&&!current?.45:1});
+  icon.style.pointerEvents='none';
+  icon.textContent=done?'✓':look.icon;
+  g.append(circle,icon);
+  if(available){
+    g.style.cursor='pointer';
+    g.setAttribute('tabindex','0');
+    g.setAttribute('role','button');
+    g.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, path ${node.slot+1}`);
+    g.addEventListener('click',()=>travelToNode(node.id));
+  }
+  g.addEventListener('mouseenter',event=>showNodeTip(node,event));
+  g.addEventListener('mousemove',event=>showNodeTip(node,event));
+  g.addEventListener('mouseleave',()=>{document.getElementById('map-tooltip').style.display='none';});
+  // On touch screens a tap shows the box for two seconds.
+  g.addEventListener('pointerdown',event=>{
+    const tip=showNodeTip(node,event);
+    clearTimeout(tip._hideTimer);
+    tip._hideTimer=setTimeout(()=>{tip.style.display='none';},2000);
+  });
+  return g;
 }
 
 function renderMap(){
@@ -96,118 +199,36 @@ function renderMap(){
   const container=document.getElementById('map-graph');
   container.innerHTML='';
   if(!mapData)return;
-  const W=680,H=400;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.style.cssText='width:100%;max-width:'+W+'px;overflow:visible';
-
-  const layerCount=9; // 9 layers (0-8): 8 intermediate + 1 boss
-  for(const n of mapData.nodes){
-    n._x=60+n.layer*(W-120)/(layerCount-1);
-    n._y=(H/(n.slotCount+1))*(n.slot+1);
+  const {width,step,edge}=MAP_SIZE;
+  const svg=svgPart('svg',{viewBox:`0 0 ${width} ${2*edge+BOSS_ROW*step}`});
+  const defs=svgPart('defs',{});
+  for(const [type,{color}] of Object.entries(NODE_LOOKS)){
+    const filter=svgPart('filter',{id:'glow_'+type,x:'-50%',y:'-50%',width:'200%',height:'200%'});
+    filter.append(svgPart('feDropShadow',{dx:0,dy:0,stdDeviation:6,'flood-color':color,'flood-opacity':.8}));
+    defs.append(filter);
   }
+  svg.append(defs);
 
-  for(const n of mapData.nodes){
-    for(const eid of n.edges){
-      const t=mapData.nodes[eid];
-      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1',n._x);line.setAttribute('y1',n._y);
-      line.setAttribute('x2',t._x);line.setAttribute('y2',t._y);
-      line.setAttribute('stroke',n.completed?'#1a2040':'#2a3560');
-      line.setAttribute('stroke-width','2');
-      svg.appendChild(line);
+  const reachable=new Set(reachableNodes());
+  for(const node of mapData.nodes){
+    const from=nodePosition(node);
+    for(const id of node.edges){
+      const next=mapData.nodes[id];
+      const to=nodePosition(next);
+      const line=svgPart('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,'stroke-width':3});
+      if(node.completed&&next.completed)line.classList.add('walked');
+      else if(node.id===currentNodeId)line.classList.add('open');
+      svg.append(line);
     }
   }
-
-  const available=new Set();
-  if(currentNodeId===null){
-    mapData.nodes.filter(n=>n.layer===0).forEach(n=>available.add(n.id));
-  } else {
-    const cur=mapData.nodes[currentNodeId];
-    if(cur)cur.edges.forEach(eid=>available.add(eid));
+  let nextStop;
+  for(const node of mapData.nodes){
+    const part=drawNode(node,reachable.has(node));
+    if(reachable.has(node))nextStop??=part;
+    svg.append(part);
   }
-
-  const typeIcons={basic:'SWORD',elite:'SKULL',shop:'SHOP',boss:'BOSS'};
-  const typeColors={basic:'#e84545',elite:'#b06ef3',shop:'#f5c842',boss:'#ff9f43'};
-  const typeEmoji={basic:'⚔️',elite:'💀',shop:'🛒',boss:'👑'};
-
-  for(const n of mapData.nodes){
-    const isAvail=available.has(n.id);
-    const isDone=n.completed;
-    const isCurrent=n.id===currentNodeId;
-    const col=typeColors[n.type];
-
-    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-    g.setAttribute('transform','translate('+n._x+','+n._y+')');
-    if(isAvail)g.style.cursor='pointer';
-
-    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('r','24');
-    circle.setAttribute('fill',isDone?'#080a15':isCurrent?col+'33':'#0e1020');
-    circle.setAttribute('stroke',isDone?'#1e2340':isAvail||isCurrent?col:'#1e2340');
-    circle.setAttribute('stroke-width',isAvail?'3':'1.5');
-    circle.setAttribute('opacity',isDone?'0.4':'1');
-    if(isAvail)circle.setAttribute('filter','url(#glow_'+n.type+')');
-    g.appendChild(circle);
-
-    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
-    txt.setAttribute('text-anchor','middle');
-    txt.setAttribute('dominant-baseline','central');
-    txt.setAttribute('font-size','15');
-    txt.style.pointerEvents='none';
-    txt.textContent=isDone?'✓':typeEmoji[n.type];
-    txt.setAttribute('opacity',isDone?'0.3':'1');
-    g.appendChild(txt);
-
-    if(isAvail){
-      g.setAttribute('tabindex','0');
-      g.setAttribute('role','button');
-      g.setAttribute('aria-label',`Path ${n.slot+1}, ${n.type} ${n.enemyId||''}`);
-      g.addEventListener('click',(function(nid){return function(){travelToNode(nid);};})(n.id));
-    }
-
-    // Hover tooltip — visible on ALL nodes (available, completed, locked)
-    const _tip=document.getElementById('map-tooltip');
-    g.addEventListener('mouseenter',function(e){
-      const lines=getNodeTooltip(n);
-      _tip.innerHTML=lines;
-      _tip.style.display='block';
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-    });
-    g.addEventListener('mousemove',function(e){
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-    });
-    g.addEventListener('mouseleave',function(){_tip.style.display='none';});
-    // Mobile tooltip: tap to preview node info, auto-hides after 2s
-    g.addEventListener('pointerdown',function(e){
-      const lines=getNodeTooltip(n);
-      _tip.innerHTML=lines;
-      _tip.style.display='block';
-      _tip.style.left=(e.clientX+14)+'px';
-      _tip.style.top=(e.clientY-10)+'px';
-      clearTimeout(_tip._hideTimer);
-      _tip._hideTimer=setTimeout(function(){_tip.style.display='none';},2000);
-    });
-
-    svg.appendChild(g);
-  }
-
-  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
-  for(const type of Object.keys(typeColors)){
-    const col=typeColors[type];
-    const filter=document.createElementNS('http://www.w3.org/2000/svg','filter');
-    filter.setAttribute('id','glow_'+type);
-    filter.setAttribute('x','-50%');filter.setAttribute('y','-50%');
-    filter.setAttribute('width','200%');filter.setAttribute('height','200%');
-    const fe=document.createElementNS('http://www.w3.org/2000/svg','feDropShadow');
-    fe.setAttribute('dx','0');fe.setAttribute('dy','0');fe.setAttribute('stdDeviation','6');
-    fe.setAttribute('flood-color',col);fe.setAttribute('flood-opacity','0.8');
-    filter.appendChild(fe);defs.appendChild(filter);
-  }
-  svg.insertBefore(defs,svg.firstChild);
-  container.appendChild(svg);
+  container.append(svg);
+  nextStop?.scrollIntoView({block:'center'});
 }
 
 function travelToNode(id){
@@ -233,9 +254,10 @@ function travelToNode(id){
   document.getElementById('screen-game').classList.add('active');
   floor=currentMapDepth+1;
 
-  if(node.type==='shop'){
+  if(node.type==='shop'||node.type==='rest'||node.type==='mystery'){
     node.completed=true;completedNodes.add(id);
-    showShopScreen();
+    if(node.type==='shop')showShopScreen();
+    else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
     deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};

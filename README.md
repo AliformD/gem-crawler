@@ -27,18 +27,20 @@ With the server running on port 8765, run `python tests/browser_smoke.py` using 
 
 ## Playing the revival
 
-Choose a class and follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. A board with no legal swap ends the run. Each boss opens a harder world.
+Choose a class and follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. A board with no legal swap is reshuffled for free. Each run covers one world: 15 rows, with the boss at the top. Beating a boss opens the next world.
 
 - Press Escape or Pause to inspect your build, change settings or end the run. Board size is in the title screen settings.
-- Practice starts any class without upgrades and discards the results. A regular run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
+- Practice starts any class in any world without upgrades and discards the results. A regular run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
 - Defeat the dragon as Warlord, Arcanist or Sentinel to unlock Merchant, Wildcard or Templar respectively.
+- Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
+- Campsites let you rest or train. Mystery squares offer a small choice with some risk, but can never end a run.
 - Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Shops stock extra powers, relics and supplies. Talents arrive every two levels from 3 through 19.
 
 ### Combat feedback
 
 - Lines of three or more that touch and share a color clear together as one shape. A gem that joins two lines clears both. T, L, plus, H and E shapes pay a bonus at any size. After gems fall, every finished line clears.
-- A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show ×1 then ×2. A lone opening triple resets the streak. Casting a spell costs mana and a move while preserving your current combo. An undone swap preserves it. Take as long as you like between moves.
+- A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show Combo 1 then Combo 2. The first group pays normally and each later one adds half again, so Combo 3 multiplies gem effects by 2. A lone opening triple resets the streak. Casting a spell costs mana and a move while preserving your current combo. An undone swap preserves it. Take as long as you like between moves.
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
 - Select the speaker to mute or restore sound. The slider changes volume during playback. Reduce motion disables particles and animations.
 - Hover over a class or focus it with the keyboard to preview its cavern. The map and battle share a quieter backdrop.

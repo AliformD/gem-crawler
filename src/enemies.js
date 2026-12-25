@@ -40,11 +40,18 @@ function encounterPool(nodeType){
   return ENEMY_TEMPLATES.concat(unlocked).filter(e=>!e.isBoss && (e.type==='Basic')===(nodeType==='basic'));
 }
 
+// How tough each world is. Tuned with test bots, see docs/simulation.md.
+const WORLD_STRENGTH=[1,1,1,1,1];
+const CLIMB=.5;   // foes on the last row are this much stronger again
+
 function encounterStats(template,nodeType,depth){
-  const layerScale=1+depth*.12;
-  const healthScale=1.35*1.32**(world-1);
-  // Keep the opening safe to learn, then increase pressure toward the boss.
-  const attackScale=(1+depth*.02)*1.17**(world-1);
+  const progress=depth/BOSS_ROW;
+  const layerScale=1+progress*.96;
+  const strength=WORLD_STRENGTH[world-1]*(1+progress*CLIMB);
+  const healthScale=1.35*1.32**(world-1)*strength;
+  // Attack grows by the square root, so tougher foes mean longer fights
+  // more than sudden deaths.
+  const attackScale=(1+progress*.16)*1.17**(world-1)*Math.sqrt(strength);
   const elite=nodeType==='elite';
   return {
     hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .7 : 1)),
