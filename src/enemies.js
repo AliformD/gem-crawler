@@ -44,6 +44,9 @@ function encounterPool(nodeType){
 const WORLD_STRENGTH=[1.7,3,3.4,3.4,3.3];
 const CLIMB=1.4;   // foes on the last row are this much stronger again
 
+// Added on top of the table above after Angel's step 2 playtest.
+const TOUGHER={hp:1.12,atk:1.08};
+
 function encounterStats(template,nodeType,depth){
   const progress=depth/BOSS_ROW;
   const layerScale=1+progress*.96;
@@ -54,8 +57,8 @@ function encounterStats(template,nodeType,depth){
   const attackScale=(1+progress*.16)*1.17**(world-1)*strength**.35;
   const elite=nodeType==='elite';
   return {
-    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)),
-    atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1))
+    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)*TOUGHER.hp),
+    atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1)*TOUGHER.atk)
   };
 }
 

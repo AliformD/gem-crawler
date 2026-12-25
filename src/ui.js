@@ -106,6 +106,7 @@ function updateUI(){
   renderEnemyPortrait(e);
   document.getElementById('e-name').textContent=e.name;
   document.getElementById('e-type').textContent=e.type+(e.berserkTriggered?' 🔥':'');
+  document.getElementById('e-tip').textContent=foeTip(e);
   const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
   const _prev=e.weakenTurns>0?Math.floor(e.atk*0.6):e.atk;
   const _wk=e.weakenTurns>0?' <span style="color:#9080ff;font-size:.75em">(weakened)</span>':'';

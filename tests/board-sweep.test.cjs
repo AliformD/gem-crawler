@@ -12,25 +12,25 @@ async function sweep(...rows){
     UNLOCK_COMBO:25,combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,relics:[],bpCharges:{},playSound:noop,
     applyEffects:(_,groups,swept)=>{ctx.swept={...swept};},
-    checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',
+    checkEggsAtBottom:noop,detonateBombClusters:noop,resolveBombs:cells=>{ctx.bombs=cells.length;},randGem:()=>'S',
     renderBoard:noop,transitioning:false
   });
   for(const file of ['matching','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   await ctx.resolveMatches(ctx.findMatchGroups());
-  return ctx.swept;
+  return ctx.bombs?{...ctx.swept,bombs:ctx.bombs}:ctx.swept;
 }
 
-test('white sweep reaches both sides of the match between stone and bomb',async()=>{
-  assert.deepEqual(await sweep('RSYNNNNGKBR'),{Y:1,G:1});
+test('white sweep passes through a bomb and stops at stone',async()=>{
+  assert.deepEqual(await sweep('RSYNNNNGKBR'),{Y:1,G:1,B:1,R:1,bombs:1});
 });
 test('two qualifying white segments sweep separately on the same row',async()=>{
-  assert.deepEqual(await sweep('RNNNNKNNNNY'),{R:1,Y:1});
+  assert.deepEqual(await sweep('RNNNNSNNNNY'),{R:1,Y:1});
 });
 test('unrelated white triple does not sweep when another segment qualifies',async()=>{
   assert.deepEqual(await sweep('RNNNSNNNNY'),{Y:1});
 });
 test('vertical white match sweeps the connected segment on each row',async()=>{
-  assert.deepEqual(await sweep('PSNY','PKNB','YSNR','GKNG'),{Y:1,B:1,R:1,G:1});
+  assert.deepEqual(await sweep('PSNY','PKNB','YSNR','GKNG'),{Y:1,P:1,B:1,R:1,G:2,bombs:2});
 });

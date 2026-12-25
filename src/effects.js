@@ -127,7 +127,7 @@ function cardEffect(kind,{cells=[],color,card}={}){
 // ── MATCHES ──────────────────────────────────────────
 // Every cleared shape sends its power to whatever it feeds.
 const FEEDS={R:'e-art',G:'p-hp-bar',B:'p-mp-bar',P:'p-xp-bar',Y:'t-gold'};
-function matchEffect(groups){
+function matchEffect(groups,comboBefore=combo){
   if(calmScreen())return;
   groups.slice(0,6).forEach(({color,cells},index)=>{
     const target=byId(FEEDS[color]);
@@ -144,14 +144,14 @@ function matchEffect(groups){
   const push=Math.min(7,combo-1);
   byId('board').animate([{transform:'none'},{transform:`translate(${push}px,${-push/2}px)`},
     {transform:`translate(${-push}px,${push/2}px)`},{transform:'none'}],{duration:230});
-  if(combo%5===0){
+  if(Math.floor(combo/5)>Math.floor(comboBefore/5)){
     const point=centerOf(byId('board'));
     if(onScreen(point))spark('combo-call',point,{},[
       {transform:'translate(-50%,-50%) scale(.4) rotate(-4deg)',opacity:0},
       {transform:'translate(-50%,-50%) scale(1.15) rotate(-4deg)',opacity:1,offset:.25},
       {transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1,offset:.7},
       {transform:'translate(-50%,-70%) scale(.95) rotate(-4deg)',opacity:0}
-    ],{duration:1000}).textContent=`Combo ${combo}!`;
+    ],{duration:1000}).textContent=`Combo ${Math.floor(combo)}!`;
   }
 }
 

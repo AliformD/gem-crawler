@@ -138,14 +138,17 @@ const NODE_LOOKS={
   mystery:{name:'Mystery',icon:'❓',color:'#4a9eff',tip:'Anything could be here. You choose what to risk.'},
   boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
 };
+function foeTip(foe){
+  return foe.isBoss?regionForWorld(world).tip:foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
+}
 function getNodeTooltip(n){
   const look=NODE_LOOKS[n.type];
   const status=n.completed?'<span style="color:#7fae6d">✓ Completed</span>':'';
   if(!n.foe)return `<b style="color:${look.color}">${look.name}</b> ${status}<br>${look.tip}`;
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
-  const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+  const tip=foeTip(foe);
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}`;
 }
 
 function reachableNodes(){
