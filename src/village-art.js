@@ -49,7 +49,8 @@ const crystalArt=(x,y,s,color,light)=>shape(`M${x} ${y}l${-s*.35} ${-s*.75}l${s*
 // ── THE BUILDINGS ────────────────────────────────────
 const BUILDING_ART={
   hall:level=>
-    (level>2?towerArt(-86,-4,30,88,'#cfc6b8','#a89d8d','#3f6fae','#2d5083')+flagArt(-71,-126,'#f0b52e',22):'')
+    (level>3?flagArt(30,-118,'#f0b52e',26):'')+(level>4?flagArt(-58,-92,'#4ec8e8',26):'')
+    +(level>2?towerArt(-86,-4,30,88,'#cfc6b8','#a89d8d','#3f6fae','#2d5083')+flagArt(-71,-126,'#f0b52e',22):'')
     +houseArt({x:-58,w:62,h:50,peak:42,side:76,wall:level>1?'#d8cfbf':'#e6cf9e',shade:level>1?'#b3a894':'#c5a873',roof:'#3f6fae',dark:'#2d5083',timber:level<2})
     +doorArt(-38,0,24,38)+windowArt(-33,-66,14,16)+windowArt(18,-38)+windowArt(52,-38)
     +(level>1?towerArt(58,2,32,78,'#cfc6b8','#a89d8d','#3f6fae','#2d5083')+windowArt(67,-58)+flagArt(74,-112,'#e8475a',24):flagArt(-27,-94,'#e8475a',26)),
@@ -146,9 +147,11 @@ function scatter(random,count,rx,ry,hole,draw){
 // ── BOARDS ───────────────────────────────────────────
 // Two layouts, because a phone held upright needs a tall board.
 const BOARD_LAYOUTS={
-  wide:{w:1200,h:700,village:[600,372],zoom:.5,places:[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452]],
+  wide:{w:1200,h:700,village:[600,372],zoom:.5,places:[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452],
+    [230,190],[600,140],[970,190],[230,520],[970,520],[600,580]],
     lots:{hall:[600,300],scriptorium:[340,210],lodge:[880,226],market:[606,470],farm:[196,372],prospector:[1040,350],smithy:[940,520],tannery:[330,566],infirmary:[410,400],yard:[694,604]}},
-  tall:{w:760,h:1080,village:[380,548],zoom:.5,places:[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940]],
+  tall:{w:760,h:1080,village:[380,548],zoom:.5,places:[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940],
+    [190,220],[570,220],[190,560],[570,560],[190,880],[570,880]],
     lots:{hall:[380,320],scriptorium:[160,250],lodge:[606,290],market:[380,520],farm:[160,480],prospector:[612,510],smithy:[606,752],tannery:[160,720],infirmary:[384,690],yard:[380,950]}}
 };
 const boardShape=()=>matchMedia('(max-width:700px)').matches?'tall':'wide';
@@ -166,14 +169,17 @@ function villageMini(place,zoom){
   const spots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150]};
   return Object.entries(spots).filter(([id])=>place.built[id]).sort((a,b)=>a[1][1]-b[1][1]).map(([id,[x,y]])=>at(x*zoom,y*zoom,buildingArt(id,place.built[id]),zoom)).join('');
 }
-function landBoard(place,name){
-  const layout=BOARD_LAYOUTS[name],random=seededRandom(place.seed);
+// The near land holds the first places of a layout, the Far Wilds the rest.
+const regionSlots=far=>[...Array(BOARD_PLACES).keys()].filter(slot=>(slot>=LANDS.length)===far);
+function landBoard(place,name,far=false){
+  const layout=BOARD_LAYOUTS[name],random=seededRandom(place.seed+(far?1000:0));
   const [vx,vy]=layout.village;
-  const roads=layout.places.map(([x,y])=>{
+  const slots=regionSlots(far);
+  const roads=slots.map(slot=>layout.places[slot]).map(([x,y])=>{
     const bend=(random()-.5)*110;
     return roadArt(`M${vx} ${vy}Q${(x+vx)/2+bend} ${(y+vy)/2+bend*.6} ${x} ${y+16}`,11);
   }).join('');
-  const lands=layout.places.map(([x,y],slot)=>({x,y,slot})).sort((a,b)=>a.y-b.y)
+  const lands=slots.map(slot=>({x:layout.places[slot][0],y:layout.places[slot][1],slot})).sort((a,b)=>a.y-b.y)
     .map(({x,y,slot})=>at(x,y,LAND_ART[place.lands[slot]](seededRandom(place.seed+slot*77+9)))).join('');
   return boardFrame(layout,groundArt(random,layout,46)+roads+oval(vx,vy+6,150,86,'#d3b67f')+oval(vx,vy+2,140,78,'#e2c892')+lands+at(vx,vy+22,villageMini(place,layout.zoom)));
 }
