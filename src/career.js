@@ -95,6 +95,9 @@ const ACHIEVEMENTS=[
     {id:'gems5k',art:'jewel',name:'Gem Collector',desc:'Clear 5,000 gems.',...statGoal('gems',5000)},
     {id:'gems50k',art:'jewel',name:'Gem Crawler',desc:'Clear 50,000 gems.',...statGoal('gems',50000)},
     {id:'bombs50',art:'bomb_kit',name:'Short Fuse',desc:'Set off 50 bombs.',...statGoal('bombs',50)},
+    {id:'rare1',art:'ambush',name:'Trophy Hunter',desc:'Take a rare card from a strong enemy.',...statGoal('rareCards',1)},
+    {id:'rare12',art:'ambush',name:'Trophy Room',desc:'Take 12 rare cards from strong enemies.',...statGoal('rareCards',12)},
+    {id:'rank4',art:'ink',name:'Signed In Ink',desc:'Raise a hero card to rank 4.',...statGoal('bestHeroRank',4)},
     {id:'cards100',art:'quick_draw',name:'Card Player',desc:'Play 100 cards.',...statGoal('cards',100)},
     {id:'cards1000',art:'quick_draw',name:'Card Shark',desc:'Play 1,000 cards.',...statGoal('cards',1000)}
   ]},
@@ -140,7 +143,7 @@ const STAT_GROUPS=[
     ['healed','Health healed'],['blocked','Damage blocked by shield'],['hurt','Damage taken'],['cleanWins','Fights without losing health']]],
   ['Board',[['gems','Gems cleared'],['fours','Groups of 4 or more'],['shapes','Special shapes'],['combo5s','Combos of 5 or more'],
     ['combo10s','Combos of 10 or more'],['combo20s','Combos of 20 or more'],['bombs','Bombs set off'],['moves','Moves made']]],
-  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used']]]
+  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used'],['items','Items used'],['rareCards','Rare cards taken']]]
 ];
 const GEM_STATS=[['gemsR','Attack'],['gemsG','Heal'],['gemsB','Mana'],['gemsY','Gold'],['gemsP','Experience'],['gemsN','White'],['gemsW','Wild']];
 const number=value=>Math.round(value*100)/100>=1000?Math.round(value).toLocaleString():String(Math.round((value||0)*100)/100);

@@ -31,7 +31,7 @@ async function swapIntoBombPair(hp) {
       pending.push({at: now + ms, callback});
       pending.sort((a,b) => a.at - b.at);
     },
-    addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, renderAll: noop, renderBoard: noop, setTurn: noop,
+    addLog:noop,rollLoot:()=>({item:null,card:null}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, renderAll: noop, renderBoard: noop, setTurn: noop,
     floatTxt: noop, updateComboBadge: noop, checkEggsAtBottom: noop, checkEggClusters: noop,
     randGem: () => 'S', bombs: 0, victories: 0,
     playSound(name) { if (name === 'bomb') ctx.bombs++; },

@@ -57,7 +57,9 @@ const CAMPSITE={
     return [
       {art:'rest',icon:'🔥',tone:'health',name:'Rest',desc:`Recover ${hp} health.`,gain:{hp},act:()=>stopHeal(hp)},
       {art:'xp',icon:'🗡️',tone:'xp',name:'Train',desc:`Gain ${TRAIN_XP} XP.`,gain:{xp:TRAIN_XP},act:()=>stopXP(TRAIN_XP)},
-      {art:'ink',icon:'⚒️',tone:'card',name:'Upgrade a card',desc:'Raise one of your cards by one rank.',upgrade:true}
+      {art:'ink',icon:'⚒️',tone:'card',name:'Upgrade a card',
+        desc:holding('ink')?`Raise one card by one rank. You have ${holding('ink')} ink.`:'Needs Arcane Ink. Strong enemies drop it and shops sell it.',
+        blocked:!holding('ink'),upgrade:true}
     ];
   }
 };

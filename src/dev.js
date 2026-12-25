@@ -123,6 +123,7 @@ const DEV_ACTIONS=[
   ['🪙 +100 gold',()=>{player.gold+=100;}],
   ['⬆️ Level up',()=>{player.xp=player.xpNext;checkLevelUp();}],
   ['🃏 Random card',()=>{deck.push(...randomCards(1));}],
+  ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
   ['✨ Learn hero gems',()=>{skillsTaken.add('hero_gems');applySkill('hero_gems');buildBPList();}],
   ['💪 Random relic',()=>{

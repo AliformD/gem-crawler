@@ -17,7 +17,7 @@ function cardFace(card){
     <span class="card-art" aria-hidden="true">${itemArt(info)}</span>
     <span class="card-name">${info.name}</span>${rankStars(card)}
     <span class="card-text">${cardText(card)}${lastingNote(card)}</span>
-    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':''}${cardType(card)}</span>`;
+    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':''}${cardType(card)}</span>`;
 }
 
 const HAND_HELP='Playing a card is free: it costs mana, never a move. You draw one each time the enemy attacks.';
@@ -98,7 +98,7 @@ function showDeckScreen(mode,onDone){
   const texts={
     view:'These are shuffled at the start of every fight. You draw one each time the enemy attacks.',
     sell:'A smaller deck brings back your best cards sooner. Hero cards can\'t be sold.',
-    upgrade:'Pick one card to raise by one rank for the rest of this run.'
+    upgrade:`You have ${holding('ink')} Arcane Ink. ${classData.name} cards keep their rank forever and cost more ink each time. Other cards keep it for this run.`
   };
   const grid=openScreen({mode:'deck',scene:upgrade?'rest':mode==='sell'?'shop':'deck',
     title:titles[mode],text:texts[mode],button:'Back'});
@@ -108,7 +108,8 @@ function showDeckScreen(mode,onDone){
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`Now: ${cardText(card)}`:''});
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${inkPrice(card)} ink · Now: ${cardText(card)}`:''});
+    if(upgrade&&inkPrice(card)>holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{
       if(overlayMode!=='deck')return;
@@ -119,7 +120,8 @@ function showDeckScreen(mode,onDone){
         playSound('gold');
         showDeckScreen(mode,onDone);
       }else{
-        card.rank++;
+        if(inkPrice(card)>holding('ink'))return;
+        raiseRank(card);
         playSound('shape');
         overlayMode='';
         onDone(card);

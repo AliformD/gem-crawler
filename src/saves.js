@@ -17,10 +17,10 @@ function saveRun(){
     player:{...player},
     startShards:runStartShards,startXP:runStartXP,shardsSince:0,
     // Foes are looked up again by id, and a shop is never reopened.
-    nodes:mapData.nodes.map(({foe,stock,event,...node})=>node),
+    nodes:mapData.nodes.map(({foe,stock,event,loot,...node})=>node),
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
-    deck,classCards,
+    deck,classCards,bag,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound,stats:runStats
   };
@@ -41,6 +41,7 @@ function resumeRun(){
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
   // Saves from step 2 only knew plain and upgraded cards.
   for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
+  bag=saved.bag??[];
   player=saved.player;
   runStats=saved.stats??{};
   lastGold=player.gold;

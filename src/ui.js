@@ -115,6 +115,7 @@ function renderTurnTrack(damage){
   }
   track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}. You draw a card.">${art('wins')} ${damage}</b>`;
   track.classList.toggle('danger',total===1);
+  track.classList.toggle('long',total>6);
   track.classList.toggle('spending',!!selected);
   document.getElementById('turn-note').textContent=!mine?'':total===1?'Your next move sets off the attack!':
     `${countMoves(total)} until it attacks`;
@@ -125,6 +126,7 @@ function updateUI(){
   updateComboBadge();
   countGold();
   checkAchievements();
+  renderBag(document.getElementById('bag'));
   document.getElementById('save-log').hidden=!devMode;
   const e=enemy;
   // enemy
