@@ -22,7 +22,7 @@ async function swapIntoBombPair(hp) {
   const ctx = vm.createContext({
     ROWS: 3, COLS: 4, board: ['BGKY', 'RRBK', 'BGRP'].map(row => [...row]),
     enemy: {hp}, player: {}, classKey: 'merchant', metaAtk: 0,
-    UNLOCK_COMBO: 25, lasting: {}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
+    LONG_COMBO:9,comboGrew(){},comboSaved:()=>false,lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
     resolving: false, transitioning: false, spellChainBonus: false, stuckTimer: null,
     console: {error: (label, error) => { throw error; }},
     document: {getElementById: id => id === 'board' ? {children: []} : null},

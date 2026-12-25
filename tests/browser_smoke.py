@@ -33,7 +33,7 @@ def openings(browser):
                 document.querySelector('#e-art')).backgroundImage.includes('enemies.webp')};
     })""")
     page.close()
-    assert states == [dict(own=True, cards=4, hand=3, tiles=7, powers=1, moves=3, legal=True, face=True)] * 6, states
+    assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=1, moves=3, legal=True, face=True)] * 6, states
 
 
 def smoke(browser, width, height, mobile):

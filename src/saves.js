@@ -18,7 +18,7 @@ function saveRun(){
     nodes:mapData.nodes.map(({foe,stock,event,...node})=>node),
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
-    deck,classCards:classCards.map(({id,up})=>({id,up})),
+    deck,classCards,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound
   };
@@ -37,6 +37,8 @@ function resumeRun(){
   resetRun(saved.hero);
   ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
+  // Saves from step 2 only knew plain and upgraded cards.
+  for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
   player=saved.player;
   runStartShards=saved.startShards;
   runStartXP=saved.startXP;

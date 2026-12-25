@@ -7,7 +7,7 @@
 const FALLING_THREE=.25;
 const EXTRA_GEM=.25;      // each gem past the fourth
 function comboWorth({cells}){
-  return cells.length<4?FALLING_THREE:1+(cells.length-4)*EXTRA_GEM;
+  return cells.length<4?(lasting.domino?1:FALLING_THREE):1+(cells.length-4)*EXTRA_GEM;
 }
 
 // Takes the shapes to clear. A wild inside a shape counts as that color and
@@ -38,10 +38,11 @@ async function resolveMatches(groups, cascadeDepth=0){
   const comboBefore=combo;
   const gain=groups.reduce((sum,group)=>sum+comboWorth(group),0);
   if(cascadeDepth)combo+=gain;
-  else combo=cells.length>=4?combo+Math.max(1,gain):0;
+  else if(cells.length>=4)combo+=Math.max(1,gain);
+  else if(!combo||!comboSaved())combo=0;
   updateComboBadge();
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
-  if(combo>=UNLOCK_COMBO)unlockHero('wildcard');
+  comboGrew(comboBefore);
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
@@ -113,6 +114,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
+  if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;

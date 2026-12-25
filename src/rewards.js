@@ -7,6 +7,7 @@ const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world numb
 
 function enemyDefeated(){
   resolving=false;
+  combo=0;   // cards on the next screens show their plain numbers
   killCount++;playSound('defeat');
   const node=mapData?.nodes.find(n=>n.id===currentNodeId);
   if(node){

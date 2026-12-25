@@ -11,7 +11,7 @@ function fixture(rows,refill=''){
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
-    UNLOCK_COMBO:25,cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
+    comboGrew(){},comboSaved:()=>false,lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
     enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
     bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
     baState:{mode:null,extSrc:null},BP_DATA:{smash:{threshold:4}},GEM_ICONS:{},

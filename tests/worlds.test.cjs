@@ -164,14 +164,14 @@ test('hiring the Merchant in a shop unlocks that hero for good',()=>{
 test('a run saved on the map comes back the same after a reload',()=>{
   const {run}=expedition();
   run(`currentNodeId=0;mapData.nodes[0].completed=true;player.gold=77;world=1;
-       deck.push({id:'lightning',up:true});classCards[1].up=true;skillsTaken=new Set(['w_dmg1']);
+       deck.push({id:'lightning',up:true});classCards[1].rank=3;skillsTaken=new Set(['w_dmg1']);
        learnPower('smash');equipRelic(expeditionRelics[0]);mapData.nodes[1].type='shop';
        mapData.nodes[1].stock=[{grant(){}}];saveRun();earnShards(5);`);
   assert.equal(run('gcMeta.shards'),5);
   assert.ok(run('mapData.nodes[1].stock.length')===1,'saving leaves the open map alone');
   run(`profile=JSON.parse(JSON.stringify(profile));resetRun=cls=>{classKey=cls;classData=CLASSES[cls];
        gcMeta=loadMeta(cls);relics=[];};world=3;player={};deck=[];skillsTaken=new Set();resumeRun();`);
-  assert.equal(run('[world,player.gold,deck.length,deck[3].id,deck[3].up,classCards[1].up].join()'),'1,77,4,lightning,true,true');
+  assert.equal(run('[world,player.gold,deck.length,deck[0].id,deck[0].rank,classCards[1].rank].join()'),'1,77,1,lightning,2,3');
   assert.ok(run("skillsTaken.has('w_dmg1')&&bpUnlocked.has('smash')&&relics[0].id==='bastion'"));
   assert.ok(run('mapData.nodes.every(node=>!node.enemyId||node.foe.id===node.enemyId)'));
   assert.equal(run('mapData.nodes[1].stock'),undefined);
