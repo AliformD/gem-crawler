@@ -82,6 +82,7 @@ function pickSkill(sk,tier){
 }
 
 function applySkill(id){
+  if(id==='hero_gems')bpUnlocked.add(HERO_GEMS[classKey].power);
   if(id==='t_mpbig')player.maxMp+=20;
   if(id==='a_mpbonus')player.maxMp+=15;
   if(id==='s_shieldmax')maxShield+=40;

@@ -124,6 +124,7 @@ const DEV_ACTIONS=[
   ['⬆️ Level up',()=>{player.xp=player.xpNext;checkLevelUp();}],
   ['🃏 Random card',()=>{deck.push(...randomCards(1));}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
+  ['✨ Learn hero gems',()=>{skillsTaken.add('hero_gems');applySkill('hero_gems');buildBPList();}],
   ['💪 Random relic',()=>{
     const relic=pickOne(allRelics().filter(item=>!relics.some(owned=>owned.id===item.id)));
     if(relic)equipRelic(relic);

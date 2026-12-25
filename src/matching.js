@@ -11,6 +11,10 @@ const MATCH_COLORS=['R','B','G','Y','P','N'];
 const AUTO_MATCH=2;
 const PLAYER_MATCH=1;
 
+// Charged hero gems are lowercase. Everything else is its own base color.
+const baseGem=tile=>typeof tile==='string'?tile.toUpperCase():tile;
+const isCharged=tile=>typeof tile==='string'&&tile!==tile.toUpperCase();
+
 // Every straight line of three or more, as {color, cells:[[r,c],...]}.
 function findMatchRuns(realNeeded=AUTO_MATCH){
   const runs=[];
@@ -18,7 +22,7 @@ function findMatchRuns(realNeeded=AUTO_MATCH){
     for(const color of MATCH_COLORS){
       let start=0,real=0;
       for(let i=0;i<=length;i++){
-        const tile=i<length?board[cellAt(i)[0]][cellAt(i)[1]]:null;
+        const tile=i<length?baseGem(board[cellAt(i)[0]][cellAt(i)[1]]):null;
         if(tile===color||tile==='W'){
           if(tile===color)real++;
           continue;
@@ -192,9 +196,9 @@ function detectShape(cells){
 function hasLegalSwap(range){
   const movable=t=>typeof t==='string'&&t!=='S'&&t!=='K';
   function matchesAt(r,c,fromR,fromC){
-    const incoming=board[fromR][fromC];
+    const incoming=baseGem(board[fromR][fromC]);
     if(incoming==='D')return false;
-    const at=(y,x)=>y===fromR&&x===fromC?board[r][c]:board[y]?.[x];
+    const at=(y,x)=>baseGem(y===fromR&&x===fromC?board[r][c]:board[y]?.[x]);
     for(const [dy,dx] of [[1,0],[0,1]]){
       for(const [a,b] of [[-2,-1],[-1,1],[1,2]]){
         const line=[incoming,at(r+a*dy,c+a*dx),at(r+b*dy,c+b*dx)];

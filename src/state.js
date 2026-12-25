@@ -28,7 +28,8 @@ let lasting={};               // cards that stay in play this fight, by id
 let skillPoints=0;            // pending upgrade points
 let pendingSkillTiers=[];     // queue of tiers to show
 
-let bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+const freshCharges=()=>({extend:0,recolor:0,smash:0,inject:0,rage:0,blood:0,thorn:0,void:0,jewel:0,prism:0,storm:0});
+let bpCharges=freshCharges();
 let bpUnlocked=new Set(['delete']); // delete always available (1/fight)
 let deletePurgeAvail=1;
 let baState={mode:null,extSrc:null};

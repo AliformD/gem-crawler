@@ -16,7 +16,9 @@ async function resolveMatches(groups, cascadeDepth=0){
   if(!groups?.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
   const cells=uniqueCells(groups);
-  const wildOrigins=cells.filter(([r,c])=>board[r][c]==='W');
+  const wildOrigins=cells.filter(([r,c])=>baseGem(board[r][c])==='W');
+  const charged=cells.filter(([r,c])=>isCharged(board[r][c])).length;
+  for(const group of groups)group.charged=group.cells.filter(([r,c])=>board[r][c]==='r').length;
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
   for(const {color,cells:shape} of groups)tally[color]=(tally[color]||0)+shape.length;
@@ -90,11 +92,14 @@ async function resolveMatches(groups, cascadeDepth=0){
   // White row sweep
   let sweepTally={};
   const sweptBombs=[];
+  let sweptCharged=0;
   if(whiteBreakRows.size){
+    sweptCharged=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
     for(const [row,origins] of whiteBreakRows){
       const swept=sweepRow(row,origins,wildOrigins,sweptBombs);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
+    sweptCharged-=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
     await sleep(200);
     if(sweptBombs.length)await resolveBombs(sweptBombs);
   }
@@ -115,7 +120,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
   if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
-  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
+  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged);
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
   await settleBoard(cascadeDepth+1);
@@ -157,8 +162,9 @@ function sweepRow(row,origins,wildOrigins,bombs=[]){
           continue;
         }
         if(!t||typeof t==='object')continue;
-        if(t==='W')wildOrigins.push([row,c]);
-        tally[t]=(tally[t]||0)+1;
+        const color=baseGem(t);
+        if(color==='W')wildOrigins.push([row,c]);
+        tally[color]=(tally[color]||0)+1;
         el.children[row*COLS+c]?.classList.add('sweeping');
         board[row][c]=null;
       }

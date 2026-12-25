@@ -34,3 +34,24 @@ test('Cave Rat steals gold, Goblin grows bolder and Vampire drinks',async()=>{
   assert.equal(run('enemy.atk'),12);
   assert.equal(run('enemy.hp'),60);
 });
+
+test('Blood Gems triple their share of the damage and take health, shield first',()=>{
+  const {run}=combat("enemy.hp=900;player.hp=20;pShield=4;classKey='warlord'");
+  run("applyEffects({R:4},[{color:'R',cells:[1,2,3,4],charged:2}],{},true,[],2)");
+  assert.equal(run('enemy.hp'),900-48);      // 24 damage, half of it tripled
+  assert.equal(run('pShield+":"+player.hp'),'0:18');
+  run("applyEffects({R:5},[{color:'R',cells:[1,2,3,4,5],charged:5}],{},true,[],9)");
+  assert.equal(run('player.hp'),1);          // they never finish the hero off
+});
+test('each hero has a gem of their own that adds something new',()=>{
+  const {run}=combat("enemy.hp=900;player.mp=5;player.gold=0");
+  const hit=hero=>run(`classKey='${hero}';enemy.hp=900;applyHeroGems(3,1);900-enemy.hp`);
+  assert.equal(hit('sentinel'),30);
+  assert.equal(run('pShield'),12);
+  assert.equal(hit('arcanist'),28);          // only enough mana for two
+  assert.equal(hit('merchant'),24);
+  assert.equal(run('player.gold'),9);
+  assert.equal(hit('wildcard'),24);
+  assert.equal(run('combo'),1.5);
+  assert.equal(hit('templar'),36);
+});

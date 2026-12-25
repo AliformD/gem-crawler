@@ -5,3 +5,16 @@ html.reduce-motion .clear-effects{display:none}
 @media(prefers-reduced-motion:reduce){
   .clear-effects{display:none}
 }
+
+/* Charged hero gems keep their color, with a bright rim and a slow pulse. */
+.gem[data-charged]{border-color:#fff3cf;z-index:1;animation:charged 1.3s ease-in-out infinite alternate}
+.gem[data-charged]::before{filter:saturate(1.6) brightness(1.15)}
+.gem[data-charged]::after{
+  content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,#ffffffa8 50%,transparent 65%) 0 0/250% 100%;
+  animation:charged-gleam 2.2s linear infinite;
+}
+@keyframes charged{from{box-shadow:0 0 4px 1px #ffdf8f80}to{box-shadow:0 0 13px 4px #ffdf8fd0}}
+@keyframes charged-gleam{from{background-position:160% 0}to{background-position:-90% 0}}
+.gem[data-charged].clearing{animation:clearPop .36s ease forwards}
+html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
