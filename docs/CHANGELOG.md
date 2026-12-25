@@ -1,3 +1,13 @@
+# Shape and cascade matching
+
+- Lines of one color that touch now clear and score as one shape of any size. Before, only the line through the moved gem cleared, so joining the middle of an H left its sides behind. This applies to swaps and cascades.
+- H and E shapes have names and sounds, at any size and rotation. They pay the same as a plus: ×2.5 and 5 shards.
+- After gravity, every finished line clears, including lines made only of new gems. This replaces the earlier rule that excluded fresh spawns.
+- Smash Stone and Purge now cascade after their gems fall. They still cost no move. A cascade adds to a running combo but cannot start one.
+- A wild that falls beside new gems can match them. A leftover shard gem that turns into the matched color joins that shape.
+
+Random-swap measurements over 3,000 swaps on 13×13: boards left with a finished line fell from 35% to 0%, and damage per swap rose from 9.2 to 11.4. Combo bonuses, board size, enemies and saves are unchanged. Revert this change to roll back.
+
 # Expedition playtest
 
 Added a pause menu, practice, class wallets and refunds, career ranks, three boss-based hero unlocks and nine three-way talent tiers. Spells preserve combos and mana carries forward. Shop purchases are separate from free battle rewards, with a 2% chance of an extra trade. Four regions repeat with progressively stronger enemies.

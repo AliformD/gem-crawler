@@ -57,6 +57,8 @@ const shapeMelodies={
   'T-SHAPE':  [2,1.5,1],
   'L-SHAPE':  [1.25,1.5,2],
   'PLUS SHAPE':[1.25,1.5,2,3],
+  'H-SHAPE':  [1,1.5,1.25,2],
+  'E-SHAPE':  [1,1.25,1.5,2],
   'LONG CHAIN':[1.5,2,2.5,3]
 };
 

@@ -106,7 +106,11 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
+  await settleBoard(cascadeDepth+1);
+}
 
+// Gravity, bombs, refill, then any cascade. Everything that empties tiles ends here.
+async function settleBoard(cascadeDepth){
   const movedByGravity=dropGems();
   // Wild gems that fell via gravity adopt the best real color if they form a match.
   // Track which positions were adopted so they credit as W in the tally too.
@@ -116,12 +120,15 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
   if(transitioning)return;
   await detonateBombClusters(movedByGravity,_gravityWilds);
   if(transitioning)return;
-  fillBoard(); // Freshly spawned gems cannot trigger cascades.
+  fillBoard();
+  // A new gem can complete a line for a wild that fell beside it.
+  adoptFallenWilds(movedByGravity,_gravityWilds);
   renderBoard();await sleep(260);
 
   if(transitioning)return;
-  const next=findCascadeMatches(movedByGravity);
-  if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth+1,_gravityWilds);}
+  // Every line clears, including one made only of new gems.
+  const next=findMatches();
+  if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth,_gravityWilds);}
 }
 
 // ── White gem row sweep ─────────────────────────────

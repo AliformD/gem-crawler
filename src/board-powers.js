@@ -13,6 +13,17 @@ function commitPowerTarget(){
   setPowerTarget(null);
 }
 
+// Smash and Purge drop gems, so they settle and cascade like a swap does.
+// They cost no move. A cascade adds to a running combo but cannot start one.
+async function settleAfterPower(){
+  resolving=true;setTurn('chain');
+  renderBoard();updateBPUI();
+  try { await settleBoard(1); } catch(e){ console.error('settleBoard:',e); }
+  resolving=false;
+  if(transitioning)return;
+  renderAll();setTurn('your');
+}
+
 function activateBP(id){
   if(resolving||transitioning)return;
   if(!bpUnlocked.has(id))return;
@@ -38,7 +49,7 @@ function activateBP(id){
       for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===col)board[r][c]=null;
       addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
     }
-    dropGems();fillBoard();renderBoard();updateBPUI();checkForDeadBoard();return;
+    settleAfterPower();return;
   }
   if(baState.mode===id){
     setPowerTarget(null);
@@ -77,18 +88,10 @@ function handleBPTarget(r,c){
   }
   if(mode==='smash'){
     if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
-    // Set the stone cell to null first, then let the column drop naturally
     board[r][c]=null;
-    // Drop: shift everything above this cell down by one
-    for(let row=r;row>0;row--){
-      board[row][c]=board[row-1][c];
-      board[row-1][c]=null;
-    }
-    // Fill any remaining nulls from the top
-    fillBoard();
     commitPowerTarget();
     addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
-    renderBoard();updateBPUI();checkForDeadBoard();return;
+    settleAfterPower();return;
   }
   if(mode==='inject'){
     const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];

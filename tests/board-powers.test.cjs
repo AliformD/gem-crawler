@@ -13,7 +13,8 @@ function fixture(){
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
     addLog:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
-    GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[]
+    GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
+    setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
   });
   for(const file of ['board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
@@ -64,7 +65,8 @@ test('switching powers clears an extended swap source and charges only the used 
   ctx.clickGem(0,1);
   ctx.activateBP('smash');
   ctx.clickGem(1,0);
-  assert.equal(ctx.board[1][0],'R');
+  assert.equal(ctx.board[1][0],null);
+  assert.equal(ctx.settled,1);
   assert.equal(ctx.baState.extSrc,null);
   assert.equal(ctx.bpCharges.extend,5);
   assert.equal(ctx.bpCharges.smash,0);

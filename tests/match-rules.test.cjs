@@ -1,0 +1,131 @@
+// Plays real swaps and powers against the board scripts, checking what clears.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+// '.' is a stone filler. New gems come from `refill`, then stones.
+function fixture(rows,refill=''){
+  const noop=()=>{},queue=[...refill];
+  const game=vm.createContext({
+    ROWS:rows.length,COLS:rows[0].length,
+    board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
+    combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
+    enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
+    bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
+    baState:{mode:null,extSrc:null},BP_DATA:{smash:{threshold:4}},GEM_ICONS:{},
+    document:{getElementById:()=>({children:[]})},
+    randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
+    sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,
+    floatTxt:noop,showShape:noop,saveMeta:noop,updateShardUI:noop,renderBoard:noop,renderAll:noop,
+    updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
+    applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
+  });
+  for(const name of ['matching','bombs','match-resolution','board-input','board-powers']){
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),game);
+  }
+  return game;
+}
+// Values made inside the game context need copying before a deep comparison.
+const waves=game=>JSON.parse(JSON.stringify(game.waves));
+const settled=()=>new Promise(resolve=>setImmediate(resolve));
+const flip=rows=>[...rows[0]].map((_,c)=>rows.map(row=>row[c]).join(''));
+
+test('a gem that joins a vertical line to a horizontal line clears both',async()=>{
+  const game=fixture(['.G...','.G...','.G...','GB...','GGGG.']);
+  await game.doSwap(3,0,3,1);
+  assert.deepEqual(waves(game),[[['G',8,'T-SHAPE']]]);
+  assert.equal(game.combo,1);
+});
+
+const shapes=[
+  ['small H',['R.R','RBR','R.R','.R.'],[3,1,1,1],7,'H-SHAPE'],
+  ['long H',['R...R','R...R','RRBRR','R...R','R...R','R.R.R'],[5,2,2,2],15,'H-SHAPE'],
+  ['E',['RRR','R..','RBR','RR.','RRR'],[3,1,2,1],11,'E-SHAPE'],
+  ['plus',['.R.','RBR','.R.','.R.'],[3,1,1,1],5,'PLUS SHAPE'],
+  ['T',['RBR','.R.','.R.','.R.'],[3,1,0,1],5,'T-SHAPE'],
+  ['U is not an H',['R.R','R.R','RBR','.R.'],[3,1,2,1],7,'L-SHAPE'],
+  ['solid square is not an H',['RRR','RBR','RRR','.R.'],[3,1,1,1],9,'PLUS SHAPE']
+];
+for(const [name,rows,[r1,c1,r2,c2],size,shape] of shapes){
+  test(`one swap completes a whole shape, upright and on its side: ${name}`,async()=>{
+    const upright=fixture(rows),side=fixture(flip(rows));
+    await upright.doSwap(r1,c1,r2,c2);
+    await side.doSwap(c1,r1,c2,r2);
+    assert.deepEqual(waves(upright)[0],[['R',size,shape]]);
+    assert.deepEqual(waves(side)[0],[['R',size,shape]]);
+  });
+}
+
+test('a separate line of the same color is not part of the swapped shape',async()=>{
+  const game=fixture(['RBRR','.R..','....','RRR.']);
+  await game.doSwap(1,1,0,1);
+  assert.deepEqual(waves(game)[0],[['R',4,'4-MATCH']]);
+});
+
+test('a line made only of new gems clears after the refill',async()=>{
+  const game=fixture(['RBR','.R.'],'GGG');
+  await game.doSwap(1,1,0,1);
+  assert.deepEqual(waves(game),[[['R',3,null]],[['G',3,null]]]);
+});
+
+test('a falling gem that joins an H clears all of it',async()=>{
+  const game=fixture(['....','.R..','.B..','RYRB','RBR.','R.R.']);
+  await game.doSwap(3,3,3,1);
+  assert.deepEqual(waves(game),[[['B',3,null]],[['R',7,'H-SHAPE']]]);
+});
+
+test('a fallen wild matches new gems that land beside it',async()=>{
+  const game=fixture(['...','...'],'BYPRR');
+  game.board=[['W',null,null],[null,null,null]];
+  await game.settleBoard(1);
+  assert.deepEqual(waves(game),[[['R',3,null]]]);
+});
+
+test('a leftover shard gem that turns into the matched color joins the shape',async()=>{
+  const game=fixture(['RRD','..R','..R']);
+  vm.runInContext('Math.random=()=>0',game); // the shard gem becomes red
+  await game.doSwap(1,2,0,2);
+  assert.deepEqual(waves(game),[[['R',5,'L-SHAPE']]]);
+});
+
+test('Smash Stone and Purge clear what their falling gems complete, for no move',async()=>{
+  for(const combo of [0,2]){
+    const smash=fixture(['G..','SGG']);
+    smash.combo=combo;
+    smash.activateBP('smash');
+    smash.clickGem(1,0);
+    assert.equal(smash.resolving,true);
+    await settled();
+    assert.deepEqual(waves(smash),[[['G',3,null]]]);
+    assert.equal(smash.combo,combo&&combo+1);
+    assert.equal(smash.movesLeft,3);
+    assert.equal(smash.resolving,false);
+  }
+  const purge=fixture(['G..','RGG','RRR']);
+  purge.activateBP('delete');
+  await settled();
+  assert.deepEqual(waves(purge),[[['G',3,null]]]);
+  assert.equal(purge.movesLeft,3);
+});
+
+test('no finished line is left behind, on every board size',async()=>{
+  for(const size of [10,11,12,13]){
+    const game=fixture(Array(size).fill('.'.repeat(size)));
+    let seed=size;
+    const random=n=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)%104729%n;
+    game.randGem=()=>'RBGYPNRBGYPNRBGYPNWSK'[random(21)];
+    game.board=game.board.map(row=>row.map(game.randGem));
+    let played=0;
+    for(let i=0;i<400;i++){
+      const r=random(size-1),c=random(size-1);
+      const before=game.waves.length;
+      await game.doSwap(r,c,r+random(2),c+1);
+      if(game.waves.length===before)continue;
+      played++;
+      assert.equal(game.findMatches().length,0);
+    }
+    assert.ok(played>10,`only ${played} swaps matched at ${size}`);
+  }
+});
