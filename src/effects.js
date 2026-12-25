@@ -40,7 +40,7 @@ function fly(from,to,color,{size=15,delay=0,time=460,landed}={}){
     const lift=Math.sin(Math.PI*t)*bend;
     return `translate(${dx*t-dy/length*lift}px,${dy*t+dx/length*lift}px)`;
   };
-  for(let tail=0;tail<3;tail++){
+  for(let tail=0;tail<(preferences.graphics==='high'?3:1);tail++){
     spark('orb',from,{'--glow':color,'--size':size*(1-tail*.25)+'px'},
       [0,.25,.5,.75,1].map((t,i)=>({transform:at(t*t*(3-2*t))+` scale(${1.1-t*.35})`,opacity:i===4?.5:1-tail*.28})),
       {duration:time,delay:delay+tail*38,easing:'ease-in'});
@@ -90,7 +90,7 @@ function cardEffect(kind,{cells=[],color,card}={}){
       {transform:'translate(-50%,-30%) scale(.5)',opacity:0},
       {transform:'translate(-50%,-90%) scale(1.25)',opacity:1,offset:.35},
       {transform:'translate(-50%,-150%) scale(1)',opacity:0}
-    ],{duration:640,easing:'ease-out'}).textContent=card.icon;
+    ],{duration:640,easing:'ease-out'}).innerHTML=itemArt(card);
   }
   if(kind==='attack'){
     const to=enemySpot();
@@ -142,7 +142,7 @@ function matchEffect(groups,comboBefore=combo){
   if(combo<3)return;
   // Long combos rattle the board a little harder each time.
   const push=Math.min(7,combo-1);
-  byId('board').animate([{transform:'none'},{transform:`translate(${push}px,${-push/2}px)`},
+  if(preferences.shake)byId('board').animate([{transform:'none'},{transform:`translate(${push}px,${-push/2}px)`},
     {transform:`translate(${-push}px,${push/2}px)`},{transform:'none'}],{duration:230});
   if(Math.floor(combo/5)>Math.floor(comboBefore/5)){
     const point=centerOf(byId('board'));

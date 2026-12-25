@@ -14,7 +14,7 @@ function lastingNote(card){
 function cardFace(card){
   const info=CARDS[card.id];
   return `<span class="card-cost" title="Mana">${cardCost(card)}</span>
-    <span class="card-art" aria-hidden="true">${info.icon}</span>
+    <span class="card-art" aria-hidden="true">${itemArt(info)}</span>
     <span class="card-name">${info.name}</span>${rankStars(card)}
     <span class="card-text">${cardText(card)}${lastingNote(card)}</span>
     <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':''}${cardType(card)}</span>`;
@@ -49,7 +49,7 @@ function renderHand(){
   drawPileInto('used-pile','Used',discardPile.length);
   const table=document.getElementById('in-play');
   if(table)table.innerHTML=Object.entries(lasting).map(([id,{value,turns}])=>
-    `<span title="${CARDS[id].text(value)}">${CARDS[id].icon} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):'until used'}</b></span>`).join('');
+    `<span data-tip="${CARDS[id].name}|${CARDS[id].text(value)}">${itemArt(CARDS[id])} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):'until used'}</b></span>`).join('');
   setHandHint();
   if(focused>=0)row.querySelectorAll('button')[Math.min(focused,hand.length-1)]?.focus();
 }
@@ -69,7 +69,7 @@ function handCard(card){
   tile.dataset.kind=info.kind;
   tile.dataset.card=card.id;
   tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardText(card)}${lastingNote(card)} ${blocked}`);
-  tile.innerHTML=`<span class="card-cost">${cardCost(card)}</span><span class="card-art" aria-hidden="true">${info.icon}</span>
+  tile.innerHTML=`<span class="card-cost">${cardCost(card)}</span><span class="card-art" aria-hidden="true">${itemArt(info)}</span>
     <span class="card-name">${info.name}</span>${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();

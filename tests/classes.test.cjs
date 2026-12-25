@@ -13,7 +13,7 @@ function game(storage=new Map()){
       setItem:(key,value)=>storage.set(key,value)
     },
     document:{getElementById:()=>({classList:{add:noop,remove:noop}})},
-    announceHero:noop,setupDeck:noop,generateMap:noop,showMapScreen:noop,addLog:noop
+    announceHero:noop,setupDeck:noop,generateMap:noop,showMapScreen:noop,addLog:noop,logLines:[]
   });
   const run=code=>vm.runInContext(code,ctx);
   run('let world=1');

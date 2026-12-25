@@ -1,36 +1,48 @@
 'use strict';
-// All voices share one gain node so volume changes also reach ringing notes.
-let masterVol=0.4;
-let soundContext=null, soundOutput=null;
+// Every sound goes through its own group, and every group through the master
+// volume, so moving a slider also reaches notes that are still ringing.
+const volumes={master:.4,music:.45,effects:1,menus:.6};
+let soundContext=null,soundOutput=null,musicOutput=null,effectsOutput=null,menusOutput=null;
 
-function setMasterVolume(value){
+function setVolume(group,value){
   if(!Number.isFinite(value))return;
-  masterVol=Math.max(0,Math.min(1,value));
-  if(soundOutput)soundOutput.gain.setTargetAtTime(masterVol,soundContext.currentTime,0.006);
+  volumes[group]=Math.max(0,Math.min(1,value));
+  const output={master:soundOutput,music:musicOutput,effects:effectsOutput,menus:menusOutput}[group];
+  if(output)output.gain.setTargetAtTime(volumes[group],soundContext.currentTime,0.006);
 }
+function setMasterVolume(value){setVolume('master',value);}
 
 function unlockSound(){
-  if(!masterVol)return;
+  if(!volumes.master)return;
   if(!soundContext){
     try{
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
-      const output=ctx.createGain();
-      output.gain.setValueAtTime(masterVol,ctx.currentTime);
-      output.connect(ctx.destination);
+      const group=(name,target)=>{
+        const output=ctx.createGain();
+        output.gain.setValueAtTime(volumes[name],ctx.currentTime);
+        output.connect(target);
+        return output;
+      };
+      soundOutput=group('master',ctx.destination);
+      musicOutput=group('music',soundOutput);
+      effectsOutput=group('effects',soundOutput);
+      menusOutput=group('menus',soundOutput);
       soundContext=ctx;
-      soundOutput=output;
     }catch{return;}
   }
   if(soundContext.state==='suspended')soundContext.resume().catch(()=>{});
 }
 
-// On mobile a delayed match sound may fall outside the user gesture.
+// Browsers only allow sound after a tap or key press. On mobile a delayed
+// match sound may fall outside that moment.
 if(typeof window!=='undefined' && window.addEventListener){
-  window.addEventListener('pointerup',unlockSound,{once:true});
-  window.addEventListener('keydown',unlockSound,{once:true});
+  for(const type of ['pointerup','keydown'])window.addEventListener(type,()=>{
+    unlockSound();
+    if(typeof startMusic==='function')startMusic();
+  },{once:true});
 }
 
-function soundNote(start,hz,duration,level,wave='sine',endHz=hz){
+function soundNote(start,hz,duration,level,wave='sine',endHz=hz,output=effectsOutput){
   const voice=soundContext.createOscillator();
   const envelope=soundContext.createGain();
   voice.type=wave;
@@ -41,7 +53,7 @@ function soundNote(start,hz,duration,level,wave='sine',endHz=hz){
   envelope.gain.linearRampToValueAtTime(level,start+0.004);
   envelope.gain.exponentialRampToValueAtTime(0.0001,start+duration);
   voice.connect(envelope);
-  envelope.connect(soundOutput);
+  envelope.connect(output);
   voice.start(start);
   voice.stop(start+duration+0.01);
 }
@@ -82,7 +94,7 @@ function soundMatch(now,depth,groups){
 }
 
 function playSound(type,cascadeDepth=0,groups=[]){
-  if(!masterVol)return;
+  if(!volumes.master)return;
   unlockSound();
   if(!soundContext)return;
   const now=soundContext.currentTime;
@@ -98,6 +110,7 @@ function playSound(type,cascadeDepth=0,groups=[]){
     case 'defeat':
       [330,440,660].forEach((hz,i)=>soundNote(now+i*0.13,hz,0.32,0.3,'triangle'));
       break;
+    case 'click': soundNote(now,660,0.09,0.2,'sine',880,menusOutput);break;
     case 'egg': soundNote(now,300,0.25,0.26,'triangle',150);break;
     case 'gold': soundNote(now,1200,0.2,0.12,'sine',900);break;
     case 'bomb': soundNote(now,110,0.65,0.47,'sawtooth',28);break;

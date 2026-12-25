@@ -78,7 +78,7 @@ test('Mute suppresses new sounds and the slider controls ringing voices too', ()
   }
   const master = gains[0];
   assert.equal(master.gain.events[0][0], 0.25);
-  assert.ok(voices.every(v => v.output.output === master && v.stopTime > v.startTime));
+  assert.ok(voices.every(v => v.output.output.output === master && v.stopTime > v.startTime));
   game.setMasterVolume(0);
   assert.equal(master.gain.events.at(-1)[0], 0);
   const count = voices.length;

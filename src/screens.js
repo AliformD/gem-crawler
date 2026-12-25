@@ -2,7 +2,6 @@
 // ═══════════════════════════════════════════════════════
 //  SHARED SCREEN PIECES
 // ═══════════════════════════════════════════════════════
-const HERO_FACES={warlord:'🗡️',sentinel:'🛡️',arcanist:'🔮',merchant:'💰',wildcard:'🌀',templar:'⚡'};
 const WORLD_ART=['warlord','templar','frost','sentinel','wildcard'];   // cave pictures
 
 // The portrait atlas is arranged in four rows of four enemies.
@@ -35,14 +34,14 @@ function renderHeroPanel(element,gain={}){
   if(!element)return;
   const left=(cur,max,extra)=>Math.min(extra||0,Math.max(0,Math.round(max-cur)));
   element.dataset.c=classData.color;
-  element.innerHTML=`<div class="hero-face" aria-hidden="true">${HERO_FACES[classKey]}</div>
+  element.innerHTML=`<div class="hero-face" aria-hidden="true">${art(classKey)}</div>
     <div class="hero-name">${classData.name}<small>Level ${player.level}</small></div>
     <div class="hero-meters">
       ${meter('health','Health',player.hp,player.maxHp,left(player.hp,player.maxHp,gain.hp))}
       ${meter('mana','Mana',player.mp,player.maxMp,left(player.mp,player.maxMp,gain.mp))}
       ${meter('xp','XP',player.xp,player.xpNext,gain.xp||0)}
     </div>
-    <div class="hero-purse">${purse('🪙','gold',player.gold,gain.gold)}${purse('💎','shards',gcMeta.shards)}</div>`;
+    <div class="hero-purse">${purse(art('gold'),'gold',player.gold,gain.gold)}${purse(art('shards'),'shards',gcMeta.shards)}</div>`;
 }
 
 // Every choice screen shares one frame: art, title, hero panel and choices.
@@ -79,11 +78,11 @@ function offerCard(item){
   if(item.card){
     card.dataset.kind=CARDS[item.card.id].kind;
     card.innerHTML=cardFace(item.card)+(item.tag||item.cost?
-      `<div class="offer-tag">${item.tag||''}${item.cost?` <b>🪙 ${item.cost}</b>`:''}</div>`:'');
+      `<div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`:'');
   }else{
     if(item.tone)card.dataset.tone=item.tone;
-    card.innerHTML=`<div class="ri">${item.icon}</div><div class="rn">${item.name}</div>
-    <div class="rd">${item.desc}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b>🪙 ${item.cost}</b>`:''}</div>`;
+    card.innerHTML=`<div class="ri">${itemArt(item)}</div><div class="rn">${item.name}</div>
+    <div class="rd">${item.desc}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`;
   }
   if(item.gain||item.cost){
     const show=gain=>renderHeroPanel(document.getElementById('ov-hero'),gain);
@@ -104,5 +103,5 @@ function toast(icon,title,text){
 }
 function announceHero(key){
   playSound('shape');
-  toast(HERO_FACES[key],`${CLASSES[key].name} unlocked!`,'Play this hero from the main menu.');
+  toast(art(key),`${CLASSES[key].name} unlocked!`,'Play this hero from the main menu.');
 }

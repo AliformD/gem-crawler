@@ -13,7 +13,7 @@ function fixture(){
     HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,isCharged:()=>false,baseGem:gem=>gem,
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
-    cardEffect:noop,playSound:noop,addLog:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
+    cardEffect:noop,playSound:noop,addLog:noop,updateUI:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
     GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
     setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
   });

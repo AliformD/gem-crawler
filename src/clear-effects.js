@@ -38,7 +38,8 @@ function playClearEffects(groups, cascadeDepth=0){
   const width=Math.min(grid.clientWidth,Math.max(...xs)+margin)-left;
   const height=Math.min(grid.clientHeight,Math.max(...ys)+margin)-top;
   const canvas=document.createElement('canvas');
-  const scale=Math.min(window.devicePixelRatio,2);
+  const high=preferences.graphics==='high';
+  const scale=Math.min(window.devicePixelRatio,high?2:1);
   canvas.width=Math.ceil(width*scale);
   canvas.height=Math.ceil(height*scale);
   canvas.className='clear-effects';
@@ -52,7 +53,7 @@ function playClearEffects(groups, cascadeDepth=0){
   grid.appendChild(canvas);
 
   const depth=Math.min(3,cascadeDepth);
-  const density=Math.min(6+depth,Math.floor(135/points.length));
+  const density=Math.min(high?6+depth:3,Math.floor(135/points.length));
   const start=performance.now();
   function frame(time){
     if(!canvas.isConnected)return;

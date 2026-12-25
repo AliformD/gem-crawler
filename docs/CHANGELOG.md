@@ -25,6 +25,18 @@
 - Blood Gems (Warlord) triple their damage and cost 3 health each. Thorn, Void, Crown Jewel, Prism and Storm Gems do the same job for the other heroes.
 - A charged gem still counts as its normal color everywhere. Its bonus stacks with combos, shapes and Frenzy.
 
+## Clearer screens
+
+- **Turns:** the row above the board shows one gem for every move until the enemy hits, and the damage it will do. The next gem to be used pulses when you pick a gem to move.
+- **What a gem does:** hover, or press and hold on a phone. The side legend is gone. The numbers include your upgrades and talents.
+- **Art:** cards, talents, relics, powers, shop items, map stops and heroes have drawings instead of emoji. Credits are in docs/CREDITS.md.
+- **Pause menu:** new look, with your talents, relics and powers as picture tiles.
+- **Battle log:** bigger, and it fills the column. In dev mode it can be saved as a file, with the whole run in it.
+- **Options:** master, music, battle and menu volume, three graphics levels, screen shake and move hints.
+- **Music:** quiet music for the title, map, fights and bosses. The game plays it from notes, so there are no sound files.
+- **Hint:** after 45 seconds without input a good move flashes. It looks for 4 or more gems first, then for moves in the bottom third.
+- **Board size:** the option is gone. The board is always 12 by 12.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

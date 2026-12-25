@@ -38,7 +38,9 @@ function setTurn(t){
   if(t==='your')checkForDeadBoard();
   const b=document.getElementById('turn-badge');
   b.className='turn-badge '+t;
-  b.textContent=t==='your'?'YOUR TURN':t==='enemy'?"ENEMY'S TURN":'RESOLVING...';
+  b.textContent=t==='your'?'YOUR TURN':t==='enemy'?'ENEMY TURN':'GEMS FALLING';
+  if(enemy&&t!=='your')document.getElementById('turn-note').textContent='';
+  if(enemy&&t==='your')updateUI();
   watchForStuck();
 }
 function updateComboBadge(){
@@ -67,15 +69,32 @@ function showShape(name){
   clearTimeout(shapeTimer);
   shapeTimer=setTimeout(()=>b.classList.remove('on'),1250);
 }
+const logLines=[];   // the whole run, for the dev mode export
+function saveLog(){
+  const facts=[`Gem Crawler battle log`,`${classData.name}, world ${world}, row ${floor}, level ${player.level}`,
+    `Health ${player.hp}/${player.maxHp}, mana ${player.mp}/${player.maxMp}, gold ${player.gold}, score ${score}`,
+    `Talents: ${learnedTalents().map(item=>item.name).join(', ')||'none'}`,
+    `Relics: ${relics.map(item=>item.name).join(', ')||'none'}`,
+    `Cards: ${[...classCards,...deck].map(card=>`${CARDS[card.id].name} ${card.rank}`).join(', ')}`,
+    enemy?`Enemy: ${enemy.name} ${enemy.hp}/${enemy.maxHp}, attack ${enemy.atk}`:'',''];
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([[...facts,...logLines].join('\n')],{type:'text/plain'}));
+  link.download=`gem-crawler-log-row-${floor}.txt`;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
 function addLog(msg,cls=''){
+  logLines.push(msg);
+  if(logLines.length>20000)logLines.shift();
   const box=document.getElementById('log-box');
   const l=document.createElement('div');l.className='ll'+(cls?' '+cls:'');l.textContent=msg;
-  box.prepend(l);while(box.children.length>50)box.lastChild.remove();
+  box.prepend(l);while(box.children.length>120)box.lastChild.remove();
 }
 function flashPlayerHit(dmg){
   // Screen vignette + shake (existing)
   const v=document.getElementById('hit-vignette');v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');
-  const g=document.getElementById('screen-game');g.classList.remove('screen-shake');void g.offsetWidth;g.classList.add('screen-shake');setTimeout(()=>g.classList.remove('screen-shake'),500);
+  const g=document.getElementById('screen-game');
+  if(preferences.shake){g.classList.remove('screen-shake');void g.offsetWidth;g.classList.add('screen-shake');setTimeout(()=>g.classList.remove('screen-shake'),500);}
   const bar=document.getElementById('p-hp-bar');bar.classList.add('hp-flash');setTimeout(()=>bar.classList.remove('hp-flash'),550);
   // Big damage number centred on screen
   const el=document.createElement('div');

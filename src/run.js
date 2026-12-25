@@ -6,6 +6,7 @@
 function resetRun(cls){
   classKey=cls; classData=CLASSES[cls];
   document.getElementById('relic-list').innerHTML='';
+  logLines.length=0;
   document.getElementById('log-box').innerHTML='';
   floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;enemy=null;
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
