@@ -11,7 +11,7 @@ function combat(setup) {
     stuckTimer: null, clearTimeout, setTimeout: fn => timers.push(fn.name),
     sleep: noop, watchForStuck: noop, addLog: noop, updateUI: noop, setTurn: noop,
     flashEnemy: noop, flashPlayerHit: noop, playSound: noop, floatTxt: noop, renderAll: noop,
-    playerDied() {}, enemyDefeated() {}, GEM_ICONS: {},
+    playerDied() {}, enemyDefeated() {}, GEM_ICONS: {}, ...require('./data-fixture.cjs'),
     announceHero: noop, updateComboBadge: noop, cardEffect: noop, checkLevelUp: noop, setupDeck: noop,
     shuffle: items => [...items], pickOne: items => items[0]
   });

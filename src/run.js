@@ -13,7 +13,7 @@ function resetRun(cls){
   goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
   pShield=0;maxShield=cls==='sentinel'?100:60;relics=[];skillsTaken=new Set();lasting={};
   skillPoints=0;pendingSkillTiers=[];
-  bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+  bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);
   deletePurgeAvail=1;goldArmorAvail=false;baState={mode:null,extSrc:null};
   colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;

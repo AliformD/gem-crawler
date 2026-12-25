@@ -207,7 +207,34 @@ function comboBonus(){
   return Math.round((1+Math.min(full,steps)*COMBO_STEP+Math.max(0,steps-full)*COMBO_STEP/10)*100)/100;
 }
 
-function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
+// What charged gems do on top of their color. Blood Gems triple the damage of
+// their own group, so here they only collect their price.
+function applyHeroGems(count,comboMult){
+  if(!count)return;
+  const gem=HERO_GEMS[classKey];
+  const {icon,name}=BP_DATA[gem.power];
+  if(gem.power==='blood'){
+    const price=count*BLOOD_PRICE;
+    const blocked=Math.min(pShield,price);
+    pShield-=blocked;
+    player.hp=Math.max(1,player.hp-(price-blocked));
+    addLog(`${icon} ${count} Blood Gems take ${price} of your ${blocked===price?'shield':'health'}.`,'warn');
+    return;
+  }
+  let powered=count;
+  if(gem.mana){
+    powered=Math.min(count,Math.floor(player.mp/gem.mana));
+    player.mp-=powered*gem.mana;
+  }
+  const damage=Math.round(powered*gem.damage*comboMult);
+  dealEnemyDmg(damage);
+  if(gem.shield)talentShield(gem.shield*count);
+  if(gem.gold)player.gold+=gem.gold*count;
+  if(gem.combo)addCombo(gem.combo*count);
+  addLog(`${icon} ${count} ${name}: ${damage} dmg`,'atk');
+}
+
+function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charged=0){
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
     spellChainBonus=false;
@@ -228,10 +255,12 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     for(const group of groups){
       if(group.color!==color)continue;
       const glancing=color==='R'&&enemy.hardBones&&group.cells.length<4?.5:1;
-      apply({[color]:group.cells.length},mult*(group.shape?.mult??1)*glancing);
+      const bloody=1+2*(group.charged||0)/group.cells.length;
+      apply({[color]:group.cells.length},mult*(group.shape?.mult??1)*glancing*bloody);
     }
     if(sweepTally[color])apply(sweepTally,mult);
   }
+  applyHeroGems(charged,comboMult);
   applyWhiteGems(tally,groups.some(group=>group.color==='N'&&group.cells.length>=4));
   applyWildGems  (tally);
   applyEggClear  (tally);

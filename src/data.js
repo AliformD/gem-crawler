@@ -22,14 +22,45 @@ const CLASSES={
     startPower:'inject', passive:'Blue gems deal 2 dmg each'},
 };
 
+// ── BOARD POWERS ──────────────────────────────────────
+const BP_DATA={
+  extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
+  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to the next color'},
+  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
+  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
+  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
+  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
+  // One per hero, learned from a level 9 talent. See HERO_GEMS.
+  blood:  {icon:'🩸',name:'Blood Gems',     threshold:20, desc:'Turn 5 red gems into Blood Gems. Each deals triple damage but costs you 3 health'},
+  thorn:  {icon:'🌹',name:'Thorn Gems',     threshold:20, desc:'Turn 5 green gems into Thorn Gems. Each also deals 10 damage and gives 4 shield'},
+  void:   {icon:'🌌',name:'Void Gems',      threshold:20, desc:'Turn 5 purple gems into Void Gems. Each drains 2 of your mana to deal 14 damage'},
+  jewel:  {icon:'👑',name:'Crown Jewels',   threshold:20, desc:'Turn 5 yellow gems into Crown Jewels. Each also gives 3 gold and deals 8 damage'},
+  prism:  {icon:'🌈',name:'Prism Gems',     threshold:20, desc:'Turn 3 gems into Prism Gems. Each is wild, deals 8 damage and adds 0.5 to your combo'},
+  storm:  {icon:'🌩️',name:'Storm Gems',     threshold:20, desc:'Turn 5 blue gems into Storm Gems. Each also deals 12 damage'},
+};
+
 // ── SKILL TREES ──────────────────────────────────────
 // Alternating class and common talents let two heroes pursue different economies
 // while still specializing in the gems that drive their own abilities.
 const TALENT_LEVELS=[3,5,7,9,11,13,15,17,19];
 const TALENT_THEMES=['Calling','Fortune','Discipline','Technique','Cardcraft','Formation','Legacy','Survival','Mastery'];
 
+// Each hero can learn to charge gems of their own color. On the board a charged
+// gem is the lowercase letter of its color, so it still matches like any other.
+const HERO_GEMS={
+  warlord:{power:'blood',count:5},
+  sentinel:{power:'thorn',count:5,damage:10,shield:4},
+  arcanist:{power:'void',count:5,damage:14,mana:2},
+  merchant:{power:'jewel',count:5,damage:8,gold:3},
+  wildcard:{power:'prism',count:3,damage:8,combo:.5},
+  templar:{power:'storm',count:5,damage:12}
+};
+const BLOOD_PRICE=3;   // health per Blood Gem
+
 function talentTree(hero,calling,technique,legacy){
   const gem=GEM_ICONS[CLASSES[hero].color];
+  const {icon,name,desc}=BP_DATA[HERO_GEMS[hero].power];
+  technique=[...technique,{id:'hero_gems',icon,name,desc:`New board power. ${desc}.`}];
   return [
     calling,
     [
@@ -213,14 +244,3 @@ const CONSUMABLE_POOL=[
   {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
   {id:'ward',  icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
 ];
-
-// ── BOARD POWERS ──────────────────────────────────────
-const BP_DATA={
-  extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
-  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to the next color'},
-  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
-  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
-  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
-  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
-};
-

@@ -19,6 +19,12 @@
 - Cards have ranks 1 to 4. Old upgraded cards become rank 2.
 - Two new talents (Quick Hands, Good Omen) and a relic (Loaded Sleeve) draw more cards.
 
+## Hero gems
+
+- Every hero can learn to charge gems of their own color, as a fourth choice in the level 9 talent. It is a board power that charges like Bloodrage.
+- Blood Gems (Warlord) triple their damage and cost 3 health each. Thorn, Void, Crown Jewel, Prism and Storm Gems do the same job for the other heroes.
+- A charged gem still counts as its normal color everywhere. Its bonus stacks with combos, shapes and Frenzy.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

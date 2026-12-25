@@ -102,7 +102,7 @@ async function play(seed, cls, o) {
     );
   };
   function val(r, c) {
-    const me = board[r][c];
+    const me = baseGem(board[r][c]);
     let s = 0,
       len = 0;
     for (const t of me === 'W' ? MATCH_COLORS : [me]) {
@@ -115,7 +115,7 @@ async function play(seed, cls, o) {
           real = me === t ? 1 : 0;
         for (const d of [-1, 1])
           for (let i = d; ; i += d) {
-            const g = board[r + i * dr]?.[c + i * dc];
+            const g = baseGem(board[r + i * dr]?.[c + i * dc]);
             if (g === t) real++;
             else if (g !== 'W') break;
             n++;
@@ -334,6 +334,9 @@ async function play(seed, cls, o) {
         while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 150) {
           if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
             activateBP('rage');
+          const heroGem = HERO_GEMS[cls].power;
+          if (bpUnlocked.has(heroGem) && bpCharges[heroGem] >= BP_DATA[heroGem].threshold && player.hp > player.maxHp * 0.3)
+            activateBP(heroGem);
           if (bpUnlocked.has('delete') && deletePurgeAvail > 0) {
             deletePurgeAvail--;
             const n = {};

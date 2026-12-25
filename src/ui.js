@@ -20,7 +20,8 @@ function renderBoard(){
       g.dataset.t='S'; g.style.opacity='0'; g.onclick=()=>{};
       el.appendChild(g); continue;
     }
-    g.dataset.t=(typeof t==='object') ? t.type : t;
+    g.dataset.t=(typeof t==='object') ? t.type : baseGem(t);
+    if(isCharged(t))g.dataset.charged='';
     // special tile rendering
     if(typeof t==='object'&&t.special==='egg'){
       g.dataset.t='Y'; // eggs look like yellow/golden
@@ -31,14 +32,14 @@ function renderBoard(){
       timerEl.textContent=t.counter;
       g.appendChild(timerEl);
     } else {
-      g.textContent = (t && GEM_ICONS[t]) || '?';
+      g.textContent = isCharged(t) ? BP_DATA[HERO_GEMS[classKey].power].icon : GEM_ICONS[t] || '?';
     }
     // Mage shield highlight on matching gems
-    if(enemy.mageShield&&!enemy.mageShieldOpen&&t===enemy.mageShieldColor){
+    if(enemy.mageShield&&!enemy.mageShieldOpen&&baseGem(t)===enemy.mageShieldColor){
       const overlay=document.createElement('div');
       overlay.className='mage-shield-gem';
-      overlay.style.background=gemColorCSS(t)+'44';
-      overlay.style.border='1px solid '+gemColorHex(t);
+      overlay.style.background=gemColorCSS(baseGem(t))+'44';
+      overlay.style.border='1px solid '+gemColorHex(baseGem(t));
       g.appendChild(overlay);
     }
     // selection
