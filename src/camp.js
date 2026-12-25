@@ -34,22 +34,22 @@ const START_ENERGY=3;
 // skill raises the yield. needs must be met by someone in the group.
 // need is the smallest group, seats the biggest.
 const JOB_TYPES={
-  forest:{name:'Old Forest',land:'forest',skill:'wood',rows:2,energy:1,risk:.06,seats:2,weight:16,pay:[['wood',4,6]]},
-  berries:{name:'Berry Grove',land:'forest',skill:'farming',rows:1,energy:1,risk:.02,seats:1,weight:9,pay:[['food',2,3]]},
-  hunt:{name:'Deer Trail',land:'forest',skill:'hunting',rows:2,energy:2,risk:.12,seats:2,weight:12,pay:[['hides',3,4],['food',2,3]]},
-  quarry:{name:'Quarry',land:'hills',skill:'mining',rows:2,energy:1,risk:.1,seats:2,weight:16,pay:[['stone',4,6]]},
-  iron:{name:'Iron Seam',land:'hills',skill:'mining',rows:3,energy:2,risk:.12,seats:2,weight:10,pay:[['ore',3,5]]},
-  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.12,seats:2,weight:16,pay:[['gems',5,7]]},
-  old_mine:{name:'Old Mine',land:'hills',skill:'mining',rows:4,energy:3,risk:.2,seats:3,need:2,food:2,weight:9,pay:[['shards',11,16]]},
-  lake:{name:'Quiet Lake',land:'water',skill:'fishing',rows:2,energy:1,risk:.03,seats:2,weight:16,pay:[['food',4,6]]},
-  wreck:{name:'Sunken Wreck',land:'water',skill:'fishing',needs:{fishing:1},rows:3,energy:2,risk:.15,seats:1,weight:6,pay:[['gold',26,36]]},
-  meadow:{name:'Wild Wheat',land:'plains',skill:'farming',rows:2,energy:1,risk:.03,seats:2,weight:12,pay:[['food',4,5]]},
-  caravan_job:{name:'Trade Caravan',land:'plains',skill:'charm',rows:3,energy:1,risk:.08,seats:1,weight:11,pay:[['gold',14,22]]},
-  village:{name:'Lonely Village',land:'plains',skill:'charm',rows:4,energy:2,food:3,risk:.05,seats:1,weight:6,pay:[['worker',1,1]]},
-  ruins:{name:'Ancient Ruins',land:'ruins',skill:'scouting',needs:{scouting:1},rows:4,energy:3,food:2,risk:.2,seats:2,weight:10,pay:[['card',1,1]]},
-  vault:{name:'Sealed Vault',land:'ruins',skill:'smithing',needs:{smithing:1},rows:4,energy:3,food:2,risk:.2,seats:2,weight:8,pay:[['ink',1,1]]},
-  bandits:{name:'Bandit Camp',land:'ruins',skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:2,risk:.3,seats:3,need:2,weight:9,pay:[['gold',30,42],['ore',2,3]]},
-  den:{name:'Monster Den',land:'ruins',skill:'fighting',needs:{fighting:2},rows:4,energy:4,food:3,risk:.35,seats:3,need:2,weight:7,pay:[['loot',1,1],['shards',10,14]]}
+  forest:{name:'Old Forest',land:'forest',skill:'wood',rows:2,energy:1,risk:.03,seats:2,weight:16,pay:[['wood',4,6]]},
+  berries:{name:'Berry Grove',land:'forest',skill:'farming',rows:1,energy:1,risk:.01,seats:1,weight:9,pay:[['food',2,3]]},
+  hunt:{name:'Deer Trail',land:'forest',skill:'hunting',rows:2,energy:2,risk:.06,seats:2,weight:12,pay:[['hides',3,4],['food',2,3]]},
+  quarry:{name:'Quarry',land:'hills',skill:'mining',rows:2,energy:1,risk:.05,seats:2,weight:16,pay:[['stone',4,6]]},
+  iron:{name:'Iron Seam',land:'hills',skill:'mining',rows:3,energy:2,risk:.06,seats:2,weight:10,pay:[['ore',3,5]]},
+  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.06,seats:2,weight:16,pay:[['gems',5,7]]},
+  old_mine:{name:'Old Mine',land:'hills',skill:'mining',rows:4,energy:3,risk:.1,seats:3,need:2,food:2,weight:9,pay:[['shards',11,16]]},
+  lake:{name:'Quiet Lake',land:'water',skill:'fishing',rows:2,energy:1,risk:.015,seats:2,weight:16,pay:[['food',4,6]]},
+  wreck:{name:'Sunken Wreck',land:'water',skill:'fishing',needs:{fishing:1},rows:3,energy:2,risk:.075,seats:1,weight:6,pay:[['gold',26,36]]},
+  meadow:{name:'Wild Wheat',land:'plains',skill:'farming',rows:2,energy:1,risk:.015,seats:2,weight:12,pay:[['food',4,5]]},
+  caravan_job:{name:'Trade Caravan',land:'plains',skill:'charm',rows:3,energy:1,risk:.04,seats:1,weight:11,pay:[['gold',14,22]]},
+  village:{name:'Lonely Village',land:'plains',skill:'charm',rows:4,energy:2,food:3,risk:.025,seats:1,weight:6,pay:[['worker',1,1]]},
+  ruins:{name:'Ancient Ruins',land:'ruins',skill:'scouting',needs:{scouting:1},rows:4,energy:3,food:2,risk:.1,seats:2,weight:10,pay:[['card',1,1]]},
+  vault:{name:'Sealed Vault',land:'ruins',skill:'smithing',needs:{smithing:1},rows:4,energy:3,food:2,risk:.1,seats:2,weight:8,pay:[['ink',1,1]]},
+  bandits:{name:'Bandit Camp',land:'ruins',skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:2,risk:.15,seats:3,need:2,weight:9,pay:[['gold',30,42],['ore',2,3]]},
+  den:{name:'Monster Den',land:'ruins',skill:'fighting',needs:{fighting:2},rows:4,energy:4,food:3,risk:.175,seats:3,need:2,weight:7,pay:[['loot',1,1],['shards',10,14]]}
 };
 const FOOD_JOBS=['berries','hunt','lake','meadow'];
 const LANDS=['forest','forest','hills','hills','water','plains','plains','ruins'];
