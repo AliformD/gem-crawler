@@ -53,7 +53,7 @@ function showNextSkillTier(){
   for(const sk of tree[tier]){
     const card=document.createElement('button');
     card.className='skill-card';
-    card.innerHTML=`<span class="sk-icon">${sk.icon}</span><span class="sk-name">${sk.name}</span><span class="sk-desc">${sk.desc}</span>`;
+    card.innerHTML=`<span class="sk-icon">${itemArt(sk)}</span><span class="sk-name">${sk.name}</span><span class="sk-desc">${sk.desc}</span>`;
     card.onclick=()=>pickSkill(sk,tier);
     row.appendChild(card);
   }

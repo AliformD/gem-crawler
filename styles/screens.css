@@ -84,9 +84,9 @@
   display:grid;grid-template-columns:auto auto;align-items:center;gap:0 7px;min-width:78px;padding:7px 11px;
   background:#0a0e20c4;border:1px solid #7d6a48;border-radius:12px;
 }
-.purse span{font-size:1.45rem;grid-row:span 2}
+.purse span{font-size:1.6rem;color:#ffcf69;grid-row:span 2}
 .purse strong{font:700 1.3rem/1 Georgia,serif;color:#ffdc86;font-variant-numeric:tabular-nums}
-.purse.shards{border-color:#6d56a0}.purse.shards strong{color:#d7b6ff}
+.purse.shards{border-color:#6d56a0}.purse.shards :is(strong,span){color:#d7b6ff}
 .purse small{font:600 .7rem system-ui;color:#c3ccea}
 .purse em{font:700 .8rem system-ui;color:#fff3a8;margin-left:4px}
 
@@ -197,7 +197,6 @@
 #dev-options label,.dev-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #94a2ce33}
 #dev-options input{width:20px;height:20px}
 .dev-step span{flex:1}.dev-step b{min-width:26px;text-align:center}.dev-step button{padding:6px 15px}
-#dev-tools{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 #game-menu #save-quit{background:linear-gradient(#3b5a86,#24375c)}
 
 /* ── Effects ── */

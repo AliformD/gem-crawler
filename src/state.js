@@ -58,12 +58,12 @@ const HERO_UNLOCKS={
   wildcard:`Reach a combo of ${UNLOCK_COMBO}`
 };
 const META_UPGRADES=[
-  {id:'hp',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
-  {id:'atk',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
-  {id:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
-  {id:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
-  {id:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
-  {id:'lvlhp',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
+  {id:'hp',art:'health',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
+  {id:'atk',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
+  {id:'xp',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
+  {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
+  {id:'mana',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
+  {id:'lvlhp',art:'level',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
 ];
 let storageAvailable=true;
 let devMode=false;

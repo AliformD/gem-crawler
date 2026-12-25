@@ -1,0 +1,46 @@
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  MOVE HINTS
+// ═══════════════════════════════════════════════════════
+// After a long pause the game flashes one good move. Groups of 4 or more come
+// first. Then moves in the bottom third, because more gems fall above them.
+const HINT_WAIT=45000;
+let hintStep=null;
+
+function findHint(){
+  let best=null,bestScore=0;
+  const movable=tile=>typeof tile==='string'&&tile!=='S'&&tile!=='K';
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    for(const [y,x] of [[r,c+1],[r+1,c-1],[r+1,c],[r+1,c+1]]){
+      const from=board[r][c],to=board[y]?.[x];
+      if(!movable(from)||!movable(to)||from===to)continue;
+      board[r][c]=to;board[y][x]=from;
+      const groups=findTriggeredGroups(new Set([`${r},${c}`,`${y},${x}`]));
+      board[r][c]=from;board[y][x]=to;
+      if(!groups.length)continue;
+      const cells=uniqueCells(groups);
+      const low=cells.some(([row])=>row>=ROWS*2/3);
+      const score=(cells.length>=4?1000:0)+(low?100:0)+cells.length;
+      if(score>bestScore){bestScore=score;best=[[r,c],[y,x]];}
+    }
+  }
+  return best;
+}
+
+function clearHint(){
+  document.querySelectorAll('.gem.hinted').forEach(gem=>gem.classList.remove('hinted'));
+}
+function flashHint(){
+  hintStep=null;
+  const playing=document.getElementById('screen-game').classList.contains('active')&&
+    document.getElementById('overlay').style.display==='none';
+  if(!playing||resolving||transitioning||baState.mode||!preferences.hints)return;
+  for(const [r,c] of findHint()||[])document.getElementById(`cell-${r}-${c}`)?.classList.add('hinted');
+}
+// Any input starts the wait again. The pause menu stops the clock.
+function restartHint(){
+  clearHint();
+  if(hintStep)cancelStep(hintStep);
+  hintStep=gameDelay(flashHint,HINT_WAIT);
+}
+for(const type of ['pointerdown','keydown'])document.addEventListener(type,restartHint);

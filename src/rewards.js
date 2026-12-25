@@ -62,12 +62,12 @@ function spoils(elite=false){
   const hp=Math.min(player.maxHp-player.hp,10);
   const mp=Math.min(player.maxMp-player.mp,8);
   const options=[
-    {icon:'🪙',tone:'gold',name:`${gold} gold`,desc:'Spend it in a shop.',gain:{gold},grant:()=>{player.gold+=gold;}},
-    {icon:'📖',tone:'xp',name:`${xp} XP`,desc:`${Math.ceil(player.xpNext-player.xp)} XP to level ${player.level+1}.`,gain:{xp},
+    {art:'gold',icon:'🪙',tone:'gold',name:`${gold} gold`,desc:'Spend it in a shop.',gain:{gold},grant:()=>{player.gold+=gold;}},
+    {art:'xp',icon:'📖',tone:'xp',name:`${xp} XP`,desc:`${Math.ceil(player.xpNext-player.xp)} XP to level ${player.level+1}.`,gain:{xp},
       grant:()=>{player.xp+=xp;recordClassXP(xp);checkLevelUp();}}
   ];
-  if(hp>0)options.push({icon:'❤️',tone:'health',name:`${hp} health`,desc:'Heal your wounds.',gain:{hp},grant:()=>{player.hp+=hp;}});
-  if(mp>0)options.push({icon:'💧',tone:'mana',name:`${mp} mana`,desc:'Start the next fight ready.',gain:{mp},grant:()=>{player.mp+=mp;}});
+  if(hp>0)options.push({art:'health',icon:'❤️',tone:'health',name:`${hp} health`,desc:'Heal your wounds.',gain:{hp},grant:()=>{player.hp+=hp;}});
+  if(mp>0)options.push({art:'mana',icon:'💧',tone:'mana',name:`${mp} mana`,desc:'Start the next fight ready.',gain:{mp},grant:()=>{player.mp+=mp;}});
   const picks=shuffle(options).slice(0,3);
   if(Math.random()<.3)picks[picks.length-1]=cardReward(randomCards(1,[1,1,2])[0],'Add to deck');
   if(Math.random()<.02){
@@ -121,12 +121,10 @@ function useConsumable(c){
 
 function equipRelic(relic){
   relics.push(relic);
-  const label=document.createElement('div');
-  label.className='relic';
-  label.tabIndex=0;
-  label.dataset.tip=relic.desc;
-  label.textContent=`${relic.icon} ${relic.name}`;
-  document.getElementById('relic-list').appendChild(label);
+  showRelics();
+}
+function showRelics(){
+  document.getElementById('relic-list').innerHTML=relics.map(relic=>kitTile(relic,'relic')).join('');
 }
 
 function playerDied(){finishRun(false);}
@@ -142,11 +140,11 @@ function finishRun(won,title='You Fell...',news=''){
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:won?'New Run':'Try Again',
     text:news||(row>=8?`So close. You reached row ${row} of 15.`:`You reached row ${row} of 15.`)});
-  const facts=[['🗺️',`World ${world}, row ${row}`,'Reached'],['⭐',player.level,'Level'],['⚔️',killCount,'Wins'],
-    ['💎',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['📖',`+${xp}`,'Career XP'],['🏅',score.toLocaleString(),'Score']];
-  const found=heroesFound.map(key=>`<div class="found-hero">${HERO_FACES[key]} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
+  const facts=[['map',`World ${world}, row ${row}`,'Reached'],['level',player.level,'Level'],['wins',killCount,'Wins'],
+    ['shards',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',`+${xp}`,'Career XP'],['score',score.toLocaleString(),'Score']];
+  const found=heroesFound.map(key=>`<div class="found-hero">${art(key)} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
   document.getElementById('ov-extra').innerHTML=`<div class="run-facts">${facts.map(([icon,value,name])=>
-    `<div><span aria-hidden="true">${icon}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}`;
+    `<div><span aria-hidden="true">${art(icon)}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}`;
 }
 
 function overlayAction(){

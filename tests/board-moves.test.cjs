@@ -39,9 +39,9 @@ test('a stuck board is reshuffled once it settles, keeping its stones',()=>{
   const ctx=fixture(['RRD','SSS','SSR']);
   const logs=[];
   Object.assign(ctx,{resolving:true,transitioning:false,range:1,selected:null,
-    getSwapRange:()=>ctx.range,renderBoard(){},buildBoard(){},floatTxt(){},addLog:text=>logs.push(text)});
+    getSwapRange:()=>ctx.range,renderBoard(){},buildBoard(){},floatTxt(){},addLog:text=>logs.push(text),updateUI(){}});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ui-helpers.js'),'utf8')
-    +';floatTxt=addLog=text=>{logs.push(text)}',Object.assign(ctx,{logs}));
+    +';floatTxt=addLog=text=>{logs.push(text)};updateUI=()=>{}',Object.assign(ctx,{logs}));
   assert.equal(ctx.checkForDeadBoard(),false);
   ctx.resolving=false;
   ctx.range=2;

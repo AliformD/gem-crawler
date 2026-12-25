@@ -29,7 +29,7 @@ With the server running on port 8765, run `python tests/browser_smoke.py` using 
 
 Choose a class and follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. A board with no legal swap is reshuffled for free. Each run covers one world: 15 rows, with the boss at the top. Beating a boss opens the next world.
 
-- Press Escape or Pause to inspect your build, change settings or end the run. Board size is in the title screen settings.
+- Press Escape or Pause to inspect your build, change settings or end the run.
 - Settings on the title screen has a dev mode with its own save. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
 - Three save slots hold separate games. The title screen can load, copy or erase them.
@@ -44,7 +44,11 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Lines of three or more that touch and share a color clear together as one shape. A gem that joins two lines clears both. T, L, plus, H and E shapes pay a bonus at any size. After gems fall, every finished line clears.
 - A swap that immediately clears four or more gems starts or extends the combo. Each connected color group contributes one, including later triples in the same cascade. Four reds followed by three greens show Combo 1 then Combo 2. The first group pays normally and each later one adds half again, so Combo 3 multiplies gem effects by 2. Past Combo 9 each group adds a tenth as much. Wild gems count as any color in every line they touch. A lone opening triple resets the streak. Playing a card preserves your current combo. An undone swap preserves it. Take as long as you like between moves.
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
-- Select the speaker to mute or restore sound. The slider changes volume during playback. Reduce motion disables particles and animations.
+- Hover over a gem, or press and hold it on a touch screen, to see what it does. Relics, talents and powers explain themselves the same way.
+- The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
+- After 45 seconds without input, a good move flashes.
+- Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
+- Icons are from game-icons.net. See [the credits](docs/CREDITS.md).
 - Hover over a class or focus it with the keyboard to preview its cavern. The map and battle share a quieter backdrop.
 
 ## Release checks

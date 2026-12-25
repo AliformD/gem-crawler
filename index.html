@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="styles/screens.css">
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cards.css">
+<link rel="stylesheet" href="styles/kit.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -34,9 +35,9 @@
   <div class="game-sub">— choose your path —</div>
   <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
   <div class="run-options">
-    <button type="button" class="pause-button" onclick="showMetaScreen()">💎 Upgrades</button>
+    <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
-    <button type="button" class="pause-button" onclick="openGameMenu()">⚙️ Settings</button>
+    <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
     <span id="title-shards" hidden></span>
   </div>
@@ -189,10 +190,7 @@
     <div class="board-col">
       <div class="turn-row">
         <div class="turn-badge your" id="turn-badge" role="status">YOUR TURN</div>
-        <div class="move-pip" id="mp0"></div>
-        <div class="move-pip" id="mp1"></div>
-        <div class="move-pip" id="mp2"></div>
-        <div class="move-hint" id="move-hint">3 moves → enemy acts</div>
+        <div class="turn-info"><div class="turn-track" id="turn-track" data-tip="Turns|Only moving a gem uses a move. Cards and board powers are free."></div><span id="turn-note" role="status"></span></div>
         <div class="combo-disp" id="combo-disp" role="status" aria-live="polite" title="A group of 4 adds 1. Each extra gem adds 0.25, and so does a group of 3 that falls into place. Moving a gem for only 3 ends the combo. The number on the right multiplies what gems do.">
           <span id="combo-label">Combo</span><strong id="combo-value">×1</strong>
           <span class="combo-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -217,23 +215,13 @@
     <!-- RIGHT -->
     <div class="right-col">
       <div class="card">
-        <div class="card-title">Board Powers <span>Charge by matching</span></div>
+        <div class="card-title">Board Powers <span>Match gems to charge. Free to use.</span></div>
         <div id="bp-list"></div>
         <div id="in-play" aria-label="Lasting cards"></div>
       </div>
-      <div class="card">
-        <div class="card-title">Battle Log</div>
+      <div class="card log-card">
+        <div class="card-title">Battle Log <button type="button" id="save-log" onclick="saveLog()" hidden>Save as file</button></div>
         <div class="log-box" id="log-box" role="log" tabindex="0" aria-label="Battle log"></div>
-      </div>
-      <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Attack</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mana</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Heal</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--yellow)"></div>Gold</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>XP</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--wild)"></div>Wild: any color</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--white)"></div>White: 4 clear a row</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--stone)"></div>Stone: blocks</div>
       </div>
     </div>
   </div>
@@ -258,11 +246,11 @@
     <aside class="map-side" aria-label="The boss">
       <div id="map-boss"></div>
       <div class="map-key">
-        <span style="--tone:#e84545">Enemy</span>
-        <span style="--tone:#b06ef3">Strong enemy: win a card</span>
-        <span style="--tone:#4ecb71">🔥 Campsite</span>
-        <span style="--tone:#f5c842">🛒 Shop</span>
-        <span style="--tone:#4a9eff">❓ Mystery</span>
+        <span style="--tone:#e84545" data-stop="basic">Enemy</span>
+        <span style="--tone:#b06ef3" data-stop="elite">Strong enemy: win a card</span>
+        <span style="--tone:#4ecb71" data-stop="rest">Campsite</span>
+        <span style="--tone:#f5c842" data-stop="shop">Shop</span>
+        <span style="--tone:#4a9eff" data-stop="mystery">Mystery</span>
       </div>
     </aside>
   </div>
@@ -281,24 +269,44 @@
   <button class="btn-main" id="ov-btn" onclick="overlayAction()" style="display:none">Continue</button>
 </div>
 
+<div id="tip" role="tooltip" hidden></div>
+
 <dialog id="game-menu" aria-labelledby="menu-heading">
   <h2 id="menu-heading">Settings</h2>
   <p id="menu-stats"></p>
   <div id="menu-options">
-    <button id="resume" autofocus>Resume</button>
-    <label>Volume <input id="menu-volume" type="range" min="0" max="100"><output id="volume-label"></output></label>
-    <label>Reduce motion <input type="checkbox" id="motion"></label>
-    <label>Gem particles <input type="checkbox" id="particles" checked></label>
-    <label id="board-setting">Board size <select id="size">
-      <option value="12">12 × 12</option>
-      <option value="13">13 × 13 (easier)</option>
-      <option value="11">11 × 11 (harder)</option>
-    </select></label>
-    <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
-    <details id="build-details"><summary>Talents and relics</summary><ul id="menu-build"></ul></details>
-    <details id="dev-details"><summary>🧪 Dev tools</summary><div id="dev-tools"></div></details>
-    <button id="save-quit">Save and quit to menu</button>
-    <button id="leave-run">End this run</button>
+    <div class="hero-panel" id="menu-hero"></div>
+    <div id="menu-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="build">Your build</button>
+      <button type="button" role="tab" data-tab="settings">Settings</button>
+      <button type="button" role="tab" data-tab="dev" id="dev-tab">Dev tools</button>
+    </div>
+    <div class="menu-panel" data-panel="build" id="menu-build"></div>
+    <div class="menu-panel" data-panel="settings">
+      <h3>Sound</h3>
+      <label>Master volume <input id="set-volume" type="range" min="0" max="100"><output id="set-volume-value"></output></label>
+      <label>Music <input id="set-music" type="range" min="0" max="100"><output id="set-music-value"></output></label>
+      <label>Battle sounds <input id="set-effects" type="range" min="0" max="100"><output id="set-effects-value"></output></label>
+      <label>Menu sounds <input id="set-menus" type="range" min="0" max="100"><output id="set-menus-value"></output></label>
+      <h3>Picture</h3>
+      <label>Graphics <select id="set-graphics">
+        <option value="high">High</option>
+        <option value="medium">Medium: fewer particles</option>
+        <option value="low">Low: fastest, no particles</option>
+      </select></label>
+      <label>Screen shake <input type="checkbox" id="set-shake"></label>
+      <label>Reduce motion <input type="checkbox" id="motion"></label>
+      <h3>Help</h3>
+      <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
+      <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
+      <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. The full list is in docs/CREDITS.md.</p>
+    </div>
+    <div class="menu-panel" data-panel="dev" id="dev-tools"></div>
+    <div class="menu-actions">
+      <button id="resume" autofocus>Resume</button>
+      <button id="save-quit">Save and quit to menu</button>
+      <button id="leave-run">End this run</button>
+    </div>
   </div>
   <div id="confirm-leave" hidden>
     <p id="leave-warning"></p>
@@ -321,6 +329,9 @@
   <button onclick="this.closest('dialog').close()">Done</button>
 </dialog>
 <script src="src/audio.js"></script>
+<script src="src/music.js"></script>
+<script src="src/icons.js"></script>
+<script src="src/art.js"></script>
 <script src="src/data.js"></script>
 <script src="src/map.js"></script>
 <script src="src/state.js"></script>
@@ -346,6 +357,8 @@
 <script src="src/stops.js"></script>
 <script src="src/world-picker.js"></script>
 <script src="src/ui-helpers.js"></script>
+<script src="src/tips.js"></script>
+<script src="src/hints.js"></script>
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>

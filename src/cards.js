@@ -190,6 +190,7 @@ const CARDS={
   last_stand:{rarity:3,icon:'🪽',name:'Last Stand',cost:[16,14,12,10],v:[1,1,1,1],kind:'lasting',turns:3,
     text:()=>'If a hit would beat you, stay alive with 1 health. Works once.'}
 };
+for(const [id,card] of Object.entries(CARDS))card.id=id;
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
 const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero);
 

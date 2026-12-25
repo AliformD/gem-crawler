@@ -83,7 +83,7 @@ def check(browser, width, mobile):
     assert page.evaluate("[classKey,world,floor,player.level,metaAtk,overlayMode].join()") == 'templar,3,8,5,1,'
     page.locator('.map-node.open').first.click()
     page.keyboard.press('Escape')
-    page.locator('#dev-details summary').click()
+    page.locator('#dev-tab').click()
     page.get_by_role('button', name='+100 gold').click()
     assert page.evaluate('player.gold') >= 100
     page.keyboard.press('Escape')

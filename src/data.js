@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════
 //  CONSTANTS
 // ═══════════════════════════════════════════════════════
-let COLS=12,ROWS=12;
+const COLS=12,ROWS=12;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 
@@ -60,7 +60,7 @@ const BLOOD_PRICE=3;   // health per Blood Gem
 function talentTree(hero,calling,technique,legacy){
   const gem=GEM_ICONS[CLASSES[hero].color];
   const {icon,name,desc}=BP_DATA[HERO_GEMS[hero].power];
-  technique=[...technique,{id:'hero_gems',icon,name,desc:`New board power. ${desc}.`}];
+  technique=[...technique,{id:'hero_gems',art:HERO_GEMS[hero].power,icon,name,desc:`New board power. ${desc}.`}];
   return [
     calling,
     [
@@ -221,14 +221,14 @@ const ENEMY_TEMPLATES=[
 const RELIC_POOL=[
   {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
   {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
-  {id:'thorn',   icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
+  {id:'thorn',   art:'thorn_relic',icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
   {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give triple base gold'},
   {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +40% XP'},
   {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ attack matches deal +50% bonus dmg'},
   {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge twice as fast'},
   {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
   {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
-  {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
+  {id:'focus',   art:'focus_relic',icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
 ];
@@ -242,5 +242,6 @@ const CONSUMABLE_POOL=[
   {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Start next fight with full mana', kind:'fight',flag:'fullMana'},
   {id:'egreed',icon:'✨',name:'Elixir of Greed',cost:18,desc:'+50% gold from gems next fight',   kind:'fight',flag:'goldBoost'},
   {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
-  {id:'ward',  icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
+  {id:'ward',  art:'ward_supply',icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
 ];
+for(const [id,power] of Object.entries(BP_DATA))power.id=id;

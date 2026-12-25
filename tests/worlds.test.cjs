@@ -14,7 +14,7 @@ function expedition(){
   const context=vm.createContext({
     document:{body:element(),getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
-    addLog:noop,playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
+    addLog:noop,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
     shuffle:items=>items.slice(),structuredClone,floatTxt:noop
   });
   const run=code=>vm.runInContext(code,context);

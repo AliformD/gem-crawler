@@ -8,7 +8,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio|music|tips|hints/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 async function play(seed, cls, o) {
@@ -45,7 +45,7 @@ async function play(seed, cls, o) {
     saveRun =
     finishRun =
       noop;
-  playSound = cardEffect = noop;
+  playSound = cardEffect = restartHint = kitTile = noop;
   let shuf = 0;
   setTurn = (t) => {
     if (t === 'your' && checkForDeadBoard()) shuf++;

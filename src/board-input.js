@@ -10,9 +10,9 @@ function clickGem(r,c){
   if(t==='S'||t==='K'||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
   if(enemy.mageShield&&!enemy.mageShieldOpen&&t==='S')return;
 
-  if(!selected){selected=[r,c];renderBoard();return;}
+  if(!selected){selected=[r,c];renderBoard();updateUI();return;}
   const[sr,sc]=selected;
-  if(sr===r&&sc===c){selected=null;renderBoard();return;}
+  if(sr===r&&sc===c){selected=null;renderBoard();updateUI();return;}
   const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
   const range=getSwapRange();
   if(dr>range||dc>range||(dr+dc===0)){selected=[r,c];renderBoard();return;}

@@ -20,9 +20,7 @@
 #screen-map .map-side .pause-button{margin:0;padding:11px}
 #map-kit,#map-boss,.map-key{padding:14px;border:1px solid #4c5680;border-radius:16px;background:#10152beb;box-shadow:0 8px 20px #0007;color:#dbe2fb;font-size:.92rem}
 #screen-map h3{font:700 1rem Georgia,serif;color:#ffe2a5;margin:0 0 7px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips+h3{margin-top:12px!important}
-.chip{padding:5px 9px;border-radius:9px;background:#262c4e;border:1px solid #67719f;font-weight:600;font-size:.84rem;cursor:help}
+.kit-row+h3{margin-top:12px!important}
 #map-boss{display:grid;justify-items:center;text-align:center;gap:10px;border-color:#b98442;background:radial-gradient(ellipse 90% 50% at 50% 12%,#6b2a2a88,transparent),#10152bf0}
 #map-boss .foe-face{width:138px;box-shadow:0 0 0 4px #1a1330,0 0 0 6px #e8a94f,0 10px 28px #000b;animation:breathe 3.6s ease-in-out infinite}
 #screen-map #map-boss h3{font-size:1.35rem;margin:1px 0 6px}
@@ -39,10 +37,10 @@
   background:radial-gradient(ellipse at 50% 4%,#7b2f1f66,transparent 26%),linear-gradient(#090c20b8,#0a0e2494)!important;
   border:1px solid #8a7a9a66;box-shadow:0 16px 44px #0009,inset 0 0 60px #0007;
 }
-#map-graph svg{display:block;width:100%;max-width:none}
-#map-graph path{fill:none;stroke:#8d9acb;stroke-opacity:.5;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 9}
-#map-graph path.walked{stroke:#ffd08d;stroke-opacity:1;stroke-dasharray:none}
-#map-graph path.open{stroke:#fff0bd;stroke-opacity:1;stroke-dasharray:9 8;animation:march 1s linear infinite}
+#map-graph svg:not(.art){display:block;width:100%;max-width:none}
+#map-graph svg:not(.art) path{fill:none;stroke:#8d9acb;stroke-opacity:.5;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 9}
+#map-graph svg:not(.art) path.walked{stroke:#ffd08d;stroke-opacity:1;stroke-dasharray:none}
+#map-graph svg:not(.art) path.open{stroke:#fff0bd;stroke-opacity:1;stroke-dasharray:9 8;animation:march 1s linear infinite}
 @keyframes march{to{stroke-dashoffset:-17}}
 .map-node{
   position:absolute;width:12.6%;aspect-ratio:1;padding:0;border:0;border-radius:50%;translate:-50% -50%;cursor:default;

@@ -16,3 +16,7 @@ function changeVolume(value){
 volumeSlider.oninput=()=>changeVolume(Number(volumeSlider.value));
 muteButton.onclick=()=>changeVolume(Number(volumeSlider.value)?0:lastVolume);
 changeVolume(lastVolume);
+
+document.addEventListener('click',event=>{
+  if(event.target.closest('button:not(.hand-card),select,.cc,summary'))playSound('click');
+});
