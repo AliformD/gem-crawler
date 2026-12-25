@@ -8,7 +8,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio|music|tips|hints/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 async function play(seed, cls, o) {
@@ -45,7 +45,8 @@ async function play(seed, cls, o) {
     saveRun =
     finishRun =
       noop;
-  playSound = cardEffect = noop;
+  playSound = cardEffect = restartHint = kitTile = noop;
+  checkAchievements = noop;
   let shuf = 0;
   setTurn = (t) => {
     if (t === 'your' && checkForDeadBoard()) shuf++;
@@ -102,7 +103,7 @@ async function play(seed, cls, o) {
     );
   };
   function val(r, c) {
-    const me = board[r][c];
+    const me = baseGem(board[r][c]);
     let s = 0,
       len = 0;
     for (const t of me === 'W' ? MATCH_COLORS : [me]) {
@@ -115,7 +116,7 @@ async function play(seed, cls, o) {
           real = me === t ? 1 : 0;
         for (const d of [-1, 1])
           for (let i = d; ; i += d) {
-            const g = board[r + i * dr]?.[c + i * dc];
+            const g = baseGem(board[r + i * dr]?.[c + i * dc]);
             if (g === t) real++;
             else if (g !== 'W') break;
             n++;
@@ -175,46 +176,57 @@ async function play(seed, cls, o) {
       due = enemy.timer <= 1;
     let x = 0;
     if (i.kind === 'attack') {
-      if (closed && card.id !== 'venom') return 0;
+      if (closed) return 0;
       const d =
         {
           daggers: 2 * v,
-          shield_bash: Math.min(v, 8 + pShield),
-          lucky_shot: (v + 6) / 2,
-          venom: v * 8,
-          smite: v + 5,
+          shield_bash: Math.min(v, 10 + pShield),
+          lucky_shot: (v + 5) / 2,
+          smite: v + 4,
         }[card.id] ?? v;
-      x = cardDamage(d + (card.id === 'fireball' || card.id === 'arcane_bolt' ? boltBonus() : 0));
+      x =
+        card.id === 'finisher'
+          ? finisherDamage(v)
+          : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0));
       if (x >= enemy.hp + enemy.eShield) return 99;
+      if (card.id === 'finisher' && x < 40) return 0;
       if (card.id === 'blood_price' && player.hp < player.maxHp * 0.5) return 0;
     } else if (i.kind === 'heal')
-      x = card.id === 'purify' ? (playerPoison ? 9 : 3) : Math.min(miss, v) * (low ? 1.5 : 0.7);
-    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? v * 1.15 : 0;
+      x = card.id === 'purify' ? 5 : Math.min(miss, boosted(v)) * (low ? 1.5 : 0.7);
+    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? boosted(v) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
-        enemy.hp > enemy.maxHp * 0.5
-          ? { regrowth: v * 4, thorn_coat: v * 3, mana_spring: v * 4, war_banner: v * 35 }[card.id]
-          : 0;
+        {
+          regrowth: Math.min(miss, v * 4),
+          mana_spring: v * 3,
+          stone_skin: v,
+          hex: due ? enemy.atk * 0.4 * v : 0,
+          radiance: due ? enemy.atk * 0.4 * v : 0,
+          thorn_coat: v * 2,
+          anchor: combo >= 2 ? 15 : 0,
+          domino: 25,
+          last_stand: player.hp < enemy.atk * 1.2 ? 90 : 0,
+          golden_hour: 10,
+          candle: 10,
+        }[card.id] ??
+        (enemy.hp > enemy.maxHp * 0.3
+          ? { venom: v * 12, ember_aura: v * 5, rain_dance: v * 4, war_banner: v * 15 }[card.id] || 0
+          : 0);
     else if (i.kind === 'board')
-      x =
-        card.id === 'small_bomb'
-          ? v + 10
-          : /shuffle/.test(card.id)
-            ? 0
-            : card.id === 'pickaxe' || card.id === 'living_stone'
-              ? 6
-              : v * (card.id.startsWith('wild') ? 6 : 3.6);
+      x = /shuffle/.test(card.id)
+        ? 0
+        : /pickaxe|living_stone/.test(card.id)
+          ? 8
+          : v * (/^wild/.test(card.id) ? 7 : 4);
     else
       x =
         {
           time_slip: due ? enemy.atk * 0.5 : 0,
           bribe: due ? enemy.atk * 0.5 - 6 : 0,
-          double_down: combo >= 2 ? 14 : 0,
-          radiance: due ? enemy.atk * 0.4 * v : 0,
-          hex: due ? enemy.atk * 0.4 * v : 0,
+          double_down: combo >= 2 ? 14 * v : 0,
           focus: 9,
-          quick_draw: 9,
-          haste: movesLeft === 1 ? 0 : 20 * v,
+          quick_draw: 14,
+          haste: 20 * v,
         }[card.id] || 0;
     return x / (cost + 2) - (i.gold || 0) * 0.05;
   }
@@ -222,7 +234,7 @@ async function play(seed, cls, o) {
     for (let n = 0; n < 14 && !transitioning; n++) {
       let top = smart ? 1.1 : 0.9,
         pick;
-      for (const card of [...classCards, ...hand]) {
+      for (const card of hand) {
         if (cardBlocked(card)) continue;
         if (!smart && player.mp < player.maxMp * 0.5 && cardCost(card)) continue;
         const s = cardScore(card);
@@ -254,6 +266,7 @@ async function play(seed, cls, o) {
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards;
     startGame(cls, o.world);
+    profile.run = { shardsSince: 0 };
     let maxCombo = 0,
       acts = 0,
       goldIn = 0,
@@ -269,6 +282,37 @@ async function play(seed, cls, o) {
     if (o.levelCards) for (const c of randomCards(o.levelCards)) deck.push(c);
     let node = pickOne(mapData.nodes.filter((n) => n.layer === 0));
     const fights = [];
+    // The bot sends everyone out, builds what it can afford and spends its gems.
+    const runCamp = () => {
+      if (o.camp === false) return;
+      if (currentNodeId !== null && mapData.nodes[currentNodeId].layer > campRow) {
+        campRow = mapData.nodes[currentNodeId].layer;
+        campStep();
+      }
+      const place = camp();
+      const want = ['prospector', 'hall', 'scriptorium', 'lodge', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market'];
+      const seen = {};
+      for (const id of want) {
+        seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
+        if (buildingLevel(id) < seen[id]) {
+          build(id);
+          break;
+        }
+      }
+      place.workers.forEach((w, i) => {
+        if (w.job || w.hurt) return;
+        const value = (j) => ({ worker: 9, card: 3, ink: 3, shards: 5, gems: 4, gold: 2 })[j.kind] ?? (place[j.kind] < 20 ? 4.5 : 1);
+        const best = place.jobs.map((j, k) => [value(j) / jobPlan(w, j).rows, k]).sort((a, b) => b[0] - a[0])[0];
+        sendWorker(i, best[1]);
+      });
+      boostColor(classData.color === 'W' ? 'R' : classData.color);
+      boostColor('R');
+      makeRecipe('ink');
+      if (!deck.some((c) => c.id === 'gem_heart')) makeRecipe('gem_heart');
+      if (!deck.some((c) => c.id === 'masterwork')) makeRecipe('masterwork');
+      for (const c of 'RGBYP') if (place.gems[c] > 26) cutShards(c);
+    };
+    runCamp();
     if (o.bossOnly) node = mapData.nodes.at(-1);
     while (node) {
       last = node;
@@ -281,7 +325,7 @@ async function play(seed, cls, o) {
           s === CAMPSITE
             ? hp < 0.7
               ? 0
-              : Math.random() < 0.6
+              : holding('ink')
                 ? 2
                 : 1
             : ({
@@ -291,8 +335,12 @@ async function play(seed, cls, o) {
                 'Old Master': hp > 0.6 && !c[0].blocked ? 0 : 1,
               }[s.title] ?? (player.hp > 40 ? 0 : 1));
         if (k === 2) {
-          const up = [...classCards, ...deck].filter((x) => !x.up);
-          if (up.length) pickOne(up).up = true;
+          {
+            const up = [...classCards, ...deck]
+              .filter((x) => x.rank < MAX_RANK && inkPrice(x) <= holding('ink'))
+              .sort((x, y) => inkPrice(x) - inkPrice(y) || !!CARDS[y.id].hero - !!CARDS[x.id].hero);
+            if (up.length) raiseRank(up[0]);
+          }
         } else {
           player.gold -= c[k].cost || 0;
           c[k].act();
@@ -309,7 +357,9 @@ async function play(seed, cls, o) {
             it.grant();
           }
         };
-        if (player.hp < player.maxHp - 35) buy((i) => i.id === 'hpot');
+        for (const id of bag.slice()) if (['tooth', 'idol', 'goblet'].includes(id)) (dropItem(id), (player.gold += ITEMS[id].sale));
+        buy((i) => i.id === 'ink');
+        if (player.hp < player.maxHp - 35) buy((i) => ['hpot', 'tonic'].includes(i.id));
         buy((i) => i.tone === 'relic');
         buy((i) => i.tone === 'power' && /Purge|Smash/.test(i.name));
         buy((i) => i.card && ['attack', 'heal', 'lasting'].includes(CARDS[i.card.id].kind));
@@ -323,6 +373,9 @@ async function play(seed, cls, o) {
         while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 150) {
           if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
             activateBP('rage');
+          const heroGem = HERO_GEMS[cls].power;
+          if (bpUnlocked.has(heroGem) && bpCharges[heroGem] >= BP_DATA[heroGem].threshold && player.hp > player.maxHp * 0.3)
+            activateBP(heroGem);
           if (bpUnlocked.has('delete') && deletePurgeAvail > 0) {
             deletePurgeAvail--;
             const n = {};
@@ -351,6 +404,14 @@ async function play(seed, cls, o) {
               await settleAfterPower();
               if (transitioning) break;
             }
+          }
+          for (const id of bag.slice()) {
+            const it = ITEMS[id];
+            if (!it.use || (it.can && !it.can())) continue;
+            if (it.where === 'any' && player.hp > player.maxHp * 0.65) continue;
+            if (it.where === 'fight' && (id === 'smoke' ? enemy.timer > 1 : combo < 2)) continue;
+            dropItem(id);
+            it.use();
           }
           await useCards();
           if (transitioning || enemy.hp <= 0) break;
@@ -381,6 +442,7 @@ async function play(seed, cls, o) {
           break;
         }
         talents();
+        if (node.loot?.card) deck.push(newCard(node.loot.card));
         const sp = spoils(node.type === 'elite');
         const cardIt = sp.find((i) => i.card);
         const it =
@@ -393,6 +455,7 @@ async function play(seed, cls, o) {
         it.grant();
         talents();
       }
+      runCamp();
       const ed = node.edges.map((i) => mapData.nodes[i]);
       const hp = player.hp / player.maxHp;
       const pref = (n) =>
@@ -413,6 +476,7 @@ async function play(seed, cls, o) {
       node = ed.sort((x, y) => pref(y) - pref(x))[0];
     }
     if (!win) forgetRun();
+    mapData = null;
     runs.push({
       world,
       layer: last.layer,
@@ -446,7 +510,7 @@ async function play(seed, cls, o) {
   return { seed, cls, policy: o.policy, boss, runs, casts, shuf };
 }
 const ctxOf = () => ({
-  document: {},
+  document: { getElementById: () => ({ addEventListener() {} }) },
   localStorage: { getItem: () => null, setItem() {} },
   clearTimeout() {},
   setTimeout() {},

@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════
 //  CONSTANTS
 // ═══════════════════════════════════════════════════════
-let COLS=12,ROWS=12;
+const COLS=12,ROWS=12;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 
@@ -12,14 +12,31 @@ const CLASSES={
     startPower:'rage', passive:'Frenzy every 4th ⚔️ match'},
   sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,manaRate:1,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
-  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:115,mp:30,manaRate:1.5,wildRate:.04,
+  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,manaRate:1.5,wildRate:.04,
     startPower:'recolor',passive:'Triple cast on full mana ×3 turns'},
   merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,manaRate:1,wildRate:.04,
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:105,mp:22,manaRate:1,wildRate:.055,
     startPower:'extend', passive:'Combo 2+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:135,mp:30,manaRate:1,wildRate:.04,
-    startPower:'inject', passive:'Blue gems deal 2 dmg each'},
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,manaRate:1,wildRate:.04,
+    startPower:'inject', passive:'Blue gems deal 5.5 dmg each, more with a combo'},
+};
+
+// ── BOARD POWERS ──────────────────────────────────────
+const BP_DATA={
+  extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
+  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to the next color'},
+  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
+  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
+  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
+  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
+  // One per hero, learned from a level 9 talent. See HERO_GEMS.
+  blood:  {icon:'🩸',name:'Blood Gems',     threshold:20, desc:'Turn 5 red gems into Blood Gems. Each deals triple damage but costs you 3 health'},
+  thorn:  {icon:'🌹',name:'Thorn Gems',     threshold:20, desc:'Turn 5 green gems into Thorn Gems. Each also deals 10 damage and gives 4 shield'},
+  void:   {icon:'🌌',name:'Void Gems',      threshold:20, desc:'Turn 5 purple gems into Void Gems. Each drains 2 of your mana to deal 14 damage'},
+  jewel:  {icon:'👑',name:'Crown Jewels',   threshold:20, desc:'Turn 5 yellow gems into Crown Jewels. Each also gives 3 gold and deals 8 damage'},
+  prism:  {icon:'🌈',name:'Prism Gems',     threshold:20, desc:'Turn 3 gems into Prism Gems. Each is wild, deals 8 damage and adds 0.5 to your combo'},
+  storm:  {icon:'🌩️',name:'Storm Gems',     threshold:20, desc:'Turn 5 blue gems into Storm Gems. Each also deals 12 damage'},
 };
 
 // ── SKILL TREES ──────────────────────────────────────
@@ -28,8 +45,22 @@ const CLASSES={
 const TALENT_LEVELS=[3,5,7,9,11,13,15,17,19];
 const TALENT_THEMES=['Calling','Fortune','Discipline','Technique','Cardcraft','Formation','Legacy','Survival','Mastery'];
 
+// Each hero can learn to charge gems of their own color. On the board a charged
+// gem is the lowercase letter of its color, so it still matches like any other.
+const HERO_GEMS={
+  warlord:{power:'blood',count:5},
+  sentinel:{power:'thorn',count:5,damage:10,shield:4},
+  arcanist:{power:'void',count:5,damage:14,mana:2},
+  merchant:{power:'jewel',count:5,damage:8,gold:3},
+  wildcard:{power:'prism',count:3,damage:8,combo:.5},
+  templar:{power:'storm',count:5,damage:12}
+};
+const BLOOD_PRICE=3;   // health per Blood Gem
+
 function talentTree(hero,calling,technique,legacy){
   const gem=GEM_ICONS[CLASSES[hero].color];
+  const {icon,name,desc}=BP_DATA[HERO_GEMS[hero].power];
+  technique=[...technique,{id:'hero_gems',art:HERO_GEMS[hero].power,icon,name,desc:`New board power. ${desc}.`}];
   return [
     calling,
     [
@@ -47,11 +78,13 @@ function talentTree(hero,calling,technique,legacy){
       {id:'brand',icon:'🔥',name:'Brand',desc:'Cards that cost mana deal 10 extra damage at combo 2 or higher.'},
       {id:'aegis',icon:'🔰',name:'Spellguard',desc:'Cards that cost mana also grant 5 shield.'},
       {id:'toxin',icon:'☠️',name:'Catalyst',desc:'Cards that cost mana also add 1 poison, up to 6.'},
+      {id:'quick_hands',icon:'🃏',name:'Quick Hands',desc:'Start every fight with 1 more card. Hold 2 more cards.'},
     ],
     [
       {id:'echo',icon:'🌊',name:'Aftershock',desc:'Waves with two or more groups deal 25 extra damage.'},
       {id:'mosaic',icon:'💠',name:'Mosaic',desc:'Each special shape restores 10 HP and 5 mana.'},
       {id:'duelist',icon:'⚔️',name:'Duelist',desc:'Red groups of exactly 3 deal 12 extra damage before multipliers.'},
+      {id:'omen',icon:'🔭',name:'Good Omen',desc:'Draw a card each time your combo reaches 5, 10, 15 and so on.'},
     ],
     legacy,
     [
@@ -104,8 +137,8 @@ const SKILL_TREES={
     {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Cards that cost mana also give 3 XP.'},
   ],[
     {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
-    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Each purple gem deals 2 damage.'},
-    {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 14 extra damage.'},
+    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Purple gems deal 8 damage each before the combo bonus, not 5.5.'},
+    {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 10 extra damage before the combo bonus.'},
   ]),
   merchant:talentTree('merchant',[
     {id:'m_goldbonus',icon:'💰',name:'Sharp Eye',desc:'+2 gold per yellow gem.'},
@@ -134,7 +167,7 @@ const SKILL_TREES={
     {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
   ]),
   templar:talentTree('templar',[
-    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 4 damage each.'},
+    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 8 damage each before the combo bonus, not 5.5.'},
     {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:'Gain 20 maximum mana.'},
     {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue group heals 4 HP.'},
   ],[
@@ -150,11 +183,16 @@ const SKILL_TREES={
 
 // ── ENEMIES ──────────────────────────────────────────
 const ENEMY_TEMPLATES=[
-  {id:'slime',       name:'Green Slime',      art:'🟢',type:'Basic',  maxHp:105, atk:60, turns:3,gold:4, xp:5},
-  {id:'cave_rat',    name:'Cave Rat',          art:'🐀',type:'Basic',  maxHp:80,  atk:70, turns:2,gold:3, xp:4},
-  {id:'skel_war',    name:'Skeleton Warrior',  art:'💀',type:'Basic',  maxHp:160, atk:55, turns:2,gold:5, xp:6},
-  {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8},
-  {id:'goblin',   name:'Goblin Scout',    art:'👹',type:'Standard', maxHp:300, atk:68,  turns:2,gold:9,  xp:12},
+  {id:'slime',       name:'Green Slime',      art:'🟢',type:'Basic',  maxHp:105, atk:60, turns:3,gold:4, xp:5,
+   feedsOn:'G',feedHeal:.008,tip:'Feeds on green. Every green gem you clear also heals it a little.'},
+  {id:'cave_rat',    name:'Cave Rat',          art:'🐀',type:'Basic',  maxHp:80,  atk:70, turns:2,gold:3, xp:4,
+   steals:6,tip:'Steals 6 gold with every hit. Beat it to win back double.'},
+  {id:'skel_war',    name:'Skeleton Warrior',  art:'💀',type:'Basic',  maxHp:160, atk:55, turns:2,gold:5, xp:6,
+   hardBones:true,tip:'Hard bones: red groups of 3 deal half damage. Bigger groups hit in full.'},
+  {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8,
+   regrow:.05,tip:'Heals 5% every turn. A red group of 4 or more stops the healing that turn.'},
+  {id:'goblin',   name:'Goblin Scout',    art:'👹',type:'Standard', maxHp:300, atk:68,  turns:2,gold:9,  xp:12,
+   bolder:.12,tip:'Gets bolder: every hit makes its next attack 12% stronger.'},
   {id:'bat',      name:'Cave Bat',        art:'🦇',type:'Berserker',maxHp:350, atk:75,  turns:3,gold:8,  xp:10,
    berserk:true,berserkAt:4,berserkBonus:30},
   {id:'guardian', name:'Stone Guardian', art:'🪨',type:'Armored',  maxHp:500, atk:88,  turns:2,gold:14, xp:18,
@@ -171,7 +209,8 @@ const ENEMY_TEMPLATES=[
    mageShield:true,shieldHp:25,shieldMax:25},
   {id:'colossus', name:'Stone Colossus', art:'🗿',type:'Healer',   maxHp:480, atk:60,  turns:2,gold:30, xp:40,
    colossus:true,healThreshold:2,healAmt:.05},
-  {id:'vampire',  name:'Vampire Lord',   art:'🧛',type:'Standard', maxHp:600, atk:95,  turns:2,gold:30, xp:38},
+  {id:'vampire',  name:'Vampire Lord',   art:'🧛',type:'Standard', maxHp:600, atk:95,  turns:2,gold:30, xp:38,
+   drinks:true,tip:'Drinks blood: heals for all the damage it deals to your health.'},
   {id:'petrifier',name:'Stone Shaper',   art:'⛰️',type:'Petrifier',maxHp:420, atk:72,  turns:2,gold:20, xp:15,
    petrify:true,petrifyEvery:2,petrifyCount:3},
   {id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
@@ -182,37 +221,25 @@ const ENEMY_TEMPLATES=[
 const RELIC_POOL=[
   {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
   {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
-  {id:'thorn',   icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
+  {id:'thorn',   art:'thorn_relic',icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
   {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give triple base gold'},
   {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +40% XP'},
   {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ attack matches deal +50% bonus dmg'},
   {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge twice as fast'},
   {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
   {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
-  {id:'focus',   icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
+  {id:'focus',   art:'focus_relic',icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
 ];
 
 // ── CONSUMABLES ───────────────────────────────────────
-// Shops stock a rotating selection of single-use items.
-// Instant-effect consumables fire immediately on purchase.
+// Shops stock a rotating selection of single-use items. Items for the bag are in bag.js.
 // Fight-scoped purchases wait in pendingConsumables until the next combat node.
 const CONSUMABLE_POOL=[
-  {id:'hpot',  icon:'🧪',name:'Health Potion', cost:12,  desc:'Restore 40 HP immediately',       kind:'instant'},
   {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Start next fight with full mana', kind:'fight',flag:'fullMana'},
   {id:'egreed',icon:'✨',name:'Elixir of Greed',cost:18,desc:'+50% gold from gems next fight',   kind:'fight',flag:'goldBoost'},
   {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
-  {id:'ward',  icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
+  {id:'ward',  art:'ward_supply',icon:'🛡️',name:'Ward Stone',    cost:15, desc:'Start next fight with 20 shield', kind:'fight',flag:'wardShield'},
 ];
-
-// ── BOARD POWERS ──────────────────────────────────────
-const BP_DATA={
-  extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
-  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to the next color'},
-  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
-  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
-  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
-  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
-};
-
+for(const [id,power] of Object.entries(BP_DATA))power.id=id;

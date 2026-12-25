@@ -83,6 +83,7 @@ async function resolveBombs(initialPositions){
       board[r][c]=null;blastCount++;
     }
   }
+  count('bombs',visitedBombs.size);
   playSound('bomb');
   addLog(`💣 BOOM! ${blastCount} cells blasted!`,'shape');
   floatTxt('BOOM!','#ff6600');

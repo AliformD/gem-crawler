@@ -7,6 +7,7 @@ let resolving=false;   // board logic lock
 let transitioning=false; // floor transition lock — blocks ALL input
 let movesLeft=3, floor=1, score=0;
 let combo=0;
+const LONG_COMBO=9;    // past this, combo points are worth only a tenth as much
 let classKey='warlord', classData=null;
 
 let player={hp:110,maxHp:110,mp:0,maxMp:25,xp:0,xpNext:20,level:1,gold:0};
@@ -27,7 +28,8 @@ let lasting={};               // cards that stay in play this fight, by id
 let skillPoints=0;            // pending upgrade points
 let pendingSkillTiers=[];     // queue of tiers to show
 
-let bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+const freshCharges=()=>({extend:0,recolor:0,smash:0,inject:0,rage:0,blood:0,thorn:0,void:0,jewel:0,prism:0,storm:0});
+let bpCharges=freshCharges();
 let bpUnlocked=new Set(['delete']); // delete always available (1/fight)
 let deletePurgeAvail=1;
 let baState={mode:null,extSrc:null};
@@ -35,6 +37,7 @@ let goldArmorAvail=false;     // merchant skill
 let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
 let pendingConsumables={};   // purchases awaiting the next combat node
 let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
+let hurtBefore=0;          // damage taken this run when the fight began
 let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────
@@ -56,12 +59,12 @@ const HERO_UNLOCKS={
   wildcard:`Reach a combo of ${UNLOCK_COMBO}`
 };
 const META_UPGRADES=[
-  {id:'hp',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
-  {id:'atk',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
-  {id:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
-  {id:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
-  {id:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
-  {id:'lvlhp',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
+  {id:'hp',art:'health',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
+  {id:'atk',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
+  {id:'xp',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
+  {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
+  {id:'mana',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
+  {id:'lvlhp',art:'level',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
 ];
 let storageAvailable=true;
 let devMode=false;
@@ -220,6 +223,7 @@ function earnShards(amount){
   const whole=Math.floor(shardChange);
   shardChange-=whole;
   gcMeta.shards+=whole;
+  count('shards',whole);
   if(profile.run)profile.run.shardsSince+=whole;
   saveMeta();
   return whole;
@@ -266,6 +270,7 @@ function claimLegacy(key){
 
 // Module-level meta bonus vars (applied in startGame)
 let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;
+let boostHeal=0;              // extra healing per green gem, from the Gem Workshop
 
 let overlayMode='';
 let killCount=0;

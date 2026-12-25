@@ -2,13 +2,33 @@
 // ═══════════════════════════════════════════════════════
 //  MATCH RESOLUTION
 // ═══════════════════════════════════════════════════════
+// How much one cleared group adds to the combo. A plain three only counts when
+// it fell into place, so planning ahead for a chain always pays something.
+const FALLING_THREE=.25;
+const EXTRA_GEM=.25;      // each gem past the fourth
+function comboWorth({cells}){
+  return cells.length<4?(lasting.domino?1:FALLING_THREE):1+(cells.length-4)*EXTRA_GEM;
+}
+
+function countClear(cells,groups){
+  count('gems',cells.length);
+  for(const [r,c] of cells)count('gems'+baseGem(board[r][c]));
+  for(const {cells:shape,shape:special} of groups){
+    if(shape.length>=4)count('fours');
+    if(special)count('shapes');
+    best('bestGroup',shape.length);
+  }
+}
+
 // Takes the shapes to clear. A wild inside a shape counts as that color and
 // also as a wild, which is what the wild talents and relics look for.
 async function resolveMatches(groups, cascadeDepth=0){
   if(!groups?.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
   const cells=uniqueCells(groups);
-  const wildOrigins=cells.filter(([r,c])=>board[r][c]==='W');
+  const wildOrigins=cells.filter(([r,c])=>baseGem(board[r][c])==='W');
+  const charged=cells.filter(([r,c])=>isCharged(board[r][c])).length;
+  for(const group of groups)group.charged=group.cells.filter(([r,c])=>board[r][c]==='r').length;
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
   for(const {color,cells:shape} of groups)tally[color]=(tally[color]||0)+shape.length;
@@ -24,18 +44,23 @@ async function resolveMatches(groups, cascadeDepth=0){
     }
   }
 
-  // The initial swap qualifies the entire chain. Only direct matches count,
-  // not swept tiles or egg damage. Shapes still score within their own group.
-  const qualifies=cascadeDepth===0 ? cells.length>=4 : combo>0;
-  combo=qualifies ? combo+groups.length : 0;
+  // Moving a gem for a plain three ends the old combo. Everything that falls
+  // into place afterwards, or that a card or power sets off, builds it again.
+  // Swept tiles and egg damage never count.
+  const comboBefore=combo;
+  const gain=groups.reduce((sum,group)=>sum+comboWorth(group),0);
+  if(cascadeDepth)combo+=gain;
+  else if(cells.length>=4)combo+=Math.max(1,gain);
+  else if(!combo||!comboSaved())combo=0;
   updateComboBadge();
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
-  if(combo>=UNLOCK_COMBO)unlockHero('wildcard');
+  comboGrew(comboBefore);
+  countClear(cells,groups);
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
   if(typeof playClearEffects==='function')playClearEffects(groups,cascadeDepth);
-  if(typeof matchEffect==='function')matchEffect(groups);
+  if(typeof matchEffect==='function')matchEffect(groups,comboBefore);
 
   // Animate clear
   const el=document.getElementById('board');
@@ -77,12 +102,17 @@ async function resolveMatches(groups, cascadeDepth=0){
 
   // White row sweep
   let sweepTally={};
+  const sweptBombs=[];
+  let sweptCharged=0;
   if(whiteBreakRows.size){
+    sweptCharged=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
     for(const [row,origins] of whiteBreakRows){
-      const swept=sweepRow(row,origins,wildOrigins);
+      const swept=sweepRow(row,origins,wildOrigins,sweptBombs);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
+    sweptCharged-=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
     await sleep(200);
+    if(sweptBombs.length)await resolveBombs(sweptBombs);
   }
 
   // Shape bonus
@@ -100,7 +130,8 @@ async function resolveMatches(groups, cascadeDepth=0){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
-  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins);
+  if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
+  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged);
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
   await settleBoard(cascadeDepth+1);
@@ -123,7 +154,8 @@ async function settleBoard(cascadeDepth){
 }
 
 // ── White gem row sweep ─────────────────────────────
-function sweepRow(row,origins,wildOrigins){
+// The sweep passes through bombs and sets them off. Only stone stops it.
+function sweepRow(row,origins,wildOrigins,bombs=[]){
   const tally={};
   const el=document.getElementById('board');
   // Expand from each qualifying white tile, visiting a shared segment only once.
@@ -134,11 +166,16 @@ function sweepRow(row,origins,wildOrigins){
     for(const direction of [-1,1]){
       for(let c=origin+direction;c>=0&&c<COLS;c+=direction){
         const t=board[row][c];
-        if(t==='S'||t==='K')break;
+        if(t==='S')break;
         seen.add(c);
+        if(t==='K'){
+          if(!bombs.some(([r,x])=>r===row&&x===c))bombs.push([row,c]);
+          continue;
+        }
         if(!t||typeof t==='object')continue;
-        if(t==='W')wildOrigins.push([row,c]);
-        tally[t]=(tally[t]||0)+1;
+        const color=baseGem(t);
+        if(color==='W')wildOrigins.push([row,c]);
+        tally[color]=(tally[color]||0)+1;
         el.children[row*COLS+c]?.classList.add('sweeping');
         board[row][c]=null;
       }

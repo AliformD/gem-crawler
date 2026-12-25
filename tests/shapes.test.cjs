@@ -8,12 +8,12 @@ async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    UNLOCK_COMBO:25,lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
+    LONG_COMBO:9,comboGrew(){},comboSaved:()=>false,lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,sleep:noop,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
-    showShape:noop,addLog:noop,saveMeta:noop,updateShardUI:noop,updateUI:noop,
+    showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,saveMeta:noop,updateShardUI:noop,updateUI:noop,
     checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',renderBoard:noop,
     sounds:[],playSound:name=>ctx.sounds.push(name)
   });
@@ -29,15 +29,15 @@ async function wave(rows, relics=[], talents=[]){
 test('adjacent triples of different colors do not make a T',async()=>{
   const ctx=await wave(['RRR','YYY']);
   assert.equal(ctx.gcMeta.shards,0);
-  assert.equal(ctx.enemy.hp,500-18*1.5);
-  assert.equal(ctx.player.gold,Math.round(3*1.5));
-  assert.equal(ctx.combo,2);
+  assert.equal(ctx.enemy.hp,500-18-6);   // reds, then the Merchant's yellow gems
+  assert.equal(ctx.player.gold,3);
+  assert.equal(ctx.combo,1);
   assert.equal(ctx.enemy.colossusNoHitTurns,3);
 });
 
 test('diagonally touching triples do not combine into a long chain',async()=>{
   const ctx=await wave(['YYYSSS','SSSYYY']);
-  assert.equal(ctx.player.gold,2*Math.round(3*1.5));
+  assert.equal(ctx.player.gold,2*3);
   assert.equal(ctx.goldBank,0);
   assert.deepEqual(ctx.sounds,['match','gold']);
 });
@@ -45,9 +45,9 @@ test('diagonally touching triples do not combine into a long chain',async()=>{
 test('independent plus and long chain each score once within one wave',async()=>{
   const ctx=await wave(['SRSSSSSSSS','RRRSSSSSSS','SRSSYYYYYY']);
   assert.equal(ctx.gcMeta.shards,7);
-  assert.equal(ctx.enemy.hp,500-Math.round(5*6*1.5*2.5*1.5)); // Critical Mass, plus shape, combo
+  assert.equal(ctx.enemy.hp,500-Math.round(5*6*1.5*2.5*1.875)-6*2); // Critical Mass, plus shape, combo
   assert.equal(ctx.player.gold,6*1.5+15); // Merchant multiplier cap plus Treasure Hunter
-  assert.equal(ctx.combo,2);
+  assert.equal(ctx.combo,2.75);
   assert.equal(ctx.enemy.colossusNoHitTurns,0);
 });
 
@@ -60,12 +60,12 @@ test('Contagion rolls once per wild, even when two colors share it',async()=>{
   assert.equal((await wave(['RWR'],[],['wc_contagion'])).rolls,1);
   const shared=await wave(['RRWYY'],[],['wc_contagion']);
   assert.equal(shared.rolls,1);
-  assert.equal(shared.combo,2);
+  assert.equal(shared.combo,1);
 });
 
 test('Cascade only boosts qualifying attack groups',async()=>{
   const ctx=await wave(['RRRR','SSSS','RRRS'],[{id:'cascade'}]);
-  assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5*1.5)-18*1.5);
+  assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5*1.13)-Math.round(18*1.13));
 });
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{

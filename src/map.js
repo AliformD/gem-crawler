@@ -115,6 +115,7 @@ function showMapScreen(){
   document.getElementById('overlay').style.display='none';
   document.getElementById('screen-map').classList.add('active');
   overlayMode='';
+  campArrive();
   saveRun();
   renderMap();
 }
@@ -138,14 +139,17 @@ const NODE_LOOKS={
   mystery:{name:'Mystery',icon:'❓',color:'#4a9eff',tip:'Anything could be here. You choose what to risk.'},
   boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
 };
+function foeTip(foe){
+  return foe.isBoss?regionForWorld(world).tip:foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
+}
 function getNodeTooltip(n){
   const look=NODE_LOOKS[n.type];
   const status=n.completed?'<span style="color:#7fae6d">✓ Completed</span>':'';
   if(!n.foe)return `<b style="color:${look.color}">${look.name}</b> ${status}<br>${look.tip}`;
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
-  const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+  const tip=foeTip(foe);
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
 function reachableNodes(){
@@ -194,9 +198,9 @@ function drawNode(node,available){
   place.style.left=x/MAP_SIZE.width*100+'%';
   place.style.top=y/MAP_HEIGHT*100+'%';
   place.style.setProperty('--tone',look.color);
-  place.innerHTML=(node.foe?foeFace(node.foe):`<span class="stop-badge">${look.icon}</span>`)+
-    (node.type==='elite'||node.type==='boss'?`<i aria-hidden="true">${look.icon}</i>`:'')+
-    (node.id===currentNodeId?`<b class="you" aria-hidden="true">${HERO_FACES[classKey]}</b>`:'');
+  place.innerHTML=(node.foe?foeFace(node.foe):`<span class="stop-badge">${art(node.type)}</span>`)+
+    (node.type==='elite'||node.type==='boss'?`<i aria-hidden="true">${art(node.type)}</i>`:'')+
+    (node.id===currentNodeId?`<b class="you" aria-hidden="true">${art(classKey)}</b>`:'');
   place.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, row ${node.layer+1}, path ${node.slot+1}`);
   place.setAttribute('aria-disabled',String(!available));
   if(!available)place.tabIndex=-1;
@@ -219,16 +223,21 @@ function drawNode(node,available){
 
 function renderMapSides(region){
   renderHeroPanel(document.getElementById('map-hero'));
-  const powers=[...bpUnlocked].map(id=>`<span class="chip" tabindex="0" title="${BP_DATA[id].desc}">${BP_DATA[id].icon} ${BP_DATA[id].name}</span>`);
-  const owned=relics.map(relic=>`<span class="chip" tabindex="0" title="${relic.desc}">${relic.icon} ${relic.name}</span>`);
-  document.getElementById('map-kit').innerHTML=`<h3>Board powers</h3><div class="chips">${powers.join('')}</div>
-    <h3>Relics</h3><div class="chips">${owned.join('')||'<small>None yet</small>'}</div>`;
-  document.getElementById('map-deck').textContent=`🃏 Cards · ${classCards.length+deck.length}`;
+  const powers=[...bpUnlocked].map(id=>kitTile(BP_DATA[id],'power'));
+  const owned=relics.map(relic=>kitTile(relic,'relic'));
+  const talents=learnedTalents().map(talent=>kitTile(talent,'talent'));
+  document.getElementById('map-kit').innerHTML=`<h3>Board powers</h3><div class="kit-row">${powers.join('')}</div>
+    <h3>Relics</h3><div class="kit-row">${owned.join('')||'<small>None yet</small>'}</div>
+    <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
+  document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
+  renderBag(document.getElementById('map-bag'));
+  const idle=camp().workers.filter(worker=>!worker.job&&!worker.hurt).length;
+  document.getElementById('map-camp').innerHTML=`${art('camp')} Command Table${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
   const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
   document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${region.boss.name}</h3>
-    <p class="boss-facts"><span>❤️ ${hp}</span><span>⚔️ ${atk}</span><span>⏳ ${region.boss.turns} turns</span></p>
+    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${region.boss.turns} turns</span></p>
     <p>${region.tip}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
@@ -296,7 +305,7 @@ function travelToNode(id){
     else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
-    deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
+    deletePurgeAvail=1;bpCharges=freshCharges();
     baState={mode:null,extSrc:null};
     // Shields are earned fresh each fight, but a Sentinel keeps half.
     pShield=classKey==='sentinel'?Math.floor(pShield/2):0;
@@ -312,8 +321,10 @@ function travelToNode(id){
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
-    addLog(label,'sys');
+    addLog(`${label} Row ${floor}: ${enemy.name}, ${enemy.maxHp} HP`,'sys');
+    hurtBefore=runStats.hurt||0;
     setTurn('your');
+    restartHint();
   }
 }
 
@@ -329,60 +340,90 @@ function genMysteryBag(){
 const expeditionRelics=[
   {id:'bastion',icon:'🏰',name:'Gatekeeper',desc:'Start each battle with 12 shield.',cost:66},
   {id:'spring',icon:'🪬',name:'Spring Charm',desc:'Recover 8 mana on entering each battle.',cost:55},
-  {id:'bounty',icon:'📜',name:'Bounty Seal',desc:'Earn 15 extra gold per elite or boss slain.',cost:45},
+  {id:'bounty',art:'bounty_relic',icon:'📜',name:'Bounty Seal',desc:'Earn 15 extra gold per elite or boss slain.',cost:45},
+  {id:'sleeve',icon:'🧤',name:'Loaded Sleeve',desc:'Start each fight with 1 more card.',cost:48},
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 
 const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
 const HIRE_PRICE=150;
-function shopStock(){
-  const stock=[];
-  const discount=skillsTaken.has('m_buy_cheap')?4:0;
-  const owned=new Set(relics.map(r=>r.id));
-  const unowned=items=>shuffle(items.filter(item=>!owned.has(item.id)));
-  const picks=unowned(RELIC_POOL).slice(0,1).concat(unowned(expeditionRelics).slice(0,1));
-  for(const relic of picks){
-    stock.push({...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-discount,
-      grant:()=>equipRelic(relic)});
-  }
-  const available=CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag] &&
-    !(item.id==='hpot' && player.hp===player.maxHp) &&
-    !(item.id==='mpot' && player.mp===player.maxMp));
-  for(const item of shuffle(available).slice(0,2)){
-    stock.push({...item,tone:'supply',tag:item.kind==='instant'?'Use now':'Next fight',
-      gain:item.id==='hpot'?{hp:40}:null,
-      cost:item.cost,grant:()=>useConsumable(item)});
-  }
-  for(const card of randomCards(3)){
+const SHOP_SIZE=5;
+const SALE_CUT=.35;
+const shopDiscount=()=>skillsTaken.has('m_buy_cheap')?4:0;
+// Every kind of offer. Each returns an item, or nothing when it has none left.
+const SHOP_OFFERS={
+  relic:()=>{
+    const owned=new Set(relics.map(relic=>relic.id));
+    const [relic]=shuffle(allRelics().filter(item=>!owned.has(item.id)));
+    return relic&&{...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-shopDiscount(),grant:()=>equipRelic(relic)};
+  },
+  supply:()=>{
+    const [item]=shuffle(CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag]&&!(item.id==='mpot'&&player.mp===player.maxMp)));
+    return item&&{...item,tone:'supply',tag:'Next fight',grant:()=>useConsumable(item)};
+  },
+  healing:()=>bagOffer(player.maxHp-player.hp>25?'hpot':'tonic'),
+  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust'])),
+  ink:()=>bagOffer('ink'),
+  card:()=>{
+    const [card]=randomCards(1);
+    // Now and then a card comes with a rank already on it.
+    if(Math.random()<.2)card.rank=2;
     const {name,rarity}=CARDS[card.id];
-    stock.push({card,name,cost:CARD_PRICE[rarity]-discount,grant:()=>deck.push(card)});
-  }
-  stock.push({icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+    return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
+  },
+  pack:()=>({id:'pack',icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
       const names=cards.map(card=>CARDS[card.id].name).join(' and ');
       addLog(`🎴 ${names}`,'xp');
       return `The pack held ${names}.`;
-    }});
+    }}),
   // One lesson per shop, so a full set of powers takes some hunting.
-  const [power]=shuffle(unlearned());
-  if(power){
-    stock.push({...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
-      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)});
+  power:()=>{
+    const [power]=shuffle(unlearned());
+    return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
+      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)};
+  },
+  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+    desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}},
+  worker:()=>{
+    if(camp().workers.length>=workerRoom())return null;
+    const recruit=newWorker();
+    const trait=WORKER_TRAITS[recruit.trait];
+    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker, forever',cost:55,desc:`${trait.name}: ${trait.desc}`,
+      grant:()=>{camp().workers.push(recruit);}};
+  },
+  gamble:()=>{
+    const bet=genMysteryBag();
+    return {id:'bag',icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bet.cost,
+      desc:`${Math.round(bet.winProb*100)}% chance to win ${bet.prize} gold.`,
+      grant:()=>{
+        const won=Math.random()<bet.winProb;
+        if(won)player.gold+=bet.prize;
+        return won?`You won ${bet.prize} gold!`:'The bag was empty.';
+      }};
   }
-  if(!isHeroUnlocked('merchant')){
-    stock.push({icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
-      desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}});
+};
+// How often each kind shows up. A shop has a card, then four different kinds.
+const SHOP_WEIGHTS=[['relic',22],['healing',18],['ink',14],['supply',12],['card',14],['trick',12],['power',12],['pack',10],['hire',12],['gamble',7]];
+function bagOffer(id){
+  const item=ITEMS[id];
+  return {...item,desc:item.desc(),tone:'supply',tag:'For your bag',full:bag.length>=BAG_SIZE,grant:()=>{takeItem(id);}};
+}
+function shopStock(){
+  const stock=[SHOP_OFFERS.card()];
+  const kinds=[...SHOP_WEIGHTS,['worker',buildingLevel('market')?26:10]];
+  while(stock.length<SHOP_SIZE&&kinds.length){
+    const kind=pickWeighted(kinds);
+    kinds.splice(kinds.findIndex(([name])=>name===kind),1);
+    const offer=SHOP_OFFERS[kind]();
+    if(offer&&!stock.some(item=>item.card&&item.card.id===offer.card?.id))stock.push(offer);
   }
-  const bag=genMysteryBag();
-  stock.push({icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
-    desc:`${Math.round(bag.winProb*100)}% chance to win ${bag.prize} gold.`,
-    grant:()=>{
-      const won=Math.random()<bag.winProb;
-      if(won)player.gold+=bag.prize;
-      floatTxt(won?`+${bag.prize} gold`:'Empty bag',won?'#f5c842':'#e84545');
-    }});
+  // One thing is on sale each visit.
+  const deal=pickOne(stock.filter(item=>item.id!=='hire'));
+  deal.cost=Math.ceil(deal.cost*(1-SALE_CUT));
+  deal.tag=[deal.tag,'On sale'].filter(Boolean).join(' · ');
   return stock;
 }
 
@@ -393,6 +434,7 @@ function showShopScreen(news='Everything you buy lasts for this run.'){
   const grid=openScreen({mode:'shop',title:'Shop',button:'Leave Shop',text:node.stock.length?news:'Sold out'});
   for(const item of node.stock){
     const card=offerCard(item);
+    if(item.full&&bag.length>=BAG_SIZE)card.disabled=true;
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='shop'||!node.stock.includes(item)||player.gold<item.cost)return;
       player.gold-=item.cost;
@@ -407,8 +449,13 @@ function showShopScreen(news='Everything you buy lasts for this run.'){
   }
   const sell=document.createElement('button');
   sell.className='pause-button';
-  sell.textContent=`🃏 Sell a card (${deck.length} in your deck)`;
+  sell.innerHTML=`${art('deck')} Sell a card (${deck.length} in your deck)`;
   sell.disabled=!deck.length;
   sell.onclick=()=>showDeckScreen('sell',()=>showShopScreen());
-  document.getElementById('ov-extra').append(sell);
+  const items=document.createElement('button');
+  items.className='pause-button';
+  items.innerHTML=`${art('backpack')} Sell items (${bag.length} in your bag)`;
+  items.disabled=!bag.length;
+  items.onclick=()=>showBagSale();
+  document.getElementById('ov-extra').append(sell,items);
 }

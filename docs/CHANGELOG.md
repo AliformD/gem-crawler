@@ -1,3 +1,75 @@
+# Step 3: the big playtest list
+
+## Combos and enemies
+
+- Clears set off by cards and powers now build the combo, even as the first action of a fight. Before, they only counted if a combo was already running.
+- A group of 3 that falls into place adds 0.25. A group of 4 adds 1, and each gem past the fourth adds 0.25 more. Moving a gem for only 3 still ends the old combo, but what falls after it starts a new one.
+- A white row clear sets off the bombs in its path. Only stone stops it.
+- All enemies have 12% more health and 8% more attack.
+- Six enemies got their own behavior. Green Slime feeds on green gems, Cave Rat steals gold, Skeleton Warrior shrugs off small red groups, Forest Troll heals unless burned, Goblin Scout gets bolder with each hit, and Vampire Lord drinks blood. The fight and map both explain it.
+- A fresh board can no longer start with a finished line on it.
+
+## Draw and discard
+
+- All of your cards are now one deck: 4 hero cards plus the ones you find. You start a fight with 2 cards and draw 1 each time the enemy attacks. Bosses deal 2 extra cards at the start and 2 per attack.
+- Played cards go to the used pile. Once every card has been used, they are shuffled into a new deck.
+- Fireball, Mend and Iron Wall are no longer free at the start. You find them during a run.
+- Cards are about a quarter weaker, but attack, heal and shield cards grow 15% per combo point.
+- Two types. Instant cards work once. Lasting cards stay in play for some turns. 12 new cards bring the deck pool to 32.
+- Cards have ranks 1 to 4. Old upgraded cards become rank 2.
+- Two new talents (Quick Hands, Good Omen) and a relic (Loaded Sleeve) draw more cards.
+
+## Hero gems
+
+- Every hero can learn to charge gems of their own color, as a fourth choice in the level 9 talent. It is a board power that charges like Bloodrage.
+- Blood Gems (Warlord) triple their damage and cost 3 health each. Thorn, Void, Crown Jewel, Prism and Storm Gems do the same job for the other heroes.
+- A charged gem still counts as its normal color everywhere. Its bonus stacks with combos, shapes and Frenzy.
+
+## Clearer screens
+
+- **Turns:** the row above the board shows one gem for every move until the enemy hits, and the damage it will do. The next gem to be used pulses when you pick a gem to move.
+- **What a gem does:** hover, or press and hold on a phone. The side legend is gone. The numbers include your upgrades and talents.
+- **Art:** cards, talents, relics, powers, shop items, map stops and heroes have drawings instead of emoji. Credits are in docs/CREDITS.md.
+- **Pause menu:** new look, with your talents, relics and powers as picture tiles.
+- **Battle log:** bigger, and it fills the column. In dev mode it can be saved as a file, with the whole run in it.
+- **Options:** master, music, battle and menu volume, three graphics levels, screen shake and move hints.
+- **Music:** quiet music for the title, map, fights and bosses. The game plays it from notes, so there are no sound files.
+- **Hint:** after 45 seconds without input a good move flashes. It looks for 4 or more gems first, then for moves in the bottom third.
+- **Board size:** the option is gone. The board is always 12 by 12.
+
+## Achievements and career stats
+
+- **42 achievements:** big damage in one move or turn, combos, healing, clean wins, bosses, heroes and more. They pay nothing yet. Each one shows how far along you are.
+- **Career stats:** totals and records over every run of a save, such as total score, most damage in a run, health healed, gold, gems by color and combos of 5, 10 and 20 or more.
+- Open them from the title screen, from the pause menu during a run, or for any save in the save slots.
+- The end screen of a run shows its damage, best combo, best turn, gems cleared and new achievements.
+- Stats of a run join the career when the run ends. Replaying a fight after a reload never counts twice. Older saves start at zero, apart from bosses beaten and heroes unlocked.
+
+## Items, shops, card ranks and strong enemies
+
+- **Bag:** room for 10 items. Use them in a fight or on the map. They never cost a move.
+- **Drops:** normal enemies drop an item in 4 of 10 fights: a herb that heals 4 to 6, Spark Dust for 0.25 combo (0.5 from level 6, 0.75 from level 12), or something to sell. Strong enemies always drop something better, and each kind favors its own item.
+- **Rare cards:** each strong enemy has one card only it can drop, in about 1 of 8 wins. There are 11. Point at the enemy on the map to see its card.
+- **Arcane Ink:** needed to raise a card's rank at a campsite. Strong enemies drop it and shops sell it. Upgrading used to be free.
+- **Hero cards keep their rank forever.** They cost 1, 2 and then 3 ink. Other cards cost 1 ink and keep their rank for the run.
+- **Shops:** 5 offers instead of about 10, picked from 10 kinds, with one on sale. Cards sometimes come at rank 2. You can sell items from your bag.
+
+## Command Table
+
+- **Workers** go out on jobs while you climb. Each row you finish on the map is one step of time. You start with one worker and a Great Hall.
+- **Jobs** bring wood, stone, colored gems, gold, shards, a card, Arcane Ink or a new worker. The best ones take longer and are riskier. A hurt worker brings back half and rests for 4 rows.
+- **Six buildings:** Great Hall (more workers and jobs), Gem Workshop, Card Workshop, Lodge, Infirmary and Market Stall.
+- **Colored gems** boost a color for the run (+1 per gem, twice at most), become permanent shards, or sell for gold.
+- **Three handmade cards** that exist nowhere else: Masterwork Blade, Gem Heart and War Council.
+- Shops sometimes have a worker for hire.
+- The camp belongs to the save. Losing a run keeps all of it. Boosts, gold and cards belong to the run.
+
+## Hero balance
+
+- Purple gems now hurt the enemy for the Arcanist, and yellow gems do for the Merchant. The Templar's blue gems hit harder. Arcanist and Templar damage grows with the combo.
+- The Arcanist has 130 health, up from 115, and the Templar 145, up from 135.
+- World 2 is a little easier than it was, to make up for the +12% health and +8% damage and keep the wait for boss 2 fair.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

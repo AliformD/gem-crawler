@@ -80,9 +80,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .turn-badge.chain{border-color:var(--yellow);color:var(--yellow);
   animation:badgePulse .6s ease infinite alternate}
 @keyframes badgePulse{from{box-shadow:0 0 4px rgba(245,200,66,.2)}to{box-shadow:0 0 16px rgba(245,200,66,.5)}}
-.move-pip{width:11px;height:11px;border-radius:50%;background:#1e2340;border:1px solid var(--border);transition:all .2s}
-.move-pip.used{background:#4ecb71;border-color:#4ecb71;box-shadow:0 0 5px rgba(78,203,113,.5)}
-.move-hint{font-size:.65rem;color:#abb8d6;font-style:italic}
 
 /* MAIN LAYOUT */
 .main-area{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:1280px;
@@ -133,12 +130,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 
 /* RELICS */
 .relics{display:flex;flex-wrap:wrap;gap:4px}
-.relic{background:var(--panel2);border:1px solid var(--border);border-radius:5px;
-  padding:2px 6px;font-size:.62rem;color:#5a6080;cursor:default;position:relative}
-.relic:hover::after{content:attr(data-tip);position:absolute;bottom:110%;left:50%;
-  transform:translateX(-50%);background:#050710;border:1px solid var(--border);
-  color:#c0c8e8;font-size:.65rem;padding:5px 8px;border-radius:6px;white-space:nowrap;
-  z-index:99;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.8)}
 
 /* BOARD */
 .board-col{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -194,11 +185,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .mage-shield-gem{position:absolute;inset:0;border-radius:5px;
   animation:mageShieldGem .8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes mageShieldGem{from{opacity:.3}to{opacity:.7}}
-
-/* LEGEND */
-.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.leg{display:flex;align-items:center;gap:3px;font-size:.64rem;color:#abb8d6}
-.leg-dot{width:9px;height:9px;border-radius:2px}
 
 /* ABILITIES */
 .ab-btn{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;
@@ -390,7 +376,7 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
 :focus-visible{outline:3px solid #ffde93;outline-offset:3px}
 .top-bar{justify-content:center;max-width:1080px;gap:6px}
 .ts,.turn-badge,.combo-disp{font-variant-numeric:tabular-nums}
-.ts .lbl,.move-hint,.leg,.turn-badge,.shape-banner,.card-title,.e-type-badge,.relic{font-size:.78rem}
+.ts .lbl,.turn-badge,.shape-banner,.card-title,.e-type-badge{font-size:.78rem}
 .card-title{color:#efd298;letter-spacing:.15em;font-size:.71rem}
 .ab-btn,.bp-btn{font-size:.87rem;min-height:36px}
 .ab-btn:disabled,.bp-btn:disabled{opacity:.63}

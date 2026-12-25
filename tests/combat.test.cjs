@@ -1,36 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const path = require('node:path');
-
-function combat(setup) {
-  const noop = () => {};
-  const timers = [];
-  const ctx = vm.createContext({
-    localStorage: {getItem: () => null}, document: {getElementById: () => null},
-    stuckTimer: null, clearTimeout, setTimeout: fn => timers.push(fn.name),
-    sleep: noop, watchForStuck: noop, addLog: noop, updateUI: noop, setTurn: noop,
-    flashEnemy: noop, flashPlayerHit: noop, playSound: noop, floatTxt: noop, renderAll: noop,
-    playerDied() {}, enemyDefeated() {},
-    announceHero: noop, updateComboBadge: noop, cardEffect: noop, checkLevelUp: noop, setupDeck: noop,
-    shuffle: items => [...items], pickOne: items => items[0]
-  });
-  const run = code => vm.runInContext(code, ctx);
-  for (const file of ['state','gem-effects','enemy-turn','cards']) {
-    run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'), 'utf8'));
-  }
-  run(`
-    enemy={hp:100,maxHp:100,atk:10,turns:1,timer:1,turnsAlive:0,weakenTurns:0};
-    player.mp=20;
-    async function cast(id){await playCard({id,up:false});}
-    function match(color) {
-      applyEffects({[color]:3},[{color,cells:[1,2,3]}],{},false);
-    }
-    ${setup}
-  `);
-  return {run,timers};
-}
+const {combat}=require('./combat-fixture.cjs');
 
 test('Spell Chain triggers once after a paid cast, even on a non-blue match', async () => {
   const {run} = combat("classKey='arcanist'; skillsTaken.add('a_chain')");
@@ -124,9 +94,9 @@ test('Overload applies once when playing a card from full mana, even for a tripl
   assert.equal(run('enemy.hp'),92);
   assert.equal(run('player.mp'),12);
   await run("cast('fireball')");
-  assert.equal(run('enemy.hp'),72);
+  assert.equal(run('enemy.hp'),77);
   await run("player.mp=36; cast('fireball')");
-  assert.equal(run('enemy.hp'),44);
+  assert.equal(run('enemy.hp'),54);
 });
 
 test('cards spend mana, never a move, and leave the combo alone',async()=>{
@@ -141,37 +111,82 @@ test('cards spend mana, never a move, and leave the combo alone',async()=>{
   assert.equal(run('enemy.turnsAlive'),0);
 });
 
-test('hero cards work once a turn and drawn cards cycle through the deck',async()=>{
-  const {run}=combat("classKey='warlord';player.mp=player.maxMp=90;enemy.hp=900");
-  run(`classCards=[{id:'heavy_strike',up:false}];deck=['fireball','mend','daggers','venom'].map(id=>({id,up:false}));startFightCards();`);
-  assert.equal(run('hand.length'),3);
-  await run('playCard(classCards[0])');
-  assert.equal(run('enemy.hp'),900-17);
-  await run('playCard(classCards[0])');
-  assert.equal(run('enemy.hp'),900-17);
+const cards=(...ids)=>`[${ids.map(id=>`newCard('${id}')`)}]`;
+
+test('hits draw cards, and the used pile returns only when every card was used',async()=>{
+  const {run}=combat("player.mp=player.maxMp=90;player.hp=player.maxHp=200;enemy.hp=900");
+  run(`classCards=${cards('heavy_strike','battle_guard')};deck=${cards('fireball','mend')};startFightCards()`);
+  assert.equal(run('hand.length'),2);
   await run('playCard(hand[0])');
-  assert.equal(run('hand.length+discardPile.length+drawPile.length'),4);
-  run('startPlayerTurn()');
-  assert.equal(run('hand.length'),3);
-  assert.equal(run('classCards[0].used'),false);
   await run('playCard(hand[0])');
+  assert.equal(run('hand.length'),0);
   run('startPlayerTurn()');
-  assert.equal(run('hand.length'),3);   // the used cards were shuffled back in
-  assert.equal(run('hand.length+discardPile.length+drawPile.length'),4);
-  assert.equal(run('deck.length'),4);
+  assert.equal(run('hand.length'),0);        // a new turn alone draws nothing
+  await run('enemyTurn()');
+  await run('enemyTurn()');
+  assert.equal(run('hand.length'),2);
+  await run('enemyTurn()');                  // the deck is empty and two cards are unused
+  assert.equal(run('hand.length+":"+drawPile.length+":"+discardPile.length'),'2:0:2');
+  await run('playCard(hand[0])');
+  assert.equal(run('drawPile.length'),0);
+  await run('playCard(hand[0])');            // the last one brings all four back
+  assert.equal(run('hand.length+":"+drawPile.length+":"+discardPile.length'),'0:4:0');
 });
 
-test('lasting cards stay in play and a delay counts once per attack',async()=>{
-  const {run}=combat("player.mp=player.maxMp=60;player.hp=50;enemy.timer=2;enemy.turns=2;hand=[{id:'regrowth',up:false}]");
-  await run('playCard(hand[0])');
-  assert.equal(run('hand.length+discardPile.length'),0);
-  run('startPlayerTurn()');
-  assert.equal(run('player.hp'),54);
+test('bosses, talents and a relic deal more cards',async()=>{
+  const {run}=combat("enemy.isBoss=true;player.hp=99");
+  run(`deck=${cards('fireball','mend','daggers','focus','pickaxe','anchor','venom','hex')};startFightCards()`);
+  assert.equal(run('hand.length'),4);
+  run("skillsTaken.add('quick_hands');relics=[{id:'sleeve'}];startFightCards()");
+  assert.equal(run('hand.length'),6);
+  await run('hand=[];enemyTurn()');
+  assert.equal(run('hand.length'),2);
+  run("skillsTaken=new Set(['omen']);startFightCards();combo=4.75;addCombo(.25)");
+  assert.equal(run('hand.length'),5);
+});
+
+test('attack, heal and shield cards grow with the combo and with their rank',async()=>{
+  const {run}=combat("player.mp=player.maxMp=90;enemy.hp=900;combo=4");
+  await run("cast('fireball')");
+  assert.equal(run('enemy.hp'),900-24);      // 15 at x1.6
+  await run("(async()=>{const card=newCard('fireball',4);hand.push(card);await playCard(card)})()");
+  assert.equal(run('enemy.hp'),900-24-50);   // 31 at x1.6
+  await run("cast('iron_wall')");
+  assert.equal(run('pShield'),21);
+});
+
+test('every card has four ranks and a clear type',()=>{
+  const {run}=combat('');
+  assert.equal(run("Object.values(CARDS).every(card=>card.v.length===4&&(card.kind==='lasting'?card.turns!==undefined:!!card.play))"),true);
+  assert.equal(run("Object.values(CARDS).filter(card=>card.hero==='warlord').length"),4);
+});
+
+test('lasting cards run out, and a delay counts once per attack',async()=>{
+  const {run}=combat("player.mp=player.maxMp=60;player.hp=50;enemy.timer=2;enemy.turns=2");
+  await run("cast('regrowth')");
+  assert.equal(run('discardPile.length'),0);
+  for(const hp of [56,62,68,74]){
+    run('startPlayerTurn()');
+    assert.equal(run('player.hp'),hp);
+  }
+  assert.equal(run('Object.keys(lasting).length'),0);
+  assert.equal(run('drawPile.length'),1);    // it was the only card, so it became the deck
   await run("cast('time_slip')");
   await run("cast('time_slip')");
   assert.equal(run('enemy.timer'),3);
   await run('enemyTurn();enemyTurn();enemyTurn()');
   assert.equal(run('enemy.delayed'),false);
+});
+
+test('Anchor saves a combo once and Last Stand saves a life once',async()=>{
+  const {run}=combat("player.mp=player.maxMp=60;player.hp=5;combo=3");
+  await run("cast('anchor')");
+  assert.equal(run('comboSaved()+":"+comboSaved()'),'true:false');
+  await run("cast('last_stand')");
+  await run('enemyTurn()');
+  assert.equal(run('player.hp+":"+transitioning'),'1:false');
+  await run('enemyTurn()');
+  assert.equal(run('player.hp+":"+transitioning'),'0:true');
 });
 
 test('long combos keep growing, but far more slowly',()=>{
@@ -196,10 +211,10 @@ test('Tidal Wall and Discharge use only real overflow and respect mana drain',()
     player.mp=24;player.maxMp=25;match('B');`);
   assert.equal(run('player.mp'),25);
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),78);
+  assert.equal(run('enemy.hp'),100-16-17); // overflow, then the blue gems themselves
   run("manaDrainTurns=1;match('B')");
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),72);
+  assert.equal(run('enemy.hp'),100-16-17-17);
 });
 
 test('signature talents use the class gem and still trigger once per wave',()=>{

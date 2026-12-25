@@ -14,11 +14,11 @@ function expedition(){
   const context=vm.createContext({
     document:{body:element(),getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
-    addLog:noop,playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
+    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
     shuffle:items=>items.slice(),structuredClone,floatTxt:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','map','state','cards','screens','hand','saves','enemies','rewards','stops','progression']){
+  for(const file of ['data','map','state','cards','screens','hand','bag','saves','enemies','rewards','stops','progression']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   run(`player={hp:40,maxHp:120,mp:15,maxMp:40,xp:0,xpNext:1000,level:1,gold:160};
@@ -139,8 +139,9 @@ test('earning a talent through the XP reward never offers the reward twice',()=>
 test('a shop teaches one hidden power, sells each offer once and keeps the rest',()=>{
   const {run,elements}=expedition();
   run(`const shop=mapData.nodes[0];shop.type='shop';profile.unlocked.push('merchant');
-       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);showShopScreen();
-       const original=shop.stock.slice();`);
+       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);shop.stock=Array.from({length:40},shopStock).find(stock=>stock.some(item=>item.tone==='power'));
+       for(const item of shop.stock)if(item.tone==='power')item.cost=95;
+       showShopScreen();const original=shop.stock.slice();`);
   assert.equal(run("original.filter(item=>item.tone==='power').length"),1);
   const power=elements['ov-grid'].children.find(card=>card.innerHTML.includes('Extended Swap'));
   power.onclick();
@@ -154,7 +155,7 @@ test('a shop teaches one hidden power, sells each offer once and keeps the rest'
 
 test('hiring the Merchant in a shop unlocks that hero for good',()=>{
   const {run,elements}=expedition();
-  run(`mapData.nodes[0].type='shop';currentNodeId=0;showShopScreen();`);
+  run(`mapData.nodes[0].type='shop';currentNodeId=0;mapData.nodes[0].stock=[SHOP_OFFERS.card(),SHOP_OFFERS.hire()];showShopScreen();`);
   elements['ov-grid'].children.find(card=>card.innerHTML.includes('Hire the Merchant')).onclick();
   assert.equal(run('player.gold'),10);
   assert.equal(run("isHeroUnlocked('merchant')"),true);
@@ -164,14 +165,14 @@ test('hiring the Merchant in a shop unlocks that hero for good',()=>{
 test('a run saved on the map comes back the same after a reload',()=>{
   const {run}=expedition();
   run(`currentNodeId=0;mapData.nodes[0].completed=true;player.gold=77;world=1;
-       deck.push({id:'lightning',up:true});classCards[1].up=true;skillsTaken=new Set(['w_dmg1']);
+       deck.push({id:'lightning',up:true});classCards[1].rank=3;skillsTaken=new Set(['w_dmg1']);
        learnPower('smash');equipRelic(expeditionRelics[0]);mapData.nodes[1].type='shop';
        mapData.nodes[1].stock=[{grant(){}}];saveRun();earnShards(5);`);
   assert.equal(run('gcMeta.shards'),5);
   assert.ok(run('mapData.nodes[1].stock.length')===1,'saving leaves the open map alone');
   run(`profile=JSON.parse(JSON.stringify(profile));resetRun=cls=>{classKey=cls;classData=CLASSES[cls];
        gcMeta=loadMeta(cls);relics=[];};world=3;player={};deck=[];skillsTaken=new Set();resumeRun();`);
-  assert.equal(run('[world,player.gold,deck.length,deck[3].id,deck[3].up,classCards[1].up].join()'),'1,77,4,lightning,true,true');
+  assert.equal(run('[world,player.gold,deck.length,deck[0].id,deck[0].rank,classCards[1].rank].join()'),'1,77,1,lightning,2,3');
   assert.ok(run("skillsTaken.has('w_dmg1')&&bpUnlocked.has('smash')&&relics[0].id==='bastion'"));
   assert.ok(run('mapData.nodes.every(node=>!node.enemyId||node.foe.id===node.enemyId)'));
   assert.equal(run('mapData.nodes[1].stock'),undefined);

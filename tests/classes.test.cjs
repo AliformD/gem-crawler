@@ -13,7 +13,7 @@ function game(storage=new Map()){
       setItem:(key,value)=>storage.set(key,value)
     },
     document:{getElementById:()=>({classList:{add:noop,remove:noop}})},
-    announceHero:noop,setupDeck:noop,generateMap:noop,showMapScreen:noop,addLog:noop
+    announceHero:noop,setupDeck:noop,generateMap:noop,showMapScreen:noop,addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[]
   });
   const run=code=>vm.runInContext(code,ctx);
   run('let world=1');

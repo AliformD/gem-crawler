@@ -7,7 +7,11 @@ const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world numb
 
 function enemyDefeated(){
   resolving=false;
+  combo=0;   // cards on the next screens show their plain numbers
   killCount++;playSound('defeat');
+  count('wins');
+  if(player.hp<=10)count('closeWins');
+  if(!(runStats.hurt>hurtBefore))count('cleanWins');
   const node=mapData?.nodes.find(n=>n.id===currentNodeId);
   if(node){
     node.completed=true;
@@ -17,10 +21,17 @@ function enemyDefeated(){
   // Warlord fights are short, so trophies make up for the shards missed on the board.
   if(classKey==='warlord')earnShards(TROPHY_SHARDS);
   const elite=node?.type==='elite'||node?.type==='boss';
+  if(node?.type==='elite')count('strongWins');
+  if(node?.type==='boss')count('bossWins');
   const xp=enemy.xp+(relics.some(r=>r.id==='scholar')?12:0);
   player.xp+=xp;
   recordClassXP(xp);
   player.gold+=enemy.gold+(elite&&relics.some(r=>r.id==='bounty')?15:0);
+  if(enemy.stolen){
+    player.gold+=enemy.stolen*2;
+    addLog(`🪙 You win back ${enemy.stolen*2} gold.`,'gold');
+  }
+  if(node&&!enemy.isBoss)node.loot=collectLoot(rollLoot(enemy,elite));
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
@@ -49,6 +60,13 @@ function cardReward(card,tag){
   return {card,tag,grant:()=>{deck.push(card);}};
 }
 
+function collectLoot({item,card}){
+  const found=item?takeItem(item):'';
+  if(found)addLog(`🎒 ${enemy.name} dropped ${found}.`,'gold');
+  if(card)addLog(`🃏 ${enemy.name} dropped a rare card: ${CARDS[card].name}!`,'shape');
+  return {found,card};
+}
+
 // A normal win gives one small thing. Strong enemies offer cards instead.
 function spoils(elite=false){
   if(elite)return randomCards(3,[1,2,2,3]).map(card=>cardReward(card,'Add to deck'));
@@ -57,12 +75,12 @@ function spoils(elite=false){
   const hp=Math.min(player.maxHp-player.hp,10);
   const mp=Math.min(player.maxMp-player.mp,8);
   const options=[
-    {icon:'🪙',tone:'gold',name:`${gold} gold`,desc:'Spend it in a shop.',gain:{gold},grant:()=>{player.gold+=gold;}},
-    {icon:'📖',tone:'xp',name:`${xp} XP`,desc:`${Math.ceil(player.xpNext-player.xp)} XP to level ${player.level+1}.`,gain:{xp},
+    {art:'gold',icon:'🪙',tone:'gold',name:`${gold} gold`,desc:'Spend it in a shop.',gain:{gold},grant:()=>{player.gold+=gold;}},
+    {art:'xp',icon:'📖',tone:'xp',name:`${xp} XP`,desc:`${Math.ceil(player.xpNext-player.xp)} XP to level ${player.level+1}.`,gain:{xp},
       grant:()=>{player.xp+=xp;recordClassXP(xp);checkLevelUp();}}
   ];
-  if(hp>0)options.push({icon:'❤️',tone:'health',name:`${hp} health`,desc:'Heal your wounds.',gain:{hp},grant:()=>{player.hp+=hp;}});
-  if(mp>0)options.push({icon:'💧',tone:'mana',name:`${mp} mana`,desc:'Start the next fight ready.',gain:{mp},grant:()=>{player.mp+=mp;}});
+  if(hp>0)options.push({art:'health',icon:'❤️',tone:'health',name:`${hp} health`,desc:'Heal your wounds.',gain:{hp},grant:()=>{player.hp+=hp;}});
+  if(mp>0)options.push({art:'mana',icon:'💧',tone:'mana',name:`${mp} mana`,desc:'Start the next fight ready.',gain:{mp},grant:()=>{player.mp+=mp;}});
   const picks=shuffle(options).slice(0,3);
   if(Math.random()<.3)picks[picks.length-1]=cardReward(randomCards(1,[1,1,2])[0],'Add to deck');
   if(Math.random()<.02){
@@ -76,14 +94,17 @@ function showRewardScreen(){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   const elite=node.type==='elite';
   const grid=openScreen({mode:'reward',title:`${enemy.name} defeated`,foe:enemy,button:'Skip',
-    text:`You found ${enemy.gold} gold. ${elite?'Choose a card for your deck.':'Choose one reward.'}`});
-  for(const item of spoils(elite)){
+    text:`You found ${enemy.gold} gold${node.loot?.found?` and ${node.loot.found}`:''}. ${elite?'Choose a card for your deck.':'Choose one reward.'}`});
+  const offers=spoils(elite);
+  if(node.loot?.card)offers.unshift({...cardReward(newCard(node.loot.card),`Only from ${enemy.name}`),rare:true});
+  for(const item of offers){
     const card=offerCard(item);
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='reward'||node.rewardClaimed||player.gold<(item.cost||0))return;
       node.rewardClaimed=true;
       player.gold-=item.cost||0;
       item.grant();
+      if(item.rare)count('rareCards');
       playSound('gold');
       updateUI();
       if(pendingSkillTiers.length)showNextSkillTier();
@@ -106,22 +127,16 @@ function onSkillsComplete(){
 }
 
 function useConsumable(c){
-  if(c.kind==='instant'){
-    if(c.id==='hpot')player.hp=Math.min(player.maxHp,player.hp+40);
-  }else{
-    pendingConsumables[c.flag]=true;
-    addLog(`${c.icon} ${c.name} active next fight!`,'sys');
-  }
+  pendingConsumables[c.flag]=true;
+  addLog(`${c.icon} ${c.name} active next fight!`,'sys');
 }
 
 function equipRelic(relic){
   relics.push(relic);
-  const label=document.createElement('div');
-  label.className='relic';
-  label.tabIndex=0;
-  label.dataset.tip=relic.desc;
-  label.textContent=`${relic.icon} ${relic.name}`;
-  document.getElementById('relic-list').appendChild(label);
+  showRelics();
+}
+function showRelics(){
+  document.getElementById('relic-list').innerHTML=relics.map(relic=>kitTile(relic,'relic')).join('');
 }
 
 function playerDied(){finishRun(false);}
@@ -131,17 +146,23 @@ function finishRun(won,title='You Fell...',news=''){
   transitioning=true;
   resolving=false;
   const row=floor;
+  best('bestRow',(world-1)*15+row);
+  const stats=runStats;
   const shards=gcMeta.shards-runStartShards;
   const xp=Math.floor(gcMeta.lifetimeXP-runStartXP);
+  bankRun();
   forgetRun();
+  checkAchievements();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:won?'New Run':'Try Again',
     text:news||(row>=8?`So close. You reached row ${row} of 15.`:`You reached row ${row} of 15.`)});
-  const facts=[['🗺️',`World ${world}, row ${row}`,'Reached'],['⭐',player.level,'Level'],['⚔️',killCount,'Wins'],
-    ['💎',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['📖',`+${xp}`,'Career XP'],['🏅',score.toLocaleString(),'Score']];
-  const found=heroesFound.map(key=>`<div class="found-hero">${HERO_FACES[key]} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
+  const facts=[['map',`World ${world}, row ${row}`,'Reached'],['level',player.level,'Level'],['wins',killCount,'Wins'],
+    ['shards',`+${shards}`,runShardPay<1?`Shards (${runShardPay*100}% pay)`:'Shards'],['xp',`+${xp}`,'Career XP'],['score',score.toLocaleString(),'Score'],
+    ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],['heavy_strike',number(stats.bestTurn||0),'Best turn'],['jewel',number(stats.gems||0),'Gems cleared']];
+  const medals=runAchievements.map(item=>`<div class="found-hero">${itemArt(item)} <strong>${item.name}</strong> earned</div>`).join('');
+  const found=heroesFound.map(key=>`<div class="found-hero">${art(key)} <strong>${CLASSES[key].name}</strong> is now playable!</div>`).join('');
   document.getElementById('ov-extra').innerHTML=`<div class="run-facts">${facts.map(([icon,value,name])=>
-    `<div><span aria-hidden="true">${icon}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}`;
+    `<div><span aria-hidden="true">${art(icon)}</span><strong>${value}</strong><small>${name}</small></div>`).join('')}</div>${found}${medals}`;
 }
 
 function overlayAction(){

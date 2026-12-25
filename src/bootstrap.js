@@ -1,4 +1,5 @@
 'use strict';
+for(const item of document.querySelectorAll('[data-stop]'))item.innerHTML=art(item.dataset.stop)+' '+item.textContent;
 updateClassCards();
 const motion=document.getElementById('motion');
 motion.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,14 +12,7 @@ applyMotion();
 // Keep focus on the persistent board while its tiles are rebuilt.
 const boardElement=document.getElementById('board');
 let cursorRow=0,cursorCol=0;
-const sizePicker=document.getElementById('size');
-function resizeBoard(){
-  COLS=ROWS=Number(sizePicker.value);
-  cursorRow=cursorCol=0;
-  document.documentElement.style.setProperty('--columns',COLS);
-}
-sizePicker.onchange=resizeBoard;
-resizeBoard();
+document.documentElement.style.setProperty('--columns',COLS);
 const tileNames={R:'Attack',G:'Heal',Y:'Gold',B:'Mana',P:'Experience',N:'White',W:'Wild',S:'Stone',K:'Bomb',D:'Shard'};
 function announceTile(){
   const tile=board[cursorRow]?.[cursorCol];
@@ -26,7 +20,7 @@ function announceTile(){
   if(!cell)return;
   boardElement.querySelector('.cursor')?.classList.remove('cursor');
   cell.classList.add('cursor');
-  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:cell.classList.contains('smash-target')?'Smash Stone target':tileNames[tile]||'Empty';
+  const name=tile?.special==='egg'?`Egg, ${tile.counter}`:cell.classList.contains('smash-target')?'Smash Stone target':isCharged(tile)?BP_DATA[HERO_GEMS[classKey].power].name:tileNames[tile]||'Empty';
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;

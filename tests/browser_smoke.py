@@ -33,7 +33,7 @@ def openings(browser):
                 document.querySelector('#e-art')).backgroundImage.includes('enemies.webp')};
     })""")
     page.close()
-    assert states == [dict(own=True, cards=4, hand=3, tiles=7, powers=1, moves=3, legal=True, face=True)] * 6, states
+    assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=1, moves=3, legal=True, face=True)] * 6, states
 
 
 def smoke(browser, width, height, mobile):
@@ -89,7 +89,6 @@ def keyboard_run(browser, size):
     page.add_init_script(SEED)
     page.goto(BASE)
     page.locator(".run-options button", has_text="Settings").click()
-    page.select_option("#size", str(size))
     page.locator("#motion").check()
     page.locator("#resume").click()
     page.locator(".cc").first.press("Enter")
@@ -97,7 +96,7 @@ def keyboard_run(browser, size):
     assert page.locator("#board .gem").count() == size * size
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.documentElement.classList.contains('reduce-motion')")
-    # Y N Y Y becomes N Y Y Y at the top left for all three sizes.
+    # Y N Y Y becomes N Y Y Y at the top left on the board.
     page.evaluate(ONE_SWAP)
     page.locator("#board").press("Enter")
     page.keyboard.press("ArrowRight")
@@ -114,6 +113,6 @@ with sync_playwright() as playwright:
     smoke(browser, 1440, 900, False)
     smoke(browser, 390, 844, True)
     smoke(browser, 360, 740, True)
-    for size in [12, 11, 13]:
+    for size in [12]:
         keyboard_run(browser, size)
     browser.close()

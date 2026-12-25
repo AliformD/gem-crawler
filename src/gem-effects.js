@@ -22,7 +22,9 @@ function delayEnemy(){
 }
 
 function talentHeal(amount){
+  const before=player.hp;
   player.hp=Math.min(player.maxHp,player.hp+amount);
+  countHeal(before);
 }
 
 function applyRedGems(tally, dmgMult){
@@ -33,7 +35,7 @@ function applyRedGems(tally, dmgMult){
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
-  dmg += tally.R * (lasting.war_banner||0);
+  dmg += tally.R * (lasting.war_banner?.value||0);
   if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
   if(skillsTaken.has('w_vanguard'))talentShield(4);
   if(skillsTaken.has('bounty')&&combo>=2)player.gold+=3;
@@ -57,7 +59,7 @@ function applyRedGems(tally, dmgMult){
   score += dmg * 10;
 }
 
-function applyBlueGems(tally){
+function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
   const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
     + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
@@ -77,7 +79,7 @@ function applyBlueGems(tally){
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = (skillsTaken.has('t_blueatkbonus') ? 4 : 2) * tally.B;
+    const bd = Math.round((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) * tally.B * dmgMult);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
@@ -89,13 +91,15 @@ function applyGreenGems(tally){
   if(!tally.G) return;
   if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G);
   if(skillsTaken.has('s_fortress'))talentShield(6);
-  let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
+  let heal = tally.G * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal);
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
     const overflow = Math.max(0, player.hp + heal - player.maxHp);
     if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
   }
+  const before=player.hp;
   player.hp = Math.min(player.maxHp, player.hp + heal);
+  countHeal(before);
   // Each green gem removes one player poison stack
   if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - tally.G); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
   addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
@@ -106,8 +110,9 @@ function applyYellowGems(tally, mult){
   if(!tally.Y) return;
   let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
     + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
-    + tally.Y * metaGold;
+    + tally.Y * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
+    dealEnemyDmg(tally.Y * 2);
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
@@ -132,12 +137,13 @@ function applyYellowGems(tally, mult){
 function applyPurpleGems(tally, dmgMult){
   if(!tally.P) return;
   // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
-  let xp = (tally.P * 2 + tally.P * metaXp) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
+  let xp = (tally.P * 2 + tally.P * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(skillsTaken.has('a_flux'))talentMana(4);
-  if(classKey === 'arcanist' && skillsTaken.has('a_manaburn')){
-    dealEnemyDmg(tally.P * 2); addLog(`💜 Mana Burn: ${tally.P * 2} dmg`,'atk');
+  if(classKey === 'arcanist'){
+    const burn = Math.round(tally.P * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * dmgMult);
+    dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
   }
   player.xp += xp;
   if(typeof recordClassXP==='function')recordClassXP(xp);
@@ -202,13 +208,39 @@ function spreadContagion(r,c){
 
 // The first group in a combo pays normally. Each later one adds this much.
 const COMBO_STEP=.5;
-const LONG_COMBO=9;          // past this, each group adds only a tenth as much
 function comboBonus(){
   const steps=Math.max(0,combo-1),full=LONG_COMBO-1;
   return Math.round((1+Math.min(full,steps)*COMBO_STEP+Math.max(0,steps-full)*COMBO_STEP/10)*100)/100;
 }
 
-function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
+// What charged gems do on top of their color. Blood Gems triple the damage of
+// their own group, so here they only collect their price.
+function applyHeroGems(count,comboMult){
+  if(!count)return;
+  const gem=HERO_GEMS[classKey];
+  const {icon,name}=BP_DATA[gem.power];
+  if(gem.power==='blood'){
+    const price=count*BLOOD_PRICE;
+    const blocked=Math.min(pShield,price);
+    pShield-=blocked;
+    player.hp=Math.max(1,player.hp-(price-blocked));
+    addLog(`${icon} ${count} Blood Gems take ${price} of your ${blocked===price?'shield':'health'}.`,'warn');
+    return;
+  }
+  let powered=count;
+  if(gem.mana){
+    powered=Math.min(count,Math.floor(player.mp/gem.mana));
+    player.mp-=powered*gem.mana;
+  }
+  const damage=Math.round(powered*gem.damage*comboMult);
+  dealEnemyDmg(damage);
+  if(gem.shield)talentShield(gem.shield*count);
+  if(gem.gold)player.gold+=gem.gold*count;
+  if(gem.combo)addCombo(gem.combo*count);
+  addLog(`${icon} ${count} ${name}: ${damage} dmg`,'atk');
+}
+
+function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charged=0){
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
     spellChainBonus=false;
@@ -227,10 +259,14 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
   for(const [color,apply] of Object.entries(handlers)){
     const mult=comboMult*(color==='R'?focus:1);
     for(const group of groups){
-      if(group.color===color)apply({[color]:group.cells.length},mult*(group.shape?.mult??1));
+      if(group.color!==color)continue;
+      const glancing=color==='R'&&enemy.hardBones&&group.cells.length<4?.5:1;
+      const bloody=1+2*(group.charged||0)/group.cells.length;
+      apply({[color]:group.cells.length},mult*(group.shape?.mult??1)*glancing*bloody);
     }
     if(sweepTally[color])apply(sweepTally,mult);
   }
+  applyHeroGems(charged,comboMult);
   applyWhiteGems(tally,groups.some(group=>group.color==='N'&&group.cells.length>=4));
   applyWildGems  (tally);
   applyEggClear  (tally);
@@ -242,6 +278,11 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
     if(signatureCount&&skillsTaken.has('sanctum'))talentShield(6*signatureCount);
   }
+  if(bigMatch&&lasting.gem_heart){
+    talentHeal(lasting.gem_heart.value);
+    talentMana(lasting.gem_heart.value);
+  }
+  if(bigMatch&&lasting.ember_aura)dealEnemyDmg(lasting.ember_aura.value);
   if(bigMatch&&skillsTaken.has('ward'))talentShield(5);
   if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
   if(skillsTaken.has('mosaic')){
@@ -257,6 +298,12 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     for(const [r,c] of wildOrigins)spreadContagion(r,c);
   }
 
+  if(tally[enemy.feedsOn]&&enemy.hp>0){
+    const meal=Math.ceil(enemy.maxHp*enemy.feedHeal*tally[enemy.feedsOn]);
+    enemy.hp=Math.min(enemy.maxHp,enemy.hp+meal);
+    addLog(`${GEM_ICONS[enemy.feedsOn]} ${enemy.name} feeds and heals ${meal} HP.`,'warn');
+  }
+  if(groups.some(group=>group.color==='R'&&group.cells.length>=4))enemy.burned=true;
   applyMageShieldTracking(tally);
   // playSound removed — sound is called in resolveMatches where cascadeDepth is in scope
   updateUI();
@@ -268,6 +315,7 @@ function dealEnemyDmg(dmg){
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);
+  countDamage(dmg);
 }
 
 function checkEnemyDead(){

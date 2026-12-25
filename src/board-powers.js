@@ -10,6 +10,7 @@ function setPowerTarget(mode){
 // Entering target mode is free. Spend the charge only on a valid choice.
 function commitPowerTarget(){
   bpCharges[baState.mode]=0;
+  count('powers');
   setPowerTarget(null);
 }
 
@@ -32,6 +33,7 @@ function activateBP(id){
     const thresh=BP_DATA.rage.threshold;
     if((bpCharges.rage||0)<thresh)return;
     setPowerTarget(null);renderBoard();
+    count('powers');
     bpCharges.rage=0;frenzyReady=true;
     cardEffect('rage',{});playSound('attack');
     addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
@@ -41,18 +43,33 @@ function activateBP(id){
   if(id==='delete'){
     if(deletePurgeAvail<=0)return;
     setPowerTarget(null);
+    count('powers');
     deletePurgeAvail--;
-    let count={R:0,B:0,G:0,Y:0,P:0,N:0};
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(count[board[r][c]]!==undefined)count[board[r][c]]++;
-    let cols=[Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[0]];
-    if(skillsTaken.has('m_purge2'))cols.push(Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[1]);
+    let total={R:0,B:0,G:0,Y:0,P:0,N:0};
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const gem=baseGem(board[r][c]);if(total[gem]!==undefined)total[gem]++;}
+    let cols=[Object.entries(total).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[0]];
+    if(skillsTaken.has('m_purge2'))cols.push(Object.entries(total).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[1]);
     playSound('bomb');
     for(const col of cols){
       const cells=[];
-      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===col){cells.push([r,c]);board[r][c]=null;}
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(baseGem(board[r][c])===col){cells.push([r,c]);board[r][c]=null;}
       cardEffect('smash',{cells,color:col});
       addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
     }
+    settleAfterPower();return;
+  }
+  if(HERO_GEMS[classKey].power===id){
+    if((bpCharges[id]||0)<BP_DATA[id].threshold)return;
+    const {color}=classData;
+    const wild=color==='W';   // there are too few wild gems, so these are made from any color
+    const cells=looseGems(gem=>!isCharged(gem)&&(wild||gem===color)).slice(0,HERO_GEMS[classKey].count);
+    if(!cells.length){addLog('There are no gems of your color to charge.');return;}
+    setPowerTarget(null);
+    count('powers');
+    bpCharges[id]=0;
+    for(const [r,c] of cells)board[r][c]=color.toLowerCase();
+    cardEffect('paint',{cells,color});playSound('spell');
+    addLog(`${BP_DATA[id].icon} ${cells.length} gems became ${BP_DATA[id].name}!`,'shape');
     settleAfterPower();return;
   }
   if(baState.mode===id){
@@ -76,7 +93,7 @@ function handleBPTarget(r,c){
   }
   if(mode==='extend'){
     if(!baState.extSrc){
-      baState.extSrc=[r,c];addLog(`🔀 Source: ${GEM_ICONS[board[r][c]]} — click target (3-tile range)`,'sys');renderBoard();return;
+      baState.extSrc=[r,c];addLog(`🔀 Source: ${GEM_ICONS[baseGem(board[r][c])]} — click target (3-tile range)`,'sys');renderBoard();return;
     }
     const[sr,sc]=baState.extSrc;
     if(sr===r&&sc===c){baState.extSrc=null;renderBoard();return;}
@@ -85,9 +102,9 @@ function handleBPTarget(r,c){
     commitPowerTarget();updateBPUI();doSwap(sr,sc,r,c);return;
   }
   if(mode==='recolor'){
-    if(tile==='W'){addLog("Can't recolor that");return;}
+    if(baseGem(tile)==='W'){addLog("Can't recolor that");return;}
     const cols=['R','B','G','Y','P','N'];
-    board[r][c]=cols[(cols.indexOf(board[r][c])+1)%cols.length];
+    board[r][c]=cols[(cols.indexOf(baseGem(tile))+1)%cols.length];
     cardEffect('paint',{cells:[[r,c]],color:board[r][c]});playSound('spell');
     commitPowerTarget();addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();checkForDeadBoard();return;
   }

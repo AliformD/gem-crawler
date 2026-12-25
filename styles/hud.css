@@ -8,7 +8,7 @@
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
-  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 345px) / var(--columns,13) - var(--gap))));
+  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 372px) / var(--columns,13) - var(--gap))));
   --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 18px);
   padding:18px 16px;
   gap:16px;
@@ -59,15 +59,12 @@
 #vol-slider::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:#d1e7ff;border-radius:50%;box-shadow:0 0 8px #80bcff77}
 #vol-slider::-moz-range-thumb{background:var(--knob);border:none;border-radius:50%}
 
-#screen-game .turn-row{position:relative;width:100%;min-height:54px;gap:8px;padding:6px 10px;justify-content:flex-start;flex-wrap:nowrap}
+#screen-game .turn-row{position:relative;width:100%;min-height:60px;gap:10px;padding:6px 10px;justify-content:flex-start;flex-wrap:nowrap}
 .turn-row .turn-badge{padding:5px 10px;letter-spacing:.08em;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap}
-.move-pip{transform:rotate(45deg);border-radius:3px;background:#080e1b;border-color:#4b5871}
-.move-pip.used{background:linear-gradient(135deg,#d6fffb,#59efc2 47%,#1a9374 50%);border-color:#72dfbf}
-#move-hint{font:500 12px system-ui;color:var(--muted);margin-left:3px}
 #combo-disp{
-  display:grid;grid-template-columns:auto auto;gap:3px 10px;align-items:center;
-  margin-left:auto;padding:5px 10px;background:#0b1224;border:1px solid #394568;
-  border-radius:9px;letter-spacing:.12em;text-transform:uppercase;
+  display:grid;grid-template-columns:auto auto;gap:3px 6px;align-items:center;
+  margin-left:auto;padding:5px 8px;background:#0b1224;border:1px solid #394568;
+  border-radius:9px;letter-spacing:.06em;text-transform:uppercase;
   color:#bdcbe5;font:700 10px/1 system-ui;animation:none;
 }
 #combo-disp strong{font:700 22px/1 Georgia,serif;grid-column:2;grid-row:1/3;letter-spacing:0}
@@ -88,9 +85,6 @@
   outline-offset:-1px;background:#604b1c;box-shadow:0 0 9px 2px #ffb6359c;animation:mark-stone .95s ease-in-out infinite alternate}
 #board .smash-target:is(:hover,.cursor){outline:3px solid white;transform:scale(1.11)}
 @keyframes mark-stone{to{outline-color:#fffce2;box-shadow:0 0 12px 3px #ffb635b0}}
-.legend{gap:6px 13px;padding:3px;color:var(--muted)}
-#screen-game .leg{font-size:11px;color:var(--muted);gap:5px}
-.leg-dot{transform:rotate(45deg);width:7px;height:7px}
 
 #screen-game .card{padding:14px;min-width:0}
 #screen-game .card-title{
@@ -132,9 +126,6 @@
 .bf-xp{background:linear-gradient(90deg,#713cba,#d393ff)}
 .passive-hint{font:normal 12px/1.45 system-ui;color:#c2cee5}
 .relics:empty::before{content:"No relics yet";color:#acb9d2;font-size:12px}
-#screen-game .relic{background:#211f35;border:1px solid #776341;color:#ffdc96;font-size:12px;padding:4px 6px}
-.relic:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;bottom:115%;left:0;transform:none;background:#080e1e;border:1px solid #526382;
-  color:white;font:12px/1.5 system-ui;padding:8px;white-space:normal;width:155px;border-radius:6px;z-index:11;pointer-events:none}
 
 #screen-game :is(.ab-btn,.bp-btn){display:flex;align-items:center;font:600 13px/1.25 system-ui;
   min-height:39px;background:linear-gradient(#273655,#1b2743);border:1px solid #43567b;
@@ -168,7 +159,6 @@
   .top-bar .ts{padding:0 5px}
   .top-bar .ts .val{font-size:16px}
   .top-bar .ts .lbl{font-size:9px}
-  #move-hint{display:none}
 }
 @media (max-width:700px){
   #screen-game{--gs:min(40px,calc((100vw - 42px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
@@ -192,11 +182,8 @@
   #screen-game .passive-hint{font-size:11px}
   #screen-game .turn-row{padding:4px 7px;min-height:44px;gap:6px}
   .turn-row .turn-badge{font-size:10px;padding:4px 6px}
-  .move-pip{width:9px;height:9px}
   #combo-disp{padding:4px 7px;font-size:9px}
   #combo-disp strong{font-size:19px}
-  .legend{gap:5px 10px}
-  #screen-game .leg{font-size:10px}
   #screen-game .board-col{width:100%;flex:none}
   #screen-game .bp-btn,#screen-game .ab-btn{font-size:12px;padding:6px;min-height:42px}
   .top-bar svg{width:16px;height:16px}
@@ -221,3 +208,5 @@
 .portrait{width:90px;height:90px}
 #enemy-card.enemy-incoming .portrait::before{border-block-color:#ff7764;animation-duration:4s}
 @media(max-width:700px){.portrait{width:44px;height:44px}}
+.e-tip{font:500 12px/1.4 system-ui;color:#d6dcf3;text-align:center;margin:2px 0 8px}
+@media(max-width:700px){.e-tip{clear:both;font-size:11px;text-align:left;margin:4px 0}}

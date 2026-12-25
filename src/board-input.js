@@ -10,9 +10,9 @@ function clickGem(r,c){
   if(t==='S'||t==='K'||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
   if(enemy.mageShield&&!enemy.mageShieldOpen&&t==='S')return;
 
-  if(!selected){selected=[r,c];renderBoard();return;}
+  if(!selected){selected=[r,c];renderBoard();updateUI();return;}
   const[sr,sc]=selected;
-  if(sr===r&&sc===c){selected=null;renderBoard();return;}
+  if(sr===r&&sc===c){selected=null;renderBoard();updateUI();return;}
   const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
   const range=getSwapRange();
   if(dr>range||dc>range||(dr+dc===0)){selected=[r,c];renderBoard();return;}
@@ -36,6 +36,8 @@ async function doSwap(r1,c1,r2,c2){
     renderBoard();resolving=false;setTurn('your');addLog('No match — swap undone.');return;
   }
   movesLeft--;
+  startAction();
+  count('moves');
   // Convert any Shard gem that stayed on board (wasn't cleared) into a normal gem
   if(_orig1==='D'&&board[r2]&&board[r2][c2]==='D'){const b=['R','B','G','Y','P'];board[r2][c2]=b[Math.floor(Math.random()*5)];}
   if(_orig2==='D'&&board[r1]&&board[r1][c1]==='D'){const b=['R','B','G','Y','P'];board[r1][c1]=b[Math.floor(Math.random()*5)];}

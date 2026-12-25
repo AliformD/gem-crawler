@@ -11,13 +11,13 @@ function fixture(rows,refill=''){
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
-    UNLOCK_COMBO:25,cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
+    comboGrew(){},comboSaved:()=>false,lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
     enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
     bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
-    baState:{mode:null,extSrc:null},BP_DATA:{smash:{threshold:4}},GEM_ICONS:{},
+    baState:{mode:null,extSrc:null},...require('./data-fixture.cjs'),GEM_ICONS:{},
     document:{getElementById:()=>({children:[]})},
     randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
-    sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,
+    sleep:async()=>{},setTurn:noop,watchForStuck:noop,updateComboBadge:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,
     floatTxt:noop,showShape:noop,earnShards:n=>n,updateShardUI:noop,renderBoard:noop,renderAll:noop,
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
@@ -36,7 +36,7 @@ test('a gem that joins a vertical line to a horizontal line clears both',async()
   const game=fixture(['.G...','.G...','.G...','GB...','GGGG.']);
   await game.doSwap(3,0,3,1);
   assert.deepEqual(waves(game),[[['G',8,'T-SHAPE']]]);
-  assert.equal(game.combo,1);
+  assert.equal(game.combo,2);
 });
 
 const shapes=[
@@ -99,7 +99,7 @@ test('Smash Stone and Purge clear what their falling gems complete, for no move'
     assert.equal(smash.resolving,true);
     await settled();
     assert.deepEqual(waves(smash),[[['G',3,null]]]);
-    assert.equal(smash.combo,combo&&combo+1);
+    assert.equal(smash.combo,combo+.25);
     assert.equal(smash.movesLeft,3);
     assert.equal(smash.resolving,false);
   }
@@ -128,4 +128,15 @@ test('no finished line is left behind, on every board size',async()=>{
     }
     assert.ok(played>10,`only ${played} swaps matched at ${size}`);
   }
+});
+
+test('charged gems match as their own color and are counted once',async()=>{
+  const game=fixture(['rRrR','SSSS']);
+  const seen=[];
+  game.applyEffects=(tally,groups,swept,big,wild,charged)=>seen.push([{...tally},groups[0].charged,charged]);
+  await game.resolveMatches(game.findMatchGroups());
+  assert.deepEqual(JSON.parse(JSON.stringify(seen)),[[{R:4},2,2]]);
+  const prism=fixture(['RwB','RSB']);
+  assert.equal(prism.findMatchGroups(1).length,0);
+  assert.equal(fixture(['RwR']).findMatchGroups().length,1);
 });

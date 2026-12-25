@@ -25,16 +25,17 @@ def check(browser, width, mobile):
 
     # Play a hero card. On a phone the first tap only explains it.
     page.locator('.map-node.open').first.click()
-    page.evaluate('player.mp=18;enemy.hp=enemy.maxHp=100;updateUI()')
+    page.evaluate("player.mp=18;enemy.hp=enemy.maxHp=100;hand=[newCard('heavy_strike'),newCard('mend')];updateUI()")
     card = page.locator('.hand-card[data-card=heavy_strike]')
     card.tap() if mobile else card.click()
     if mobile:
         assert page.evaluate('enemy.hp') == 100
         expect(page.locator('#hand-hint')).to_contain_text('Heavy Strike')
         card.tap()
-    page.wait_for_function('enemy.hp===83 && !resolving')
+    page.wait_for_function('enemy.hp===87 && !resolving')
     assert page.evaluate('player.mp===10 && movesLeft===3 && combo===0')
-    expect(page.locator('.hand-card[data-card=heavy_strike]')).to_have_class('hand-card used blocked')
+    expect(page.locator('.hand-card')).to_have_count(1)
+    expect(page.locator('#used-pile b')).to_have_text('1')
 
     # Win, take a reward and come back to the saved run after a reload.
     page.evaluate('enemy.hp=0;checkEnemyDead()')
@@ -82,7 +83,7 @@ def check(browser, width, mobile):
     assert page.evaluate("[classKey,world,floor,player.level,metaAtk,overlayMode].join()") == 'templar,3,8,5,1,'
     page.locator('.map-node.open').first.click()
     page.keyboard.press('Escape')
-    page.locator('#dev-details summary').click()
+    page.locator('#dev-tab').click()
     page.get_by_role('button', name='+100 gold').click()
     assert page.evaluate('player.gold') >= 100
     page.keyboard.press('Escape')

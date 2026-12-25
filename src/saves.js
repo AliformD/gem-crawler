@@ -10,17 +10,19 @@ function foeById(id){
 }
 
 function saveRun(){
+  countGold();
+  best('bestRow',(world-1)*15+(currentNodeId===null?1:mapData.nodes[currentNodeId].layer+1));
   profile.run={
     hero:classKey,world,score,killCount,currentNodeId,runShardPay,shardChange,
     player:{...player},
     startShards:runStartShards,startXP:runStartXP,shardsSince:0,
     // Foes are looked up again by id, and a shop is never reopened.
-    nodes:mapData.nodes.map(({foe,stock,event,...node})=>node),
+    nodes:mapData.nodes.map(({foe,stock,event,loot,...node})=>node),
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
-    deck,classCards:classCards.map(({id,up})=>({id,up})),
+    deck,classCards,bag,campBoost,campRow,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
-    supplies:pendingConsumables,found:heroesFound
+    supplies:pendingConsumables,found:heroesFound,stats:runStats
   };
   saveMeta();
 }
@@ -37,7 +39,16 @@ function resumeRun(){
   resetRun(saved.hero);
   ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
+  // Saves from step 2 only knew plain and upgraded cards.
+  for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
+  bag=saved.bag??[];
+  campBoost=saved.campBoost??{};
+  // An older save has no time to catch up on.
+  campRow=saved.campRow??(currentNodeId===null?-1:saved.nodes[currentNodeId].layer);
+  applyBoosts();
   player=saved.player;
+  runStats=saved.stats??{};
+  lastGold=player.gold;
   runStartShards=saved.startShards;
   runStartXP=saved.startXP;
   skillsTaken=new Set(saved.skills);
@@ -88,6 +99,7 @@ function showSaves(){
       buttons.append(button);
     };
     if(!current&&!broken)add(save?'Load':'Start new',()=>openProfile(slot,false),'main');
+    if(save)add('Career',()=>showCareer(current?profile:save,`Save ${slot+1} career`));
     if(!current&&!broken)add('Copy my game here',()=>{
       if(save&&!confirm(`Replace Save ${slot+1} with a copy of the game you are playing?`))return;
       remember(key,JSON.stringify(profile));

@@ -2,24 +2,34 @@
 // ═══════════════════════════════════════════════════════
 //  HAND AND DECK SCREENS
 // ═══════════════════════════════════════════════════════
-const KIND_NAMES={attack:'Attack',guard:'Guard',heal:'Heal',board:'Board',trick:'Trick',lasting:'Lasting'};
+// Players only need two types. The kind just picks the color of the frame.
+const cardType=card=>CARDS[card.id].kind==='lasting'?'Lasting':'Instant';
+const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX_RANK}">${'★'.repeat(card.rank)}<i>${'★'.repeat(MAX_RANK-card.rank)}</i></span>`;
+function lastingNote(card){
+  if(cardType(card)==='Instant')return '';
+  const turns=cardTurns(card);
+  return turns?` Lasts ${turns} turns.`:' Lasts until used.';
+}
 
 function cardFace(card){
   const info=CARDS[card.id];
   return `<span class="card-cost" title="Mana">${cardCost(card)}</span>
-    <span class="card-art" aria-hidden="true">${info.icon}</span>
-    <span class="card-name">${info.name}${card.up?'+':''}</span>
-    <span class="card-text">${cardText(card)}</span>
-    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':''}${KIND_NAMES[info.kind]}</span>`;
+    <span class="card-art" aria-hidden="true">${itemArt(info)}</span>
+    <span class="card-name">${info.name}</span>${rankStars(card)}
+    <span class="card-text">${cardText(card)}${lastingNote(card)}</span>
+    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
-const HAND_HELP='Cards cost mana, not moves. Your 4 hero cards come back every turn.';
+const HAND_HELP='Playing a card is free: it costs mana, never a move. You draw one each time the enemy attacks.';
 let previewedCard=null;   // tapped once on a touch screen, waiting for a second tap
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
   if(!hint)return;
-  const reason=card&&cardBlocked(card);
-  hint.textContent=card?`${CARDS[card.id].name}: ${cardText(card)}${reason?' ('+reason+')':''}`:HAND_HELP;
+  if(!card){hint.textContent=HAND_HELP;return;}
+  const info=CARDS[card.id];
+  const reason=cardBlocked(card);
+  const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost()*100)/100}.`:'';
+  hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${reason?` (${reason})`:''}`;
 }
 
 function renderHand(){
@@ -27,42 +37,40 @@ function renderHand(){
   if(!row||!classData)return;
   // updateUI runs many times per match. Rebuilding only on a real change keeps
   // the card under the pointer or keyboard focus in place.
-  const cards=[...classCards,...hand];
-  const look=JSON.stringify([cards.map(card=>[card.id,card.up,card.used,cardCost(card),cardBlocked(card)]),
-    drawPile.length,discardPile.length,lasting,metaAtk]);
+  const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card)]),
+    drawPile.length,discardPile.length,lasting,metaAtk,combo]);
   if(row.dataset.look===look)return;
   row.dataset.look=look;
-  if(!cards.includes(previewedCard)||previewedCard.used)previewedCard=null;
+  if(!hand.includes(previewedCard))previewedCard=null;
   const focused=[...row.querySelectorAll('button')].indexOf(document.activeElement);
-  row.innerHTML='';
-  const groups=[['Hero cards',classCards],['Drawn cards',hand]];
-  for(const [name,cards] of groups){
-    const group=document.createElement('div');
-    group.className='hand-group';
-    group.setAttribute('aria-label',name);
-    group.setAttribute('role','group');
-    for(const card of cards)group.appendChild(handCard(card));
-    row.appendChild(group);
-  }
-  const count=document.getElementById('pile-count');
-  if(count)count.textContent=`Deck ${drawPile.length} · Used ${discardPile.length}`;
+  row.replaceChildren(...hand.map(handCard));
+  if(!hand.length)row.innerHTML='<p class="empty-hand">No cards in hand. You draw one when the enemy attacks.</p>';
+  drawPileInto('draw-pile','Deck',drawPile.length);
+  drawPileInto('used-pile','Used',discardPile.length);
   const table=document.getElementById('in-play');
-  if(table)table.innerHTML=Object.entries(lasting).map(([id,value])=>
-    `<span title="${CARDS[id].text(value)}">${CARDS[id].icon} ${CARDS[id].name}</span>`).join('');
+  if(table)table.innerHTML=Object.entries(lasting).map(([id,{value,turns}])=>
+    `<span data-tip="${CARDS[id].name}|${CARDS[id].text(value)}">${itemArt(CARDS[id])} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):'until used'}</b></span>`).join('');
   setHandHint();
-  if(focused>=0)row.querySelectorAll('button')[Math.min(focused,cards.length-1)]?.focus();
+  if(focused>=0)row.querySelectorAll('button')[Math.min(focused,hand.length-1)]?.focus();
+}
+function drawPileInto(id,name,count){
+  const pile=document.getElementById(id);
+  if(!pile)return;
+  pile.style.setProperty('--stack',Math.min(4,count));
+  pile.classList.toggle('empty',!count);
+  pile.innerHTML=`<b>${count}</b><small>${name}</small>`;
 }
 function handCard(card){
   const info=CARDS[card.id];
   const tile=document.createElement('button');
   const blocked=cardBlocked(card);
-  tile.className='hand-card'+(card.used?' used':'')+(blocked?' blocked':'')+(card.fresh?' dealt':'')+(card===previewedCard?' preview':'');
+  tile.className='hand-card'+(blocked?' blocked':'')+(card.fresh?' dealt':'')+(card===previewedCard?' preview':'');
   card.fresh=false;
   tile.dataset.kind=info.kind;
   tile.dataset.card=card.id;
-  tile.setAttribute('aria-label',`${info.name}, ${cardCost(card)} mana. ${cardText(card)} ${blocked}`);
-  tile.innerHTML=`<span class="card-cost">${cardCost(card)}</span><span class="card-art" aria-hidden="true">${info.icon}</span>
-    <span class="card-name">${info.name}${card.up?'+':''}</span>`;
+  tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardText(card)}${lastingNote(card)} ${blocked}`);
+  tile.innerHTML=`<span class="card-cost">${cardCost(card)}</span><span class="card-art" aria-hidden="true">${itemArt(info)}</span>
+    <span class="card-name">${info.name}</span>${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
   let touch=false;
@@ -88,19 +96,20 @@ function showDeckScreen(mode,onDone){
   const upgrade=mode==='upgrade';
   const titles={view:'Your Cards',sell:'Sell a Card',upgrade:'Upgrade a Card'};
   const texts={
-    view:'Hero cards are always in your hand. The others are drawn during a fight.',
-    sell:'A smaller deck shows you your best cards more often. Hero cards can\'t be sold.',
-    upgrade:'Pick one card to make stronger for the rest of this run.'
+    view:'These are shuffled at the start of every fight. You draw one each time the enemy attacks.',
+    sell:'A smaller deck brings back your best cards sooner. Hero cards can\'t be sold.',
+    upgrade:`You have ${holding('ink')} Arcane Ink. ${classData.name} cards keep their rank forever and cost more ink each time. Other cards keep it for this run.`
   };
   const grid=openScreen({mode:'deck',scene:upgrade?'rest':mode==='sell'?'shop':'deck',
     title:titles[mode],text:texts[mode],button:'Back'});
   afterDeck=onDone;
-  const cards=mode==='sell'?deck:[...classCards,...deck].filter(card=>!upgrade||!card.up);
-  if(!cards.length)screenText(mode==='sell'?'You have no cards left to sell.':'Every card is already upgraded.');
+  const cards=mode==='sell'?deck:[...classCards,...deck].filter(card=>!upgrade||card.rank<MAX_RANK);
+  if(!cards.length)screenText(mode==='sell'?'You have no cards left to sell.':'Every card has reached its top rank.');
   for(const card of cards){
-    const after={...card,up:true};
-    const sale=CARD_SALE[CARDS[card.id].rarity]+(card.up?4:0);
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`Now: ${cardText(card)}`:''});
+    const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
+    const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${inkPrice(card)} ink · Now: ${cardText(card)}`:''});
+    if(upgrade&&inkPrice(card)>holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{
       if(overlayMode!=='deck')return;
@@ -111,7 +120,8 @@ function showDeckScreen(mode,onDone){
         playSound('gold');
         showDeckScreen(mode,onDone);
       }else{
-        card.up=true;
+        if(inkPrice(card)>holding('ink'))return;
+        raiseRank(card);
         playSound('shape');
         overlayMode='';
         onDone(card);

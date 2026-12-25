@@ -123,7 +123,10 @@ const DEV_ACTIONS=[
   ['🪙 +100 gold',()=>{player.gold+=100;}],
   ['⬆️ Level up',()=>{player.xp=player.xpNext;checkLevelUp();}],
   ['🃏 Random card',()=>{deck.push(...randomCards(1));}],
+  ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
+  ['⛺ Camp supplies',()=>{const place=camp();place.wood+=40;place.stone+=40;for(const color in place.gems)place.gems[color]+=20;}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
+  ['✨ Learn hero gems',()=>{skillsTaken.add('hero_gems');applySkill('hero_gems');buildBPList();}],
   ['💪 Random relic',()=>{
     const relic=pickOne(allRelics().filter(item=>!relics.some(owned=>owned.id===item.id)));
     if(relic)equipRelic(relic);

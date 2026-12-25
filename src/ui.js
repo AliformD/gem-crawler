@@ -20,7 +20,8 @@ function renderBoard(){
       g.dataset.t='S'; g.style.opacity='0'; g.onclick=()=>{};
       el.appendChild(g); continue;
     }
-    g.dataset.t=(typeof t==='object') ? t.type : t;
+    g.dataset.t=(typeof t==='object') ? t.type : baseGem(t);
+    if(isCharged(t))g.dataset.charged='';
     // special tile rendering
     if(typeof t==='object'&&t.special==='egg'){
       g.dataset.t='Y'; // eggs look like yellow/golden
@@ -31,14 +32,14 @@ function renderBoard(){
       timerEl.textContent=t.counter;
       g.appendChild(timerEl);
     } else {
-      g.textContent = (t && GEM_ICONS[t]) || '?';
+      g.textContent = isCharged(t) ? BP_DATA[HERO_GEMS[classKey].power].icon : GEM_ICONS[t] || '?';
     }
     // Mage shield highlight on matching gems
-    if(enemy.mageShield&&!enemy.mageShieldOpen&&t===enemy.mageShieldColor){
+    if(enemy.mageShield&&!enemy.mageShieldOpen&&baseGem(t)===enemy.mageShieldColor){
       const overlay=document.createElement('div');
       overlay.className='mage-shield-gem';
-      overlay.style.background=gemColorCSS(t)+'44';
-      overlay.style.border='1px solid '+gemColorHex(t);
+      overlay.style.background=gemColorCSS(baseGem(t))+'44';
+      overlay.style.border='1px solid '+gemColorHex(baseGem(t));
       g.appendChild(overlay);
     }
     // selection
@@ -98,18 +99,46 @@ function renderEnemyPortrait(e){
   document.getElementById('e-hp-bar').parentElement.removeAttribute('aria-valuenow');
 }
 
+// ── TURN TRACK ───────────────────────────────────────
+// Everything counts in moves, because moves are all the player controls.
+const movesUntilAttack=()=>Math.max(1,movesLeft)+3*(Math.max(1,enemy.timer)-1);
+const countMoves=count=>count===1?'1 move':count+' moves';
+function renderTurnTrack(damage){
+  const track=document.getElementById('turn-track');
+  const total=movesUntilAttack();
+  const mine=document.getElementById('turn-badge').classList.contains('your');
+  // One gem per move, in groups that end with the enemy's turn.
+  let html='';
+  for(let i=0;i<total;i++){
+    if(i&&i>=movesLeft&&(i-movesLeft)%3===0)html+='<span class="turn-gap" data-tip="Enemy turn|The enemy acts here, but does not attack yet."></span>';
+    html+=`<i class="${i===0&&mine?'next':''}"></i>`;
+  }
+  track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}. You draw a card.">${art('wins')} ${damage}</b>`;
+  track.classList.toggle('danger',total===1);
+  track.classList.toggle('long',total>6);
+  track.classList.toggle('spending',!!selected);
+  document.getElementById('turn-note').textContent=!mine?'':total===1?'Your next move sets off the attack!':
+    `${countMoves(total)} until it attacks`;
+}
+
 function updateUI(){
   if(!enemy)return;   // a loaded run has no fight on screen yet
   updateComboBadge();
+  countGold();
+  checkAchievements();
+  renderBag(document.getElementById('bag'));
+  document.getElementById('save-log').hidden=!devMode;
   const e=enemy;
   // enemy
   renderEnemyPortrait(e);
   document.getElementById('e-name').textContent=e.name;
   document.getElementById('e-type').textContent=e.type+(e.berserkTriggered?' 🔥':'');
+  document.getElementById('e-tip').textContent=foeTip(e);
   const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
   const _prev=e.weakenTurns>0?Math.floor(e.atk*0.6):e.atk;
   const _wk=e.weakenTurns>0?' <span style="color:#9080ff;font-size:.75em">(weakened)</span>':'';
-  document.getElementById('e-intent').innerHTML=`${e.berserkTriggered?'💥':'⚔️'} Attacks in <span style="color:${tc};font-weight:700">${e.timer}</span> · <span style="color:#ff7070;font-weight:700">${_prev} dmg</span>${_wk}`;
+  document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}</span> in <span style="color:${tc};font-weight:700">${countMoves(movesUntilAttack())}</span>${_wk}`;
+  renderTurnTrack(_prev);
   setBar('e-hp-bar','e-hp-v',e.hp,e.maxHp);
   // enemy armored shield
   const eshWrap=document.getElementById('e-sh-wrap');
@@ -130,7 +159,8 @@ function updateUI(){
   document.getElementById('enemy-card').classList.toggle('enemy-incoming',e.timer<=1);
   // enemy poison
   const pd=document.getElementById('e-poison-disp');
-  if(poisonStacks>0){pd.style.display='block';document.getElementById('e-poison-v').textContent=poisonStacks;document.getElementById('e-poison-dmg').textContent=poisonStacks*2;}
+  const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
+  if(venom>0){pd.style.display='block';document.getElementById('e-poison-dmg').textContent=venom;}
   else pd.style.display='none';
   // colossus warn
   const cw=document.getElementById('colossus-warn');
@@ -150,7 +180,7 @@ function updateUI(){
   document.getElementById('t-lvl').textContent=player.level;
   document.getElementById('t-score').textContent=score.toLocaleString();
   const tk=document.getElementById('t-kills');if(tk)tk.textContent=killCount;
-  document.getElementById('p-class-badge').textContent=classData.badge;
+  document.getElementById('p-class-badge').innerHTML=`${art(classKey)} ${classData.name}`;
   // passive hint
   let ph='';
   if(classKey==='warlord'){const _ft=skillsTaken.has('w_frenzy2')?3:4,_rem=_ft-(frenzyCount%_ft);ph=frenzyReady?'😤 FRENZY READY - next ⚔️ match ×3 dmg!':`Frenzy: ${_rem} more ⚔️ match${_rem===1?'':'es'} → ×3 dmg`;}
@@ -165,9 +195,6 @@ function updateUI(){
   deb.innerHTML='';
   if(playerPoison>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4ecb71';d.textContent=`🤢 Poisoned: ${playerPoison} stacks (${playerPoison} HP/turn)`;deb.appendChild(d);}
   if(manaDrainTurns>0){const d=document.createElement('div');d.className='poison-badge';d.style.color='#4a9eff';d.textContent=`🐟 Mana Drain: ${manaDrainTurns} turns remaining`;deb.appendChild(d);}
-  document.getElementById('move-hint').textContent=movesLeft+' move'+(movesLeft===1?'':'s')+' left';
-  // move pips
-  for(let i=0;i<3;i++){const p=document.getElementById('mp'+i);if(p)p.className='move-pip'+(i<movesLeft?' used':'');}
   // bp charges
   updateBPUI();
   renderHand();
@@ -184,7 +211,7 @@ function updateShardUI(){
 function heroKit(key){
   const power=BP_DATA[CLASSES[key].startPower];
   const cards=Object.values(CARDS).filter(card=>card.hero===key);
-  return `${power.icon} ${power.name}<br>${cards.map(card=>`<span title="${card.name}">${card.icon}</span>`).join(' ')}`;
+  return [power,...cards].map(item=>`<span class="kit-tile" title="${item.name}">${itemArt(item)}</span>`).join('');
 }
 
 function updateClassCards(){
@@ -193,6 +220,7 @@ function updateClassCards(){
     const card=document.querySelector(`.cc[data-c="${hero.color}"]`);
     const locked=!isHeroUnlocked(key);
     card.setAttribute('aria-disabled',String(locked));
+    card.querySelector('.cc-icon').innerHTML=art(key);
     card.querySelector('.cc-kit').innerHTML=heroKit(key);
     const info=card.querySelector('.hero-progress');
     if(locked){
@@ -263,7 +291,7 @@ function showMetaScreen(key=classKey){
     const card=document.createElement('button');
     card.className='hero-upgrade';
     card.disabled=hero.shards<cost;
-    card.innerHTML=`<strong>${upg.icon} ${upg.name} · ${level}</strong>
+    card.innerHTML=`<strong>${itemArt(upg)} ${upg.name} · ${level}</strong>
       <span>${upg.desc}</span><b>${card.disabled?'Cost':'Buy'} · ${cost} 💎</b>`;
     card.onclick=()=>{
       spendShards(key,upg.id);
@@ -334,8 +362,8 @@ function buildBPList(){
     const lbl=document.createElement('div');lbl.className='bp-label';
     const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
     chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
-    lbl.innerHTML=`${bp.icon} ${bp.name}`;lbl.appendChild(chargeSpan);
-    btn.appendChild(lbl);btn.appendChild(prog);btn.title=bp.desc;btn.setAttribute("aria-description",bp.desc);
+    lbl.innerHTML=`<span>${itemArt(bp)} ${bp.name}</span>`;lbl.appendChild(chargeSpan);
+    btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':'Free: it never uses a move.'}`;btn.setAttribute("aria-description",bp.desc);
     el.appendChild(btn);
   }
   updateBPUI();

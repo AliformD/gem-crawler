@@ -54,9 +54,9 @@ def check(browser, width, mobile, offline):
     expect(page.locator('#combo-value')).to_have_text('×1')
     page.locator('#vol-slider').press('ArrowRight')
     press('#mute')
-    assert page.evaluate('masterVol === 0')
+    assert page.evaluate('volumes.master === 0')
     press('#mute')
-    assert page.evaluate('masterVol === .41')
+    assert page.evaluate('volumes.master === .41')
     page.evaluate('bpCharges.smash=4;updateBPUI()')
     press('#bp-smash')
     count = page.locator('.gem[data-t=S]').count()
@@ -75,6 +75,7 @@ def check(browser, width, mobile, offline):
         board[0].splice(0,5,...'RSGGS');
         board[1].splice(0,5,...'BRRRG');
         randGem=()=>'S';
+        combo=0;updateComboBadge();   // the cascade above may have left one
         renderBoard();
         window.bursts=0;
         new MutationObserver(records=>{
@@ -84,8 +85,8 @@ def check(browser, width, mobile, offline):
     }""")
     press('#cell-0-0')
     press('#cell-1-0')
-    expect(page.locator('#combo-value')).to_have_text('×1.5')
-    assert page.evaluate('combo===2 && movesLeft===2')
+    expect(page.locator('#combo-value')).to_have_text('×1.13')
+    assert page.evaluate('combo===1.25 && movesLeft===2')
     page.wait_for_function('!resolving')
     assert page.evaluate('bursts') == (0 if mobile else 2)
     assert not page.locator('.clear-effects').count()

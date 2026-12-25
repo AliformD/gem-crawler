@@ -4,6 +4,14 @@
 // ═══════════════════════════════════════════════════════
 function schedulePlayerDeath(){
   if(transitioning)return;
+  if(lasting.last_stand){
+    retireCard('last_stand');
+    player.hp=1;
+    addLog('🪽 Last Stand! You stay alive with 1 health.','heal');
+    floatTxt('LAST STAND!','#ffe28c');
+    updateUI();
+    return;
+  }
   transitioning=true;
   resolving=false;
   clearTimeout(stuckTimer);
@@ -23,8 +31,9 @@ async function enemyTurn(){
     addLog(`💢 ${enemy.name} BERSERK! ATK +${enemy.berserkBonus}!`,'shape');
   }
   // poison tick on enemy
-  if(poisonStacks>0){
-    enemy.hp-=poisonStacks*2;addLog(`☠️ Poison: -${poisonStacks*2} HP to enemy`,'atk');
+  const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
+  if(venom>0){
+    enemy.hp-=venom;countDamage(venom);addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
     if(enemy.hp<=0){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
       (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
@@ -65,6 +74,15 @@ async function enemyTurn(){
       addLog(`🗿 ${enemy.name} heals for ${healAmt} HP!`,'warn');floatTxt(`+${healAmt} HP!`,'#4ecb71');
     }
   }
+  // Forest Troll: a big red group keeps its wounds open for one turn
+  if(enemy.regrow){
+    const heal=Math.floor(enemy.maxHp*enemy.regrow);
+    if(!enemy.burned&&enemy.hp<enemy.maxHp){
+      enemy.hp=Math.min(enemy.maxHp,enemy.hp+heal);
+      addLog(`🧌 ${enemy.name} heals ${heal} HP. A red group of 4 or more would stop it.`,'warn');
+    }
+    enemy.burned=false;
+  }
   // Count this turn before expiring Weaken, even if no attack is due.
   const weakened=enemy.weakenTurns>0;
   if(weakened)enemy.weakenTurns--;
@@ -75,6 +93,7 @@ async function enemyTurn(){
   if(enemy.timer<=0){
     let dmg=enemy.atk;
     if(weakened)dmg=Math.floor(dmg*0.6);
+    if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
     // Poison Lizard: apply player poison
     if(enemy.id==='lizard'||enemy.poisonPlayer){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
@@ -94,26 +113,43 @@ async function enemyTurn(){
         const sd=skillsTaken.has('s_shieldburst')?absorbed*2:absorbed;
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
-      pShield-=absorbed;dmg-=absorbed;
+      pShield-=absorbed;dmg-=absorbed;count('blocked',absorbed);
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
-    if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(cardDamage(lasting.thorn_coat));
+    if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
+      count('hurt',dmg);
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
       flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      if(enemy.steals){
+        const taken=Math.min(player.gold,enemy.steals);
+        player.gold-=taken;
+        enemy.stolen=(enemy.stolen||0)+taken;
+        if(taken)addLog(`🐀 ${enemy.name} steals ${taken} gold! Beat it to win back double.`,'warn');
+      }
+      if(enemy.drinks){
+        enemy.hp=Math.min(enemy.maxHp,enemy.hp+dmg);
+        addLog(`🧛 ${enemy.name} drinks ${dmg} HP!`,'warn');
+      }
+      if(enemy.bolder){
+        enemy.atk=Math.ceil(enemy.atk*(1+enemy.bolder));
+        addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
+      }
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
     } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
+    drawAfterHit();
   }
   // player poison tick
   if(playerPoison>0){
     player.hp=Math.max(0,player.hp-playerPoison);
+    count('hurt',playerPoison);
     playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
     addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
     if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);

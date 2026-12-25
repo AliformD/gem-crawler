@@ -17,41 +17,83 @@ function gameDelay(callback,remaining){
   const step={callback,remaining};
   pendingSteps.add(step);
   if(!gameMenu.open)armStep(step);
+  return step;
+}
+function cancelStep(step){
+  clearTimeout(step.timer);
+  pendingSteps.delete(step);
 }
 
-const menuVolume=menuElement('menu-volume');
-const particles=menuElement('particles');
-function syncPreferences(){
-  menuVolume.value=volumeSlider.value;
-  menuElement('volume-label').value=volumeSlider.value+'%';
-  document.documentElement.classList.toggle('no-particles',!particles.checked);
-  particles.disabled=motion.checked;
+// ── SETTINGS ─────────────────────────────────────────
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true};
+const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
+const SWITCHES=['motion','shake','hints'];
+function applyPreferences(){
+  changeVolume(preferences.volume);
+  for(const [id,group] of Object.entries(SLIDERS)){
+    if(group!=='master')setVolume(group,preferences[id]/100);
+    menuElement(`set-${id}`).value=preferences[id];
+    menuElement(`set-${id}-value`).value=preferences[id]+'%';
+  }
+  for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).checked=preferences[id];
+  menuElement('set-graphics').value=preferences.graphics;
+  const page=document.documentElement.classList;
+  page.toggle('no-particles',preferences.graphics==='low');
+  page.toggle('low-graphics',preferences.graphics==='low');
+  applyMotion();
 }
 function savePreferences(){
-  syncPreferences();
-  const preferences={volume:Number(volumeSlider.value),particles:particles.checked,
-    motion:motion.checked,board:sizePicker.value};
+  applyPreferences();
   try{localStorage.setItem('gc_settings',JSON.stringify(preferences));}
   catch{/* Settings still apply for this session. */}
 }
 try{
-  const prefs=JSON.parse(localStorage.getItem('gc_settings')||'{}');
-  if(Number.isFinite(prefs.volume))changeVolume(prefs.volume);
-  if(typeof prefs.motion==='boolean')motion.checked=prefs.motion;
-  if(typeof prefs.particles==='boolean')particles.checked=prefs.particles;
-  // Older saves kept a size the player may never have picked, so start at 12.
-  if(['11','12','13'].includes(prefs.board))sizePicker.value=prefs.board;
-}catch{/* Use the browser defaults. */}
-applyMotion();
-resizeBoard();
-syncPreferences();
-menuVolume.oninput=()=>{
-  changeVolume(Number(menuVolume.value));
+  const saved=JSON.parse(localStorage.getItem('gc_settings')||'{}');
+  if(saved.particles===false)saved.graphics='low';   // the old particles switch
+  for(const [id,value] of Object.entries(preferences)){
+    if(typeof saved[id]===typeof value&&(id!=='graphics'||['high','medium','low'].includes(saved[id])))preferences[id]=saved[id];
+  }
+}catch{/* Use the defaults. */}
+applyPreferences();
+for(const id of Object.keys(SLIDERS))menuElement(`set-${id}`).oninput=event=>{
+  preferences[id]=Number(event.target.value);
   savePreferences();
 };
-volumeSlider.addEventListener('input',savePreferences);
-muteButton.addEventListener('click',savePreferences);
-for(const input of [motion,particles,sizePicker])input.addEventListener('change',savePreferences);
+for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).onchange=event=>{
+  preferences[id]=event.target.checked;
+  savePreferences();
+};
+menuElement('set-graphics').onchange=event=>{
+  preferences.graphics=event.target.value;
+  savePreferences();
+};
+// The small volume control in a fight changes the same master volume.
+function keepSliderVolume(){
+  preferences.volume=Number(volumeSlider.value);
+  savePreferences();
+}
+volumeSlider.addEventListener('input',keepSliderVolume);
+muteButton.addEventListener('click',keepSliderVolume);
+
+// ── PAUSE MENU ───────────────────────────────────────
+function showMenuTab(name){
+  for(const button of gameMenu.querySelectorAll('[data-tab]'))button.setAttribute('aria-selected',String(button.dataset.tab===name));
+  for(const panel of gameMenu.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
+}
+for(const button of gameMenu.querySelectorAll('[data-tab]'))button.onclick=()=>showMenuTab(button.dataset.tab);
+
+const buildCard=(item,tone,note='')=>`<div class="build-card" data-tone="${tone}"><span>${itemArt(item)}</span>
+  <div><strong>${item.name}</strong><p>${item.desc}</p>${note}</div></div>`;
+function renderBuild(){
+  renderHeroPanel(menuElement('menu-hero'));
+  const next=nextTalentLevel();
+  const group=(title,cards,empty)=>`<h3>${title}</h3><div class="build-grid">${cards.join('')||`<p class="build-empty">${empty}</p>`}</div>`;
+  menuElement('menu-build').innerHTML=
+    group('Talents',learnedTalents().map(talent=>buildCard(talent,'talent')),'You have not learned a talent yet.')+
+    (next?`<p class="build-next">Next talent at level ${next}</p>`:'')+
+    group('Relics',relics.map(relic=>buildCard(relic,'relic')),'You have not found a relic yet.')+
+    group('Board powers',[...bpUnlocked].map(id=>buildCard(BP_DATA[id],'power')),'');
+}
 
 function showLeavePrompt(confirming){
   menuElement('confirm-leave').hidden=!confirming;
@@ -69,40 +111,27 @@ function openGameMenu(){
   document.documentElement.classList.add('paused');
   menuElement('menu-heading').textContent=atTitle?'Settings':'Run paused';
   menuElement('resume').textContent=atTitle?'Done':'Resume';
-  menuElement('board-setting').hidden=!atTitle;
   menuElement('leave-run').hidden=menuElement('save-quit').hidden=atTitle;
   menuElement('dev-setting').hidden=!atTitle;
   menuElement('dev-mode').checked=devMode;
-  menuElement('dev-details').hidden=atTitle||!devMode;
+  menuElement('dev-tab').hidden=atTitle||!devMode;
   // The run is saved on the map, so a fight left early starts over.
   const onMap=menuElement('screen-map').classList.contains('active');
   menuElement('save-quit').textContent=onMap?'Save and quit':'Save and quit (this stop starts over)';
-  menuElement('build-details').hidden=atTitle;
-  menuElement('build-details').open=false;
-  menuElement('menu-stats').textContent=atTitle?'':[
-    classData.name,'World '+world,'Row '+floor,'Level '+player.level,
-    player.gold+' gold',gcMeta.shards+' shards'
-  ].join(' · ');
+  menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
+  showMenuTab(atTitle?'settings':'build');
+  menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
   if(!atTitle){
-    const list=menuElement('menu-build');
-    list.replaceChildren();
-    for(const item of [...learnedTalents(),...relics]){
-      const line=document.createElement('li');
-      line.textContent=item.name+' — '+item.desc;
-      list.append(line);
-    }
-    const next=nextTalentLevel();
-    if(next){
-      const line=document.createElement('li');
-      line.textContent='Next talent at level '+next;
-      list.append(line);
-    }
+    renderBuild();
+    menuElement('menu-career').innerHTML=statsHtml(profile);
+    menuElement('menu-medals').innerHTML=achievementsHtml(profile);
     menuElement('leave-warning').textContent=
       'End this run for good? Your hero keeps its shards. Levels, gold, cards and relics from this run will be lost.';
   }
-  syncPreferences();
+  hideTip();
   showLeavePrompt(false);
   gameMenu.showModal();
+  gameMenu.scrollTop=0;
 }
 function closeGameMenu(){
   gameMenu.close();
@@ -112,7 +141,7 @@ function closeGameMenu(){
 }
 menuElement('resume').onclick=closeGameMenu;
 menuElement('leave-run').onclick=()=>showLeavePrompt(true);
-menuElement('keep-playing').onclick=closeGameMenu;
+menuElement('keep-playing').onclick=()=>showLeavePrompt(false);
 function leaveRun(){
   // Drop interrupted cascades and victory callbacks before the next run.
   pendingSteps.clear();
@@ -126,6 +155,7 @@ function leaveRun(){
 }
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
+  bankRun();
   forgetRun();
   leaveRun();
 };
