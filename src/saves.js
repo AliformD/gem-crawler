@@ -20,7 +20,7 @@ function saveRun(){
     nodes:mapData.nodes.map(({foe,stock,event,loot,...node})=>node),
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
-    deck,classCards,bag,
+    deck,classCards,bag,campBoost,campRow,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound,stats:runStats
   };
@@ -42,6 +42,10 @@ function resumeRun(){
   // Saves from step 2 only knew plain and upgraded cards.
   for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
   bag=saved.bag??[];
+  campBoost=saved.campBoost??{};
+  // An older save has no time to catch up on.
+  campRow=saved.campRow??(currentNodeId===null?-1:saved.nodes[currentNodeId].layer);
+  applyBoosts();
   player=saved.player;
   runStats=saved.stats??{};
   lastGold=player.gold;

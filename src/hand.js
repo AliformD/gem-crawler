@@ -17,7 +17,7 @@ function cardFace(card){
     <span class="card-art" aria-hidden="true">${itemArt(info)}</span>
     <span class="card-name">${info.name}</span>${rankStars(card)}
     <span class="card-text">${cardText(card)}${lastingNote(card)}</span>
-    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':''}${cardType(card)}</span>`;
+    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
 const HAND_HELP='Playing a card is free: it costs mana, never a move. You draw one each time the enemy attacks.';

@@ -186,6 +186,14 @@ const CARDS={
   petrify:{from:'petrifier',rarity:4,icon:'⛰️',name:'Petrify',cost:14,v:[12,16,20,26],kind:'trick',
     text:v=>`The enemy waits 1 more turn. Deal ${cardDamage(v)} damage.`,can:()=>!enemy.delayed,why:'Already delayed',play:v=>{delayEnemy();deal(v);}},
 
+  // ── Cards that are only made in the Card Workshop ──
+  masterwork:{craft:true,rarity:3,icon:'🗡️',name:'Masterwork Blade',cost:11,v:[8,10,12,15],kind:'attack',
+    text:v=>`Deal ${cardDamage(v)} damage for this card and each other card in your hand.`,play:v=>deal(v*(hand.length+1))},
+  gem_heart:{craft:true,rarity:3,icon:'💖',name:'Gem Heart',cost:9,v:[4,5,6,8],kind:'lasting',turns:4,
+    text:v=>`Every clear of 4 or more heals ${v} health and gives ${v} mana.`},
+  war_council:{craft:true,rarity:3,icon:'🏛️',name:'War Council',cost:3,v:[6,8,10,13],kind:'trick',
+    text:v=>`Draw 2 cards. Gain ${v} mana.`,play:v=>{drawCards(2);talentMana(v);}},
+
   // ── Lasting cards anyone can find ──
   venom:{rarity:2,icon:'☠️',name:'Venom',cost:10,v:[2,3,4,5],kind:'lasting',turns:3,
     text:v=>`The enemy takes ${v*4} poison damage each turn.`},
@@ -217,7 +225,7 @@ const CARDS={
 for(const [id,card] of Object.entries(CARDS))card.id=id;
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
-const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero&&!CARDS[id].from);
+const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero&&!CARDS[id].from&&!CARDS[id].craft);
 
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only

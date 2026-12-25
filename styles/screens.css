@@ -91,7 +91,7 @@
 .purse em{font:700 .8rem system-ui;color:#fff3a8;margin-left:4px}
 
 /* ── Choices ── */
-.overlay[data-scene=shop] #ov-grid{width:min(100%,1040px)}
+.overlay[data-scene=shop] #ov-grid{width:min(100%,1040px);max-width:none}
 #ov-grid{width:min(100%,900px);gap:14px;align-items:stretch}
 #ov-grid .reward-card{
   position:relative;width:min(186px,46%);min-height:178px;padding:16px 13px 13px;gap:5px;

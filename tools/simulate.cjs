@@ -266,6 +266,7 @@ async function play(seed, cls, o) {
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards;
     startGame(cls, o.world);
+    profile.run = { shardsSince: 0 };
     let maxCombo = 0,
       acts = 0,
       goldIn = 0,
@@ -281,6 +282,37 @@ async function play(seed, cls, o) {
     if (o.levelCards) for (const c of randomCards(o.levelCards)) deck.push(c);
     let node = pickOne(mapData.nodes.filter((n) => n.layer === 0));
     const fights = [];
+    // The bot sends everyone out, builds what it can afford and spends its gems.
+    const runCamp = () => {
+      if (o.camp === false) return;
+      if (currentNodeId !== null && mapData.nodes[currentNodeId].layer > campRow) {
+        campRow = mapData.nodes[currentNodeId].layer;
+        campStep();
+      }
+      const place = camp();
+      const want = ['prospector', 'hall', 'scriptorium', 'lodge', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market'];
+      const seen = {};
+      for (const id of want) {
+        seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
+        if (buildingLevel(id) < seen[id]) {
+          build(id);
+          break;
+        }
+      }
+      place.workers.forEach((w, i) => {
+        if (w.job || w.hurt) return;
+        const value = (j) => ({ worker: 9, card: 3, ink: 3, shards: 5, gems: 4, gold: 2 })[j.kind] ?? (place[j.kind] < 20 ? 4.5 : 1);
+        const best = place.jobs.map((j, k) => [value(j) / jobPlan(w, j).rows, k]).sort((a, b) => b[0] - a[0])[0];
+        sendWorker(i, best[1]);
+      });
+      boostColor(classData.color === 'W' ? 'R' : classData.color);
+      boostColor('R');
+      makeRecipe('ink');
+      if (!deck.some((c) => c.id === 'gem_heart')) makeRecipe('gem_heart');
+      if (!deck.some((c) => c.id === 'masterwork')) makeRecipe('masterwork');
+      for (const c of 'RGBYP') if (place.gems[c] > 26) cutShards(c);
+    };
+    runCamp();
     if (o.bossOnly) node = mapData.nodes.at(-1);
     while (node) {
       last = node;
@@ -423,6 +455,7 @@ async function play(seed, cls, o) {
         it.grant();
         talents();
       }
+      runCamp();
       const ed = node.edges.map((i) => mapData.nodes[i]);
       const hp = player.hp / player.maxHp;
       const pref = (n) =>
@@ -443,6 +476,7 @@ async function play(seed, cls, o) {
       node = ed.sort((x, y) => pref(y) - pref(x))[0];
     }
     if (!win) forgetRun();
+    mapData = null;
     runs.push({
       world,
       layer: last.layer,
@@ -476,7 +510,7 @@ async function play(seed, cls, o) {
   return { seed, cls, policy: o.policy, boss, runs, casts, shuf };
 }
 const ctxOf = () => ({
-  document: {},
+  document: { getElementById: () => ({ addEventListener() {} }) },
   localStorage: { getItem: () => null, setItem() {} },
   clearTimeout() {},
   setTimeout() {},

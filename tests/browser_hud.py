@@ -75,6 +75,7 @@ def check(browser, width, mobile, offline):
         board[0].splice(0,5,...'RSGGS');
         board[1].splice(0,5,...'BRRRG');
         randGem=()=>'S';
+        combo=0;updateComboBadge();   // the cascade above may have left one
         renderBoard();
         window.bursts=0;
         new MutationObserver(records=>{

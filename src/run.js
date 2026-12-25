@@ -24,10 +24,8 @@ function resetRun(cls){
 
   // Apply meta-progression bonuses
   gcMeta=loadMeta(cls);
-  metaAtk  =(gcMeta.upg.atk  ||0);
-  metaXp   =(gcMeta.upg.xp   ||0);
-  metaGold =(gcMeta.upg.gold ||0);
-  metaMana =(gcMeta.upg.mana ||0);
+  campBoost={};campRow=-1;campNews=[];
+  applyBoosts();
   metaLvlHp=(gcMeta.upg.lvlhp||0);
   setupDeck();
 }

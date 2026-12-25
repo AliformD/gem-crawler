@@ -270,6 +270,7 @@ function claimLegacy(key){
 
 // Module-level meta bonus vars (applied in startGame)
 let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;
+let boostHeal=0;              // extra healing per green gem, from the Gem Workshop
 
 let overlayMode='';
 let killCount=0;

@@ -29,7 +29,7 @@ async function wave(rows, relics=[], talents=[]){
 test('adjacent triples of different colors do not make a T',async()=>{
   const ctx=await wave(['RRR','YYY']);
   assert.equal(ctx.gcMeta.shards,0);
-  assert.equal(ctx.enemy.hp,500-18);
+  assert.equal(ctx.enemy.hp,500-18-6);   // reds, then the Merchant's yellow gems
   assert.equal(ctx.player.gold,3);
   assert.equal(ctx.combo,1);
   assert.equal(ctx.enemy.colossusNoHitTurns,3);
@@ -45,7 +45,7 @@ test('diagonally touching triples do not combine into a long chain',async()=>{
 test('independent plus and long chain each score once within one wave',async()=>{
   const ctx=await wave(['SRSSSSSSSS','RRRSSSSSSS','SRSSYYYYYY']);
   assert.equal(ctx.gcMeta.shards,7);
-  assert.equal(ctx.enemy.hp,500-Math.round(5*6*1.5*2.5*1.875)); // Critical Mass, plus shape, combo
+  assert.equal(ctx.enemy.hp,500-Math.round(5*6*1.5*2.5*1.875)-6*2); // Critical Mass, plus shape, combo
   assert.equal(ctx.player.gold,6*1.5+15); // Merchant multiplier cap plus Treasure Hunter
   assert.equal(ctx.combo,2.75);
   assert.equal(ctx.enemy.colossusNoHitTurns,0);

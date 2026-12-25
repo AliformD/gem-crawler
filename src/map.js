@@ -115,6 +115,7 @@ function showMapScreen(){
   document.getElementById('overlay').style.display='none';
   document.getElementById('screen-map').classList.add('active');
   overlayMode='';
+  campArrive();
   saveRun();
   renderMap();
 }
@@ -230,6 +231,8 @@ function renderMapSides(region){
     <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
   renderBag(document.getElementById('map-bag'));
+  const idle=camp().workers.filter(worker=>!worker.job&&!worker.hurt).length;
+  document.getElementById('map-camp').innerHTML=`${art('camp')} Command Table${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
   const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
@@ -384,6 +387,13 @@ const SHOP_OFFERS={
   },
   hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
     desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}},
+  worker:()=>{
+    if(camp().workers.length>=workerRoom())return null;
+    const recruit=newWorker();
+    const trait=WORKER_TRAITS[recruit.trait];
+    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker, forever',cost:55,desc:`${trait.name}: ${trait.desc}`,
+      grant:()=>{camp().workers.push(recruit);}};
+  },
   gamble:()=>{
     const bet=genMysteryBag();
     return {id:'bag',icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bet.cost,
@@ -403,7 +413,7 @@ function bagOffer(id){
 }
 function shopStock(){
   const stock=[SHOP_OFFERS.card()];
-  const kinds=SHOP_WEIGHTS.slice();
+  const kinds=[...SHOP_WEIGHTS,['worker',buildingLevel('market')?26:10]];
   while(stock.length<SHOP_SIZE&&kinds.length){
     const kind=pickWeighted(kinds);
     kinds.splice(kinds.findIndex(([name])=>name===kind),1);

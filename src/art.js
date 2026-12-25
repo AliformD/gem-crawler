@@ -25,7 +25,7 @@ const ART={
   anchor:'anchor',quick_draw:'card-draw',small_bomb:'unlit-bomb',bomb_kit:'rolling-bomb',first_snow:'snowflake-2',
   wild_seed:'sprout',finisher:'sword-slice',lightning:'heavy-lightning',haste:'wingfoot',
   venom:'poison-bottle',hex:'evil-eyes',regrowth:'oak-leaf',thorn_coat:'cactus',mana_spring:'fountain',stone_skin:'rock-golem',
-  ember_aura:'burning-embers',rain_dance:'heavy-rain',golden_hour:'sunrise',candle:'candle-light',domino:'domino-mask',
+  ember_aura:'burning-embers',rain_dance:'heavy-rain',golden_hour:'sunrise',candle:'candle-light',domino:'domino-tiles',
   war_banner:'flying-flag',last_stand:'angel-wings',
   // Cards from strong enemies
   ambush:'cloak-dagger',echo_screech:'bat',guardian_wall:'defensive-wall',bone_ward:'skull-shield',lizard_brew:'lizardman',deep_gulp:'angler-fish',
@@ -59,12 +59,12 @@ const ART={
   // Supplies and bag items
   hpot:'health-potion',mpot:'magic-potion',egreed:'round-potion',etome:'secret-book',ward_supply:'rune-stone',
   herb:'herbs-bundle',tonic:'square-bottle',spark_dust:'sparkles',storm_vial:'fizzing-flask',smoke:'smoke-bomb',
-  tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',pack:'card-pick',bag:'swap-bag',hire:'caravan',worker_hire:'miner',
+  tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',pack:'card-pick',bag:'swap-bag',hire:'swap-bag',worker_hire:'miner',
   // Camp
   chest:'open-treasure-chest',footprints:'footprint',pray:'prayer',tablet:'stone-tablet',backpack:'backpack',map:'treasure-map',hand:'hand',leave:'walking-boot',page:'scroll-unfurled',burn:'burning-book',tea:'teapot',master:'monk-face',shrine:'candle-holder',statue:'totem-head',
   camp:'barracks-tent',hall:'castle-ruins',lodge:'wood-cabin',prospector:'gem-pendant',scriptorium:'scroll-quill',infirmary:'bandage-roll',market:'shopping-bag',
   wood:'wood-pile',stone:'stone-pile',worker:'miner',hurt:'arm-bandage',time:'sands-of-time',
-  forest:'forest',quarry:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',caravan_job:'caravan',
+  forest:'forest',quarry:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',caravan_job:'old-wagon',
   // Menus
   career:'histogram',trophy:'trophy',star:'laurels-trophy',settings:'cog',talents:'skills',relics:'gem-necklace',deck:'card-pickup',log:'scroll-unfurled',lock:'padlock'
 };

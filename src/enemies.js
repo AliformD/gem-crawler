@@ -41,7 +41,7 @@ function encounterPool(nodeType){
 }
 
 // How tough each world is. Tuned with test bots, see docs/simulation.md.
-const WORLD_STRENGTH=[1.7,3,3.4,3.4,3.3];
+const WORLD_STRENGTH=[1.7,2.55,3.2,3.3,3.3];
 const CLIMB=1.4;   // foes on the last row are this much stronger again
 
 // Added on top of the table above after Angel's step 2 playtest.

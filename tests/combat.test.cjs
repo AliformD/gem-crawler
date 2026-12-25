@@ -211,10 +211,10 @@ test('Tidal Wall and Discharge use only real overflow and respect mana drain',()
     player.mp=24;player.maxMp=25;match('B');`);
   assert.equal(run('player.mp'),25);
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),78);
+  assert.equal(run('enemy.hp'),100-16-17); // overflow, then the blue gems themselves
   run("manaDrainTurns=1;match('B')");
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),72);
+  assert.equal(run('enemy.hp'),100-16-17-17);
 });
 
 test('signature talents use the class gem and still trigger once per wave',()=>{

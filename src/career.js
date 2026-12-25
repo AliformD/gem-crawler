@@ -106,6 +106,10 @@ const ACHIEVEMENTS=[
     {id:'gold5k',art:'m_interest',name:'Dragon\'s Hoard',desc:'Earn 5,000 gold in total.',...statGoal('gold',5000)},
     {id:'runs10',art:'leave',name:'Back Again',desc:'Finish 10 runs.',...statGoal('runs',10)},
     {id:'runs50',art:'leave',name:'Never Give Up',desc:'Finish 50 runs.',...statGoal('runs',50)},
+    {id:'jobs5',art:'worker',name:'Good Help',desc:'Finish 5 jobs at the Command Table.',...statGoal('jobs',5)},
+    {id:'jobs100',art:'worker',name:'Busy Camp',desc:'Finish 100 jobs at the Command Table.',...statGoal('jobs',100)},
+    {id:'crew6',art:'hall',name:'Full House',desc:'Have 6 workers.',...statGoal('bestCrew',6)},
+    {id:'camp6',art:'camp',name:'Home At Last',desc:'Have all 6 kinds of buildings.',...statGoal('bestCamp',6)},
     ...Array.from({length:LAST_WORLD},(_,i)=>({id:'world'+(i+1),art:'boss',name:`World ${i+1} Cleared`,
       desc:`Beat the boss of World ${i+1}.`,goal:1,now:(stats,save)=>Math.min(1,heroesPast(save,i+1))})),
     {id:'bosses25',art:'boss',name:'Boss Rush',desc:'Beat 25 bosses.',...statGoal('bossWins',25)},
@@ -143,7 +147,7 @@ const STAT_GROUPS=[
     ['healed','Health healed'],['blocked','Damage blocked by shield'],['hurt','Damage taken'],['cleanWins','Fights without losing health']]],
   ['Board',[['gems','Gems cleared'],['fours','Groups of 4 or more'],['shapes','Special shapes'],['combo5s','Combos of 5 or more'],
     ['combo10s','Combos of 10 or more'],['combo20s','Combos of 20 or more'],['bombs','Bombs set off'],['moves','Moves made']]],
-  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used'],['items','Items used'],['rareCards','Rare cards taken']]]
+  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used'],['items','Items used'],['rareCards','Rare cards taken'],['jobs','Camp jobs finished'],['crafted','Things made at camp']]]
 ];
 const GEM_STATS=[['gemsR','Attack'],['gemsG','Heal'],['gemsB','Mana'],['gemsY','Gold'],['gemsP','Experience'],['gemsN','White'],['gemsW','Wild']];
 const number=value=>Math.round(value*100)/100>=1000?Math.round(value).toLocaleString():String(Math.round((value||0)*100)/100);

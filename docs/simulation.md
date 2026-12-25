@@ -1,5 +1,20 @@
 # Seeded combat study
 
+## Step 3: all systems together
+
+`node tools/simulate.cjs '{"mode":"campaign","seeds":[61,62,63,64],"max":26,"stop":2}'` plays heroes that keep their shards, card ranks and camp between runs. Six heroes, two policies, 48 heroes in all. The bots use items, ink, loot, hero gems and the Command Table.
+
+| Median run of the first win | All | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Boss 1 | 11 | 9.5 | 10 | 17.5 | 9 | 7.5 | 12 |
+| Boss 2 | 22.5 | 22.5 | 13.5 | over 26 | 22.5 | 16.5 | over 26 |
+
+- Each hero has only 8 results here, so one hero's number can move by several runs. With other seeds boss 1 fell on run 9 for the middle hero, and every hero was between 7 and 12.
+- After this table the Arcanist's purple gems went from 4 to 5.5 damage. On the same seeds that moved the Arcanist's first win to run 14.5.
+- Boss 1 used to fall around run 5. It was moved back on purpose.
+- Worlds 3 to 5 were not measured again after these changes.
+- Bots never use Extended Swap, Recolor or Inject. They do not show how hard the game feels to a person.
+
 ## Step 2: cards
 
 `node tools/simulate.cjs '{"mode":"campaign","seeds":[61,62,63],"max":24,"stop":2}'` plays heroes that keep their shards between runs. Six heroes, two policies (a careful player and one that just takes the largest match).

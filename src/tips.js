@@ -19,7 +19,7 @@ function gemTip(tile){
   const each=(amount,what)=>`${amount} ${what} per gem`;
   const text={
     R:['Attack',each((skillsTaken.has('w_dmg1')?8:6)+metaAtk,'damage')],
-    G:['Heal',each(skillsTaken.has('s_regen1')?9:6,'health')],
+    G:['Heal',each((skillsTaken.has('s_regen1')?9:6)+boostHeal,'health')],
     B:['Mana',each((classData.manaRate||1)*3+metaMana,'mana')+'. Mana pays for cards'],
     Y:['Gold',each(1+metaGold+(skillsTaken.has('m_goldbonus')?2:0),'gold')],
     P:['Experience',each(2+metaXp,'XP')+'. Levels give health, mana and talents'],

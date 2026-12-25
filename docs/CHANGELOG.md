@@ -54,6 +54,22 @@
 - **Hero cards keep their rank forever.** They cost 1, 2 and then 3 ink. Other cards cost 1 ink and keep their rank for the run.
 - **Shops:** 5 offers instead of about 10, picked from 10 kinds, with one on sale. Cards sometimes come at rank 2. You can sell items from your bag.
 
+## Command Table
+
+- **Workers** go out on jobs while you climb. Each row you finish on the map is one step of time. You start with one worker and a Great Hall.
+- **Jobs** bring wood, stone, colored gems, gold, shards, a card, Arcane Ink or a new worker. The best ones take longer and are riskier. A hurt worker brings back half and rests for 4 rows.
+- **Six buildings:** Great Hall (more workers and jobs), Gem Workshop, Card Workshop, Lodge, Infirmary and Market Stall.
+- **Colored gems** boost a color for the run (+1 per gem, twice at most), become permanent shards, or sell for gold.
+- **Three handmade cards** that exist nowhere else: Masterwork Blade, Gem Heart and War Council.
+- Shops sometimes have a worker for hire.
+- The camp belongs to the save. Losing a run keeps all of it. Boosts, gold and cards belong to the run.
+
+## Hero balance
+
+- Purple gems now hurt the enemy for the Arcanist, and yellow gems do for the Merchant. The Templar's blue gems hit harder. Arcanist and Templar damage grows with the combo.
+- The Arcanist has 130 health, up from 115, and the Templar 145, up from 135.
+- World 2 is a little easier than it was, to make up for the +12% health and +8% damage and keep the wait for boss 2 fair.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

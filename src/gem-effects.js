@@ -59,7 +59,7 @@ function applyRedGems(tally, dmgMult){
   score += dmg * 10;
 }
 
-function applyBlueGems(tally){
+function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
   const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
     + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
@@ -79,7 +79,7 @@ function applyBlueGems(tally){
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = (skillsTaken.has('t_blueatkbonus') ? 4 : 2) * tally.B;
+    const bd = Math.round((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) * tally.B * dmgMult);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
@@ -91,7 +91,7 @@ function applyGreenGems(tally){
   if(!tally.G) return;
   if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G);
   if(skillsTaken.has('s_fortress'))talentShield(6);
-  let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
+  let heal = tally.G * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal);
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
     const overflow = Math.max(0, player.hp + heal - player.maxHp);
@@ -112,6 +112,7 @@ function applyYellowGems(tally, mult){
     + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
     + tally.Y * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
+    dealEnemyDmg(tally.Y * 2);
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
@@ -140,8 +141,9 @@ function applyPurpleGems(tally, dmgMult){
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(skillsTaken.has('a_flux'))talentMana(4);
-  if(classKey === 'arcanist' && skillsTaken.has('a_manaburn')){
-    dealEnemyDmg(tally.P * 2); addLog(`💜 Mana Burn: ${tally.P * 2} dmg`,'atk');
+  if(classKey === 'arcanist'){
+    const burn = Math.round(tally.P * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * dmgMult);
+    dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
   }
   player.xp += xp;
   if(typeof recordClassXP==='function')recordClassXP(xp);
@@ -275,6 +277,10 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     if(signatureCount&&skillsTaken.has('attune'))talentMana(3);
     if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
     if(signatureCount&&skillsTaken.has('sanctum'))talentShield(6*signatureCount);
+  }
+  if(bigMatch&&lasting.gem_heart){
+    talentHeal(lasting.gem_heart.value);
+    talentMana(lasting.gem_heart.value);
   }
   if(bigMatch&&lasting.ember_aura)dealEnemyDmg(lasting.ember_aura.value);
   if(bigMatch&&skillsTaken.has('ward'))talentShield(5);

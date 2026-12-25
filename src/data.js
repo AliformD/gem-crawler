@@ -12,14 +12,14 @@ const CLASSES={
     startPower:'rage', passive:'Frenzy every 4th ⚔️ match'},
   sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,manaRate:1,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
-  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:115,mp:30,manaRate:1.5,wildRate:.04,
+  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,manaRate:1.5,wildRate:.04,
     startPower:'recolor',passive:'Triple cast on full mana ×3 turns'},
   merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,manaRate:1,wildRate:.04,
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:105,mp:22,manaRate:1,wildRate:.055,
     startPower:'extend', passive:'Combo 2+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:135,mp:30,manaRate:1,wildRate:.04,
-    startPower:'inject', passive:'Blue gems deal 2 dmg each'},
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,manaRate:1,wildRate:.04,
+    startPower:'inject', passive:'Blue gems deal 5.5 dmg each, more with a combo'},
 };
 
 // ── BOARD POWERS ──────────────────────────────────────
@@ -137,7 +137,7 @@ const SKILL_TREES={
     {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Cards that cost mana also give 3 XP.'},
   ],[
     {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
-    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Each purple gem deals 2 damage.'},
+    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Purple gems deal 8 damage each before the combo bonus, not 5.5.'},
     {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 10 extra damage before the combo bonus.'},
   ]),
   merchant:talentTree('merchant',[
@@ -167,7 +167,7 @@ const SKILL_TREES={
     {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
   ]),
   templar:talentTree('templar',[
-    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 4 damage each.'},
+    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 8 damage each before the combo bonus, not 5.5.'},
     {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:'Gain 20 maximum mana.'},
     {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue group heals 4 HP.'},
   ],[

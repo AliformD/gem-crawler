@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cards.css">
 <link rel="stylesheet" href="styles/kit.css">
+<link rel="stylesheet" href="styles/camp.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -37,6 +38,7 @@
   <div class="run-options">
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
+    <button type="button" class="pause-button" onclick="showCamp()">Camp</button>
     <button type="button" class="pause-button" onclick="showCareer()">Career</button>
     <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
@@ -61,14 +63,14 @@
     <div class="cc" tabindex="0" role="button" data-c="P" onclick="chooseWorld('arcanist')">
       <div class="cc-icon">🔮</div>
       <div class="cc-name" style="color:var(--purple)">Arcanist</div>
-      <div class="cc-desc">Hold full mana for 3 turns and your next card plays three times.</div>
+      <div class="cc-desc">Purple gems hurt the enemy. Hold full mana for 3 turns and your next card plays three times.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="Y" onclick="chooseWorld('merchant')">
       <div class="cc-icon">💰</div>
       <div class="cc-name" style="color:var(--yellow)">Merchant</div>
-      <div class="cc-desc">Big gold matches bribe the enemy to wait.</div>
+      <div class="cc-desc">Yellow gems hurt the enemy. Big gold matches bribe it to wait.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
@@ -242,6 +244,7 @@
     <aside class="map-side" aria-label="Your hero">
       <div class="hero-panel" id="map-hero"></div>
       <button class="pause-button" id="map-deck" onclick="showDeckScreen('view',showMapScreen)">🃏 Cards</button>
+      <button class="pause-button" id="map-camp" onclick="showCamp()"></button>
       <div id="map-bag" class="bag"></div>
       <div id="map-kit"></div>
     </aside>
@@ -322,6 +325,20 @@
   </div>
 </dialog>
 
+<dialog id="camp-menu" class="panel-menu" aria-labelledby="camp-heading">
+  <h2 id="camp-heading">Command Table</h2>
+  <p>Send workers out while you climb. Everything here stays when a run ends.</p>
+  <div id="camp-stock"></div>
+  <ul id="camp-news" role="status"></ul>
+  <div class="tab-row" role="tablist">
+    <button type="button" role="tab" data-camp="jobs">Jobs</button>
+    <button type="button" role="tab" data-camp="build">Buildings</button>
+    <button type="button" role="tab" data-camp="work">Workshops</button>
+  </div>
+  <div id="camp-body"></div>
+  <button type="button" onclick="closeCamp()">Back</button>
+</dialog>
+
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
   <h2 id="career-heading">Career</h2>
   <div class="tab-row" role="tablist">
@@ -356,6 +373,7 @@
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
+<script src="src/camp.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
 <script src="src/run.js"></script>

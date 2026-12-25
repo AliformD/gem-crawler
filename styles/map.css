@@ -79,7 +79,7 @@
   .map-side .hero-panel>.hero-purse{grid-column:3;grid-row:1}
   .map-side .hero-name{grid-column:2}.map-side .hero-face{grid-column:1}
   .map-side .hero-panel>.hero-meters{grid-row:2}
-  #map-deck{order:1}
+  #map-deck,#map-camp{order:1}
   #screen-map #map-graph{order:2;width:100%}
   #map-boss{order:3;grid-template-columns:auto 1fr;text-align:left}
   #map-boss .foe-face{width:92px}.boss-facts{justify-content:flex-start}
