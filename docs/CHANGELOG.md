@@ -1,3 +1,10 @@
+# A calmer end-of-run screen
+
+- The summary is one panel in the middle: shards and career XP first, then new heroes, then achievements, then the run's numbers in one line.
+- The layout fits any number of unlocks. Empty parts are left out, and after 6 achievements the rest wait behind a "Show more" button.
+- Each achievement also says what it was for.
+- Unlock pop-ups no longer cover this screen, because it lists every unlock itself.
+
 # Orchestra music
 
 - All seven songs are new. They are played by recordings of real strings, brass, woodwinds, harp and drums instead of a small sound bank.

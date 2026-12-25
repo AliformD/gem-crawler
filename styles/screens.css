@@ -139,14 +139,52 @@
 .stop-art.fire{filter:drop-shadow(0 0 26px #ff8a42);animation:flame 1.1s ease-in-out infinite alternate}
 @keyframes hover-art{to{transform:translateY(-7px)}}
 @keyframes flame{to{transform:scale(1.07,1.13);filter:drop-shadow(0 0 42px #ffb35c)}}
-.run-facts{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:10px}
-.run-facts div{
-  display:grid;justify-items:center;gap:2px;padding:12px 14px;border-radius:14px;
-  background:#0f142be6;border:1px solid #4e5988;
+/* ── Run summary ── */
+.run-summary{
+  width:min(820px,100%);box-sizing:border-box;display:grid;gap:16px;padding:18px 22px;color:#e3e8fb;
+  border:1px solid #4e5988;border-radius:20px;background:#0f142bf0;box-shadow:0 12px 34px #0009;font:500 .92rem/1.35 system-ui;
 }
-.run-facts span{font-size:1.4rem}.run-facts strong{font:700 1.1rem Georgia,serif;color:#fff1d7}
-.run-facts small{font:600 .78rem system-ui;color:#c3ccea}
-.found-hero,.toast{
+.run-summary h3{margin:0 0 9px;text-align:center;font:700 1.05rem Georgia,serif;color:#ffe2a5}
+.run-gains,.run-heroes,.run-medals,.run-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.run-gains{gap:10px 44px}
+.run-gains div{--tone:#d7b6ff;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 11px}
+.run-gains .xp{--tone:#ffdc86}
+.run-gains span{grid-row:span 2;font-size:2.2rem;line-height:1;color:var(--tone)}
+.run-gains strong{font:700 1.6rem/1.1 Georgia,serif;color:var(--tone)}
+.run-gains small{font-size:.84rem;color:#c3ccea}
+.run-heroes div{
+  --tone:#ffd08d;display:flex;align-items:center;gap:11px;padding:8px 20px 8px 9px;border:1px solid var(--tone);border-radius:40px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 34%,#161c36),#161c36);
+}
+.run-heroes [data-c=R]{--tone:#ff7c76}.run-heroes [data-c=G]{--tone:#65deae}.run-heroes [data-c=P]{--tone:#cd9dff}
+.run-heroes [data-c=Y]{--tone:#f5c842}.run-heroes [data-c=W]{--tone:#ff9f43}.run-heroes [data-c=B]{--tone:#77bdff}
+.run-heroes .hero-face{width:42px;font-size:1.45rem}
+.run-heroes strong{font:700 1.15rem Georgia,serif;color:#fff1d7}
+.run-medals>div{
+  flex:0 1 calc((100% - 20px)/3);min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:11px;padding:9px 12px;
+  border:1px solid #7d6a48;border-radius:12px;background:#1b2142;
+}
+.run-medals:is([data-count="1"],[data-count="2"],[data-count="4"])>div{flex-basis:calc((100% - 10px)/2)}
+.run-medals:not(.all)>div:nth-child(n+7){display:none}
+.run-medals span{font-size:1.7rem;line-height:1;color:#ffcf69}
+.run-medals p{margin:0;font-size:.82rem;color:#c9d2ee}
+.run-medals strong{display:block;font:700 .98rem/1.25 Georgia,serif;color:#fff1d7}
+.more-medals{
+  display:block;margin:10px auto 0;padding:8px 20px;cursor:pointer;
+  border:1px solid #857255;border-radius:9px;color:#f5e8bf;background:#232c4d;font:600 .9rem system-ui;
+}
+.more-medals:is(:hover,:focus-visible){border-color:#ffe29e}
+.run-facts{margin:0;padding-top:14px;gap:10px 6px;border-top:1px solid #4e598899}
+.run-facts div{flex:1 0 96px;display:flex;flex-direction:column-reverse;align-items:center}
+.run-facts dt{white-space:nowrap;font-size:.8rem;color:#c3ccea}.run-facts dt span{margin-right:5px}
+.run-facts dd{margin:0;font:700 1.08rem Georgia,serif;color:#fff1d7}
+/* A long list scrolls inside the panel, so the button below stays in view. */
+.overlay:is([data-scene=death],[data-scene=victory]) .ov-extra{
+  flex:0 1 auto;flex-flow:column;align-items:center;justify-content:flex-start;width:100%;min-height:170px;
+}
+.run-summary{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#857255 transparent;align-content:start}
+@media(max-height:600px){.overlay:is([data-scene=death],[data-scene=victory]) .ov-foe{display:none}}
+.toast{
   padding:12px 20px;border:1px solid #ffe29e;border-radius:14px;color:#fff3d6;
   background:linear-gradient(120deg,#5b3a77,#2b2146);box-shadow:0 0 30px #c98bff66;font:600 1rem system-ui;
 }
@@ -228,5 +266,8 @@
   #ov-grid{gap:9px}
   #ov-grid .reward-card{width:calc(50% - 5px);min-height:150px;padding:11px 8px}
   #ov-grid .ri{width:50px;font-size:1.6rem}
-  .run-facts{grid-template-columns:repeat(2,1fr)}
+  .run-summary{padding:14px 12px;gap:14px}
+  .run-gains{gap:10px 26px}
+  .run-medals>div,.run-medals[data-count]>div{flex-basis:100%;padding:7px 11px}
+  .run-facts div{flex-basis:76px}
 }
