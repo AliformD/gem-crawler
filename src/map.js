@@ -3,7 +3,8 @@
 //  MAP SYSTEM
 // ═══════════════════════════════════════════════════════
 const MAP_COLUMNS=5;
-const MAP_PATHS=4;
+const MAP_PATHS=5;
+const MIN_FORKS=3;    // every way up offers at least this many choices of road
 const REST_ROW=13;    // everyone can rest once right before the boss
 const BOSS_ROW=14;
 const FIRST_HARD_ROW=4;
@@ -40,6 +41,29 @@ function drawPaths(){
   return rows;
 }
 
+// The fewest forks a player can meet on any way up from one starting square.
+function fewestForks(rows,column){
+  let best=new Map([[column,0]]);
+  for(let row=0;row<REST_ROW;row++){
+    const next=new Map();
+    for(const [from,forks] of best){
+      const exits=rows[row].get(from);
+      const total=forks+(exits.size>1?1:0);
+      for(const to of exits)next.set(to,Math.min(total,next.get(to)??Infinity));
+    }
+    best=next;
+  }
+  return Math.min(...best.values());
+}
+
+// Long quiet stretches are fine, but no start may lock the player into one road.
+function drawFairPaths(){
+  let rows;
+  do rows=drawPaths();
+  while([...rows[0].keys()].some(column=>fewestForks(rows,column)<MIN_FORKS));
+  return rows;
+}
+
 function pickNodeType(row,parentTypes){
   if(row===0)return 'basic';
   if(row===REST_ROW)return 'rest';
@@ -71,7 +95,7 @@ function generateMap(){
     nodes.push(node);
     return node;
   }
-  const rows=drawPaths();
+  const rows=drawFairPaths();
   rows.forEach((columns,row)=>{
     for(const column of [...columns.keys()].sort()){
       const parents=nodes.filter(n=>n.layer===row-1&&rows[row-1].get(n.slot).has(column));

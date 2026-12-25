@@ -2,22 +2,17 @@
 // ═══════════════════════════════════════════════════════
 //  MATCH RESOLUTION
 // ═══════════════════════════════════════════════════════
-// adoptedWildKeys: Set of "r,c" strings for positions that were W before adoption this match.
-// Those cells are tallied as both their adopted color AND as W (for Volatile/Wild Power bonuses).
-async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
-  if(!cells||!cells.length)return;
+// Takes the shapes to clear. A wild inside a shape counts as that color and
+// also as a wild, which is what the wild talents and relics look for.
+async function resolveMatches(groups, cascadeDepth=0){
+  if(!groups?.length)return;
   watchForStuck(); // reset stuck timer — proves we are actively working
-  const wildOrigins=[];
-  const groups=matchComponents(cells);
+  const cells=uniqueCells(groups);
+  const wildOrigins=cells.filter(([r,c])=>board[r][c]==='W');
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
-  for(const[r,c]of cells){
-    const t=board[r][c];
-    const key=(typeof t==='object'&&t?.special==='egg')?null:t;
-    if(key!==null)tally[key]=(tally[key]||0)+1;
-    if(t==='W'||adoptedWildKeys?.has(`${r},${c}`))wildOrigins.push([r,c]);
-    if(adoptedWildKeys?.has(`${r},${c}`))tally.W=(tally.W||0)+1;
-  }
+  for(const {color,cells:shape} of groups)tally[color]=(tally[color]||0)+shape.length;
+  if(wildOrigins.length)tally.W=wildOrigins.length;
 
   const whiteBreakRows=new Map();
   for(const group of groups){
@@ -112,23 +107,17 @@ async function resolveMatches(cells, cascadeDepth=0, adoptedWildKeys=null){
 // Gravity, bombs, refill, then any cascade. Everything that empties tiles ends here.
 async function settleBoard(cascadeDepth){
   const movedByGravity=dropGems();
-  // Wild gems that fell via gravity adopt the best real color if they form a match.
-  // Track which positions were adopted so they credit as W in the tally too.
-  const _gravityWilds=new Set();
-  adoptFallenWilds(movedByGravity,_gravityWilds);
   checkEggsAtBottom(movedByGravity);
   if(transitioning)return;
-  await detonateBombClusters(movedByGravity,_gravityWilds);
+  await detonateBombClusters(movedByGravity);
   if(transitioning)return;
   fillBoard();
-  // A new gem can complete a line for a wild that fell beside it.
-  adoptFallenWilds(movedByGravity,_gravityWilds);
   renderBoard();await sleep(260);
 
   if(transitioning)return;
   // Every line clears, including one made only of new gems.
-  const next=findMatches();
-  if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth,_gravityWilds);}
+  const next=findMatchGroups();
+  if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth);}
 }
 
 // ── White gem row sweep ─────────────────────────────

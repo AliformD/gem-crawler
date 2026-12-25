@@ -18,7 +18,7 @@ async function sweep(...rows){
   for(const file of ['matching','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
-  await ctx.resolveMatches(ctx.findMatches());
+  await ctx.resolveMatches(ctx.findMatchGroups());
   return ctx.swept;
 }
 

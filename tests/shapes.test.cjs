@@ -4,13 +4,13 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 
-async function wave(rows, adopted, relics=[]){
+async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
-    spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass']),
+    spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,sleep:noop,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,saveMeta:noop,updateShardUI:noop,updateUI:noop,
@@ -21,11 +21,8 @@ async function wave(rows, adopted, relics=[]){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.rolls=0;
-  if(adopted){
-    ctx.skillsTaken.add("wc_contagion");
-    vm.runInContext("Math.random=()=>{ rolls++; return 0.9; }",ctx);
-  }
-  await ctx.resolveMatches(ctx.findMatches(),0,adopted);
+  vm.runInContext("Math.random=()=>{ rolls++; return 0.9; }",ctx);
+  await ctx.resolveMatches(ctx.findMatchGroups());
   return ctx;
 }
 
@@ -59,13 +56,15 @@ test('separate white triples cannot sweep rows',async()=>{
   assert.equal(ctx.player.gold,0);
 });
 
-test('Contagion rolls once per adopted wild',async()=>{
-  const ctx=await wave(['RRR'],new Set(['0,1']));
-  assert.equal(ctx.rolls,1);
+test('Contagion rolls once per wild, even when two colors share it',async()=>{
+  assert.equal((await wave(['RWR'],[],['wc_contagion'])).rolls,1);
+  const shared=await wave(['RRWYY'],[],['wc_contagion']);
+  assert.equal(shared.rolls,1);
+  assert.equal(shared.combo,2);
 });
 
 test('Cascade only boosts qualifying attack groups',async()=>{
-  const ctx=await wave(['RRRR','SSSS','RRRS'],null,[{id:'cascade'}]);
+  const ctx=await wave(['RRRR','SSSS','RRRS'],[{id:'cascade'}]);
   assert.equal(ctx.enemy.hp,500-Math.round(24*1.3*1.5*1.5)-18*1.5);
 });
 

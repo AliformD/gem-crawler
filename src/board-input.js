@@ -25,18 +25,13 @@ function clickGem(r,c){
 // ═══════════════════════════════════════════════════════
 async function doSwap(r1,c1,r2,c2){
   resolving=true;setTurn('chain');
-  // Save originals so we can restore on undo (including wild adoption rollback)
+  // Save originals so we can restore on undo
   const _orig1=board[r1][c1],_orig2=board[r2][c2];
   [board[r1][c1],board[r2][c2]]=[board[r2][c2],board[r1][c1]];
   renderBoard();await sleep(100);
-  // Wild gems adopt the best real color when swapped — pick whichever color creates the largest match
-  const _adoptedWilds=new Set();
-  if(board[r1][c1]==='W'){if(adoptWildColorInPlace(r1,c1))_adoptedWilds.add(`${r1},${c1}`);}
-  if(board[r2][c2]==='W'){if(adoptWildColorInPlace(r2,c2))_adoptedWilds.add(`${r2},${c2}`);}
   const _swapKeys=new Set([`${r1},${c1}`,`${r2},${c2}`]);
-  let m=findTriggeredMatches(_swapKeys);
-  if(!m.length){
-    // Restore originals (including any wild that adopted a color but found no match)
+  let groups=findTriggeredGroups(_swapKeys);
+  if(!groups.length){
     board[r1][c1]=_orig1;board[r2][c2]=_orig2;
     renderBoard();resolving=false;setTurn('your');addLog('No match — swap undone.');return;
   }
@@ -45,14 +40,15 @@ async function doSwap(r1,c1,r2,c2){
   if(_orig1==='D'&&board[r2]&&board[r2][c2]==='D'){const b=['R','B','G','Y','P'];board[r2][c2]=b[Math.floor(Math.random()*5)];}
   if(_orig2==='D'&&board[r1]&&board[r1][c1]==='D'){const b=['R','B','G','Y','P'];board[r1][c1]=b[Math.floor(Math.random()*5)];}
   // That new color may extend the shape being cleared.
-  m=findTriggeredMatches(_swapKeys);
+  groups=findTriggeredGroups(_swapKeys);
+  const m=uniqueCells(groups);
   // 💎 Shard gem: award shards equal to match size when a Shard gem was involved in the swap
   if(_orig1==='D'||_orig2==='D'){
     const paid=earnShards(m.length);
     addLog(`💎 Shard gem! +${paid} Shards (total: ${gcMeta.shards})`,'xp');
-    floatTxt(`+${m.length} 💎`,'#b06ef3');updateShardUI();
+    floatTxt(`+${paid} 💎`,'#b06ef3');updateShardUI();
   }
-  try { await resolveMatches(m,0,_adoptedWilds); } catch(e){ console.error('resolveMatches:',e); }
+  try { await resolveMatches(groups); } catch(e){ console.error('resolveMatches:',e); }
   // ALWAYS clear resolving — never leave the game locked
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }

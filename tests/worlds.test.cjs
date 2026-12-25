@@ -58,6 +58,17 @@ test('the map has fifteen rows that all lead to one boss',()=>{
   }
 });
 
+test('every way up the map offers at least three forks in the road',()=>{
+  const {run}=expedition();
+  for(let count=0;count<300;count++){
+    run('generateMap()');
+    const nodes=nodesOf(run);
+    const forks=node=>node.type==='boss'?0:
+      (node.edges.length>1?1:0)+Math.min(...node.edges.map(id=>forks(nodes[id])));
+    for(const start of nodes.filter(n=>n.layer===0))assert.ok(forks(start)>=3);
+  }
+});
+
 test('later worlds and later rows are tougher, and four bosses take turns',()=>{
   const {run}=expedition();
   assert.equal(run('new Set([1,2,3,4].map(n=>bossForWorld(n).id)).size'),4);

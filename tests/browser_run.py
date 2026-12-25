@@ -14,10 +14,7 @@ SWAP = """() => {
             if (!['R','G','B','Y','P','W','D','N'].includes(a) ||
                 !['R','G','B','Y','P','W','D','N'].includes(b) || a===b) continue;
             board[r][c]=b; board[y][x]=a;
-            if (b==='W') adoptWildColorInPlace(r,c);
-            if (a==='W') adoptWildColorInPlace(y,x);
-            const runs = findMatchRuns().filter(run => run.cells.some(
-                ([i,j]) => (i===r && j===c) || (i===y && j===x)));
+            const runs = findTriggeredGroups(new Set([`${r},${c}`, `${y},${x}`]));
             board[r][c]=a; board[y][x]=b;
             let weight=0;
             for (const {color,cells} of runs) {
