@@ -1,3 +1,7 @@
+# Fewer injuries
+
+- The chance for a worker to get hurt is halved at every place.
+
 # Step 4: the village board
 
 ## Village
