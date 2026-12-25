@@ -50,7 +50,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
 - Open the Command Table from the map to send workers on jobs. Each finished row moves their jobs along. Wood and stone build the camp. Colored gems boost a color, become shards or sell for gold. The camp stays when a run ends.
-- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 42 achievements. Every save has its own.
+- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 49 achievements. Every save has its own.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
 - Icons are from game-icons.net. See [the credits](docs/CREDITS.md).

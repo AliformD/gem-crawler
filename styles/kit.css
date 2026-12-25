@@ -61,7 +61,7 @@
   display:flex;align-items:center;gap:3px;margin-left:4px;padding:2px 7px;border-radius:8px;
   font:700 13px/1.3 system-ui;color:#ffb3a8;background:#4a1a26;border:1px solid #b04a55;
 }
-.turn-track.long{gap:3px}.turn-track.long i{width:8px;height:8px}
+.turn-track.long{gap:2px}.turn-track.long i{width:7px;height:7px}
 .turn-track.long .turn-gap{margin:0 1px}.turn-track.long .strike{margin-left:1px;padding:2px 5px;font-size:12px}
 .turn-track.spending i.next{animation:spend .5s ease-in-out infinite alternate}
 @keyframes spend{to{transform:rotate(45deg) scale(1.5);box-shadow:0 0 12px #8fffe0}}
