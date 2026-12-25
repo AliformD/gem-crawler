@@ -1,3 +1,9 @@
+# Orchestra music
+
+- All seven songs are new. They are played by recordings of real strings, brass, woodwinds, harp and drums instead of a small sound bank.
+- A new theme runs through every song. It is slower and led by strings on the title, map and village. The boss song has restless high strings, low brass and a quiet break in the middle.
+- Songs are 80 to 110 seconds long before they repeat, up from 45 to 70, with several different parts each.
+
 # Cards come in during a fight
 
 - The first group of 4 or more between enemy attacks draws 1 extra card. Fights still start with 2.
