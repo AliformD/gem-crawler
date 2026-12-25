@@ -53,7 +53,7 @@ const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 function spotHtml(post,layout){
   const rules=postRules(post),[x,y]=layout.places[post.slot];
   const lock=rules.needs&&!post.left?`<span class="lock">${Object.entries(rules.needs).map(([skill,rank])=>art('sk_'+skill)+pips(rank,rank)).join('')}</span>`:'';
-  return `<button type="button" class="spot${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${JOB_TYPES[post.type].land}" style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
+  return `<button type="button" class="spot${post.rare?' rare':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${JOB_TYPES[post.type].land}" style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
     <span class="medal">${art(post.type)}${lock}</span><strong>${rules.name}</strong>
     <span class="chips">${post.pay.map(rewardChip).join('')}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
 }
@@ -82,7 +82,7 @@ function spotInfo(post){
   const crew=post.crew.map(workerById);
   const plan=post.plan||postPlan(post,worker&&!placeProblem(worker,post)?[...crew,worker]:crew);
   return `<h3>${art(post.type)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`${rewardChip(gain)} ${rewardText(gain)}`).join(' ')}</p>
-    ${planFacts(plan,rules)}${skillFacts(rules)}
+    ${planFacts(plan,rules)}${plan.team?`<p class="facts"><span class="team">${art('worker')} Team bonus</span></p>`:''}${skillFacts(rules)}
     ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
 }
 function orderHtml(id,worker){
@@ -145,6 +145,9 @@ function renderCamp(){
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
   campPart('stock').innerHTML=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)].map(key=>
     `<span data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}${inStock(key)}</span>`).join('');
+  const farOpen=buildingLevel('hall')>3,wild=campView!=='village',far=campView==='far';
+  campBox.querySelector('[role=tab][data-view=far]').hidden=!farOpen;
+  const here=place.spots.filter(spot=>(spot.slot>=LANDS.length)===far);
   for(const button of campBox.querySelectorAll('[data-view]'))button.setAttribute('aria-selected',String(button.dataset.view===campView));
   const working=Object.fromEntries(Object.values(place.sites).map(site=>[site.key,site.order]));
   // The painting only changes with the land or the buildings.
@@ -152,13 +155,14 @@ function renderCamp(){
   if(look!==drawnBoard){
     drawnBoard=look;
     board.dataset.shape=name;
-    campPart('art').innerHTML=campView==='land'?landBoard(place,name):villageBoard(place,name,working);
+    board.dataset.region=campView;
+    campPart('art').innerHTML=wild?landBoard(place,name,far):villageBoard(place,name,working);
   }
   const [vx,vy]=layout.village;
-  campPart('spots').innerHTML=campView==='land'
-    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+place.spots.map(post=>spotHtml(post,layout)).join('')
+  campPart('spots').innerHTML=wild
+    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.map(post=>spotHtml(post,layout)).join('')
     :Object.keys(BUILDINGS).map(id=>lotHtml(id,layout)).join('');
-  const post=place.spots.find(spot=>spot.key===campPick);
+  const post=wild?here.find(spot=>spot.key===campPick):null;
   const info=post?spotInfo(post):BUILDINGS[campPick]&&campView==='village'?lotInfo(campPick):'';
   campPart('info').hidden=!info;
   // Keep the card away from what it describes.

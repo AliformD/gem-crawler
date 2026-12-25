@@ -53,7 +53,11 @@ const JOB_TYPES={
 };
 const FOOD_JOBS=['berries','hunt','lake','meadow'];
 const LANDS=['forest','forest','hills','hills','water','plains','plains','ruins'];
-const BOARD_PLACES=LANDS.length;
+// The Far Wilds open when the Great Hall grows. Their places follow the near ones.
+const FAR_LANDS=['forest','hills','water','plains','ruins','ruins'];
+const BOARD_PLACES=LANDS.length+FAR_LANDS.length;
+// A rare place takes three workers and pays a bit more than three common ones.
+const RARE_SEATS=3,RARE_PAY=3.5,RARE_CHANCE=.12,FAR_RARE_CHANCE=.3;
 
 // ── BUILDINGS ────────────────────────────────────────
 // One entry per level. The hall is there from the start.
@@ -61,7 +65,9 @@ const BUILDINGS={
   hall:{name:'Great Hall',levels:[
     {text:'Room for 3 workers.'},
     {text:'Room for 5 workers. More places appear on the land.',wood:12,stone:8},
-    {text:'Room for 8 workers. More places appear on the land.',wood:26,stone:24}]},
+    {text:'Room for 8 workers. More places appear on the land.',wood:26,stone:24},
+    {text:'Room for 10 workers. The Far Wilds open.',wood:40,stone:36,ore:8},
+    {text:'Room for 12 workers. The Far Wilds grow.',wood:60,stone:50,ore:20}]},
   farm:{name:'Farm',levels:[
     {text:'Grow food here.',wood:8},
     {text:'Room for a second farmer, and bigger harvests.',wood:16,stone:8}]},
@@ -119,7 +125,7 @@ let campNews=[];
 // ── THE VILLAGE ──────────────────────────────────────
 function freshCamp(){
   const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,gems:{R:0,G:0,B:0,Y:0,P:0},
-    built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:shuffle(LANDS),seed:Math.floor(Math.random()*1e6)};
+    built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:[...shuffle(LANDS),...shuffle(FAR_LANDS)],seed:Math.floor(Math.random()*1e6)};
   hire(place,{name:WORKER_NAMES[0],skills:{wood:1,farming:1},quirk:'tireless'});
   return place;
 }
@@ -139,12 +145,14 @@ function updateCamp(old){
 function camp(){
   if(!profile.camp)profile.camp=freshCamp();
   else if(profile.camp.v!==2)profile.camp=updateCamp(profile.camp);
+  // Villages saved before the Far Wilds only know the near land.
+  if(profile.camp.lands.length<BOARD_PLACES)profile.camp.lands.push(...shuffle(FAR_LANDS));
   fillSpots(profile.camp);
   return profile.camp;
 }
 const buildingLevel=id=>profile.camp?.built[id]||0;
-const workerRoom=()=>[0,3,5,8][buildingLevel('hall')];
-const spotCount=place=>[0,4,6,8][place.built.hall];
+const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
+const spotCount=place=>[0,4,6,8,12,14][place.built.hall];
 const campRunning=()=>!!mapData&&!!profile.run;
 const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 
@@ -171,6 +179,7 @@ const workerById=id=>camp().workers.find(worker=>worker.id===id);
 function dismissWorker(id){
   const place=camp();
   if(place.workers.length<2||postOf(id))return false;
+  place.helper=true;
   place.workers=place.workers.filter(worker=>worker.id!==id);
   return true;
 }
@@ -183,7 +192,10 @@ const allPosts=place=>[...place.spots,...Object.values(place.sites)];
 const postOf=id=>allPosts(profile.camp).find(post=>post.crew.includes(id));
 const postByKey=key=>allPosts(profile.camp).find(post=>post.key===key);
 function postRules(post){
-  if(post.type)return {need:1,...JOB_TYPES[post.type]};
+  if(post.type){
+    const job={need:1,...JOB_TYPES[post.type]};
+    return post.rare?{...job,name:'Rare '+job.name,need:RARE_SEATS,seats:RARE_SEATS}:job;
+  }
   if(post.order==='build')return {name:`Build: ${BUILDINGS[post.key].name}`,skill:'building',rows:1+post.level,energy:BUILD_ENERGY,seats:2,need:1,risk:0};
   const order=ORDERS[post.order];
   const seats=post.order==='rest'?buildingLevel('lodge')*2:post.order==='farm'?buildingLevel('farm'):1;
@@ -198,12 +210,16 @@ function postPlan(post,crew){
   const rules=postRules(post);
   const rank=bestRank(crew,rules.skill);
   const levels=crew.reduce((sum,worker)=>sum+worker.level-1,0)/(crew.length||1);
-  const share=1+SKILL_SHARE[rank]+.5*Math.max(0,crew.length-rules.need)+levels*.05;
   const wild=!!post.type;
+  // Everyone knowing the work pays extra, more for each pair of hands.
+  const team=wild&&crew.length>1&&crew.every(worker=>worker.skills[rules.skill])?.2*(crew.length-1):0;
+  const share=1+SKILL_SHARE[rank]+.2*Math.max(0,crew.length-rules.need)+team+levels*.05;
   const faster=wild?(crew.some(worker=>worker.skills.scouting)?1:0)+(post.type==='village'?rank:0):post.order==='build'?rank+Math.max(0,crew.length-1):0;
-  const safer=(1-.2*bestRank(crew,'fighting'))*(buildingLevel('infirmary')?.75:1);
+  // Friends watch each other's backs.
+  const company=Math.max(.4,1-.3*Math.max(0,crew.length-1));
+  const safer=(1-.2*bestRank(crew,'fighting'))*(buildingLevel('infirmary')?.75:1)*company;
   const gains=(post.pay||rules.pay?.()||[]).map(gain=>({...gain,amount:ONE_ONLY.includes(gain.kind)?1:Math.round(gain.amount*share)}));
-  return {gains,rows:Math.max(1,(rules.rows||1)-faster),risk:(rules.risk||0)*safer};
+  return {gains,team:team>0,rows:Math.max(1,(rules.rows||1)-faster),risk:(rules.risk||0)*safer};
 }
 // Why this worker can't go there, or an empty string.
 function placeProblem(worker,post){
@@ -385,6 +401,14 @@ function finishPost(post,news){
     worker.hurt=HURT_ROWS;
     news.push(`${worker.name} got hurt.`);
   }
+  // The first finished job brings a second pair of hands.
+  if(!place.helper){
+    place.helper=true;
+    if(place.workers.length<2){
+      const friend=hire(place,newWorker());
+      news.push(`${friend.name} saw your village and wants to stay.`);
+    }
+  }
   if(!['build','train'].includes(post.order))count(rules.card||rules.item||rules.gear?'crafted':'jobs');
   for(const worker of crew)learn(worker,rules.skill,news);
 }
@@ -451,11 +475,13 @@ function newSpot(place,slot,onlyFood){
     .map(([id,job])=>[id,job.weight*(!job.needs||Object.keys(job.needs).some(skill=>skills.has(skill))?1:.4)]);
   if(!choices.length)return null;
   const type=pickWeighted(choices);
-  const pay=JOB_TYPES[type].pay.map(([kind,low,high])=>({kind,amount:between(low,high),...(kind==='gems'?{color:pickOne(Object.keys(CAMP_COLORS))}:{})}));
-  return {key:'spot'+place.nextSpot++,type,slot,pay,stay:between(4,8),crew:[],left:0};
+  const rare=place.workers.length>=RARE_SEATS&&!JOB_TYPES[type].pay.some(([kind])=>ONE_ONLY.includes(kind))
+    &&!place.spots.some(spot=>spot.rare)&&Math.random()<(slot<LANDS.length?RARE_CHANCE:FAR_RARE_CHANCE);
+  const pay=JOB_TYPES[type].pay.map(([kind,low,high])=>({kind,amount:Math.round(between(low,high)*(rare?RARE_PAY/(JOB_TYPES[type].need||1):1)),...(kind==='gems'?{color:pickOne(Object.keys(CAMP_COLORS))}:{})}));
+  return {key:'spot'+place.nextSpot++,type,slot,pay,stay:between(4,8),crew:[],left:0,...(rare?{rare}:{})};
 }
 function fillSpots(place){
-  const open=()=>shuffle([...Array(BOARD_PLACES).keys()].filter(slot=>!place.spots.some(spot=>spot.slot===slot)));
+  const open=()=>shuffle([...Array(Math.max(LANDS.length,spotCount(place))).keys()].filter(slot=>!place.spots.some(spot=>spot.slot===slot)));
   const add=(slots,onlyFood)=>{
     for(const slot of slots){
       const spot=newSpot(place,slot,onlyFood);
@@ -471,10 +497,14 @@ function campNewRun(){
   const place=camp();
   place.spots=place.spots.filter(spot=>spot.crew.length);
   const kept=new Set(place.spots.map(spot=>spot.slot));
-  const rest=LANDS.slice();
-  for(const slot of kept)rest.splice(rest.indexOf(place.lands[slot]),1);
-  const next=shuffle(rest);
-  place.lands=place.lands.map((land,slot)=>kept.has(slot)?land:next.pop());
+  // Near and far land are shuffled separately.
+  const shuffled=(lands,from)=>{
+    const rest=lands.slice();
+    for(const slot of kept)if(slot>=from&&slot<from+lands.length)rest.splice(rest.indexOf(place.lands[slot]),1);
+    const next=shuffle(rest);
+    return lands.map((land,index)=>kept.has(from+index)?place.lands[from+index]:next.pop());
+  };
+  place.lands=[...shuffled(LANDS,0),...shuffled(FAR_LANDS,LANDS.length)];
   place.seed=Math.floor(Math.random()*1e6);
   for(const worker of place.workers)if(!worker.hurt)worker.energy=Math.max(worker.energy,START_ENERGY);
   fillSpots(place);

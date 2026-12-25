@@ -19,6 +19,7 @@ function fixture(){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;
+       camp().helper=true;
        mapData={nodes:Array.from({length:8},(_,i)=>({id:i,layer:i,type:'basic'}))};profile.run={shardsSince:0};`);
   return {run,context};
 }
@@ -157,4 +158,42 @@ test('a village survives a save and a resumed run',()=>{
   assert.equal(run(`postByKey('forest').crew.join()+postByKey('forest').left`),'11');
   run('steps(1)');
   assert.equal(run('postOf(1)'),undefined);
+});
+
+test('the first finished job brings one second worker, and only once',()=>{
+  const {run}=fixture();
+  run(board+`delete camp().helper;put('forest',[{kind:'wood',amount:4}]);placeWorker(1,'forest')`);
+  assert.match(run('Math.random=()=>.99;steps(2)'),/wants to stay/);
+  assert.equal(run('camp().workers.length'),2);
+  assert.equal(run('dismissWorker(2)'),true);
+  run(`workerById(1).energy=7;put('forest',[]);placeWorker(1,'forest');steps(2)`);
+  assert.equal(run('camp().workers.length'),1);
+});
+
+test('more hands mean less danger, and a team that knows the work earns more',()=>{
+  const {run}=fixture();
+  run(board+`const id=add({wood:1});const plan=ids=>postPlan(put('forest',[{kind:'wood',amount:10}]),ids.map(workerById))`);
+  assert.equal(run('plan([1]).gains[0].amount'),13);
+  assert.equal(run('plan([1,id]).gains[0].amount'),17);
+  assert.equal(run('plan([1,id]).team'),true);
+  assert.ok(run('plan([1,id]).risk<plan([1]).risk'));
+});
+
+test('a rare place waits for three workers and pays much more',()=>{
+  const {run}=fixture();
+  run(board+`const a=add(),b=add();put('berries',[{kind:'food',amount:9}],{rare:true});camp().food=0;placeWorker(1,'berries');placeWorker(a,'berries');steps(1)`);
+  assert.equal(run(`postByKey('berries').left`),0);
+  assert.equal(run(`placeWorker(b,'berries')`),true);
+  assert.match(run('Math.random=()=>.99;steps(1)'),/back with \d+ food/);
+});
+
+test('a bigger Great Hall opens the Far Wilds, also in an older village',()=>{
+  const {run}=fixture();
+  run(board+`add();add();camp().lands=LANDS.slice();camp().built.hall=4;camp()`);
+  assert.equal(run('camp().lands.length'),14);
+  assert.equal(run('camp().spots.filter(spot=>spot.slot>=LANDS.length).length'),4);
+  run('camp().built.hall=5');
+  assert.equal(run('camp().spots.filter(spot=>spot.slot>=LANDS.length).length'),6);
+  run('campNewRun()');
+  assert.equal(run('camp().lands.slice(8).sort().join()'),run('FAR_LANDS.slice().sort().join()'));
 });

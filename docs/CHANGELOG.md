@@ -1,3 +1,11 @@
+# A growing village
+
+- The first finished job brings a second worker.
+- Each extra worker at a place lowers the chance to get hurt. Extra workers now add 20% to the reward, not 50%.
+- A team where everyone has the place's skill gets a bonus.
+- Some places turn up as rare: they need 3 workers and pay 3.5 times as much.
+- Great Hall levels 4 and 5 open the Far Wilds, a second map with 4 and then 6 places.
+
 # Fewer injuries
 
 - The chance for a worker to get hurt is halved at every place.
