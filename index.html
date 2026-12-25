@@ -38,7 +38,7 @@
   <div class="run-options">
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
-    <button type="button" class="pause-button" onclick="showCamp()">Camp</button>
+    <button type="button" class="pause-button" onclick="showCamp()">Village</button>
     <button type="button" class="pause-button" onclick="showCareer()">Career</button>
     <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
@@ -95,7 +95,6 @@
 <!-- META UPGRADE OVERLAY -->
 <div id="meta-overlay" style="display:none;position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px">
   <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:#b06ef3;margin-bottom:6px">💎 Shard Upgrades</div>
-  <div style="color:#4a5070;font-size:.78rem;margin-bottom:4px">Permanent bonuses that carry across every run</div>
   <div style="color:#b06ef3;font-size:.85rem;margin-bottom:20px">You have <span id="meta-shards-disp">0</span> 💎 Shards</div>
   <div id="meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;margin-bottom:20px"></div>
   <button onclick="document.getElementById('meta-overlay').style.display='none'" style="background:rgba(255,255,255,.05);border:1px solid #1e2340;border-radius:8px;padding:8px 24px;color:#6070a0;font-size:.75rem;cursor:pointer">Close</button>
@@ -218,7 +217,7 @@
     <!-- RIGHT -->
     <div class="right-col">
       <div class="card">
-        <div class="card-title">Board Powers <span>Match gems to charge. Free to use.</span></div>
+        <div class="card-title">Board Powers <span>Match gems to charge</span></div>
         <div id="bp-list"></div>
         <div id="in-play" aria-label="Lasting cards"></div>
         <div id="bag" class="bag"></div>
@@ -309,7 +308,7 @@
       <h3>Help</h3>
       <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
       <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
-      <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. The full list is in docs/CREDITS.md.</p>
+      <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. Music played with the MuseScore General soundfont.</p>
     </div>
     <div class="menu-panel" data-panel="dev" id="dev-tools"></div>
     <div class="menu-actions">
@@ -326,17 +325,23 @@
 </dialog>
 
 <dialog id="camp-menu" class="panel-menu" aria-labelledby="camp-heading">
-  <h2 id="camp-heading">Command Table</h2>
-  <p>Send workers out while you climb. Everything here stays when a run ends.</p>
-  <div id="camp-stock"></div>
-  <ul id="camp-news" role="status"></ul>
-  <div class="tab-row" role="tablist">
-    <button type="button" role="tab" data-camp="jobs">Jobs</button>
-    <button type="button" role="tab" data-camp="build">Buildings</button>
-    <button type="button" role="tab" data-camp="work">Workshops</button>
+  <header class="camp-head">
+    <h2 id="camp-heading">Village</h2>
+    <div class="camp-tabs" role="tablist">
+      <button type="button" role="tab" data-view="land">Wilds</button>
+      <button type="button" role="tab" data-view="village">Village</button>
+    </div>
+    <div id="camp-stock"></div>
+    <button type="button" id="camp-close" onclick="closeCamp()">Back</button>
+  </header>
+  <div class="camp-table">
+    <div class="camp-stage">
+      <div id="camp-board"><div id="camp-art"></div><div id="camp-spots"></div></div>
+      <div id="camp-info" hidden></div>
+      <ul id="camp-news" role="status"></ul>
+    </div>
+    <aside id="camp-crew" aria-label="Workers"></aside>
   </div>
-  <div id="camp-body"></div>
-  <button type="button" onclick="closeCamp()">Back</button>
 </dialog>
 
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
@@ -351,7 +356,6 @@
 
 <dialog id="saves-menu" class="panel-menu" aria-labelledby="saves-heading">
   <h2 id="saves-heading">Save Slots</h2>
-  <p>Each save has its own heroes, shards and upgrades.</p>
   <div id="save-list"></div>
   <button onclick="this.closest('dialog').close()">Done</button>
 </dialog>
@@ -374,6 +378,8 @@
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
 <script src="src/camp.js"></script>
+<script src="src/village-art.js"></script>
+<script src="src/village-board.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
 <script src="src/run.js"></script>
@@ -400,6 +406,13 @@
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
 <script src="src/dev.js"></script>
+<script src="music/title.js"></script>
+<script src="music/map.js"></script>
+<script src="music/fight.js"></script>
+<script src="music/village.js"></script>
+<script src="music/shop.js"></script>
+<script src="music/rest.js"></script>
+<script src="music/boss.js"></script>
 <div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
 </body>
 </html>

@@ -1,5 +1,17 @@
 # Seeded combat study
 
+## Step 4: the village
+
+Same command as step 3. Bots send workers, build and craft in the new village. A dash means half of those heroes had not done it yet when the test stopped, after 14 runs for the first row and 26 for the others.
+
+| Median run of the first win | All | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Boss 1, seeds 61 to 64 | 10 | 11.5 | 9.5 | 9 | 11.5 | 8 | - |
+| Boss 1, seeds 71 on | 10 | 9.5 | 8.5 | 11.5 | 12.5 | 8.5 | 18.5 |
+| Boss 2, seeds 71 on | 23 | 19.5 | 19.5 | - | - | 16 | - |
+
+The step 3 build beat boss 1 at run 11 on seeds 61 to 64, so the village did not change the overall pace. The Templar is slower than the others in both tests (12 in step 3). There are only a few heroes in each cell, so single numbers move around a lot.
+
 ## Step 3: all systems together
 
 `node tools/simulate.cjs '{"mode":"campaign","seeds":[61,62,63,64],"max":26,"stop":2}'` plays heroes that keep their shards, card ranks and camp between runs. Six heroes, two policies, 48 heroes in all. The bots use items, ink, loot, hero gems and the Command Table.

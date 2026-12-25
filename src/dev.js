@@ -124,7 +124,9 @@ const DEV_ACTIONS=[
   ['⬆️ Level up',()=>{player.xp=player.xpNext;checkLevelUp();}],
   ['🃏 Random card',()=>{deck.push(...randomCards(1));}],
   ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
-  ['⛺ Camp supplies',()=>{const place=camp();place.wood+=40;place.stone+=40;for(const color in place.gems)place.gems[color]+=20;}],
+  ['⛺ Village supplies',()=>{const place=camp();for(const good in GOODS)place[good]+=40;for(const color in place.gems)place.gems[color]+=20;}],
+  ['👷 New worker',()=>{hire(camp(),newWorker(1));}],
+  ['⏩ Village time',()=>{campNews=campStep();}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
   ['✨ Learn hero gems',()=>{skillsTaken.add('hero_gems');applySkill('hero_gems');buildBPList();}],
   ['💪 Random relic',()=>{

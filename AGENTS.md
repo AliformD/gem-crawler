@@ -18,6 +18,9 @@ Revive the existing browser-based match-3 roguelike RPG, preserving its identity
 5. Explore a slightly smaller grid: 12x12 first, then compare 11x11 and legacy 13x13. Final size is not decided. Adjust spawn rates and encounter tuning only with evidence.
 6. Ask the owner when consequential design rules are unclear; proceed independently on reversible engineering work.
 
+## Player text
+What the owner explains about how the game works is for the builder. Never turn it into on-screen text, such as "Everything here stays when a run ends" or "Free, never uses a move". Show only what a player needs to act.
+
 ## Agent coordination
 Use dedicated subagents if the environment actually supports them. Lead agent owns integration and resolves shared contracts. Suggested roles: architecture, matching/board rules, combat/progression, balance/simulation, visual/UI, and independent QA. Parallelize read-only audits first and implementation only across disjoint file ownership. Give each agent its exact base SHA, scope, dependencies, tests, expected deliverables and prohibited edits. Agents report evidence, risks and changed files; do not allow parallel edits to the same path. If subagents are unavailable, disclose and execute sequentially.
 

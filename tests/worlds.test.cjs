@@ -12,10 +12,10 @@ function expedition(){
       set innerHTML(html){this.html=html;this.children=[];},get innerHTML(){return this.html??'';}};
   }
   const context=vm.createContext({
-    document:{body:element(),getElementById:id=>elements[id]??=element(),createElement:element},
+    document:{body:element(),querySelector:()=>null,getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
-    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
-    shuffle:items=>items.slice(),structuredClone,floatTxt:noop
+    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
+    shuffle:items=>items.slice(),structuredClone,floatTxt:noop,setTimeout:noop
   });
   const run=code=>vm.runInContext(code,context);
   for(const file of ['data','map','state','cards','screens','hand','bag','saves','enemies','rewards','stops','progression']){

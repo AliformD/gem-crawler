@@ -251,7 +251,6 @@ function showMetaScreen(key=classKey){
   const name=CLASSES[key].name;
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-label','Class upgrades');
-  overlay.children[1].textContent='Shards and upgrades belong to the selected hero.';
   document.getElementById('meta-shards-disp').textContent=hero.shards;
   grid.replaceChildren();
   const panel=document.createElement('div');
@@ -363,7 +362,7 @@ function buildBPList(){
     const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
     chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
     lbl.innerHTML=`<span>${itemArt(bp)} ${bp.name}</span>`;lbl.appendChild(chargeSpan);
-    btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':'Free: it never uses a move.'}`;btn.setAttribute("aria-description",bp.desc);
+    btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':''}`;btn.setAttribute("aria-description",bp.desc);
     el.appendChild(btn);
   }
   updateBPUI();

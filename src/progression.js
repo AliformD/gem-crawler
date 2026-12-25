@@ -34,7 +34,7 @@ function showNextSkillTier(){
   const tier=pendingSkillTiers.shift();
   const tree=SKILL_TREES[classKey];
   openScreen({mode:'skill',scene:'skill',title:TALENT_THEMES[tier],
-    text:`Level ${TALENT_LEVELS[tier]} · Choose one talent for this run`});
+    text:`Level ${TALENT_LEVELS[tier]} · Choose one talent`});
   const grid=document.getElementById('ov-skill');
   grid.style.display='flex';
   grid.innerHTML='';
