@@ -333,6 +333,7 @@ const expeditionRelics=[
   {id:'bastion',icon:'🏰',name:'Gatekeeper',desc:'Start each battle with 12 shield.',cost:66},
   {id:'spring',icon:'🪬',name:'Spring Charm',desc:'Recover 8 mana on entering each battle.',cost:55},
   {id:'bounty',icon:'📜',name:'Bounty Seal',desc:'Earn 15 extra gold per elite or boss slain.',cost:45},
+  {id:'sleeve',icon:'🧤',name:'Loaded Sleeve',desc:'Start each fight with 1 more card.',cost:48},
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 

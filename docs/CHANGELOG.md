@@ -9,6 +9,16 @@
 - Six enemies got their own behavior. Green Slime feeds on green gems, Cave Rat steals gold, Skeleton Warrior shrugs off small red groups, Forest Troll heals unless burned, Goblin Scout gets bolder with each hit, and Vampire Lord drinks blood. The fight and map both explain it.
 - A fresh board can no longer start with a finished line on it.
 
+## Draw and discard
+
+- All of your cards are now one deck: 4 hero cards plus the ones you find. You start a fight with 2 cards and draw 1 each time the enemy attacks. Bosses deal 2 extra cards at the start and 2 per attack.
+- Played cards go to the used pile. Once every card has been used, they are shuffled into a new deck.
+- Fireball, Mend and Iron Wall are no longer free at the start. You find them during a run.
+- Cards are about a quarter weaker, but attack, heal and shield cards grow 15% per combo point.
+- Two types. Instant cards work once. Lasting cards stay in play for some turns. 12 new cards bring the deck pool to 32.
+- Cards have ranks 1 to 4. Old upgraded cards become rank 2.
+- Two new talents (Quick Hands, Good Omen) and a relic (Loaded Sleeve) draw more cards.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

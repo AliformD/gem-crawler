@@ -47,11 +47,13 @@ function talentTree(hero,calling,technique,legacy){
       {id:'brand',icon:'🔥',name:'Brand',desc:'Cards that cost mana deal 10 extra damage at combo 2 or higher.'},
       {id:'aegis',icon:'🔰',name:'Spellguard',desc:'Cards that cost mana also grant 5 shield.'},
       {id:'toxin',icon:'☠️',name:'Catalyst',desc:'Cards that cost mana also add 1 poison, up to 6.'},
+      {id:'quick_hands',icon:'🃏',name:'Quick Hands',desc:'Start every fight with 1 more card. Hold 2 more cards.'},
     ],
     [
       {id:'echo',icon:'🌊',name:'Aftershock',desc:'Waves with two or more groups deal 25 extra damage.'},
       {id:'mosaic',icon:'💠',name:'Mosaic',desc:'Each special shape restores 10 HP and 5 mana.'},
       {id:'duelist',icon:'⚔️',name:'Duelist',desc:'Red groups of exactly 3 deal 12 extra damage before multipliers.'},
+      {id:'omen',icon:'🔭',name:'Good Omen',desc:'Draw a card each time your combo reaches 5, 10, 15 and so on.'},
     ],
     legacy,
     [
@@ -105,7 +107,7 @@ const SKILL_TREES={
   ],[
     {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
     {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Each purple gem deals 2 damage.'},
-    {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 14 extra damage.'},
+    {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 10 extra damage before the combo bonus.'},
   ]),
   merchant:talentTree('merchant',[
     {id:'m_goldbonus',icon:'💰',name:'Sharp Eye',desc:'+2 gold per yellow gem.'},

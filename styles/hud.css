@@ -8,7 +8,7 @@
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
-  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 345px) / var(--columns,13) - var(--gap))));
+  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 372px) / var(--columns,13) - var(--gap))));
   --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 18px);
   padding:18px 16px;
   gap:16px;

@@ -4,6 +4,14 @@
 // ═══════════════════════════════════════════════════════
 function schedulePlayerDeath(){
   if(transitioning)return;
+  if(lasting.last_stand){
+    retireCard('last_stand');
+    player.hp=1;
+    addLog('🪽 Last Stand! You stay alive with 1 health.','heal');
+    floatTxt('LAST STAND!','#ffe28c');
+    updateUI();
+    return;
+  }
   transitioning=true;
   resolving=false;
   clearTimeout(stuckTimer);
@@ -23,8 +31,9 @@ async function enemyTurn(){
     addLog(`💢 ${enemy.name} BERSERK! ATK +${enemy.berserkBonus}!`,'shape');
   }
   // poison tick on enemy
-  if(poisonStacks>0){
-    enemy.hp-=poisonStacks*2;addLog(`☠️ Poison: -${poisonStacks*2} HP to enemy`,'atk');
+  const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
+  if(venom>0){
+    enemy.hp-=venom;addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
     if(enemy.hp<=0){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
       (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
@@ -84,6 +93,7 @@ async function enemyTurn(){
   if(enemy.timer<=0){
     let dmg=enemy.atk;
     if(weakened)dmg=Math.floor(dmg*0.6);
+    if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
     // Poison Lizard: apply player poison
     if(enemy.id==='lizard'||enemy.poisonPlayer){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
@@ -107,7 +117,7 @@ async function enemyTurn(){
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
-    if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(cardDamage(lasting.thorn_coat));
+    if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
@@ -133,6 +143,7 @@ async function enemyTurn(){
     enemy.timer=enemy.turns;
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
+    drawAfterHit();
   }
   // player poison tick
   if(playerPoison>0){

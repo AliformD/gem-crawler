@@ -22,7 +22,7 @@ function combat(setup) {
   run(`
     enemy={hp:100,maxHp:100,atk:10,turns:1,timer:1,turnsAlive:0,weakenTurns:0};
     player.mp=20;
-    async function cast(id){await playCard({id,up:false});}
+    async function cast(id){const card=newCard(id);hand.push(card);await playCard(card);}
     function match(color) {
       applyEffects({[color]:3},[{color,cells:[1,2,3]}],{},false);
     }

@@ -57,7 +57,7 @@ const CAMPSITE={
     return [
       {icon:'🔥',tone:'health',name:'Rest',desc:`Recover ${hp} health.`,gain:{hp},act:()=>stopHeal(hp)},
       {icon:'🗡️',tone:'xp',name:'Train',desc:`Gain ${TRAIN_XP} XP.`,gain:{xp:TRAIN_XP},act:()=>stopXP(TRAIN_XP)},
-      {icon:'⚒️',tone:'card',name:'Upgrade a card',desc:'Make one of your cards stronger.',upgrade:true}
+      {icon:'⚒️',tone:'card',name:'Upgrade a card',desc:'Raise one of your cards by one rank.',upgrade:true}
     ];
   }
 };
@@ -132,7 +132,7 @@ function showStopScreen(){
           if(!card){showStopScreen();return;}
           node.rewardClaimed=true;
           showStopScreen();
-          finish(`${CARDS[card.id].name} is now stronger. ${cardText(card)}`);
+          finish(`${CARDS[card.id].name} is now rank ${card.rank}. ${cardText(card)}`);
         });
         return;
       }

@@ -131,7 +131,8 @@ function updateUI(){
   document.getElementById('enemy-card').classList.toggle('enemy-incoming',e.timer<=1);
   // enemy poison
   const pd=document.getElementById('e-poison-disp');
-  if(poisonStacks>0){pd.style.display='block';document.getElementById('e-poison-v').textContent=poisonStacks;document.getElementById('e-poison-dmg').textContent=poisonStacks*2;}
+  const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
+  if(venom>0){pd.style.display='block';document.getElementById('e-poison-dmg').textContent=venom;}
   else pd.style.display='none';
   // colossus warn
   const cw=document.getElementById('colossus-warn');

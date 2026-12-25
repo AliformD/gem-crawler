@@ -33,7 +33,7 @@ function applyRedGems(tally, dmgMult){
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
-  dmg += tally.R * (lasting.war_banner||0);
+  dmg += tally.R * (lasting.war_banner?.value||0);
   if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
   if(skillsTaken.has('w_vanguard'))talentShield(4);
   if(skillsTaken.has('bounty')&&combo>=2)player.gold+=3;
@@ -106,7 +106,7 @@ function applyYellowGems(tally, mult){
   if(!tally.Y) return;
   let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
     + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
-    + tally.Y * metaGold;
+    + tally.Y * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
@@ -132,7 +132,7 @@ function applyYellowGems(tally, mult){
 function applyPurpleGems(tally, dmgMult){
   if(!tally.P) return;
   // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
-  let xp = (tally.P * 2 + tally.P * metaXp) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
+  let xp = (tally.P * 2 + tally.P * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(skillsTaken.has('a_flux'))talentMana(4);
@@ -202,7 +202,6 @@ function spreadContagion(r,c){
 
 // The first group in a combo pays normally. Each later one adds this much.
 const COMBO_STEP=.5;
-const LONG_COMBO=9;          // past this, each group adds only a tenth as much
 function comboBonus(){
   const steps=Math.max(0,combo-1),full=LONG_COMBO-1;
   return Math.round((1+Math.min(full,steps)*COMBO_STEP+Math.max(0,steps-full)*COMBO_STEP/10)*100)/100;
@@ -244,6 +243,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
     if(signatureCount&&skillsTaken.has('sanctum'))talentShield(6*signatureCount);
   }
+  if(bigMatch&&lasting.ember_aura)dealEnemyDmg(lasting.ember_aura.value);
   if(bigMatch&&skillsTaken.has('ward'))talentShield(5);
   if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
   if(skillsTaken.has('mosaic')){

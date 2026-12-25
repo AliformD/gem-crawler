@@ -76,9 +76,9 @@ test('shop powers do not remove talent choices for any class',()=>{
   const {run}=game();
   assert.ok(run(`bpUnlocked=new Set(['smash','extend','delete','inject','recolor']);
     Object.values(SKILL_TREES).every(tree=>tree.length===9 &&
-      tree.every(tier=>tier.filter(canLearnSkill).length===3) &&
+      tree.every(tier=>tier.filter(canLearnSkill).length>=3) &&
       tree.flat().every(skill=>!skill.id.includes('_unlock_')) &&
-      new Set(tree.flat().map(skill=>skill.id)).size===27)`));
+      new Set(tree.flat().map(skill=>skill.id)).size===tree.flat().length)`));
 });
 
 test('late players can reach all nine talent tiers in order without repeats',()=>{

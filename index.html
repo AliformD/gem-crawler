@@ -146,7 +146,7 @@
         <div class="e-type-badge" id="e-type">Standard</div>
         <p class="e-tip" id="e-tip"></p>
         <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
-        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ <span id="e-poison-v">0</span> stacks · <span id="e-poison-dmg">0</span>/turn</div></div>
+        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ Poison: <span id="e-poison-dmg">0</span> damage each turn</div></div>
         <div class="bar-row"><span>HP</span><span id="e-hp-v">30/30</span></div>
         <div class="bar-track"><div class="bar-fill bf-ehp" id="e-hp-bar" style="width:100%"></div></div>
         <!-- enemy shield (armored) -->
@@ -206,8 +206,11 @@
       </div>
       <div class="board" id="board" tabindex="0" role="group" aria-label="Board. Arrow keys move, Enter or Space selects a gem."></div>
       <div class="hand-area">
-        <div id="hand"></div>
-        <div class="hand-foot"><span id="hand-hint" role="status"></span><span id="pile-count"></span></div>
+        <div class="hand-row">
+          <div class="piles"><div class="pile" id="draw-pile"></div><div class="pile" id="used-pile"></div></div>
+          <div id="hand" role="group" aria-label="Your hand"></div>
+        </div>
+        <div class="hand-foot"><span id="hand-hint" role="status"></span></div>
       </div>
     </div>
 
