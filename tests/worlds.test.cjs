@@ -18,7 +18,7 @@ function expedition(){
     shuffle:items=>items.slice(),structuredClone,floatTxt:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','map','state','cards','screens','hand','saves','enemies','rewards','stops','progression']){
+  for(const file of ['data','map','state','cards','screens','hand','bag','saves','enemies','rewards','stops','progression']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   run(`player={hp:40,maxHp:120,mp:15,maxMp:40,xp:0,xpNext:1000,level:1,gold:160};
@@ -139,8 +139,9 @@ test('earning a talent through the XP reward never offers the reward twice',()=>
 test('a shop teaches one hidden power, sells each offer once and keeps the rest',()=>{
   const {run,elements}=expedition();
   run(`const shop=mapData.nodes[0];shop.type='shop';profile.unlocked.push('merchant');
-       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);showShopScreen();
-       const original=shop.stock.slice();`);
+       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);shop.stock=Array.from({length:40},shopStock).find(stock=>stock.some(item=>item.tone==='power'));
+       for(const item of shop.stock)if(item.tone==='power')item.cost=95;
+       showShopScreen();const original=shop.stock.slice();`);
   assert.equal(run("original.filter(item=>item.tone==='power').length"),1);
   const power=elements['ov-grid'].children.find(card=>card.innerHTML.includes('Extended Swap'));
   power.onclick();
@@ -154,7 +155,7 @@ test('a shop teaches one hidden power, sells each offer once and keeps the rest'
 
 test('hiring the Merchant in a shop unlocks that hero for good',()=>{
   const {run,elements}=expedition();
-  run(`mapData.nodes[0].type='shop';currentNodeId=0;showShopScreen();`);
+  run(`mapData.nodes[0].type='shop';currentNodeId=0;mapData.nodes[0].stock=[SHOP_OFFERS.card(),SHOP_OFFERS.hire()];showShopScreen();`);
   elements['ov-grid'].children.find(card=>card.innerHTML.includes('Hire the Merchant')).onclick();
   assert.equal(run('player.gold'),10);
   assert.equal(run("isHeroUnlocked('merchant')"),true);

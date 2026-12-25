@@ -219,6 +219,7 @@
         <div class="card-title">Board Powers <span>Match gems to charge. Free to use.</span></div>
         <div id="bp-list"></div>
         <div id="in-play" aria-label="Lasting cards"></div>
+        <div id="bag" class="bag"></div>
       </div>
       <div class="card log-card">
         <div class="card-title">Battle Log <button type="button" id="save-log" onclick="saveLog()" hidden>Save as file</button></div>
@@ -241,6 +242,7 @@
     <aside class="map-side" aria-label="Your hero">
       <div class="hero-panel" id="map-hero"></div>
       <button class="pause-button" id="map-deck" onclick="showDeckScreen('view',showMapScreen)">🃏 Cards</button>
+      <div id="map-bag" class="bag"></div>
       <div id="map-kit"></div>
     </aside>
     <div id="map-graph"></div>
@@ -353,6 +355,7 @@
 <script src="src/cards.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
+<script src="src/bag.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
 <script src="src/run.js"></script>

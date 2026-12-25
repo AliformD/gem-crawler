@@ -19,7 +19,7 @@ function game() {
     },
     shuffle: items => items.sort((a,b) => Number(b.id === 'etome') - Number(a.id === 'etome')),
     addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[], art: () => '', itemArt: () => '', kitTile: () => '', updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
-    startFightCards: noop, renderHand: noop, setupDeck: noop, unlockHero: noop, saveRun: noop, buildBPList: noop,
+    startFightCards: noop, bag: [], showBagSale: noop, RARE_CARDS: {}, renderBag: noop, renderHand: noop, setupDeck: noop, unlockHero: noop, saveRun: noop, buildBPList: noop,
     newGrid: () => { cards.length = 0; return {appendChild: card => cards.push(card)}; }, announceHero: noop,
     offerCard: item => ({item}), randomCards: () => [], unlearned: () => [], deck: [], setTurn: noop, playSound: noop, checkLevelUp: noop
   });
@@ -46,7 +46,8 @@ function game() {
 
 test('reward and shop bonuses survive travel and expire after one fight', () => {
   const {run,cards} = game();
-  run("buy('egreed'); buy('ward'); travelToNode(0)");
+  run("buy('egreed'); buy('ward'); const tome=CONSUMABLE_POOL.find(item=>item.id==='etome');\
+    mapData.nodes[0].stock=[{...tome,grant:()=>useConsumable(tome)}]; travelToNode(0)");
   cards.find(card => card.item.name==='Tome of Knowledge').onclick();
   run('travelToNode(1)');
   assert.equal(run('pShield'), 20);
@@ -70,7 +71,7 @@ test('new runs discard active and pending bonuses', () => {
 
 test('Mana Draught fills the next combat and unspent mana crosses shops and fights', () => {
   const {run} = game();
-  run("buy('mpot'); travelToNode(0)");
+  run("buy('mpot'); mapData.nodes[0].stock=[]; travelToNode(0)");
   assert.equal(run('player.mp'), 10);
   run('travelToNode(1)');
   assert.equal(run('player.mp'), run('player.maxMp'));

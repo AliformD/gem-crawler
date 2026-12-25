@@ -31,6 +31,7 @@ function enemyDefeated(){
     player.gold+=enemy.stolen*2;
     addLog(`🪙 You win back ${enemy.stolen*2} gold.`,'gold');
   }
+  if(node&&!enemy.isBoss)node.loot=collectLoot(rollLoot(enemy,elite));
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
@@ -57,6 +58,13 @@ function winWorld(){
 
 function cardReward(card,tag){
   return {card,tag,grant:()=>{deck.push(card);}};
+}
+
+function collectLoot({item,card}){
+  const found=item?takeItem(item):'';
+  if(found)addLog(`🎒 ${enemy.name} dropped ${found}.`,'gold');
+  if(card)addLog(`🃏 ${enemy.name} dropped a rare card: ${CARDS[card].name}!`,'shape');
+  return {found,card};
 }
 
 // A normal win gives one small thing. Strong enemies offer cards instead.
@@ -86,14 +94,17 @@ function showRewardScreen(){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   const elite=node.type==='elite';
   const grid=openScreen({mode:'reward',title:`${enemy.name} defeated`,foe:enemy,button:'Skip',
-    text:`You found ${enemy.gold} gold. ${elite?'Choose a card for your deck.':'Choose one reward.'}`});
-  for(const item of spoils(elite)){
+    text:`You found ${enemy.gold} gold${node.loot?.found?` and ${node.loot.found}`:''}. ${elite?'Choose a card for your deck.':'Choose one reward.'}`});
+  const offers=spoils(elite);
+  if(node.loot?.card)offers.unshift({...cardReward(newCard(node.loot.card),`Only from ${enemy.name}`),rare:true});
+  for(const item of offers){
     const card=offerCard(item);
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='reward'||node.rewardClaimed||player.gold<(item.cost||0))return;
       node.rewardClaimed=true;
       player.gold-=item.cost||0;
       item.grant();
+      if(item.rare)count('rareCards');
       playSound('gold');
       updateUI();
       if(pendingSkillTiers.length)showNextSkillTier();
@@ -116,12 +127,8 @@ function onSkillsComplete(){
 }
 
 function useConsumable(c){
-  if(c.kind==='instant'){
-    if(c.id==='hpot')player.hp=Math.min(player.maxHp,player.hp+40);
-  }else{
-    pendingConsumables[c.flag]=true;
-    addLog(`${c.icon} ${c.name} active next fight!`,'sys');
-  }
+  pendingConsumables[c.flag]=true;
+  addLog(`${c.icon} ${c.name} active next fight!`,'sys');
 }
 
 function equipRelic(relic){

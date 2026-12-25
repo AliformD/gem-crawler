@@ -17,8 +17,8 @@ const HAND_LIMIT=5;
 const BOSS_CARDS=2;          // extra cards at the start of a boss fight
 const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
-const CARD_PRICE=[0,20,32,48];   // by rarity
-const CARD_SALE=[0,7,11,16];
+const CARD_PRICE=[0,20,32,48,64];   // by rarity
+const CARD_SALE=[0,7,11,16,30];
 
 // Attacks, healing and shields all grow with the combo you are holding.
 function cardBoost(){
@@ -162,6 +162,30 @@ const CARDS={
   haste:{rarity:3,icon:'👢',name:'Haste',cost:[14,11,14,11],v:[1,1,2,2],kind:'trick',
     text:v=>`Get ${v} extra move${v>1?'s':''} this turn.`,play:v=>{movesLeft+=v;}},
 
+  // ── Rare cards that only one kind of strong enemy drops ──
+  ambush:{from:'goblin',rarity:4,icon:'🗡️',name:'Ambush',cost:9,v:[16,21,26,32],kind:'attack',
+    text:v=>`Deal ${cardDamage(v)} damage. Double if it is your first card this turn.`,play:v=>deal(cardsPlayedThisTurn===1?v*2:v)},
+  echo_screech:{from:'bat',rarity:4,icon:'🦇',name:'Echo Screech',cost:8,v:[1.5,2,2.5,3],kind:'trick',
+    text:v=>`Add ${v} to your combo. Draw a card.`,play:v=>{addCombo(v);drawCards(1);}},
+  guardian_wall:{from:'guardian',rarity:4,icon:'🪨',name:'Guardian Wall',cost:12,v:[27,35,43,53],kind:'guard',
+    text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
+  bone_ward:{from:'mage',rarity:4,icon:'💀',name:'Bone Ward',cost:10,v:[8,10,12,15],kind:'lasting',turns:4,
+    text:v=>`Gain ${v} shield each turn.`},
+  lizard_brew:{from:'lizard',rarity:4,icon:'🦎',name:'Lizard Brew',cost:12,v:[2,3,4,5],kind:'trick',
+    text:v=>`The enemy takes ${v*2} poison damage each turn for the rest of the fight.`,play:v=>{poisonStacks+=v;}},
+  deep_gulp:{from:'fish',rarity:4,icon:'🐟',name:'Deep Gulp',cost:0,v:[15,19,24,30],kind:'trick',
+    text:v=>`Gain ${v} mana.`,play:v=>talentMana(v)},
+  rampage:{from:'orc',rarity:4,icon:'👺',name:'Rampage',cost:10,v:[18,23,28,35],kind:'attack',
+    text:v=>`Deal ${cardDamage(v*rageBonus())} damage. The less health you have, the more it deals, up to double.`,play:v=>deal(v*rageBonus())},
+  witch_brew:{from:'witch',rarity:4,icon:'🧙',name:'Witch Brew',cost:9,v:[2,3,4,5],kind:'board',
+    text:v=>`Turn up to ${v} stones into wild gems.`,play:v=>breakStones(v,'W')},
+  colossus_fist:{from:'colossus',rarity:4,icon:'🗿',name:'Colossus Fist',cost:18,v:[38,48,60,74],kind:'attack',
+    text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
+  crimson_feast:{from:'vampire',rarity:4,icon:'🧛',name:'Crimson Feast',cost:13,v:[18,23,28,35],kind:'attack',
+    text:v=>`Deal ${cardDamage(v)} damage. Heal half of it.`,play:v=>{deal(v);talentHeal(Math.round(cardDamage(v)/2));}},
+  petrify:{from:'petrifier',rarity:4,icon:'⛰️',name:'Petrify',cost:14,v:[12,16,20,26],kind:'trick',
+    text:v=>`The enemy waits 1 more turn. Deal ${cardDamage(v)} damage.`,can:()=>!enemy.delayed,why:'Already delayed',play:v=>{delayEnemy();deal(v);}},
+
   // ── Lasting cards anyone can find ──
   venom:{rarity:2,icon:'☠️',name:'Venom',cost:10,v:[2,3,4,5],kind:'lasting',turns:3,
     text:v=>`The enemy takes ${v*4} poison damage each turn.`},
@@ -191,8 +215,9 @@ const CARDS={
     text:()=>'If a hit would beat you, stay alive with 1 health. Works once.'}
 };
 for(const [id,card] of Object.entries(CARDS))card.id=id;
+const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
-const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero);
+const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero&&!CARDS[id].from);
 
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only
@@ -234,9 +259,22 @@ function comboSaved(){
   return true;
 }
 
+// Ink needed for the next rank. A hero keeps the ranks of their own four cards
+// forever, so those cost more ink each time.
+const inkPrice=card=>CARDS[card.id].hero?card.rank:1;
+function raiseRank(card){
+  for(let used=inkPrice(card);used>0;used--)dropItem('ink');
+  card.rank++;
+  if(!CARDS[card.id].hero)return;
+  (gcMeta.ranks??={})[card.id]=card.rank;
+  best('bestHeroRank',card.rank);
+  saveMeta();
+}
+
 function setupDeck(){
-  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id));
+  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,gcMeta.ranks?.[id]));
   deck=[];
+  bag=[];
 }
 function randomCards(count,rarities=[1,1,1,2,2,3]){
   const picks=[];
@@ -299,6 +337,7 @@ function startPlayerTurn(){
   }
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
   if(lasting.mana_spring)talentMana(lasting.mana_spring.value);
+  if(lasting.bone_ward)talentShield(lasting.bone_ward.value);
   for(const [id,card] of Object.entries(lasting)){
     if(card.turns&&--card.turns<=0)retireCard(id);
   }

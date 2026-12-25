@@ -9,7 +9,7 @@ function game(raw=null){
   const context=vm.createContext({
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value}},
     document:{getElementById:()=>({style:{}})},
-    addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
+    addLog:noop,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
     updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);

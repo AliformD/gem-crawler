@@ -9,7 +9,7 @@ function combat(setup) {
   const ctx = vm.createContext({
     localStorage: {getItem: () => null}, document: {getElementById: () => null},
     stuckTimer: null, clearTimeout, setTimeout: fn => timers.push(fn.name),
-    sleep: noop, watchForStuck: noop, addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, setTurn: noop,
+    sleep: noop, watchForStuck: noop, addLog:noop,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, setTurn: noop,
     flashEnemy: noop, flashPlayerHit: noop, playSound: noop, floatTxt: noop, renderAll: noop,
     playerDied() {}, enemyDefeated() {}, GEM_ICONS: {}, ...require('./data-fixture.cjs'),
     announceHero: noop, updateComboBadge: noop, cardEffect: noop, checkLevelUp: noop, setupDeck: noop,

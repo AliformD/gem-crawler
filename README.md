@@ -46,6 +46,9 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Press Smash Stone to outline valid targets. Press it again to cancel for free. Only a valid stone spends the charge.
 - Hover over a gem, or press and hold it on a touch screen, to see what it does. Relics, talents and powers explain themselves the same way.
 - The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
+- Enemies drop items for your bag. Using one never costs a move. Strong enemies always drop an item, and rarely a card nobody else has.
+- Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
+- A shop has 5 offers, one of them on sale, and buys cards and items.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 42 achievements. Every save has its own.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.

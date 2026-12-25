@@ -148,7 +148,7 @@ function getNodeTooltip(n){
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foeTip(foe);
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
 function reachableNodes(){
@@ -229,6 +229,7 @@ function renderMapSides(region){
     <h3>Relics</h3><div class="kit-row">${owned.join('')||'<small>None yet</small>'}</div>
     <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
+  renderBag(document.getElementById('map-bag'));
   const boss=mapData.nodes.at(-1);
   const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
@@ -343,54 +344,76 @@ const expeditionRelics=[
 
 const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
 const HIRE_PRICE=150;
-function shopStock(){
-  const stock=[];
-  const discount=skillsTaken.has('m_buy_cheap')?4:0;
-  const owned=new Set(relics.map(r=>r.id));
-  const unowned=items=>shuffle(items.filter(item=>!owned.has(item.id)));
-  const picks=unowned(RELIC_POOL).slice(0,1).concat(unowned(expeditionRelics).slice(0,1));
-  for(const relic of picks){
-    stock.push({...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-discount,
-      grant:()=>equipRelic(relic)});
-  }
-  const available=CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag] &&
-    !(item.id==='hpot' && player.hp===player.maxHp) &&
-    !(item.id==='mpot' && player.mp===player.maxMp));
-  for(const item of shuffle(available).slice(0,2)){
-    stock.push({...item,tone:'supply',tag:item.kind==='instant'?'Use now':'Next fight',
-      gain:item.id==='hpot'?{hp:40}:null,
-      cost:item.cost,grant:()=>useConsumable(item)});
-  }
-  for(const card of randomCards(3)){
+const SHOP_SIZE=5;
+const SALE_CUT=.35;
+const shopDiscount=()=>skillsTaken.has('m_buy_cheap')?4:0;
+// Every kind of offer. Each returns an item, or nothing when it has none left.
+const SHOP_OFFERS={
+  relic:()=>{
+    const owned=new Set(relics.map(relic=>relic.id));
+    const [relic]=shuffle(allRelics().filter(item=>!owned.has(item.id)));
+    return relic&&{...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-shopDiscount(),grant:()=>equipRelic(relic)};
+  },
+  supply:()=>{
+    const [item]=shuffle(CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag]&&!(item.id==='mpot'&&player.mp===player.maxMp)));
+    return item&&{...item,tone:'supply',tag:'Next fight',grant:()=>useConsumable(item)};
+  },
+  healing:()=>bagOffer(player.maxHp-player.hp>25?'hpot':'tonic'),
+  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust'])),
+  ink:()=>bagOffer('ink'),
+  card:()=>{
+    const [card]=randomCards(1);
+    // Now and then a card comes with a rank already on it.
+    if(Math.random()<.2)card.rank=2;
     const {name,rarity}=CARDS[card.id];
-    stock.push({card,name,cost:CARD_PRICE[rarity]-discount,grant:()=>deck.push(card)});
-  }
-  stock.push({id:'pack',icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+    return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
+  },
+  pack:()=>({id:'pack',icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
       const names=cards.map(card=>CARDS[card.id].name).join(' and ');
       addLog(`🎴 ${names}`,'xp');
       return `The pack held ${names}.`;
-    }});
+    }}),
   // One lesson per shop, so a full set of powers takes some hunting.
-  const [power]=shuffle(unlearned());
-  if(power){
-    stock.push({...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
-      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)});
+  power:()=>{
+    const [power]=shuffle(unlearned());
+    return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
+      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)};
+  },
+  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+    desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}},
+  gamble:()=>{
+    const bet=genMysteryBag();
+    return {id:'bag',icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bet.cost,
+      desc:`${Math.round(bet.winProb*100)}% chance to win ${bet.prize} gold.`,
+      grant:()=>{
+        const won=Math.random()<bet.winProb;
+        if(won)player.gold+=bet.prize;
+        return won?`You won ${bet.prize} gold!`:'The bag was empty.';
+      }};
   }
-  if(!isHeroUnlocked('merchant')){
-    stock.push({id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
-      desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}});
+};
+// How often each kind shows up. A shop has a card, then four different kinds.
+const SHOP_WEIGHTS=[['relic',22],['healing',18],['ink',14],['supply',12],['card',14],['trick',12],['power',12],['pack',10],['hire',12],['gamble',7]];
+function bagOffer(id){
+  const item=ITEMS[id];
+  return {...item,desc:item.desc(),tone:'supply',tag:'For your bag',full:bag.length>=BAG_SIZE,grant:()=>{takeItem(id);}};
+}
+function shopStock(){
+  const stock=[SHOP_OFFERS.card()];
+  const kinds=SHOP_WEIGHTS.slice();
+  while(stock.length<SHOP_SIZE&&kinds.length){
+    const kind=pickWeighted(kinds);
+    kinds.splice(kinds.findIndex(([name])=>name===kind),1);
+    const offer=SHOP_OFFERS[kind]();
+    if(offer&&!stock.some(item=>item.card&&item.card.id===offer.card?.id))stock.push(offer);
   }
-  const bag=genMysteryBag();
-  stock.push({id:'bag',icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
-    desc:`${Math.round(bag.winProb*100)}% chance to win ${bag.prize} gold.`,
-    grant:()=>{
-      const won=Math.random()<bag.winProb;
-      if(won)player.gold+=bag.prize;
-      floatTxt(won?`+${bag.prize} gold`:'Empty bag',won?'#f5c842':'#e84545');
-    }});
+  // One thing is on sale each visit.
+  const deal=pickOne(stock.filter(item=>item.id!=='hire'));
+  deal.cost=Math.ceil(deal.cost*(1-SALE_CUT));
+  deal.tag=[deal.tag,'On sale'].filter(Boolean).join(' · ');
   return stock;
 }
 
@@ -401,6 +424,7 @@ function showShopScreen(news='Everything you buy lasts for this run.'){
   const grid=openScreen({mode:'shop',title:'Shop',button:'Leave Shop',text:node.stock.length?news:'Sold out'});
   for(const item of node.stock){
     const card=offerCard(item);
+    if(item.full&&bag.length>=BAG_SIZE)card.disabled=true;
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='shop'||!node.stock.includes(item)||player.gold<item.cost)return;
       player.gold-=item.cost;
@@ -418,5 +442,10 @@ function showShopScreen(news='Everything you buy lasts for this run.'){
   sell.innerHTML=`${art('deck')} Sell a card (${deck.length} in your deck)`;
   sell.disabled=!deck.length;
   sell.onclick=()=>showDeckScreen('sell',()=>showShopScreen());
-  document.getElementById('ov-extra').append(sell);
+  const items=document.createElement('button');
+  items.className='pause-button';
+  items.innerHTML=`${art('backpack')} Sell items (${bag.length} in your bag)`;
+  items.disabled=!bag.length;
+  items.onclick=()=>showBagSale();
+  document.getElementById('ov-extra').append(sell,items);
 }

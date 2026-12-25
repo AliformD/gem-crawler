@@ -45,6 +45,15 @@
 - The end screen of a run shows its damage, best combo, best turn, gems cleared and new achievements.
 - Stats of a run join the career when the run ends. Replaying a fight after a reload never counts twice. Older saves start at zero, apart from bosses beaten and heroes unlocked.
 
+## Items, shops, card ranks and strong enemies
+
+- **Bag:** room for 10 items. Use them in a fight or on the map. They never cost a move.
+- **Drops:** normal enemies drop an item in 4 of 10 fights: a herb that heals 4 to 6, Spark Dust for 0.25 combo (0.5 from level 6, 0.75 from level 12), or something to sell. Strong enemies always drop something better, and each kind favors its own item.
+- **Rare cards:** each strong enemy has one card only it can drop, in about 1 of 8 wins. There are 11. Point at the enemy on the map to see its card.
+- **Arcane Ink:** needed to raise a card's rank at a campsite. Strong enemies drop it and shops sell it. Upgrading used to be free.
+- **Hero cards keep their rank forever.** They cost 1, 2 and then 3 ink. Other cards cost 1 ink and keep their rank for the run.
+- **Shops:** 5 offers instead of about 10, picked from 10 kinds, with one on sale. Cards sometimes come at rank 2. You can sell items from your bag.
+
 # Step 2: cards, new screens and saves
 
 - Wild gems count as any color in every line they touch, for two colors at once if needed. A swap needs one real gem plus wilds. Falling gems need two, so a pair of wilds waits for the player.

@@ -293,7 +293,7 @@ async function play(seed, cls, o) {
           s === CAMPSITE
             ? hp < 0.7
               ? 0
-              : Math.random() < 0.6
+              : holding('ink')
                 ? 2
                 : 1
             : ({
@@ -303,8 +303,12 @@ async function play(seed, cls, o) {
                 'Old Master': hp > 0.6 && !c[0].blocked ? 0 : 1,
               }[s.title] ?? (player.hp > 40 ? 0 : 1));
         if (k === 2) {
-          const up = [...classCards, ...deck].filter((x) => x.rank < MAX_RANK);
-          if (up.length) pickOne(up).rank++;
+          {
+            const up = [...classCards, ...deck]
+              .filter((x) => x.rank < MAX_RANK && inkPrice(x) <= holding('ink'))
+              .sort((x, y) => inkPrice(x) - inkPrice(y) || !!CARDS[y.id].hero - !!CARDS[x.id].hero);
+            if (up.length) raiseRank(up[0]);
+          }
         } else {
           player.gold -= c[k].cost || 0;
           c[k].act();
@@ -321,7 +325,9 @@ async function play(seed, cls, o) {
             it.grant();
           }
         };
-        if (player.hp < player.maxHp - 35) buy((i) => i.id === 'hpot');
+        for (const id of bag.slice()) if (['tooth', 'idol', 'goblet'].includes(id)) (dropItem(id), (player.gold += ITEMS[id].sale));
+        buy((i) => i.id === 'ink');
+        if (player.hp < player.maxHp - 35) buy((i) => ['hpot', 'tonic'].includes(i.id));
         buy((i) => i.tone === 'relic');
         buy((i) => i.tone === 'power' && /Purge|Smash/.test(i.name));
         buy((i) => i.card && ['attack', 'heal', 'lasting'].includes(CARDS[i.card.id].kind));
@@ -367,6 +373,14 @@ async function play(seed, cls, o) {
               if (transitioning) break;
             }
           }
+          for (const id of bag.slice()) {
+            const it = ITEMS[id];
+            if (!it.use || (it.can && !it.can())) continue;
+            if (it.where === 'any' && player.hp > player.maxHp * 0.65) continue;
+            if (it.where === 'fight' && (id === 'smoke' ? enemy.timer > 1 : combo < 2)) continue;
+            dropItem(id);
+            it.use();
+          }
           await useCards();
           if (transitioning || enemy.hp <= 0) break;
           const mv = choose();
@@ -396,6 +410,7 @@ async function play(seed, cls, o) {
           break;
         }
         talents();
+        if (node.loot?.card) deck.push(newCard(node.loot.card));
         const sp = spoils(node.type === 'elite');
         const cardIt = sp.find((i) => i.card);
         const it =

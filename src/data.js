@@ -234,11 +234,9 @@ const RELIC_POOL=[
 ];
 
 // ── CONSUMABLES ───────────────────────────────────────
-// Shops stock a rotating selection of single-use items.
-// Instant-effect consumables fire immediately on purchase.
+// Shops stock a rotating selection of single-use items. Items for the bag are in bag.js.
 // Fight-scoped purchases wait in pendingConsumables until the next combat node.
 const CONSUMABLE_POOL=[
-  {id:'hpot',  icon:'🧪',name:'Health Potion', cost:12,  desc:'Restore 40 HP immediately',       kind:'instant'},
   {id:'mpot',  icon:'💧',name:'Mana Draught',  cost:15, desc:'Start next fight with full mana', kind:'fight',flag:'fullMana'},
   {id:'egreed',icon:'✨',name:'Elixir of Greed',cost:18,desc:'+50% gold from gems next fight',   kind:'fight',flag:'goldBoost'},
   {id:'etome', icon:'📖',name:'Tome of Knowledge',cost:21,desc:'+50% XP from gems next fight',  kind:'fight',flag:'xpBoost'},
