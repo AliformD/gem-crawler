@@ -84,10 +84,10 @@ Bots played whole campaigns on a 12 by 12 board, starting each hero with nothing
 
 | Heroes | Boss 1 | Boss 2 | Boss 3 | Boss 4 | Boss 5 |
 |---|---|---|---|---|---|
-| 48, used for tuning | 5 | 14 | 26 | 44 | 51 |
+| 48, used for tuning | 5 | 14 | 26 | 44 | 59 |
 | 24, fresh seeds, stopped at boss 3 | 5 | 15 | 30 | | |
 
-The tuning row used a World 5 strength of .62. The shipped value is .68 and has not been measured. The spread is wide: the middle half beat boss 1 on runs 3 to 10, and the slowest hero needed 24. Wildcard and Arcanist are slower than the others.
+Thirteen of the 48 had not beaten boss 5 after 75 runs. The spread is wide: the middle half beat boss 1 on runs 3 to 10, and the slowest hero needed 24. Wildcard and Arcanist are slower than the others.
 
 A hero with World 3 open earned 12 shards per ten minutes in World 1, 23 in World 2 and 52 in World 3, so the newest world is the best place to earn.
 
