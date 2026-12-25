@@ -23,6 +23,7 @@ let rerollAvail=true;         // wildcard reroll skill
 let enemy=null;
 let relics=[];
 let skillsTaken=new Set();
+let lasting={};               // cards that stay in play this fight, by id
 let skillPoints=0;            // pending upgrade points
 let pendingSkillTiers=[];     // queue of tiers to show
 
@@ -38,9 +39,22 @@ let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 
 // ── META-PROGRESSION (persists via localStorage) ──────
 // Each hero owns a wallet, permanent bonuses and a record of completed worlds.
+// A save slot holds one profile: every hero, what is unlocked and the current run.
+// The first slot keeps the original key, so older saves simply become slot 1.
 const LAST_WORLD=5;   // harder versions of old worlds come later
-const HERO_GATES={merchant:'warlord',wildcard:'arcanist',templar:'sentinel'};
-const PROFILE_KEY='gc_classes_v1';
+const SLOT_KEYS=['gc_classes_v1','gc_slot_2','gc_slot_3'];
+const SLOT_CHOICE_KEY='gc_active_slot';
+const DEV_KEY='gc_dev_profile';   // dev mode never touches a real save
+const DEV_CHOICE_KEY='gc_dev_mode';
+const UNLOCK_ROW=10;
+const UNLOCK_COMBO=20;
+const HERO_UNLOCKS={
+  sentinel:`Reach row ${UNLOCK_ROW} of World 1`,
+  arcanist:'Reach the boss of World 1',
+  templar:'Beat the boss of World 1',
+  merchant:'Hire the Merchant in a shop',
+  wildcard:`Reach a combo of ${UNLOCK_COMBO}`
+};
 const META_UPGRADES=[
   {id:'hp',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
   {id:'atk',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
@@ -50,9 +64,11 @@ const META_UPGRADES=[
   {id:'lvlhp',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
 ];
 let storageAvailable=true;
-let practiceMode=false;
+let devMode=false;
+let activeSlot=0;
 let runStartShards=0,runStartXP=0;
 let runShardPay=1,shardChange=0;
+let heroesFound=[];           // unlocked during this run, for the summary
 let lastProfileSave=null;
 
 function freshHero(){
@@ -83,62 +99,119 @@ function upgradeSpend(wallet,price='cost'){
   },0);
 }
 
+function freshProfile(){
+  return {heroes:{},legacy:0,unlocked:['warlord'],run:null};
+}
+function profileKey(){
+  return devMode?DEV_KEY:SLOT_KEYS[activeSlot];
+}
+
+function validProfile(data){
+  return validCount(data?.legacy)&&data.heroes&&typeof data.heroes==='object'&&!Array.isArray(data.heroes)
+    &&Object.values(data.heroes).every(hero=>validWallet(hero)&&validCount(hero.bestWorld)
+      &&Number.isFinite(hero.lifetimeXP)&&hero.lifetimeXP>=0);
+}
+
+// Saves from before heroes were unlocked one by one keep every hero that was
+// already played, plus the ones their old boss wins had opened.
+function fillUnlocks(data){
+  if(Array.isArray(data.unlocked))return data;
+  const beat=hero=>data.heroes[hero]?.bestWorld>=1;
+  const open=Object.keys(data.heroes).filter(key=>data.heroes[key].lifetimeXP>0||upgradeSpend(data.heroes[key])>0);
+  if(beat('warlord'))open.push('merchant');
+  if(beat('arcanist'))open.push('wildcard');
+  if(beat('sentinel'))open.push('templar');
+  data.unlocked=[...new Set(['warlord',...open])];
+  return data;
+}
+
+// Read any save without opening it. Returns null for an empty one.
+function peekProfile(key){
+  const raw=localStorage.getItem(key);
+  if(raw==null)return null;
+  const data=JSON.parse(raw);
+  if(!validProfile(data))throw Error('Invalid class profile');
+  return fillUnlocks(data);
+}
+
 function readProfile(){
-  const empty={heroes:{},legacy:0};
+  storageAvailable=true;
   try{
-    lastProfileSave=localStorage.getItem(PROFILE_KEY);
-    if(lastProfileSave!=null){
-      const data=JSON.parse(lastProfileSave);
-      if(!validCount(data.legacy)||!data.heroes||typeof data.heroes!=='object'||Array.isArray(data.heroes)
-        ||!Object.values(data.heroes).every(hero=>validWallet(hero)&&validCount(hero.bestWorld)&&Number.isFinite(hero.lifetimeXP)&&hero.lifetimeXP>=0)){
-        throw Error('Invalid class profile');
-      }
-      return data;
-    }
+    lastProfileSave=localStorage.getItem(profileKey());
+    if(lastProfileSave!=null)return peekProfile(profileKey());
+    if(devMode||activeSlot)return freshProfile();
     // Leave the old save intact. Its full value can be claimed once by one hero.
     const legacy=localStorage.getItem('gc_meta');
-    if(legacy==null)return empty;
+    if(legacy==null)return freshProfile();
     const old=JSON.parse(legacy);
     if(!validWallet(old))throw Error('Invalid legacy wallet');
     const amount=old.shards+upgradeSpend(old,'legacy');
     if(!validCount(amount))throw Error('Invalid legacy balance');
-    return {heroes:{},legacy:amount};
+    return {...freshProfile(),legacy:amount};
   }catch{
     storageAvailable=false;
-    return empty;
+    return freshProfile();
   }
 }
 
-const profile=readProfile();
+function remember(key,value){
+  try{localStorage.setItem(key,value);}
+  catch{storageAvailable=false;}
+}
+try{
+  activeSlot=Math.max(0,SLOT_KEYS.indexOf(localStorage.getItem(SLOT_CHOICE_KEY)));
+  devMode=localStorage.getItem(DEV_CHOICE_KEY)==='on';
+}catch{/* readProfile reports the problem. */}
+
+let profile=readProfile();
 function loadMeta(key=classKey){
   return profile.heroes[key]??=freshHero();
 }
 let gcMeta=loadMeta();
+// Switch to another slot, or in and out of dev mode.
+function openProfile(slot=activeSlot,dev=devMode){
+  activeSlot=slot;
+  devMode=dev;
+  profile=readProfile();
+  classKey='warlord';
+  gcMeta=loadMeta();
+  remember(SLOT_CHOICE_KEY,SLOT_KEYS[slot]);
+  remember(DEV_CHOICE_KEY,dev?'on':'off');
+}
 
 function saveMeta(){
-  if(!storageAvailable||practiceMode)return;
+  if(!storageAvailable)return;
   try{
     // Never overwrite progress saved by a different game tab.
-    if(localStorage.getItem(PROFILE_KEY)!==lastProfileSave)throw Error('Save changed');
+    if(localStorage.getItem(profileKey())!==lastProfileSave)throw Error('Save changed');
     const next=JSON.stringify(profile);
-    localStorage.setItem(PROFILE_KEY,next);
+    localStorage.setItem(profileKey(),next);
     lastProfileSave=next;
   }catch{storageAvailable=false;}
 }
 
+const everythingOpen=()=>devMode&&profile.openAll===true;
 function isHeroUnlocked(key){
-  const required=HERO_GATES[key];
-  return !required||profile.heroes[required]?.bestWorld>=1;
+  return everythingOpen()||profile.unlocked.includes(key);
+}
+// Returns true the first time a hero is earned.
+function unlockHero(key){
+  if(profile.unlocked.includes(key))return false;
+  profile.unlocked.push(key);
+  heroesFound.push(key);
+  saveMeta();
+  announceHero(key);
+  return true;
 }
 
 // The hardest world this hero may enter. Beating a boss opens the next one.
 function newestWorld(hero=gcMeta){
-  return Math.min(LAST_WORLD,hero.bestWorld+1);
+  return everythingOpen()?LAST_WORLD:Math.min(LAST_WORLD,hero.bestWorld+1);
 }
 
 // Older worlds stay open, but each step back from the newest halves the shards.
 function shardPay(hero,number){
-  return practiceMode?1:.5**Math.max(0,newestWorld(hero)-number);
+  return .5**Math.max(0,Math.min(LAST_WORLD,hero.bestWorld+1)-number);
 }
 
 // Keep the leftover fraction so small finds still add up to the right total.
@@ -147,27 +220,26 @@ function earnShards(amount){
   const whole=Math.floor(shardChange);
   shardChange-=whole;
   gcMeta.shards+=whole;
+  if(profile.run)profile.run.shardsSince+=whole;
   saveMeta();
   return whole;
 }
 
 function recordBossWin(world){
-  if(practiceMode||world<=gcMeta.bestWorld)return '';
-  const unlock=Object.keys(HERO_GATES).find(key=>HERO_GATES[key]===classKey&&!isHeroUnlocked(key));
+  if(world<=gcMeta.bestWorld)return;
   gcMeta.bestWorld=world;
   saveMeta();
-  return unlock?CLASSES[unlock].name:'';
 }
 
 function recordClassXP(amount){
-  if(practiceMode||!Number.isFinite(amount)||amount<=0)return;
+  if(!Number.isFinite(amount)||amount<=0)return;
   gcMeta.lifetimeXP=Math.round((gcMeta.lifetimeXP+amount)*100)/100;
   saveMeta();
 }
 
 function spendShards(key,id){
   const upgrade=META_UPGRADES.find(item=>item.id===id);
-  if(!upgrade||practiceMode||!isHeroUnlocked(key))return;
+  if(!upgrade||!isHeroUnlocked(key))return;
   const hero=loadMeta(key);
   const level=hero.upg[id]||0;
   const cost=upgradeCost(upgrade,level);
@@ -178,7 +250,6 @@ function spendShards(key,id){
 }
 
 function refundUpgrades(key){
-  if(practiceMode)return;
   const hero=loadMeta(key);
   hero.shards+=upgradeSpend(hero);
   hero.upg={};
@@ -186,7 +257,7 @@ function refundUpgrades(key){
 }
 
 function claimLegacy(key){
-  if(practiceMode||!isHeroUnlocked(key)||!profile.legacy)return;
+  if(!isHeroUnlocked(key)||!profile.legacy)return;
   loadMeta(key).shards+=profile.legacy;
   profile.legacy=0;
   saveMeta();

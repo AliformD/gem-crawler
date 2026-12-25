@@ -8,7 +8,7 @@ async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
+    UNLOCK_COMBO:25,lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
@@ -45,7 +45,7 @@ test('diagonally touching triples do not combine into a long chain',async()=>{
 test('independent plus and long chain each score once within one wave',async()=>{
   const ctx=await wave(['SRSSSSSSSS','RRRSSSSSSS','SRSSYYYYYY']);
   assert.equal(ctx.gcMeta.shards,7);
-  assert.equal(ctx.enemy.hp,500-150*1.5);
+  assert.equal(ctx.enemy.hp,500-Math.round(5*6*1.5*2.5*1.5)); // Critical Mass, plus shape, combo
   assert.equal(ctx.player.gold,6*1.5+15); // Merchant multiplier cap plus Treasure Hunter
   assert.equal(ctx.combo,2);
   assert.equal(ctx.enemy.colossusNoHitTurns,0);

@@ -45,8 +45,9 @@ def check(browser, width, mobile, offline):
         item = page.locator(selector).first
         item.tap() if mobile else item.click()
 
+    page.evaluate("unlockHero('sentinel');updateClassCards()")
     press('.cc[data-c=G]')
-    press('g[role=button] circle')
+    press('.map-node.open')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.querySelector('#e-art').classList.contains('illustrated')")
     assert page.locator('[role=meter]').count() >= 4

@@ -8,21 +8,21 @@ function expedition(){
   const noop=()=>{};
   const elements={};
   function element(){
-    return {style:{},dataset:{},children:[],appendChild(child){this.children.push(child);},
+    return {style:{},dataset:{},children:[],setAttribute:noop,remove:noop,classList:{add:noop,remove:noop},appendChild(child){this.children.push(child);},append(...parts){this.children.push(...parts);},
       set innerHTML(html){this.html=html;this.children=[];},get innerHTML(){return this.html??'';}};
   }
   const context=vm.createContext({
-    document:{getElementById:id=>elements[id]??=element(),createElement:element},
+    document:{body:element(),getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
-    addLog:noop,playSound:noop,updateUI:noop,buildBPList:noop,buildSpellList:noop,
-    shuffle:items=>items.slice(),floatTxt:noop
+    addLog:noop,playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
+    shuffle:items=>items.slice(),structuredClone,floatTxt:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','map','state','enemies','rewards','stops','progression']){
+  for(const file of ['data','map','state','cards','screens','hand','saves','enemies','rewards','stops','progression']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   run(`player={hp:40,maxHp:120,mp:15,maxMp:40,xp:0,xpNext:1000,level:1,gold:160};
-       classKey='warlord';showMapScreen=()=>{};generateMap();`);
+       classKey='warlord';classData=CLASSES.warlord;setupDeck();showMapScreen=()=>{};generateMap();`);
   return {run,elements};
 }
 
@@ -90,6 +90,7 @@ test('campsites and mystery squares pay once, never kill, and lead to talents',(
   const rest=elements['ov-grid'].children[0];
   rest.onclick();
   rest.onclick();
+  assert.equal(elements['ov-grid'].children.length,0);
   assert.equal(run('player.hp'),40+36);
   assert.equal(elements['ov-btn'].style.display,'inline-block');
   run(`player.level=TALENT_LEVELS[0]-1;player.xp=990`);
@@ -107,12 +108,18 @@ test('campsites and mystery squares pay once, never kill, and lead to talents',(
   }
 });
 
-test('a rare trade is extra and never replaces a free reward',()=>{
+test('a normal win offers three small rewards, and a strong enemy offers cards',()=>{
   const {run}=expedition();
-  assert.equal(run('Math.random=()=>.02;spoils(false).every(item=>!item.cost)'),true);
-  assert.equal(run('Math.random=()=>.019;spoils(false).length'),4);
-  assert.equal(run('spoils(false).filter(item=>item.cost).length'),1);
-  assert.equal(run('player.hp=120;player.mp=40;spoils(false).filter(item=>!item.cost).length'),2);
+  assert.ok(run('Math.random=()=>.5;spoils().length===3&&spoils().every(item=>!item.cost&&!item.card)'));
+  assert.equal(run('Math.random=()=>.25;spoils().filter(item=>item.card).length'),1);
+  assert.equal(run('Math.random=()=>.019;spoils().length'),4);
+  assert.equal(run('spoils().filter(item=>item.cost).length'),1);
+  assert.equal(run('Math.random=()=>.5;player.hp=120;player.mp=40;spoils().length'),2);
+  const before=run('deck.length');
+  assert.equal(run(`{let n=0;Math.random=()=>(n=(n*7+3)%101)/101;}
+    var cards=spoils(true);new Set(cards.map(item=>item.card.id)).size`),3);
+  run('cards[0].grant()');
+  assert.equal(run('deck.length'),before+1);
 });
 
 test('earning a talent through the XP reward never offers the reward twice',()=>{
@@ -129,16 +136,44 @@ test('earning a talent through the XP reward never offers the reward twice',()=>
   assert.equal(run('skillsTaken.size'),1);
 });
 
-test('buying a power spends gold once and preserves the other shop offers',()=>{
+test('a shop teaches one hidden power, sells each offer once and keeps the rest',()=>{
   const {run,elements}=expedition();
-  run(`const shop=mapData.nodes[0];shop.type='shop';
-       currentNodeId=shop.id;bpUnlocked=new Set(['smash']);showShopScreen();
+  run(`const shop=mapData.nodes[0];shop.type='shop';profile.unlocked.push('merchant');
+       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);showShopScreen();
        const original=shop.stock.slice();`);
+  assert.equal(run("original.filter(item=>item.tone==='power').length"),1);
   const power=elements['ov-grid'].children.find(card=>card.innerHTML.includes('Extended Swap'));
   power.onclick();
   power.onclick();
-  assert.equal(run('player.gold'),15);
+  assert.equal(run('player.gold'),160-95);
   assert.equal(run('bpUnlocked.has("extend")'),true);
   assert.equal(run('shop.stock.length'),run('original.length')-1);
   assert.ok(run('shop.stock.every(item=>original.includes(item))'));
+  assert.equal(run('unlearned().length'),0);
+});
+
+test('hiring the Merchant in a shop unlocks that hero for good',()=>{
+  const {run,elements}=expedition();
+  run(`mapData.nodes[0].type='shop';currentNodeId=0;showShopScreen();`);
+  elements['ov-grid'].children.find(card=>card.innerHTML.includes('Hire the Merchant')).onclick();
+  assert.equal(run('player.gold'),10);
+  assert.equal(run("isHeroUnlocked('merchant')"),true);
+  assert.ok(run("mapData.nodes[0].stock.every(item=>item.name!=='Hire the Merchant')"));
+});
+
+test('a run saved on the map comes back the same after a reload',()=>{
+  const {run}=expedition();
+  run(`currentNodeId=0;mapData.nodes[0].completed=true;player.gold=77;world=1;
+       deck.push({id:'lightning',up:true});classCards[1].up=true;skillsTaken=new Set(['w_dmg1']);
+       learnPower('smash');equipRelic(expeditionRelics[0]);mapData.nodes[1].type='shop';
+       mapData.nodes[1].stock=[{grant(){}}];saveRun();earnShards(5);`);
+  assert.equal(run('gcMeta.shards'),5);
+  assert.ok(run('mapData.nodes[1].stock.length')===1,'saving leaves the open map alone');
+  run(`profile=JSON.parse(JSON.stringify(profile));resetRun=cls=>{classKey=cls;classData=CLASSES[cls];
+       gcMeta=loadMeta(cls);relics=[];};world=3;player={};deck=[];skillsTaken=new Set();resumeRun();`);
+  assert.equal(run('[world,player.gold,deck.length,deck[3].id,deck[3].up,classCards[1].up].join()'),'1,77,4,lightning,true,true');
+  assert.ok(run("skillsTaken.has('w_dmg1')&&bpUnlocked.has('smash')&&relics[0].id==='bastion'"));
+  assert.ok(run('mapData.nodes.every(node=>!node.enemyId||node.foe.id===node.enemyId)'));
+  assert.equal(run('mapData.nodes[1].stock'),undefined);
+  assert.equal(run('gcMeta.shards'),0,'shards of the unfinished fight are earned again, not twice');
 });

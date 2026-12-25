@@ -13,6 +13,14 @@ function talentShield(amount){
   pShield=Math.min(maxShield,pShield+amount);
 }
 
+// Only one delay counts between two attacks, or an enemy would never get to act.
+function delayEnemy(){
+  if(enemy.delayed)return false;
+  enemy.delayed=true;
+  enemy.timer++;
+  return true;
+}
+
 function talentHeal(amount){
   player.hp=Math.min(player.maxHp,player.hp+amount);
 }
@@ -25,9 +33,10 @@ function applyRedGems(tally, dmgMult){
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
+  dmg += tally.R * (lasting.war_banner||0);
   if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
   if(skillsTaken.has('w_vanguard'))talentShield(4);
-  if(skillsTaken.has('bounty')&&combo>=2)player.gold+=2;
+  if(skillsTaken.has('bounty')&&combo>=2)player.gold+=3;
   let frenzyFired = false;
   if(classKey === 'warlord'){
     const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
@@ -36,14 +45,14 @@ function applyRedGems(tally, dmgMult){
     if(frenzyReady){ dmg *= 3; frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
     if(skillsTaken.has('w_berserker') && player.hp / player.maxHp < 0.4) dmg = Math.floor(dmg * 1.5);
   }
-  if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 2;
+  if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 1.5;
   dmg = Math.round(dmg * dmgMult);
   if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
   if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)talentHeal(10);
   dealEnemyDmg(dmg);
   addLog(`⚔️ ${tally.R} Attack → ${dmg} dmg` + (dmgMult > 1 ? ` ×${dmgMult.toFixed(1)}` : ''), 'atk');
   // BUG FIX: Cleave now fires iff frenzy actually triggered this match (any source)
-  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(20); addLog('⚔️ Cleave: +20 dmg','atk'); }
+  if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(40); addLog('⚔️ Cleave: +40 dmg','atk'); }
   if(skillsTaken.has('w_blood') && frenzyFired)talentHeal(15);
   score += dmg * 10;
 }
@@ -68,7 +77,7 @@ function applyBlueGems(tally){
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = (skillsTaken.has('t_blueatkbonus') ? 2 : 1) * tally.B;
+    const bd = (skillsTaken.has('t_blueatkbonus') ? 4 : 2) * tally.B;
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
@@ -78,7 +87,7 @@ function applyBlueGems(tally){
 
 function applyGreenGems(tally){
   if(!tally.G) return;
-  if(skillsTaken.has('s_briar'))dealEnemyDmg(2*tally.G);
+  if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G);
   if(skillsTaken.has('s_fortress'))talentShield(6);
   let heal = tally.G * (skillsTaken.has('s_regen1') ? 9 : 6);
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
@@ -105,9 +114,9 @@ function applyYellowGems(tally, mult){
     // Delay passive only counts on big matches (4+ gems) — each cascade level evaluated independently
     if(tally.Y >= 4){
       goldBank += gold;
-      const thresh = skillsTaken.has('m_golddelay2') ? 8 : 10;
+      const thresh = skillsTaken.has('m_golddelay2') ? 8 : 12;
       const newD = Math.floor(goldBank / thresh) - goldDelays;
-      if(newD > 0){ enemy.timer += newD; goldDelays += newD; addLog(`💰 Bribery! Enemy delayed +${newD} turn${newD!==1?'s':''}!`,'gold'); }
+      if(newD > 0){ goldDelays += newD; if(delayEnemy())addLog('💰 Bribery! The enemy waits 1 more turn.','gold'); }
     }
   }
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
@@ -193,8 +202,10 @@ function spreadContagion(r,c){
 
 // The first group in a combo pays normally. Each later one adds this much.
 const COMBO_STEP=.5;
+const LONG_COMBO=9;          // past this, each group adds only a tenth as much
 function comboBonus(){
-  return 1+Math.max(0,combo-1)*COMBO_STEP;
+  const steps=Math.max(0,combo-1),full=LONG_COMBO-1;
+  return Math.round((1+Math.min(full,steps)*COMBO_STEP+Math.max(0,steps-full)*COMBO_STEP/10)*100)/100;
 }
 
 function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
@@ -229,7 +240,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
     const signatureCount=tally[classData.color]||0;
     if(signatureCount&&skillsTaken.has('attune'))talentMana(3);
     if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
-    if(signatureCount&&skillsTaken.has('sanctum'))talentShield(4*signatureCount);
+    if(signatureCount&&skillsTaken.has('sanctum'))talentShield(6*signatureCount);
   }
   if(bigMatch&&skillsTaken.has('ward'))talentShield(5);
   if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
@@ -255,6 +266,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[]){
 function dealEnemyDmg(dmg){
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
+  if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);
 }
 

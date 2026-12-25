@@ -35,71 +35,111 @@ function stopRelic(){
   return `You find ${relic.name}. ${relic.desc}`;
 }
 
+function stopCard(rarities){
+  const [card]=randomCards(1,rarities);
+  deck.push(card);
+  return `${CARDS[card.id].name} joins your deck. ${cardText(card)}`;
+}
+const LEARNABLE=['extend','recolor','smash','inject','delete'];
+const unlearned=()=>LEARNABLE.filter(id=>!bpUnlocked.has(id));
+function learnPower(id=pickOne(unlearned())){
+  if(!id)return stopXP(20);
+  bpUnlocked.add(id);
+  buildBPList();
+  return `You learned ${BP_DATA[id].name}. ${BP_DATA[id].desc}.`;
+}
+
 const CAMPSITE={
   title:'Campsite',
   text:'The fire is warm and nothing is hunting you. For now.',
-  choices:()=>[
-    {icon:'🔥',name:'Rest',desc:`Recover ${Math.floor(player.maxHp*REST_HEAL)} health.`,
-      act:()=>stopHeal(Math.floor(player.maxHp*REST_HEAL))},
-    {icon:'🗡️',name:'Train',desc:`Gain ${TRAIN_XP} XP.`,act:()=>stopXP(TRAIN_XP)}
-  ]
+  choices:()=>{
+    const hp=Math.floor(player.maxHp*REST_HEAL);
+    return [
+      {icon:'🔥',tone:'health',name:'Rest',desc:`Recover ${hp} health.`,gain:{hp},act:()=>stopHeal(hp)},
+      {icon:'🗡️',tone:'xp',name:'Train',desc:`Gain ${TRAIN_XP} XP.`,gain:{xp:TRAIN_XP},act:()=>stopXP(TRAIN_XP)},
+      {icon:'⚒️',tone:'card',name:'Upgrade a card',desc:'Make one of your cards stronger.',upgrade:true}
+    ];
+  }
 };
 const MYSTERIES=[
-  {title:'Dusty Chest',text:'A chest sits alone in the dark. The lock is already broken.',
+  {title:'Dusty Chest',icon:'🧰',text:'A chest sits alone in the dark. The lock is already broken.',
     choices:()=>[
-      {icon:'🧰',name:'Open it',desc:'70%: 28 gold. 30%: a trap, lose 12 health.',
+      {icon:'🧰',tone:'gold',name:'Open it',desc:'70%: 28 gold. 30%: a trap, lose 12 health.',
         act:()=>Math.random()<.7?stopGold(28):'It was a trap! '+stopHurt(12)},
-      {icon:'👣',name:'Search around it',desc:'Gain 10 gold.',act:()=>stopGold(10)}
+      {icon:'👣',tone:'gold',name:'Search around it',desc:'Gain 10 gold.',gain:{gold:10},act:()=>stopGold(10)}
     ]},
-  {title:'Quiet Shrine',text:'Candles still burn here, but nobody is around.',
+  {title:'Quiet Shrine',icon:'🕯️',text:'Candles still burn here, but nobody is around.',
     choices:()=>[
-      {icon:'🙏',name:'Pray',desc:'Recover 18 health.',act:()=>stopHeal(18)},
-      {icon:'📖',name:'Read the walls',desc:'Gain 14 XP.',act:()=>stopXP(14)}
+      {icon:'🙏',tone:'health',name:'Pray',desc:'Recover 18 health.',gain:{hp:18},act:()=>stopHeal(18)},
+      {icon:'📖',tone:'xp',name:'Read the walls',desc:'Gain 14 XP.',gain:{xp:14},act:()=>stopXP(14)}
     ]},
-  {title:'Lost Trader',text:'A trader has lost the way out. Their bag is heavy.',
+  {title:'Lost Trader',icon:'🎒',text:'A trader has lost the way out. Their bag is heavy.',
     choices:()=>[
-      {icon:'🎒',name:'Buy from the bag',desc:'Get a random relic.',cost:30,act:stopRelic},
-      {icon:'🗺️',name:'Show the way',desc:'Gain 12 gold.',act:()=>stopGold(12)}
+      {icon:'🎒',tone:'card',name:'Buy from the bag',desc:'Get a random relic.',cost:30,act:stopRelic},
+      {icon:'🗺️',tone:'gold',name:'Show the way',desc:'Gain 12 gold.',gain:{gold:12},act:()=>stopGold(12)}
     ]},
-  {title:'Strange Statue',text:'A stone figure holds out both hands. One hand is open.',
+  {title:'Strange Statue',icon:'🗿',text:'A stone figure holds out both hands. One hand is open.',
     choices:()=>[
-      {icon:'✋',name:'Take the hand',desc:'50%: a random relic. 50%: lose 18 health.',
+      {icon:'✋',tone:'card',name:'Take the hand',desc:'50%: a random relic. 50%: lose 18 health.',
         act:()=>Math.random()<.5?stopRelic():'The hand closes. '+stopHurt(18)},
-      {icon:'🚶',name:'Walk away',desc:'Gain 6 XP.',act:()=>stopXP(6)}
+      {icon:'🚶',tone:'xp',name:'Walk away',desc:'Gain 6 XP.',gain:{xp:6},act:()=>stopXP(6)}
+    ]},
+  {title:'Torn Spellbook',icon:'📜',text:'Loose pages drift through the air. One of them glows.',
+    choices:()=>[
+      {icon:'📜',tone:'card',name:'Grab the glowing page',desc:'Get a random card.',act:()=>stopCard([1,2,2,3])},
+      {icon:'🔥',tone:'mana',name:'Burn the pages',desc:'Fill your mana.',gain:{mp:99},
+        act:()=>{player.mp=player.maxMp;return 'Your mana is full.';}}
+    ]},
+  // Rare: the only place besides shops to learn a board power.
+  {title:'Old Master',icon:'🧓',rare:true,when:()=>unlearned().length>0,
+    text:'An old fighter sits by the path. "I can teach you something. It will hurt."',
+    choices:()=>[
+      {icon:'💥',tone:'card',name:'Take the lesson',desc:'Lose 20 health. Learn a random board power.',
+        gain:{hp:-20},blocked:player.hp<=20,act:()=>{stopHurt(20);return learnPower();}},
+      {icon:'🍵',tone:'health',name:'Share some tea',desc:'Recover 12 health.',gain:{hp:12},act:()=>stopHeal(12)}
     ]}
 ];
+function pickMystery(){
+  const rare=MYSTERIES.filter(event=>event.rare&&event.when());
+  if(rare.length&&Math.random()<.15)return pickOne(rare);
+  return pickOne(MYSTERIES.filter(event=>!event.rare));
+}
 
 function showStopScreen(){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
-  const stop=node.type==='rest'?CAMPSITE:pickOne(MYSTERIES);
-  const title=document.getElementById('ov-title');
-  const text=document.getElementById('ov-sub');
-  const button=document.getElementById('ov-btn');
-  const grid=document.getElementById('ov-grid');
-  title.textContent=stop.title;
-  title.style.color='var(--yellow)';
-  text.textContent=`${stop.text}\n${player.hp}/${player.maxHp} HP · ${player.gold} gold`;
-  button.style.display='none';
-  button.textContent='Continue';
-  document.getElementById('ov-skill').style.display='none';
-  grid.innerHTML='';
-  overlayMode='stop';
+  const camp=node.type==='rest';
+  const stop=camp?CAMPSITE:(node.event??=pickMystery());
+  const grid=openScreen({mode:'stop',scene:camp?'rest':'mystery',title:stop.title,text:stop.text});
+  document.getElementById('ov-extra').innerHTML=`<div class="stop-art ${camp?'fire':''}" aria-hidden="true">${camp?'🔥':stop.icon}</div>`;
+  const finish=result=>{
+    node.rewardClaimed=true;
+    addLog(`${stop.title}: ${result}`,'sys');
+    updateUI();
+    screenText(result);
+    grid.innerHTML='';
+    const button=document.getElementById('ov-btn');
+    button.style.display='inline-block';
+    button.focus?.();
+  };
   for(const choice of stop.choices()){
-    const card=offerCard({...choice,tag:choice.cost?'Trade':'Choice'});
+    const card=offerCard(choice);
+    if(choice.blocked)card.disabled=true;
     if(!card.disabled)card.onclick=()=>{
       // A second click on the same screen must not pay twice.
       if(overlayMode!=='stop'||node.rewardClaimed)return;
-      node.rewardClaimed=true;
+      if(choice.upgrade){
+        showDeckScreen('upgrade',card=>{
+          if(!card){showStopScreen();return;}
+          node.rewardClaimed=true;
+          showStopScreen();
+          finish(`${CARDS[card.id].name} is now stronger. ${cardText(card)}`);
+        });
+        return;
+      }
       player.gold-=choice.cost||0;
-      const result=choice.act();
-      addLog(`${stop.title}: ${result}`,'sys');
-      updateUI();
-      text.textContent=`${result}\n${player.hp}/${player.maxHp} HP · ${player.gold} gold`;
-      grid.innerHTML='';
-      button.style.display='inline-block';
-      button.focus?.();
+      playSound('gold');
+      finish(choice.act());
     };
     grid.appendChild(card);
   }
-  document.getElementById('overlay').style.display='flex';
 }

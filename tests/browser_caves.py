@@ -1,4 +1,4 @@
-"""Verify menu-only class previews and the shared low-contrast dungeon."""
+"""Verify the class previews, the map's cave art and the quiet fight backdrop."""
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
@@ -41,8 +41,11 @@ with sync_playwright() as pw:
     check_cave(page.locator('#meta-overlay'), 'frost', '::before')
     page.get_by_role('button', name='Close').click()
 
+    # Dev mode opens every hero and world.
+    page.locator('.run-options .pause-button', has_text='Settings').click()
+    page.locator('#dev-mode').check()
+    page.locator('#resume').click()
     for name in page.evaluate('Object.keys(CLASSES)'):
-        page.locator('#class-practice').check()
         card = page.locator(f'.cc[onclick*="{name}"]')
         scene = previews.locator(f'[data-cave="{name}"]')
         card.hover()
@@ -53,9 +56,9 @@ with sync_playwright() as pw:
         card.focus()
         expect(scene).to_have_css("opacity", "1")
         page.keyboard.press('Enter')
-        page.locator('.world-card').first.click()  # practice opens every world
-        check_dungeon(page, '#screen-map')
-        page.locator('g[role=button] circle').first.click()
+        page.locator('.world-card').first.click()
+        check_cave(page.locator('#screen-map'), 'warlord', '::before')
+        page.locator('.map-node.open').first.click()
         check_dungeon(page, '#screen-game')
         page.evaluate('playerDied()')
         page.get_by_role('button', name='Try Again').click()
@@ -71,8 +74,8 @@ with sync_playwright() as pw:
     phone.route('https://**', lambda route: route.abort())
     phone.goto('http://127.0.0.1:8765/')
     phone.locator('.cc').first.tap()
-    check_dungeon(phone, '#screen-map')
-    phone.locator('g[role=button] circle').first.tap()
+    check_cave(phone.locator('#screen-map'), 'warlord', '::before')
+    phone.locator('.map-node.open').first.tap()
     check_dungeon(phone, '#screen-game')
     assert not phone.locator('#map-tooltip').is_visible()
     browser.close()

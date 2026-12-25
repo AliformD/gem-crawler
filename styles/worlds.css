@@ -13,10 +13,6 @@
 #ov-grid .world-card {width:min(146px, 46%)}
 #ov-grid .world-card.newest {border-color:var(--yellow);box-shadow:0 0 16px #f5c84266}
 .offer-tag {margin-top:auto;padding-top:8px;color:#ffdc86;font-weight:600;font-size:.9rem}
-#e-art[data-enemy="tide_queen"], #e-art[data-enemy="flood_wight"] {filter:hue-rotate(-60deg) saturate(1.35)}
-#e-art[data-enemy="basalt_king"], #e-art[data-enemy="crag_troll"] {filter:sepia(.55) contrast(1.15)}
-#e-art[data-enemy="briar_wyrm"], #e-art[data-enemy="thorn_orc"] {filter:hue-rotate(95deg)}
-#e-art[data-enemy="lantern_rat"] {filter:sepia(.85) saturate(2)}
 @media(max-width:560px){
   #ov-grid {gap:8px}
   #ov-grid .reward-card {padding:10px;width:calc(50% - 5px)}

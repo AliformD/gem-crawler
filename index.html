@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="styles/talents.css">
 <link rel="stylesheet" href="styles/classes.css">
 <link rel="stylesheet" href="styles/menu.css">
+<link rel="stylesheet" href="styles/screens.css">
+<link rel="stylesheet" href="styles/map.css">
+<link rel="stylesheet" href="styles/cards.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -29,9 +32,12 @@
   </div>
   <div class="game-title">Gem Crawler</div>
   <div class="game-sub">— choose your path —</div>
+  <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
   <div class="run-options">
-    <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" onclick="showMetaScreen()">💎 Upgrades</button>
+    <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
+    <button type="button" class="pause-button" onclick="openGameMenu()">⚙️ Settings</button>
+    <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
     <span id="title-shards" hidden></span>
   </div>
   <div id="save-status" role="status" hidden>Save unavailable. Progress is temporary. Existing data will be preserved.</div>
@@ -39,41 +45,47 @@
     <div class="cc" tabindex="0" role="button" data-c="R" onclick="chooseWorld('warlord')">
       <div class="cc-icon">🗡️</div>
       <div class="cc-name" style="color:var(--red)">Warlord</div>
-      <div class="cc-desc">Master of the blade. Every 4th Red match triggers Frenzy.</div>
-      <div class="cc-passive">Starts with: 💉 Inject Red<br>⚡ Frenzy: every 4th ⚔️ match → ×3 damage</div>
+      <div class="cc-desc">Every 4th red match triggers Frenzy for triple damage. Each win pays 4 extra shards.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="G" onclick="chooseWorld('sentinel')">
       <div class="cc-icon">🛡️</div>
       <div class="cc-name" style="color:var(--green)">Sentinel</div>
-      <div class="cc-desc">Overheal converts to a damage shield that shatters back.</div>
-      <div class="cc-passive">Starts with: 🔨 Smash Stone<br>💚 Overheal → shield. Shield pop deals ½ dmg</div>
+      <div class="cc-desc">Green gems hurt the enemy. Healing past full health becomes a shield that hits back.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="P" onclick="chooseWorld('arcanist')">
       <div class="cc-icon">🔮</div>
       <div class="cc-name" style="color:var(--purple)">Arcanist</div>
-      <div class="cc-desc">Mana hoarder. Hold full mana 3 turns for a triple cast.</div>
-      <div class="cc-passive">Starts with: 🎨 Recolor Gem<br>🔮 Full mana 3 turns → triple cast next spell</div>
+      <div class="cc-desc">Hold full mana for 3 turns and your next card plays three times.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="Y" onclick="chooseWorld('merchant')">
       <div class="cc-icon">💰</div>
       <div class="cc-name" style="color:var(--yellow)">Merchant</div>
-      <div class="cc-desc">Gold is power. Spend it to delay attacks and buy relics.</div>
-      <div class="cc-passive">Starts with: 💥 Color Purge<br>✨ Every 10 gold from 4+ matches delays attacks</div>
+      <div class="cc-desc">Big gold matches bribe the enemy to wait.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="W" onclick="chooseWorld('wildcard')">
       <div class="cc-icon">🌀</div>
       <div class="cc-name" style="color:var(--wild)">Wildcard</div>
-      <div class="cc-desc">Board manipulator. Extended reach at combo 2+.</div>
-      <div class="cc-passive">Starts with: 🔀 Extended Swap<br>🌀 Wild gems 3× more common</div>
+      <div class="cc-desc">More wild gems. At combo 2 you can swap from further away.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
     <div class="cc" tabindex="0" role="button" data-c="B" onclick="chooseWorld('templar')">
       <div class="cc-icon">⚡</div>
       <div class="cc-name" style="color:var(--blue)">Templar</div>
-      <div class="cc-desc">Balanced warrior. Blue gems deal damage and restore mana.</div>
-      <div class="cc-passive">Starts with: 💉 Inject Blue<br>💧 Blue gems deal 1 dmg each + mana</div>
+      <div class="cc-desc">Blue gems give mana and deal damage.</div>
+      <div class="cc-passive cc-kit"></div>
+      <div class="hero-progress"></div>
     </div>
   </div>
-  <div style="color:#1e2540;font-size:.78rem;font-style:italic">Each run explores one world. Beat its boss to open the next.</div>
+  <div>Each run explores one world. Beat its boss to open the next.</div>
 </div>
 
 <!-- META UPGRADE OVERLAY -->
@@ -192,31 +204,32 @@
         </button>
       </div>
       <div class="board" id="board" tabindex="0" role="group" aria-label="Board. Arrow keys move, Enter or Space selects a gem."></div>
-      <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Attack</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mana</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Heal</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--yellow)"></div>Gold</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>XP</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--wild)"></div>Wild★</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--white)"></div>White⁴→Row</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--stone)"></div>Stone</div>
+      <div class="hand-area">
+        <div id="hand"></div>
+        <div class="hand-foot"><span id="hand-hint" role="status"></span><span id="pile-count"></span></div>
       </div>
     </div>
 
     <!-- RIGHT -->
     <div class="right-col">
       <div class="card">
-        <div class="card-title">Spells</div>
-        <div id="spell-list" style="display:flex;flex-direction:column;gap:4px"></div>
-      </div>
-      <div class="card">
         <div class="card-title">Board Powers <span>Charge by matching</span></div>
         <div id="bp-list"></div>
+        <div id="in-play" aria-label="Lasting cards"></div>
       </div>
       <div class="card">
         <div class="card-title">Battle Log</div>
         <div class="log-box" id="log-box" role="log" tabindex="0" aria-label="Battle log"></div>
+      </div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Attack</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mana</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Heal</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--yellow)"></div>Gold</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>XP</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--wild)"></div>Wild: any color</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--white)"></div>White: 4 clear a row</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--stone)"></div>Stone: blocks</div>
       </div>
     </div>
   </div>
@@ -226,27 +239,39 @@
 
 <!-- MAP -->
 <div id="screen-map" class="screen">
-  <div id="world-title" style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--yellow);margin-bottom:6px;letter-spacing:.1em">Choose Your Path</div>
-  <div class="map-bar">
-    <span id="world-summary">Select a glowing square to travel there</span>
-    <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
-  </div>
-  <div id="map-graph" style="width:100%;max-width:720px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px 16px;"></div>
-  <div class="map-key">
-    <span style="color:#ff8080">⚔️ Enemy</span>
-    <span style="color:#c99bf5">💀 Strong enemy</span>
-    <span style="color:#7ddc97">🔥 Campsite</span>
-    <span style="color:#f5c842">🛒 Shop</span>
-    <span style="color:#8cc2ff">❓ Mystery</span>
-    <span style="color:#ff9f43">👑 Boss</span>
+  <header class="map-head">
+    <small id="world-summary">World 1</small>
+    <h1 id="world-title">Choose Your Path</h1>
+    <button class="pause-button" onclick="openGameMenu()">Ⅱ Menu</button>
+  </header>
+  <div class="map-layout">
+    <aside class="map-side" aria-label="Your hero">
+      <div class="hero-panel" id="map-hero"></div>
+      <button class="pause-button" id="map-deck" onclick="showDeckScreen('view',showMapScreen)">🃏 Cards</button>
+      <div id="map-kit"></div>
+    </aside>
+    <div id="map-graph"></div>
+    <aside class="map-side" aria-label="The boss">
+      <div id="map-boss"></div>
+      <div class="map-key">
+        <span style="--tone:#e84545">Enemy</span>
+        <span style="--tone:#b06ef3">Strong enemy: win a card</span>
+        <span style="--tone:#4ecb71">🔥 Campsite</span>
+        <span style="--tone:#f5c842">🛒 Shop</span>
+        <span style="--tone:#4a9eff">❓ Mystery</span>
+      </div>
+    </aside>
   </div>
 </div>
 
 <!-- OVERLAY -->
 <div class="overlay" id="overlay" style="display:none">
-  <button class="pause-button" onclick="openGameMenu()">Ⅱ Pause</button>
-  <div class="ov-title" id="ov-title" style="color:var(--yellow)">Victory!</div>
-  <div class="ov-sub" id="ov-sub"></div>
+  <button class="pause-button ov-pause" onclick="openGameMenu()">Ⅱ Menu</button>
+  <div class="hero-panel" id="ov-hero"></div>
+  <div class="ov-foe" id="ov-foe" hidden></div>
+  <div class="ov-title" id="ov-title">Victory!</div>
+  <div class="ov-sub" id="ov-sub" role="status"></div>
+  <div class="ov-extra" id="ov-extra"></div>
   <div class="reward-grid" id="ov-grid"></div>
   <div class="skill-tree-grid" id="ov-skill" style="display:none"></div>
   <button class="btn-main" id="ov-btn" onclick="overlayAction()" style="display:none">Continue</button>
@@ -265,8 +290,11 @@
       <option value="13">13 × 13 (easier)</option>
       <option value="11">11 × 11 (harder)</option>
     </select></label>
+    <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
     <details id="build-details"><summary>Talents and relics</summary><ul id="menu-build"></ul></details>
-    <button id="leave-run">Return to main menu</button>
+    <details id="dev-details"><summary>🧪 Dev tools</summary><div id="dev-tools"></div></details>
+    <button id="save-quit">Save and quit to menu</button>
+    <button id="leave-run">End this run</button>
   </div>
   <div id="confirm-leave" hidden>
     <p id="leave-warning"></p>
@@ -274,10 +302,28 @@
     <button id="end-run">End run</button>
   </div>
 </dialog>
+
+<dialog id="saves-menu" class="panel-menu" aria-labelledby="saves-heading">
+  <h2 id="saves-heading">Save Slots</h2>
+  <p>Each save has its own heroes, shards and upgrades.</p>
+  <div id="save-list"></div>
+  <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
+<dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
+  <h2 id="dev-heading">Dev Tools</h2>
+  <p>This is a separate test save. Your real saves are never changed.</p>
+  <div id="dev-options"></div>
+  <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
 <script src="src/audio.js"></script>
 <script src="src/data.js"></script>
 <script src="src/map.js"></script>
 <script src="src/state.js"></script>
+<script src="src/cards.js"></script>
+<script src="src/screens.js"></script>
+<script src="src/hand.js"></script>
+<script src="src/saves.js"></script>
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
@@ -285,11 +331,11 @@
 <script src="src/board-input.js"></script>
 <script src="src/bombs.js"></script>
 <script src="src/clear-effects.js"></script>
+<script src="src/effects.js"></script>
 <script src="src/match-resolution.js"></script>
 <script src="src/gem-effects.js"></script>
 <script src="src/matching.js"></script>
 <script src="src/enemy-turn.js"></script>
-<script src="src/spells.js"></script>
 <script src="src/board-powers.js"></script>
 <script src="src/progression.js"></script>
 <script src="src/rewards.js"></script>
@@ -299,6 +345,7 @@
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
+<script src="src/dev.js"></script>
 <div id="map-tooltip" style="display:none;position:fixed;z-index:1000;background:#050710;border:1px solid #2a3060;border-radius:10px;padding:12px 16px;font-size:.85rem;color:#c0c8e8;line-height:1.7;max-width:260px;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.85);"></div>
 </body>
 </html>

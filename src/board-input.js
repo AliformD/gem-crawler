@@ -59,11 +59,7 @@ async function doSwap(r1,c1,r2,c2){
     try { await enemyTurn(); } catch(e){ console.error('enemyTurn:',e); }
     resolving=false;
     if(transitioning){ setTurn('chain'); return; }
-    movesLeft=3;
-    if(classKey==='arcanist'){
-      if(player.mp>=player.maxMp)manaFullTurns++;else{manaFullTurns=0;tripleReady=false;}
-      if(manaFullTurns>=3)tripleReady=true;
-    }
+    startPlayerTurn();
     if(classKey==='templar'&&skillsTaken.has('t_mana_surge')&&player.mp>=player.maxMp){
       dealEnemyDmg(2);checkEnemyDead();addLog('⚡ Mana Surge: 2 dmg','atk');
     }

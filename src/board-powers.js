@@ -33,6 +33,7 @@ function activateBP(id){
     if((bpCharges.rage||0)<thresh)return;
     setPowerTarget(null);renderBoard();
     bpCharges.rage=0;frenzyReady=true;
+    cardEffect('rage',{});playSound('attack');
     addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
     floatTxt('BLOODRAGE!','#e84545');
     updateBPUI();return;
@@ -45,8 +46,11 @@ function activateBP(id){
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(count[board[r][c]]!==undefined)count[board[r][c]]++;
     let cols=[Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[0]];
     if(skillsTaken.has('m_purge2'))cols.push(Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[1]);
+    playSound('bomb');
     for(const col of cols){
-      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===col)board[r][c]=null;
+      const cells=[];
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===col){cells.push([r,c]);board[r][c]=null;}
+      cardEffect('smash',{cells,color:col});
       addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
     }
     settleAfterPower();return;
@@ -84,11 +88,13 @@ function handleBPTarget(r,c){
     if(tile==='W'){addLog("Can't recolor that");return;}
     const cols=['R','B','G','Y','P','N'];
     board[r][c]=cols[(cols.indexOf(board[r][c])+1)%cols.length];
+    cardEffect('paint',{cells:[[r,c]],color:board[r][c]});playSound('spell');
     commitPowerTarget();addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();checkForDeadBoard();return;
   }
   if(mode==='smash'){
     if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
     board[r][c]=null;
+    cardEffect('smash',{cells:[[r,c]]});playSound('bomb');
     commitPowerTarget();
     addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
     settleAfterPower();return;
@@ -97,14 +103,16 @@ function handleBPTarget(r,c){
     const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
     // Selected gem always changes; each other gem in 3×3 has 11% chance (no stones/bombs/eggs)
     board[r][c]=col;let placed=1;
+    const cells=[[r,c]];
     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
       if(dr===0&&dc===0)continue;
       const nr=r+dr,nc=c+dc;
       if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS){
         const cell=board[nr][nc];
-        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;}
+        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;cells.push([nr,nc]);}
       }
     }
+    cardEffect('paint',{cells,color:col});playSound('spell');
     commitPowerTarget();addLog(`💉 Injected ${placed} ${GEM_ICONS[col]} gem${placed!==1?'s':''}!`,'shape');renderBoard();updateBPUI();checkForDeadBoard();return;
   }
 }

@@ -68,7 +68,8 @@ function pickNodeType(row,parentTypes){
   if(row===0)return 'basic';
   if(row===REST_ROW)return 'rest';
   const choices=[['basic',45],['mystery',18]];
-  const breathers=[['shop',9]];
+  const breathers=[];
+  if(row>=2)breathers.push(['shop',9]);   // there is no gold to spend before this
   if(row>=FIRST_HARD_ROW){
     breathers.push(['elite',17]);
     if(row!==REST_ROW-1)breathers.push(['rest',11]);
@@ -113,6 +114,8 @@ function showMapScreen(){
   document.getElementById('screen-game').classList.remove('active');
   document.getElementById('overlay').style.display='none';
   document.getElementById('screen-map').classList.add('active');
+  overlayMode='';
+  saveRun();
   renderMap();
 }
 
@@ -130,8 +133,8 @@ const NODE_MECHANIC_TIPS={
 const NODE_LOOKS={
   basic:{name:'Enemy',icon:'⚔️',color:'#e84545'},
   elite:{name:'Strong enemy',icon:'💀',color:'#b06ef3'},
-  rest:{name:'Campsite',icon:'🔥',color:'#4ecb71',tip:'Rest to recover health, or train for XP.'},
-  shop:{name:'Shop',icon:'🛒',color:'#f5c842',tip:'Buy relics, supplies and new board powers for this run.'},
+  rest:{name:'Campsite',icon:'🔥',color:'#4ecb71',tip:'Rest, train, or make a card stronger.'},
+  shop:{name:'Shop',icon:'🛒',color:'#f5c842',tip:'Buy cards, relics and board powers. Sell cards you don\'t want.'},
   mystery:{name:'Mystery',icon:'❓',color:'#4a9eff',tip:'Anything could be here. You choose what to risk.'},
   boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
 };
@@ -142,7 +145,7 @@ function getNodeTooltip(n){
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foe.isBoss?regionForWorld(world).tip:NODE_MECHANIC_TIPS[foe.type];
-  return `<b style="color:${look.color}">${foe.art} ${foe.name}</b> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip||''}`;
 }
 
 function reachableNodes(){
@@ -157,7 +160,8 @@ function svgPart(name,attributes){
 }
 
 // The map climbs from the bottom row to the boss at the top.
-const MAP_SIZE={width:440,step:66,edge:48};
+const MAP_SIZE={width:440,step:78,edge:62};
+const MAP_HEIGHT=2*MAP_SIZE.edge+BOSS_ROW*MAP_SIZE.step;
 function nodePosition(node){
   const {width,step,edge}=MAP_SIZE;
   // Shift rows and columns a little so the paths look less like a grid.
@@ -178,80 +182,86 @@ function showNodeTip(node,event){
   return tip;
 }
 
+// Enemies show their portrait, every other stop shows a badge.
 function drawNode(node,available){
   const look=NODE_LOOKS[node.type];
-  const done=node.completed;
-  const current=node.id===currentNodeId;
   const {x,y}=nodePosition(node);
-  const g=svgPart('g',{transform:`translate(${x},${y})`});
-  const circle=svgPart('circle',{
-    r:node.type==='boss'?32:24,
-    fill:done?'#080a15':'#0e1020',
-    stroke:available||current?look.color:'#3a4570',
-    'stroke-width':available?4:current?3:1.5,
-    opacity:done&&!current?.45:1
-  });
-  if(available)circle.setAttribute('filter',`url(#glow_${node.type})`);
-  const icon=svgPart('text',{'text-anchor':'middle','dominant-baseline':'central',
-    'font-size':node.type==='boss'?24:18,opacity:done&&!current?.45:1});
-  icon.style.pointerEvents='none';
-  icon.textContent=done?'✓':look.icon;
-  g.append(circle,icon);
-  if(available){
-    g.style.cursor='pointer';
-    g.setAttribute('tabindex','0');
-    g.setAttribute('role','button');
-    g.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, path ${node.slot+1}`);
-    g.addEventListener('click',()=>travelToNode(node.id));
-  }
-  g.addEventListener('mouseenter',event=>showNodeTip(node,event));
-  g.addEventListener('mousemove',event=>showNodeTip(node,event));
-  g.addEventListener('mouseleave',()=>{document.getElementById('map-tooltip').style.display='none';});
+  const place=document.createElement('button');
+  place.className='map-node '+node.type;
+  if(available)place.classList.add('open');
+  if(node.completed)place.classList.add('done');
+  if(node.id===currentNodeId)place.classList.add('here');
+  place.style.left=x/MAP_SIZE.width*100+'%';
+  place.style.top=y/MAP_HEIGHT*100+'%';
+  place.style.setProperty('--tone',look.color);
+  place.innerHTML=(node.foe?foeFace(node.foe):`<span class="stop-badge">${look.icon}</span>`)+
+    (node.type==='elite'||node.type==='boss'?`<i aria-hidden="true">${look.icon}</i>`:'')+
+    (node.id===currentNodeId?`<b class="you" aria-hidden="true">${HERO_FACES[classKey]}</b>`:'');
+  place.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, row ${node.layer+1}, path ${node.slot+1}`);
+  place.setAttribute('aria-disabled',String(!available));
+  if(!available)place.tabIndex=-1;
+  place.onclick=()=>{if(available)travelToNode(node.id);};
+  const hide=()=>{document.getElementById('map-tooltip').style.display='none';};
+  place.onmouseenter=place.onmousemove=event=>showNodeTip(node,event);
+  place.onmouseleave=place.onblur=hide;
+  place.onfocus=()=>{
+    const box=place.getBoundingClientRect();
+    if(place.matches(':focus-visible'))showNodeTip(node,{clientX:box.right,clientY:box.top});
+  };
   // On touch screens a tap shows the box for two seconds.
-  g.addEventListener('pointerdown',event=>{
+  place.onpointerdown=event=>{
     const tip=showNodeTip(node,event);
     clearTimeout(tip._hideTimer);
-    tip._hideTimer=setTimeout(()=>{tip.style.display='none';},2000);
-  });
-  return g;
+    tip._hideTimer=setTimeout(hide,2000);
+  };
+  return place;
+}
+
+function renderMapSides(region){
+  renderHeroPanel(document.getElementById('map-hero'));
+  const powers=[...bpUnlocked].map(id=>`<span class="chip" tabindex="0" title="${BP_DATA[id].desc}">${BP_DATA[id].icon} ${BP_DATA[id].name}</span>`);
+  const owned=relics.map(relic=>`<span class="chip" tabindex="0" title="${relic.desc}">${relic.icon} ${relic.name}</span>`);
+  document.getElementById('map-kit').innerHTML=`<h3>Board powers</h3><div class="chips">${powers.join('')}</div>
+    <h3>Relics</h3><div class="chips">${owned.join('')||'<small>None yet</small>'}</div>`;
+  document.getElementById('map-deck').textContent=`🃏 Cards · ${classCards.length+deck.length}`;
+  const boss=mapData.nodes.at(-1);
+  const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
+  const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
+  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${region.boss.name}</h3>
+    <p class="boss-facts"><span>❤️ ${hp}</span><span>⚔️ ${atk}</span><span>⏳ ${region.boss.turns} turns</span></p>
+    <p>${region.tip}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
 function renderMap(){
+  if(!mapData)return;
   const region=regionForWorld(world);
-  document.getElementById('world-title').textContent=`World ${world} · ${region.name}`;
-  document.getElementById('world-summary').textContent=`${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP · ${player.gold} gold · Boss ${region.boss.name}`;
+  document.getElementById('screen-map').dataset.cave=WORLD_ART[world-1];
+  document.getElementById('world-title').textContent=region.name;
+  document.getElementById('world-summary').textContent=`World ${world}`;
+  renderMapSides(region);
   const container=document.getElementById('map-graph');
   container.innerHTML='';
-  if(!mapData)return;
-  const {width,step,edge}=MAP_SIZE;
-  const svg=svgPart('svg',{viewBox:`0 0 ${width} ${2*edge+BOSS_ROW*step}`});
-  const defs=svgPart('defs',{});
-  for(const [type,{color}] of Object.entries(NODE_LOOKS)){
-    const filter=svgPart('filter',{id:'glow_'+type,x:'-50%',y:'-50%',width:'200%',height:'200%'});
-    filter.append(svgPart('feDropShadow',{dx:0,dy:0,stdDeviation:6,'flood-color':color,'flood-opacity':.8}));
-    defs.append(filter);
-  }
-  svg.append(defs);
-
+  const svg=svgPart('svg',{viewBox:`0 0 ${MAP_SIZE.width} ${MAP_HEIGHT}`,'aria-hidden':'true'});
   const reachable=new Set(reachableNodes());
   for(const node of mapData.nodes){
     const from=nodePosition(node);
     for(const id of node.edges){
       const next=mapData.nodes[id];
       const to=nodePosition(next);
-      const line=svgPart('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,'stroke-width':3});
+      const middle=(from.y+to.y)/2;
+      const line=svgPart('path',{d:`M${from.x} ${from.y}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y}`});
       if(node.completed&&next.completed)line.classList.add('walked');
       else if(node.id===currentNodeId)line.classList.add('open');
       svg.append(line);
     }
   }
+  container.append(svg);
   let nextStop;
   for(const node of mapData.nodes){
     const part=drawNode(node,reachable.has(node));
     if(reachable.has(node))nextStop??=part;
-    svg.append(part);
+    container.append(part);
   }
-  container.append(svg);
   nextStop?.scrollIntoView({block:'center'});
 }
 
@@ -277,6 +287,8 @@ function travelToNode(id){
   document.getElementById('screen-map').classList.remove('active');
   document.getElementById('screen-game').classList.add('active');
   floor=currentMapDepth+1;
+  if(floor>=UNLOCK_ROW)unlockHero('sentinel');
+  if(node.type==='boss')unlockHero('arcanist');
 
   if(node.type==='shop'||node.type==='rest'||node.type==='mystery'){
     node.completed=true;completedNodes.add(id);
@@ -286,7 +298,8 @@ function travelToNode(id){
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
     deletePurgeAvail=1;bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
     baState={mode:null,extSrc:null};
-    pShield=0;      // shield resets each fight — earn it fresh
+    // Shields are earned fresh each fight, but a Sentinel keeps half.
+    pShield=classKey==='sentinel'?Math.floor(pShield/2):0;
 
     spellChainBonus=false;
     rerollAvail=true;
@@ -297,7 +310,7 @@ function travelToNode(id){
     if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
-    buildBoard();renderAll();buildSpellList();buildBPList();
+    buildBoard();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(label,'sys');
     setTurn('your');
@@ -320,34 +333,50 @@ const expeditionRelics=[
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 
+const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
+const HIRE_PRICE=150;
 function shopStock(){
   const stock=[];
   const discount=skillsTaken.has('m_buy_cheap')?4:0;
   const owned=new Set(relics.map(r=>r.id));
   const unowned=items=>shuffle(items.filter(item=>!owned.has(item.id)));
-  const picks=unowned(RELIC_POOL).slice(0,2).concat(unowned(expeditionRelics).slice(0,1));
+  const picks=unowned(RELIC_POOL).slice(0,1).concat(unowned(expeditionRelics).slice(0,1));
   for(const relic of picks){
-    stock.push({...relic,tag:'Run relic',cost:Math.ceil(relic.cost*1.2)-discount,
+    stock.push({...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-discount,
       grant:()=>equipRelic(relic)});
   }
   const available=CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag] &&
     !(item.id==='hpot' && player.hp===player.maxHp) &&
     !(item.id==='mpot' && player.mp===player.maxMp));
   for(const item of shuffle(available).slice(0,2)){
-    stock.push({...item,tag:item.kind==='instant'?'Immediate':'Next fight',
+    stock.push({...item,tone:'supply',tag:item.kind==='instant'?'Use now':'Next fight',
+      gain:item.id==='hpot'?{hp:40}:null,
       cost:item.cost,grant:()=>useConsumable(item)});
   }
-  for(const id of ['extend','recolor','smash','inject']){
-    if(bpUnlocked.has(id))continue;
-    stock.push({...BP_DATA[id],tag:'Run power',cost:id==='extend'?145:115,
-      desc:BP_DATA[id].desc.replace(' (1 use)','')+'. Recharges throughout this run.',
-      grant:()=>{
-        bpUnlocked.add(id);
-        buildBPList();
-      }});
+  for(const card of randomCards(3)){
+    const {name,rarity}=CARDS[card.id];
+    stock.push({card,name,cost:CARD_PRICE[rarity]-discount,grant:()=>deck.push(card)});
+  }
+  stock.push({icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+    grant:()=>{
+      const cards=randomCards(2,[1,1,2,2,3]);
+      deck.push(...cards);
+      const names=cards.map(card=>CARDS[card.id].name).join(' and ');
+      addLog(`🎴 ${names}`,'xp');
+      return `The pack held ${names}.`;
+    }});
+  // One lesson per shop, so a full set of powers takes some hunting.
+  const [power]=shuffle(unlearned());
+  if(power){
+    stock.push({...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
+      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)});
+  }
+  if(!isHeroUnlocked('merchant')){
+    stock.push({icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+      desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}});
   }
   const bag=genMysteryBag();
-  stock.push({icon:'🎲',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
+  stock.push({icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bag.cost,
     desc:`${Math.round(bag.winProb*100)}% chance to win ${bag.prize} gold.`,
     grant:()=>{
       const won=Math.random()<bag.winProb;
@@ -357,32 +386,29 @@ function shopStock(){
   return stock;
 }
 
-function showShopScreen(){
+function showShopScreen(news='Everything you buy lasts for this run.'){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   // Buying one item must not reroll the rest of the shop.
   node.stock??=shopStock();
-  document.getElementById('ov-title').textContent='Shop';
-  document.getElementById('ov-title').style.color='var(--yellow)';
-  document.getElementById('ov-sub').textContent=`${player.gold} gold · ${player.hp}/${player.maxHp} HP · ${player.mp}/${player.maxMp} MP`;
-  document.getElementById('ov-btn').textContent='Leave Shop';
-  document.getElementById('ov-btn').style.display='inline-block';
-  document.getElementById('ov-skill').style.display='none';
-  overlayMode='shop';
-  const grid=document.getElementById('ov-grid');
-  grid.innerHTML='';
+  const grid=openScreen({mode:'shop',title:'Shop',button:'Leave Shop',text:node.stock.length?news:'Sold out'});
   for(const item of node.stock){
     const card=offerCard(item);
     if(!card.disabled)card.onclick=()=>{
       if(overlayMode!=='shop'||!node.stock.includes(item)||player.gold<item.cost)return;
       player.gold-=item.cost;
       node.stock.splice(node.stock.indexOf(item),1);
-      item.grant();
+      const result=item.grant();
+      playSound('gold');
       addLog(`Bought ${item.name} for ${item.cost} gold.`,'gold');
       updateUI();
-      showShopScreen();
+      showShopScreen(typeof result==='string'?result:`You bought ${item.name}.`);
     };
     grid.appendChild(card);
   }
-  if(!node.stock.length)document.getElementById('ov-sub').textContent='Sold out';
-  document.getElementById('overlay').style.display='flex';
+  const sell=document.createElement('button');
+  sell.className='pause-button';
+  sell.textContent=`🃏 Sell a card (${deck.length} in your deck)`;
+  sell.disabled=!deck.length;
+  sell.onclick=()=>showDeckScreen('sell',()=>showShopScreen());
+  document.getElementById('ov-extra').append(sell);
 }

@@ -1,190 +1,483 @@
-// Load the browser scripts in their real order, with no DOM or wall-clock dependencies.
-const fs = require('node:fs');
-const vm = require('node:vm');
-const path = require('node:path');
-const {execFileSync}=require('node:child_process');
-const baseline=process.argv.includes('--baseline');
-const read=file=>baseline
-  ? execFileSync('git',['show','77fb92659a7d747c7225d922cc7a360b76e25048:'+file],{cwd:__dirname,encoding:'utf8'})
-  : fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-const scripts = [...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)]
-  .map(m=>m[1]).filter(file=>!['src/bootstrap.js','src/hud.js','src/menu.js'].includes(file)).map(read).join('\n');
-
-async function simulate(seed, cls, upgraded, bossOnly, policy) {
-  let randomState=seed;
-  Math.random=()=> (randomState=(Math.imul(1664525,randomState)+1013904223)>>>0)/4294967296;
-  let row, clock=0, expires=Infinity; // Only the archived baseline sets a combo timer.
-  function advance(ms) {
-    clock+=ms;
-    if(clock>=expires){combo=0;expires=Infinity;}
-  }
-  const noop=()=>{};
-  renderAll=renderBoard=renderMap=buildSpellList=buildBPList=updateUI=updateShardUI=
-    flashPlayerHit=flashEnemy=showShape=addLog=floatTxt=watchForStuck=updateComboBadge=
-    showNextSkillTier=showShopScreen=noop;
-  let deadBoard=false;
-  setTurn=turn=>{
-    if(turn==='your' && typeof checkForDeadBoard==='function'){
-      checkForDeadBoard();
-    }
+// Test bots that play the real game scripts: cards, powers, stops, talents and shard upgrades.
+// Usage: node tools/simulate.cjs '{"mode":"campaign","seeds":[1,2],"max":30,"stop":2}'
+//   mode "campaign" buys upgrades between runs and stops after beating world `stop`.
+//   Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
+// Prints one JSON line per hero. `boss` holds the run that first beat each world.
+const fs = require('fs'),
+  vm = require('vm');
+const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
+const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
+  .map((m) => m[1])
+  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio/.test(f) || /gem-effects/.test(f))
+  .map((f) => fs.readFileSync(G + f, 'utf8'))
+  .join('\n');
+async function play(seed, cls, o) {
+  let st = (seed * 7919 + 13 + cls.length * 104729 + cls.charCodeAt(1) * 31) >>> 0;
+  Math.random = () => {
+    st = (st + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(st ^ (st >>> 15), 1 | st);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  sleep=advance;
-  playSound=(sound,depth)=>{if(sound==='match' && depth>0)row.cascades++;};
-  setTimeout=(cb,ms)=>{if(ms===4000) expires=clock+ms;};
-  const cards=[];
-  const element=()=>({style:{},classList:{add:noop,remove:noop},dataset:{},children:[],
-    appendChild(card){if(card.onclick && /Permanent relic|Free/.test(card.innerHTML))cards.push(card);}});
-  document.getElementById=document.createElement=element;
-  const bonuses=upgraded?{hp:1,atk:1,gold:1,xp:1,mana:1,lvlhp:1}:{};
-  if(typeof HERO_GATES!=='undefined'){
-    loadMeta(cls).upg=bonuses;
-    if(HERO_GATES[cls])loadMeta(HERO_GATES[cls]).bestWorld=1;
-  }else localStorage.getItem=()=>JSON.stringify({shards:0,upg:bonuses});
-  startGame(cls);
-  const nodes=mapData.nodes;
-  let node=bossOnly?nodes.find(n=>n.type==='boss'):nodes[0];
-  const rows=[];
-  // Evaluate both swapped endpoints locally, including wild adoption in game order.
-  function value(r,c){
-    const original=board[r][c];
-    let best=0,color=original;
-    for(const t of original==='W'?'RBGYPN':[original]){
-      if(t==='D')continue;
-      let size=0;
-      for(const [dr,dc] of [[1,0],[0,1]]){
-        let n=1;
-        for(const dir of [-1,1]){
-          for(let i=dir;board[r+i*dr]?.[c+i*dc]===t;i+=dir)n++;
+  const noop = () => {};
+  let clock = 0;
+  renderAll =
+    renderBoard =
+    renderMap =
+    renderHand =
+    buildBPList =
+    updateBPUI =
+    updateUI =
+    updateShardUI =
+    flashPlayerHit =
+    showShape =
+    addLog =
+    floatTxt =
+    watchForStuck =
+    updateComboBadge =
+    showNextSkillTier =
+    showShopScreen =
+    showMapScreen =
+    showRewardScreen =
+    showStopScreen =
+    toast =
+    announceHero =
+    saveRun =
+    finishRun =
+      noop;
+  playSound = cardEffect = noop;
+  let shuf = 0;
+  setTurn = (t) => {
+    if (t === 'your' && checkForDeadBoard()) shuf++;
+  };
+  sleep = (ms) => {
+    clock += ms;
+  };
+  const el = () => ({
+    style: {},
+    classList: { add: noop, remove: noop, toggle: noop },
+    dataset: {},
+    children: [],
+    appendChild: noop,
+    append: noop,
+    remove: noop,
+    setAttribute: noop,
+  });
+  document.getElementById = document.createElement = el;
+  profile.unlocked = Object.keys(CLASSES);
+  const hero = loadMeta(cls);
+  Object.assign(hero.upg, o.upg || {});
+  if (o.world) hero.bestWorld = o.world - 1;
+  const smart = o.policy !== 'largest';
+  const w = (t) => {
+    if (!smart) return 1;
+    const tgt = enemy.mageShield && !enemy.mageShieldOpen ? enemy.mageShieldColor : 'R';
+    const own =
+      cls === 'templar' && t === 'B'
+        ? 1.3
+        : cls === 'merchant' && t === 'Y'
+          ? 1.4
+          : cls === 'sentinel' && t === 'G'
+            ? 0.6
+            : cls === 'arcanist' && t === 'B'
+              ? 0.6
+              : 0;
+    return (
+      own +
+      (t === tgt
+        ? 3
+        : t === 'G'
+          ? player.hp < player.maxHp * 0.5
+            ? 3
+            : player.hp < player.maxHp * 0.8
+              ? 1.8
+              : 0.8
+          : t === 'B'
+            ? 1.6
+            : t === 'P'
+              ? 1.4
+              : t === 'Y'
+                ? 1.2
+                : 1)
+    );
+  };
+  function val(r, c) {
+    const me = board[r][c];
+    let s = 0,
+      len = 0;
+    for (const t of me === 'W' ? MATCH_COLORS : [me]) {
+      let sum = 0;
+      for (const [dr, dc] of [
+        [1, 0],
+        [0, 1],
+      ]) {
+        let n = 1,
+          real = me === t ? 1 : 0;
+        for (const d of [-1, 1])
+          for (let i = d; ; i += d) {
+            const g = board[r + i * dr]?.[c + i * dc];
+            if (g === t) real++;
+            else if (g !== 'W') break;
+            n++;
+          }
+        if (n >= 3 && real) sum += n;
+      }
+      if (sum) {
+        s += sum * w(t);
+        len += sum;
+      }
+    }
+    return [s, len];
+  }
+  const mvb = (t) => typeof t === 'string' && t !== 'S' && t !== 'K';
+  function choose() {
+    let top = 0,
+      mv;
+    const range = getSwapRange();
+    const steps = [];
+    for (let dr = 0; dr <= range; dr++)
+      for (let dc = -range; dc <= range; dc++) if (dr || dc > 0) steps.push([dr, dc]);
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++) {
+        const a = board[r][c];
+        if (!mvb(a)) continue;
+        for (const [dr, dc] of steps) {
+          const y = r + dr,
+            x = c + dc,
+            b = board[y]?.[x];
+          if (!mvb(b) || a === b) continue;
+          board[r][c] = b;
+          board[y][x] = a;
+          const [s1, l1] = val(r, c),
+            [s2, l2] = val(y, x);
+          board[r][c] = a;
+          board[y][x] = b;
+          let s = s1 + s2;
+          if (!s) continue;
+          if (smart && l1 + l2 >= 4) s += 6 + 2 * combo;
+          if (a === 'D' || b === 'D') s += 2;
+          if (s > top) {
+            top = s;
+            mv = [r, c, y, x];
+          }
         }
-        if(n>=3)size+=n;
       }
-      if(size>best){best=size;color=t;}
-    }
-    board[r][c]=color;
-    if(!best)return 0;
-    const target=enemy.mageShield&&!enemy.mageShieldOpen?enemy.mageShieldColor:'R';
-    const weight=color===target?6:color==='G'&&player.hp<player.maxHp/2?4:color==='B'?2:1;
-    return best*(policy==='largest'?1:weight);
+    return mv;
   }
-  function choose(){
-    let top=0,move,count=0;
-    const movable=t=>typeof t==='string'&&t!=='S'&&t!=='K';
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-      const a=board[r][c];
-      if(!movable(a))continue;
-      for(const [dr,dc] of [[0,1],[1,-1],[1,0],[1,1]]){
-        const y=r+dr,x=c+dc,b=board[y]?.[x];
-        if(!movable(b)||a===b)continue;
-        board[r][c]=b;board[y][x]=a;
-        const score=value(r,c)+value(y,x);
-        board[r][c]=a;board[y][x]=b;
-        if(score)count++;
-        if(score>top){move=[r,c,y,x];top=score;}
-      }
-    }
-    row.choices+=count;
-    return move;
+  const casts = {};
+  function cardScore(card) {
+    const i = CARDS[card.id],
+      v = cardValue(card),
+      cost = cardCost(card),
+      miss = player.maxHp - player.hp,
+      low = player.hp < player.maxHp * 0.55;
+    const closed = enemy.mageShield && !enemy.mageShieldOpen,
+      due = enemy.timer <= 1;
+    let x = 0;
+    if (i.kind === 'attack') {
+      if (closed && card.id !== 'venom') return 0;
+      const d =
+        {
+          daggers: 2 * v,
+          shield_bash: Math.min(v, 8 + pShield),
+          lucky_shot: (v + 6) / 2,
+          venom: v * 8,
+          smite: v + 5,
+        }[card.id] ?? v;
+      x = cardDamage(d + (card.id === 'fireball' || card.id === 'arcane_bolt' ? boltBonus() : 0));
+      if (x >= enemy.hp + enemy.eShield) return 99;
+      if (card.id === 'blood_price' && player.hp < player.maxHp * 0.5) return 0;
+    } else if (i.kind === 'heal')
+      x = card.id === 'purify' ? (playerPoison ? 9 : 3) : Math.min(miss, v) * (low ? 1.5 : 0.7);
+    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? v * 1.15 : 0;
+    else if (i.kind === 'lasting')
+      x =
+        enemy.hp > enemy.maxHp * 0.5
+          ? { regrowth: v * 4, thorn_coat: v * 3, mana_spring: v * 4, war_banner: v * 35 }[card.id]
+          : 0;
+    else if (i.kind === 'board')
+      x =
+        card.id === 'small_bomb'
+          ? v + 10
+          : /shuffle/.test(card.id)
+            ? 0
+            : card.id === 'pickaxe' || card.id === 'living_stone'
+              ? 6
+              : v * (card.id.startsWith('wild') ? 6 : 3.6);
+    else
+      x =
+        {
+          time_slip: due ? enemy.atk * 0.5 : 0,
+          bribe: due ? enemy.atk * 0.5 - 6 : 0,
+          double_down: combo >= 2 ? 14 : 0,
+          radiance: due ? enemy.atk * 0.4 * v : 0,
+          hex: due ? enemy.atk * 0.4 * v : 0,
+          focus: 9,
+          quick_draw: 9,
+          haste: movesLeft === 1 ? 0 : 20 * v,
+        }[card.id] || 0;
+    return x / (cost + 2) - (i.gold || 0) * 0.05;
   }
-  function spendTalents(){
-    while(pendingSkillTiers.length){
-      const options=SKILL_TREES[cls][pendingSkillTiers.shift()];
-      const skill=typeof canLearnSkill==='function'?options.find(canLearnSkill):options[0];
-      if(!skill)continue;
-      skillsTaken.add(skill.id);
-      applySkill(skill.id);
+  async function useCards() {
+    for (let n = 0; n < 14 && !transitioning; n++) {
+      let top = smart ? 1.1 : 0.9,
+        pick;
+      for (const card of [...classCards, ...hand]) {
+        if (cardBlocked(card)) continue;
+        if (!smart && player.mp < player.maxMp * 0.5 && cardCost(card)) continue;
+        const s = cardScore(card);
+        if (s > top) {
+          top = s;
+          pick = card;
+        }
+      }
+      if (!pick) return;
+      casts[pick.id] = (casts[pick.id] || 0) + 1;
+      clock += 500;
+      await playCard(pick);
     }
   }
-  while(node){
-    if(node.type==='shop'&&typeof shopStock==='function'){
-      travelToNode(node.id);
-      const item=shopStock().find(item=>item.tag==='Run relic'&&item.cost<=player.gold);
-      if(item){
-        player.gold-=item.cost;
-        item.grant();
+  function talents() {
+    while (pendingSkillTiers.length) {
+      const ops = SKILL_TREES[cls][pendingSkillTiers.shift()];
+      let k = pickOne(ops);
+      if (o.force) {
+        const f = ops.find((t) => o.force.includes(t.id));
+        if (f) k = f;
       }
+      skillsTaken.add(k.id);
+      applySkill(k.id);
     }
-    if(node.foe){
-      const start=clock, shards=gcMeta.shards, gold=player.gold;
-      expires=Infinity;
-      travelToNode(node.id);
-      row={size:ROWS,policy,seed,cls,upgraded,bossOnly,depth:node.layer,id:enemy.id,
-        hp:enemy.maxHp,special:board.flat().filter(t=>'SKWD'.includes(t)).length,
-        choices:0,actions:0,swaps:0,cascades:0,damage:0,received:0,healed:0,mana:0,xp:0};
-      while(!transitioning && !deadBoard && enemy.hp>0 && player.hp>0 && row.actions<100){
-        advance(1500);
-        const {hp,mp,xp,level,xpNext}=player, prior=enemy.hp;
-        const move=choose();
-        if(mp>=10 && (!move || enemy.hp<=20))await castSpell('fireball');
-        else if(move){
-          row.swaps++;
-          await doSwap(...move);
-        }else break;
-        row.actions++;
-        row.damage+=prior-enemy.hp;
-        row.received+=Math.max(0,hp-player.hp);
-        row.healed+=Math.max(0,player.hp-hp);
-        row.mana+=Math.max(0,player.mp-mp);
-        row.xp+=player.xp-xp+(player.level>level?xpNext:0);
-      }
-      const win=enemy.hp<=0&&player.hp>0;
-      row.outcome=win?'win':player.hp<=0?'death':deadBoard?'noSwaps':row.actions>=100?'limit':'stalled';
-      if(win){
-        cards.length=0;
+  }
+  const runs = [],
+    boss = {};
+  for (let run = 1; run <= (o.max || 1); run++) {
+    const sh0 = hero.shards;
+    startGame(cls, o.world);
+    let maxCombo = 0,
+      acts = 0,
+      goldIn = 0,
+      c0 = clock,
+      win = false,
+      last;
+    for (let i = 0; i < (o.level || 0); i++) {
+      player.xp = player.xpNext;
+      checkLevelUp();
+      talents();
+    }
+    if (o.level) player.hp = player.maxHp;
+    if (o.levelCards) for (const c of randomCards(o.levelCards)) deck.push(c);
+    let node = pickOne(mapData.nodes.filter((n) => n.layer === 0));
+    const fights = [];
+    if (o.bossOnly) node = mapData.nodes.at(-1);
+    while (node) {
+      last = node;
+      if (node.type === 'rest' || node.type === 'mystery') {
+        currentNodeId = node.id;
+        const s = node.type === 'rest' ? CAMPSITE : pickMystery();
+        const c = s.choices();
+        const hp = player.hp / player.maxHp;
+        let k =
+          s === CAMPSITE
+            ? hp < 0.7
+              ? 0
+              : Math.random() < 0.6
+                ? 2
+                : 1
+            : ({
+                'Quiet Shrine': hp < 0.8 ? 0 : 1,
+                'Lost Trader': player.gold >= 30 ? 0 : 1,
+                'Torn Spellbook': 0,
+                'Old Master': hp > 0.6 && !c[0].blocked ? 0 : 1,
+              }[s.title] ?? (player.hp > 40 ? 0 : 1));
+        if (k === 2) {
+          const up = [...classCards, ...deck].filter((x) => !x.up);
+          if (up.length) pickOne(up).up = true;
+        } else {
+          player.gold -= c[k].cost || 0;
+          c[k].act();
+        }
+        talents();
+      } else if (node.type === 'shop') {
+        travelToNode(node.id);
+        let stock = shopStock();
+        const buy = (f) => {
+          const it = stock.find((i) => i.cost <= player.gold && f(i));
+          if (it) {
+            player.gold -= it.cost;
+            stock = stock.filter((x) => x !== it);
+            it.grant();
+          }
+        };
+        if (player.hp < player.maxHp - 35) buy((i) => i.id === 'hpot');
+        buy((i) => i.tone === 'relic');
+        buy((i) => i.tone === 'power' && /Purge|Smash/.test(i.name));
+        buy((i) => i.card && ['attack', 'heal', 'lasting'].includes(CARDS[i.card.id].kind));
+        buy((i) => i.card);
+      } else {
+        travelToNode(node.id);
+        const hp0 = player.hp,
+          g0 = player.gold;
+        let a = 0;
+        const ehp = enemy.maxHp;
+        while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 150) {
+          if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
+            activateBP('rage');
+          if (bpUnlocked.has('delete') && deletePurgeAvail > 0) {
+            deletePurgeAvail--;
+            const n = {};
+            for (const g of board.flat()) if (MATCH_COLORS.includes(g)) n[g] = (n[g] || 0) + 1;
+            const cs = Object.keys(n)
+              .sort((x, y) => n[y] - n[x])
+              .slice(0, skillsTaken.has('m_purge2') ? 2 : 1);
+            for (const row of board)
+              row.forEach((g, i) => {
+                if (cs.includes(g)) row[i] = null;
+              });
+            await settleAfterPower();
+            if (transitioning) break;
+          }
+          if (bpUnlocked.has('smash') && bpCharges.smash >= 4) {
+            const s = [];
+            board.forEach((row, r) =>
+              row.forEach((g, c) => {
+                if (g === 'S') s.push([r, c]);
+              }),
+            );
+            if (s.length) {
+              const [r, c] = pickOne(s);
+              board[r][c] = null;
+              bpCharges.smash = 0;
+              await settleAfterPower();
+              if (transitioning) break;
+            }
+          }
+          await useCards();
+          if (transitioning || enemy.hp <= 0) break;
+          const mv = choose();
+          if (!mv) break;
+          await doSwap(...mv);
+          maxCombo = Math.max(maxCombo, combo);
+          a++;
+        }
+        acts += a;
+        const ok = enemy.hp <= 0 && player.hp > 0;
+        fights.push([
+          node.layer,
+          node.type,
+          enemy.id,
+          ok ? 1 : 0,
+          a,
+          Math.round(hp0 - player.hp),
+          ehp,
+          enemy.turnsAlive,
+        ]);
+        if (!ok) break;
         enemyDefeated();
-        row.xp+=enemy.xp;
-        const choosingSkill=pendingSkillTiers.length>0;
-        spendTalents();
-        if(typeof canLearnSkill==='function'&&choosingSkill&&node.type!=='boss')showRewardScreen();
-        if(node.type!=='boss'){
-          const heal=cards.find(card=>card.innerHTML.includes(' health'));
-          (heal||cards[0])?.onclick();
-          spendTalents();
+        goldIn += player.gold - g0;
+        if (node.type === 'boss') {
+          win = true;
+          boss[world] ??= run;
+          break;
         }
+        talents();
+        const sp = spoils(node.type === 'elite');
+        const cardIt = sp.find((i) => i.card);
+        const it =
+          node.type === 'elite'
+            ? pickOne(sp)
+            : (player.hp < player.maxHp * 0.7 && sp.find((i) => i.tone === 'health')) ||
+              cardIt ||
+              sp.find((i) => i.tone === 'xp') ||
+              sp[0];
+        it.grant();
+        talents();
       }
-      rows.push({...row,win,turns:enemy.turnsAlive,seconds:(clock-start)/1000,
-        goldNet:player.gold-gold,shards:gcMeta.shards-shards,relics:relics.length,
-        skills:skillsTaken.size,level:player.level,remaining:player.hp});
-      if(!win)break;
+      const ed = node.edges.map((i) => mapData.nodes[i]);
+      const hp = player.hp / player.maxHp;
+      const pref = (n) =>
+        (n.type === 'rest'
+          ? hp < 0.6
+            ? 5
+            : 1
+          : n.type === 'elite'
+            ? hp > 0.8
+              ? 1.6
+              : 0.2
+            : n.type === 'shop'
+              ? player.gold > 30
+                ? 2
+                : 0.8
+              : 1.2) +
+        Math.random() * 0.1;
+      node = ed.sort((x, y) => pref(y) - pref(x))[0];
     }
-    node=nodes[node.edges[0]];
+    if (!win) forgetRun();
+    runs.push({
+      world,
+      layer: last.layer,
+      win,
+      earned: hero.shards - sh0,
+      lvl: player.level,
+      gold: goldIn,
+      acts,
+      sec: Math.round((clock - c0) / 1000),
+      maxCombo,
+      tal: [...skillsTaken],
+      cards: deck.length,
+      hp: Math.round((player.hp / player.maxHp) * 100),
+      fights: o.fights ? fights : undefined,
+      left: win ? 0 : enemy.hp / enemy.maxHp,
+    });
+    if (o.mode === 'campaign')
+      for (;;) {
+        const u = META_UPGRADES.map((u) => [
+          upgradeCost(u, hero.upg[u.id] || 0) /
+            { atk: 1.6, hp: 1.5, lvlhp: 1.1, mana: 0.9, xp: 0.8, gold: 0.5 }[u.id],
+          u,
+        ]).sort((x, y) => x[0] - y[0])[0][1];
+        const c = upgradeCost(u, hero.upg[u.id] || 0);
+        if (hero.shards < c) break;
+        hero.shards -= c;
+        hero.upg[u.id] = (hero.upg[u.id] || 0) + 1;
+      }
+    if (o.stop && boss[o.stop]) break;
   }
-  return rows;
+  return { seed, cls, policy: o.policy, boss, runs, casts, shuf };
 }
-
-(async()=>{
-  const count=Number(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||8);
-  if(!Number.isSafeInteger(count)||count<1)throw Error('Supply a positive integer seed count');
-  const all=[];
-  for(const size of [12,11,13]){
-    const src=scripts.replace(/(?:let|const) COLS=\d+,ROWS=\d+;/,`let COLS=${size},ROWS=${size};`);
-    const run=vm.runInNewContext(`(async function(seed,cls,upgraded,bossOnly,policy){
-      ${src}
-      return (${simulate})(seed,cls,upgraded,bossOnly,policy);
-    })`,{document:{},localStorage:{getItem:()=>null,setItem(){}},clearTimeout(){},setTimeout(){},
-      console:{error(...args){throw args.at(-1);}}});
-    for(const policy of ['combat','largest'])for(const cls of ['warlord','sentinel','arcanist','merchant','wildcard','templar'])
-      for(const upgraded of [false,true])for(let seed=1;seed<=count;seed++)for(const bossOnly of [false,true]){
-        const rows=await run(seed,cls,upgraded,bossOnly,policy);
-        if(rows[0].size!==size)throw Error('size override failed');
-        all.push(...rows);
-      }
+const ctxOf = () => ({
+  document: {},
+  localStorage: { getItem: () => null, setItem() {} },
+  clearTimeout() {},
+  setTimeout() {},
+  structuredClone,
+  console: {
+    error(...a) {
+      throw a.at(-1);
+    },
+    log: console.log,
+  },
+});
+module.exports = async (seed, cls, o) => {
+  let s = src;
+  for (const [a, b] of o.patch || []) {
+    if (!s.includes(a)) throw Error('patch ' + a);
+    s = s.replace(a, b);
   }
-  if(process.argv.includes('--raw'))console.log(JSON.stringify(all));
-  else {
-    const routes=all.filter(r=>!r.bossOnly);
-    console.log('group,runs,clears,fights,wins,seconds,actions,turns,choices,cascades,special,damage,received,healed,mana,goldNet,xp,shards,relics,skills,level');
-    function summarize(label,rows){
-      const sum=k=>rows.reduce((total,r)=>total+r[k],0);
-      const starts=rows.filter(r=>!r.depth).length;
-      const clears=rows.filter(r=>r.id==='dragon'&&r.win).length;
-      const fields=['seconds','actions','turns','choices','cascades','special','damage','received','healed','mana','goldNet','xp','shards','relics','skills','level'];
-      console.log([label,starts,clears,rows.length,sum('win'),
-        ...fields.map(k=>(sum(k)/(k==='choices'?sum('actions'):rows.length)).toFixed(2))].join(','));
-    }
-    summarize('all',routes);
-    for(const key of ['size','cls','id','policy','upgraded','depth']){
-      for(const val of new Set(routes.map(r=>r[key])))summarize(key+'='+val,routes.filter(r=>r[key]===val));
-    }
-    summarize('freshDragon',all.filter(r=>r.bossOnly));
-  }
-})();
+  return vm.runInNewContext(`(async(seed,cls,o)=>{${s}\nreturn (${play})(seed,cls,o);})`, ctxOf())(
+    seed,
+    cls,
+    o,
+  );
+};
+if (require.main === module)
+  (async () => {
+    const a = JSON.parse(process.argv[2] || '{"mode":"campaign","seeds":[1],"max":25,"stop":2}');
+    for (const seed of a.seeds)
+      for (const policy of a.policies || ['largest', 'smart'])
+        for (const cls of a.classes || ['warlord', 'sentinel', 'arcanist', 'merchant', 'wildcard', 'templar'])
+          console.log(JSON.stringify(await module.exports(seed, cls, { ...a, policy })));
+  })().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

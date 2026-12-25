@@ -91,13 +91,14 @@ async function enemyTurn(){
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
       if(classKey==='sentinel'){
-        const sd=skillsTaken.has('s_shieldburst')?absorbed:Math.floor(absorbed/2);
+        const sd=skillsTaken.has('s_shieldburst')?absorbed*2:absorbed;
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
       pShield-=absorbed;dmg-=absorbed;
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
-    const thorns=(skillsTaken.has('s_thorn')?3:0)+(relics.some(r=>r.id==='thorn')?3:0);
+    const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
+    if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(cardDamage(lasting.thorn_coat));
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
@@ -107,6 +108,7 @@ async function enemyTurn(){
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
     } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;
+    enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
   }
   // player poison tick
@@ -207,7 +209,7 @@ function checkEggClusters(){
   if(eggCells.length<3)return;
   const eggSet=new Set(eggCells.map(([r,c])=>`${r},${c}`));
   const visited=new Set();
-  let totalAttacks=0;
+  let clusters=0;
   for(const[r,c]of eggCells){
     const key=`${r},${c}`;
     if(visited.has(key))continue;
@@ -219,13 +221,14 @@ function checkEggClusters(){
         if(!visited.has(nk)&&eggSet.has(nk)){visited.add(nk);q.push([nr,nc]);}
       }
     }
-    if(cluster.length>=3)totalAttacks+=cluster.length;
+    if(cluster.length>=3)clusters++;
   }
-  if(totalAttacks>0){
-    const dmg=enemy.atk*totalAttacks;
+  if(clusters>0){
+    // Eggs stay until they are cracked, so each group bites for half a hit.
+    const dmg=Math.round(enemy.atk*clusters/2);
     player.hp=Math.max(0,player.hp-dmg);
     flashPlayerHit(dmg);
-    addLog(`🐉 Egg cluster! Dragon strikes ${totalAttacks}×! -${dmg} HP!`,'atk');
+    addLog(`🐉 The egg cluster calls the dragon! -${dmg} HP!`,'atk');
     floatTxt(`-${dmg} HP`,'#e84545');
     if(player.hp<=0)schedulePlayerDeath();
     else updateUI();

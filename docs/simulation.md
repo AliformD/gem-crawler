@@ -1,5 +1,20 @@
 # Seeded combat study
 
+## Step 2: cards
+
+`node tools/simulate.cjs '{"mode":"campaign","seeds":[61,62,63],"max":24,"stop":2}'` plays heroes that keep their shards between runs. Six heroes, two policies (a careful player and one that just takes the largest match).
+
+| Median run of the first win | All | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Boss 1 | 5 | 3.5 | 7 | 7 | 6.5 | 4 | 5.5 |
+| Boss 2 | 13 | 15 | 14.5 | 11 | 13 | 11 | 13 |
+
+- Before retuning, cards and wild gems let most bots win on their first or second run. Combos of 40 multiplied damage by 20, so growth slows past Combo 9.
+- Unlimited delays let the Merchant and Arcanist stop enemies from ever acting. One delay per attack cut the Arcanist's test wins from 65% to 12%, level with the others.
+- Talents were compared by giving heroes random ones. With 180 runs per hero, no talent moved the average result by more than about half a row. Later tiers have fewer samples.
+
+The bots do not use Extended Swap, Recolor or Inject, and they count moves faster than people do. Worlds 3 to 5 have only light testing.
+
 ## Expedition playtest
 
 The comparison used `node tools/simulate.cjs 3` with three seeds, six classes, two policies, three board sizes and two upgrade states. It stops at the first boss. The previous local build included spell combo retention. Its bots bought between fights. Expedition bots choose healing first, then the first free card, and buy the first affordable relic at each shop. These are comparisons of the whole builds. The three Expedition trials isolate the damage curve.

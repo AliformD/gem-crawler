@@ -30,10 +30,12 @@ async function resolveMatches(groups, cascadeDepth=0){
   combo=qualifies ? combo+groups.length : 0;
   updateComboBadge();
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
+  if(combo>=UNLOCK_COMBO)unlockHero('wildcard');
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
   if(typeof playClearEffects==='function')playClearEffects(groups,cascadeDepth);
+  if(typeof matchEffect==='function')matchEffect(groups);
 
   // Animate clear
   const el=document.getElementById('board');

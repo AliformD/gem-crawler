@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 def enter_fight(page):
     page.locator('.cc').first.click()
-    page.locator('g[role="button"] circle').first.click()
+    page.locator('.map-node.open').first.click()
     page.wait_for_selector('#screen-game.active #board')
 
 

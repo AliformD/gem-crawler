@@ -70,12 +70,18 @@ function openGameMenu(){
   menuElement('menu-heading').textContent=atTitle?'Settings':'Run paused';
   menuElement('resume').textContent=atTitle?'Done':'Resume';
   menuElement('board-setting').hidden=!atTitle;
-  menuElement('leave-run').hidden=atTitle;
+  menuElement('leave-run').hidden=menuElement('save-quit').hidden=atTitle;
+  menuElement('dev-setting').hidden=!atTitle;
+  menuElement('dev-mode').checked=devMode;
+  menuElement('dev-details').hidden=atTitle||!devMode;
+  // The run is saved on the map, so a fight left early starts over.
+  const onMap=menuElement('screen-map').classList.contains('active');
+  menuElement('save-quit').textContent=onMap?'Save and quit':'Save and quit (this stop starts over)';
   menuElement('build-details').hidden=atTitle;
   menuElement('build-details').open=false;
   menuElement('menu-stats').textContent=atTitle?'':[
-    practiceMode?'Practice · '+classData.name:classData.name,'World '+world,'Level '+player.level,
-    player.gold+' gold',practiceMode?'No saves':gcMeta.shards+' shards'
+    classData.name,'World '+world,'Row '+floor,'Level '+player.level,
+    player.gold+' gold',gcMeta.shards+' shards'
   ].join(' · ');
   if(!atTitle){
     const list=menuElement('menu-build');
@@ -91,9 +97,8 @@ function openGameMenu(){
       line.textContent='Next talent at level '+next;
       list.append(line);
     }
-    menuElement('leave-warning').textContent=practiceMode?
-      'End this practice run? Practice progress is temporary.':
-      'End this run? Your class keeps its shards and milestones. Run levels, gold and equipment will be lost.';
+    menuElement('leave-warning').textContent=
+      'End this run for good? Your hero keeps its shards. Levels, gold, cards and relics from this run will be lost.';
   }
   syncPreferences();
   showLeavePrompt(false);
@@ -108,7 +113,7 @@ function closeGameMenu(){
 menuElement('resume').onclick=closeGameMenu;
 menuElement('leave-run').onclick=()=>showLeavePrompt(true);
 menuElement('keep-playing').onclick=closeGameMenu;
-menuElement('end-run').onclick=()=>{
+function leaveRun(){
   // Drop interrupted cascades and victory callbacks before the next run.
   pendingSteps.clear();
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');
@@ -118,20 +123,24 @@ menuElement('end-run').onclick=()=>{
   closeGameMenu();
   syncDialogs();
   titleScreen.querySelector('.pause-button').focus();
+}
+menuElement('save-quit').onclick=leaveRun;
+menuElement('end-run').onclick=()=>{
+  forgetRun();
+  leaveRun();
 };
 gameMenu.addEventListener('cancel',event=>{
   event.preventDefault();
   closeGameMenu();
 });
 document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape'||event.repeat||gameMenu.open)return;
+  if(event.key!=='Escape'||event.repeat||document.querySelector('dialog[open]'))return;
   event.preventDefault();
   const meta=menuElement('meta-overlay');
   if(meta.style.display==='flex')meta.style.display='none';
   else openGameMenu();
 });
 function returnToTitle(){
-  menuElement('class-practice').checked=false;
   updateClassCards();
   titleScreen.classList.add('active');
 }

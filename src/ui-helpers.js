@@ -11,8 +11,15 @@ function checkForDeadBoard(){
 // A stuck board is bad luck, not a mistake, so mix the loose gems for free.
 // Stones, bombs and eggs stay put unless mixing alone cannot open a move.
 function reshuffleBoard(){
+  mixBoard();
+  addLog('🔄 No swaps left. The board was reshuffled for free.','sys');
+  floatTxt('Reshuffled!','#4a9eff');
+}
+
+function mixBoard(){
   const range=getSwapRange();
-  const ready=()=>!findMatches().length&&hasLegalSwap(range);
+  let mixed=false;
+  const ready=()=>mixed&&!findMatches().length&&hasLegalSwap(range);
   const places=[];
   board.forEach((row,r)=>row.forEach((gem,c)=>{
     if(typeof gem==='string'&&gem!=='S'&&gem!=='K')places.push([r,c]);
@@ -20,11 +27,10 @@ function reshuffleBoard(){
   for(let tries=0;tries<60&&!ready();tries++){
     const gems=shuffle(places.map(([r,c])=>board[r][c]));
     places.forEach(([r,c],i)=>{board[r][c]=gems[i];});
+    mixed=true;
   }
   for(let tries=0;tries<20&&!ready();tries++)buildBoard();
   selected=null;
-  addLog('🔄 No swaps left. The board was reshuffled for free.','sys');
-  floatTxt('Reshuffled!','#4a9eff');
   renderBoard();
 }
 

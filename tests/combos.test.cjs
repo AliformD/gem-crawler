@@ -8,7 +8,7 @@ function fixture(rows,combo=0){
   const noop=()=>{};
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
+    UNLOCK_COMBO:25,combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,updateComboBadge:noop,addLog:noop,showShape:noop,
     earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,

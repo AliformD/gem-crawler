@@ -2,48 +2,46 @@
 // ═══════════════════════════════════════════════════════
 //  INIT / START
 // ═══════════════════════════════════════════════════════
-function startGame(cls,chosenWorld){
-  const practice=document.getElementById('class-practice')?.checked===true;
-  if(!practice&&!isHeroUnlocked(cls))return;
-  practiceMode=practice;
+// Clears everything a previous run left behind.
+function resetRun(cls){
   classKey=cls; classData=CLASSES[cls];
   document.getElementById('relic-list').innerHTML='';
   document.getElementById('log-box').innerHTML='';
-  // Reset state
-  floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;
+  floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;enemy=null;
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
   frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleReady=false;
   goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
-  pShield=0;maxShield=60;relics=[];skillsTaken=new Set();
+  pShield=0;maxShield=cls==='sentinel'?100:60;relics=[];skillsTaken=new Set();lasting={};
   skillPoints=0;pendingSkillTiers=[];
   bpCharges={extend:0,recolor:0,smash:0,inject:0,rage:0};
-  bpUnlocked=new Set(['delete',classData.startPower]);
-  if(cls==='warlord')bpUnlocked.add('rage');
+  bpUnlocked=new Set([classData.startPower]);
   deletePurgeAvail=1;goldArmorAvail=false;baState={mode:null,extSrc:null};
   colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
+  heroesFound=[];
 
   // Apply meta-progression bonuses
-  gcMeta=practiceMode?freshHero():loadMeta(cls);
-  runStartShards=gcMeta.shards;
-  runStartXP=gcMeta.lifetimeXP;
+  gcMeta=loadMeta(cls);
   metaAtk  =(gcMeta.upg.atk  ||0);
   metaXp   =(gcMeta.upg.xp   ||0);
   metaGold =(gcMeta.upg.gold ||0);
   metaMana =(gcMeta.upg.mana ||0);
   metaLvlHp=(gcMeta.upg.lvlhp||0);
-  const metaHpBonus=(gcMeta.upg.hp||0)*5;
-  player={hp:classData.hp+metaHpBonus,maxHp:classData.hp+metaHpBonus,mp:0,maxMp:classData.mp,
-          xp:0,xpNext:20,level:1,gold:0};
+  setupDeck();
+}
 
-  const newest=practiceMode?LAST_WORLD:newestWorld();
-  world=Math.min(newest,chosenWorld??newestWorld());
+function startGame(cls,chosenWorld){
+  if(!isHeroUnlocked(cls))return;
+  resetRun(cls);
+  runStartShards=gcMeta.shards;
+  runStartXP=gcMeta.lifetimeXP;
+  const hp=classData.hp+(gcMeta.upg.hp||0)*5;
+  player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:0};
+  world=Math.min(newestWorld(),chosenWorld??newestWorld());
   runShardPay=shardPay(gcMeta,world);
   shardChange=0;
   generateMap();
   document.getElementById('screen-title').classList.remove('active');
-  document.getElementById('screen-game').classList.add('active');
-  addLog('Your run begins — choose your path!','sys');
+  addLog('Your run begins. Choose your path!','sys');
   showMapScreen();
 }
-

@@ -33,13 +33,8 @@ function showNextSkillTier(){
   if(!pendingSkillTiers.length)return;
   const tier=pendingSkillTiers.shift();
   const tree=SKILL_TREES[classKey];
-  const title=document.getElementById('ov-title');
-  title.textContent=CLASSES[classKey].name+' · '+TALENT_THEMES[tier];
-  title.style.color='var(--purple)';
-  document.getElementById('ov-sub').textContent=
-    `Level ${TALENT_LEVELS[tier]} · Choose one talent for this run`;
-  document.getElementById('ov-grid').innerHTML='';
-  document.getElementById('ov-btn').style.display='none';
+  openScreen({mode:'skill',scene:'skill',title:TALENT_THEMES[tier],
+    text:`Level ${TALENT_LEVELS[tier]} · Choose one talent for this run`});
   const grid=document.getElementById('ov-skill');
   grid.style.display='flex';
   grid.innerHTML='';
@@ -70,8 +65,6 @@ function showNextSkillTier(){
     build.textContent='Learned · '+chosen.map(skill=>skill.name).join(' · ');
     grid.appendChild(build);
   }
-  overlayMode='skill';
-  document.getElementById('overlay').style.display='flex';
 }
 
 function pickSkill(sk,tier){
@@ -82,7 +75,6 @@ function pickSkill(sk,tier){
   addLog(`🌟 Talent: ${sk.name}!`,'xp');
   document.getElementById('overlay').style.display='none';
   document.getElementById('ov-skill').style.display='none';
-  buildSpellList();
   buildBPList();
   updateUI();
   if(pendingSkillTiers.length)showNextSkillTier();
@@ -92,7 +84,7 @@ function pickSkill(sk,tier){
 function applySkill(id){
   if(id==='t_mpbig')player.maxMp+=20;
   if(id==='a_mpbonus')player.maxMp+=15;
-  if(id==='s_shieldmax')maxShield=80;
+  if(id==='s_shieldmax')maxShield+=40;
   if(id==='m_goldarmor')goldArmorAvail=true;
   if(id==='sanctum')maxShield+=40;
   if(id==='resolve'){

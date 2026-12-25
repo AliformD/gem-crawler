@@ -17,33 +17,23 @@ ONE_SWAP = """() => {
 }"""
 
 
-def openings(browser, file):
+def openings(browser):
+    """Every hero opens a fight with their own cards, one power and a legal board."""
     page = browser.new_page()
     page.route("https://**", lambda route: route.abort())
-    page.goto(BASE + file)
-    if file == "index.html":
-        page.locator("#class-practice").check()
-    states = page.evaluate("""resize => Object.keys(CLASSES).map(c => {
-        """ + SEED + """
-        startGame(c);
-        // The map and default size changed on purpose. Compare the same fight.
-        if (resize) COLS = ROWS = 13;
-        mapData = {nodes: [{id:0, type:'basic', layer:0, edges:[], enemyId:'slime'}]};
-        // Both versions meet the first enemy, then deal the board from one seed.
-        const seeded = Math.random, spawn = spawnEnemy;
-        spawnEnemy = (...args) => {
-            Math.random = () => 0;
-            spawn(...args);
-            Math.random = seeded;
-            seed = 4321;
-        };
+    page.goto(BASE)
+    states = page.evaluate("""() => Object.keys(CLASSES).map(key => {
+        profile.unlocked = Object.keys(CLASSES);
+        startGame(key);
         travelToNode(0);
-        spawnEnemy = spawn;
-        return JSON.parse(JSON.stringify({c, player, enemy, board, movesLeft}));
-    })""", file == "index.html")
+        return {own: classCards.every(card => CARDS[card.id].hero === key), cards: classCards.length,
+            hand: hand.length, tiles: document.querySelectorAll('.hand-card').length,
+            powers: document.querySelectorAll('.bp-btn').length, moves: movesLeft,
+            legal: hasLegalSwap(1) && !findMatches().length, face: getComputedStyle(
+                document.querySelector('#e-art')).backgroundImage.includes('enemies.webp')};
+    })""")
     page.close()
-    assert len(states) == 6
-    return states
+    assert states == [dict(own=True, cards=4, hand=3, tiles=7, powers=1, moves=3, legal=True, face=True)] * 6, states
 
 
 def smoke(browser, width, height, mobile):
@@ -73,7 +63,7 @@ def smoke(browser, width, height, mobile):
         const travel = travelToNode;
         travelToNode = id => { travels++; travel(id); };
     }""")
-    activate('g[style*="pointer"] circle')
+    activate('.map-node.open')
     assert page.evaluate("travels === 1 && player.mp === player.maxMp && !selected")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("#board .gem").count() == 144
@@ -98,12 +88,12 @@ def keyboard_run(browser, size):
     page.route("https://**", lambda route: route.abort())
     page.add_init_script(SEED)
     page.goto(BASE)
-    page.get_by_role("button", name="Settings").click()
+    page.locator(".run-options button", has_text="Settings").click()
     page.select_option("#size", str(size))
     page.locator("#motion").check()
     page.locator("#resume").click()
     page.locator(".cc").first.press("Enter")
-    page.locator("g[role=button]").first.press("Space")
+    page.locator(".map-node.open").first.press("Space")
     assert page.locator("#board .gem").count() == size * size
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.documentElement.classList.contains('reduce-motion')")
@@ -120,16 +110,7 @@ def keyboard_run(browser, size):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
-    expected = openings(browser, "gem-crawler-v16.html")
-    # First-world opponents gain 35% HP, then the World 1 strength of 0.86.
-    for state in expected:
-        enemy = state["enemy"]
-        enemy["hp"] = enemy["maxHp"] = int(enemy["maxHp"] * 1.35 * .86)
-        enemy["atk"] = int(enemy["atk"] * .86 ** .5)
-    templar = next(state for state in expected if state["c"] == "templar")
-    assert templar["player"]["hp"] == templar["player"]["maxHp"] == 120
-    templar["player"].update(hp=135, maxHp=135)
-    assert openings(browser, "index.html") == expected
+    openings(browser)
     smoke(browser, 1440, 900, False)
     smoke(browser, 390, 844, True)
     smoke(browser, 360, 740, True)

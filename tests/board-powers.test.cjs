@@ -12,7 +12,7 @@ function fixture(){
     bpCharges,bpUnlocked:new Set(Object.keys(bpCharges)),baState:{mode:null,extSrc:null},
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
-    addLog:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
+    cardEffect:noop,playSound:noop,addLog:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
     GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
     setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
   });
