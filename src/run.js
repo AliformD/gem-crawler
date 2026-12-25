@@ -45,6 +45,7 @@ function startGame(cls,chosenWorld){
   runShardPay=shardPay(gcMeta,world);
   shardChange=0;
   generateMap();
+  campNewRun();
   document.getElementById('screen-title').classList.remove('active');
   addLog('Your run begins. Choose your path!','sys');
   showMapScreen();

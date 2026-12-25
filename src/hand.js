@@ -20,7 +20,7 @@ function cardFace(card){
     <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
-const HAND_HELP='Playing a card is free: it costs mana, never a move. You draw one each time the enemy attacks.';
+const HAND_HELP='Cards cost mana. You draw one each time the enemy attacks.';
 let previewedCard=null;   // tapped once on a touch screen, waiting for a second tap
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
@@ -96,9 +96,9 @@ function showDeckScreen(mode,onDone){
   const upgrade=mode==='upgrade';
   const titles={view:'Your Cards',sell:'Sell a Card',upgrade:'Upgrade a Card'};
   const texts={
-    view:'These are shuffled at the start of every fight. You draw one each time the enemy attacks.',
-    sell:'A smaller deck brings back your best cards sooner. Hero cards can\'t be sold.',
-    upgrade:`You have ${holding('ink')} Arcane Ink. ${classData.name} cards keep their rank forever and cost more ink each time. Other cards keep it for this run.`
+    view:'',
+    sell:'Hero cards can\'t be sold.',
+    upgrade:`You have ${holding('ink')} Arcane Ink.`
   };
   const grid=openScreen({mode:'deck',scene:upgrade?'rest':mode==='sell'?'shop':'deck',
     title:titles[mode],text:texts[mode],button:'Back'});

@@ -8,7 +8,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio|music|tips|hints/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|dev|effects\.js$|audio|music|tips|hints|village-/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 async function play(seed, cls, o) {
@@ -290,27 +290,44 @@ async function play(seed, cls, o) {
         campStep();
       }
       const place = camp();
-      const want = ['prospector', 'hall', 'scriptorium', 'lodge', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market'];
+      const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
+      const used = (skill) => (w) => w.skills[skill] || 0;
+      const bySkill = (skill) => free().sort((x, y) => used(skill)(y) - used(skill)(x));
+      // Tired workers rest. Everyone else gets the best thing that is open to them.
+      const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
+      const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge'];
       const seen = {};
       for (const id of want) {
         seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
-        if (buildingLevel(id) < seen[id]) {
-          build(id);
-          break;
-        }
+        if (buildingLevel(id) >= seen[id]) continue;
+        if (!place.sites[id]) bySkill('building').some((w) => startBuilding(id, w.id));
+        break;
       }
-      place.workers.forEach((w, i) => {
-        if (w.job || w.hurt) return;
-        const value = (j) => ({ worker: 9, card: 3, ink: 3, shards: 5, gems: 4, gold: 2 })[j.kind] ?? (place[j.kind] < 20 ? 4.5 : 1);
-        const best = place.jobs.map((j, k) => [value(j) / jobPlan(w, j).rows, k]).sort((a, b) => b[0] - a[0])[0];
-        sendWorker(i, best[1]);
-      });
-      boostColor(classData.color === 'W' ? 'R' : classData.color);
-      boostColor('R');
-      makeRecipe('ink');
-      if (!deck.some((c) => c.id === 'gem_heart')) makeRecipe('gem_heart');
-      if (!deck.some((c) => c.id === 'masterwork')) makeRecipe('masterwork');
-      for (const c of 'RGBYP') if (place.gems[c] > 26) cutShards(c);
+      const color = classData.color === 'W' ? 'R' : classData.color;
+      order('boost' + color);
+      order('boostR');
+      order('plate');
+      order('coat');
+      if (bag.length < BAG_SIZE) order('ink');
+      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!deck.some((c) => c.id === id)) order(id);
+      for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
+      if (place.food < 6) order('farm');
+      const value = ({ kind, amount }) =>
+        ({ worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, gems: amount * 1.6, gold: amount * 0.35 })[kind] ??
+        amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4);
+      for (const w of free()) {
+        const spots = place.spots
+          .filter((p) => !p.left && !placeProblem(w, p))
+          .map((p) => {
+            const plan = postPlan(p, [...p.crew.map(workerById), w]);
+            const rules = postRules(p);
+            if (rules.need > p.crew.length + 1 && free().length < rules.need - p.crew.length) return [0, p];
+            return [(plan.gains.reduce((sum, g) => sum + value(g), 0) * (1 - plan.risk)) / (plan.rows + rules.energy), p];
+          })
+          .sort((x, y) => y[0] - x[0]);
+        if (spots.length && spots[0][0] > 0) placeWorker(w.id, spots[0][1].key);
+        else if (w.energy < 3) startWork('lodge', 'rest', w.id);
+      }
     };
     runCamp();
     if (o.bossOnly) node = mapData.nodes.at(-1);

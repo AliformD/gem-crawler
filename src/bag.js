@@ -96,7 +96,7 @@ function bagButton(id){
   button.type='button';
   button.className='kit-tile bag-item'+(blocked?' blocked':'');
   button.dataset.tone='item';
-  button.dataset.tip=`${item.name}|${item.desc()}${blocked?` ${blocked}.`:' Click to use. Free.'}`;
+  button.dataset.tip=`${item.name}|${item.desc()}${blocked?` ${blocked}.`:' Click to use.'}`;
   button.setAttribute('aria-label',`${item.name}, ${holding(id)}. ${item.desc()} ${blocked}`);
   button.innerHTML=itemArt(item)+(holding(id)>1?`<b>${holding(id)}</b>`:'');
   button.onclick=()=>{

@@ -122,7 +122,7 @@ function showMapScreen(){
 
 // Tooltip descriptions for each map node type
 const NODE_MECHANIC_TIPS={
-  Standard: 'Straightforward fighter — no special tricks.',
+  Standard: 'No special tricks.',
   Berserker: 'Goes berserk during long fights.',
   Armored:   '🛡️ Has an armor shield that absorbs damage first.',
   Caster:    '🔵 Protected by a color shield — match that gem type to break it.',
@@ -231,8 +231,8 @@ function renderMapSides(region){
     <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
   renderBag(document.getElementById('map-bag'));
-  const idle=camp().workers.filter(worker=>!worker.job&&!worker.hurt).length;
-  document.getElementById('map-camp').innerHTML=`${art('camp')} Command Table${idle?` <b>${idle} free</b>`:''}`;
+  const idle=camp().workers.filter(freeWorker).length;
+  document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
   const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
@@ -317,6 +317,7 @@ function travelToNode(id){
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
     if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
+    pShield=Math.min(maxShield,pShield+plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();startFightCards();renderAll();buildBPList();
@@ -383,16 +384,17 @@ const SHOP_OFFERS={
   power:()=>{
     const [power]=shuffle(unlearned());
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
-      desc:BP_DATA[power].desc.replace(' (1 use)','')+'. Yours for this run.',grant:()=>learnPower(power)};
+      desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
   hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
-    desc:'Unlock the Merchant forever.',grant:()=>{unlockHero('merchant');}},
+    desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
   worker:()=>{
     if(camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
-    const trait=WORKER_TRAITS[recruit.trait];
-    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker, forever',cost:55,desc:`${trait.name}: ${trait.desc}`,
-      grant:()=>{camp().workers.push(recruit);}};
+    const skills=skillList(recruit).map(([skill,rank])=>`${RANK_NAMES[rank].toLowerCase()} ${SKILLS[skill].name.toLowerCase()}`).join(', ');
+    const quirk=recruit.quirk?` ${QUIRKS[recruit.quirk].name}.`:'';
+    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker',cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
+      desc:`${skills[0].toUpperCase()+skills.slice(1)}.${quirk}`,grant:()=>{hire(camp(),recruit);}};
   },
   gamble:()=>{
     const bet=genMysteryBag();
@@ -427,7 +429,7 @@ function shopStock(){
   return stock;
 }
 
-function showShopScreen(news='Everything you buy lasts for this run.'){
+function showShopScreen(news=''){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   // Buying one item must not reroll the rest of the shop.
   node.stock??=shopStock();

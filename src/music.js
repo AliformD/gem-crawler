@@ -2,49 +2,69 @@
 // ═══════════════════════════════════════════════════════
 //  MUSIC
 // ═══════════════════════════════════════════════════════
-// Quiet music played live from chords, so the game needs no sound files.
-// Each place has its own chords, speed and instruments.
-const SONGS={
-  title:{beat:.62,wave:'sine',chords:[[50,57,62,65],[46,53,58,62],[48,55,60,64],[45,52,57,60]]},
-  map:{beat:.5,wave:'triangle',chords:[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]]},
-  fight:{beat:.34,wave:'triangle',bass:true,chords:[[50,57,62,65],[50,57,60,65],[46,53,58,62],[48,55,60,64]]},
-  boss:{beat:.29,wave:'sawtooth',bass:true,chords:[[38,50,57,60],[39,51,58,63],[38,50,57,62],[36,48,55,60]]}
-};
-const ARPEGGIO=[0,2,1,3,2,1,3,2];
-let songName='title',songBeat=0,nextBeat=0,musicTimer=null;
-const noteHz=note=>440*2**((note-69)/12);
+// Every song is an arrangement of the same theme. tools/music.py writes them
+// into the music folder, and those scripts fill MUSIC after the game has loaded.
+const MUSIC={};
+const SONG_FADE=1.2;
+let songName='',songPlaying=null,songTimer=null;
+const readySongs=new Map();   // the last few songs, ready to play
 
 function currentSong(){
   const active=id=>document.getElementById(id).classList.contains('active');
+  if(document.getElementById('camp-menu').open)return 'village';
   if(active('screen-title'))return 'title';
-  if(active('screen-game')&&document.getElementById('overlay').style.display==='none')return enemy?.isBoss?'boss':'fight';
+  if(document.getElementById('overlay').style.display!=='none'){
+    const {scene}=document.getElementById('overlay').dataset;
+    return {shop:'shop',rest:'rest'}[scene]||(active('screen-game')?songName||'map':'map');
+  }
+  if(active('screen-game'))return enemy?.isBoss?'boss':'fight';
   return 'map';
 }
-function playBeat(song,beat,time){
-  const chord=song.chords[Math.floor(beat/8)%song.chords.length];
-  const step=beat%8;
-  if(step===0){
-    for(const note of chord.slice(1))soundNote(time,noteHz(note),song.beat*8.4,.05,'sine',noteHz(note),musicOutput);
-    soundNote(time,noteHz(chord[0]),song.beat*7,.11,'triangle',noteHz(chord[0]),musicOutput);
+function readSong(name){
+  if(!readySongs.has(name)){
+    const bytes=Uint8Array.from(atob(MUSIC[name].sound),letter=>letter.charCodeAt(0));
+    readySongs.set(name,soundContext.decodeAudioData(bytes.buffer));
+    // A minute of sound takes a lot of memory once it is unpacked.
+    if(readySongs.size>3)readySongs.delete(readySongs.keys().next().value);
   }
-  if(song.bass&&step%2===0)soundNote(time,noteHz(chord[0]-(step===6?5:0)),song.beat*.9,.1,'triangle',noteHz(chord[0]-12),musicOutput);
-  // Leave gaps so the tune breathes.
-  if((beat*7+Math.floor(beat/8)*3)%5===0)return;
-  const note=chord[ARPEGGIO[step]]+12;
-  soundNote(time,noteHz(note),song.beat*1.7,song.wave==='sawtooth'?.022:.05,song.wave,noteHz(note),musicOutput);
+  return readySongs.get(name);
 }
-// Queue a little ahead of the clock, because page timers are not exact.
-function keepPlaying(){
-  if(!soundContext||soundContext.state!=='running'||!volumes.master||!volumes.music||document.hidden)return;
+function fadeSong(song,level,seconds){
   const now=soundContext.currentTime;
-  const name=currentSong();
-  if(name!==songName){songName=name;songBeat=0;}
-  if(nextBeat<now)nextBeat=now+.08;
-  while(nextBeat<now+.5){
-    playBeat(SONGS[songName],songBeat++,nextBeat);
-    nextBeat+=SONGS[songName].beat;
+  song.level.gain.cancelScheduledValues(now);
+  song.level.gain.setValueAtTime(song.level.gain.value,now);
+  song.level.gain.linearRampToValueAtTime(level,now+seconds);
+}
+async function playSong(name){
+  songName=name;
+  let sound;
+  try{sound=await readSong(name);}
+  catch{return;}
+  if(songName!==name)return;     // the player has moved on
+  if(songPlaying){
+    fadeSong(songPlaying,0,SONG_FADE);
+    songPlaying.source.stop(soundContext.currentTime+SONG_FADE);
   }
+  const {loop,pad}=MUSIC[name];
+  const source=soundContext.createBufferSource(),level=soundContext.createGain();
+  Object.assign(source,{buffer:sound,loop:true,loopStart:pad,loopEnd:pad+loop});
+  level.gain.value=0;
+  source.connect(level);
+  level.connect(musicOutput);
+  source.start(0,pad);
+  songPlaying={source,level};
+  fadeSong(songPlaying,1,SONG_FADE);
+}
+function checkSong(){
+  if(soundContext?.state!=='running'||!volumes.master||!volumes.music)return;
+  const name=currentSong();
+  if(name!==songName&&MUSIC[name])playSong(name);
 }
 function startMusic(){
-  musicTimer??=setInterval(keepPlaying,200);
+  songTimer??=setInterval(checkSong,250);
 }
+// Silence while the page is out of sight.
+document.addEventListener?.('visibilitychange',()=>{
+  if(document.hidden)soundContext?.suspend();
+  else soundContext?.resume();
+});

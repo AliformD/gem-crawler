@@ -1,0 +1,89 @@
+"""Exercise the village board with a real mouse and a real finger."""
+from shutil import which
+
+from playwright.sync_api import sync_playwright
+
+URL = 'http://127.0.0.1:8765/'
+
+SETUP = '''startGame('warlord');
+const c = camp();
+hire(c, {name: 'Mora', skills: {scouting: 2}});
+c.lands = LANDS.slice();
+c.spots = [
+  {key: 'a', type: 'forest', slot: 0, pay: [{kind: 'wood', amount: 4}], stay: 9, crew: [], left: 0},
+  {key: 'b', type: 'vault', slot: 7, pay: [{kind: 'ink', amount: 1}], stay: 9, crew: [], left: 0},
+  {key: 'c', type: 'lake', slot: 4, pay: [{kind: 'food', amount: 5}], stay: 9, crew: [], left: 0},
+  {key: 'd', type: 'quarry', slot: 2, pay: [{kind: 'stone', amount: 5}], stay: 9, crew: [], left: 0},
+];
+c.wood = 20; c.stone = 9;
+showMapScreen();'''
+
+
+def drag(page, source, target):
+    a, b = source.bounding_box(), target.bounding_box()
+    page.mouse.move(a['x'] + a['width'] / 2, a['y'] + 24)
+    page.mouse.down()
+    page.mouse.move(a['x'] + 40, a['y'] + 60, steps=4)
+    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 24, steps=6)
+    page.mouse.up()
+    page.wait_for_timeout(60)
+
+
+def crew(page, key):
+    return page.evaluate('key => postByKey(key)?.crew ?? null', key)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    for width, height, touch in ((1366, 768, False), (390, 844, True)):
+        context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=touch, reduced_motion='reduce')
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.route('https://**', lambda route: route.abort())
+        page.goto(URL)
+        page.evaluate(SETUP)
+        page.locator('#map-camp').click()
+        worker = lambda number: page.locator(f'.worker[data-worker="{number}"]')
+        spot = lambda key: page.locator(f'#camp-spots [data-post="{key}"]')
+
+        # Drag a worker out, move them to another spot, and bring them home.
+        energy = page.evaluate('workerById(1).energy')
+        drag(page, worker(1), spot('a'))
+        assert crew(page, 'a') == [1]
+        assert page.evaluate('workerById(1).energy') == energy - 1
+        drag(page, spot('a').locator('.pawn'), spot('d'))
+        assert crew(page, 'a') == [] and crew(page, 'd') == [1]
+        drag(page, spot('d').locator('.pawn'), page.locator('#camp-crew'))
+        assert crew(page, 'd') == [] and page.evaluate('workerById(1).energy') == energy
+
+        # A spot that needs a skill turns the wrong worker away.
+        drag(page, worker(1), spot('b'))
+        assert crew(page, 'b') == []
+
+        # Tapping works too.
+        page.locator('[data-choose="2"]').click()
+        spot('c').click()
+        page.locator('#camp-info .go').click()
+        assert crew(page, 'c') == [2]
+
+        # Raise a building by dropping a worker on its lot.
+        page.locator('.camp-tabs [data-view="village"]').click()
+        drag(page, worker(1), spot('farm'))
+        assert page.evaluate("camp().sites.farm.order") == 'build'
+        assert page.evaluate('camp().wood') == 12
+        page.evaluate('campNews = [...campStep(), ...campStep()]; renderCamp()')
+        assert page.evaluate("buildingLevel('farm')") == 1
+        assert page.locator('#camp-news').inner_text()
+
+        # What was set up survives a reload.
+        page.evaluate('saveRun()')
+        page.reload()
+        page.locator('#continue-run').click()
+        assert page.evaluate("[buildingLevel('farm'), camp().workers.length].join()") == '1,2'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert not errors, errors
+        print(width, 'village board passed')
+        context.close()
+    browser.close()

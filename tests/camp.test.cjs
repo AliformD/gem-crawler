@@ -23,70 +23,138 @@ function fixture(){
   return {run,context};
 }
 
-test('a new camp has one worker, a hall and three jobs',()=>{
+// Puts one spot on the board and a worker with the given skills in the village.
+const board=`const put=(type,pay,extra={})=>{const spot={key:type,type,slot:0,pay,stay:9,crew:[],left:0,...extra};camp().spots=[spot];return spot;};
+  const add=(skills={},more={})=>Object.assign(hire(camp(),{name:'Mora',skills}),more).id;
+  const steps=count=>{const news=[];while(count--)news.push(...campStep());return news.join(' ');};`;
+
+test('a new village has one worker, a hall and four places on the land, one with food',()=>{
   const {run}=fixture();
-  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),camp().jobs.length].join()'),'1,hall,3');
+  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),camp().spots.length].join()'),'1,hall,4');
+  assert.equal(run('camp().spots.some(spot=>FOOD_JOBS.includes(spot.type))'),true);
 });
 
-test('a job pays when its rows have passed, and a reload never moves time twice',()=>{
-  const {run,context}=fixture();
-  run(`camp().jobs[0]={type:'forest',kind:'wood',amount:4};sendWorker(0,0)`);
-  assert.equal(run('camp().jobs.length'),3,'a new job takes its place');
-  assert.equal(run('sendWorker(0,0)'),false,'a busy worker stays on the job');
-  run('currentNodeId=0;campArrive();campArrive()');
-  assert.equal(run('camp().wood'),0);
-  run('currentNodeId=1;campArrive()');
-  assert.equal(run('camp().wood'),6,'a woodcutter brings back half again as much');
-  assert.equal(run('camp().workers[0].job'),null);
-  assert.match(context.toasts.join(),/Pip is back with 6 wood/);
+test('a worker costs energy, can be called back until time moves, and brings back more with skill',()=>{
+  const {run}=fixture();
+  run(board+`put('forest',[{kind:'wood',amount:4}]);camp().wood=0`);
+  const energy=run('workerById(1).energy');
+  assert.equal(run(`placeWorker(1,'forest')`),true);
+  assert.equal(run('workerById(1).energy'),energy-1);
+  assert.equal(run('takeBack(1)&&workerById(1).energy'),energy);
+  run(`placeWorker(1,'forest');steps(1)`);
+  assert.equal(run('takeBack(1)'),false,'a worker on the road stays on the road');
+  assert.match(run('steps(1)'),/Pip is back with 5 wood/);
+  assert.equal(run(`camp().spots.some(spot=>spot.key==='forest')`),false,'the spot is gone');
 });
 
-test('a hurt worker brings back half, rests, and comes back',()=>{
+test('a reload never moves time twice',()=>{
   const {run}=fixture();
-  run(`camp().jobs[0]={type:'quarry',kind:'stone',amount:6};sendWorker(0,0);Math.random=()=>0;campStep();Math.random=()=>0;campStep()`);
-  assert.equal(run('camp().stone'),3);
-  assert.equal(run('camp().workers[0].hurt'),4);
-  assert.equal(run('sendWorker(0,0)'),false);
-  run('Math.random=()=>.5;for(let i=0;i<4;i++)campStep()');
-  assert.equal(run('sendWorker(0,0)'),true);
+  run(board+`put('forest',[{kind:'wood',amount:4}]);placeWorker(1,'forest');currentNodeId=0;campArrive();campArrive()`);
+  assert.equal(run(`postByKey('forest').left`),1);
 });
 
-test('buildings cost wood and stone, and the camp outlives the run',()=>{
+test('a spot can need a skill, a rank or a second pair of hands',()=>{
   const {run}=fixture();
-  assert.equal(run(`build('prospector')`),false);
-  run(`camp().wood=20;camp().stone=20;build('prospector');build('hall')`);
-  assert.equal(run('[camp().wood,camp().stone,workerRoom(),camp().jobs.length].join()'),'2,8,4,4');
+  run(board+`camp().food=20;put('den',[{kind:'shards',amount:10}])`);
+  assert.equal(run(`placeWorker(1,'den')`),false,'nobody can fight');
+  run(`add({fighting:2})`);
+  assert.equal(run(`placeWorker(1,'den')`),true,'a fighter can still join');
+  assert.equal(run('camp().food'),17,'the trip takes food along');
+  run('steps(1)');
+  assert.equal(run(`postByKey('den').left`),0,'one worker waits for help');
+  run(`placeWorker(2,'den');steps(1)`);
+  assert.equal(run(`postByKey('den').left`),3);
+  assert.match(run('runShardPay=1;Math.random=()=>.99;steps(3)'),/Pip and Mora are back with \d+ shards/);
+});
+
+test('tired workers eat to recover, and rest faster at the inn',()=>{
+  const {run}=fixture();
+  run(board+`camp().food=1;workerById(1).energy=0;put('forest',[]);steps(1)`);
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'2,0');
+  run('steps(1)');
+  assert.equal(run('workerById(1).energy'),3,'slower without food');
+  run(`camp().built.lodge=1;workerById(1).energy=0;startWork('lodge','rest',1);steps(1)`);
+  assert.equal(run('workerById(1).energy'),2);
+  run('camp().food=9;steps(2)');
+  assert.equal(run('postOf(1)===undefined&&workerById(1).energy===maxEnergy(workerById(1))'),true,'a rested guest leaves');
+});
+
+test('a hurt worker brings back half, cannot work and heals sooner with a healer',()=>{
+  const {run}=fixture();
+  run(board+`put('quarry',[{kind:'stone',amount:6}]);camp().stone=0;placeWorker(1,'quarry');steps(1);Math.random=()=>0;steps(1)`);
+  assert.equal(run('[camp().stone,workerById(1).hurt].join()'),'3,4');
+  run(`put('forest',[])`);
+  assert.equal(run(`placeWorker(1,'forest')`),false);
+  run(`camp().built.infirmary=1;add({healing:1});startWork('infirmary','care',2);steps(1)`);
+  assert.equal(run('workerById(1).hurt'),0);
+});
+
+test('a building needs goods and a builder, and refunds both before work starts',()=>{
+  const {run}=fixture();
+  run(board+`camp().wood=20;camp().stone=20`);
+  assert.equal(run(`startBuilding('hall',1)`),true);
+  assert.equal(run('[camp().wood,camp().stone].join()'),'8,12');
+  run('takeBack(1)');
+  assert.equal(run('[camp().wood,camp().stone,camp().sites.hall===undefined].join()'),'20,20,true');
+  run(`startBuilding('hall',1);steps(3)`);
+  assert.equal(run('[workerRoom(),camp().spots.length].join()'),'5,6');
   run(`resetRun('warlord')`);
-  assert.equal(run(`buildingLevel('prospector')`),1);
+  assert.equal(run(`buildingLevel('hall')`),2,'the village outlives the run');
 });
 
-test('gems need the workshop, and a boost lasts for one run',()=>{
+test('gear is paid for once, helps this run and has a limit',()=>{
   const {run}=fixture();
-  run('camp().gems.R=30;gcMeta.upg.atk=2');
-  assert.equal(run(`boostColor('R')`),false);
-  run(`camp().built.prospector=1;applyBoosts();boostColor('R');boostColor('R')`);
-  assert.equal(run('[metaAtk,camp().gems.R].join()'),'4,6');
-  assert.equal(run(`camp().gems.R=99;boostColor('R')`),false,'two boosts are the most');
-  assert.equal(run(`cutShards('R')`),0,'shards need the second level');
-  run(`runShardPay=1;camp().built.prospector=2`);
-  assert.equal(run(`cutShards('R')`),6);
-  assert.equal(run(`sellStock('R',10)`),30);
+  run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=9;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
+  assert.equal(run(`make('prospector','boostR')`),true);
+  assert.equal(run('[metaAtk,camp().gems.R].join()'),'1,22');
+  run(`make('prospector','boostR')`);
+  assert.equal(run(`make('prospector','boostR')`),false,'two at most');
+  run(`make('smithy','plate');make('tannery','coat')`);
+  assert.equal(run('[plateShield(),player.maxHp].join()'),'8,110');
   run(`resetRun('warlord')`);
-  assert.equal(run('metaAtk'),2);
+  assert.equal(run('[metaAtk,plateShield()].join()'),'0,0');
 });
 
-test('handmade cards only come from the workshop',()=>{
+test('training teaches a skill slowly, and a fourth skill replaces one',()=>{
   const {run}=fixture();
-  assert.ok(run('Object.keys(RECIPES).filter(id=>RECIPES[id].card).every(id=>!DECK_POOL.includes(id)&&CARDS[id].craft)'));
-  run(`camp().built.scriptorium=2;camp().gems.G=12;camp().gems.B=12;makeRecipe('gem_heart');makeRecipe('tonic')`);
-  assert.equal(run('[deck[0].id,deck[0].rank,bag.join()].join()'),'gem_heart,2,tonic');
-  assert.equal(run(`makeRecipe('gem_heart')`),false,'not enough gems');
+  run(board+`camp().built.yard=1;Object.assign(camp(),{food:50,wood:50,stone:50});workerById(1).skills={wood:1,farming:1,charm:1}`);
+  assert.equal(run(`startTraining(1,'healing')`),false,'something has to go');
+  assert.equal(run(`startTraining(1,'healing','charm')`),true);
+  run('steps(6)');
+  assert.equal(run('Object.keys(workerById(1).skills).join()'),'wood,farming,healing');
 });
 
-test('a stranger pays wood when there is no room',()=>{
+test('workers can be dismissed, but never the last one or one at work',()=>{
   const {run}=fixture();
-  run(`payJob(camp().workers[0],{kind:'worker',amount:1})`);
-  assert.equal(run('camp().workers.length'),2);
-  run(`payJob(camp().workers[0],{kind:'worker',amount:1})`);
-  assert.equal(run('[camp().workers.length,camp().wood].join()'),'2,8');
+  run(board);
+  assert.equal(run('dismissWorker(1)'),false);
+  run(`add();put('forest',[]);placeWorker(1,'forest')`);
+  assert.equal(run('dismissWorker(1)'),false);
+  assert.equal(run('dismissWorker(2)&&camp().workers.length'),1);
+});
+
+test('a new run brings new land but keeps the places where someone works',()=>{
+  const {run}=fixture();
+  run(board+`const spot=put('forest',[{kind:'wood',amount:4}],{slot:0});camp().lands=LANDS.slice();placeWorker(1,'forest');steps(1)`);
+  const lands=run('camp().lands.slice().sort().join()');
+  run('workerById(1).energy=0;campNewRun()');
+  assert.equal(run(`postByKey('forest').crew.length+camp().lands[0]`),'1forest');
+  assert.equal(run('camp().lands.slice().sort().join()'),lands,'the same kinds of land, in new places');
+  assert.equal(run('workerById(1).energy'),3);
+});
+
+test('a camp from the first version moves over',()=>{
+  const {run}=fixture();
+  run(`profile.camp={workers:[{name:'Pip',trait:'stone',level:3,done:1,hurt:0,job:{type:'forest',kind:'wood',amount:6,left:1}},{name:'Bram',trait:'fast',level:1,done:0,hurt:2,job:null}],
+    wood:5,stone:7,gems:{R:3,G:0,B:0,Y:0,P:0},built:{hall:2,prospector:1},jobs:[]}`);
+  assert.equal(run('[camp().wood,camp().stone,camp().gems.R,camp().built.hall].join()'),'15,7,3,2');
+  assert.equal(run('camp().workers.map(worker=>worker.name+JSON.stringify(worker.skills)+worker.hurt).join()'),'Pip{"mining":2}0,Bram{"scouting":1}2');
+});
+
+test('a village survives a save and a resumed run',()=>{
+  const {run}=fixture();
+  run(board+`put('forest',[{kind:'wood',amount:4}]);placeWorker(1,'forest');steps(1);campBoost={R:1,coat:1};profile=JSON.parse(JSON.stringify(profile))`);
+  assert.equal(run(`postByKey('forest').crew.join()+postByKey('forest').left`),'11');
+  run('steps(1)');
+  assert.equal(run('postOf(1)'),undefined);
 });

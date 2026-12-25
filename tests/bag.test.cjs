@@ -12,7 +12,7 @@ function fixture(){
   const context=vm.createContext({
     document:{getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},shuffle:items=>items.slice(),
-    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,playSound:noop,toast:noop,announceHero:noop,art:()=>'',itemArt:()=>'',updateUI:noop,updateComboBadge:noop
+    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,playSound:noop,toast:noop,announceHero:noop,art:()=>'',itemArt:()=>'',updateUI:noop,updateComboBadge:noop
   });
   const run=code=>vm.runInContext(code,context);
   for(const file of ['data','state','map','cards','gem-effects','bag','career','saves','rewards','stops','run'])

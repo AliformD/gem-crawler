@@ -11,7 +11,7 @@ function chooseWorld(cls){
   if(newest===1){startGame(cls,1);return;}
 
   const grid=openScreen({mode:'world',title:'Choose a World',hero:false,button:'Back',
-    text:`${CLASSES[cls].name} · Older worlds stay just as hard, but pay fewer shards.`});
+    text:`${CLASSES[cls].name} · Older worlds pay fewer shards.`});
   let newestCard;
   for(let number=1;number<=LAST_WORLD;number++){
     const region=regionForWorld(number);

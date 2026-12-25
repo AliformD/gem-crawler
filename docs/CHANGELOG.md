@@ -1,3 +1,27 @@
+# Step 4: the village board
+
+## Village
+
+- The Command Table is now the Village: a painted map with places to send workers to, and a second view of the village itself. Workers are dragged onto a place, or tapped and then placed.
+- Each place has room for a few workers. Finished places disappear, and new ones appear somewhere else.
+- Workers have energy. Sending one costs a little, and idle rows, the inn and food bring it back.
+- 14 skills, such as mining, fishing, smithing, healing and charm. Some places need one, and all pay more with one. Workers gain experience and ranks.
+- Dangerous places can hurt a worker, who then needs time to heal. The Healer's House makes that faster.
+- 10 buildings, each drawn on the village view and changing as it grows. They make food, gear, tonics, ink and boosts for the next fights, and teach new skills slowly.
+- Workers can be hired in shops, found in lonely villages, and dismissed.
+- Older saves keep their workers, supplies and buildings.
+- What other games do, and what was used from it, is in [the research log](village-research.md).
+
+## Music
+
+- New music with sampled lute, harp, recorder, fiddle and horn. One theme runs through the title, map, village, shop, campsite, fight and boss songs. Details are in [the music notes](music.md).
+
+## Messages and text
+
+- Achievement messages are bigger, nearer the middle and a little see-through. Several wait their turn, and they also show over an open window.
+- Goals of 20 or more also get a message with a progress bar halfway.
+- Text that explained design decisions instead of helping the player was removed across the game.
+
 # Step 3: the big playtest list
 
 ## Combos and enemies

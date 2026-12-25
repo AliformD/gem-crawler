@@ -106,10 +106,11 @@ const ACHIEVEMENTS=[
     {id:'gold5k',art:'m_interest',name:'Dragon\'s Hoard',desc:'Earn 5,000 gold in total.',...statGoal('gold',5000)},
     {id:'runs10',art:'leave',name:'Back Again',desc:'Finish 10 runs.',...statGoal('runs',10)},
     {id:'runs50',art:'leave',name:'Never Give Up',desc:'Finish 50 runs.',...statGoal('runs',50)},
-    {id:'jobs5',art:'worker',name:'Good Help',desc:'Finish 5 jobs at the Command Table.',...statGoal('jobs',5)},
-    {id:'jobs100',art:'worker',name:'Busy Camp',desc:'Finish 100 jobs at the Command Table.',...statGoal('jobs',100)},
+    {id:'jobs5',art:'worker',name:'Good Help',desc:'Finish 5 village jobs.',...statGoal('jobs',5)},
+    {id:'jobs100',art:'worker',name:'Busy Village',desc:'Finish 100 village jobs.',...statGoal('jobs',100)},
     {id:'crew6',art:'hall',name:'Full House',desc:'Have 6 workers.',...statGoal('bestCrew',6)},
-    {id:'camp6',art:'camp',name:'Home At Last',desc:'Have all 6 kinds of buildings.',...statGoal('bestCamp',6)},
+    {id:'camp6',art:'camp',name:'Home At Last',desc:'Have 6 different buildings.',...statGoal('bestCamp',6)},
+    {id:'camp10',art:'village',name:'Boom Town',desc:'Have all 10 buildings.',...statGoal('bestCamp',10)},
     ...Array.from({length:LAST_WORLD},(_,i)=>({id:'world'+(i+1),art:'boss',name:`World ${i+1} Cleared`,
       desc:`Beat the boss of World ${i+1}.`,goal:1,now:(stats,save)=>Math.min(1,heroesPast(save,i+1))})),
     {id:'bosses25',art:'boss',name:'Boss Rush',desc:'Beat 25 bosses.',...statGoal('bossWins',25)},
@@ -120,11 +121,33 @@ const ACHIEVEMENTS=[
 ];
 const allAchievements=()=>ACHIEVEMENTS.flatMap(({list})=>list);
 
+// Long goals also get a message halfway. Goals already past that point when an
+// older save is opened stay quiet.
+const HALFWAY_FROM=20;
+function halfwayGoals(stats){
+  const done=careerDone();
+  return allAchievements().filter(item=>item.goal>=HALFWAY_FROM&&!done.includes(item.id)&&item.now(stats,profile)>=item.goal/2);
+}
+function checkHalfway(stats){
+  const career=profile.career;
+  if(!career)return;
+  const reached=halfwayGoals(stats);
+  if(!career.half){
+    career.half=reached.map(({id})=>id);
+    return;
+  }
+  const item=reached.find(({id})=>!career.half.includes(id));
+  if(!item)return;
+  career.half.push(item.id);
+  saveMeta();
+  const now=Math.min(item.goal,Math.floor(item.now(stats,profile)));
+  toast(itemArt(item),item.name,item.desc,{now,goal:item.goal});
+}
 function checkAchievements(){
   const stats=careerStats();
   const done=careerDone();
   const earned=allAchievements().filter(item=>!done.includes(item.id)&&item.now(stats,profile)>=item.goal);
-  if(!earned.length)return;
+  if(!earned.length){checkHalfway(stats);return;}
   profile.career??={stats:{},done:[]};
   for(const item of earned){
     profile.career.done.push(item.id);
@@ -147,7 +170,7 @@ const STAT_GROUPS=[
     ['healed','Health healed'],['blocked','Damage blocked by shield'],['hurt','Damage taken'],['cleanWins','Fights without losing health']]],
   ['Board',[['gems','Gems cleared'],['fours','Groups of 4 or more'],['shapes','Special shapes'],['combo5s','Combos of 5 or more'],
     ['combo10s','Combos of 10 or more'],['combo20s','Combos of 20 or more'],['bombs','Bombs set off'],['moves','Moves made']]],
-  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used'],['items','Items used'],['rareCards','Rare cards taken'],['jobs','Camp jobs finished'],['crafted','Things made at camp']]]
+  ['Adventure',[['runs','Runs finished'],['score','Total score'],['gold','Gold earned'],['shards','Shards earned'],['cards','Cards played'],['powers','Board powers used'],['items','Items used'],['rareCards','Rare cards taken'],['jobs','Village jobs finished'],['crafted','Things made in the village']]]
 ];
 const GEM_STATS=[['gemsR','Attack'],['gemsG','Heal'],['gemsB','Mana'],['gemsY','Gold'],['gemsP','Experience'],['gemsN','White'],['gemsW','Wild']];
 const number=value=>Math.round(value*100)/100>=1000?Math.round(value).toLocaleString():String(Math.round((value||0)*100)/100);

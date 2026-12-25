@@ -69,3 +69,11 @@ test('every achievement has its own id and a reachable goal',()=>{
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(run('allAchievements().every(item=>item.goal>0&&item.desc)'));
 });
+
+test('a long goal gets one message halfway, and an older save stays quiet',()=>{
+  const {run,context}=fixture();
+  run('profile.career={stats:{},done:[]};checkAchievements();count("bombs",26);checkAchievements();checkAchievements()');
+  assert.equal(context.toasts.join(),'Short Fuse');
+  run('profile.career.half=undefined;profile.career.stats.cards=60;checkAchievements();checkAchievements()');
+  assert.equal(context.toasts.length,1);
+});

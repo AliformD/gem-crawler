@@ -62,9 +62,15 @@ const ART={
   tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',pack:'card-pick',bag:'swap-bag',hire:'swap-bag',worker_hire:'miner',
   // Camp
   chest:'open-treasure-chest',footprints:'footprint',pray:'prayer',tablet:'stone-tablet',backpack:'backpack',map:'treasure-map',hand:'hand',leave:'walking-boot',page:'scroll-unfurled',burn:'burning-book',tea:'teapot',master:'monk-face',shrine:'candle-holder',statue:'totem-head',
-  camp:'barracks-tent',hall:'castle-ruins',lodge:'wood-cabin',prospector:'gem-pendant',scriptorium:'scroll-quill',infirmary:'bandage-roll',market:'shopping-bag',
-  wood:'wood-pile',stone:'stone-pile',worker:'miner',hurt:'arm-bandage',time:'sands-of-time',
-  forest:'forest',quarry:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',caravan_job:'old-wagon',
+  camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
+  scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',
+  wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
+  forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',lake:'circling-fish',
+  wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',den:'monster-grasp',
+  plate:'breastplate',coat:'leather-armor',loot:'open-treasure-chest',worker:'farmer',
+  // Skills
+  sk_wood:'wood-axe',sk_farming:'wheat',sk_fishing:'fishing-pole',sk_hunting:'bow-arrow',sk_mining:'mining',sk_building:'hammer-nails',sk_smithing:'anvil',
+  sk_leather:'animal-hide',sk_jewels:'cut-diamond',sk_scribing:'quill',sk_healing:'healing',sk_charm:'talk',sk_scouting:'spyglass',sk_fighting:'crossed-swords',
   // Menus
   career:'histogram',trophy:'trophy',star:'laurels-trophy',settings:'cog',talents:'skills',relics:'gem-necklace',deck:'card-pickup',log:'scroll-unfurled',lock:'padlock'
 };

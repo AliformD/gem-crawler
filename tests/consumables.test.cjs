@@ -18,7 +18,7 @@ function game() {
       createElement: () => ({style: {}})
     },
     shuffle: items => items.sort((a,b) => Number(b.id === 'etome') - Number(a.id === 'etome')),
-    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[], art: () => '', itemArt: () => '', kitTile: () => '', updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
+    addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[], art: () => '', itemArt: () => '', kitTile: () => '', updateUI: noop, spawnEnemy: noop, buildBoard: noop, renderAll: noop,
     startFightCards: noop, bag: [], showBagSale: noop, RARE_CARDS: {}, renderBag: noop, renderHand: noop, setupDeck: noop, unlockHero: noop, saveRun: noop, buildBPList: noop,
     newGrid: () => { cards.length = 0; return {appendChild: card => cards.push(card)}; }, announceHero: noop,
     offerCard: item => ({item}), randomCards: () => [], unlearned: () => [], deck: [], setTurn: noop, playSound: noop, checkLevelUp: noop

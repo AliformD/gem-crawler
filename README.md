@@ -49,8 +49,9 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Enemies drop items for your bag. Using one never costs a move. Strong enemies always drop an item, and rarely a card nobody else has.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Command Table from the map to send workers on jobs. Each finished row moves their jobs along. Wood and stone build the camp. Colored gems boost a color, become shards or sell for gold. The camp stays when a run ends.
-- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 49 achievements. Every save has its own.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. Food, wood, stone, ore and hides build and feed the village.
+- Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
+- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
 - Icons are from game-icons.net. See [the credits](docs/CREDITS.md).
@@ -69,6 +70,8 @@ python tests/browser_deadboard.py
 python tests/browser_hud.py
 python tests/browser_run.py
 python tests/browser_saves.py
+python tests/browser_village.py
+python tests/browser_music.py
 node tools/simulate.cjs
 ```
 

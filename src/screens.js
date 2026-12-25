@@ -93,13 +93,27 @@ function offerCard(item){
   return card;
 }
 
-function toast(icon,title,text){
+// One message at a time, so they never cover each other.
+const TOAST_TIME=5200;
+const toasts=[];
+function toast(icon,title,text,progress){
+  toasts.push({icon,title,text,progress});
+  if(toasts.length===1)showToast();
+}
+function showToast(){
+  const {icon,title,text,progress}=toasts[0];
   const box=document.createElement('div');
   box.className='toast';
   box.setAttribute('role','status');
-  box.innerHTML=`<span>${icon}</span><div><strong>${title}</strong>${text}</div>`;
-  document.body.appendChild(box);
-  setTimeout(()=>box.remove(),4200);
+  box.innerHTML=`<span>${icon}</span><div><strong>${title}</strong>${text}
+    ${progress?`<progress max="${progress.goal}" value="${progress.now}"></progress><small>${progress.now.toLocaleString()} / ${progress.goal.toLocaleString()}</small>`:''}</div>`;
+  // An open dialog hides everything outside it.
+  (document.querySelector('dialog[open]')||document.body).appendChild(box);
+  setTimeout(()=>{
+    box.remove();
+    toasts.shift();
+    if(toasts.length)showToast();
+  },TOAST_TIME);
 }
 function announceHero(key){
   playSound('shape');
