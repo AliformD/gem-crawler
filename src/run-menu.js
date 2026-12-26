@@ -48,11 +48,11 @@ function addRunAgain(){
   again.textContent=daily?'Try again':`Play this run again (${payText(nextPay(classKey,world,runSeed))})`;
   again.onclick=()=>{
     if(!['death','victory'].includes(overlayMode))return;
+    if(!daily){packRun(classKey,world,runSeed,()=>{document.getElementById('overlay').style.display='none';});return;}
     document.getElementById('overlay').style.display='none';
     // After midnight there is a new daily run, so show that one first.
-    if(daily&&daily!==today()){overlayMode='';leaveEndScreen();showDaily();}
-    else if(daily)startDaily();
-    else startGame(classKey,world,runSeed);
+    if(daily!==today()){overlayMode='';leaveEndScreen();showDaily();}
+    else startDaily();
   };
   row.append(code,again);
   document.getElementById('ov-extra').append(row);
@@ -103,8 +103,7 @@ menuElement('code-form').onsubmit=async event=>{
   event.preventDefault();
   const {ready}=checkRunCode(codeInput.value);
   if(!ready||!await mayEndSavedRun())return;
-  codeMenu.close();
-  startGame(ready.hero,ready.world,ready.seed);
+  packRun(ready.hero,ready.world,ready.seed,()=>codeMenu.close());
 };
 
 // ── DAILY RUN ────────────────────────────────────────

@@ -80,6 +80,7 @@ python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_controller.py
 python tests/browser_village.py
+python tests/browser_storage.py
 python tests/browser_music.py
 python tests/browser_recolor.py
 python tests/browser_seed.py

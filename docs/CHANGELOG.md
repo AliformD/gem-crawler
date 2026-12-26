@@ -24,6 +24,17 @@
 - Every start can reach a campfire before that last row. No road has more than two of them on the way.
 - An old run code gives a different map than before.
 
+# Village storage
+
+- Shards, gold, items, cards and gear from the village go into a storage that belongs to the save, instead of straight to the hero being played. Wood, stone and other goods stay in the village as before.
+- When a run starts and there is something in the storage, the player picks what to bring. A run can bring 10 items, 3 cards, 100 gold and the 2 pieces of each kind of gear the village can hold. Shards go to the hero for good. The rest lasts for that run.
+- Between runs, a button on the Upgrades screen sends the stored shards to a hero right away.
+- During a run the storage can be looked at, but nothing can be taken out.
+- Run codes and "Play this run again" ask too. A code gives the same map and gems, and what you bring comes on top. The daily run never asks, so it stays the same for everyone.
+- Goods can be sold at any time. The gold goes into the storage.
+- Older saves keep their run, village and shards. Their storage starts empty.
+- Test bots (60 campaigns for each way of playing, all heroes): the first boss still falls in run 7 to 8. The second falls in run 16 to 21 instead of 14 to 18, because village goods now help the next run instead of the current one.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.

@@ -8,7 +8,7 @@ async function chooseWorld(cls){
   if(!await mayEndSavedRun())return;
   const hero=loadMeta(cls);
   const newest=newestWorld(hero);
-  if(newest===1){startGame(cls,1);return;}
+  if(newest===1){packRun(cls,1);return;}
 
   const grid=openScreen({mode:'world',title:'Choose a World',hero:false,button:'Back',
     text:`${CLASSES[cls].name} · Older worlds pay fewer shards and slow down your village.`});
@@ -26,9 +26,10 @@ async function chooseWorld(cls){
       <div class="rd">${region.name}<br>Boss: ${boss.name}${open?`<br>${bossCardNote(boss.id)}`:''}</div><div class="offer-tag">${status}</div>`;
     if(open)card.onclick=()=>{
       if(overlayMode!=='world')return;
-      overlayMode='';
-      document.getElementById('overlay').style.display='none';
-      startGame(cls,number);
+      packRun(cls,number,undefined,()=>{
+        overlayMode='';
+        document.getElementById('overlay').style.display='none';
+      });
     };
     if(number===newest){
       card.classList.add('newest');

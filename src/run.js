@@ -32,7 +32,8 @@ function resetRun(cls){
 }
 
 // Without a seed the run gets a new one. `day` is only given for a daily run.
-function startGame(cls,chosenWorld,seed=freshSeed(),day=''){
+// `pack` is what the player brings from the village storage.
+function startGame(cls,chosenWorld,seed=freshSeed(),day='',pack=null){
   if(!day&&!isHeroUnlocked(cls))return;
   if(profile.run){   // a saved run ends when a new one starts
     recordDaily(profile.run);
@@ -42,10 +43,11 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day=''){
   runSeed=seed;
   daily=day;
   resetRun(cls);
-  runStartShards=gcMeta.shards;
-  runStartXP=gcMeta.lifetimeXP;
   const hp=classData.hp+(runUpgrades().hp||0)*5;
   player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:0};
+  if(pack&&!day)unpack(pack);
+  runStartShards=gcMeta.shards;   // brought shards were not earned in this run
+  runStartXP=gcMeta.lifetimeXP;
   world=day?chosenWorld:Math.min(newestWorld(),chosenWorld??newestWorld());
   runShardPay=day?countDailyTry(day):shardPay(gcMeta,world)*countCodePlay(runCode(cls,world,seed));
   shardChange=0;
