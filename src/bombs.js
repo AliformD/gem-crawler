@@ -75,6 +75,7 @@ async function resolveBombs(initialPositions){
   if(toBlast.size===0)return;
   const el=document.getElementById('board');
   let blastCount=0;
+  clearPieces([...toBlast].map(key=>key.split(',').map(Number)).filter(([r,c])=>board[r][c]!==null));
   for(const key of toBlast){
     const[r,c]=key.split(',').map(Number);
     if(board[r][c]!==null){

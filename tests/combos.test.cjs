@@ -6,7 +6,7 @@ const path=require('node:path');
 
 function fixture(rows,combo=0){
   const noop=()=>{};
-  const game=vm.createContext({
+  const game=vm.createContext({enemy:{},
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},

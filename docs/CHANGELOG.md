@@ -1,3 +1,10 @@
+# Eight worlds
+
+- There are now eight worlds. Each one has its own file for its enemies and boss, see [worlds.md](worlds.md).
+- The Vampire Lord left World 1 for World 7, and the Mana Fish left for World 3. Basalt King is now the boss of World 2 and Tide Queen of World 3.
+- Worlds 5 to 8 borrow the dragon and the enemies of World 1 until their own are made.
+- Enemies can have their own rules, mark gems, cover squares and add special tiles.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.

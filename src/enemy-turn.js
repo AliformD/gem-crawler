@@ -34,7 +34,7 @@ async function enemyTurn(){
   const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
   if(venom>0){
     enemy.hp-=venom;countDamage(venom);addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
-    if(enemy.hp<=0){
+    if(foeDies()){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
       (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
       return;
@@ -57,7 +57,13 @@ async function enemyTurn(){
         board[pr][pc]='S';petrified++;
       }
     }
-    if(petrified){addLog(`⛰️ Stone Shaper petrifies ${petrified} gems! Use Smash Stone to clear them.`,'warn');renderBoard();}
+    if(petrified){addLog(`⛰️ ${enemy.name} petrifies ${petrified} gems! Use Smash Stone to clear them.`,'warn');renderBoard();}
+  }
+  // Rules from the foe's own file
+  if(enemy.onTurn){
+    await enemy.onTurn();
+    renderBoard();updateUI();checkEnemyDead();
+    if(transitioning)return;
   }
   // Mage shield refresh
   if(enemy.mageShield&&enemy.mageShieldOpen){
@@ -92,6 +98,7 @@ async function enemyTurn(){
   enemy.timer--;
   if(enemy.timer<=0){
     let dmg=enemy.atk;
+    if(enemy.attack)dmg=Math.round(enemy.attack(dmg));
     if(weakened)dmg=Math.floor(dmg*0.6);
     if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
     // Puppet Strings may turn the whole attack around. One try either way.
@@ -147,8 +154,10 @@ async function enemyTurn(){
         enemy.atk=Math.ceil(enemy.atk*(1+enemy.bolder));
         addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
       }
+      enemy.onHit?.(dmg);
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
     } else if(!turned){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    if(!turned)enemy.onAttack?.(dmg);
     enemy.timer=enemy.turns;
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
@@ -241,6 +250,15 @@ function checkEggsAtBottom(moved){
       floatTxt('EGG ESCAPED!','#e84545');
       hit=true;
     }
+  }
+  // Other special tiles choose for themselves what happens on the last row.
+  for(let c=0;c<COLS;c++){
+    const cell=board[ROWS-1][c],landed=TILES[cell?.special]?.landed;
+    if(!landed)continue;
+    board[ROWS-1][c]=null;
+    moved?.delete(`${ROWS-1},${c}`);
+    landed(c,cell);
+    if(transitioning)return;
   }
   // renderBoard intentionally removed — resolveMatches calls it after fillBoard() runs
   if(hit&&player.hp<=0)schedulePlayerDeath();

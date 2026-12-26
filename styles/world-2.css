@@ -1,0 +1,3 @@
+/* Pictures and looks for World 2. See docs/worlds.md for the line each picture needs. */
+[data-enemy=basalt_king],[data-enemy=crag_troll]{filter:sepia(.55) contrast(1.15)}
+[data-enemy=lantern_rat]{filter:sepia(.85) saturate(2)}

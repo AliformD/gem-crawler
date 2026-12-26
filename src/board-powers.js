@@ -97,6 +97,7 @@ function handleBPTarget(r,c){
     return;
   }
   if(mode==='extend'){
+    if(isHeld(r,c)){shakeGem(r,c);addLog('This gem is held in place.');return;}
     if(!baState.extSrc){
       baState.extSrc=[r,c];addLog(`🔀 Source: ${GEM_ICONS[baseGem(board[r][c])]} — click target (3-tile range)`,'sys');renderBoard();return;
     }

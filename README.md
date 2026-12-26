@@ -16,6 +16,7 @@ From the repository root, run `python -m http.server 8765` and open http://local
 
 - `src/` contains classic JavaScript scripts loaded in order by index.html. Cards live in `cards.js`, saves in `state.js` and `saves.js`, choice screens in `screens.js`.
 - `styles/game.css`: base presentation. The other stylesheets cover the HUD, scenery and effects.
+- `src/worlds/`: one file per world with its enemies and boss. [docs/worlds.md](docs/worlds.md) explains how to add to one.
 - `docs/ROADMAP.md`: agreed goals and dependency order.
 - Keep the archived original unchanged. Keep refactoring, bug fixes, visual changes and tuning separate. Test before merging.
 

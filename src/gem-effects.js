@@ -313,14 +313,24 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
 function dealEnemyDmg(dmg){
   if(lasting.marked)dmg=Math.round(dmg*(1+lasting.marked.value/100));
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
+  if(enemy.hurt&&dmg>0)dmg=Math.max(0,Math.round(enemy.hurt(dmg)));
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);
   countDamage(dmg);
 }
 
+// A foe's own onDeath can return true to get back up.
+function foeDies(){
+  if(enemy.hp>0)return false;
+  if(!enemy.onDeath?.())return true;
+  enemy.hp=Math.max(1,enemy.hp);
+  updateUI();
+  return false;
+}
+
 function checkEnemyDead(){
-  if(enemy.hp<=0&&!transitioning){
+  if(!transitioning&&foeDies()){
     transitioning=true;
     resolving=false; // clear immediately so no concurrent chain races enemyDefeated
     clearTimeout(stuckTimer);

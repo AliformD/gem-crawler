@@ -11,9 +11,49 @@ const MATCH_COLORS=['R','B','G','Y','P','N'];
 const AUTO_MATCH=2;
 const PLAYER_MATCH=1;
 
-// Charged hero gems are lowercase. Everything else is its own base color.
-const baseGem=tile=>typeof tile==='string'?tile.toUpperCase():tile;
-const isCharged=tile=>typeof tile==='string'&&tile!==tile.toUpperCase();
+// Charged hero gems are lowercase. A second character is a mark that travels
+// with the gem, such as 'R*'. Neither one changes how a gem matches.
+const baseGem=tile=>typeof tile==='string'?tile.charAt(0).toUpperCase():tile;
+const isCharged=tile=>typeof tile==='string'&&baseGem(tile)!==tile.charAt(0);
+
+// ── PIECES THE WORLDS ADD ────────────────────────────
+// Filled by the files in src/worlds/, explained in docs/worlds.md.
+const GEM_MARKS={};   // by sign: marks that travel with a gem
+const COVERS={};      // by name: things that cover a square while gems fall through
+const TILES={         // by name: tiles that are not gems. Clears beside one lower its counter.
+  egg:{icon:'🥚',name:'Egg',tip:'<b>Dragon egg</b>Clear gems beside it to crack it. Don\'t let it reach the bottom.',
+    cracked(count){
+      playSound('egg');
+      dealEnemyDmg(count*5);
+      addLog(`🥚 ${count} egg(s) cracked! Dragon -${count*5} HP!`,'shape');
+      floatTxt(`-${count*5} HP`,'#f5c842');
+    }}
+};
+let squares={};       // covered squares in this fight: {'r,c':{kind,count}}
+
+const markOf=tile=>typeof tile==='string'?GEM_MARKS[tile.charAt(1)]:undefined;
+const coverAt=(r,c)=>COVERS[squares[`${r},${c}`]?.kind];
+// A held gem can't be moved, but still matches where it is.
+const isHeld=(r,c)=>!!(markOf(board[r]?.[c])?.held||coverAt(r,c)?.held);
+
+// Everything one wave clears, for the foe's onClear.
+let wave={cells:[],marks:{}};
+// Call this just before tiles leave the board in a match, a row sweep or a blast.
+function clearPieces(cells){
+  for(const [r,c] of cells){
+    const mark=markOf(board[r][c]);
+    wave.cells.push([r,c]);
+    if(mark){
+      const sign=board[r][c].charAt(1);
+      wave.marks[sign]=(wave.marks[sign]||0)+1;
+      mark.cleared?.(r,c);
+    }
+    const key=`${r},${c}`,square=squares[key];
+    if(!square)continue;
+    if(--square.count<=0)delete squares[key];
+    COVERS[square.kind].cleared?.(r,c,square);
+  }
+}
 
 // Every straight line of three or more, as {color, cells:[[r,c],...]}.
 function findMatchRuns(realNeeded=AUTO_MATCH){
@@ -194,7 +234,7 @@ function detectShape(cells){
 // Only a run touching a swap endpoint can validate the swap. Read the
 // hypothetical board locally so probes never mutate tiles or consume RNG.
 function hasLegalSwap(range){
-  const movable=t=>typeof t==='string'&&t!=='S'&&t!=='K';
+  const movable=(r,c)=>typeof board[r][c]==='string'&&board[r][c]!=='S'&&board[r][c]!=='K'&&!isHeld(r,c);
   function matchesAt(r,c,fromR,fromC){
     const incoming=baseGem(board[fromR][fromC]);
     if(incoming==='D')return false;
@@ -209,10 +249,10 @@ function hasLegalSwap(range){
     return false;
   }
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    if(!movable(board[r][c]))continue;
+    if(!movable(r,c))continue;
     for(let y=r;y<=Math.min(ROWS-1,r+range);y++){
       for(let x=y===r?c+1:Math.max(0,c-range);x<=Math.min(COLS-1,c+range);x++){
-        if(!movable(board[y][x]))continue;
+        if(!movable(y,x))continue;
         if(matchesAt(r,c,y,x)||matchesAt(y,x,r,c))return true;
       }
     }

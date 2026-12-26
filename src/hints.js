@@ -13,7 +13,7 @@ function findHint(){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     for(const [y,x] of [[r,c+1],[r+1,c-1],[r+1,c],[r+1,c+1]]){
       const from=board[r][c],to=board[y]?.[x];
-      if(!movable(from)||!movable(to)||from===to)continue;
+      if(!movable(from)||!movable(to)||from===to||isHeld(r,c)||isHeld(y,x))continue;
       board[r][c]=to;board[y][x]=from;
       const groups=findTriggeredGroups(new Set([`${r},${c}`,`${y},${x}`]));
       board[r][c]=from;board[y][x]=to;

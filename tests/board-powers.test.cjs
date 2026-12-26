@@ -10,14 +10,14 @@ function fixture(){
   const ctx=vm.createContext({
     board:[['R','R','B'],['B','G','R']],ROWS:2,COLS:3,
     bpCharges,bpUnlocked:new Set(Object.keys(bpCharges)),baState:{mode:null,extSrc:null},
-    canMoveBomb:()=>false,HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,isCharged:()=>false,baseGem:gem=>gem,
+    canMoveBomb:()=>false,HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
     cardEffect:noop,playSound:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,updateUI:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
     GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
     setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
   });
-  for(const file of ['seed','board-input','board-powers']){
+  for(const file of ['seed','matching','board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.doSwap=(...args)=>ctx.swaps.push(args);

@@ -71,7 +71,7 @@ function checkRunCode(text){
   const name=CLASSES[run.hero].name;
   if(!isHeroUnlocked(run.hero))return {text:`This run needs the ${name}. ${HERO_UNLOCKS[run.hero]} to unlock this hero.`};
   if(run.world>newestWorld(loadMeta(run.hero)))return {text:`This run is in World ${run.world}. Beat World ${run.world-1} with the ${name} first.`};
-  return {text:`${name} · World ${run.world}, ${regionForWorld(run.world).name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
+  return {text:`${name} · World ${run.world}, ${WORLDS[run.world].name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
 }
 function showCodeCheck(){
   const {text,ready}=checkRunCode(codeInput.value);
@@ -110,14 +110,14 @@ menuElement('code-form').onsubmit=async event=>{
 // ── DAILY RUN ────────────────────────────────────────
 function showDaily(){
   const plan=dailyPlan();
-  const region=regionForWorld(plan.world);
+  const boss=bossForWorld(plan.world);
   const levels=dailyUpgrades(plan.world);
   const record=profile.daily?.day===plan.day?profile.daily:null;
   const upgrades=META_UPGRADES.map(item=>`<li>${itemArt(item)} ${item.name} <b>${levels[item.id]}</b></li>`).join('');
   menuElement('daily-body').innerHTML=`<p class="daily-day">${dayName(plan.day)}</p>
     <div class="daily-match" data-c="${CLASSES[plan.hero].color}">
       <div><span class="hero-face">${art(plan.hero)}</span><strong>${CLASSES[plan.hero].name}</strong></div>
-      <div>${foeFace(region.boss)}<strong>${region.boss.name}</strong><small>World ${plan.world}</small></div>
+      <div>${foeFace(boss)}<strong>${boss.name}</strong><small>World ${plan.world}</small></div>
     </div>
     <h3>Today's upgrades</h3><ul class="daily-upgrades">${upgrades}</ul>
     <p>Everyone gets the same hero, upgrades and gems. Your own upgrades and village are not used.</p>

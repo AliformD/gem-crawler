@@ -1,0 +1,2 @@
+/* Pictures and looks for World 4. See docs/worlds.md for the line each picture needs. */
+[data-enemy=briar_wyrm],[data-enemy=thorn_orc]{filter:hue-rotate(95deg)}

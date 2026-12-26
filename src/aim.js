@@ -7,7 +7,7 @@
 //   area(r,c,v,choice)  the tiles the card will touch, to light them up
 //   choices        buttons beside the picked tile: [sign, label, value]
 const LINE_CHOICES=[['↔','Row','row'],['↕','Column','column']];
-const canSlide=gem=>typeof gem==='string'&&gem!=='S'&&gem!=='K';
+const canSlide=([r,c])=>typeof board[r][c]==='string'&&board[r][c]!=='S'&&board[r][c]!=='K'&&!isHeld(r,c);
 const isColored=gem=>MATCH_COLORS.includes(baseGem(gem));
 
 // A square around the picked tile that never leaves the board.
@@ -27,8 +27,8 @@ function slideCells(r,c,v,choice){
   const line=lineCells(r,c,v,choice);
   const at=choice==='row'?c:r;
   let from=at,to=at;
-  while(from>0&&canSlide(board[line[from-1][0]][line[from-1][1]]))from--;
-  while(to<line.length-1&&canSlide(board[line[to+1][0]][line[to+1][1]]))to++;
+  while(from>0&&canSlide(line[from-1]))from--;
+  while(to<line.length-1&&canSlide(line[to+1]))to++;
   return line.slice(from,to+1);
 }
 
@@ -44,7 +44,7 @@ async function moveGems(moves){
 }
 // Mixing looks for an order that clears something, so it is rarely wasted.
 function mixCells(cells){
-  const places=cells.filter(([r,c])=>canSlide(board[r][c]));
+  const places=cells.filter(canSlide);
   const gems=places.map(([r,c])=>board[r][c]);
   let order=places;
   for(let tries=0;tries<200;tries++){
@@ -81,7 +81,7 @@ function gatherGems(r,c,count){
   const line=(row.length>=Math.min(count+1,column.length)?row:column).sort((a,b)=>near(a)-near(b)).slice(0,count+1);
   const inLine=([y,x])=>line.some(([a,b])=>a===y&&b===x);
   const isColor=([y,x])=>baseGem(board[y][x])===color;
-  const sources=looseGems(gem=>baseGem(gem)===color).filter(cell=>!inLine(cell)).sort((a,b)=>near(a)-near(b));
+  const sources=looseGems(gem=>baseGem(gem)===color).filter(cell=>!inLine(cell)&&!isHeld(...cell)).sort((a,b)=>near(a)-near(b));
   const moves=[];
   for(const place of line.filter(cell=>!isColor(cell))){
     const from=sources.shift();

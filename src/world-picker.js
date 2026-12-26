@@ -14,16 +14,16 @@ async function chooseWorld(cls){
     text:`${CLASSES[cls].name} · Older worlds pay fewer shards.`});
   let newestCard;
   for(let number=1;number<=LAST_WORLD;number++){
-    const region=regionForWorld(number);
+    const region=WORLDS[number],boss=bossForWorld(number);
     const open=number<=newest;
     const card=document.createElement('button');
     card.className='reward-card world-card';
-    card.dataset.cave=WORLD_ART[number-1];
+    card.dataset.cave=region.cave;
     card.disabled=!open;
     const pay=payText(shardPay(hero,number));
     const status=!open?`🔒 Beat World ${number-1}`:number<=hero.bestWorld?`✓ Cleared · ${pay}`:pay;
-    card.innerHTML=`${foeFace(region.boss)}<div class="rn">World ${number}</div>
-      <div class="rd">${region.name}<br>Boss: ${region.boss.name}</div><div class="offer-tag">${status}</div>`;
+    card.innerHTML=`${foeFace(boss)}<div class="rn">World ${number}</div>
+      <div class="rd">${region.name}<br>Boss: ${boss.name}</div><div class="offer-tag">${status}</div>`;
     if(open)card.onclick=()=>{
       if(overlayMode!=='world')return;
       overlayMode='';

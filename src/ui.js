@@ -23,17 +23,28 @@ function renderBoard(){
     g.dataset.t=(typeof t==='object') ? t.type : baseGem(t);
     if(isCharged(t))g.dataset.charged='';
     // special tile rendering
-    if(typeof t==='object'&&t.special==='egg'){
-      g.dataset.t='Y'; // eggs look like yellow/golden
-      g.dataset.special='egg';
-      g.textContent='🥚';
+    if(typeof t==='object'){
+      g.dataset.special=t.special;
+      g.textContent=TILES[t.special].icon;
       const timerEl=document.createElement('div');
       timerEl.className='egg-timer';
-      timerEl.textContent=t.counter;
+      timerEl.textContent=t.counter??'';
       g.appendChild(timerEl);
     } else {
-      g.textContent = isCharged(t) ? BP_DATA[HERO_GEMS[classKey].power].icon : GEM_ICONS[t] || '?';
+      g.textContent = isCharged(t) ? BP_DATA[HERO_GEMS[classKey].power].icon : GEM_ICONS[baseGem(t)] || '?';
     }
+    // Marks on the gem and covers on its square, from src/worlds/
+    const mark=markOf(t),cover=coverAt(r,c);
+    if(mark){
+      g.dataset.mark=mark.id;
+      g.insertAdjacentHTML('beforeend',`<i class="gem-mark">${mark.icon||''}</i>`);
+    }
+    if(cover){
+      const {kind,count}=squares[`${r},${c}`];
+      g.dataset.cover=kind;
+      g.insertAdjacentHTML('beforeend',`<i class="gem-cover" data-count="${count}">${cover.icon||''}</i>`);
+    }
+    if(isHeld(r,c))g.classList.add('held');
     // Mage shield highlight on matching gems
     if(enemy.mageShield&&!enemy.mageShieldOpen&&baseGem(t)===enemy.mageShieldColor){
       const overlay=document.createElement('div');
@@ -49,7 +60,7 @@ function renderBoard(){
       const carry=canMoveBomb();
       const range=t==='K'||board[selected[0]][selected[1]]==='K'?1:getSwapRange();
       const dr=Math.abs(r-selected[0]),dc=Math.abs(c-selected[1]);
-      if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&(t!=='K'||carry)&&typeof t!=='object')g.classList.add('inrange');
+      if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&(t!=='K'||carry)&&typeof t!=='object'&&!isHeld(r,c))g.classList.add('inrange');
     }
     if(t==='K'&&(canMoveBomb()||baState.mode==='aim'&&baState.card.id==='light_fuse'))g.classList.add('bomb-ready');
     if(baState.mode==='smash'&&t==='S'){
@@ -62,7 +73,7 @@ function renderBoard(){
       if(baState.extSrc){
         const[sr,sc]=baState.extSrc;
         if(r===sr&&c===sc)g.classList.add('ext-src');
-        else{const dr=Math.abs(r-sr),dc=Math.abs(c-sc);if(dr<=3&&dc<=3&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('ext-tgt');}
+        else{const dr=Math.abs(r-sr),dc=Math.abs(c-sc);if(dr<=3&&dc<=3&&t!=='S'&&t!=='K'&&typeof t!=='object'&&!isHeld(r,c))g.classList.add('ext-tgt');}
       }
     }
     if(baState.pick?.[0]===r&&baState.pick[1]===c)g.classList.add('recolor-target');
@@ -136,6 +147,7 @@ function renderEnemyPortrait(e){
   art.dataset.enemy=e.id;
   art.classList.add('illustrated');
   art.textContent='';
+  art.classList.toggle('own',hasOwnPicture(e));
   art.style.backgroundPosition=portraitPosition(e);
   art.classList.remove('reeling','enemy-lunging');
   document.getElementById('e-hp-bar').parentElement.removeAttribute('aria-valuenow');
@@ -177,7 +189,8 @@ function updateUI(){
   document.getElementById('e-type').textContent=e.type+(e.berserkTriggered?' 🔥':'');
   document.getElementById('e-tip').textContent=foeTip(e);
   const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
-  const _prev=e.weakenTurns>0?Math.floor(e.atk*0.6):e.atk;
+  const _atk=e.attack?Math.round(e.attack(e.atk)):e.atk;
+  const _prev=e.weakenTurns>0?Math.floor(_atk*0.6):_atk;
   const _wk=e.weakenTurns>0?' <span style="color:#9080ff;font-size:.75em">(weakened)</span>':'';
   document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}</span> in <span style="color:${tc};font-weight:700">${countMoves(movesUntilAttack())}</span>${_wk}`;
   renderTurnTrack(_prev);
@@ -207,7 +220,11 @@ function updateUI(){
   // colossus warn
   const cw=document.getElementById('colossus-warn');
   if(e.colossus){cw.style.display='block';cw.textContent=`⚠️ Heals in ${Math.max(0,e.healThreshold-e.colossusNoHitTurns)} turns without a 4+ match`;}
-  else cw.style.display='none';
+  else{
+    const status=e.status?.()||'';
+    cw.style.display=status?'block':'none';
+    cw.textContent=status;
+  }
 
   // player
   setBar('p-hp-bar','p-hp-v',player.hp,player.maxHp);

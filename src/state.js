@@ -46,7 +46,7 @@ let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 // Each hero owns a wallet, permanent bonuses and a record of completed worlds.
 // A save slot holds one profile: every hero, what is unlocked and the current run.
 // The first slot keeps the original key, so older saves simply become slot 1.
-const LAST_WORLD=5;   // harder versions of old worlds come later
+const LAST_WORLD=8;   // harder versions of old worlds come later
 const SLOT_KEYS=['gc_classes_v1','gc_slot_2','gc_slot_3'];
 const SLOT_CHOICE_KEY='gc_active_slot';
 const DEV_KEY='gc_dev_profile';   // dev mode never touches a real save

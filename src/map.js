@@ -141,7 +141,7 @@ const NODE_LOOKS={
   boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
 };
 function foeTip(foe){
-  return foe.isBoss?regionForWorld(world).tip:foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
+  return foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
 }
 function getNodeTooltip(n){
   const look=NODE_LOOKS[n.type];
@@ -236,17 +236,17 @@ function renderMapSides(region){
   document.getElementById('map-camp').hidden=!!daily;
   document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
-  const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
+  const {hp,atk}=encounterStats(boss.foe,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
-  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${region.boss.name}</h3>
-    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${region.boss.turns} turns</span></p>
-    <p>${region.tip}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
+  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${boss.foe.name}</h3>
+    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${boss.foe.turns} turns</span></p>
+    <p>${foeTip(boss.foe)}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
 function renderMap(){
   if(!mapData)return;
-  const region=regionForWorld(world);
-  document.getElementById('screen-map').dataset.cave=WORLD_ART[world-1];
+  const region=WORLDS[world];
+  document.getElementById('screen-map').dataset.cave=region.cave;
   document.getElementById('world-title').textContent=region.name;
   document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
   renderMapSides(region);
@@ -323,7 +323,7 @@ function travelToNode(id){
     pShield=Math.min(maxShield,pShield+plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
-    buildBoard();startFightCards();renderAll();buildBPList();
+    buildBoard();enemy.onStart?.();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(`${label} Row ${floor}: ${enemy.name}, ${enemy.maxHp} HP`,'sys');
     hurtBefore=runStats.hurt||0;

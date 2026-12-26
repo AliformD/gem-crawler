@@ -63,7 +63,7 @@ const WILD_FOES={
 const FIGHT_LESSONS=[0,2,3,4];
 const STEADY_JOBS=Object.keys(JOB_TYPES).filter(id=>JOB_TYPES[id].steady);
 const foundOn=(id,land)=>WILD_FOES[id]?!!WILD_FOES[id][land]:JOB_TYPES[id].land===land;
-const foeOf=post=>post.foe&&ENEMY_TEMPLATES.find(({id})=>id===post.foe);
+const foeOf=post=>post.foe&&foeById(post.foe);
 const LANDS=['forest','forest','hills','hills','water','plains','plains','ruins'];
 // The Far Wilds open when the Great Hall grows. Their places follow the near ones.
 const FAR_LANDS=['forest','hills','water','plains','ruins','ruins'];
