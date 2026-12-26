@@ -3,6 +3,8 @@
 //  BOARD POWERS
 // ═══════════════════════════════════════════════════════
 const RECOLORS=['R','B','G','Y','P','N'];
+const PICKS_COLOR=new Set(['recolor','inject']);
+const INJECT_SPREAD=.11;
 
 function setPowerTarget(mode){
   selected=null;
@@ -82,7 +84,7 @@ function activateBP(id){
   if((bpCharges[id]||0)<thresh)return;
   setPowerTarget(id);
   const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Choose a gem, then its new color',
-               smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Click center of 3×3 region'};
+               smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Choose a gem, then the color to paint'};
   addLog(hints[id]||'','sys');renderBoard();updateBPUI();
 }
 
@@ -103,8 +105,8 @@ function handleBPTarget(r,c){
     if(dr>3||dc>3){addLog('Too far — max 3 tiles');return;}
     commitPowerTarget();updateBPUI();doSwap(sr,sc,r,c);return;
   }
-  if(mode==='recolor'){
-    if(baseGem(tile)==='W'){addLog("Can't recolor that");return;}
+  if(PICKS_COLOR.has(mode)){
+    if(mode==='recolor'&&baseGem(tile)==='W'){addLog("Can't recolor that");return;}
     // Choosing the same gem again closes the color picker.
     const same=baState.pick?.[0]===r&&baState.pick[1]===c;
     baState.pick=same?null:[r,c];
@@ -118,33 +120,28 @@ function handleBPTarget(r,c){
     addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
     settleAfterPower();return;
   }
-  if(mode==='inject'){
-    const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
-    // Selected gem always changes; each other gem in 3×3 has 11% chance (no stones/bombs/eggs)
-    board[r][c]=col;let placed=1;
-    const cells=[[r,c]];
-    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
-      if(dr===0&&dc===0)continue;
-      const nr=r+dr,nc=c+dc;
-      if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS){
-        const cell=board[nr][nc];
-        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;cells.push([nr,nc]);}
-      }
-    }
-    cardEffect('paint',{cells,color:col});playSound('spell');
-    commitPowerTarget();addLog(`💉 Injected ${placed} ${GEM_ICONS[col]} gem${placed!==1?'s':''}!`,'shape');renderBoard();updateBPUI();checkForDeadBoard();return;
-  }
 }
 
-// Any line the new color makes clears right away, as it does for cards.
-function recolorGem(color){
-  if(resolving||transitioning||baState.mode!=='recolor'||!baState.pick)return;
-  const [r,c]=baState.pick;
+// Recolor changes the chosen gem. Inject also has a small chance to paint each
+// gem around it. Any line the new color makes clears right away, as for cards.
+function paintPicked(color){
+  const {mode,pick}=baState;
+  if(resolving||transitioning||!pick||!PICKS_COLOR.has(mode))return;
+  const [r,c]=pick;
   if(!RECOLORS.includes(color)||color===baseGem(board[r][c]))return;
-  board[r][c]=color;
-  cardEffect('paint',{cells:[[r,c]],color});playSound('spell');
+  const cells=[[r,c]];
+  if(mode==='inject'){
+    for(let nr=Math.max(0,r-1);nr<=Math.min(ROWS-1,r+1);nr++)for(let nc=Math.max(0,c-1);nc<=Math.min(COLS-1,c+1);nc++){
+      if(nr===r&&nc===c)continue;
+      const cell=board[nr][nc];
+      if(cell!=='S'&&cell!=='K'&&typeof cell==='string'&&Math.random()<INJECT_SPREAD)cells.push([nr,nc]);
+    }
+  }
+  for(const [nr,nc] of cells)board[nr][nc]=color;
+  cardEffect('paint',{cells,color});playSound('spell');
   commitPowerTarget();
-  addLog(`🎨 Recolored to ${GEM_ICONS[color]}!`,'sys');
+  if(mode==='inject')addLog(`💉 Injected ${cells.length} ${GEM_ICONS[color]} gem${cells.length!==1?'s':''}!`,'shape');
+  else addLog(`🎨 Recolored to ${GEM_ICONS[color]}!`,'sys');
   return settleAfterPower();
 }
 

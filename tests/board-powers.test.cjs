@@ -52,9 +52,9 @@ for(const mode of ['extend','inject','recolor']){
     }
     assert.equal(ctx.bpCharges[mode],charge);
     ctx.clickGem(1,1);
-    if(mode==='recolor'){
-      assert.equal(ctx.bpCharges.recolor,charge);
-      ctx.recolorGem('P');
+    if(mode!=='extend'){
+      assert.equal(ctx.bpCharges[mode],charge);
+      ctx.paintPicked('P');
       assert.equal(ctx.board[1][1],'P');
     }
     if(mode==='extend')assert.deepEqual(ctx.swaps,[[1,0,1,1]]);
@@ -66,22 +66,37 @@ for(const mode of ['extend','inject','recolor']){
 
 test('Recolor paints the color the player picks and lets lines clear',()=>{
   const ctx=fixture();
-  ctx.recolorGem('N');   // nothing is chosen yet
+  ctx.paintPicked('N');   // nothing is chosen yet
   ctx.activateBP('recolor');
   ctx.clickGem(0,2);
-  ctx.recolorGem('B');   // already blue
-  ctx.recolorGem('S');   // not a color
+  ctx.paintPicked('B');   // already blue
+  ctx.paintPicked('S');   // not a color
   assert.equal(ctx.bpCharges.recolor,5);
   ctx.clickGem(0,2);     // the same gem closes the picker
   assert.equal(ctx.baState.pick,null);
-  ctx.recolorGem('R');
+  ctx.paintPicked('R');
   assert.equal(ctx.board[0][2],'B');
   ctx.clickGem(0,2);
-  ctx.recolorGem('R');
+  ctx.paintPicked('R');
   assert.deepEqual(ctx.board[0],['R','R','R']);
   assert.equal(ctx.settled,1);
   assert.equal(ctx.bpCharges.recolor,0);
   assert.equal(ctx.baState.mode,null);
+});
+
+test('Inject paints the picked color around the gem but never hazards',()=>{
+  for(const [roll,row0] of [[0,['K','S','P']],[.5,['K','S','B']]]){
+    const ctx=fixture();
+    ctx.board[0]=['K','S','B'];
+    ctx.Math=Object.create(Math,{random:{value:()=>roll}});
+    ctx.activateBP('inject');
+    ctx.clickGem(1,1);
+    ctx.paintPicked('P');
+    assert.deepEqual(ctx.board[0],row0);
+    assert.deepEqual(ctx.board[1],roll?['B','P','R']:['P','P','P']);
+    assert.equal(ctx.settled,1);
+    assert.equal(ctx.bpCharges.inject,0);
+  }
 });
 
 test('switching powers clears an extended swap source and charges only the used power',()=>{

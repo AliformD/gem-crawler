@@ -64,6 +64,7 @@ function renderBoard(){
       }
     }
     if(baState.pick?.[0]===r&&baState.pick[1]===c)g.classList.add('recolor-target');
+    else if(baState.pick&&baState.mode==='inject'&&Math.abs(baState.pick[0]-r)<2&&Math.abs(baState.pick[1]-c)<2&&typeof t==='string'&&t!=='S'&&t!=='K')g.classList.add('inject-near');
     g.onclick=()=>clickGem(r,c);
     el.appendChild(g);
   }
@@ -83,16 +84,18 @@ function showColorPicker(el,r,c){
     choice.innerHTML=`<span class="gem" data-t="${color}" aria-hidden="true">${GEM_ICONS[color]}</span>${tileNames[color]}`;
     choice.onclick=()=>{
       el.focus({preventScroll:true});   // the button is about to disappear
-      recolorGem(color);
+      paintPicked(color);
     };
     picker.append(choice);
   }
   el.append(picker);
   const gem=document.getElementById(`cell-${r}-${c}`);
   const left=gem.offsetLeft+gem.offsetWidth/2-picker.offsetWidth/2;
-  const above=gem.offsetTop-picker.offsetHeight-8;
+  // Inject may also paint the gems around, so keep those in view.
+  const gap=8+(baState.mode==='inject'?gem.offsetHeight:0);
+  const above=gem.offsetTop-picker.offsetHeight-gap;
   picker.style.left=Math.max(4,Math.min(left,el.clientWidth-picker.offsetWidth-4))+'px';
-  picker.style.top=(above>=4?above:gem.offsetTop+gem.offsetHeight+8)+'px';
+  picker.style.top=(above>=4?above:gem.offsetTop+gem.offsetHeight+gap)+'px';
   picker.querySelector('button:enabled').focus({preventScroll:true});
 }
 
