@@ -445,3 +445,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
   box-shadow:0 0 0 6px #070719,0 0 14px 6px #ffe0ab
 }
 .board:focus-visible .cursor.sel{outline-color:#ffce4c}
+
+/* Marks on gems and covers on squares. Each world styles its own in its world-N.css. */
+.gem-mark,.gem-cover{position:absolute;inset:0;pointer-events:none;border-radius:inherit;font-style:normal;z-index:4}
+.gem.held{cursor:not-allowed}

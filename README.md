@@ -16,6 +16,7 @@ From the repository root, run `python -m http.server 8765` and open http://local
 
 - `src/` contains classic JavaScript scripts loaded in order by index.html. Cards live in `cards.js`, saves in `state.js` and `saves.js`, choice screens in `screens.js`.
 - `styles/game.css`: base presentation. The other stylesheets cover the HUD, scenery and effects.
+- `src/worlds/`: one file per world with its enemies and boss. [docs/worlds.md](docs/worlds.md) explains how to add to one.
 - `docs/ROADMAP.md`: agreed goals and dependency order.
 - Keep the archived original unchanged. Keep refactoring, bug fixes, visual changes and tuning separate. Test before merging.
 
@@ -49,9 +50,10 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Hover over a gem, or press and hold it on a touch screen, to see what it does. Relics, talents and powers explain themselves the same way.
 - The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
 - Enemies drop items for your bag. Using one never costs a move. Strong enemies always drop an item, and rarely a card nobody else has.
+- An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. Food, wood, stone, ore and hides build and feed the village.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
 - 41 achievements each unlock a card (`src/earned-cards.js`). It can then turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
@@ -79,6 +81,7 @@ python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_controller.py
 python tests/browser_village.py
+python tests/browser_storage.py
 python tests/browser_music.py
 python tests/browser_recolor.py
 python tests/browser_seed.py

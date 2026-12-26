@@ -8,7 +8,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 async function play(seed, cls, o) {
@@ -142,12 +142,12 @@ async function play(seed, cls, o) {
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         const a = board[r][c];
-        if (!mvb(a)) continue;
+        if (!mvb(a) || isHeld(r, c)) continue;
         for (const [dr, dc] of steps) {
           const y = r + dr,
             x = c + dc,
             b = board[y]?.[x];
-          if (!mvb(b) || a === b) continue;
+          if (!mvb(b) || a === b || isHeld(y, x)) continue;
           board[r][c] = b;
           board[y][x] = a;
           const [s1, l1] = val(r, c),
@@ -166,7 +166,20 @@ async function play(seed, cls, o) {
       }
     return mv;
   }
+  // Elixirs wait for a move that clears their color during a good combo.
+  function useElixirs([r, c, y, x]) {
+    [board[r][c], board[y][x]] = [board[y][x], board[r][c]];
+    const colors = findTriggeredGroups(new Set([r + ',' + c, y + ',' + x])).map((group) => group.color);
+    [board[r][c], board[y][x]] = [board[y][x], board[r][c]];
+    for (const id of new Set(bag)) {
+      if (!colors.includes(ITEMS[id].color) || !ITEMS[id].can()) continue;
+      dropItem(id);
+      ITEMS[id].use();
+      elixirsUsed++;
+    }
+  }
   const casts = {};
+  let elixirsUsed = 0;
   // Where to aim: try the places and keep the one that lines up the most gems.
   function aimFor(card) {
     const v = cardValue(card);
@@ -317,7 +330,10 @@ async function play(seed, cls, o) {
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards,
       gems0 = campGems();
-    startGame(cls, o.world);
+    // The bot takes everything from the storage that fits.
+    const pack = freshStore();
+    packAll(structuredClone(store()), pack);
+    startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
     let maxCombo = 0,
       acts = 0,
@@ -339,7 +355,7 @@ async function play(seed, cls, o) {
       if (o.camp === false) return;
       if (currentNodeId !== null && mapData.nodes[currentNodeId].layer > campRow) {
         campRow = mapData.nodes[currentNodeId].layer;
-        campStep();
+        passRow();
       }
       const place = camp();
       const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
@@ -360,8 +376,8 @@ async function play(seed, cls, o) {
       order('boostR');
       order('plate');
       order('coat');
-      if (bag.length < BAG_SIZE) order('ink');
-      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!deck.some((c) => c.id === id)) order(id);
+      if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
+      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
       for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
       if (place.food < 6) order('farm');
       const value = ({ kind, amount, chance = 1 }) =>
@@ -477,7 +493,7 @@ async function play(seed, cls, o) {
           }
           for (const id of bag.slice()) {
             const it = ITEMS[id];
-            if (!it.use || (it.can && !it.can())) continue;
+            if (!it.use || it.color || (it.can && !it.can())) continue;
             if (it.where === 'any' && player.hp > player.maxHp * 0.65) continue;
             if (it.where === 'fight' && (id === 'smoke' ? enemy.timer > 1 : combo < 2)) continue;
             dropItem(id);
@@ -487,6 +503,7 @@ async function play(seed, cls, o) {
           if (transitioning || enemy.hp <= 0) break;
           const mv = choose();
           if (!mv) break;
+          if (combo >= 2) useElixirs(mv);
           await doSwap(...mv);
           maxCombo = Math.max(maxCombo, combo);
           a++;
@@ -578,7 +595,7 @@ async function play(seed, cls, o) {
       }
     if (o.stop && boss[o.stop]) break;
   }
-  return { seed, cls, policy: o.policy, boss, runs, casts, shuf };
+  return { seed, cls, policy: o.policy, boss, runs, casts, shuf, elixirs: elixirsUsed };
 }
 const ctxOf = () => ({
   document: { getElementById: () => ({ addEventListener() {} }) },

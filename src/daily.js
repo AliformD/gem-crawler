@@ -7,7 +7,7 @@
 // the village, new heroes and new worlds stay out of it.
 //
 // Test bots win a bit under half of their daily runs with these levels.
-const DAILY_LEVEL=[7,13,28,31,47];   // upgrade levels, by world
+const DAILY_LEVEL=[5,10,13,19,21,28,33,36];   // upgrade levels, by world
 const DAILY_SHARE={atk:1,hp:1,lvlhp:.6,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
 
 const twoDigits=value=>String(value).padStart(2,'0');
@@ -19,8 +19,9 @@ function dayName(day){
 function dailyPlan(day=today()){
   const [year,month,date]=day.split('-').map(Number);
   const number=Date.UTC(year,month-1,date)/864e5;   // days since 1970
+  // The extra step every 24 days lets each hero visit all 8 worlds.
   const heroes=Object.keys(CLASSES);
-  return {day,hero:heroes[number%heroes.length],world:number%LAST_WORLD+1,seed:`daily ${day}`};
+  return {day,hero:heroes[number%heroes.length],world:(number+Math.floor(number/24))%LAST_WORLD+1,seed:`daily ${day}`};
 }
 function dailyUpgrades(number){
   return Object.fromEntries(Object.entries(DAILY_SHARE).map(([id,share])=>[id,Math.round(DAILY_LEVEL[number-1]*share)]));

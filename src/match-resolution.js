@@ -28,7 +28,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const cells=uniqueCells(groups);
   const wildOrigins=cells.filter(([r,c])=>baseGem(board[r][c])==='W');
   const charged=cells.filter(([r,c])=>isCharged(board[r][c])).length;
-  for(const group of groups)group.charged=group.cells.filter(([r,c])=>board[r][c]==='r').length;
+  for(const group of groups)group.charged=group.cells.filter(([r,c])=>isCharged(board[r][c])&&baseGem(board[r][c])==='R').length;
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
   for(const {color,cells:shape} of groups)tally[color]=(tally[color]||0)+shape.length;
@@ -36,7 +36,7 @@ async function resolveMatches(groups, cascadeDepth=0){
 
   const whiteBreakRows=new Map();
   for(const group of groups){
-    if(group.color==='N'&&group.cells.length>=4){
+    if(breaksRow(group)){
       for(const [row,col] of group.cells){
         if(!whiteBreakRows.has(row))whiteBreakRows.set(row,new Set());
         whiteBreakRows.get(row).add(col);
@@ -63,6 +63,8 @@ async function resolveMatches(groups, cascadeDepth=0){
   if(typeof playClearEffects==='function')playClearEffects(groups,cascadeDepth);
   if(typeof matchEffect==='function')matchEffect(groups,comboBefore);
 
+  wave={cells:[],marks:{}};
+  clearPieces(cells);
   // Animate clear
   const el=document.getElementById('board');
   for(const[r,c]of cells){
@@ -70,19 +72,23 @@ async function resolveMatches(groups, cascadeDepth=0){
     if(g)g.classList.add('clearing');
     board[r][c]=null;
   }
-  // NEW EGG MECHANIC: decrement counters of eggs adjacent to cleared cells
+  // Clearing gems beside a special tile, such as an egg, lowers its counter.
   const _eggsSeen=new Set();
   const _eggsToRemove=[];
+  const cracked={};   // how many of each kind
   const brokenStones=[];   // the Brittle Stone card
   for(const[r,c]of cells){
     for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
       const nk=`${nr},${nc}`;
       if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&!_eggsSeen.has(nk)){
         const cell=board[nr][nc];
-        if(typeof cell==='object'&&cell?.special==='egg'){
+        if(typeof cell==='object'&&cell?.counter!==undefined){
           _eggsSeen.add(nk);
           cell.counter--;
-          if(cell.counter<=0)_eggsToRemove.push([nr,nc]);
+          if(cell.counter<=0){
+            _eggsToRemove.push([nr,nc]);
+            cracked[cell.special]=(cracked[cell.special]||0)+1;
+          }
         }else if(cell==='S'&&lasting.brittle){
           _eggsSeen.add(nk);
           brokenStones.push([nr,nc]);
@@ -102,12 +108,7 @@ async function resolveMatches(groups, cascadeDepth=0){
     board[r2][c2]=null;
   }
   await sleep(350);
-  if(_eggsToRemove.length){
-    playSound('egg');
-    dealEnemyDmg(_eggsToRemove.length*5);
-    addLog(`🥚 ${_eggsToRemove.length} egg(s) cracked! Dragon -${_eggsToRemove.length*5} HP!`,'shape');
-    floatTxt(`-${_eggsToRemove.length*5} HP`,'#f5c842');
-  }
+  for(const [kind,count] of Object.entries(cracked))TILES[kind].cracked?.(count);
 
   if(brokenStones.length){
     const damage=brokenStones.length*lasting.brittle.value;
@@ -150,6 +151,12 @@ async function resolveMatches(groups, cascadeDepth=0){
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged);
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
+  if(enemy?.onClear){
+    await enemy.onClear({tally:allTally,groups,...wave});
+    updateUI();
+    checkEnemyDead();
+    if(transitioning)return;
+  }
   await settleBoard(cascadeDepth+1);
 }
 
@@ -192,6 +199,7 @@ function sweepRow(row,origins,wildOrigins,bombs=[]){
         const color=baseGem(t);
         if(color==='W')wildOrigins.push([row,c]);
         tally[color]=(tally[color]||0)+1;
+        clearPieces([[row,c]]);
         el.children[row*COLS+c]?.classList.add('sweeping');
         board[row][c]=null;
       }

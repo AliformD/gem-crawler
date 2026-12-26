@@ -4,10 +4,7 @@
   display:block;aspect-ratio:1;border-radius:50%;
   background:var(--foes) 0 0/400% 400% no-repeat;
 }
-[data-enemy=tide_queen],[data-enemy=flood_wight]{filter:hue-rotate(-60deg) saturate(1.35)}
-[data-enemy=basalt_king],[data-enemy=crag_troll]{filter:sepia(.55) contrast(1.15)}
-[data-enemy=briar_wyrm],[data-enemy=thorn_orc]{filter:hue-rotate(95deg)}
-[data-enemy=lantern_rat]{filter:sepia(.85) saturate(2)}
+.foe-face.own,#e-art.illustrated.own{background-image:var(--face);background-size:cover}
 
 .overlay{
   --scene:#ffd98c;

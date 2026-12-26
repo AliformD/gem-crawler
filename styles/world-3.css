@@ -1,0 +1,37 @@
+/* Pictures and looks for World 3. See docs/worlds.md for the line each picture needs. */
+[data-enemy=shore_crab]{--face:url(foes/shore_crab.webp)}
+[data-enemy=pufferfish]{--face:url(foes/pufferfish.webp)}
+[data-enemy=moon_jelly]{--face:url(foes/moon_jelly.webp)}
+[data-enemy=old_turtle]{--face:url(foes/old_turtle.webp)}
+[data-enemy=piranhas]{--face:url(foes/piranhas.webp)}
+[data-enemy=ink_octopus]{--face:url(foes/ink_octopus.webp)}
+[data-enemy=storm_eel]{--face:url(foes/storm_eel.webp)}
+[data-enemy=mantis_shrimp]{--face:url(foes/mantis_shrimp.webp)}
+[data-enemy=siren]{--face:url(foes/siren.webp)}
+[data-enemy=reef_shark]{--face:url(foes/reef_shark.webp)}
+[data-enemy=tide_queen]{--face:url(foes/tide_queen.webp)}
+
+/* A small ring of poison threads around a stung gem. */
+.gem[data-mark=sea_stinger] .gem-mark{
+  border:max(2px,calc(var(--gs)*.07)) dotted #ff8df0;
+  background:radial-gradient(circle at 78% 22%,#ffd9fb 0 9%,#c13fd8 10% 19%,transparent 20%);
+  box-shadow:inset 0 0 calc(var(--gs)*.2) #d43fe0
+}
+/* Ink hides the gem completely. */
+.gem[data-cover=sea_ink] .gem-cover{
+  inset:-2px;
+  background:radial-gradient(circle at 32% 28%,#6f5a96 0 5%,transparent 6%),radial-gradient(circle at 62% 66%,#3a2a5e 0 14%,transparent 34%),#0d0818;
+  box-shadow:inset 0 0 calc(var(--gs)*.22) #000,0 0 calc(var(--gs)*.12) #0d0818
+}
+.gem[data-cover=sea_spark] .gem-cover{
+  border:max(2px,calc(var(--gs)*.06)) solid #7ff3ff;
+  background:linear-gradient(115deg,transparent 42%,#e6fdff 47% 51%,transparent 56%);
+  box-shadow:inset 0 0 calc(var(--gs)*.25) #28c8ff,0 0 calc(var(--gs)*.2) #28c8ff;
+  animation:sea-spark 1.1s steps(2) infinite
+}
+@keyframes sea-spark{50%{opacity:.55}}
+/* The squares touch, so the water reads as one pool. */
+.gem[data-cover=sea_tide] .gem-cover{
+  inset:-4px;border-radius:0;
+  background:#1c86f05c
+}

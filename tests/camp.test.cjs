@@ -9,13 +9,13 @@ function fixture(){
   const noop=()=>{};
   const element=()=>({style:{},dataset:{},classList:{contains:()=>false},addEventListener:noop,append:noop});
   const elements={};
-  const context=vm.createContext({
+  const context=vm.createContext({ART:{},
     document:{getElementById:id=>elements[id]??=element(),createElement:element},structuredClone,
     localStorage:{getItem:()=>null,setItem:noop},shuffle:items=>items.slice(),toasts:[],
     addLog:noop,logLines:[],playSound:noop,toast:(icon,title,text)=>context.toasts.push(text),announceHero:noop,art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','gem-effects','bag','camp','career','saves','run'])
+  for(const file of ['seed','daily','data','state','map','cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;
@@ -70,16 +70,17 @@ test('a spot can need a skill, a rank or a second pair of hands',()=>{
 
 test('shards from village work follow the runs in which the work was done',()=>{
   const {run}=fixture();
-  const start=`mine=put('old_mine',[{kind:'shards',amount:16}],{crew:[1,2]});gcMeta.shards=shardChange=0;runShardPay=.0625;`;
+  const start=`mine=put('old_mine',[{kind:'shards',amount:16}],{crew:[1,2]});store().shards=gcMeta.shards=0;runShardPay=.0625;`;
   run(board+'let mine;add({mining:1});Math.random=()=>.99;camp().food=50;'+start+'steps(1)');
   const rows=run('mine.rows'),gain=run("mine.plan.gains.find(gain=>gain.kind==='shards').amount");
   assert.ok(rows>1);
   // The last row happens in a run that pays in full.
   run(`steps(${rows-2});runShardPay=1;steps(1)`);
-  assert.equal(run('gcMeta.shards'),Math.floor(gain*(1+(rows-1)*.0625)/rows));
+  assert.equal(run('Math.floor(store().shards)'),Math.floor(gain*(1+(rows-1)*.0625)/rows));
+  assert.equal(run('gcMeta.shards'),0,'the hero gets them when they are packed');
   // Work from an older save has no record, so it counts at the current rate.
   run(start+`camp().food=50;for(const w of camp().workers){w.energy=9;w.hurt=0;}steps(1);delete mine.worth;runShardPay=1;steps(${rows-1})`);
-  assert.equal(run('gcMeta.shards'),gain);
+  assert.equal(run('store().shards'),gain);
 });
 
 test('tired workers eat to recover, and rest faster at the inn',()=>{
@@ -117,15 +118,16 @@ test('a building needs goods and a builder, and refunds both before work starts'
   assert.equal(run(`buildingLevel('hall')`),2,'the village outlives the run');
 });
 
-test('gear is paid for once, helps this run and has a limit',()=>{
+test('gear is paid for once, waits in the storage and has a limit',()=>{
   const {run}=fixture();
   run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=9;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
   assert.equal(run(`make('prospector','boostR')`),true);
-  assert.equal(run('[metaAtk,camp().gems.R].join()'),'1,22');
+  assert.equal(run('[metaAtk,storedGear("R"),camp().gems.R].join()'),'0,1,22');
   run(`make('prospector','boostR')`);
   assert.equal(run(`make('prospector','boostR')`),false,'two at most');
   run(`make('smithy','plate');make('tannery','coat')`);
-  assert.equal(run('[plateShield(),player.maxHp].join()'),'8,110');
+  run('unpack(structuredClone(store()))');
+  assert.equal(run('[metaAtk,plateShield(),player.maxHp,store().gear.length].join()'),'2,8,110,0');
   run(`resetRun('warlord')`);
   assert.equal(run('[metaAtk,plateShield()].join()'),'0,0');
 });
@@ -256,15 +258,41 @@ test('a fight where everyone gets hurt pays nothing',()=>{
   const {run}=fixture();
   run(board+`const f=add({fighting:1});camp().food=20;put('rare_foe',[{kind:'gold',amount:20},{kind:'loot',amount:1,chance:.5}],{foe:'goblin'});placeWorker(f,'rare_foe');Math.random=()=>0`);
   assert.match(run('steps(3)'),/Mora lost the fight: Rare Goblin Scout\. Mora got hurt/);
-  assert.equal(run('[player.gold,bag.length,workerById(f).hurt>0].join()'),'0,0,true');
+  assert.equal(run('[store().gold,store().items.length,workerById(f).hurt>0].join()'),'0,0,true');
 });
 
 test('a beaten rare enemy can drop its own card',()=>{
   const {run}=fixture();
-  assert.equal(run(`deck=[];payOut({kind:'card',amount:1},0,ENEMY_TEMPLATES.find(({id})=>id==='goblin'));deck[0].id`),'ambush');
+  assert.equal(run(`payOut({kind:'card',amount:1},0,foeById('goblin'));store().cards[0].id`),'ambush');
 });
 
 test('a village without a fighter finds one next',()=>{
   const {run}=fixture();
   assert.equal(run('newWorker().skills.fighting>0'),true);
+});
+
+test('an old world needs more rows for each step of village time',()=>{
+  const {run}=fixture();
+  run(board+`const rows=count=>{while(count--){currentNodeId=(currentNodeId??-1)+1;campArrive();}};
+    const visit=(best,number)=>{gcMeta.bestWorld=best;world=number;currentNodeId=null;campRow=-1;};
+    const send=()=>{put('forest',[{kind:'wood',amount:4}]);workerById(1).energy=5;placeWorker(1,'forest');camp().wood=0;};`);
+  run('visit(0,1);send();rows(2)');
+  assert.equal(run('camp().wood'),5,'the first world is not slower');
+  run('visit(2,3);send();rows(2)');
+  assert.equal(run('camp().wood'),5,'the newest world is not slower');
+  run('visit(2,1);send()');
+  assert.equal(run('mapRows(2)'),6);
+  run('rows(5)');
+  assert.equal(run('[camp().wood,mapRows(1)].join()'),'0,1');
+  run('rows(1)');
+  assert.equal(run('camp().wood'),5);
+});
+
+test('rows left over from an old world count in the next run, but give no free steps',()=>{
+  const {run}=fixture();
+  run(board+`gcMeta.bestWorld=4;world=1;put('forest',[{kind:'wood',amount:4}]);placeWorker(1,'forest');
+    for(let i=0;i<4;i++)passRow();resetRun('warlord');`);
+  assert.equal(run('camp().passed'),4);
+  run(`mapData={nodes:[]};world=5;passRow()`);
+  assert.equal(run(`[postByKey('forest').left,camp().passed].join()`),'1,0');
 });

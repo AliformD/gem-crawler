@@ -1,0 +1,32 @@
+/* Pictures and looks for World 2. See docs/worlds.md for the line each picture needs. */
+[data-enemy=ember_newt]{--face:url(foes/ember_newt.webp)}
+[data-enemy=lava_crab]{--face:url(foes/lava_crab.webp)}
+[data-enemy=cinder_finch]{--face:url(foes/cinder_finch.webp)}
+[data-enemy=ash_iguana]{--face:url(foes/ash_iguana.webp)}
+[data-enemy=cinder_imp]{--face:url(foes/cinder_imp.webp)}
+[data-enemy=hell_hound]{--face:url(foes/hell_hound.webp)}
+[data-enemy=magma_golem]{--face:url(foes/magma_golem.webp)}
+[data-enemy=phoenix]{--face:url(foes/phoenix.webp)}
+[data-enemy=fire_genie]{--face:url(foes/fire_genie.webp)}
+[data-enemy=forge_giant]{--face:url(foes/forge_giant.webp)}
+[data-enemy=basalt_king]{--face:url(foes/basalt_king.webp)}
+[data-cave=world-2]{--art:url(caves/world-2.webp)}
+
+/* A burning gem: flames lick up from below and its edge glows. */
+.gem[data-mark=burning] .gem-mark{
+  inset:-2px;
+  background:
+    radial-gradient(38% 58% at 24% 100%,#ffd34a 0 30%,#ff7a14d9 55%,transparent 72%),
+    radial-gradient(38% 74% at 54% 102%,#ffe27a 0 26%,#ff6a10d9 56%,transparent 74%),
+    radial-gradient(34% 50% at 82% 100%,#ffd34a 0 30%,#ff5a0cd9 55%,transparent 72%);
+  box-shadow:inset 0 0 0 2px #ff8a1c,0 0 9px 1px #ff5a10c0;
+  animation:gem-burns 1.1s ease-in-out infinite alternate;
+}
+@keyframes gem-burns{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
+/* Lava lies over the lower squares. The gem on it stays easy to read. */
+.gem[data-cover=lava] .gem-cover{
+  inset:-3px;border-radius:3px;
+  background:linear-gradient(#ff7a1c26,#ff4a0a99),radial-gradient(70% 34% at 50% 100%,#ffc04a,transparent);
+  box-shadow:inset 0 -5px 8px #ffb02c99,inset 0 0 0 1px #ff6a1480;
+}
+.low-graphics .gem-mark,.reduce-motion .gem-mark{animation:none}

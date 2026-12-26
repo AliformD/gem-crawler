@@ -5,9 +5,6 @@
 // A run is saved every time the map opens. Leaving during a fight brings the
 // player back to the map just before that fight.
 const allRelics=()=>[...RELIC_POOL,...expeditionRelics];
-function foeById(id){
-  return [...ENEMY_TEMPLATES,...roamingEnemies,...regions.map(region=>region.boss)].find(foe=>foe.id===id);
-}
 
 function saveRun(){
   countGold();

@@ -9,6 +9,7 @@ function clickGem(r,c){
   const t=board[r][c];
   const carry=t==='K'&&canMoveBomb();
   if(t==='S'||t==='K'&&!carry||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
+  if(isHeld(r,c)){shakeGem(r,c);addLog('This gem is held in place.');return;}
   if(enemy.mageShield&&!enemy.mageShieldOpen&&t==='S')return;
 
   if(!selected){selected=[r,c];renderBoard();updateUI();return;}
@@ -55,10 +56,15 @@ async function doSwap(r1,c1,r2,c2){
     floatTxt(`+${paid} 💎`,'#b06ef3');updateShardUI();
   }
   try { await resolveMatches(groups); } catch(e){ console.error('resolveMatches:',e); }
+  endGemBoosts();
   // ALWAYS clear resolving — never leave the game locked
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }
   checkEggClusters();
+  if(!transitioning&&enemy.onMove){
+    await enemy.onMove();
+    renderBoard();updateUI();checkEnemyDead();
+  }
   if(transitioning)return;
   if(movesLeft<=0){
     resolving=true;

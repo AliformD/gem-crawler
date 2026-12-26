@@ -14,13 +14,26 @@ const ITEMS={
   hpot:{name:'Health Potion',sale:12,cost:22,where:'any',desc:()=>'Heal 40 health.',can:missingHealth,use:()=>talentHeal(40)},
   spark_dust:{name:'Spark Dust',sale:5,cost:10,where:'fight',desc:()=>`Add ${sparkAmount()} to your combo. Grows at levels 6 and 12.`,use:()=>addCombo(sparkAmount())},
   storm_vial:{name:'Storm Vial',sale:12,cost:24,where:'fight',desc:()=>'Add 1.5 to your combo.',use:()=>addCombo(1.5)},
-  smoke:{name:'Smoke Bomb',sale:10,cost:20,where:'fight',desc:()=>'The enemy waits 1 more turn. Once per attack.',can:()=>!enemy.delayed,use:()=>delayEnemy()},
+  smoke:{name:'Smoke Bomb',sale:10,cost:20,where:'fight',desc:()=>'The enemy waits 1 more turn. Once per attack.',can:()=>!enemy.delayed,why:'Already delayed',use:()=>delayEnemy()},
   tooth:{name:'Cave Tooth',sale:9,desc:()=>'Worth 9 gold in a shop.'},
   idol:{name:'Old Idol',sale:20,desc:()=>'Worth 20 gold in a shop.'},
   goblet:{name:'Jeweled Goblet',sale:36,desc:()=>'Worth 36 gold in a shop.'},
   ink:{name:'Arcane Ink',sale:20,cost:42,desc:()=>'Raises the rank of a card at a campsite.'}
 };
+// Each elixir makes one color stronger for the next match and all that falls after it.
+const ELIXIRS={
+  ruby_elixir:['Ruby Elixir','R','Red gems deal double damage'],
+  sapphire_elixir:['Sapphire Elixir','B','Blue gems give double mana'],
+  emerald_elixir:['Emerald Elixir','G','Green gems heal double'],
+  topaz_elixir:['Topaz Elixir','Y','Yellow gems give double gold'],
+  amethyst_elixir:['Amethyst Elixir','P','Purple gems give double XP'],
+  diamond_elixir:['Diamond Elixir','N','3 white gems are enough to clear a row']
+};
+for(const [id,[name,color,effect]] of Object.entries(ELIXIRS))ITEMS[id]={name,color,sale:9,cost:24,where:'fight',
+  desc:()=>`${effect} in your next match and its cascades.`,can:()=>!gemBoosts.has(color),why:'Already active',use:()=>boostGems(color)};
 for(const [id,item] of Object.entries(ITEMS))item.id=id;
+
+const activeElixirs=()=>Object.values(ITEMS).filter(item=>gemBoosts.has(item.color));
 
 let bag=[];
 const holding=id=>bag.filter(item=>item===id).length;
@@ -44,7 +57,7 @@ function itemBlocked(id){
   if(!item.use)return id==='ink'?'Use it at a campsite':'Sell it in a shop';
   if(fighting&&(resolving||transitioning))return 'Wait for the gems to settle';
   if(item.where==='fight'&&!fighting)return 'Only works in a fight';
-  if(item.can&&!item.can())return item.where==='any'?'You are at full health':'Already delayed';
+  if(item.can&&!item.can())return item.why||'You are at full health';
   return '';
 }
 function applyItem(id){
@@ -63,17 +76,17 @@ function applyItem(id){
 // Weighted tables: [item, weight]. Strong enemies always drop something and
 // each kind favors its own item.
 const DROP_CHANCE=.4;
-const COMMON_LOOT=[['herb',46],['spark_dust',26],['tooth',22],['ink',6]];
-const STRONG_LOOT=[['tonic',22],['storm_vial',18],['idol',20],['goblet',8],['smoke',10],['ink',22]];
+const elixirLoot=weight=>Object.keys(ELIXIRS).map(id=>[id,weight]);
+const COMMON_LOOT=[['herb',46],['spark_dust',26],['tooth',22],['ink',6],...elixirLoot(2)];
+const STRONG_LOOT=[['tonic',22],['storm_vial',18],['idol',20],['goblet',8],['smoke',10],['ink',22],...elixirLoot(3)];
 const CARD_DROP=.12;
 const FAVORITE_LOOT={
   goblin:'goblet',bat:'storm_vial',guardian:'idol',mage:'ink',lizard:'tonic',fish:'storm_vial',orc:'idol',
-  witch:'ink',colossus:'goblet',vampire:'tonic',petrifier:'idol',flood_wight:'smoke',thorn_orc:'tonic'
+  witch:'ink',colossus:'goblet',vampire:'tonic',petrifier:'idol'
 };
 const RARE_CARDS={
   goblin:'ambush',bat:'echo_screech',guardian:'guardian_wall',mage:'bone_ward',lizard:'lizard_brew',fish:'deep_gulp',
-  orc:'rampage',witch:'witch_brew',colossus:'colossus_fist',vampire:'crimson_feast',petrifier:'petrify',
-  flood_wight:'deep_gulp',thorn_orc:'rampage'
+  orc:'rampage',witch:'witch_brew',colossus:'colossus_fist',vampire:'crimson_feast',petrifier:'petrify'
 };
 function pickWeighted(table){
   let roll=chance()*table.reduce((sum,[,weight])=>sum+weight,0);

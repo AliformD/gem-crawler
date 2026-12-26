@@ -1,5 +1,93 @@
 # Seeded combat study
 
+## Eight worlds together
+
+Campaigns with the village, storage, slower village time, campfires and elixirs all in one build. Each cell is the median run in which a boss first falls.
+
+Bosses 1 and 2, up to 26 runs. A hero who never wins counts as later than run 26.
+
+| Strength of World 1 and 2 | Seeds | Heroes | Boss 1 | Boss 2 | Never beat boss 2 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1.7 and 2.55, before | 61 to 72 | 144 | 7 | 23 | 54 |
+| 1.55 and 1.7, now | 71 to 82 | 144 | 6 | 14 | 9 |
+
+All worlds with the strengths they have now (1.55, 1.7, 1.9, 1.9, 1.45, 1.3, 1.15, 0.9), seeds 73 and 74, 24 heroes, up to 120 runs:
+
+| Boss | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Median run | 6 | 14 | 23 | 32 | 44.5 | 60.5 | 78 | 95 |
+
+The strength number falls in later worlds because health also grows by 1.32 and attack by 1.17 with every world. The total still rises each time. With the old strengths, boss 3 fell on run 45 and most heroes never beat boss 5 in 110 runs (seeds 71 and 72).
+
+Daily runs, careful bot, 144 runs for each world at the levels in `src/daily.js`:
+
+| World | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Upgrade level | 5 | 10 | 13 | 19 | 21 | 28 | 33 | 36 |
+| Won | 40% | 48% | 52% | 52% | 40% | 47% | 46% | 50% |
+
+The bots do not aim at coffins, lava, vines or the black hole, so a player who does should win a little sooner. The tables further down were measured with older strengths.
+
+## Does an old world speed up the village?
+
+Goods (food, wood, stone, ore, hides and colored gems) per minute with a full village: 10 workers, level 5 hall. Six heroes, 4 seeds and 4 runs each, 96 runs per number. Minutes are counted as in the next section.
+
+| Newest world | Upgrades | Old world | Old world, before | Old world, now | Newest world |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 2 | 20 | World 1 | 38.3 | 19.1 | 23.5 |
+| 3 | 28 | World 1 | 43.8 | 14.4 | 20.2 |
+| 3 | 28 | World 2 | 26.2 | 14.4 | 20.2 |
+| 5 | 60 | World 1 | 60.5 | 9.9 | 23.3 |
+| 5 | 60 | World 4 | 24.9 | 13.8 | 23.3 |
+| 5 | 110 | World 1 | 71.7 | 12.3 | 27.6 |
+| 5 | 110 | World 3 | 41.7 | 13.2 | 27.6 |
+| 5 | 110 | World 4 | 34.4 | 17.2 | 27.6 |
+
+Before, World 1 was the fastest place for the village at every stage. Now the newest world is. The bots spend one minute per run on the map and the village; a faster player gains a little more from old worlds.
+
+## Campfires in the middle of the map
+
+20,000 maps on each side. The row before the boss always has campfires and is not counted here.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Campfires per map | 2.5 | 3.4 |
+| A road picked blindly has no campfire | 40% | 21% |
+| Starts that cannot reach any campfire | 9% | 0% |
+| Most campfires on one road | 4 | 2 |
+
+Campaigns of up to 26 runs, seeds 61 to 68, 71 to 78 and 81 to 84, 240 heroes on each side:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Boss 1, median run | 7 | 7 |
+| Boss 2, median run | 18 | 17 |
+| Beat boss 2 | 210 | 211 |
+| Level at the end of a run | 11.5 | 11.3 |
+| Has ink at an early campfire | 42% | 39% |
+
+One world at a time with fixed upgrades (the daily levels, no village, careful bot), 192 runs per number:
+
+| Won | World 1 | World 2 | World 3 | World 4 | World 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 41% | 18% | 21% | 10% | 13% |
+| After | 37% | 23% | 24% | 10% | 10% |
+
+The differences go both ways and are small enough to be luck, so no enemy or daily level was changed.
+
+## Elixirs
+
+Campaigns of up to 26 runs, seeds 61 to 84, six heroes, two policies, 288 heroes on each side.
+
+| | Before | With elixirs |
+| --- | ---: | ---: |
+| Median run of the first boss 1 win | 7 | 7 |
+| Boss 1 beaten by run 4 | 76 | 73 |
+| Median run of the first boss 2 win | 17 | 16 |
+| Beat boss 2 | 253 | 253 |
+
+With the boost set to 1, so elixirs do nothing, boss 2 also falls on run 16, so that change does not come from the boost. The bots drink only about one elixir every three runs, at a combo of 2 or more, and never buy one. A person who saves several for a boss gets more out of them, which this does not measure.
+
 ## Is an old world worth farming?
 
 Shards per minute for a strong hero, six heroes, 3 seeds and 3 runs each, every achievement card open. A minute counts 2.5 seconds per move, the animations and one minute per run for the map. "Upgrades" is the level of Strength and Vitality.

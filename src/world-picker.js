@@ -8,27 +8,28 @@ async function chooseWorld(cls){
   if(!await mayEndSavedRun())return;
   const hero=loadMeta(cls);
   const newest=newestWorld(hero);
-  if(newest===1){startGame(cls,1);return;}
+  if(newest===1){packRun(cls,1);return;}
 
   const grid=openScreen({mode:'world',title:'Choose a World',hero:false,button:'Back',
-    text:`${CLASSES[cls].name} · Older worlds pay fewer shards.`});
+    text:`${CLASSES[cls].name} · Older worlds pay fewer shards and slow down your village.`});
   let newestCard;
   for(let number=1;number<=LAST_WORLD;number++){
-    const region=regionForWorld(number);
+    const region=WORLDS[number],boss=bossForWorld(number);
     const open=number<=newest;
     const card=document.createElement('button');
     card.className='reward-card world-card';
-    card.dataset.cave=WORLD_ART[number-1];
+    card.dataset.cave=region.cave;
     card.disabled=!open;
     const pay=payText(shardPay(hero,number));
     const status=!open?`🔒 Beat World ${number-1}`:number<=hero.bestWorld?`✓ Cleared · ${pay}`:pay;
-    card.innerHTML=`${foeFace(region.boss)}<div class="rn">World ${number}</div>
-      <div class="rd">${region.name}<br>Boss: ${region.boss.name}${open?`<br>${bossCardNote(region.boss.id)}`:''}</div><div class="offer-tag">${status}</div>`;
+    card.innerHTML=`${foeFace(boss)}<div class="rn">World ${number}</div>
+      <div class="rd">${region.name}<br>Boss: ${boss.name}${open?`<br>${bossCardNote(boss.id)}`:''}</div><div class="offer-tag">${status}</div>`;
     if(open)card.onclick=()=>{
       if(overlayMode!=='world')return;
-      overlayMode='';
-      document.getElementById('overlay').style.display='none';
-      startGame(cls,number);
+      packRun(cls,number,undefined,()=>{
+        overlayMode='';
+        document.getElementById('overlay').style.display='none';
+      });
     };
     if(number===newest){
       card.classList.add('newest');

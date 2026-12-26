@@ -19,7 +19,16 @@
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
+<link rel="stylesheet" href="styles/storage.css">
 <link rel="stylesheet" href="styles/controller.css">
+<link rel="stylesheet" href="styles/world-1.css">
+<link rel="stylesheet" href="styles/world-2.css">
+<link rel="stylesheet" href="styles/world-3.css">
+<link rel="stylesheet" href="styles/world-4.css">
+<link rel="stylesheet" href="styles/world-5.css">
+<link rel="stylesheet" href="styles/world-6.css">
+<link rel="stylesheet" href="styles/world-7.css">
+<link rel="stylesheet" href="styles/world-8.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -224,7 +233,7 @@
       <div class="card">
         <div class="card-title">Board Powers <span>Match gems to charge</span></div>
         <div id="bp-list"></div>
-        <div id="in-play" aria-label="Lasting cards"></div>
+        <div id="in-play" aria-label="Active cards and items"></div>
         <div id="bag" class="bag"></div>
       </div>
       <div class="card log-card">
@@ -339,6 +348,7 @@
       <button type="button" role="tab" data-view="village">Village</button>
     </div>
     <div id="camp-stock"></div>
+    <button type="button" id="camp-store" onclick="showStore()"></button>
     <button type="button" id="camp-close" onclick="closeCamp()">Back</button>
   </header>
   <div class="camp-table">
@@ -348,6 +358,18 @@
       <ul id="camp-news" role="status"></ul>
     </div>
     <aside id="camp-crew" aria-label="Workers"></aside>
+  </div>
+</dialog>
+
+<dialog id="store-menu" class="panel-menu" aria-labelledby="store-heading">
+  <h2 id="store-heading">Storage</h2>
+  <p id="store-note"></p>
+  <div id="pack-limits"></div>
+  <div id="store-body"></div>
+  <div class="store-actions">
+    <button type="button" onclick="this.closest('dialog').close()">Back</button>
+    <button type="button" id="pack-all">Pack all that fits</button>
+    <button type="button" class="main" id="pack-start">Start run</button>
   </div>
 </dialog>
 
@@ -407,6 +429,7 @@
 <script src="src/art.js"></script>
 <script src="src/seed.js"></script>
 <script src="src/data.js"></script>
+<script src="src/matching.js"></script>
 <script src="src/map.js"></script>
 <script src="src/state.js"></script>
 <script src="src/cards.js"></script>
@@ -416,7 +439,17 @@
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
+<script src="src/worlds.js"></script>
+<script src="src/worlds/world-1.js"></script>
+<script src="src/worlds/world-2.js"></script>
+<script src="src/worlds/world-3.js"></script>
+<script src="src/worlds/world-4.js"></script>
+<script src="src/worlds/world-5.js"></script>
+<script src="src/worlds/world-6.js"></script>
+<script src="src/worlds/world-7.js"></script>
+<script src="src/worlds/world-8.js"></script>
 <script src="src/camp.js"></script>
+<script src="src/storage.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-board.js"></script>
 <script src="src/career.js"></script>
@@ -432,7 +465,6 @@
 <script src="src/effects.js"></script>
 <script src="src/match-resolution.js"></script>
 <script src="src/gem-effects.js"></script>
-<script src="src/matching.js"></script>
 <script src="src/enemy-turn.js"></script>
 <script src="src/board-powers.js"></script>
 <script src="src/progression.js"></script>
@@ -446,6 +478,7 @@
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
 <script src="src/run-menu.js"></script>
+<script src="src/storage-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="music/title.js"></script>

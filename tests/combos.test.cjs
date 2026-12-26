@@ -6,9 +6,9 @@ const path=require('node:path');
 
 function fixture(rows,combo=0){
   const noop=()=>{};
-  const game=vm.createContext({
+  const game=vm.createContext({enemy:{},
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
+    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,updateComboBadge:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,showShape:noop,
     earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,

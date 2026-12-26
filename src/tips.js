@@ -14,7 +14,7 @@ const escapeText=text=>String(text).replace(/[&<>"]/g,sign=>({'&':'&amp;','<':'&
 // The numbers are the real ones for this hero, with upgrades and talents.
 function gemTip(tile){
   if(!tile)return '';
-  if(tile.special==='egg')return '<b>Dragon egg</b>Clear gems beside it to crack it. Don\'t let it reach the bottom.';
+  if(tile.special)return TILES[tile.special].tip;
   const color=baseGem(tile);
   const each=(amount,what)=>`${amount} ${what} per gem`;
   const text={

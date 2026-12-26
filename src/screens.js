@@ -2,21 +2,22 @@
 // ═══════════════════════════════════════════════════════
 //  SHARED SCREEN PIECES
 // ═══════════════════════════════════════════════════════
-const WORLD_ART=['warlord','templar','frost','sentinel','wildcard'];   // cave pictures
-
-// The portrait atlas is arranged in four rows of four enemies.
+// The first enemies share one picture of four rows by four. A newer one has its
+// own, styles/foes/<id>.webp, named in the css file of its world.
 const portraits=[
   'slime','cave_rat','skel_war','forest_troll',
   'goblin','bat','guardian','mage',
   'lizard','fish','orc','witch',
   'colossus','vampire','petrifier','dragon'
 ];
+const hasOwnPicture=foe=>!portraits.includes(foe.portrait||foe.id);
 function portraitPosition(foe){
+  if(hasOwnPicture(foe))return 'center';
   const tile=portraits.indexOf(foe.portrait||foe.id);
   return (tile%4*100/3)+'% '+(Math.floor(tile/4)*100/3)+'%';
 }
 function foeFace(foe){
-  return `<span class="foe-face" data-enemy="${foe.id}" style="background-position:${portraitPosition(foe)}"></span>`;
+  return `<span class="foe-face${hasOwnPicture(foe)?' own':''}" data-enemy="${foe.id}" style="background-position:${portraitPosition(foe)}"></span>`;
 }
 
 function meter(kind,label,value,max,gain=0){

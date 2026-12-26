@@ -8,6 +8,8 @@ const MIN_FORKS=3;    // every way up offers at least this many choices of road
 const REST_ROW=13;    // everyone can rest once right before the boss
 const BOSS_ROW=14;
 const FIRST_HARD_ROW=4;
+const MIDDLE_ROWS=[5,9];     // campfires show up most often between these rows
+const MAX_EARLY_FIRES=2;     // on any one road, not counting the row before the boss
 let world=1;
 
 function pickOne(items,roll=chance){
@@ -64,7 +66,8 @@ function drawFairPaths(){
   return rows;
 }
 
-function pickNodeType(row,parentTypes){
+// firesBefore is the most campfires any road to this square has passed.
+function pickNodeType(row,parentTypes,firesBefore){
   if(row===0)return 'basic';
   if(row===REST_ROW)return 'rest';
   const choices=[['basic',45],['mystery',18]];
@@ -72,7 +75,8 @@ function pickNodeType(row,parentTypes){
   if(row>=2)breathers.push(['shop',9]);   // there is no gold to spend before this
   if(row>=FIRST_HARD_ROW){
     breathers.push(['elite',17]);
-    if(row!==REST_ROW-1)breathers.push(['rest',11]);
+    const middle=row>=MIDDLE_ROWS[0]&&row<=MIDDLE_ROWS[1];
+    if(row!==REST_ROW-1&&firesBefore<MAX_EARLY_FIRES)breathers.push(['rest',middle?28:8]);
   }
   // Never offer two elites, two shops or two campsites back to back.
   for(const choice of breathers)if(!parentTypes.has(choice[0]))choices.push(choice);
@@ -84,8 +88,25 @@ function pickNodeType(row,parentTypes){
   return 'basic';
 }
 
+// Every start needs a road with a campfire on it before the last row.
+function everyStartHasFire(nodes){
+  const warm=new Set();
+  for(const node of nodes.slice().reverse()){
+    if(node.layer<REST_ROW&&(node.type==='rest'||node.edges.some(id=>warm.has(id))))warm.add(node.id);
+  }
+  return nodes.every(node=>node.layer>0||warm.has(node.id));
+}
+
 function generateMap(){
+  let nodes;
+  do nodes=drawMap();
+  while(!everyStartHasFire(nodes));
+  mapData={nodes};
+}
+
+function drawMap(){
   const nodes=[];
+  const fires=[];   // by square: the most campfires on any road up to and including it
   function addNode(type,layer,slot){
     const node={id:nodes.length,type,layer,slot,edges:[],completed:false};
     // Show the actual opponent and stats before committing to a path.
@@ -100,14 +121,16 @@ function generateMap(){
   rows.forEach((columns,row)=>{
     for(const column of [...columns.keys()].sort()){
       const parents=nodes.filter(n=>n.layer===row-1&&rows[row-1].get(n.slot).has(column));
-      const type=pickNodeType(row,new Set(parents.map(n=>n.type)));
+      const firesBefore=Math.max(0,...parents.map(n=>fires[n.id]));
+      const type=pickNodeType(row,new Set(parents.map(n=>n.type)),firesBefore);
       const node=addNode(type,row,column);
+      fires[node.id]=firesBefore+(type==='rest'?1:0);
       for(const parent of parents)parent.edges.push(node.id);
     }
   });
   const boss=addNode('boss',BOSS_ROW,Math.floor(MAP_COLUMNS/2));
   for(const node of nodes)if(node.layer===REST_ROW)node.edges.push(boss.id);
-  mapData={nodes};
+  return nodes;
 }
 
 function showMapScreen(){
@@ -141,7 +164,7 @@ const NODE_LOOKS={
   boss:{name:'Boss',icon:'👑',color:'#ff9f43'}
 };
 function foeTip(foe){
-  return foe.isBoss?regionForWorld(world).tip:foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
+  return foe.tip||NODE_MECHANIC_TIPS[foe.type]||'';
 }
 function getNodeTooltip(n){
   const look=NODE_LOOKS[n.type];
@@ -150,7 +173,7 @@ function getNodeTooltip(n){
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foeTip(foe);
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]&&!foe.isBoss?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
 function reachableNodes(){
@@ -236,17 +259,17 @@ function renderMapSides(region){
   document.getElementById('map-camp').hidden=!!daily;
   document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
-  const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
+  const {hp,atk}=encounterStats(boss.foe,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
-  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${region.boss.name}</h3>
-    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${region.boss.turns} turns</span></p>
-    <p>${region.tip}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
+  document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${boss.foe.name}</h3>
+    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${boss.foe.turns} turns</span></p>
+    <p>${foeTip(boss.foe)}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
 function renderMap(){
   if(!mapData)return;
-  const region=regionForWorld(world);
-  document.getElementById('screen-map').dataset.cave=WORLD_ART[world-1];
+  const region=WORLDS[world];
+  document.getElementById('screen-map').dataset.cave=region.cave;
   document.getElementById('world-title').textContent=region.name;
   document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
   renderMapSides(region);
@@ -323,7 +346,7 @@ function travelToNode(id){
     pShield=Math.min(maxShield,pShield+plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
-    buildBoard();startFightCards();renderAll();buildBPList();
+    buildBoard();enemy.onStart?.();startFightCards();renderAll();buildBPList();
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(`${label} Row ${floor}: ${enemy.name}, ${enemy.maxHp} HP`,'sys');
     hurtBefore=runStats.hurt||0;
@@ -366,7 +389,7 @@ const SHOP_OFFERS={
     return item&&{...item,tone:'supply',look:'pouch',tag:'Next fight',grant:()=>useConsumable(item)};
   },
   healing:()=>bagOffer(player.maxHp-player.hp>25?'hpot':'tonic'),
-  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust'])),
+  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust',pickOne(Object.keys(ELIXIRS)),pickOne(Object.keys(ELIXIRS))])),
   ink:()=>bagOffer('ink'),
   card:()=>{
     const [card]=randomCards(1);

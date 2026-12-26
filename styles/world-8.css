@@ -1,0 +1,31 @@
+/* Pictures and looks for World 8. See docs/worlds.md for the line each picture needs. */
+[data-cave=world-8]{--art:url(caves/world-8.webp)}
+[data-enemy=star_tick]{--face:url(foes/star_tick.webp)}
+[data-enemy=glass_drifter]{--face:url(foes/glass_drifter.webp)}
+[data-enemy=moss_pilot]{--face:url(foes/moss_pilot.webp)}
+[data-enemy=pebblekin]{--face:url(foes/pebblekin.webp)}
+[data-enemy=hush]{--face:url(foes/hush.webp)}
+[data-enemy=rust_swarm]{--face:url(foes/rust_swarm.webp)}
+[data-enemy=star_strider]{--face:url(foes/star_strider.webp)}
+[data-enemy=brood_lantern]{--face:url(foes/brood_lantern.webp)}
+[data-enemy=echo_twin]{--face:url(foes/echo_twin.webp)}
+[data-enemy=void_collector]{--face:url(foes/void_collector.webp)}
+[data-enemy=hollow_star]{--face:url(foes/hollow_star.webp)}
+/* Spores on a gem */
+.gem[data-mark=spore] .gem-mark{
+  inset:-3px;
+  background:
+    radial-gradient(circle at 14% 16%,#f4ffc4 0 4%,#a6d83c 5% 10%,#3c5a10 11% 13%,transparent 14%),
+    radial-gradient(circle at 88% 22%,#f4ffc4 0 3%,#a6d83c 4% 8%,#3c5a10 9% 11%,transparent 12%),
+    radial-gradient(circle at 84% 86%,#f4ffc4 0 5%,#a6d83c 6% 12%,#3c5a10 13% 15%,transparent 16%);
+  filter:drop-shadow(0 0 3px #c4f05c);
+}
+/* The black hole. The gem stays readable inside its ring. */
+.gem[data-cover=black_hole] .gem-cover{
+  inset:-3px;border-radius:4px;
+  background:radial-gradient(circle,transparent 34%,#0b0418b8 62%,#05010de6 80%);
+  box-shadow:inset 0 0 0 2px #b277ff,inset 0 0 10px #7b35e8,0 0 9px #6a2bd0;
+}
+/* Tiles */
+.gem[data-special=drift_rock]{background:radial-gradient(circle at 35% 28%,#9d93a8,#4c4458 55%,#1f1a2a);border-color:#8d7fa6;box-shadow:0 0 9px #7a6bff88}
+.gem[data-special=star_pod]{background:radial-gradient(circle at 45% 60%,#ffe08a,#e0761c 45%,#4a1530 85%);border-color:#ffb14d;box-shadow:0 0 11px #ff9a3099}

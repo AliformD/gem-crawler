@@ -1,9 +1,55 @@
+# Eight worlds
+
+- There are now eight worlds. Each one has its own file for its enemies and boss, see [worlds.md](worlds.md).
+- The Vampire Lord left World 1 for World 7, and the Mana Fish left for World 3. Basalt King is now the boss of World 2 and Tide Queen of World 3.
+- Every world now has its own boss, at least five normal and four stronger enemies with their own pictures and rules, and rare cards to win from them.
+- World 1 gets a Mimic and a Minotaur in place of the two foes that left.
+- World 2: gems burn, and Basalt King floods the board with rising lava. He no longer petrifies.
+- World 3: ink, stings and charged squares. The Tide Queen raises the water row by row. Flood Wight is gone.
+- World 4: roots, flowers and stars. Briar Wyrm spreads vines that hold gems, and no longer heals.
+- World 5: frozen gems, and a Yeti whose avalanche hits for each of them.
+- World 6: packs, armor and venom. Old Tyrant stomps where its shadow falls.
+- World 7: bandages, masks and pumpkins. The Vampire Lord rises from every coffin that still stands.
+- World 8: spores, pods and floating rocks. The Hollow Star opens a black hole on the board.
+- Enemies can have their own rules, mark gems, cover squares and add special tiles.
+- Worlds 1 to 8 and the daily run were tuned again with the test bots. Boss 1 falls around run 6 and boss 2 around run 14, see [simulation.md](simulation.md).
+
 # Cards that only bosses drop
 
 - Every boss now has two cards of its own. A win has a 40% chance to drop one you have not seen yet. From then on that card can turn up in shops, rewards and packs, for every hero.
 - The end screen shows the dropped card. The world picker shows how many cards of each boss you found, and the Cards tab under Career lists them all.
 - Drops belong to the boss, not the world, so they move along with it. New ones go in `src/boss-cards.js`.
 - Daily runs drop no boss cards and never offer them. A drop does not follow the run code.
+
+# The village is slower in old worlds
+
+- Village time no longer rushes by when a strong hero replays an easy world. One world back it takes 2 map rows to move the village one step, two worlds back 3 rows, and so on. The newest open world is unchanged, so nothing is slower for a hero still in World 1.
+- This covers everything that uses village time: work, building, training, food, rest and healing.
+- The village shows how many map rows are really left in the world being played. Rows that are left over count in the next run.
+
+# Campfires across the map
+
+- Campfires now show up most often in rows 6 to 10, so cards can be upgraded earlier. The row before the boss still always has them.
+- Every start can reach a campfire before that last row. No road has more than two of them on the way.
+- An old run code gives a different map than before.
+
+# Village storage
+
+- Shards, gold, items, cards and gear from the village go into a storage that belongs to the save, instead of straight to the hero being played. Wood, stone and other goods stay in the village as before.
+- When a run starts and there is something in the storage, the player picks what to bring. A run can bring 10 items, 3 cards, 100 gold and the 2 pieces of each kind of gear the village can hold. Shards go to the hero for good. The rest lasts for that run.
+- Between runs, a button on the Upgrades screen sends the stored shards to a hero right away.
+- During a run the storage can be looked at, but nothing can be taken out.
+- Run codes and "Play this run again" ask too. A code gives the same map and gems, and what you bring comes on top. The daily run never asks, so it stays the same for everyone.
+- Goods can be sold at any time. The gold goes into the storage.
+- Older saves keep their run, village and shards. Their storage starts empty.
+- Test bots (60 campaigns for each way of playing, all heroes): the first boss still falls in run 7 to 8. The second falls in run 16 to 21 instead of 14 to 18, because village goods now help the next run instead of the current one.
+
+# Elixirs: one-use boosts for one gem color
+
+- Six new bag items, one per gem color. Ruby, Sapphire, Emerald, Topaz and Amethyst Elixirs double what red, blue, green, yellow and purple gems give. With a Diamond Elixir, 3 white gems are enough to clear a row.
+- The boost lasts for the next match and everything that falls after it, then it is gone. Moves, cards and board powers all count. A swap that is undone, or a power that clears nothing, keeps it. A boost that is still waiting ends with the fight.
+- Drinking one costs no move. Different colors can be active together. The boosted gems glow on the board.
+- Shops sell them, enemies drop them, and the village can find them as a rare item.
 
 # Repeats and old worlds pay less
 

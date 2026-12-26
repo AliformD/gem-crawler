@@ -11,14 +11,14 @@ function expedition(){
     return {style:{},dataset:{},children:[],setAttribute:noop,remove:noop,classList:{add:noop,remove:noop},appendChild(child){this.children.push(child);},append(...parts){this.children.push(...parts);},
       set innerHTML(html){this.html=html;this.children=[];},get innerHTML(){return this.html??'';}};
   }
-  const context=vm.createContext({
+  const context=vm.createContext({ART:{},
     document:{body:element(),querySelector:()=>null,getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
     addLog:noop,allAchievements:()=>[],campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',heroKit:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
-    shuffle:items=>items.slice(),structuredClone,floatTxt:noop,setTimeout:noop
+    shuffle:items=>items.slice(),structuredClone,floatTxt:noop,clearGemBoosts:noop,setTimeout:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','map','state','cards','screens','hand','bag','saves','enemies','rewards','stops','progression']){
+  for(const file of ['seed','daily','data','matching','map','state','cards','aim','boss-cards','screens','hand','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','saves','enemies','rewards','stops','progression']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   run(`player={hp:40,maxHp:120,mp:15,maxMp:40,xp:0,xpNext:1000,level:1,gold:160};
@@ -69,18 +69,37 @@ test('every way up the map offers at least three forks in the road',()=>{
   }
 });
 
+test('campfires show up in the middle of the map, but never too many on one road',()=>{
+  const {run}=expedition();
+  let middle=0,early=0;
+  for(let count=0;count<300;count++){
+    run('generateMap()');
+    const nodes=nodesOf(run);
+    const fires=(node,pick)=>(node.type==='rest'&&node.layer<13?1:0)+
+      (node.edges.length?pick(...node.edges.map(id=>fires(nodes[id],pick))):0);
+    for(const start of nodes.filter(n=>n.layer===0)){
+      const most=fires(start,Math.max);
+      assert.ok(most>=1,'every start can reach a campfire before the last row');
+      assert.ok(most<=2,'no road has more than two before the last row');
+    }
+    const before=nodes.filter(n=>n.type==='rest'&&n.layer<13);
+    early+=before.length;
+    middle+=before.filter(n=>n.layer>=5&&n.layer<=9).length;
+  }
+  assert.ok(middle/early>.7,'most of them are in the middle rows');
+});
+
 test('later worlds and later rows are tougher, and four bosses take turns',()=>{
   const {run}=expedition();
   assert.equal(run('new Set([1,2,3,4].map(n=>bossForWorld(n).id)).size'),4);
   let hp=0,atk=0;
   for(const world of [1,2,3,4,5]){
     run(`world=${world}`);
-    const boss=run(`encounterStats(regions[0].boss,'boss',BOSS_ROW)`);
+    const boss=run(`encounterStats(WORLDS[1].boss,'boss',BOSS_ROW)`);
     assert.ok(boss.hp>hp&&boss.atk>atk);
     ({hp,atk}=boss);
-    assert.ok(run(`encounterStats(regions[0].boss,'boss',0).hp`)<hp);
+    assert.ok(run(`encounterStats(WORLDS[1].boss,'boss',0).hp`)<hp);
   }
-  assert.equal(run('regionForWorld(5).name'),run('regionForWorld(1).name'));
 });
 
 test('campsites and mystery squares pay once, never kill, and lead to talents',()=>{

@@ -15,7 +15,7 @@ const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'work
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
 const rewardChip=({kind,amount,color,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
 const rewardText=({kind,amount,color},foe)=>({card:foe&&RARE_CARDS[foe]?CARDS[RARE_CARDS[foe]].name:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
-const rowsText=rows=>rows===1?'1 row':rows+' rows';
+const rowsText=steps=>{const rows=mapRows(steps);return rows===1?'1 row':rows+' rows';};
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
 const freeWorker=worker=>worker&&!worker.hurt&&!postOf(worker.id);
@@ -64,7 +64,7 @@ function spotHtml(post,layout,out=[]){
   const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
   const {risk}=post.plan||postPlan(post,post.crew.map(workerById));
   const danger=rules.tier&&!post.left?`<span class="chip danger">${art('hurt')}${Math.round(risk*100)}%</span>`:'';
-  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${post.stay}</span>`:'';
+  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${mapRows(post.stay)}</span>`:'';
   return `<button type="button" class="spot${post.rare?' rare':''}${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${camp().lands[post.slot]}"${rules.tier?` data-tier="${rules.tier}"`:''} style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
     <span class="medal">${spotArt(post)}${lock}${soon}${danger}</span><strong>${rules.name}</strong>
     <span class="chips">${chips}</span>${out.length?`<span class="crews">${seatsHtml(post,rules)}<span class="outs">${awayHtml(out)}</span></span>`:seatsHtml(post,rules)}${clockHtml(post)}</button>`;
@@ -123,7 +123,7 @@ function trainingHtml(worker){
 function saleHtml(keys){
   return `<div class="sale">${keys.map(key=>{
     const gold=inStock(key)*SALE[key in CAMP_COLORS?'gems':key];
-    return `<button type="button" data-sell="${key}" ${campRunning()&&gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
+    return `<button type="button" data-sell="${key}" ${gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
 }
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
@@ -157,6 +157,8 @@ function renderCamp(){
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
   campPart('stock').innerHTML=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)].map(key=>
     `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
+  const stored=thingsIn(store()).length;
+  campPart('store').innerHTML=`${art('backpack')} Storage${stored?` <b>${stored}</b>`:''}`;
   const farOpen=buildingLevel('hall')>3,wild=campView!=='village',far=campView==='far';
   campBox.querySelector('[role=tab][data-view=far]').hidden=!farOpen;
   const here=place.spots.filter(spot=>(spot.slot>=LANDS.length)===far);
@@ -195,11 +197,10 @@ function closeCamp(){
   hideTip();
   if(document.getElementById('screen-map').classList.contains('active'))renderMap();
 }
-// Gold, cards and gear belong to the run, so both are saved together.
+// A run in progress is not touched by the village, so only the save is written.
 function campChanged(sound){
   if(sound)playSound(sound);
-  if(campRunning())saveRun();
-  else saveMeta();
+  saveMeta();
   checkAchievements();
   renderCamp();
 }

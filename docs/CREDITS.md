@@ -17,3 +17,7 @@ The songs were written for this game by [tools/music.py](../tools/music.py). The
 ## Village pictures
 
 The village boards and workers were made for this game with [tools/paint_village.py](../tools/paint_village.py) and [tools/paint_faces.py](../tools/paint_faces.py), using Blender.
+
+## Enemy pictures
+
+The enemies outside the first picture sheet were made for this game with the `paint_*.py` scripts in [tools](../tools), using Blender.

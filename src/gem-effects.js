@@ -27,11 +27,27 @@ function talentHeal(amount){
   countHeal(before);
 }
 
+// Colors made stronger by an elixir. A boost waits until something clears, then
+// covers that match and everything that falls after it.
+const BOOST_POWER=2;
+const gemBoosts=new Set();
+let boostsUsed=false;
+const gemBoost=color=>gemBoosts.has(color)?BOOST_POWER:1;
+const breaksRow=({color,cells})=>color==='N'&&cells.length>=(gemBoosts.has('N')?3:4);
+function boostGems(color){gemBoosts.add(color);}
+function clearGemBoosts(){
+  gemBoosts.clear();
+  boostsUsed=false;
+}
+// Runs when the board has come to rest.
+function endGemBoosts(){if(boostsUsed)clearGemBoosts();}
+
 function applyRedGems(tally, dmgMult){
   // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
   // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
   // and respects the w_frenzy2 custom threshold.
   if(!tally.R) return;
+  dmgMult*=gemBoost('R');
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
   let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
   if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
@@ -61,8 +77,9 @@ function applyRedGems(tally, dmgMult){
 
 function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
-  const manaGain = tally.B * ((classData.manaRate || 1) * 3 + metaMana)
-    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0);
+  dmgMult*=gemBoost('B');
+  const manaGain = (tally.B * ((classData.manaRate || 1) * 3 + metaMana)
+    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0)) * gemBoost('B');
   const banked = manaDrainTurns > 0 ? 0 : Math.min(manaGain, player.maxMp - player.mp);
   player.mp += banked;
   const overflow=manaDrainTurns>0?0:manaGain-banked;
@@ -89,9 +106,9 @@ function applyBlueGems(tally, dmgMult=1){
 
 function applyGreenGems(tally){
   if(!tally.G) return;
-  if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G);
+  if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G*gemBoost('G'));
   if(skillsTaken.has('s_fortress'))talentShield(6);
-  let heal = tally.G * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal);
+  let heal = tally.G * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
     const overflow = Math.max(0, player.hp + heal - player.maxHp);
@@ -112,7 +129,7 @@ function applyYellowGems(tally, mult){
     + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
     + tally.Y * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
-    dealEnemyDmg(tally.Y * 2);
+    dealEnemyDmg(tally.Y * 2 * gemBoost('Y'));
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
@@ -124,6 +141,7 @@ function applyYellowGems(tally, mult){
       if(newD > 0){ goldDelays += newD; if(delayEnemy())addLog('💰 Bribery! The enemy waits 1 more turn.','gold'); }
     }
   }
+  gold *= gemBoost('Y');
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
   if(tally.Y>=4&&skillsTaken.has('mint'))gold+=5;
   player.gold += gold;
@@ -137,7 +155,8 @@ function applyYellowGems(tally, mult){
 function applyPurpleGems(tally, dmgMult){
   if(!tally.P) return;
   // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
-  let xp = (tally.P * 2 + tally.P * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1);
+  let xp = (tally.P * 2 + tally.P * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1) * gemBoost('P');
+  dmgMult*=gemBoost('P');
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(skillsTaken.has('a_flux'))talentMana(4);
@@ -155,7 +174,7 @@ function applyPurpleGems(tally, dmgMult){
 function applyWhiteGems(tally, rowBreak){
   if(!tally.N) return;
   if(skillsTaken.has('ice'))dealEnemyDmg(tally.N*3);
-  if(!rowBreak) addLog(`❄️ ${tally.N} White (need 4 for row break) — no bonus`,'sys');
+  if(!rowBreak) addLog(`❄️ ${tally.N} White (need ${gemBoosts.has('N')?3:4} for row break) — no bonus`,'sys');
   else addLog(`❄️ White row-break triggered!`,'shape');
   if(relics.some(r=>r.id==='icepick') && rowBreak){
     const swept = Object.values(tally).reduce((a,b) => a+b, 0);
@@ -241,6 +260,7 @@ function applyHeroGems(count,comboMult){
 }
 
 function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charged=0){
+  if(gemBoosts.size)boostsUsed=true;
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
     spellChainBonus=false;
@@ -267,7 +287,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     if(sweepTally[color])apply(sweepTally,mult);
   }
   applyHeroGems(charged,comboMult);
-  applyWhiteGems(tally,groups.some(group=>group.color==='N'&&group.cells.length>=4));
+  applyWhiteGems(tally,groups.some(breaksRow));
   applyWildGems  (tally);
   applyEggClear  (tally);
   if(player.gold>startingGold)playSound('gold');
@@ -313,14 +333,24 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
 function dealEnemyDmg(dmg){
   if(lasting.marked)dmg=Math.round(dmg*(1+lasting.marked.value/100));
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
+  if(enemy.hurt&&dmg>0)dmg=Math.max(0,Math.round(enemy.hurt(dmg)));
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);
   countDamage(dmg);
 }
 
+// A foe's own onDeath can return true to get back up.
+function foeDies(){
+  if(enemy.hp>0)return false;
+  if(!enemy.onDeath?.())return true;
+  enemy.hp=Math.max(1,enemy.hp);
+  updateUI();
+  return false;
+}
+
 function checkEnemyDead(){
-  if(enemy.hp<=0&&!transitioning){
+  if(!transitioning&&foeDies()){
     transitioning=true;
     resolving=false; // clear immediately so no concurrent chain races enemyDefeated
     clearTimeout(stuckTimer);

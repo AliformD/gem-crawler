@@ -22,13 +22,14 @@ function mixBoard(){
   const ready=()=>mixed&&!findMatches().length&&hasLegalSwap(range);
   const places=[];
   board.forEach((row,r)=>row.forEach((gem,c)=>{
-    if(typeof gem==='string'&&gem!=='S'&&gem!=='K')places.push([r,c]);
+    if(typeof gem==='string'&&gem!=='S'&&gem!=='K'&&!isHeld(r,c))places.push([r,c]);
   }));
   for(let tries=0;tries<60&&!ready();tries++){
     const gems=shuffle(places.map(([r,c])=>board[r][c]));
     places.forEach(([r,c],i)=>{board[r][c]=gems[i];});
     mixed=true;
   }
+  if(!ready())squares={};   // too many held gems may leave no move at all
   for(let tries=0;tries<20&&!ready();tries++)buildBoard();
   selected=null;
   renderBoard();

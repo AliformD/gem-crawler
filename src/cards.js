@@ -340,6 +340,7 @@ function startFightCards(){
   hand=[];
   discardPile=[];
   lasting={};
+  clearGemBoosts();
   lastClear={};
   cardsPlayedThisTurn=0;
   groupDrawUsed=false;

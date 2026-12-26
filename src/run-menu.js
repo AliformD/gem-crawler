@@ -48,11 +48,11 @@ function addRunAgain(){
   again.textContent=daily?'Try again':`Play this run again (${payText(nextPay(classKey,world,runSeed))})`;
   again.onclick=()=>{
     if(!['death','victory'].includes(overlayMode))return;
+    if(!daily){packRun(classKey,world,runSeed,()=>{document.getElementById('overlay').style.display='none';});return;}
     document.getElementById('overlay').style.display='none';
     // After midnight there is a new daily run, so show that one first.
-    if(daily&&daily!==today()){overlayMode='';leaveEndScreen();showDaily();}
-    else if(daily)startDaily();
-    else startGame(classKey,world,runSeed);
+    if(daily!==today()){overlayMode='';leaveEndScreen();showDaily();}
+    else startDaily();
   };
   row.append(code,again);
   document.getElementById('ov-extra').append(row);
@@ -71,7 +71,7 @@ function checkRunCode(text){
   const name=CLASSES[run.hero].name;
   if(!isHeroUnlocked(run.hero))return {text:`This run needs the ${name}. ${HERO_UNLOCKS[run.hero]} to unlock this hero.`};
   if(run.world>newestWorld(loadMeta(run.hero)))return {text:`This run is in World ${run.world}. Beat World ${run.world-1} with the ${name} first.`};
-  return {text:`${name} · World ${run.world}, ${regionForWorld(run.world).name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
+  return {text:`${name} · World ${run.world}, ${WORLDS[run.world].name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
 }
 function showCodeCheck(){
   const {text,ready}=checkRunCode(codeInput.value);
@@ -103,21 +103,20 @@ menuElement('code-form').onsubmit=async event=>{
   event.preventDefault();
   const {ready}=checkRunCode(codeInput.value);
   if(!ready||!await mayEndSavedRun())return;
-  codeMenu.close();
-  startGame(ready.hero,ready.world,ready.seed);
+  packRun(ready.hero,ready.world,ready.seed,()=>codeMenu.close());
 };
 
 // ── DAILY RUN ────────────────────────────────────────
 function showDaily(){
   const plan=dailyPlan();
-  const region=regionForWorld(plan.world);
+  const boss=bossForWorld(plan.world);
   const levels=dailyUpgrades(plan.world);
   const record=profile.daily?.day===plan.day?profile.daily:null;
   const upgrades=META_UPGRADES.map(item=>`<li>${itemArt(item)} ${item.name} <b>${levels[item.id]}</b></li>`).join('');
   menuElement('daily-body').innerHTML=`<p class="daily-day">${dayName(plan.day)}</p>
     <div class="daily-match" data-c="${CLASSES[plan.hero].color}">
       <div><span class="hero-face">${art(plan.hero)}</span><strong>${CLASSES[plan.hero].name}</strong></div>
-      <div>${foeFace(region.boss)}<strong>${region.boss.name}</strong><small>World ${plan.world}</small></div>
+      <div>${foeFace(boss)}<strong>${boss.name}</strong><small>World ${plan.world}</small></div>
     </div>
     <h3>Today's upgrades</h3><ul class="daily-upgrades">${upgrades}</ul>
     <p>Everyone gets the same hero, upgrades and gems. Your own upgrades and village are not used.</p>
