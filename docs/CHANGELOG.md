@@ -1,3 +1,9 @@
+# Monsters and maps that match
+
+- Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
+- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
+- The boss picture on the map no longer covers the campfires below it.
+
 # Shortcuts for the controller and keyboard
 
 - One button or key opens the Village, Upgrades, Run Code or Settings, and closes it again.
@@ -5,12 +11,6 @@
 - With a controller or keyboard, the highlight moves to the suggested move. After you pick the first gem, the second keeps flashing.
 - Settings has a Buttons and Keys screen to change them. If a button is taken, the two actions trade.
 - Board powers that are not charged yet can be highlighted to read what they do.
-
-# Monsters and maps that match
-
-- Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
-- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
-- The boss picture on the map no longer covers the campfires below it.
 
 # A new Upgrades screen
 
