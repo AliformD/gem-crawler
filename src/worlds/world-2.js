@@ -31,9 +31,9 @@ const fireTurn=count=>function(){
 
 // ── RISING LAVA ──────────────────────────────────────
 // Lava fills the board from the bottom row up. Clearing a gem cools its square.
-const LAVA_FLOW=9;       // squares per enemy turn
+const LAVA_FLOW=11;       // squares per enemy turn
 const LAVA_ROWS=5;       // it erupts when it climbs higher than this
-const LAVA_BURN=4;       // this many squares cost 1 health a turn
+const LAVA_BURN=3;       // this many squares cost 1 health a turn
 const isLava=(r,c)=>squares[`${r},${c}`]?.kind==='lava';
 const lavaCells=()=>randomCells(ROWS*COLS,(tile,r,c)=>isLava(r,c));
 const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
@@ -47,7 +47,7 @@ addWorld(2,{
   icons:{hound_bite:'wolf-head',magma_plate:'volcano',phoenix_plume:'feather',genie_favor:'magic-lamp',forge_hammer:'flat-hammer'},
   boss:{
     id:'basalt_king',name:'Basalt King',art:'🌋',type:'BOSS',isBoss:true,
-    maxHp:345,atk:41,turns:2,gold:108,xp:94,
+    maxHp:355,atk:48,turns:2,gold:108,xp:94,
     tip:'Lava climbs the board and burns you. Clear gems in it to cool it. If it climbs past row 5, it erupts.',
     status(){return `Lava: row ${lavaHeight()} of ${LAVA_ROWS}`;},
     onTurn(){
@@ -76,7 +76,7 @@ addWorld(2,{
     {id:'cinder_finch',name:'Cinder Finch',art:'🐦',maxHp:110,atk:32,turns:1,gold:5,xp:6,
      tip:'Attacks every turn. A hit that takes health sets a gem on fire.',
      status:burnStatus,onTurn:burnPlayer,onHit(){lightGems(1);}},
-    {id:'ash_iguana',name:'Ash Iguana',art:'🦎',type:'Healer',maxHp:175,atk:50,turns:3,gold:7,xp:9,
+    {id:'ash_iguana',name:'Ash Iguana',art:'🦎',type:'Healer',maxHp:155,atk:50,turns:3,gold:7,xp:9,
      tip:'Sets 2 gems on fire each turn, and heals 2% for each burning gem.',
      status:burnStatus,
      onTurn(){

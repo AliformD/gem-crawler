@@ -120,7 +120,7 @@ test('lava rises from the bottom, cools where gems clear and erupts above row 5'
   await run('enemyTurn()');
   assert.equal(run('lavaCells().length'),0);
   assert.equal(run("board.flat().filter(tile=>tile==='S').length"),4);
-  assert.equal(run('player.hp'),100-15-6);
+  assert.equal(run('player.hp'),100-20-6);
 });
 test('every rare card of this world can be played',async()=>{
   const run=fight('ember_newt','{hp:900}');
