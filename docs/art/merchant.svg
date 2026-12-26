@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<!-- The Merchant's portrait. styles/merchant.webp is this drawing saved as a picture. -->
+<defs>
+  <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d5a6b"/><stop offset=".35" stop-color="#5a3418"/><stop offset=".7" stop-color="#8b5224"/><stop offset="1" stop-color="#e08a35"/></linearGradient>
+  <linearGradient id="brim" x1="0" x2="1"><stop offset="0" stop-color="#40586a"/><stop offset=".25" stop-color="#4a2a13"/><stop offset=".65" stop-color="#7a441c"/><stop offset="1" stop-color="#ffb056"/></linearGradient>
+  <linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050308"/><stop offset="1" stop-color="#1d1010"/></linearGradient>
+  <linearGradient id="cloak" x1="0" x2="1"><stop offset="0" stop-color="#1d4a52"/><stop offset=".3" stop-color="#0c2a2c"/><stop offset=".62" stop-color="#12473f"/><stop offset="1" stop-color="#3c8f63"/></linearGradient>
+  <linearGradient id="cloakdark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f22"/><stop offset="1" stop-color="#040d10"/></linearGradient>
+  <linearGradient id="scarf" x1="0" x2="1"><stop offset="0" stop-color="#57203a"/><stop offset=".45" stop-color="#8e1d22"/><stop offset=".8" stop-color="#cf4425"/><stop offset="1" stop-color="#ff9a4a"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b5"/><stop offset=".35" stop-color="#e3a634"/><stop offset=".7" stop-color="#8a5414"/><stop offset="1" stop-color="#ffd873"/></linearGradient>
+  <linearGradient id="pack" x1="0" x2="1"><stop offset="0" stop-color="#110d14"/><stop offset=".6" stop-color="#1c1216"/><stop offset="1" stop-color="#3f2518"/></linearGradient>
+  <linearGradient id="roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d7a9a"/><stop offset=".4" stop-color="#574064"/><stop offset="1" stop-color="#1f1528"/></linearGradient>
+  <radialGradient id="flame"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffd35c"/><stop offset=".6" stop-color="#ff8a1e"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset=".5" stop-color="#ff8420" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a10" stop-opacity="0"/></radialGradient>
+  <radialGradient id="eye"><stop offset="0" stop-color="#fffde8"/><stop offset=".35" stop-color="#ffdc5a"/><stop offset=".75" stop-color="#ff9d1c"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gem" cx=".35" cy=".3"><stop offset="0" stop-color="#fff7c8"/><stop offset=".3" stop-color="#ffcf3a"/><stop offset="1" stop-color="#a34d00"/></radialGradient>
+  <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#1a1216"/><stop offset=".6" stop-color="#4c2c1e"/><stop offset="1" stop-color="#b86f3c"/></linearGradient>
+  <!-- Light from the lantern and a cool light from behind give each piece a round, painted surface. -->
+  <filter id="big" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" result="shape"/>
+    <feGaussianBlur in="shape" stdDeviation="13" result="round"/>
+    <feColorMatrix in="noise" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.42 0.42 0 0 0" result="grain"/>
+    <feComposite in="round" in2="grain" operator="arithmetic" k1=".75" k2=".55" result="height"/>
+    <feDiffuseLighting in="height" surfaceScale="26" diffuseConstant="1.25" lighting-color="#ffe2b8" result="warm"><feDistantLight azimuth="-28" elevation="38"/></feDiffuseLighting>
+    <feSpecularLighting in="height" surfaceScale="26" specularConstant=".55" specularExponent="14" lighting-color="#ffc27a" result="shine"><feDistantLight azimuth="-20" elevation="24"/></feSpecularLighting>
+    <feSpecularLighting in="height" surfaceScale="26" specularConstant=".3" specularExponent="10" lighting-color="#4f8cff" result="cool"><feDistantLight azimuth="195" elevation="18"/></feSpecularLighting>
+    <feComposite in="shape" in2="warm" operator="arithmetic" k1="1.45" k2=".04" result="lit"/>
+    <feComposite in="lit" in2="shine" operator="arithmetic" k2="1" k3=".55" result="lit2"/>
+    <feComposite in="lit2" in2="cool" operator="arithmetic" k2="1" k3=".55" result="lit3"/>
+    <feComposite in="lit3" in2="shape" operator="in"/>
+  </filter>
+  <filter id="mid" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="4" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" result="shape"/>
+    <feGaussianBlur in="shape" stdDeviation="7" result="round"/>
+    <feColorMatrix in="noise" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0.4 0 0 0" result="grain"/>
+    <feComposite in="round" in2="grain" operator="arithmetic" k1=".75" k2=".55" result="height"/>
+    <feDiffuseLighting in="height" surfaceScale="15" diffuseConstant="1.25" lighting-color="#ffe2b8" result="warm"><feDistantLight azimuth="-28" elevation="38"/></feDiffuseLighting>
+    <feSpecularLighting in="height" surfaceScale="15" specularConstant=".55" specularExponent="14" lighting-color="#ffc27a" result="shine"><feDistantLight azimuth="-20" elevation="24"/></feSpecularLighting>
+    <feSpecularLighting in="height" surfaceScale="15" specularConstant=".3" specularExponent="10" lighting-color="#4f8cff" result="cool"><feDistantLight azimuth="195" elevation="18"/></feSpecularLighting>
+    <feComposite in="shape" in2="warm" operator="arithmetic" k1="1.45" k2=".04" result="lit"/>
+    <feComposite in="lit" in2="shine" operator="arithmetic" k2="1" k3=".55" result="lit2"/>
+    <feComposite in="lit2" in2="cool" operator="arithmetic" k2="1" k3=".55" result="lit3"/>
+    <feComposite in="lit3" in2="shape" operator="in"/>
+  </filter>
+  <filter id="small" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" result="shape"/>
+    <feGaussianBlur in="shape" stdDeviation="3" result="round"/>
+    <feColorMatrix in="noise" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0.3 0 0 0" result="grain"/>
+    <feComposite in="round" in2="grain" operator="arithmetic" k1=".75" k2=".55" result="height"/>
+    <feDiffuseLighting in="height" surfaceScale="8" diffuseConstant="1.25" lighting-color="#ffe2b8" result="warm"><feDistantLight azimuth="-28" elevation="38"/></feDiffuseLighting>
+    <feSpecularLighting in="height" surfaceScale="8" specularConstant=".55" specularExponent="14" lighting-color="#ffc27a" result="shine"><feDistantLight azimuth="-20" elevation="24"/></feSpecularLighting>
+    <feSpecularLighting in="height" surfaceScale="8" specularConstant=".3" specularExponent="10" lighting-color="#4f8cff" result="cool"><feDistantLight azimuth="195" elevation="18"/></feSpecularLighting>
+    <feComposite in="shape" in2="warm" operator="arithmetic" k1="1.45" k2=".04" result="lit"/>
+    <feComposite in="lit" in2="shine" operator="arithmetic" k2="1" k3=".55" result="lit2"/>
+    <feComposite in="lit2" in2="cool" operator="arithmetic" k2="1" k3=".55" result="lit3"/>
+    <feComposite in="lit3" in2="shape" operator="in"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="soft2"><feGaussianBlur stdDeviation="2.6"/></filter>
+  <filter id="soft4"><feGaussianBlur stdDeviation="4"/></filter>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <mask id="edge"><rect width="600" height="600" fill="url(#fade)"/></mask>
+</defs>
+<g mask="url(#edge)">
+<circle cx="478" cy="215" r="230" fill="url(#glow)"/>
+<g stroke="#07050a" stroke-width="2" stroke-linejoin="round">
+  <!-- the pack behind -->
+  <path d="M120 190Q150 95 300 85T478 190L500 470H98Z" fill="url(#pack)" filter="url(#big)"/>
+  <path d="M130 250Q300 215 480 250M118 330Q300 300 492 330" fill="none" stroke="#1a0f0b" stroke-width="13" filter="url(#soft2)"/>
+  <g transform="rotate(-9 200 96)"><rect x="96" y="62" width="250" height="66" rx="33" fill="url(#roll)" filter="url(#mid)"/><circle cx="108" cy="95" r="31" fill="#6d5480" filter="url(#small)"/><path d="M108 78a17 17 0 1 1-15 20 10 10 0 1 1 14 6" fill="none" stroke-width="5"/><path d="M178 62v66M282 62v66" stroke="#c08a3a" stroke-width="10"/></g>
+  <g fill="#d9bd8a" filter="url(#small)"><path d="M352 118l34-96 30 10-30 96z"/><ellipse cx="401" cy="27" rx="16" ry="8" transform="rotate(18 401 27)" fill="#a98652"/><path d="M400 128l58-74 24 20-52 74z" fill="#b99a68"/></g>
+  <path d="M372 66l31 10M428 92l25 20" stroke="#a32424" stroke-width="9"/>
+  <!-- lantern on a hook -->
+  <path d="M440 118Q505 88 522 138" fill="none" stroke="#5b3a1c" stroke-width="11"/>
+  <path d="M522 138v22" stroke="#c08a3a" stroke-width="6"/>
+  <path d="M492 176l30-24 30 24z" fill="url(#gold)" filter="url(#small)"/><rect x="494" y="176" width="56" height="74" rx="6" fill="#ffb13b"/>
+  <path d="M513 176v74M531 176v74" stroke="#5a3510" stroke-width="5"/><path d="M486 250h72l-9 17h-54z" fill="url(#gold)" filter="url(#small)"/>
+  <!-- cloak -->
+  <path d="M22 600Q38 452 142 408L238 366H372L462 404Q566 452 580 600Z" fill="url(#cloak)" filter="url(#big)"/>
+  <path d="M142 408Q108 500 120 600H196Q170 490 200 392ZM462 404Q500 500 486 600H424Q440 490 406 386Z" fill="url(#cloakdark)" stroke="none" opacity=".75"/>
+  <g fill="url(#cloak)" stroke="none"><path d="M34 600Q44 480 128 420Q92 500 96 600ZM100 600Q98 500 150 424Q134 520 158 600ZM566 600Q556 480 474 414Q508 500 504 600ZM500 600Q502 510 452 430Q466 520 442 600ZM166 600Q150 520 176 470L240 530V600ZM434 600Q450 520 428 480L362 540V600Z" filter="url(#mid)"/></g>
+  <path d="M60 600Q64 500 112 452M540 600Q536 500 500 446" fill="none" stroke="none"/>
+  <!-- collar with gold trim -->
+  <path d="M168 330Q138 400 170 470L292 560 300 440Z" fill="#103d3b" filter="url(#mid)"/><path d="M436 326Q470 400 436 470L308 560 300 440Z" fill="#1f6350" filter="url(#mid)"/>
+  <path d="M168 330Q138 400 170 470L292 560M436 326Q470 400 436 470L308 560" fill="none" stroke="url(#gold)" filter="url(#small)" stroke-width="11"/>
+  <!-- face in the shade of the hat -->
+  <path d="M208 226Q206 350 300 384Q396 350 396 226Z" fill="url(#skin)" filter="url(#mid)"/>
+  <path d="M208 220H398V268Q300 300 208 268Z" fill="url(#under)" stroke="none"/>
+  <path d="M296 262Q286 300 282 318L306 322" fill="none" stroke="#0d0708" stroke-width="6"/>
+</g>
+<ellipse cx="292" cy="262" rx="104" ry="34" fill="#000" opacity=".72" filter="url(#soft)"/>
+<path d="M338 292Q366 290 384 270L386 318Q360 318 338 312Z" fill="#f09a4a" opacity=".42" filter="url(#soft4)"/>
+<g>
+  <ellipse cx="256" cy="271" rx="40" ry="24" fill="url(#eye)" opacity=".55"/><ellipse cx="346" cy="271" rx="40" ry="24" fill="url(#eye)" opacity=".55"/>
+  <path d="M232 262Q256 260 276 278Q250 288 232 262Z" fill="#ffd44f"/><path d="M370 262Q346 260 326 278Q352 288 370 262Z" fill="#ffd44f"/>
+  <ellipse cx="257" cy="271" rx="6" ry="7" fill="#fffbe2"/><ellipse cx="345" cy="271" rx="6" ry="7" fill="#fffbe2"/>
+</g>
+<g stroke="#07050a" stroke-width="2" stroke-linejoin="round">
+  <!-- scarf over the mouth -->
+  <path d="M192 318Q250 306 300 322Q352 306 408 314Q424 372 396 414Q300 470 204 416Q176 372 192 318Z" fill="url(#scarf)" filter="url(#mid)"/>
+  <g fill="url(#scarf)">
+    <path d="M206 392Q300 448 398 386Q392 440 300 446Q220 436 206 392Z" filter="url(#mid)"/>
+    <path d="M190 356Q296 416 412 350Q416 392 380 408Q300 432 214 404Q190 384 190 356Z" filter="url(#mid)"/>
+    <path d="M190 320Q240 312 300 326Q360 308 410 316Q420 350 396 366Q300 396 202 368Q184 344 190 320Z" filter="url(#mid)"/>
+  </g>
+  <path d="M206 332Q300 362 408 326" fill="none" stroke="url(#gold)" filter="url(#small)" stroke-width="5"/>
+  <path d="M372 402Q420 430 414 520L380 548 366 512 340 532Q350 460 332 426Z" fill="url(#scarf)" filter="url(#mid)"/>
+  <path d="M352 500l22-10M378 522l28-18" stroke="url(#gold)" filter="url(#small)" stroke-width="6"/>
+  <!-- hat -->
+  <path d="M184 216Q192 92 262 60Q292 46 318 70Q352 52 382 84Q420 130 420 214Q300 250 184 216Z" fill="url(#hat)" filter="url(#big)"/>
+  <path d="M196 180Q206 100 262 72Q292 92 288 200Q236 204 196 180ZM312 82Q352 62 378 92Q412 134 412 178Q360 200 318 200Q298 130 312 82Z" fill="url(#hat)" stroke="none" filter="url(#mid)"/>
+  <path d="M300 78Q282 130 296 206M350 84Q372 140 366 206M236 96Q214 150 220 206" fill="none" stroke="#2a150a" stroke-width="8" filter="url(#soft2)" opacity=".6"/>
+  <path d="M182 178Q300 222 420 176V218Q300 256 182 220Z" fill="#7b1a22" filter="url(#small)"/><path d="M182 180Q300 224 420 178M182 218Q300 254 420 216" fill="none" stroke="url(#gold)" filter="url(#small)" stroke-width="6"/>
+  <path d="M52 236Q90 190 184 204Q300 244 420 202Q520 180 556 218Q520 282 420 262Q300 236 190 266Q96 286 52 236Z" fill="url(#brim)" filter="url(#mid)"/>
+  <path d="M60 238Q110 268 190 252Q300 224 420 250Q510 262 548 222" fill="none" stroke="none"/>
+  <!-- feather -->
+  <path d="M398 196Q420 90 500 34Q520 98 468 158Q440 188 404 206Z" fill="#2e9c86" filter="url(#small)"/><path d="M400 202Q446 130 496 46M428 156l34-6M446 128l36-10M424 160l-4-34M446 126l-4-34" fill="none" stroke="#c8ffe4" stroke-width="2" opacity=".5"/>
+  <circle cx="398" cy="203" r="24" fill="url(#gold)" filter="url(#small)"/><circle cx="398" cy="203" r="14" fill="none" stroke="#7a4a10" stroke-width="4"/>
+  <!-- coin brooch -->
+  <circle cx="300" cy="500" r="42" fill="url(#gold)" filter="url(#small)"/><circle cx="300" cy="500" r="31" fill="#6b3d0c"/><path d="M300 472l22 20-22 36-22-36z" fill="url(#gem)"/>
+</g>
+<path d="M288 488l10-10 4 14z" fill="#fff" opacity=".9"/>
+<circle cx="522" cy="214" r="56" fill="url(#flame)" opacity=".9"/><ellipse cx="522" cy="214" rx="9" ry="18" fill="#fffbe0"/>
+<path d="M548 236Q500 262 424 250" fill="none" stroke="#ffd08a" stroke-width="7" opacity=".55" filter="url(#soft4)"/>
+<path d="M462 408Q540 440 562 560" fill="none" stroke="#ffb65c" stroke-width="10" opacity=".5" filter="url(#soft4)"/>
+</g>
+</svg>

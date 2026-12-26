@@ -356,11 +356,11 @@ const SHOP_OFFERS={
   relic:()=>{
     const owned=new Set(relics.map(relic=>relic.id));
     const [relic]=shuffle(allRelics().filter(item=>!owned.has(item.id)));
-    return relic&&{...relic,tone:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-shopDiscount(),grant:()=>equipRelic(relic)};
+    return relic&&{...relic,tone:'relic',look:'relic',tag:'Relic',cost:Math.ceil(relic.cost*1.2)-shopDiscount(),grant:()=>equipRelic(relic)};
   },
   supply:()=>{
     const [item]=shuffle(CONSUMABLE_POOL.filter(item=>!pendingConsumables[item.flag]&&!(item.id==='mpot'&&player.mp===player.maxMp)));
-    return item&&{...item,tone:'supply',tag:'Next fight',grant:()=>useConsumable(item)};
+    return item&&{...item,tone:'supply',look:'pouch',tag:'Next fight',grant:()=>useConsumable(item)};
   },
   healing:()=>bagOffer(player.maxHp-player.hp>25?'hpot':'tonic'),
   trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust'])),
@@ -386,8 +386,8 @@ const SHOP_OFFERS={
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
       desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
-  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
-    desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
+  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+    desc:`A new hero to play.<span class="hire-kit">${heroKit('merchant')}</span>`,grant:()=>{unlockHero('merchant');}},
   worker:()=>{
     if(camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
@@ -411,7 +411,7 @@ const SHOP_OFFERS={
 const SHOP_WEIGHTS=[['relic',22],['healing',18],['ink',14],['supply',12],['card',14],['trick',12],['power',12],['pack',10],['hire',12],['gamble',7]];
 function bagOffer(id){
   const item=ITEMS[id];
-  return {...item,desc:item.desc(),tone:'supply',tag:'For your bag',full:bag.length>=BAG_SIZE,grant:()=>{takeItem(id);}};
+  return {...item,desc:item.desc(),tone:'supply',look:'pouch',tag:'For your bag',full:bag.length>=BAG_SIZE,grant:()=>{takeItem(id);}};
 }
 function shopStock(){
   const stock=[SHOP_OFFERS.card()];

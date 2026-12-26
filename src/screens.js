@@ -82,6 +82,10 @@ function offerCard(item){
       `<div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`:'');
   }else{
     if(item.tone)card.dataset.tone=item.tone;
+    if(item.look){   // 'relic', 'pouch' for things that are used up, or 'hero'
+      card.dataset.look=item.look;
+      card.dataset.item=item.id;
+    }
     card.innerHTML=`<div class="ri">${itemArt(item)}</div><div class="rn">${item.name}</div>
     <div class="rd">${item.desc}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`;
   }

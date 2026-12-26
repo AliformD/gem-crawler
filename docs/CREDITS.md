@@ -6,6 +6,10 @@ Icons made by Lorc, Delapouite, John Colburn, Felbrigg, John Redman, Carl Olsen,
 
 This license requires the credit to stay visible to players. The game shows it at the bottom of the Settings screen.
 
+## Pictures
+
+The Merchant was drawn for this game. The drawing is [merchant.svg](art/merchant.svg), and `styles/merchant.webp` is a copy of it saved as a picture.
+
 ## Music
 
 The songs were written for this game by [tools/music.py](../tools/music.py). The players are recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), released into the public domain under CC0.

@@ -43,8 +43,28 @@ def check(browser, size, folder):
     }""")
     assert page.locator('#ov-grid .reward-card').count() == 3
     assert page.locator('#ov-grid .deck-card').count() == 1
+
+    # Relics, used-up items and the Merchant each have their own look.
+    page.evaluate("""() => {
+        player.gold = 200;
+        mapData.nodes[0].stock = [SHOP_OFFERS.card(), SHOP_OFFERS.relic(), SHOP_OFFERS.healing(), SHOP_OFFERS.supply(), SHOP_OFFERS.hire()];
+        currentNodeId = mapData.nodes[0].id;
+        showShopScreen();
+    }""")
+    looks = page.evaluate("[...document.querySelectorAll('#ov-grid .reward-card')].map(card => card.dataset.look || '')")
+    assert looks == ['', 'relic', 'pouch', 'pouch', 'hero'], looks
+    assert page.evaluate("""() => [...document.querySelectorAll('#ov-grid .reward-card')].every(card =>
+        [...card.querySelectorAll('.rn,.rd,.offer-tag')].every(part => part.scrollWidth <= part.clientWidth + 1))""")
+    assert page.evaluate("document.getElementById('overlay').scrollWidth <= innerWidth")
     if folder:
         page.screenshot(path=folder / f'shop-{size}.png')
+    page.locator('[data-look=hero]').click()
+    assert page.evaluate("isHeroUnlocked('merchant') && player.gold === 50")
+
+    # An item sells even when you could not afford to buy it.
+    page.evaluate("bag = ['ink']; player.gold = 0; showBagSale()")
+    page.locator('[data-look=pouch]').click()
+    assert page.evaluate('player.gold === ITEMS.ink.sale && !bag.length')
 
     page.evaluate("document.getElementById('overlay').style.display = 'none'; showMapScreen()")
     page.locator('.map-node.open').first.click()
