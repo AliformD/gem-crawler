@@ -1,8 +1,52 @@
+# Six features in one build
+
+- Color picking, run codes, new gems, village work, achievement cards and controller support now work together.
+- New gems, card effects and enemy tricks from every feature follow the run code.
+- The daily run leaves out achievement cards, so it stays the same for everyone.
+- With a controller, choosing a card or power that needs a place moves the highlight to the board, and the tiles a card would touch light up. Letters on the screen let you enter a run code.
+
 # Pick the color with Inject Color
 
 - Inject Color opens the same six colors as Recolor Gem, for every hero. It used to paint a random color, or always red for the Warlord and blue for the Templar.
 - The gems around it that may also change are outlined. Each still has an 11% chance.
 - A line it makes clears right away.
+
+# Run codes and a daily run
+
+- Every run has a code, such as W1-PWT9VW: the hero, the world and a seed. The pause menu and the end screen show it with a Copy button. Type a code under Run code on the title screen to play that run.
+- The same code with the same hero upgrades, cards, village and moves gives the same map, enemies, shops, rewards and falling gems. The end screen can start the same run again.
+- The daily run is one run per day with a fixed hero, world and upgrade levels, so it is the same for everyone. The first try each day pays shards, and the best result of the day is kept. It opens no heroes or worlds and leaves the village alone.
+- A fight that starts over after a reload now has the same board as before.
+- New code that affects a run must use `chance()` from `src/seed.js` instead of `Math.random()`. A test checks this.
+- A code only gives the same run in the same version of the game.
+
+# New gems keep the board moving
+
+- New gems are 15% more likely to have the hero's own color. The Wildcard gets 15% more wild gems.
+- Fewer stones fall as they pile up, and none fall once the board holds 10. Stones made by enemies are not limited.
+
+# Steady work and fights in the village
+
+- Wood, stone and food can always be gathered: the Old Forest, the Quarry and the Wild Wheat never leave the map. While one group is out, the next can already leave from the same place.
+- Every other place comes and goes a little faster, and shows when it is about to leave. Gems, shards, iron and hides pay more per trip, because they are around less often.
+- Workers can fight. Regular enemies pay a little gold and rarely an item. Rare ones pay better and can drop their own card. Epic ones pay shards and a sure item, and need a rank 2 fighter and a second worker.
+- Fights hurt workers far more often than gathering, and pay nothing if the whole group gets hurt. They teach a worker 2 to 4 times as much.
+- A village without a fighter always finds one with its next worker.
+
+# 41 cards to unlock
+
+- 41 of the 50 achievements now unlock a card. It joins the shops, packs and rewards from then on. Achievements you already have count right away.
+- Career has a Cards tab with every unlockable card and how to get it.
+- Some cards are aimed: pick a place on the board, then turn a square, mix a row, pull gems together or set off a bomb. Choosing the card again puts it back for free.
+- Bomb Runner lets you swap a bomb with a gem beside it from your next turn. The gem has to match, or the bomb goes back. It uses a move like any other swap.
+- Some cards are better if you wait: right after a color was cleared, for every turn in your hand, at a high combo, or after 40 gems of one color in a run. A card at its best glows.
+- Season cards make one kind of gem fall more often for 3 turns.
+
+# Controller support
+
+- The whole game can be played with a controller, from picking a hero to the village. A small guide in the corner shows the buttons.
+- Moving the mouse, touching the screen or pressing a key switches back at once.
+- Questions such as "Start a new run?" now open inside the game, because a controller can't press the browser's own box.
 
 # Pick the color with Recolor Gem
 

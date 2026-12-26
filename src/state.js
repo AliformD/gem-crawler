@@ -24,6 +24,8 @@ let rerollAvail=true;         // wildcard reroll skill
 let enemy=null;
 let relics=[];
 let skillsTaken=new Set();
+let lastClear={};             // gems cleared since the last move began, by color
+let cardGrowth={};            // gems cleared this run for each growing card, by id
 let lasting={};               // cards that stay in play this fight, by id
 let skillPoints=0;            // pending upgrade points
 let pendingSkillTiers=[];     // queue of tiers to show
@@ -199,7 +201,7 @@ function isHeroUnlocked(key){
 }
 // Returns true the first time a hero is earned.
 function unlockHero(key){
-  if(profile.unlocked.includes(key))return false;
+  if(daily||profile.unlocked.includes(key))return false;
   profile.unlocked.push(key);
   heroesFound.push(key);
   saveMeta();
@@ -230,7 +232,7 @@ function earnShards(amount){
 }
 
 function recordBossWin(world){
-  if(world<=gcMeta.bestWorld)return;
+  if(daily||world<=gcMeta.bestWorld)return;
   gcMeta.bestWorld=world;
   saveMeta();
 }

@@ -1,5 +1,28 @@
 # Seeded combat study
 
+## All six features together
+
+Inject colors, village work and fights, run codes, achievement cards, hero colors and controller support in one build. 48 heroes each, seeds 61 to 64, up to 26 runs.
+
+| Build | Boss 1, median run | Boss 2, median run | Beat boss 2 |
+| --- | --- | --- | --- |
+| Before these features | 7 | 19.5 | 36 of 48 |
+| Together, no achievement cards open | 6 | 17.5 | 44 of 48 |
+| Together, every achievement card open | 7 | 15 | 43 of 48 |
+
+A hero who has not beaten the boss counts as later than run 26. Daily runs were won 47% of the time over 240 tries, from 33% in World 5 to 56% in World 3, so the daily upgrade levels stay as they are.
+
+## Achievement cards
+
+Campaigns of up to 18 runs with the careful bot, seeds 61 to 84, six heroes, 144 heroes on each side. `"earned":true` opens all 41 cards from the first run, which is more than a real player has.
+
+| | Cards closed | Cards open |
+| --- | ---: | ---: |
+| Median run of the first boss win | 8 | 7 |
+| Boss wins in runs 1 to 4 | 6.5% | 5.8% |
+
+Every new card was played by the bots. They aim simply and do not hold cards on purpose, so a person can get more out of them. Bots never move a bomb with Bomb Runner.
+
 ## Step 4: the village
 
 Same command as step 3. Bots send workers, build and craft in the new village. A dash means half of those heroes had not done it yet when the test stopped, after 14 runs for the first row and 26 for the others.
@@ -134,3 +157,20 @@ Thirteen of the 48 had not beaten boss 5 after 75 runs. The spread is wide: the 
 A hero with World 3 open earned 12 shards per ten minutes in World 1, 23 in World 2 and 52 in World 3, so the newest world is the best place to earn.
 
 Enemies are softer than the final plan because cards and the camp do not exist yet. Bots do not show how hard the game feels to a person.
+
+## New gem odds
+
+Bots played fights that could not end, to see how the board ages. Averages over moves 41 to 50, for the Warlord, Sentinel, Arcanist, Merchant and Templar, 30 fights each:
+
+| | Before | 15% hero color, stones slow down toward 10 |
+|---|---|---|
+| Stones on the board | 11.8 | 6.9 |
+| Swaps that match | 25.7 | 31.2 |
+| Swaps that clear 4 or more | 1.25 | 1.57 |
+| Hero gems cleared per move | 0.94 | 1.24 |
+
+The color boost alone did not stop the board from drying up. The stones were a large part of it.
+
+Bots also played 1,080 single runs per version in each of the first two worlds, with a few upgrades and none bought between runs. World 1 wins went from 4.2% to 7.0% and the average run ended 0.65 rows later. World 2 wins went from 0.6% to 1.2%. A 20% boost gave nearly the same result as 15%.
+
+Whole campaigns, 72 heroes per version, kept their pace: half had beaten boss 1 by run 7 both before and after, and the middle half took 5 to 10 runs both times.

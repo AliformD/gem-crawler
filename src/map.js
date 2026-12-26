@@ -10,8 +10,8 @@ const BOSS_ROW=14;
 const FIRST_HARD_ROW=4;
 let world=1;
 
-function pickOne(items){
-  return items[Math.floor(Math.random()*items.length)];
+function pickOne(items,roll=chance){
+  return items[Math.floor(roll()*items.length)];
 }
 
 // Each path starts on the bottom row and climbs one row at a time, moving at
@@ -24,14 +24,14 @@ function drawPaths(){
   };
   let firstStart;
   for(let path=0;path<MAP_PATHS;path++){
-    let column=Math.floor(Math.random()*MAP_COLUMNS);
+    let column=Math.floor(chance()*MAP_COLUMNS);
     // The first choice should always be a real choice.
     if(path===1&&column===firstStart)column=(column+1)%MAP_COLUMNS;
     firstStart??=column;
     for(let row=0;row<BOSS_ROW;row++){
       const exits=visit(row,column);
       if(row===REST_ROW)break;
-      let next=column+Math.floor(Math.random()*3)-1;
+      let next=column+Math.floor(chance()*3)-1;
       next=Math.max(0,Math.min(MAP_COLUMNS-1,next));
       if(next!==column&&rows[row].get(next)?.has(column))next=column;
       exits.add(next);
@@ -76,7 +76,7 @@ function pickNodeType(row,parentTypes){
   }
   // Never offer two elites, two shops or two campsites back to back.
   for(const choice of breathers)if(!parentTypes.has(choice[0]))choices.push(choice);
-  let roll=Math.random()*choices.reduce((sum,[,weight])=>sum+weight,0);
+  let roll=chance()*choices.reduce((sum,[,weight])=>sum+weight,0);
   for(const [type,weight] of choices){
     roll-=weight;
     if(roll<0)return type;
@@ -115,7 +115,8 @@ function showMapScreen(){
   document.getElementById('overlay').style.display='none';
   document.getElementById('screen-map').classList.add('active');
   overlayMode='';
-  campArrive();
+  if(!daily)freely(campArrive);
+  openDice(`road ${currentNodeId}`);
   saveRun();
   renderMap();
 }
@@ -210,7 +211,7 @@ function drawNode(node,available){
   place.onmouseleave=place.onblur=hide;
   place.onfocus=()=>{
     const box=place.getBoundingClientRect();
-    if(place.matches(':focus-visible'))showNodeTip(node,{clientX:box.right,clientY:box.top});
+    if(place.matches(':focus-visible')||document.documentElement.classList.contains('controller'))showNodeTip(node,{clientX:box.right,clientY:box.top});
   };
   // On touch screens a tap shows the box for two seconds.
   place.onpointerdown=event=>{
@@ -232,6 +233,7 @@ function renderMapSides(region){
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
   renderBag(document.getElementById('map-bag'));
   const idle=camp().workers.filter(freeWorker).length;
+  document.getElementById('map-camp').hidden=!!daily;
   document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
   const {hp,atk}=encounterStats(region.boss,'boss',BOSS_ROW);
@@ -246,7 +248,7 @@ function renderMap(){
   const region=regionForWorld(world);
   document.getElementById('screen-map').dataset.cave=WORLD_ART[world-1];
   document.getElementById('world-title').textContent=region.name;
-  document.getElementById('world-summary').textContent=`World ${world}`;
+  document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
   renderMapSides(region);
   const container=document.getElementById('map-graph');
   container.innerHTML='';
@@ -292,6 +294,7 @@ function travelToNode(id){
 
   document.getElementById('map-tooltip').style.display='none';
   currentNodeId=id;
+  openDice(`stop ${id}`);
   currentMapDepth=node.layer;
   document.getElementById('screen-map').classList.remove('active');
   document.getElementById('screen-game').classList.add('active');
@@ -330,10 +333,10 @@ function travelToNode(id){
 }
 
 function genMysteryBag(){
-  const cost=3+Math.floor(Math.random()*10);
+  const cost=3+Math.floor(chance()*10);
   const minPrize=Math.ceil(cost*1.8);
   const maxPrize=cost*6;
-  const prize=minPrize+Math.floor(Math.random()*(maxPrize-minPrize+1));
+  const prize=minPrize+Math.floor(chance()*(maxPrize-minPrize+1));
   const winProb=Math.min(0.75,(cost/prize)*0.85);
   return{cost,prize,winProb};
 }
@@ -368,7 +371,7 @@ const SHOP_OFFERS={
   card:()=>{
     const [card]=randomCards(1);
     // Now and then a card comes with a rank already on it.
-    if(Math.random()<.2)card.rank=2;
+    if(chance()<.2)card.rank=2;
     const {name,rarity}=CARDS[card.id];
     return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
   },
@@ -386,10 +389,10 @@ const SHOP_OFFERS={
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
       desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
-  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+  hire:()=>isHeroUnlocked('merchant')||daily?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
     desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
   worker:()=>{
-    if(camp().workers.length>=workerRoom())return null;
+    if(daily||camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
     const skills=skillList(recruit).map(([skill,rank])=>`${RANK_NAMES[rank].toLowerCase()} ${SKILLS[skill].name.toLowerCase()}`).join(', ');
     const quirk=recruit.quirk?` ${QUIRKS[recruit.quirk].name}.`:'';
@@ -401,7 +404,7 @@ const SHOP_OFFERS={
     return {id:'bag',icon:'🎲',tone:'gold',name:'Mystery Bag',tag:'Gamble',cost:bet.cost,
       desc:`${Math.round(bet.winProb*100)}% chance to win ${bet.prize} gold.`,
       grant:()=>{
-        const won=Math.random()<bet.winProb;
+        const won=chance()<bet.winProb;
         if(won)player.gold+=bet.prize;
         return won?`You won ${bet.prize} gold!`:'The bag was empty.';
       }};
@@ -415,7 +418,7 @@ function bagOffer(id){
 }
 function shopStock(){
   const stock=[SHOP_OFFERS.card()];
-  const kinds=[...SHOP_WEIGHTS,['worker',buildingLevel('market')?26:10]];
+  const kinds=[...SHOP_WEIGHTS,['worker',buildingLevel('market')&&!daily?26:10]];
   while(stock.length<SHOP_SIZE&&kinds.length){
     const kind=pickWeighted(kinds);
     kinds.splice(kinds.findIndex(([name])=>name===kind),1);

@@ -12,8 +12,9 @@ const stockArt=key=>key in CAMP_COLORS||key in GOODS||PAINTED.includes(key)?`<i 
 const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
   `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'worker',loot:'loot'};
-const rewardChip=({kind,amount,color},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?'':amount}</span>`;
-const rewardText=({kind,amount,color})=>({card:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
+const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
+const rewardChip=({kind,amount,color,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
+const rewardText=({kind,amount,color},foe)=>({card:foe&&RARE_CARDS[foe]?CARDS[RARE_CARDS[foe]].name:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
 const rowsText=rows=>rows===1?'1 row':rows+' rows';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
@@ -48,18 +49,25 @@ function seatsHtml(post,rules){
     const worker=post.crew[i]!==undefined&&workerById(post.crew[i]);
     return worker?pawn(worker):`<i class="seat${i<rules.need?'':' extra'}"></i>`;}).join('')}</span>`;
 }
+// Groups that are out working for a place that stays open.
+const awayHtml=posts=>posts.map(post=>`<span class="out" title="${post.crew.map(id=>workerById(id).name).join(' and ')}">${post.crew.map(id=>`<span class="face">${faceArt(workerById(id))}</span>`).join('')}${clockHtml(post)}</span>`).join('');
+const spotArt=post=>post.foe?foeFace(foeOf(post)):art(post.type);
 const clockHtml=post=>post.left?`<span class="clock">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:'';
 const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
-function spotHtml(post,layout){
+const LEAVES_SOON=2;
+function spotHtml(post,layout,out=[]){
   const rules=postRules(post),[x,y]=layout.places[post.slot];
   const lock=rules.needs&&!post.left?`<span class="lock">${Object.entries(rules.needs).map(([skill,rank])=>art('sk_'+skill)+pips(rank,rank)).join('')}</span>`:'';
   // The reward grows with the workers standing here.
   const {gains}=post.plan||postPlan(post,post.crew.map(workerById));
-  const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount)).join('');
-  return `<button type="button" class="spot${post.rare?' rare':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${JOB_TYPES[post.type].land}" style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
-    <span class="medal">${art(post.type)}${lock}</span><strong>${rules.name}</strong>
-    <span class="chips">${chips}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
+  const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
+  const {risk}=post.plan||postPlan(post,post.crew.map(workerById));
+  const danger=rules.tier&&!post.left?`<span class="chip danger">${art('hurt')}${Math.round(risk*100)}%</span>`:'';
+  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${post.stay}</span>`:'';
+  return `<button type="button" class="spot${post.rare?' rare':''}${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${camp().lands[post.slot]}"${rules.tier?` data-tier="${rules.tier}"`:''} style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
+    <span class="medal">${spotArt(post)}${lock}${soon}${danger}</span><strong>${rules.name}</strong>
+    <span class="chips">${chips}</span>${out.length?`<span class="crews">${seatsHtml(post,rules)}<span class="outs">${awayHtml(out)}</span></span>`:seatsHtml(post,rules)}${clockHtml(post)}</button>`;
 }
 function lotHtml(id,layout){
   const [x,y]=layout.lots[id],site=camp().sites[id],level=buildingLevel(id);
@@ -85,9 +93,9 @@ function spotInfo(post){
   const rules=postRules(post),worker=freeWorker(chosenWorker())?chosenWorker():null;
   const crew=post.crew.map(workerById);
   const plan=post.plan||postPlan(post,worker&&!placeProblem(worker,post)?[...crew,worker]:crew);
-  return `<h3>${art(post.type)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`${rewardChip(gain)} ${rewardText(gain)}`).join(' ')}</p>
-    ${planFacts(plan,rules)}${plan.team?`<p class="facts"><span class="team">${art('worker')} Team bonus</span></p>`:''}${skillFacts(rules)}
-    ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
+  return `<h3>${spotArt(post)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`${rewardChip(gain)} ${rewardText(gain,post.foe)}`).join(' ')}</p>
+    ${planFacts(plan,rules)}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${plan.team?`<p class="facts"><span class="team">${art('worker')} Team bonus</span></p>`:''}${skillFacts(rules)}
+    ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:(post.steady||post.crew.length?'':`<p class="facts"><span>${art('time')} Gone in ${rowsText(post.stay)}</span></p>`)+sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
 }
 function orderHtml(id,worker){
   const order=ORDERS[id],rules=postRules({order:id,key:order.at,crew:[]});
@@ -164,7 +172,7 @@ function renderCamp(){
   }
   const [vx,vy]=layout.village;
   campPart('spots').innerHTML=wild
-    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.map(post=>spotHtml(post,layout)).join('')
+    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.filter(post=>!post.steady||!post.left).map(post=>spotHtml(post,layout,post.steady?here.filter(other=>other.steady&&other.left&&other.slot===post.slot):[])).join('')
     :Object.keys(BUILDINGS).map(id=>lotHtml(id,layout)).join('');
   const post=wild?here.find(spot=>spot.key===campPick):null;
   const info=post?spotInfo(post):BUILDINGS[campPick]&&campView==='village'?lotInfo(campPick):'';
@@ -211,9 +219,8 @@ campBox.onclick=event=>{
   else if(back){done=takeBack(Number(back));sound='click';}
   else if(dismiss){
     const leaving=workerById(Number(dismiss));
-    if(!confirm(`Send ${leaving.name} away?`))return;
-    done=dismissWorker(leaving.id);
-    sound='click';
+    ask(`Send ${leaving.name} away?`,'Send away').then(yes=>{if(yes)campChanged(dismissWorker(leaving.id)&&'click');});
+    return;
   }
   else if(send)done=placeWorker(worker.id,send);
   else if(build)done=startBuilding(build,worker.id);

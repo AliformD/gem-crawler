@@ -66,7 +66,7 @@ function spawnEnemy(nodeType, depth=0, specificId=null){
   let template=bossForWorld(world);
   if(nodeType==='basic'||nodeType==='elite'){
     const pool=encounterPool(nodeType);
-    template=pool.find(e=>e.id===specificId)||pool[Math.floor(Math.random()*pool.length)];
+    template=pool.find(e=>e.id===specificId)||pool[Math.floor(chance()*pool.length)];
   }
   const {hp,atk}=encounterStats(template,nodeType,depth);
   enemy={
@@ -96,11 +96,11 @@ function spawnEnemy(nodeType, depth=0, specificId=null){
 }
 
 function randomGemColor(){
-  return ['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
+  return ['R','B','G','Y','P','N'][Math.floor(chance()*6)];
 }
 function pickNewMageColor(){
   const colors=['R','B','G','Y','P','N'];
-  enemy.mageShieldColor=colors[Math.floor(Math.random()*colors.length)];
+  enemy.mageShieldColor=colors[Math.floor(chance()*colors.length)];
   enemy.mageShieldProgress=0;
   enemy.mageShieldGoal=6+floor;
   enemy.mageShieldOpen=false;

@@ -15,7 +15,7 @@ function fixture(){
     addLog:noop,logLines:[],playSound:noop,toast:(icon,title,text)=>context.toasts.push(text),announceHero:noop,art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','state','map','cards','gem-effects','bag','camp','career','saves','run'])
+  for(const file of ['seed','daily','data','state','map','cards','gem-effects','bag','camp','career','saves','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;
@@ -29,10 +29,10 @@ const board=`const put=(type,pay,extra={})=>{const spot={key:type,type,slot:0,pa
   const add=(skills={},more={})=>Object.assign(hire(camp(),{name:'Mora',skills}),more).id;
   const steps=count=>{const news=[];while(count--)news.push(...campStep());return news.join(' ');};`;
 
-test('a new village has one worker, a hall and four places on the land, one with food',()=>{
+test('a new village has one worker, a hall and five places, with wood, stone and food among them',()=>{
   const {run}=fixture();
-  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),camp().spots.length].join()'),'1,hall,4');
-  assert.equal(run('camp().spots.some(spot=>FOOD_JOBS.includes(spot.type))'),true);
+  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),camp().spots.length].join()'),'1,hall,5');
+  assert.equal(run('camp().spots.filter(spot=>spot.steady).map(spot=>spot.pay[0].kind).sort().join()'),'food,stone,wood');
 });
 
 test('a worker costs energy, can be called back until time moves, and brings back more with skill',()=>{
@@ -65,7 +65,7 @@ test('a spot can need a skill, a rank or a second pair of hands',()=>{
   assert.equal(run(`postByKey('den').left`),0,'one worker waits for help');
   run(`placeWorker(2,'den');steps(1)`);
   assert.equal(run(`postByKey('den').left`),3);
-  assert.match(run('runShardPay=1;Math.random=()=>.99;steps(3)'),/Pip and Mora are back with \d+ shards/);
+  assert.match(run('runShardPay=1;Math.random=()=>.99;steps(3)'),/Pip and Mora won against Monster Den and brought \d+ shards/);
 });
 
 test('tired workers eat to recover, and rest faster at the inn',()=>{
@@ -98,7 +98,7 @@ test('a building needs goods and a builder, and refunds both before work starts'
   run('takeBack(1)');
   assert.equal(run('[camp().wood,camp().stone,camp().sites.hall===undefined].join()'),'20,20,true');
   run(`startBuilding('hall',1);steps(3)`);
-  assert.equal(run('[workerRoom(),camp().spots.length].join()'),'5,6');
+  assert.equal(run('[workerRoom(),usedSlots(camp()).size].join()'),'5,7');
   run(`resetRun('warlord')`);
   assert.equal(run(`buildingLevel('hall')`),2,'the village outlives the run');
 });
@@ -196,4 +196,61 @@ test('a bigger Great Hall opens the Far Wilds, also in an older village',()=>{
   assert.equal(run('camp().spots.filter(spot=>spot.slot>=LANDS.length).length'),6);
   run('campNewRun()');
   assert.equal(run('camp().lands.slice(8).sort().join()'),run('FAR_LANDS.slice().sort().join()'));
+});
+
+test('wood, stone and food can be gathered again while a group is still away',()=>{
+  const {run}=fixture();
+  run(board+`camp().food=20;camp().built.hall=3;for(let i=0;i<4;i++)add();
+    const open=type=>camp().spots.filter(spot=>spot.type===type&&spot.steady&&!spot.left);`);
+  for(const id of [1,2,3]){
+    assert.equal(run(`placeWorker(${id},open('forest')[0].key)`),true,'worker '+id);
+    run('steps(1)');
+    assert.equal(run('STEADY_JOBS.map(type=>open(type).length).join()'),'1,1,1');
+  }
+  assert.equal(run(`new Set(camp().spots.filter(spot=>spot.type==='forest').map(spot=>spot.slot)).size`),1,'all from the same place');
+  assert.equal(run('steps(30);STEADY_JOBS.map(type=>open(type).length).join()'),'1,1,1','they never go away');
+});
+
+test('everything else moves on, and shares no slot with a steady place',()=>{
+  const {run}=fixture();
+  run(board+`camp().built.hall=3;for(let i=0;i<4;i++)add();camp();`);
+  run('const old=camp().spots.filter(spot=>!spot.steady).map(spot=>spot.key);steps(7)');
+  assert.equal(run('camp().spots.some(spot=>old.includes(spot.key))'),false);
+  assert.equal(run('usedSlots(camp()).size===camp().spots.length&&camp().spots.length'),8);
+});
+
+test('an older village gets its steady places without losing workers on the road',()=>{
+  const {run}=fixture();
+  run(board+`camp().built.hall=3;camp().lands=LANDS.slice();
+    camp().spots=LANDS.map((land,slot)=>({key:'old'+slot,type:['forest','hunt','quarry','iron','lake','meadow','caravan_job','ruins'][slot],slot,pay:[{kind:'wood',amount:4}],stay:5,crew:slot?[]:[1],left:slot?0:2}));camp()`);
+  assert.equal(run('camp().spots.filter(spot=>spot.steady).map(spot=>spot.type).sort().join()'),'forest,meadow,quarry');
+  assert.equal(run('postOf(1).key'),'old0');
+});
+
+test('fights need a fighter, hurt far more often than gathering, and teach more',()=>{
+  const {run}=fixture();
+  run(board+`const f=add({fighting:2});camp().food=20;const risk=(type,extra)=>postPlan(put(type,[],extra),[workerById(f)]).risk;`);
+  const [gather,foe,rare,epic]=JSON.parse(run(`JSON.stringify([Math.max(...Object.entries(JOB_TYPES).filter(([,job])=>!job.tier).map(([id])=>risk(id))),risk('foe',{foe:'slime'}),risk('rare_foe',{foe:'goblin'}),risk('den',{foe:'vampire'})])`));
+  assert.ok(gather*2<foe&&foe<rare&&rare<epic);
+  assert.equal(run(`placeWorker(1,put('foe',[],{foe:'slime'}).key)`),true,'a fighter may still join');
+  run(`takeBack(1);put('foe',[{kind:'gold',amount:6},{kind:'loot',amount:1,chance:.1}],{foe:'slime'});placeWorker(f,'foe');Math.random=()=>.99`);
+  assert.match(run('steps(2)'),/^Mora won against Green Slime and brought \d+ gold\.$/,'nothing rare on a bad roll');
+  assert.equal(run('workerById(f).done'),2);
+});
+
+test('a fight where everyone gets hurt pays nothing',()=>{
+  const {run}=fixture();
+  run(board+`const f=add({fighting:1});camp().food=20;put('rare_foe',[{kind:'gold',amount:20},{kind:'loot',amount:1,chance:.5}],{foe:'goblin'});placeWorker(f,'rare_foe');Math.random=()=>0`);
+  assert.match(run('steps(3)'),/Mora lost the fight: Rare Goblin Scout\. Mora got hurt/);
+  assert.equal(run('[player.gold,bag.length,workerById(f).hurt>0].join()'),'0,0,true');
+});
+
+test('a beaten rare enemy can drop its own card',()=>{
+  const {run}=fixture();
+  assert.equal(run(`deck=[];payOut({kind:'card',amount:1},0,ENEMY_TEMPLATES.find(({id})=>id==='goblin'));deck[0].id`),'ambush');
+});
+
+test('a village without a fighter finds one next',()=>{
+  const {run}=fixture();
+  assert.equal(run('newWorker().skills.fighting>0'),true);
 });

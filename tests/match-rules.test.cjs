@@ -11,7 +11,7 @@ function fixture(rows,refill=''){
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
-    comboGrew(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
+    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
     enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
     bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
     baState:{mode:null,extSrc:null},...require('./data-fixture.cjs'),GEM_ICONS:{},
@@ -22,7 +22,7 @@ function fixture(rows,refill=''){
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
   });
-  for(const name of ['matching','bombs','match-resolution','board-input','board-powers']){
+  for(const name of ['seed','matching','bombs','match-resolution','board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),game);
   }
   return game;

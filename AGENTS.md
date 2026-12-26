@@ -21,6 +21,9 @@ Revive the existing browser-based match-3 roguelike RPG, preserving its identity
 ## Player text
 What the owner explains about how the game works is for the builder. Never turn it into on-screen text, such as "Everything here stays when a run ends" or "Free, never uses a move". Show only what a player needs to act.
 
+## Luck
+Anything random that affects a run uses `chance()` (or `gemChance()` for new gems) from `src/seed.js`, never `Math.random()`. Otherwise the same run code stops giving the same run. Looks and the village may use `Math.random()`.
+
 ## Agent coordination
 Use dedicated subagents if the environment actually supports them. Lead agent owns integration and resolves shared contracts. Suggested roles: architecture, matching/board rules, combat/progression, balance/simulation, visual/UI, and independent QA. Parallelize read-only audits first and implementation only across disjoint file ownership. Give each agent its exact base SHA, scope, dependencies, tests, expected deliverables and prohibited edits. Agents report evidence, risks and changed files; do not allow parallel edits to the same path. If subagents are unavailable, disclose and execute sequentially.
 

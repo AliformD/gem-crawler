@@ -52,7 +52,7 @@ async function enemyTurn(){
   if(enemy.petrify&&enemy.turnsAlive%enemy.petrifyEvery===0){
     let petrified=0;
     for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
-      const pr=Math.floor(Math.random()*ROWS),pc=Math.floor(Math.random()*COLS);
+      const pr=Math.floor(chance()*ROWS),pc=Math.floor(chance()*COLS);
       if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
         board[pr][pc]='S';petrified++;
       }
@@ -94,18 +94,26 @@ async function enemyTurn(){
     let dmg=enemy.atk;
     if(weakened)dmg=Math.floor(dmg*0.6);
     if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
+    // Puppet Strings may turn the whole attack around. One try either way.
+    let turned=false;
+    if(lasting.puppet_strings){
+      turned=chance()*100<lasting.puppet_strings.value;
+      retireCard('puppet_strings');
+      addLog(turned?`🎎 The strings pull! ${enemy.name} hits itself for ${dmg}.`:'🎎 The strings snap.','shape');
+      if(turned){dealEnemyDmg(dmg);floatTxt('PUPPET!','#e3b5ff');dmg=0;}
+    }
     // Poison Lizard: apply player poison
-    if(enemy.id==='lizard'||enemy.poisonPlayer){
+    if(!turned&&(enemy.id==='lizard'||enemy.poisonPlayer)){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
       addLog(`🦎 ${enemy.name} poisons you! +${enemy.poisonAmt} stacks (${playerPoison} total)`,'warn');
     }
     // Mana Fish: drain mana
-    if(enemy.id==='fish'||enemy.manaDrain){
+    if(!turned&&(enemy.id==='fish'||enemy.manaDrain)){
       player.mp=Math.floor(player.mp/2);manaDrainTurns=enemy.drainTurns;
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(!turned&&goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
@@ -140,7 +148,7 @@ async function enemyTurn(){
         addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
       }
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
-    } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    } else if(!turned){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
@@ -188,7 +196,7 @@ function eggStartCounter(){
 function layEggs(count){
   let placed=0;
   for(let attempt=0;attempt<80&&placed<count;attempt++){
-    const r=Math.floor(Math.random()*ROWS),c=Math.floor(Math.random()*COLS);
+    const r=Math.floor(chance()*ROWS),c=Math.floor(chance()*COLS);
     if(typeof board[r][c]==='string'&&board[r][c]!=='S'){
       board[r][c]={special:'egg',type:'Y',counter:eggStartCounter()};placed++;
     }
@@ -206,7 +214,7 @@ function tickEggs(){
         player.hp=Math.max(0,player.hp-15);
         // convert neighbors to eggs
         [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc])=>{
-          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&Math.random()<0.5){
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&chance()<0.5){
             board[nr][nc]={special:'egg',type:'Y',timer:3};
           }
         });
@@ -272,7 +280,7 @@ function checkEggClusters(){
 }
 // ── Cave Bat corruption ───────────────────────────────
 function batCorruptColumn(){
-  const col=Math.floor(Math.random()*COLS);
+  const col=Math.floor(chance()*COLS);
   addLog(`🦇 Cave Bat targets column ${col+1}! Every other gem turns to stone!`,'warn');
   for(let r=0;r<ROWS;r+=2){
     if(typeof board[r][col]==='string'&&board[r][col]!=='S')board[r][col]='S';

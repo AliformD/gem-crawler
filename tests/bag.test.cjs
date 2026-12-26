@@ -15,7 +15,7 @@ function fixture(){
     addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,playSound:noop,toast:noop,announceHero:noop,art:()=>'',itemArt:()=>'',updateUI:noop,updateComboBadge:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','state','map','cards','gem-effects','bag','career','saves','rewards','stops','run'])
+  for(const file of ['seed','daily','data','state','map','cards','gem-effects','bag','career','saves','rewards','stops','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};enemy={hp:100,maxHp:100,name:'Rat'};`);
@@ -65,7 +65,7 @@ test('strong enemies always drop an item, and their own rare card now and then',
   }
   assert.equal(run(`rollLoot({id:'bat'},true).card`),null);
   assert.equal(run(`Math.random=()=>.9;rollLoot({id:'slime'},false).item`),null);
-  assert.ok(run('DECK_POOL.every(id=>!CARDS[id].from)'),'shops never sell these');
+  assert.ok(run('deckPool().every(id=>!CARDS[id].from)'),'shops never sell these');
 });
 
 test('hero cards keep their rank for the next run, other cards do not',()=>{

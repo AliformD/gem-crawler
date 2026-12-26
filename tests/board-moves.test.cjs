@@ -9,7 +9,7 @@ function fixture(rows){
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='E'?{special:'egg'}:tile)),
   });
-  for(const name of ['matching','board-generation']){
+  for(const name of ['seed','matching','board-generation']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),ctx);
   }
   return ctx;

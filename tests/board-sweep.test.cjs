@@ -9,13 +9,13 @@ async function sweep(...rows){
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     document:{getElementById:()=>({children:[]})},watchForStuck:noop,sleep:noop,
-    comboGrew(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
+    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,relics:[],bpCharges:{},playSound:noop,
     applyEffects:(_,groups,swept)=>{ctx.swept={...swept};},
     checkEggsAtBottom:noop,detonateBombClusters:noop,resolveBombs:cells=>{ctx.bombs=cells.length;},randGem:()=>'S',
     renderBoard:noop,transitioning:false
   });
-  for(const file of ['matching','match-resolution']){
+  for(const file of ['seed','matching','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   await ctx.resolveMatches(ctx.findMatchGroups());

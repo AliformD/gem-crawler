@@ -1,0 +1,22 @@
+/* The highlight and button guide shown while a controller is in use. */
+.controller,.controller *{cursor:none!important}
+.controller :focus:not(#board,dialog){outline:3px solid #ffde93!important;outline-offset:3px;z-index:4}
+.controller .map-node:focus{transform:scale(1.18)}
+.controller .hand-card:focus{transform:translateY(-12px) scale(1.09);z-index:3}
+.controller #board:focus{outline:none}
+.controller #board:focus .cursor{outline:3px solid #fff;outline-offset:1px;z-index:5;border-radius:18%;box-shadow:0 0 0 5px #000a,0 0 16px 6px #fff9}
+.controller #board:focus .cursor.sel{outline-color:#ffce4c}
+#pad-guide{
+  position:fixed;inset:auto auto 8px 8px;margin:0;padding:5px 14px;gap:16px;max-width:96vw;
+  border:1px solid #857255;border-radius:20px;background:#0c1127e8;color:#e2e6fa;font:600 13px/1.4 system-ui;pointer-events:none;
+}
+#pad-guide:popover-open{display:flex}
+#pad-guide span{white-space:nowrap}
+#pad-guide kbd{
+  display:inline-block;min-width:22px;margin-right:6px;padding:1px 6px;border-radius:11px;text-align:center;
+  background:linear-gradient(#f5d99d,#d5a55e);color:#241727;font:700 12px/1.5 system-ui;
+}
+.controller #camp-info :focus{outline-color:#241727!important}
+#code-keys{display:none}
+.controller #code-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.controller #code-keys button{min-width:0;padding:8px 0;font:700 1.1rem ui-monospace,Consolas,monospace}

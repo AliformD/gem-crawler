@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
+<link rel="stylesheet" href="styles/controller.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -38,6 +39,8 @@
   <div class="game-sub">— choose your path —</div>
   <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
   <div class="run-options">
+    <button type="button" class="pause-button" onclick="showDaily()">Daily run</button>
+    <button type="button" class="pause-button" onclick="showCodeMenu()">Run code</button>
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
     <button type="button" class="pause-button" onclick="showCamp()">Village</button>
@@ -281,6 +284,7 @@
 <dialog id="game-menu" aria-labelledby="menu-heading">
   <h2 id="menu-heading">Settings</h2>
   <p id="menu-stats"></p>
+  <div id="menu-code" class="run-code"></div>
   <div id="menu-options">
     <div class="hero-panel" id="menu-hero"></div>
     <div id="menu-tabs" role="tablist">
@@ -352,6 +356,7 @@
   <div class="tab-row" role="tablist">
     <button type="button" role="tab" data-career="stats">Stats</button>
     <button type="button" role="tab" data-career="medals">Achievements</button>
+    <button type="button" role="tab" data-career="cards">Cards</button>
   </div>
   <div id="career-body"></div>
   <button onclick="this.closest('dialog').close()">Done</button>
@@ -361,6 +366,33 @@
   <h2 id="saves-heading">Save Slots</h2>
   <div id="save-list"></div>
   <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
+<dialog id="daily-menu" class="panel-menu" aria-labelledby="daily-heading">
+  <h2 id="daily-heading">Daily Run</h2>
+  <div id="daily-body"></div>
+  <button type="button" class="main" id="daily-play">Play</button>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="code-menu" class="panel-menu" aria-labelledby="code-heading">
+  <h2 id="code-heading">Run Code</h2>
+  <form id="code-form">
+    <label for="code-input">Type or paste a code</label>
+    <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="W1-7KQ3XC" aria-describedby="code-info">
+    <div id="code-keys"></div>
+    <p id="code-info" role="status"></p>
+    <button class="main" id="code-play">Play</button>
+  </form>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
+  <p id="ask-text"></p>
+  <form method="dialog">
+    <button value="no" autofocus>Cancel</button>
+    <button value="yes" class="main" id="ask-yes">Yes</button>
+  </form>
 </dialog>
 
 <dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
@@ -373,10 +405,13 @@
 <script src="src/music.js"></script>
 <script src="src/icons.js"></script>
 <script src="src/art.js"></script>
+<script src="src/seed.js"></script>
 <script src="src/data.js"></script>
 <script src="src/map.js"></script>
 <script src="src/state.js"></script>
 <script src="src/cards.js"></script>
+<script src="src/aim.js"></script>
+<script src="src/earned-cards.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
@@ -385,6 +420,7 @@
 <script src="src/village-board.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
+<script src="src/daily.js"></script>
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
@@ -408,7 +444,9 @@
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
+<script src="src/run-menu.js"></script>
 <script src="src/dev.js"></script>
+<script src="src/controller.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

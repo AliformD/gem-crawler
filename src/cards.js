@@ -98,7 +98,7 @@ const CARDS={
   shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[5,4,3,1],v:[1,1,1,1],kind:'board',
     text:()=>'Mix every loose gem on the board.',play:()=>mixBoard()},
   lucky_shot:{hero:'wildcard',icon:'🎯',name:'Lucky Shot',cost:7,v:[24,31,38,46],kind:'attack',
-    text:v=>`Deal ${cardDamage(5)} to ${cardDamage(v)} damage.`,play:v=>deal(5+Math.floor(Math.random()*(v-4)))},
+    text:v=>`Deal ${cardDamage(5)} to ${cardDamage(v)} damage.`,play:v=>deal(5+Math.floor(chance()*(v-4)))},
   double_down:{hero:'wildcard',icon:'🎲',name:'Double Down',cost:9,v:[1,1.5,2,2.5],kind:'trick',
     text:v=>`Add ${v} to your combo.`,play:v=>addCombo(v)},
   // ── Templar ──
@@ -140,7 +140,7 @@ const CARDS={
     text:v=>`Draw ${v} cards.`,play:v=>drawCards(v)},
   small_bomb:{rarity:2,icon:'🧨',name:'Small Bomb',cost:9,v:[11,15,19,24],kind:'attack',
     text:v=>`Blast a random 3×3 area. Deal ${cardDamage(v)} damage.`,play:async v=>{
-      const r=1+Math.floor(Math.random()*(ROWS-2)),c=1+Math.floor(Math.random()*(COLS-2));
+      const r=1+Math.floor(chance()*(ROWS-2)),c=1+Math.floor(chance()*(COLS-2));
       const cells=[];
       for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(typeof board[y][x]==='string')cells.push([y,x]);
       for(const [y,x] of cells)board[y][x]=null;
@@ -226,7 +226,14 @@ const CARDS={
 for(const [id,card] of Object.entries(CARDS))card.id=id;
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
-const DECK_POOL=Object.keys(CARDS).filter(id=>!CARDS[id].hero&&!CARDS[id].from&&!CARDS[id].craft);
+// Cards from an achievement wait until it is done. Everything that hands out
+// random cards asks this one function which cards can appear. The daily run
+// leaves them out, so it is the same for everyone.
+const isCardOpen=({earn})=>!earn||!daily&&(everythingOpen()||careerDone().includes(earn));
+const deckPool=()=>Object.keys(CARDS).filter(id=>{
+  const card=CARDS[id];
+  return !card.hero&&!card.from&&!card.craft&&isCardOpen(card);
+});
 
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only
@@ -235,14 +242,15 @@ let groupDrawUsed=false;
 
 const newCard=(id,rank=1)=>({id,rank});
 const cardValue=card=>CARDS[card.id].v[card.rank-1];
-const cardText=card=>CARDS[card.id].text(cardValue(card));
+const cardText=card=>CARDS[card.id].text(cardValue(card),card);
 function cardTurns(card){
   const {turns}=CARDS[card.id];
   return typeof turns==='function'?turns(cardValue(card)):turns;
 }
 function cardCost(card){
-  const {cost:costs}=CARDS[card.id];
-  const cost=Array.isArray(costs)?costs[card.rank-1]:costs;
+  const {cost:costs,cheaper}=CARDS[card.id];
+  let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
+  if(cheaper)cost=Math.max(1,cost-cheaper(card));
   return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-2):cost;
 }
 const boltBonus=()=>skillsTaken.has('a_bolt')?10:0;
@@ -269,28 +277,55 @@ function comboSaved(){
   return true;
 }
 
+// ── CARDS THAT ARE WORTH WAITING FOR ─────────────────
+const justCleared=color=>lastClear[color]>0;
+// Everything a move sets off counts as "just cleared" until the next move.
+function noteCleared(tally){
+  for(const [color,amount] of Object.entries(tally))lastClear[color]=(lastClear[color]||0)+amount;
+  for(const id of new Set(deck.map(card=>card.id))){
+    const {grow,name,icon}=CARDS[id];
+    if(!grow||!tally[grow.color]||cardGrowth[id]>=grow.need)continue;
+    cardGrowth[id]=(cardGrowth[id]||0)+tally[grow.color];
+    if(cardGrowth[id]<grow.need)continue;
+    addLog(`${icon} ${name} is fully grown.`,'shape');
+    floatTxt(`${name} has grown!`,'#ffe28c');
+  }
+}
+// True while a card is at its best, so it can glow in the hand.
+function cardPrimed(card){
+  const {after,holds,grow}=CARDS[card.id];
+  if(after)return justCleared(after);
+  if(holds)return heldTurns(card)>=HOLD_TURNS;
+  return !!grow&&isGrown(card.id);
+}
+
+const canMoveBomb=()=>!!lasting.bomb_walk?.ready;
+function useBombMove(){
+  if(--lasting.bomb_walk.value<=0)retireCard('bomb_walk');
+}
+
 // Ink needed for the next rank. A hero keeps the ranks of their own four cards
 // forever, so those cost more ink each time.
 const inkPrice=card=>CARDS[card.id].hero?card.rank:1;
 function raiseRank(card){
   for(let used=inkPrice(card);used>0;used--)dropItem('ink');
   card.rank++;
-  if(!CARDS[card.id].hero)return;
+  if(!CARDS[card.id].hero||daily)return;
   (gcMeta.ranks??={})[card.id]=card.rank;
   best('bestHeroRank',card.rank);
   saveMeta();
 }
 
 function setupDeck(){
-  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,gcMeta.ranks?.[id]));
+  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,daily?1:gcMeta.ranks?.[id]));
   deck=[];
   bag=[];
 }
 function randomCards(count,rarities=[1,1,1,2,2,3]){
-  const picks=[];
+  const picks=[],pool=deckPool();
   while(picks.length<count){
     const rarity=pickOne(rarities);
-    const choices=DECK_POOL.filter(id=>CARDS[id].rarity===rarity&&!picks.some(card=>card.id===id));
+    const choices=pool.filter(id=>CARDS[id].rarity===rarity&&!picks.some(card=>card.id===id));
     if(choices.length)picks.push(newCard(pickOne(choices)));
   }
   return picks;
@@ -304,6 +339,7 @@ function startFightCards(){
   hand=[];
   discardPile=[];
   lasting={};
+  lastClear={};
   cardsPlayedThisTurn=0;
   groupDrawUsed=false;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)
@@ -357,7 +393,9 @@ function startPlayerTurn(){
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
   if(lasting.mana_spring)talentMana(lasting.mana_spring.value);
   if(lasting.bone_ward)talentShield(lasting.bone_ward.value);
+  for(const card of hand)card.held=(card.held||0)+1;
   for(const [id,card] of Object.entries(lasting)){
+    card.ready=true;   // Bomb Runner waits for this
     if(card.turns&&--card.turns<=0)retireCard(id);
   }
 }
@@ -391,7 +429,7 @@ function applyCastTalents(cost){
 
 // Playing a second copy adds to the first one's strength and starts its time again.
 function keepInPlay(card,value){
-  const slot=lasting[card.id]??={value:0,turns:0,cards:[]};
+  const slot=lasting[card.id]??={value:0,turns:0,cards:[],calls:CARDS[card.id].calls};
   if(typeof CARDS[card.id].turns==='function')slot.turns+=cardTurns(card);   // the turns are its strength
   else{
     slot.value+=value;
@@ -400,19 +438,33 @@ function keepInPlay(card,value){
   if(!slot.cards.includes(card))slot.cards.push(card);
 }
 
-async function playCard(card){
+// `target` is the place on the board for a card that has to be aimed.
+async function playCard(card,target){
+  if(baState.mode==='aim'){
+    const again=baState.card===card;
+    cancelAim();
+    if(again)return;   // pressing the same card twice puts it back
+  }
   if(resolving||transitioning||movesLeft<=0||baState.mode)return;
   const reason=cardBlocked(card);
   if(reason){addLog(reason+'.');return;}
   const info=CARDS[card.id];
+  if(info.aim&&!target){startAim(card);return;}
   const value=cardValue(card);
   const cost=cardCost(card);
   let casts=1;
-  if(classKey==='arcanist'&&tripleReady&&cost){
+  if(classKey==='arcanist'&&tripleReady&&cost&&!info.aim){
     casts=skillsTaken.has('a_quadcast')?4:3;
     tripleReady=false;
     manaFullTurns=0;
     addLog(`⚡ TRIPLE CAST! (×${casts})`,'shape');
+  }
+  // An encore repeats the whole card for free.
+  const paid=casts;
+  if(lasting.encore&&info.kind!=='lasting'&&!info.aim){
+    casts++;
+    retireCard('encore');
+    addLog('🎭 Encore!','shape');
   }
   // Leave the hand first, so a card that draws can't draw itself back.
   const index=hand.indexOf(card);
@@ -424,17 +476,19 @@ async function playCard(card){
   if(info.kind!=='lasting')discardPile.push(used);
 
   for(let i=0;i<casts;i++){
+    const price=i<paid?cost:0;
     resolving=true;   // settling the board unlocks it again, so lock per cast
-    if(i&&(player.mp<cost||player.gold<(info.gold||0)))break;
-    if(cost)applyCastTalents(cost);
-    player.mp-=cost;
-    player.gold-=info.gold||0;
+    if(i&&i<paid&&(player.mp<cost||player.gold<(info.gold||0)))continue;
+    if(i&&info.can&&!info.can())break;
+    if(price)applyCastTalents(price);
+    player.mp-=price;
+    if(i<paid)player.gold-=info.gold||0;
     cardsPlayedThisTurn++;
-    addLog(`${info.icon} ${info.name}: ${info.text(value)}`,info.kind==='attack'?'atk':info.kind==='heal'?'heal':'shape');
+    addLog(`${info.icon} ${info.name}: ${info.text(value,card)}`,info.kind==='attack'?'atk':info.kind==='heal'?'heal':'shape');
     playSound(info.kind==='board'||info.kind==='trick'?'spell':info.kind);
     cardEffect(info.kind,{card:info});
     if(info.kind==='lasting')keepInPlay(used,value);
-    await info.play?.(value);
+    await info.play?.(value,card,target);
     if(transitioning||enemy.hp<=0)break;
   }
   if(!transitioning)resolving=false;

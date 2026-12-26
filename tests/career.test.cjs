@@ -12,7 +12,7 @@ function fixture(){
     art:()=>'',itemArt:()=>'',toasts:[],toast(icon,name){context.toasts.push(name);}
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','state','career'])run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
+  for(const file of ['seed','daily','data','state','cards','aim','earned-cards','career'])run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('mapData={nodes:[]};player={hp:50,maxHp:100,gold:0}');
   return {run,context};
 }

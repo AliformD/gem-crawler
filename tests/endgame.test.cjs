@@ -22,7 +22,7 @@ async function swapIntoBombPair(hp) {
   const ctx = vm.createContext({
     ROWS: 3, COLS: 4, board: ['BGKY', 'RRBK', 'BGRP'].map(row => [...row]),
     enemy: {hp}, player: {}, classKey: 'merchant', metaAtk: 0,
-    LONG_COMBO:9,comboGrew(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
+    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
     resolving: false, transitioning: false, spellChainBonus: false, stuckTimer: null,
     console: {error: (label, error) => { throw error; }},
     document: {getElementById: id => id === 'board' ? {children: []} : null},
@@ -44,7 +44,7 @@ async function swapIntoBombPair(hp) {
       ctx.movesLeft = 3;
     }
   });
-  for (const file of ['matching', 'board-input', 'match-resolution', 'gem-effects', 'bombs']) {
+  for (const file of ['seed','matching', 'board-input', 'match-resolution', 'gem-effects', 'bombs']) {
     const source = fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8');
     vm.runInContext(source, ctx);
   }

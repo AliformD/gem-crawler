@@ -8,7 +8,7 @@ async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
   const ctx=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    LONG_COMBO:9,comboGrew(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
+    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
@@ -17,7 +17,7 @@ async function wave(rows, relics=[], talents=[]){
     checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',renderBoard:noop,
     sounds:[],playSound:name=>ctx.sounds.push(name)
   });
-  for(const file of ['matching','match-resolution','gem-effects']){
+  for(const file of ['seed','matching','match-resolution','gem-effects']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.rolls=0;
@@ -70,7 +70,7 @@ test('Cascade only boosts qualifying attack groups',async()=>{
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
   const ctx=vm.createContext({board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/gem-effects.js'),'utf8'),ctx);
+  for(const file of ['seed','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   vm.runInContext('Math.random=()=>0;spreadContagion(1,1)',ctx);
   assert.deepEqual(ctx.board,[['B','K','P'],['S',null,'D'],['G','R','R']]);
 });

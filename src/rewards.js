@@ -7,6 +7,7 @@ const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world numb
 
 function enemyDefeated(){
   resolving=false;
+  openDice(`prize ${currentNodeId}`);
   combo=0;   // cards on the next screens show their plain numbers
   killCount++;playSound('defeat');
   count('wins');
@@ -48,7 +49,7 @@ function enemyDefeated(){
 
 // A run covers one world. The prize is large the first time and small after that.
 function winWorld(){
-  const firstWin=world>gcMeta.bestWorld;
+  const firstWin=!daily&&world>gcMeta.bestWorld;
   const prize=earnShards(firstWin?BOSS_PRIZE.first*world:BOSS_PRIZE.repeat*world);
   recordBossWin(world);
   unlockHero('templar');
@@ -70,8 +71,8 @@ function collectLoot({item,card}){
 // A normal win gives one small thing. Strong enemies offer cards instead.
 function spoils(elite=false){
   if(elite)return randomCards(3,[1,2,2,3]).map(card=>cardReward(card,'Add to deck'));
-  const gold=3+Math.floor(Math.random()*4);
-  const xp=5+Math.floor(Math.random()*5);
+  const gold=3+Math.floor(chance()*4);
+  const xp=5+Math.floor(chance()*5);
   const hp=Math.min(player.maxHp-player.hp,10);
   const mp=Math.min(player.maxMp-player.mp,8);
   const options=[
@@ -82,8 +83,8 @@ function spoils(elite=false){
   if(hp>0)options.push({art:'health',icon:'❤️',tone:'health',name:`${hp} health`,desc:'Heal your wounds.',gain:{hp},grant:()=>{player.hp+=hp;}});
   if(mp>0)options.push({art:'mana',icon:'💧',tone:'mana',name:`${mp} mana`,desc:'Start the next fight ready.',gain:{mp},grant:()=>{player.mp+=mp;}});
   const picks=shuffle(options).slice(0,3);
-  if(Math.random()<.3)picks[picks.length-1]=cardReward(randomCards(1,[1,1,2])[0],'Add to deck');
-  if(Math.random()<.02){
+  if(chance()<.3)picks[picks.length-1]=cardReward(randomCards(1,[1,1,2])[0],'Add to deck');
+  if(chance()<.02){
     const relic=shuffle(RELIC_POOL.filter(r=>!relics.some(owned=>owned.id===r.id)))[0];
     if(relic)picks.push({...relic,tone:'relic',look:'relic',tag:'Rare trade',grant:()=>equipRelic(relic)});
   }
@@ -150,14 +151,16 @@ function finishRun(won,title='You Fell...',news=''){
   const stats=runStats;
   const shards=gcMeta.shards-runStartShards;
   const xp=Math.floor(gcMeta.lifetimeXP-runStartXP);
+  recordDaily({daily,score,row,won});
   bankRun();
   forgetRun();
   checkAchievements();
   dropToasts();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
-    foe:enemy,button:won?'New Run':'Try Again',
+    foe:enemy,button:'Main Menu',
     text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in World ${world}.`});
   document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements});
+  addRunAgain();
   const more=document.getElementById('more-medals');
   if(more)more.onclick=()=>{
     const list=document.getElementById('run-medals');
@@ -180,7 +183,7 @@ function runSummary({shards,xp,stats,heroes,medals}){
     <div class="run-heroes">${heroes.map(key=>`<div data-c="${CLASSES[key].color}"><span class="hero-face">${art(key)}</span><strong>${CLASSES[key].name}</strong></div>`).join('')}</div></section>`:'';
   const medalPart=medals.length?`<section><h3>${medals.length>1?`${medals.length} achievements`:'Achievement'}</h3>
     <div class="run-medals" id="run-medals" data-count="${medals.length}">${medals.map(item=>
-      `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc}</p></div>`).join('')}</div>
+      `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc} ${prizeNote([item])}</p></div>`).join('')}</div>
     ${hidden>0?`<button class="more-medals" id="more-medals">Show ${hidden} more</button>`:''}</section>`:'';
   return `<div class="run-summary">
     <div class="run-gains">${gains.map(([icon,value,name])=>`<div class="${icon}"><span>${art(icon)}</span><strong>+${number(value)}</strong><small>${name}</small></div>`).join('')}</div>

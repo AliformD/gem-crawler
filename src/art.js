@@ -32,6 +32,15 @@ const ART={
   rampage:'orc-head',witch_brew:'cauldron',colossus_fist:'fist',crimson_feast:'vampire-dracula',petrify:'medusa-head',
   // Cards from the camp
   masterwork:'sword-hilt',gem_heart:'gem-chain',war_council:'round-table',
+  // Cards from achievements
+  bomb_walk:'sparky-bomb',light_fuse:'time-bomb',turntable:'clockwise-rotation',stir:'whirlwind',dust_devil:'tornado',magnet_pull:'magnet-blast',
+  lodestone:'crystal-shine',brittle:'earth-crack',avalanche:'falling-rocks',
+  red_moon:'evil-moon',green_season:'shamrock',high_tide:'high-tide',gold_rush:'gold-nuggets',violet_dusk:'moon-orbit',wild_wind:'windy-stripes',powder_rain:'falling-bomb',
+  follow_up:'crossed-swords',fresh_sap:'curled-leaf',undertow:'big-wave',golden_touch:'glowing-hands',violet_flame:'fluffy-flame',snap_freeze:'frozen-block',
+  drawn_bow:'high-shot',deep_breath:'lungs',siege_shot:'cannon-shot',crescendo:'musical-notes',encore:'theater-curtains',
+  hungry_blade:'relic-blade',young_oak:'oak',tide_pearl:'oyster-pearl',sleeping_book:'black-book',
+  blood_ink:'fountain-pen',soul_bread:'sliced-bread',sleepless:'night-sleep',golden_cannon:'cannon',shield_throw:'shield-bounces',
+  puppet_strings:'puppet',marked:'human-target',fester:'poison-cloud',old_tricks:'card-exchange',care_package:'cardboard-box-closed',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',

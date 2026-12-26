@@ -8,7 +8,7 @@ function fixture(rows,combo=0){
   const noop=()=>{};
   const game=vm.createContext({
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    comboGrew(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
+    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},combo,comboTimer:null,bpCharges:{},relics:[],gcMeta:{shards:0},
     transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,updateComboBadge:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,showShape:noop,
     earnShards:n=>n,updateShardUI:noop,renderBoard:noop,checkEggsAtBottom:noop,
@@ -20,7 +20,7 @@ function fixture(rows,combo=0){
     playClearEffects:(groups,depth)=>game.events.push(['fx',depth,groups.length]),
     sleep:ms=>game.events.push(['wait',ms])
   });
-  for(const name of ['matching','bombs','match-resolution']){
+  for(const name of ['seed','matching','bombs','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),game);
   }
   return game;

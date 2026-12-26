@@ -69,3 +69,5 @@
   #game-menu .menu-actions button{padding:9px 8px;font-size:14px}
 }
 @media(max-width:700px){#menu-tabs{flex-wrap:wrap}#game-menu #menu-tabs button{padding:9px 6px;font-size:13px;flex:1 1 22%}.stat-list{grid-template-columns:1fr}}
+
+.medal .medal-prize{margin-top:4px!important;color:#e3c7ff;font-weight:600}

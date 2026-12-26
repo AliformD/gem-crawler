@@ -19,7 +19,7 @@ function buildBoard(){
     }
   }
   // At most 10 stones and bombs on a fresh board.
-  const plain=()=>pickOne(['R','B','G','Y','P']);
+  const plain=()=>pickOne(['R','B','G','Y','P'],gemChance);
   let hazards=0;
   for(const row of board)row.forEach((gem,c)=>{
     if((gem==='S'||gem==='K')&&++hazards>10)row[c]=plain();
@@ -32,9 +32,23 @@ function buildBoard(){
   }
 }
 
+// How much more often a new gem has the hero's own color. The Wildcard's color
+// is the wild gem.
+const HERO_COLOR_BOOST=.15;
+// Stones never clear on their own, so they pile up as other gems are cleared.
+// The more stones the board holds, the fewer fall. At this many, none do.
+const STONE_LIMIT=10;
+
+function plainGem(){
+  const colors=['R','B','G','Y','P'];
+  const heroColor=colors.includes(classData?.color)?classData.color:null;
+  const roll=gemChance()*(colors.length+(heroColor?HERO_COLOR_BOOST:0));
+  return colors[Math.floor(roll)]??heroColor;
+}
+const CALL_LIMIT=50;   // percent, however many copies are in play
 function randGem(){
   const wr=classData?classData.wildRate:.05;
-  const boost=skillsTaken.has('wc_wildrate')?1.5:1;
+  const boost=(skillsTaken.has('wc_wildrate')?1.5:1)*(classData?.color==='W'?1+HERO_COLOR_BOOST:1);
   // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.
   // Dragon special-case keeps it low; Stone Shaper gets +10%.
   const _stoneBase=1/50, _stoneMax=1/20;
@@ -43,13 +57,16 @@ function randGem(){
     (enemy&&enemy.id==='dragon')?0.01:
     (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:
     (_stoneBase+(_stoneMax-_stoneBase)*_t);
-  if(Math.random()<_stoneRate)return'S';
-  if(Math.random()<1/28)return'K';  // bombs: ~3.6%
-  if(Math.random()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
-  if(Math.random()<wr*boost)return'W';
-  const r=Math.random();
+  const _stones=board.flat().filter(gem=>gem==='S').length;
+  if(gemChance()<_stoneRate*Math.max(0,1-_stones/STONE_LIMIT))return'S';
+  if(gemChance()<1/28)return'K';  // bombs: ~3.6%
+  if(gemChance()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
+  if(gemChance()<wr*boost)return'W';
+  for(const {calls,value} of Object.values(lasting)){   // cards that call one kind of gem
+    if(calls&&gemChance()*100<Math.min(CALL_LIMIT,value))return calls;
+  }
+  const r=gemChance();
   if(r<.12)return'N';
-  const base=['R','B','G','Y','P'];
-  return base[Math.floor(Math.random()*base.length)];
+  return plainGem();
 }
 

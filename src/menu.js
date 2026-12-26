@@ -75,6 +75,18 @@ function keepSliderVolume(){
 volumeSlider.addEventListener('input',keepSliderVolume);
 muteButton.addEventListener('click',keepSliderVolume);
 
+// ── YES OR NO ────────────────────────────────────────
+// A question inside the page, because a controller can't press the buttons of
+// the browser's own confirm box. Use it as: if(await ask('Sure?','Erase')).
+function ask(text,yes='Yes'){
+  const box=menuElement('ask-menu');
+  menuElement('ask-text').textContent=text;
+  menuElement('ask-yes').textContent=yes;
+  box.returnValue='';
+  box.showModal();
+  return new Promise(resolve=>{box.onclose=()=>resolve(box.returnValue==='yes');});
+}
+
 // ── PAUSE MENU ───────────────────────────────────────
 function showMenuTab(name){
   for(const button of gameMenu.querySelectorAll('[data-tab]'))button.setAttribute('aria-selected',String(button.dataset.tab===name));
@@ -121,7 +133,9 @@ function openGameMenu(){
   menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
   showMenuTab(atTitle?'settings':'build');
   menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
+  menuElement('menu-code').hidden=atTitle;
   if(!atTitle){
+    showRunCode(menuElement('menu-code'));
     renderBuild();
     menuElement('menu-career').innerHTML=statsHtml(profile);
     menuElement('menu-medals').innerHTML=achievementsHtml(profile);
@@ -155,6 +169,7 @@ function leaveRun(){
 }
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
+  recordDaily({daily,score,row:floor});
   bankRun();
   forgetRun();
   leaveRun();
@@ -166,11 +181,13 @@ gameMenu.addEventListener('cancel',event=>{
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.repeat||document.querySelector('dialog[open]'))return;
   event.preventDefault();
+  if(baState.mode==='aim'){cancelAim();return;}
   const meta=menuElement('meta-overlay');
   if(meta.style.display==='flex')meta.style.display='none';
   else openGameMenu();
 });
 function returnToTitle(){
+  closeDice();
   updateClassCards();
   titleScreen.classList.add('active');
 }

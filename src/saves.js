@@ -13,14 +13,14 @@ function saveRun(){
   countGold();
   best('bestRow',(world-1)*15+(currentNodeId===null?1:mapData.nodes[currentNodeId].layer+1));
   profile.run={
-    hero:classKey,world,score,killCount,currentNodeId,runShardPay,shardChange,
+    hero:classKey,world,seed:runSeed,daily,score,killCount,currentNodeId,runShardPay,shardChange,
     player:{...player},
     startShards:runStartShards,startXP:runStartXP,shardsSince:0,
     // Foes are looked up again by id, and a shop is never reopened.
     nodes:mapData.nodes.map(({foe,stock,event,loot,...node})=>node),
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
-    deck,classCards,bag,campBoost,campRow,
+    deck,classCards,cardGrowth,bag,campBoost,campRow,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound,stats:runStats,
     medals:runAchievements.map(({id})=>id)
@@ -37,12 +37,15 @@ function resumeRun(){
   const saved=structuredClone(profile.run);
   // Shards from the unfinished fight are earned again when it is replayed.
   loadMeta(saved.hero).shards=Math.max(0,loadMeta(saved.hero).shards-saved.shardsSince);
+  runSeed=saved.seed??freshSeed();   // older saves have none
+  daily=saved.daily??'';
   resetRun(saved.hero);
   ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
   // Saves from step 2 only knew plain and upgraded cards.
   for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
   bag=saved.bag??[];
+  cardGrowth=saved.cardGrowth??{};
   campBoost=saved.campBoost??{};
   // An older save has no time to catch up on.
   campRow=saved.campRow??(currentNodeId===null?-1:saved.nodes[currentNodeId].layer);
@@ -68,7 +71,7 @@ function resumeRun(){
 
 function describeRun(run){
   const row=run.currentNodeId===null?1:run.nodes[run.currentNodeId].layer+2;
-  return `${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
+  return `${run.daily?'Daily run · ':''}${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
 }
 
 // ── SAVE SLOTS ───────────────────────────────────────
@@ -98,17 +101,17 @@ function showSaves(){
       const button=document.createElement('button');
       button.textContent=label;
       button.className=kind;
-      button.onclick=()=>{action();updateClassCards();showSaves();};
+      button.onclick=async()=>{await action();updateClassCards();showSaves();};
       buttons.append(button);
     };
     if(!current&&!broken)add(save?'Load':'Start new',()=>openProfile(slot,false),'main');
     if(save)add('Career',()=>showCareer(current?profile:save,`Save ${slot+1} career`));
-    if(!current&&!broken)add('Copy my game here',()=>{
-      if(save&&!confirm(`Replace Save ${slot+1} with a copy of the game you are playing?`))return;
+    if(!current&&!broken)add('Copy my game here',async()=>{
+      if(save&&!await ask(`Replace Save ${slot+1} with a copy of the game you are playing?`,'Replace'))return;
       remember(key,JSON.stringify(profile));
     });
-    if(save||broken)add('Erase',()=>{
-      if(!confirm(`Erase Save ${slot+1}? This can't be undone.`))return;
+    if(save||broken)add('Erase',async()=>{
+      if(!await ask(`Erase Save ${slot+1}? This can't be undone.`,'Erase'))return;
       localStorage.removeItem(key);
       if(current)openProfile(slot,false);
     },'danger');

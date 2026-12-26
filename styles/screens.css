@@ -271,3 +271,36 @@
   .run-medals>div,.run-medals[data-count]>div{flex-basis:100%;padding:7px 11px}
   .run-facts div{flex-basis:76px}
 }
+
+/* ── Run codes and the daily run ── */
+.run-code{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;color:#c9d3f3;font:600 .95rem system-ui}
+.run-code strong{font:700 1.2rem ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#fff1d7;user-select:all}
+#menu-code{margin:0 0 12px}
+#menu-code button{padding:6px 14px}
+.run-again{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 26px}
+#code-form{display:grid;gap:10px}
+#code-form label{text-align:center}
+#code-input{
+  min-width:0;padding:13px;border:1px solid #857255;border-radius:10px;background:#0b0f22;color:#fff1d7;
+  font:700 1.6rem ui-monospace,Consolas,monospace;letter-spacing:.12em;text-align:center;text-transform:uppercase;
+}
+#code-input::placeholder{color:#7d87ad}
+#code-info{min-height:2.9em;margin:0;text-align:center}
+.panel-menu button:disabled{opacity:.45;cursor:default}
+#daily-body p{text-align:center}
+#daily-body .daily-day{margin:0 0 12px;font:600 1.1rem Georgia,serif;color:#ffdc86}
+.daily-match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.daily-match>div{
+  display:grid;justify-items:center;align-content:center;gap:5px;padding:14px 8px;border:1px solid #46517e;border-radius:14px;background:#181f3d;
+}
+.daily-match .hero-face{width:72px;font-size:2.6rem}
+.daily-match .foe-face{width:72px}
+.daily-match strong{font:700 1.15rem Georgia,serif;color:#fff1d7}
+.daily-upgrades{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px;margin:0 0 12px;padding:0;list-style:none}
+.daily-upgrades b{color:#ffdc86}
+.daily-best{font-size:1.1rem}.daily-best b{color:#ffdc86}
+@media(max-width:480px){.daily-upgrades{grid-template-columns:1fr 1fr}}
+
+#ask-menu{width:min(440px,92vw);z-index:1}
+#ask-menu p{white-space:pre-line;text-align:center;font-size:1.05rem}
+#ask-menu form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
