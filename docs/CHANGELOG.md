@@ -1,3 +1,8 @@
+# Maps that match
+
+- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
+- The boss picture on the map no longer covers the campfires below it.
+
 # Eight worlds
 
 - There are now eight worlds. Each one has its own file for its enemies and boss, see [worlds.md](worlds.md).

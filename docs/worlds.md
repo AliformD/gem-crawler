@@ -70,6 +70,8 @@ Signs in use, so two worlds never pick the same: `*` World 2, `#` World 5, `%` W
 
 ## Pictures
 
+How a portrait should look, and how to get one, is in [enemy-portraits.md](enemy-portraits.md).
+
 Save `styles/foes/<id>.webp` and add this line to your css file. A test checks both.
 
 ```css
