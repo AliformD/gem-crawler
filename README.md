@@ -52,7 +52,8 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - A shop has 5 offers, one of them on sale, and buys cards and items.
 - Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. Food, wood, stone, ore and hides build and feed the village.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
-- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
+- Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
+- 41 achievements each unlock a card (`src/earned-cards.js`). It can then turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
 - The village pictures in `styles/village` are made by `tools/paint_village.py` and `tools/paint_faces.py`. Change the script, not the picture.
@@ -78,6 +79,7 @@ python tests/browser_village.py
 python tests/browser_music.py
 python tests/browser_recolor.py
 python tests/browser_seed.py
+python tests/browser_aim.py
 node tools/simulate.cjs
 ```
 

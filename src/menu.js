@@ -169,6 +169,7 @@ gameMenu.addEventListener('cancel',event=>{
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.repeat||document.querySelector('dialog[open]'))return;
   event.preventDefault();
+  if(baState.mode==='aim'){cancelAim();return;}
   const meta=menuElement('meta-overlay');
   if(meta.style.display==='flex')meta.style.display='none';
   else openGameMenu();

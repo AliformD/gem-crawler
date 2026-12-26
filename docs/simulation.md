@@ -1,5 +1,16 @@
 # Seeded combat study
 
+## Achievement cards
+
+Campaigns of up to 18 runs with the careful bot, seeds 61 to 84, six heroes, 144 heroes on each side. `"earned":true` opens all 41 cards from the first run, which is more than a real player has.
+
+| | Cards closed | Cards open |
+| --- | ---: | ---: |
+| Median run of the first boss win | 8 | 7 |
+| Boss wins in runs 1 to 4 | 6.5% | 5.8% |
+
+Every new card was played by the bots. They aim simply and do not hold cards on purpose, so a person can get more out of them. Bots never move a bomb with Bomb Runner.
+
 ## Step 4: the village
 
 Same command as step 3. Bots send workers, build and craft in the new village. A dash means half of those heroes had not done it yet when the test stopped, after 14 runs for the first row and 26 for the others.

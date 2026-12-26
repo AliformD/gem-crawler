@@ -183,7 +183,7 @@ function runSummary({shards,xp,stats,heroes,medals}){
     <div class="run-heroes">${heroes.map(key=>`<div data-c="${CLASSES[key].color}"><span class="hero-face">${art(key)}</span><strong>${CLASSES[key].name}</strong></div>`).join('')}</div></section>`:'';
   const medalPart=medals.length?`<section><h3>${medals.length>1?`${medals.length} achievements`:'Achievement'}</h3>
     <div class="run-medals" id="run-medals" data-count="${medals.length}">${medals.map(item=>
-      `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc}</p></div>`).join('')}</div>
+      `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc} ${prizeNote([item])}</p></div>`).join('')}</div>
     ${hidden>0?`<button class="more-medals" id="more-medals">Show ${hidden} more</button>`:''}</section>`:'';
   return `<div class="run-summary">
     <div class="run-gains">${gains.map(([icon,value,name])=>`<div class="${icon}"><span>${art(icon)}</span><strong>+${number(value)}</strong><small>${name}</small></div>`).join('')}</div>

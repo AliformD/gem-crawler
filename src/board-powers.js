@@ -89,6 +89,7 @@ function activateBP(id){
 }
 
 function handleBPTarget(r,c){
+  if(baState.mode==='aim')return aimAt(r,c);
   const mode=baState.mode;
   const tile=board[r][c];
   if(mode!=='smash'&&(tile==='S'||tile==='K'||typeof tile!=='string')){

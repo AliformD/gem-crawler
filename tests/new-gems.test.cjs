@@ -20,7 +20,7 @@ function draw(color,{stones=0,wildRate=.04,hits=8,count=60000}={}){
   const cells=Array.from({length:144},(_,i)=>i<stones?'S':'R');
   const board=Array.from({length:12},(_,r)=>cells.slice(r*12,r*12+12));
   const ctx=vm.createContext({Math:math,board,ROWS:12,COLS:12,classData:{color,wildRate},
-    skillsTaken:new Set(),enemy:{},playerHitsThisFight:hits});
+    skillsTaken:new Set(),lasting:{},enemy:{},playerHitsThisFight:hits});
   vm.runInContext(source,ctx);
   const seen={};
   for(let i=0;i<count;i++){const gem=ctx.randGem();seen[gem]=(seen[gem]||0)+1;}

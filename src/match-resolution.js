@@ -73,6 +73,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   // NEW EGG MECHANIC: decrement counters of eggs adjacent to cleared cells
   const _eggsSeen=new Set();
   const _eggsToRemove=[];
+  const brokenStones=[];   // the Brittle Stone card
   for(const[r,c]of cells){
     for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
       const nk=`${nr},${nc}`;
@@ -82,6 +83,9 @@ async function resolveMatches(groups, cascadeDepth=0){
           _eggsSeen.add(nk);
           cell.counter--;
           if(cell.counter<=0)_eggsToRemove.push([nr,nc]);
+        }else if(cell==='S'&&lasting.brittle){
+          _eggsSeen.add(nk);
+          brokenStones.push([nr,nc]);
         }
       }
     }
@@ -93,12 +97,22 @@ async function resolveMatches(groups, cascadeDepth=0){
       board[r2][c2]=null;
     }
   }
+  for(const [r2,c2] of brokenStones){
+    el.children[r2*COLS+c2]?.classList.add('clearing');
+    board[r2][c2]=null;
+  }
   await sleep(350);
   if(_eggsToRemove.length){
     playSound('egg');
     dealEnemyDmg(_eggsToRemove.length*5);
     addLog(`🥚 ${_eggsToRemove.length} egg(s) cracked! Dragon -${_eggsToRemove.length*5} HP!`,'shape');
     floatTxt(`-${_eggsToRemove.length*5} HP`,'#f5c842');
+  }
+
+  if(brokenStones.length){
+    const damage=brokenStones.length*lasting.brittle.value;
+    dealEnemyDmg(damage);
+    addLog(`🪨 ${brokenStones.length} stone${brokenStones.length>1?'s':''} broke: ${damage} dmg`,'atk');
   }
 
   // White row sweep
@@ -131,6 +145,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   // Apply gem effects
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
+  noteCleared(allTally);
   if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged);
   // A terminal wave must not schedule gravity or blasts in the next encounter.

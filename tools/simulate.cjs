@@ -1,7 +1,7 @@
 // Test bots that play the real game scripts: cards, powers, stops, talents and shard upgrades.
 // Usage: node tools/simulate.cjs '{"mode":"campaign","seeds":[1,2],"max":30,"stop":2}'
 //   mode "campaign" buys upgrades between runs and stops after beating world `stop`.
-//   Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
+//   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
   vm = require('vm');
@@ -66,6 +66,7 @@ async function play(seed, cls, o) {
   });
   document.getElementById = document.createElement = el;
   profile.unlocked = Object.keys(CLASSES);
+  if (o.earned) profile.career = { stats: {}, done: allAchievements().map((item) => item.id) };
   const hero = loadMeta(cls);
   Object.assign(hero.upg, o.upg || {});
   if (o.world) hero.bestWorld = o.world - 1;
@@ -166,6 +167,45 @@ async function play(seed, cls, o) {
     return mv;
   }
   const casts = {};
+  // Where to aim: try the places and keep the one that lines up the most gems.
+  function aimFor(card) {
+    const v = cardValue(card);
+    const places = [];
+    board.forEach((row, r) => row.forEach((g, c) => places.push([r, c, g])));
+    if (card.id === 'light_fuse') {
+      const [r, c] = places.find(([, , g]) => g === 'K');
+      return { r, c };
+    }
+    if (card.id === 'dust_devil' || card.id === 'stir') return { r: 6, c: 6, choice: 'row' };
+    const colored = places.filter(([, , g]) => isColored(g));
+    if (card.id === 'lodestone') {
+      const [r, c] = colored.sort((x, y) => w(baseGem(y[2])) - w(baseGem(x[2])))[0];
+      return { r, c };
+    }
+    let top = -1, best;
+    if (card.id === 'magnet_pull')
+      for (const [r, c, g] of colored)
+        for (const choice of ['row', 'column']) {
+          const n = slideCells(r, c, 1, choice).filter(([y, x]) => baseGem(board[y][x]) === baseGem(g)).length;
+          const s = n < 3 ? 0 : n * w(baseGem(g));
+          if (s > top) { top = s; best = { r, c, choice }; }
+        }
+    else
+      for (const [r, c] of places)
+        for (const choice of [1, 2, 3]) {
+          const cells = blockCells(r, c, v), old = cells.map(([y, x]) => board[y][x]);
+          const [t, l] = cells[0];
+          cells.forEach(([y, x], i) => {
+            let to = [y - t, x - l];
+            for (let q = 0; q < choice; q++) to = [to[1], v - 1 - to[0]];
+            board[to[0] + t][to[1] + l] = old[i];
+          });
+          const s = findMatches().length;
+          cells.forEach(([y, x], i) => (board[y][x] = old[i]));
+          if (s > top) { top = s; best = { r, c, choice }; }
+        }
+    return best;
+  }
   function cardScore(card) {
     const i = CARDS[card.id],
       v = cardValue(card),
@@ -184,7 +224,11 @@ async function play(seed, cls, o) {
           lucky_shot: (v + 5) / 2,
           smite: v + 4,
         }[card.id] ?? v;
-      x =
+      if (CARDS[card.id].earn) {
+        // The text always shows what an attack would deal right now.
+        const all = [...cardText(card).matchAll(/Now: (\d+)|(\d+) damage/g)].map((m) => +(m[1] || m[2]));
+        x = card.id === 'follow_up' && justCleared('R') ? cardDamage(2 * v) : (cardText(card).match(/Now: (\d+)/) ? +cardText(card).match(/Now: (\d+)/)[1] : all[0]);
+      } else x =
         card.id === 'finisher'
           ? finisherDamage(v)
           : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0));
@@ -192,7 +236,7 @@ async function play(seed, cls, o) {
       if (card.id === 'finisher' && x < 40) return 0;
       if (card.id === 'blood_price' && player.hp < player.maxHp * 0.5) return 0;
     } else if (i.kind === 'heal')
-      x = card.id === 'purify' ? 5 : Math.min(miss, boosted(v)) * (low ? 1.5 : 0.7);
+      x = card.id === 'purify' ? 5 : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v)) * (low ? 1.5 : 0.7);
     else if (i.kind === 'guard') x = due && pShield < enemy.atk ? boosted(v) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
@@ -208,12 +252,16 @@ async function play(seed, cls, o) {
           last_stand: player.hp < enemy.atk * 1.2 ? 90 : 0,
           golden_hour: 10,
           candle: 10,
+          encore: 15, puppet_strings: due ? enemy.atk * v / 60 : 0, marked: v, brittle: v * 3,
+          red_moon: v * 1.5, green_season: v * 0.7, high_tide: v * 0.7, gold_rush: v * 0.6, violet_dusk: v * 0.6, wild_wind: v * 3, powder_rain: 8,
         }[card.id] ??
         (enemy.hp > enemy.maxHp * 0.3
           ? { venom: v * 12, ember_aura: v * 5, rain_dance: v * 4, war_banner: v * 15 }[card.id] || 0
           : 0);
     else if (i.kind === 'board')
-      x = /shuffle/.test(card.id)
+      x = CARDS[card.id].aim
+        ? { lodestone: 9 * (v + 1), magnet_pull: 18, turntable: 24, stir: 12, dust_devil: 12, light_fuse: 12 + v }[card.id]
+        : /shuffle/.test(card.id)
         ? 0
         : /pickaxe|living_stone/.test(card.id)
           ? 8
@@ -227,6 +275,8 @@ async function play(seed, cls, o) {
           focus: 9,
           quick_draw: 14,
           haste: 20 * v,
+          undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
+          tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
         }[card.id] || 0;
     return x / (cost + 2) - (i.gold || 0) * 0.05;
   }
@@ -246,7 +296,7 @@ async function play(seed, cls, o) {
       if (!pick) return;
       casts[pick.id] = (casts[pick.id] || 0) + 1;
       clock += 500;
-      await playCard(pick);
+      await playCard(pick, CARDS[pick.id].aim && aimFor(pick));
     }
   }
   function talents() {

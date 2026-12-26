@@ -45,7 +45,7 @@ function plainGem(){
   const roll=gemChance()*(colors.length+(heroColor?HERO_COLOR_BOOST:0));
   return colors[Math.floor(roll)]??heroColor;
 }
-
+const CALL_LIMIT=50;   // percent, however many copies are in play
 function randGem(){
   const wr=classData?classData.wildRate:.05;
   const boost=(skillsTaken.has('wc_wildrate')?1.5:1)*(classData?.color==='W'?1+HERO_COLOR_BOOST:1);
@@ -62,6 +62,9 @@ function randGem(){
   if(gemChance()<1/28)return'K';  // bombs: ~3.6%
   if(gemChance()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
   if(gemChance()<wr*boost)return'W';
+  for(const {calls,value} of Object.values(lasting)){   // cards that call one kind of gem
+    if(calls&&gemChance()*100<Math.min(CALL_LIMIT,value))return calls;
+  }
   const r=gemChance();
   if(r<.12)return'N';
   return plainGem();

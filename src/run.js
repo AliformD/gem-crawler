@@ -13,7 +13,7 @@ function resetRun(cls){
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
   frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleReady=false;
   goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
-  pShield=0;maxShield=cls==='sentinel'?100:60;relics=[];skillsTaken=new Set();lasting={};
+  pShield=0;maxShield=cls==='sentinel'?100:60;relics=[];skillsTaken=new Set();lasting={};lastClear={};cardGrowth={};
   skillPoints=0;pendingSkillTiers=[];
   bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);

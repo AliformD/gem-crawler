@@ -26,6 +26,15 @@
 - Fights hurt workers far more often than gathering, and pay nothing if the whole group gets hurt. They teach a worker 2 to 4 times as much.
 - A village without a fighter always finds one with its next worker.
 
+# 41 cards to unlock
+
+- 41 of the 50 achievements now unlock a card. It joins the shops, packs and rewards from then on. Achievements you already have count right away.
+- Career has a Cards tab with every unlockable card and how to get it.
+- Some cards are aimed: pick a place on the board, then turn a square, mix a row, pull gems together or set off a bomb. Choosing the card again puts it back for free.
+- Bomb Runner lets you swap a bomb with a gem beside it from your next turn. The gem has to match, or the bomb goes back. It uses a move like any other swap.
+- Some cards are better if you wait: right after a color was cleared, for every turn in your hand, at a high combo, or after 40 gems of one color in a run. A card at its best glows.
+- Season cards make one kind of gem fall more often for 3 turns.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.

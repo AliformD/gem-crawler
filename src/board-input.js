@@ -7,15 +7,17 @@ function clickGem(r,c){
   if(baState.mode){handleBPTarget(r,c);return;}
   if(movesLeft<=0)return;
   const t=board[r][c];
-  if(t==='S'||t==='K'||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
+  const carry=t==='K'&&canMoveBomb();
+  if(t==='S'||t==='K'&&!carry||typeof t==='object'){shakeGem(r,c);addLog('🪨 Cannot move this tile!');return;}
   if(enemy.mageShield&&!enemy.mageShieldOpen&&t==='S')return;
 
   if(!selected){selected=[r,c];renderBoard();updateUI();return;}
   const[sr,sc]=selected;
   if(sr===r&&sc===c){selected=null;renderBoard();updateUI();return;}
   const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
-  const range=getSwapRange();
-  if(dr>range||dc>range||(dr+dc===0)){selected=[r,c];renderBoard();return;}
+  // A bomb only trades places with a gem right next to it.
+  const range=carry||board[sr][sc]==='K'?1:getSwapRange();
+  if(dr>range||dc>range||carry&&board[sr][sc]==='K'){selected=[r,c];renderBoard();return;}
   selected=null;
   doSwap(sr,sc,r,c);
 }
@@ -38,6 +40,8 @@ async function doSwap(r1,c1,r2,c2){
   movesLeft--;
   startAction();
   count('moves');
+  lastClear={};
+  if(_orig1==='K'||_orig2==='K')useBombMove();
   // Convert any Shard gem that stayed on board (wasn't cleared) into a normal gem
   if(_orig1==='D'&&board[r2]&&board[r2][c2]==='D'){const b=['R','B','G','Y','P'];board[r2][c2]=b[Math.floor(gemChance()*5)];}
   if(_orig2==='D'&&board[r1]&&board[r1][c1]==='D'){const b=['R','B','G','Y','P'];board[r1][c1]=b[Math.floor(gemChance()*5)];}
