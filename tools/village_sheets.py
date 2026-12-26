@@ -3,10 +3,11 @@
     python tools/village_sheets.py prompt villagers     # the words to paste: villagers, buildings or land
     python tools/village_sheets.py shapes out_folder    # the shape sheets to attach for buildings and land
     python tools/village_sheets.py cut villagers sheet.png   # cuts the villagers into the game
+    python tools/village_sheets.py cut land sheet.png        # cuts the pieces of land into the game
 
 Attach styles/enemies.webp with every prompt: it is the look to match. Buildings and land
 also need their shape sheet, so that everything keeps its form, angle and place.
-Needs pillow.
+Needs pillow. Cutting land also needs opencv-python-headless.
 """
 import sys
 from pathlib import Path
@@ -191,6 +192,42 @@ def cut_villagers(sheet):
     faces.save(ART / 'faces.webp', quality=90, method=6)
 
 
+def without_background(picture):
+    """Clears the plain dark blue, also inside gates and between branches, and keeps soft edges."""
+    import cv2
+    import numpy as np
+    rgb = np.asarray(picture.convert('RGB')).astype(np.float32)
+    plain = np.median(rgb[:12].reshape(-1, 3), 0)
+    away = np.abs(cv2.GaussianBlur(rgb, (0, 0), .6) - plain).max(-1)
+    count, spots, stats, _ = cv2.connectedComponentsWithStats((away < 13).astype(np.uint8), connectivity=4)
+    empty = np.isin(spots, [n for n in range(1, count) if stats[n, cv2.CC_STAT_AREA] > 160])
+    # Near the empty part, paint fades by how much it still looks like the background.
+    edge = cv2.dilate(empty.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    alpha = np.where(empty, 0, np.where(edge, np.clip((away - 8) / 45, 0, 1), 1))
+    clean = np.where(alpha[..., None] > 0, (rgb - (1 - alpha[..., None]) * plain) / np.maximum(alpha[..., None], .15), 0)
+    return np.dstack([clean.clip(0, 255), alpha * 255]).round().astype(np.uint8)
+
+
+def cut_land(sheet):
+    """Every piece lands where the old one stood. The second look of a land is its mirror image."""
+    from PIL import Image, ImageOps
+    picture = Image.open(sheet)
+    cut = Image.fromarray(without_background(picture))
+    _, columns, _, cell = SHEETS['land']
+    grow = picture.width / (columns * cell)
+    for n, (name, art, scale, x, y) in enumerate(fitted('land')):
+        # The old picture's frame can be wider than its cell, so the neighbors are cleared first.
+        left, top = n % columns * cell * grow, n // columns * cell * grow
+        alone = Image.new('RGBA', cut.size)
+        box = [round(edge) for edge in (left, top, left + cell * grow, top + cell * grow)]
+        alone.paste(cut.crop(box), box[:2])
+        frame = (x * grow, y * grow, (x + art.width * scale) * grow, (y + art.height * scale) * grow)
+        piece = alone.transform(art.size, Image.EXTENT, frame, Image.BICUBIC)
+        piece.save(ART / f'{name}.webp', quality=88, method=6)
+        if name != 'lot-1':
+            ImageOps.mirror(piece).save(ART / f'{name[:-1]}2.webp', quality=88, method=6)
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'prompt' and sys.argv[2] in ('villagers', *SHEETS):
         print(villagers_prompt() if sys.argv[2] == 'villagers' else places_prompt(sys.argv[2]))
@@ -198,5 +235,7 @@ if __name__ == '__main__':
         shapes(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'villagers']:
         cut_villagers(sys.argv[3])
+    elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'land']:
+        cut_land(sys.argv[3])
     else:
         sys.exit(__doc__)

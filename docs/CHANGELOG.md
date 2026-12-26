@@ -2,6 +2,7 @@
 
 - All 20 villagers have a new painted face that matches the monsters. Each name keeps its own face, also in villages that were saved before.
 - A hurt villager's face turns pale with a red edge, in place of the old bandage.
+- The forest, mountains, lake, wheat field, ruins and empty building plots are repainted to match.
 
 # Eight worlds
 
