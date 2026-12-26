@@ -13,6 +13,11 @@
 - New code that affects a run must use `chance()` from `src/seed.js` instead of `Math.random()`. A test checks this.
 - A code only gives the same run in the same version of the game.
 
+# New gems keep the board moving
+
+- New gems are 15% more likely to have the hero's own color. The Wildcard gets 15% more wild gems.
+- Fewer stones fall as they pile up, and none fall once the board holds 10. Stones made by enemies are not limited.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.

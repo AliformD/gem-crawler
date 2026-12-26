@@ -121,6 +121,7 @@ def death_and_persistence(page):
     # Lethal next attack fixture. Trigger it through a normal swap.
     page.evaluate("""() => {
         sleep=async()=>{};
+        enemy.hp=enemy.maxHp=1e6; // a lucky swap must not win the fight first
         enemy.timer=1;
         enemy.atk=10000;
         movesLeft=1;

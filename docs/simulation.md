@@ -134,3 +134,20 @@ Thirteen of the 48 had not beaten boss 5 after 75 runs. The spread is wide: the 
 A hero with World 3 open earned 12 shards per ten minutes in World 1, 23 in World 2 and 52 in World 3, so the newest world is the best place to earn.
 
 Enemies are softer than the final plan because cards and the camp do not exist yet. Bots do not show how hard the game feels to a person.
+
+## New gem odds
+
+Bots played fights that could not end, to see how the board ages. Averages over moves 41 to 50, for the Warlord, Sentinel, Arcanist, Merchant and Templar, 30 fights each:
+
+| | Before | 15% hero color, stones slow down toward 10 |
+|---|---|---|
+| Stones on the board | 11.8 | 6.9 |
+| Swaps that match | 25.7 | 31.2 |
+| Swaps that clear 4 or more | 1.25 | 1.57 |
+| Hero gems cleared per move | 0.94 | 1.24 |
+
+The color boost alone did not stop the board from drying up. The stones were a large part of it.
+
+Bots also played 1,080 single runs per version in each of the first two worlds, with a few upgrades and none bought between runs. World 1 wins went from 4.2% to 7.0% and the average run ended 0.65 rows later. World 2 wins went from 0.6% to 1.2%. A 20% boost gave nearly the same result as 15%.
+
+Whole campaigns, 72 heroes per version, kept their pace: half had beaten boss 1 by run 7 both before and after, and the middle half took 5 to 10 runs both times.
