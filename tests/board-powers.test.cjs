@@ -136,7 +136,7 @@ test('Smash marks only stone tiles and keeps the cancel button usable',()=>{
   ctx.activateBP('smash');
   assert.deepEqual(targets().map(cell=>cell.id),['cell-0-1','cell-1-1']);
   assert.match(targets()[0]['aria-label'],/stone/i);
-  assert.equal(smash.disabled,false);
+  assert.equal(smash['aria-disabled'],'false');
   assert.equal(smash['aria-pressed'],'true');
   ctx.activateBP('smash');
   assert.equal(targets().length,0);
@@ -145,5 +145,5 @@ test('Smash marks only stone tiles and keeps the cancel button usable',()=>{
   ctx.activateBP('smash');
   ctx.clickGem(1,1);
   assert.equal(targets().length,0);
-  assert.equal(smash.disabled,true);
+  assert.equal(smash['aria-disabled'],'true');
 });

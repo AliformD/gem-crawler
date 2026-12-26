@@ -18,9 +18,8 @@
 [data-cave=merchant]{--art:url(caves/merchant.webp)}
 [data-cave=wildcard]{--art:url(caves/wildcard.webp)}
 [data-cave=templar]{--art:url(caves/templar.webp)}
-#meta-overlay{background:#070a1b}
 #meta-overlay::before{
-  content:"";background:var(--veil),url(caves/frost.webp) var(--framing) no-repeat;
+  content:"";background:var(--veil),var(--art) var(--framing) no-repeat;
 }
 @media(max-aspect-ratio:1/1){
   .cave-previews,#meta-overlay::before{
@@ -32,8 +31,7 @@
 .run-options,#screen-title .class-grid+div,#screen-title>div:last-child{
   background:#070919cc;border-radius:10px;padding:5px 12px;
 }
-#screen-title button,#meta-overlay>button{background:#131733!important;color:#e4ddff!important}
-#meta-overlay>div:not(#meta-grid){background:#080d21ee;color:#e1dfff!important;padding:5px 12px;border-radius:8px;text-align:center}
+#screen-title button{background:#131733!important;color:#e4ddff!important}
 
 /* Subdued facets and reflected light at the edges leave the play area quiet.
    Anchor the backdrop to the viewport so taking a hit shakes only the game. */

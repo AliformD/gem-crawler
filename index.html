@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles/worlds.css">
 <link rel="stylesheet" href="styles/talents.css">
 <link rel="stylesheet" href="styles/classes.css">
+<link rel="stylesheet" href="styles/upgrades.css">
 <link rel="stylesheet" href="styles/menu.css">
 <link rel="stylesheet" href="styles/screens.css">
 <link rel="stylesheet" href="styles/map.css">
@@ -107,11 +108,11 @@
 </div>
 
 <!-- META UPGRADE OVERLAY -->
-<div id="meta-overlay" style="display:none;position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px">
-  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:#b06ef3;margin-bottom:6px">💎 Shard Upgrades</div>
-  <div style="color:#b06ef3;font-size:.85rem;margin-bottom:20px">You have <span id="meta-shards-disp">0</span> 💎 Shards</div>
-  <div id="meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;margin-bottom:20px"></div>
-  <button onclick="document.getElementById('meta-overlay').style.display='none'" style="background:rgba(255,255,255,.05);border:1px solid #1e2340;border-radius:8px;padding:8px 24px;color:#6070a0;font-size:.75rem;cursor:pointer">Close</button>
+<div id="meta-overlay" role="dialog" aria-label="Upgrades">
+  <h1>Upgrades</h1>
+  <div id="up-heroes" role="tablist" aria-label="Hero"></div>
+  <div id="meta-grid"></div>
+  <button type="button" onclick="document.getElementById('meta-overlay').style.display='none'">Close</button>
 </div>
 
 <!-- ══ GAME ══ -->
@@ -322,6 +323,7 @@
       <label>Reduce motion <input type="checkbox" id="motion"></label>
       <h3>Help</h3>
       <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
+      <button type="button" class="pause-button" id="open-keys" onclick="showButtons()">Buttons and keys</button>
       <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
       <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. Orchestra recordings: VSCO 2 Community Edition by Versilian Studios.</p>
     </div>
@@ -409,6 +411,16 @@
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
+<dialog id="keys-menu" class="panel-menu" aria-labelledby="keys-heading">
+  <h2 id="keys-heading">Buttons and Keys</h2>
+  <p id="keys-news" role="status"></p>
+  <div id="keys-list"></div>
+  <div class="keys-foot">
+    <button type="button" id="keys-reset">Reset all</button>
+    <button type="button" class="main" onclick="this.closest('dialog').close()">Done</button>
+  </div>
+</dialog>
+
 <dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
   <p id="ask-text"></p>
   <form method="dialog">
@@ -459,6 +471,7 @@
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/upgrades-screen.js"></script>
 <script src="src/board-input.js"></script>
 <script src="src/bombs.js"></script>
 <script src="src/clear-effects.js"></script>
@@ -481,6 +494,7 @@
 <script src="src/storage-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
+<script src="src/controller-keys.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

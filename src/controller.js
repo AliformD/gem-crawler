@@ -5,7 +5,8 @@
 // The browser has no "button pressed" event for a controller, so this reads it
 // once per frame while one is connected. The D-pad or left stick moves a
 // highlight, which is the page's normal keyboard focus, and A clicks it.
-const PAD={pick:0,back:1,info:3,left:4,right:5,menu:9,up:12,down:13,west:14,east:15};
+// The other buttons can be changed by the player, see controller-keys.js.
+const PAD={up:12,down:13,west:14,east:15};
 const ARROWS={up:'ArrowUp',down:'ArrowDown',west:'ArrowLeft',east:'ArrowRight'};
 const REPEAT_WAIT=360,REPEAT_EVERY=95;   // milliseconds, while a direction is held
 const SCREEN_WAIT=300;                   // a new screen ignores buttons this long
@@ -230,14 +231,7 @@ function pressMenu(){
   if(gameMenu.open)closeGameMenu();
   else if(!document.querySelector('dialog[open]'))openGameMenu();
 }
-function pressPad(button){
-  if(button===PAD.pick)pressPick();
-  else if(button===PAD.back){hideTip();backAction()?.();}
-  else if(button===PAD.info)pressInfo();
-  else if(button===PAD.left)switchStop(-1);
-  else if(button===PAD.right)switchStop(1);
-  else if(button===PAD.menu)pressMenu();
-}
+function pressPad(button){actionFor('pad',button)?.run();}
 
 // ── THE BUTTON GUIDE ─────────────────────────────────
 const guide=document.createElement('div');
@@ -245,22 +239,27 @@ guide.id='pad-guide';
 guide.setAttribute('aria-hidden','true');
 guide.popover='manual';   // a popover also shows above an open dialog
 document.body.append(guide);
-// PlayStation and Nintendo print other names on the same buttons.
-function buttonNames(id=''){
-  if(/054c|sony|playstation|dualsense|dualshock/i.test(id))return {pick:'✕',back:'○',info:'△',left:'L1',right:'R1',menu:'Options'};
-  if(/057e|nintendo|joy-con/i.test(id))return {pick:'B',back:'A',info:'X',left:'L',right:'R',menu:'+'};
-  return {pick:'A',back:'B',info:'Y',left:'LB',right:'RB',menu:'☰'};
-}
 let padId='';
 function drawGuide(layer){
-  const names=buttonNames(padId),now=document.activeElement,keys=[];
+  const now=document.activeElement,keys=[],fight=fightLayer(layer);
   const add=(key,text)=>keys.push(`<span><kbd>${key}</kbd>${text}</span>`);
+  const show=(id,text)=>add(padButton(id),text);
   if(now.matches('select,[type=range]'))add('◀ ▶','Change');
-  if(!now.matches('[type=range]'))add(names.pick,onBoard()&&selected?'Swap':'Pick');
-  if(backAction(layer))add(names.back,fightLayer(layer)&&(selected||baState.mode)?'Cancel':'Back');
-  if(padTips().length)add(names.info,'Info');
-  if(padStops(layer).length>1)add(`${names.left} ${names.right}`,fightLayer(layer)?'Jump':'Tabs');
-  if(layer===gameMenu||!document.querySelector('dialog[open]')&&layer.id!=='meta-overlay')add(names.menu,layer===gameMenu?'Close':'Menu');
+  if(!now.matches('[type=range]'))show('pick',onBoard()&&selected?'Swap':'Pick');
+  if(backAction(layer))show('back',fight&&(selected||baState.mode)?'Cancel':'Back');
+  if(padTips().length)show('info','Info');
+  if(fight){
+    if(!onBoard())show('board','Board');
+    if(!now.closest('#hand')&&hand.length)show('cards','Cards');
+    if(!now.closest('#bp-list'))show('powers','Powers');
+  }else if(padStops(layer).length>1)add(`${padButton('left')} ${padButton('right')}`,'Tabs');
+  if(!openBoxes().length&&!fight){
+    const atTitle=layer===titleScreen;
+    if(canOpen('village'))show('village','Village');
+    if(canOpen('upgrades'))show('upgrades','Upgrades');
+    if(atTitle)show('code','Run code');
+    show(atTitle?'settings':'menu',atTitle?'Settings':'Menu');
+  }else if(fight||layer===gameMenu)show('menu',fight?'Menu':'Close');
   const html=keys.join('');
   if(guide.innerHTML!==html)guide.innerHTML=html;
 }
@@ -320,6 +319,7 @@ function padFrame(time){
       padNextMove=time+REPEAT_WAIT;
       const layer=padLayer();
       if(layer)keepHighlight(layer);
+      pressed.forEach(catchButton);
       return;
     }
   }
@@ -336,7 +336,8 @@ function padFrame(time){
     guide.showPopover();
   }
   keepHighlight(layer);
-  if(time>=padReadyAt)for(const button of pressed)pressPad(button);
+  if(time>=padReadyAt)for(const button of pressed)if(!catchButton(button))pressPad(button);
+  if(listening){guide.innerHTML='';return;}
   if(way&&(turned||time>=padNextMove)){
     movePad(way,!turned);
     padNextMove=time+(turned?REPEAT_WAIT:REPEAT_EVERY);

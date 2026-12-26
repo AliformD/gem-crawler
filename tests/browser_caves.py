@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     previews = page.locator('.cave-previews')
     check_cave(previews, 'arcanist')
     page.locator('button[onclick="showMetaScreen()"]').click()
-    check_cave(page.locator('#meta-overlay'), 'frost', '::before')
+    check_cave(page.locator('#meta-overlay'), 'warlord', '::before')
     page.get_by_role('button', name='Close').click()
 
     # Dev mode opens every hero and world.

@@ -303,92 +303,6 @@ function updateClassCards(){
   updateShardUI();
 }
 
-function showMetaScreen(key=classKey){
-  if(!isHeroUnlocked(key))key='warlord';
-  const overlay=document.getElementById('meta-overlay');
-  const grid=document.getElementById('meta-grid');
-  const hero=loadMeta(key);
-  const name=CLASSES[key].name;
-  overlay.setAttribute('role','dialog');
-  overlay.setAttribute('aria-label','Class upgrades');
-  document.getElementById('meta-shards-disp').textContent=hero.shards;
-  grid.replaceChildren();
-  const panel=document.createElement('div');
-  panel.className='hero-ledger';
-  const options=Object.entries(CLASSES).map(([id,data])=>
-    `<option value="${id}" ${id===key?'selected':''} ${isHeroUnlocked(id)?'':'disabled'}>${data.name}${isHeroUnlocked(id)?'':' · locked'}</option>`
-  );
-  const progress=hero.bestWorld?`Highest world cleared · ${hero.bestWorld}`:'No world cleared yet';
-  const ranks=[[3000,'Master'],[1000,'Veteran'],[300,'Adept'],[0,'Novice']];
-  const rank=ranks.findIndex(([threshold])=>hero.lifetimeXP>=threshold);
-  const career=`${ranks[rank][1]} · ${Math.floor(hero.lifetimeXP)} career XP`;
-  const target=rank>0?`Next rank · ${ranks[rank-1][1]} at ${ranks[rank-1][0]} XP`:'Highest rank reached';
-  panel.innerHTML=`<select aria-label="Upgrade hero" tabindex="0">${options.join('')}</select>
-    <span>${career}</span><span>${target}</span><span>${progress}</span>`;
-  panel.querySelector('select').onchange=event=>showMetaScreen(event.target.value);
-  grid.append(panel);
-  if(!storageAvailable){
-    const warning=document.createElement('p');
-    warning.className='hero-ledger';
-    warning.textContent='Progress is temporary. Reload the game to check your save.';
-    grid.append(warning);
-  }
-  const waiting=Math.floor(store().shards);
-  if(waiting){
-    const send=document.createElement('button');
-    send.type='button';
-    send.className='hero-claim';
-    send.disabled=!!profile.run;
-    send.textContent=profile.run?`🔒 ${waiting} shards in storage. Locked until your run ends`:`Send ${waiting} shards from storage to the ${name}`;
-    send.onclick=()=>{
-      sendShards(key);
-      showMetaScreen(key);
-    };
-    grid.append(send);
-  }
-  if(profile.legacy){
-    const claim=document.createElement('button');
-    claim.className='hero-claim';
-    claim.textContent=`Claim ${profile.legacy} legacy shards for ${name}`;
-    claim.onclick=async()=>{
-      if(!await ask(`Assign your old balance and refunded upgrade costs to ${name}? This one-time transfer is permanent.`,'Assign'))return;
-      claimLegacy(key);
-      showMetaScreen(key);
-    };
-    grid.append(claim);
-  }
-  for(const upg of META_UPGRADES){
-    const level=hero.upg[upg.id]||0;
-    const cost=upgradeCost(upg,level);
-    const card=document.createElement('button');
-    card.className='hero-upgrade';
-    card.disabled=hero.shards<cost;
-    card.innerHTML=`<strong>${itemArt(upg)} ${upg.name} · ${level}</strong>
-      <span>${upg.desc}</span><b>${card.disabled?'Cost':'Buy'} · ${cost} 💎</b>`;
-    card.onclick=()=>{
-      spendShards(key,upg.id);
-      showMetaScreen(key);
-    };
-    grid.append(card);
-  }
-  const spent=upgradeSpend(hero);
-  if(spent){
-    const reset=document.createElement('button');
-    reset.className='hero-refund';
-    reset.textContent=`Reset ${name} upgrades · Refund ${spent} 💎`;
-    reset.onclick=async()=>{
-      if(!await ask(`Reset all ${name} upgrades and refund ${spent} shards to ${name}?`,'Reset'))return;
-      refundUpgrades(key);
-      showMetaScreen(key);
-    };
-    grid.append(reset);
-  }
-  updateClassCards();
-  overlay.style.display='flex';
-}
-
-
-
 function setBar(barId,valId,cur,max){
   const pct=Math.max(0,Math.min(100,cur/max*100)).toFixed(1);
   const b=document.getElementById(barId);
@@ -451,12 +365,12 @@ function updateBPUI(){
     if(id==='delete'){
       if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
       if(prog)prog.style.width='100%';
-      btn.disabled=deletePurgeAvail<=0;
+      btn.setAttribute('aria-disabled',deletePurgeAvail<=0);
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
       if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
-      btn.disabled=c<t;
+      btn.setAttribute('aria-disabled',c<t);   // still reachable, so its tip can be read
       btn.classList.toggle('ready',c>=t&&!active);
     }
   }

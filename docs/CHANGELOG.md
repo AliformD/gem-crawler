@@ -9,6 +9,21 @@
 - The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
 - The boss picture on the map no longer covers the campfires below it.
 
+# Shortcuts for the controller and keyboard
+
+- One button or key opens the Village, Upgrades, Run Code or Settings, and closes it again.
+- In a fight, one button or key goes straight to the board, your cards or the board powers.
+- With a controller or keyboard, the highlight moves to the suggested move. After you pick the first gem, the second keeps flashing.
+- Settings has a Buttons and Keys screen to change them. If a button is taken, the two actions trade.
+- Board powers that are not charged yet can be highlighted to read what they do.
+
+# A new Upgrades screen
+
+- The Upgrades screen has a new look. The hero stands in the middle of their own cave with six cut gems around them. A gem is dull until its first level, then it lights up.
+- Heroes are picked from tabs instead of a dropdown list, which also work with LB and RB on a controller.
+- Each upgrade shows what it adds up to so far. Prices and effects are the same as before.
+- Its code is in `src/upgrades-screen.js` and `styles/upgrades.css`.
+
 # More enemies, and roads that differ
 
 - Every world now has at least eight normal and five stronger enemies of its own. 25 are new, each with its own trick.
