@@ -2,8 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  VILLAGE: DRAWINGS
 // ═══════════════════════════════════════════════════════
-// Every picture is painted by tools/paint_village.py and tools/paint_faces.py and
-// lives in styles/village. The code here only decides what stands where.
+// The boards are painted by tools/paint_village.py, the faces are cut by
+// tools/village_sheets.py. They live in styles/village. The code here only decides what stands where.
 function seededRandom(seed){
   let state=seed||1;
   return ()=>{
@@ -71,19 +71,9 @@ function villageBoard(place,name,working){
 }
 
 // ── FACES ────────────────────────────────────────────
-// One sheet of layers, 8 cells across. Each entry is the first cell of its kind.
-const FACE_SHEET={head:0,coat:6,hair:14,beard:38,cap:44,straw:52,bandage:53},FACE_COLUMNS=8,FACE_ROWS=7;
-const SKINS=6,HAIR_COLORS=6,COATS=8;
-const HAIR_STYLES=['long','short','wild','','bun'],HAIR_ROWS=['long','short','wild','bun'];
+// One painted face for every name, in the order of WORKER_NAMES, 5 cells across.
+const FACE_COLUMNS=5,FACE_ROWS=4;
 function faceArt(worker){
-  const random=seededRandom(worker.look);
-  const pick=count=>Math.floor(random()*count);
-  const skin=pick(SKINS),color=pick(HAIR_COLORS),coat=pick(COATS),style=HAIR_STYLES[pick(5)],beard=random()<.35,hat=pick(5);
-  const layers=[FACE_SHEET.coat+coat,FACE_SHEET.head+skin];
-  if(style)layers.push(FACE_SHEET.hair+HAIR_ROWS.indexOf(style)*HAIR_COLORS+color);
-  if(beard)layers.push(FACE_SHEET.beard+color);
-  if(worker.hurt)layers.push(FACE_SHEET.bandage);
-  else if(hat===2)layers.push(FACE_SHEET.cap+coat);
-  else if(hat===3)layers.push(FACE_SHEET.straw);
-  return `<span class="face-art" aria-hidden="true">${layers.map(cell=>`<i style="background-position:${cell%FACE_COLUMNS/(FACE_COLUMNS-1)*100}% ${Math.floor(cell/FACE_COLUMNS)/(FACE_ROWS-1)*100}%"></i>`).join('')}</span>`;
+  const known=WORKER_NAMES.indexOf(worker.name),cell=known<0?worker.look%WORKER_NAMES.length:known;
+  return `<span class="face-art${worker.hurt?' hurt':''}" aria-hidden="true" style="background-position:${cell%FACE_COLUMNS/(FACE_COLUMNS-1)*100}% ${Math.floor(cell/FACE_COLUMNS)/(FACE_ROWS-1)*100}%"></span>`;
 }

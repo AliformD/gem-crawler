@@ -1,4 +1,4 @@
-/* The painted village. Every picture is made by tools/paint_village.py and tools/paint_faces.py. */
+/* The painted village. The boards are made by tools/paint_village.py, the faces are cut by tools/village_sheets.py. */
 .board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
 .board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
@@ -57,8 +57,8 @@
 .reduce-motion .board-art *,.reduce-motion .board-art ::before{animation:none!important}
 
 /* Workers' faces */
-.face-art{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#5b4a63,#231a2c 75%)}
-.face-art i{position:absolute;inset:0;background:url(village/faces.webp) 0 0/800% 700%}
+.face-art{display:block;width:100%;height:100%;background:url(village/faces.webp) 0 0/500% 400%}
+.face-art.hurt{box-shadow:inset 0 0 14px 5px #c0202c;filter:saturate(.55)}
 
 /* Goods, from one sheet of 6 by 2 */
 .goods{display:inline-block;flex:none;width:1.5em;height:1.5em;vertical-align:-.4em;background:url(village/goods.webp) 0 0/600% 200%;filter:brightness(1.18)}
