@@ -35,7 +35,7 @@ const row=(r,n)=>`Array.from({length:${n}},(_,c)=>[${r},c])`;
 
 test('World 3 brings its own foes only, with a rare card for each new strong one',()=>{
   const run=fight('fish');
-  assert.equal(run("foesFor(3,'basic').length+':'+foesFor(3,'strong').length+':'+bossForWorld(3).id"),'5:6:tide_queen');
+  assert.equal(run("foesFor(3,'basic').length+':'+foesFor(3,'strong').length+':'+bossForWorld(3).id"),'8:6:tide_queen');
   assert.ok(run("foesFor(3,'strong').every(foe=>CARDS[RARE_CARDS[foe.id]]?.from===foe.id)"));
 });
 

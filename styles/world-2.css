@@ -30,3 +30,5 @@
   box-shadow:inset 0 -5px 8px #ffb02c99,inset 0 0 0 1px #ff6a1480;
 }
 .low-graphics .gem-mark,.reduce-motion .gem-mark{animation:none}
+
+.gem[data-special=hot_coal]{background:radial-gradient(circle at 45% 40%,#ffb43c,#b5300c 48%,#1d0f0d 78%);border-color:#ff8a2c;box-shadow:0 0 12px #ff6a14b0}

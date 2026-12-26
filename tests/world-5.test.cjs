@@ -43,7 +43,7 @@ const meet=id=>{
 test('World 5 fields only its own foes and boss, each with a rare card for the strong ones',()=>{
   const run=fight();
   assert.equal(run('bossForWorld(5).id'),'yeti');
-  assert.equal(run("foesFor(5,'basic').length+foesFor(5,'strong').length"),10);
+  assert.equal(run("foesFor(5,'basic').length+foesFor(5,'strong').length"),13);
   assert.ok(run("WORLDS[5].strong.every(foe=>CARDS[foe.card].from===foe.id&&CARDS[foe.card].rarity===4)"));
   assert.ok(run("Object.values(CARDS).filter(card=>card.boss==='yeti').length>=2"));
 });

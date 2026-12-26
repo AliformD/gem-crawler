@@ -6,6 +6,7 @@
   const TIDE_ANGER=.08;     // each row of water makes the Tide Queen hit this much harder
   const INK_LIMIT=27;       // squares
   const STINGER_LIMIT=9;
+  const ANCHOR_CLEARS=3;
   const LIVE_SQUARE=.03;    // each charged square adds this share to the eel's strike
 
   const coveredBy=kind=>Object.values(squares).filter(square=>square.kind===kind).length;
@@ -90,7 +91,41 @@
        status(){return this.hides()?'In its shell: takes a third of the damage':this.turnsAlive%3===1?'Hides next turn':'';}},
       {id:'piranhas',name:'Piranha Swarm',art:'🐟',maxHp:140,atk:70,turns:2,gold:4,xp:6,
        tip:'The fewer are left, the weaker they bite. Hurt the swarm before it strikes.',
-       attack(damage){return damage*(.4+.6*this.hp/this.maxHp);}}
+       attack(damage){return damage*(.4+.6*this.hp/this.maxHp);}},
+      {id:'rusty_diver',name:'Rusty Diver',art:'⚓',maxHp:165,atk:52,turns:2,gold:6,xp:8,portrait:'skel_war',pulled:0,
+       tip:`Drops an anchor on a column, so its gems can't be moved. Clear ${ANCHOR_CLEARS} gems there to lift it.`,
+       onTurn(){
+         if(coveredBy('sea_anchor'))return;
+         if(this.lifted){this.lifted=false;return;}
+         const column=Math.floor(chance()*COLS);
+         this.pulled=0;
+         coverSquares('sea_anchor',board.map((_,r)=>[r,column]),Infinity);
+         addLog(`⚓ ${this.name} drops an anchor on column ${column+1}.`,'warn');
+       },
+       onClear(){
+         if(this.pulled<ANCHOR_CLEARS||!coveredBy('sea_anchor'))return;
+         uncover('sea_anchor');
+         this.lifted=true;
+         addLog('⚓ You lift the anchor.','shape');
+       },
+       status(){return coveredBy('sea_anchor')?`Anchor: clear ${Math.max(0,ANCHOR_CLEARS-this.pulled)} more gems in its column`:'';}},
+      {id:'giant_clam',name:'Giant Clam',art:'🦪',type:'Armored',maxHp:195,atk:52,turns:3,gold:8,xp:8,portrait:'guardian',open:0,
+       tip:'Takes half damage while shut. Each yellow gem you clear opens it a little. It snaps shut when it attacks.',
+       hurt(damage){return damage*(.5+this.open*.1);},
+       onClear({tally}){this.open=Math.min(8,this.open+(tally.Y||0));},
+       onAttack(){this.open=0;},
+       status(){return `Takes ${50+this.open*10}% damage`;}},
+      {id:'swordfish',name:'Swordfish',art:'🗡️',maxHp:140,atk:68,turns:3,gold:5,xp:7,portrait:'fish',
+       tip:'Waits for a slow turn. Without a group of 4 or more it attacks one turn sooner.',
+       onClear({groups}){if(groups.some(({cells})=>cells.length>=4))this.held=true;},
+       onTurn(){
+         if(!this.held&&this.timer>1){
+           this.timer--;
+           addLog(`🗡️ ${this.name} darts closer!`,'warn');
+         }
+         this.held=false;
+       },
+       status(){return this.held||this.timer<=1?'':this.timer===2?'⚠️ Clear a group of 4 or it attacks this turn':'Clear a group of 4 to keep it back';}}
     ],
     strong:[
       {id:'fish',name:'Mana Fish',art:'🐟',type:'Drainer',maxHp:300,atk:68,turns:2,gold:11,xp:14,
@@ -153,6 +188,6 @@
     },
     icons:{ink_cloud:'octopus',eel_shock:'electric',shell_breaker:'fist',siren_song:'musical-notes',blood_scent:'shark-jaws'},
     marks:{'%':{id:'sea_stinger'}},
-    covers:{sea_ink:{},sea_spark:{},sea_tide:{}}
+    covers:{sea_anchor:{held:true,cleared(){enemy.pulled++;}},sea_ink:{},sea_spark:{},sea_tide:{}}
   });
 }

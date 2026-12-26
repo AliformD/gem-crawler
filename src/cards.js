@@ -400,6 +400,7 @@ function startPlayerTurn(){
     card.ready=true;   // Bomb Runner waits for this
     if(card.turns&&--card.turns<=0)retireCard(id);
   }
+  enemy.onYourTurn?.();
 }
 
 // The reason a card can't be played right now, or an empty string.
@@ -474,6 +475,7 @@ async function playCard(card,target){
   hand.splice(index,1);
   startAction();
   count('cards');
+  enemy.onCard?.(card);
   const used=newCard(card.id,card.rank);
   if(info.kind!=='lasting')discardPile.push(used);
 

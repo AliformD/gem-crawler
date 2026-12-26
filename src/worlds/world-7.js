@@ -4,6 +4,7 @@
 
 const WRAPS_MOST=9;      // wrapped gems on the board at once
 const COFFINS=3;
+const SKIN_CRACKS=3;
 const MASK_POWER=.06;    // extra attack for each masked gem
 const tilesOf=kind=>randomCells(ROWS*COLS,tile=>tile?.special===kind);
 const markedWith=sign=>randomCells(ROWS*COLS,tile=>typeof tile==='string'&&tile.charAt(1)===sign);
@@ -80,7 +81,46 @@ addWorld(7,{
        updateBPUI();
        addLog(`🐦‍⬛ The crows take 3 charge from each board power.`,'warn');
      },
-     status(){return this.turnsAlive%2?'The crows come next turn':'';}}
+     status(){return this.turnsAlive%2?'The crows come next turn':'';}},
+    {id:'spiteful_doll',name:'Spiteful Doll',art:'🪆',maxHp:155,atk:50,turns:2,gold:11,xp:14,portrait:'witch',pain:0,
+     tip:'Gives your hits back. The more you hurt it in one turn, the more it hurts you, up to a third of a hit.',
+     hurt(damage){
+       this.pain+=damage;
+       return damage;
+     },
+     spite(){return Math.round(this.atk*.3*Math.min(1,this.pain/this.maxHp/.3));},
+     onTurn(){
+       const spite=this.spite();
+       this.pain=0;
+       if(spite)hurtPlayer(spite,`🪆 ${this.name} gives your pain back.`);
+     },
+     status(){return this.spite()?`Gives back ${this.spite()} damage this turn`:'';}},
+    {id:'manor_gargoyle',name:'Manor Gargoyle',art:'🗿',type:'Armored',maxHp:155,atk:52,turns:2,gold:12,xp:15,portrait:'colossus',cracks:0,
+     tip:`Its stone skin lets through less than half of your damage. ${SKIN_CRACKS} groups of 4 or more break it for good.`,
+     hurt(damage){return this.cracks<SKIN_CRACKS?damage*.45:damage*1.2;},
+     onClear({groups}){
+       if(this.cracks>=SKIN_CRACKS||!groups.some(({cells})=>cells.length>=4))return;
+       if(++this.cracks<SKIN_CRACKS)return;
+       addLog(`🗿 The stone skin of ${this.name} breaks off!`,'shape');
+       floatTxt('SKIN BROKEN!','#ffe28c');
+     },
+     status(){return this.cracks<SKIN_CRACKS?`Cracks in its skin: ${this.cracks} of ${SKIN_CRACKS}`:'Skin broken: takes 20% more damage';}},
+    {id:'grave_digger',name:'Grave Digger',art:'⚰️',maxHp:180,atk:48,turns:2,gold:12,xp:15,portrait:'skel_war',buried:null,
+     tip:'Buries the top card of your deck every turn and hits 8% harder for each one. A purple group digs them all up.',
+     onStart(){this.buried=[];},
+     onTurn(){
+       if(!drawPile.length||this.buried.length>=6)return;
+       this.buried.push(drawPile.pop());
+       addLog(`⚰️ ${this.name} buries ${CARDS[this.buried.at(-1).id].name}.`,'warn');
+     },
+     attack(damage){return damage*(1+.08*this.buried.length);},
+     onClear({groups}){
+       if(!this.buried.length||!groups.some(({color})=>color==='P'))return;
+       drawPile=shuffle([...drawPile,...this.buried]);
+       this.buried=[];
+       addLog('⚰️ You dig up your cards.','shape');
+     },
+     status(){return this.buried.length?`Buried cards: ${this.buried.length}, attack +${this.buried.length*8}%`:'';}}
   ],
   strong:[
     {id:'stitched_giant',name:'Stitched Giant',art:'🧍',type:'Berserker',maxHp:460,atk:62,turns:2,gold:30,xp:36,loot:'storm_vial',card:'storm_heart',

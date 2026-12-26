@@ -1,3 +1,10 @@
+# More enemies, and roads that differ
+
+- Every world now has at least eight normal and five stronger enemies of its own. 25 are new, each with its own trick.
+- The map spreads them out. A fork never offers the same enemy twice if it can be helped, and one road rarely repeats an enemy.
+- The new enemies borrow a World 1 portrait until their own pictures are in.
+- The same run code gives a different map than before this change.
+
 # Eight worlds
 
 - There are now eight worlds. Each one has its own file for its enemies and boss, see [worlds.md](worlds.md).
