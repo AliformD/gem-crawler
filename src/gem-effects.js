@@ -33,7 +33,7 @@ const BOOST_POWER=2;
 const gemBoosts=new Set();
 let boostsUsed=false;
 const gemBoost=color=>gemBoosts.has(color)?BOOST_POWER:1;
-const breaksRow=({color,cells})=>color==='N'&&cells.length>=(gemBoosts.has('N')?3:4);
+const breaksRow=({color,cells,shiny=0})=>color==='N'&&cells.length+shiny>=(gemBoosts.has('N')?3:4);
 function boostGems(color){gemBoosts.add(color);}
 function clearGemBoosts(){
   gemBoosts.clear();
@@ -42,16 +42,20 @@ function clearGemBoosts(){
 // Runs when the board has come to rest.
 function endGemBoosts(){if(boostsUsed)clearGemBoosts();}
 
+// How many gems a clear pays for. A shiny gem pays twice.
+const worthOf=(tally,color)=>tally[color]+(tally.shiny||0);
+
 function applyRedGems(tally, dmgMult){
   // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
   // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
   // and respects the w_frenzy2 custom threshold.
   if(!tally.R) return;
+  const gems=worthOf(tally,'R');
   dmgMult*=gemBoost('R');
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
-  let dmg = tally.R * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
-  if(relics.some(r=>r.id==='power')) dmg += tally.R * 2;
-  dmg += tally.R * (lasting.war_banner?.value||0);
+  let dmg = gems * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
+  if(relics.some(r=>r.id==='power')) dmg += gems * 2;
+  dmg += gems * (lasting.war_banner?.value||0);
   if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
   if(skillsTaken.has('w_vanguard'))talentShield(4);
   if(skillsTaken.has('bounty')&&combo>=2)player.gold+=3;
@@ -77,9 +81,10 @@ function applyRedGems(tally, dmgMult){
 
 function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
+  const gems=worthOf(tally,'B');
   dmgMult*=gemBoost('B');
-  const manaGain = (tally.B * ((classData.manaRate || 1) * 3 + metaMana)
-    + (relics.some(r=>r.id==='fountain') ? tally.B * 2 : 0)) * gemBoost('B');
+  const manaGain = (gems * ((classData.manaRate || 1) * 3 + metaMana)
+    + (relics.some(r=>r.id==='fountain') ? gems * 2 : 0)) * gemBoost('B');
   const banked = manaDrainTurns > 0 ? 0 : Math.min(manaGain, player.maxMp - player.mp);
   player.mp += banked;
   const overflow=manaDrainTurns>0?0:manaGain-banked;
@@ -96,7 +101,7 @@ function applyBlueGems(tally, dmgMult=1){
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = Math.round((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) * tally.B * dmgMult);
+    const bd = Math.round((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) * gems * dmgMult);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
@@ -106,9 +111,10 @@ function applyBlueGems(tally, dmgMult=1){
 
 function applyGreenGems(tally){
   if(!tally.G) return;
-  if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*tally.G*gemBoost('G'));
+  const gems=worthOf(tally,'G');
+  if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*gems*gemBoost('G'));
   if(skillsTaken.has('s_fortress'))talentShield(6);
-  let heal = tally.G * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
+  let heal = gems * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
     const overflow = Math.max(0, player.hp + heal - player.maxHp);
@@ -117,19 +123,20 @@ function applyGreenGems(tally){
   const before=player.hp;
   player.hp = Math.min(player.maxHp, player.hp + heal);
   countHeal(before);
-  // Each green gem removes one player poison stack
-  if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - tally.G); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
+  // Each green gem removes one player poison stack, and a shiny one two
+  if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - gems); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
   addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
   score += heal * 8;
 }
 
 function applyYellowGems(tally, mult){
   if(!tally.Y) return;
-  let gold = tally.Y * (relics.some(r=>r.id==='greed') ? 3 : 1)
-    + (skillsTaken.has('m_goldbonus') ? tally.Y * 2 : 0)
-    + tally.Y * (metaGold + (lasting.golden_hour?.value||0));
+  const gems=worthOf(tally,'Y');
+  let gold = gems * (relics.some(r=>r.id==='greed') ? 3 : 1)
+    + (skillsTaken.has('m_goldbonus') ? gems * 2 : 0)
+    + gems * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
-    dealEnemyDmg(tally.Y * 2 * gemBoost('Y'));
+    dealEnemyDmg(gems * 2 * gemBoost('Y'));
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
@@ -155,13 +162,14 @@ function applyYellowGems(tally, mult){
 function applyPurpleGems(tally, dmgMult){
   if(!tally.P) return;
   // BALANCE: base XP 5→3, wisdom relic 1.6→1.4 (was levelling too fast)
-  let xp = (tally.P * 2 + tally.P * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1) * gemBoost('P');
+  const gems=worthOf(tally,'P');
+  let xp = (gems * 2 + gems * (metaXp + (lasting.candle?.value||0))) * (relics.some(r=>r.id==='wisdom') ? 1.4 : 1) * gemBoost('P');
   dmgMult*=gemBoost('P');
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(skillsTaken.has('a_flux'))talentMana(4);
   if(classKey === 'arcanist'){
-    const burn = Math.round(tally.P * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * dmgMult);
+    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * dmgMult);
     dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
   }
   player.xp += xp;
@@ -217,11 +225,11 @@ function spreadContagion(r,c){
   if(chance()>=0.4)return;
   const colors=['R','B','G','Y','P','N'];
   const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
-    .filter(([y,x])=>colors.includes(board[y]?.[x]));
+    .filter(([y,x])=>isPlain(board[y]?.[x]));
   if(!neighbors.length)return;
   const [y,x]=neighbors[Math.floor(chance()*neighbors.length)];
-  const choices=colors.filter(color=>color!==board[y][x]);
-  board[y][x]=choices[Math.floor(chance()*choices.length)];
+  const choices=colors.filter(color=>color!==baseGem(board[y][x]));
+  board[y][x]=repaint(board[y][x],choices[Math.floor(chance()*choices.length)]);
   addLog('🌀 Wild contagion spreads!','shape');
 }
 
@@ -234,7 +242,7 @@ function comboBonus(){
 
 // What charged gems do on top of their color. Blood Gems triple the damage of
 // their own group, so here they only collect their price.
-function applyHeroGems(count,comboMult){
+function applyHeroGems(count,comboMult,shiny=0){
   if(!count)return;
   const gem=HERO_GEMS[classKey];
   const {icon,name}=BP_DATA[gem.power];
@@ -251,15 +259,16 @@ function applyHeroGems(count,comboMult){
     powered=Math.min(count,Math.floor(player.mp/gem.mana));
     player.mp-=powered*gem.mana;
   }
-  const damage=Math.round(powered*gem.damage*comboMult);
+  // A shiny charged gem gives twice as much, for the price of one.
+  const damage=Math.round((powered+Math.min(shiny,powered))*gem.damage*comboMult);
   dealEnemyDmg(damage);
-  if(gem.shield)talentShield(gem.shield*count);
-  if(gem.gold)player.gold+=gem.gold*count;
-  if(gem.combo)addCombo(gem.combo*count);
+  if(gem.shield)talentShield(gem.shield*(count+shiny));
+  if(gem.gold)player.gold+=gem.gold*(count+shiny);
+  if(gem.combo)addCombo(gem.combo*(count+shiny));
   addLog(`${icon} ${count} ${name}: ${damage} dmg`,'atk');
 }
 
-function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charged=0){
+function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charged=0, sweptShine={}, shinyCharged=0){
   if(gemBoosts.size)boostsUsed=true;
   // Consume once per match resolution, independent of color or group count.
   if(spellChainBonus && groups.length){
@@ -281,12 +290,12 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     for(const group of groups){
       if(group.color!==color)continue;
       const glancing=color==='R'&&enemy.hardBones&&group.cells.length<4?.5:1;
-      const bloody=1+2*(group.charged||0)/group.cells.length;
-      apply({[color]:group.cells.length},mult*(group.shape?.mult??1)*glancing*bloody);
+      const bloody=1+2*(group.charged||0)/(group.cells.length+(group.shiny||0));
+      apply({[color]:group.cells.length,shiny:group.shiny},mult*(group.shape?.mult??1)*glancing*bloody);
     }
-    if(sweepTally[color])apply(sweepTally,mult);
+    if(sweepTally[color])apply({...sweepTally,shiny:sweptShine[color]},mult);
   }
-  applyHeroGems(charged,comboMult);
+  applyHeroGems(charged,comboMult,shinyCharged);
   applyWhiteGems(tally,groups.some(breaksRow));
   applyWildGems  (tally);
   applyEggClear  (tally);

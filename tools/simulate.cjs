@@ -108,24 +108,31 @@ async function play(seed, cls, o) {
     let s = 0,
       len = 0;
     for (const t of me === 'W' ? MATCH_COLORS : [me]) {
-      let sum = 0;
+      let sum = 0,
+        extra = 0;
       for (const [dr, dc] of [
         [1, 0],
         [0, 1],
       ]) {
         let n = 1,
+          shiny = isShiny(board[r][c]) ? 1 : 0,
           real = me === t ? 1 : 0;
         for (const d of [-1, 1])
           for (let i = d; ; i += d) {
-            const g = baseGem(board[r + i * dr]?.[c + i * dc]);
+            const tile = board[r + i * dr]?.[c + i * dc];
+            const g = baseGem(tile);
             if (g === t) real++;
             else if (g !== 'W') break;
+            if (isShiny(tile)) shiny++;
             n++;
           }
-        if (n >= 3 && real) sum += n;
+        if (n >= 3 && real) {
+          sum += n;
+          extra += shiny;
+        }
       }
       if (sum) {
-        s += sum * w(t);
+        s += (sum + extra) * w(t);
         len += sum;
       }
     }
@@ -465,13 +472,13 @@ async function play(seed, cls, o) {
           if (bpUnlocked.has('delete') && deletePurgeAvail > 0) {
             deletePurgeAvail--;
             const n = {};
-            for (const g of board.flat()) if (MATCH_COLORS.includes(g)) n[g] = (n[g] || 0) + 1;
+            for (const g of board.flat()) if (isPlain(g)) n[baseGem(g)] = (n[baseGem(g)] || 0) + 1;
             const cs = Object.keys(n)
               .sort((x, y) => n[y] - n[x])
               .slice(0, skillsTaken.has('m_purge2') ? 2 : 1);
             for (const row of board)
               row.forEach((g, i) => {
-                if (cs.includes(g)) row[i] = null;
+                if (isPlain(g) && cs.includes(baseGem(g))) row[i] = null;
               });
             await settleAfterPower();
             if (transitioning) break;

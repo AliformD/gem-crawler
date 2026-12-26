@@ -8,7 +8,7 @@ const TRAP_LIMIT=6;
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
-  strength:1.55,
+  strength:1.6,
   boss:{id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50,
    tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},
@@ -41,7 +41,7 @@ addWorld(1,{
      },
      setTraps(count){
        const free=TRAP_LIMIT-Object.keys(squares).length;
-       coverSquares('trap',randomCells(Math.min(count,free),(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`]));
+       coverSquares('trap',randomCells(Math.min(count,free),(tile,r,c)=>isPlain(tile)&&!squares[`${r},${c}`]));
      },
      onClear(){
        if(!this.sprung)return;
@@ -129,6 +129,8 @@ addWorld(1,{
     bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:13,v:[20,25,31,38],kind:'attack',
       text:v=>`Deal ${cardDamage(v)} damage. The enemy hits 40% weaker for 2 turns.`,play:v=>{deal(v);weakenEnemy(2);}}
   },
-  covers:{trap:{icon:'<b>🪤</b>',cleared(){enemy.sprung++;}}},
+  covers:{trap:{icon:'<b></b><b></b>',tip:'<b>Trap</b>Clearing this gem hurts you.',
+    look:{color:'#ff7a4a',thing:'<i class="foe-trap"><b></b><b></b></i>',dust:true,leave:'snap',freed:'hp',says:n=>n>1?`Sets ${n} traps`:'Sets a trap'},
+    cleared(){enemy.sprung++;}}},
   icons:{open_chest:'mimic-chest',bull_rush:'minotaur'}
 });

@@ -61,13 +61,18 @@ async function doSwap(r1,c1,r2,c2){
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }
   checkEggClusters();
+  let drawn=false;   // drawing the board again would cut the foe's animation short
   if(!transitioning&&enemy.onMove){
+    const before=foeShow('photo');
     await enemy.onMove();
-    renderBoard();updateUI();checkEnemyDead();
+    renderBoard();updateUI();
+    foeShow('changes',before);
+    drawn=true;
+    checkEnemyDead();
   }
   if(transitioning)return;
   if(movesLeft<=0){
-    resolving=true;
+    resolving=true;drawn=false;
     try { await enemyTurn(); } catch(e){ console.error('enemyTurn:',e); }
     resolving=false;
     if(transitioning){ setTurn('chain'); return; }
@@ -76,6 +81,10 @@ async function doSwap(r1,c1,r2,c2){
       dealEnemyDmg(2);checkEnemyDead();addLog('⚡ Mana Surge: 2 dmg','atk');
     }
   }
-  if(!transitioning){renderAll();resolving=false;setTurn('your');}
+  if(!transitioning){
+    if(drawn)updateUI();
+    else renderAll();
+    resolving=false;setTurn('your');
+  }
 }
 

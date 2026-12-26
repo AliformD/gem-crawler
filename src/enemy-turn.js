@@ -19,6 +19,12 @@ function schedulePlayerDeath(){
   (typeof gameDelay==='function'?gameDelay:setTimeout)(playerDied,350);
 }
 
+// Shows what the foe changed on the board and waits until the player has seen it.
+async function showFoeWork(before){
+  const time=foeShow('changes',before);
+  if(time&&!transitioning)await sleep(time);
+}
+
 async function enemyTurn(){
   if(transitioning)return;
   watchForStuck(); // reset timer — enemy turn is legitimate activity
@@ -40,6 +46,7 @@ async function enemyTurn(){
       return;
     }
   }
+  const before=foeShow('photo');
   // Dragon: lay eggs
   if(enemy.id==='dragon'&&enemy.turnsAlive%enemy.eggTimer===0){
     layEggs(Math.min(5,1+(enemy.eggBonus||0)));
@@ -53,7 +60,7 @@ async function enemyTurn(){
     let petrified=0;
     for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
       const pr=Math.floor(chance()*ROWS),pc=Math.floor(chance()*COLS);
-      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
+      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'+SHINE&&board[pr][pc]!=='W'){
         board[pr][pc]='S';petrified++;
       }
     }
@@ -63,13 +70,14 @@ async function enemyTurn(){
   if(enemy.onTurn){
     await enemy.onTurn();
     renderBoard();updateUI();checkEnemyDead();
-    if(transitioning)return;
   }
   // Mage shield refresh
   if(enemy.mageShield&&enemy.mageShieldOpen){
     enemy.mageShieldOpenTurns--;
     if(enemy.mageShieldOpenTurns<=0){pickNewMageColor();addLog(`🔵 ${enemy.name}'s shield returns as a new color!`,'warn');}
   }
+  await showFoeWork(before);
+  if(transitioning)return;
   // Colossus heal
   if(enemy.colossus){
     enemy.colossusNoHitTurns=(enemy.colossusNoHitTurns||0)+1;
@@ -97,6 +105,7 @@ async function enemyTurn(){
   let playerTookDmg = 0;
   enemy.timer--;
   if(enemy.timer<=0){
+    const beforeHit=foeShow('photo');
     let dmg=enemy.atk;
     if(enemy.attack)dmg=Math.round(enemy.attack(dmg));
     if(weakened)dmg=Math.floor(dmg*0.6);
@@ -162,6 +171,7 @@ async function enemyTurn(){
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}
     drawAfterHit();
+    await showFoeWork(beforeHit);
   }
   // player poison tick
   if(playerPoison>0){
@@ -240,6 +250,7 @@ function checkEggsAtBottom(moved){
   for(let c=0;c<COLS;c++){
     const cell=board[ROWS-1][c];
     if(typeof cell==='object'&&cell?.special==='egg'){
+      foeShow('landed',c,'egg');
       board[ROWS-1][c]=null;
       moved?.delete(`${ROWS-1},${c}`);
       player.mp=Math.floor(player.mp/2);
@@ -255,6 +266,7 @@ function checkEggsAtBottom(moved){
   for(let c=0;c<COLS;c++){
     const cell=board[ROWS-1][c],landed=TILES[cell?.special]?.landed;
     if(!landed)continue;
+    foeShow('landed',c,cell.special);
     board[ROWS-1][c]=null;
     moved?.delete(`${ROWS-1},${c}`);
     landed(c,cell);
@@ -272,6 +284,7 @@ function checkEggClusters(){
   const eggSet=new Set(eggCells.map(([r,c])=>`${r},${c}`));
   const visited=new Set();
   let clusters=0;
+  const calling=[];
   for(const[r,c]of eggCells){
     const key=`${r},${c}`;
     if(visited.has(key))continue;
@@ -283,9 +296,10 @@ function checkEggClusters(){
         if(!visited.has(nk)&&eggSet.has(nk)){visited.add(nk);q.push([nr,nc]);}
       }
     }
-    if(cluster.length>=3)clusters++;
+    if(cluster.length>=3){clusters++;calling.push(...cluster);}
   }
   if(clusters>0){
+    foeShow('drain',calling,'hp','#ffd24a','The eggs call the dragon');
     // Eggs stay until they are cracked, so each group bites for half a hit.
     const dmg=Math.round(enemy.atk*clusters/2);
     player.hp=Math.max(0,player.hp-dmg);

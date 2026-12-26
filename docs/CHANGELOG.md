@@ -30,6 +30,24 @@
 - The map spreads them out. A fork never offers the same enemy twice if it can be helped, and one road rarely repeats an enemy.
 - The same run code gives a different map than before this change.
 
+# See what every enemy does
+
+- Every enemy that changes the board now shows it. Its face and a few words appear above the board, and each changed gem lights up.
+- The Kobold Trapper throws open jaws onto a gem. They stay around it with a red glow and snap shut when the gem is cleared.
+- Things that hurt you or heal an enemy send lights from their gems to the health bar they change.
+- Hover or hold a marked gem to read what the mark does.
+- Small hits on you, such as burning gems, use a smaller number.
+- With Reduce motion, only still outlines and the words show.
+- Looking at an enemy in Worlds 2 and 7 no longer changes the luck of a run code. An old run code can play differently there.
+
+# Shiny gems
+
+- 2 in 100 new gems are shiny. A shiny gem counts double for whatever its color gives, and the combo bonus applies on top. It still counts as one gem for shapes, combos and "4 or more".
+- A shiny white gem counts as two whites, so three whites with a shiny one clear the row. A shiny wild counts double for the color it joins.
+- The shine stays when a gem moves, falls, is recolored, or gets fire, ice or another mark.
+- Enemies are 3% stronger to keep the pace, see [simulation.md](simulation.md).
+- The same run code gives different gems than before this change.
+
 # New faces for the village
 
 - All 20 villagers have a new painted face that matches the monsters. Each name keeps its own face, also in villages that were saved before.

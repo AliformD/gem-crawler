@@ -16,12 +16,34 @@ const PLAYER_MATCH=1;
 const baseGem=tile=>typeof tile==='string'?tile.charAt(0).toUpperCase():tile;
 const isCharged=tile=>typeof tile==='string'&&baseGem(tile)!==tile.charAt(0);
 
+// Pictures of what a foe does, drawn by src/effects/foe-effects.js. Tests and bots
+// leave that file out. A mistake in a picture must never stop a turn.
+function foeShow(name,...details){
+  if(typeof FOE_SHOWS==='undefined')return;
+  try{return FOE_SHOWS[name](...details);}
+  catch(error){console.error('foeShow '+name+':',error);}
+}
+
+// ── SHINY GEMS ───────────────────────────────────────
+// A shiny gem ends in '+', after its mark if it has one: 'R+' or 'R*+'.
+// It is worth two gems, but counts as one for shapes, combos and "4 or more".
+const SHINE='+';
+const isShiny=tile=>typeof tile==='string'&&tile.length>1&&tile.endsWith(SHINE);
+const shinyCount=cells=>cells.filter(([r,c])=>isShiny(board[r][c])).length;
+// A colored gem with no mark on it, and not a charged hero gem. It may be shiny.
+const isPlain=tile=>typeof tile==='string'&&MATCH_COLORS.includes(isShiny(tile)?tile.slice(0,-1):tile);
+// Change a tile and keep its shine. `gem` is the new letter, such as 'R'.
+const repaint=(tile,gem)=>gem+(isShiny(tile)?SHINE:'');
+const addMark=(tile,sign)=>repaint(tile,tile.charAt(0)+sign);
+const withoutMark=tile=>repaint(tile,tile.charAt(0));
+
 // ── PIECES THE WORLDS ADD ────────────────────────────
 // Filled by the files in src/worlds/, explained in docs/worlds.md.
 const GEM_MARKS={};   // by sign: marks that travel with a gem
 const COVERS={};      // by name: things that cover a square while gems fall through
 const TILES={         // by name: tiles that are not gems. Clears beside one lower its counter.
   egg:{icon:'🥚',name:'Egg',tip:'<b>Dragon egg</b>Clear gems beside it to crack it. Don\'t let it reach the bottom.',
+    look:{color:'#ffd24a',thing:'🥚',dust:true,freed:'foe',says:n=>n>1?`Lays ${n} eggs`:'Lays an egg'},
     cracked(count){
       playSound('egg');
       dealEnemyDmg(count*5);
@@ -40,6 +62,7 @@ const isHeld=(r,c)=>!!(markOf(board[r]?.[c])?.held||coverAt(r,c)?.held);
 let wave={cells:[],marks:{}};
 // Call this just before tiles leave the board in a match, a row sweep or a blast.
 function clearPieces(cells){
+  foeShow('clearing',cells);
   for(const [r,c] of cells){
     const mark=markOf(board[r][c]);
     wave.cells.push([r,c]);

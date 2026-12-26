@@ -67,12 +67,12 @@ function activateBP(id){
     if((bpCharges[id]||0)<BP_DATA[id].threshold)return;
     const {color}=classData;
     const wild=color==='W';   // there are too few wild gems, so these are made from any color
-    const cells=looseGems(gem=>!isCharged(gem)&&(wild||gem===color)).slice(0,HERO_GEMS[classKey].count);
+    const cells=looseGems(gem=>!isCharged(gem)&&(wild||isPlain(gem)&&baseGem(gem)===color)).slice(0,HERO_GEMS[classKey].count);
     if(!cells.length){addLog('There are no gems of your color to charge.');return;}
     setPowerTarget(null);
     count('powers');
     bpCharges[id]=0;
-    for(const [r,c] of cells)board[r][c]=color.toLowerCase();
+    for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color.toLowerCase());
     cardEffect('paint',{cells,color});playSound('spell');
     addLog(`${BP_DATA[id].icon} ${cells.length} gems became ${BP_DATA[id].name}!`,'shape');
     settleAfterPower();return;
@@ -140,7 +140,7 @@ function paintPicked(color){
       if(cell!=='S'&&cell!=='K'&&typeof cell==='string'&&chance()<INJECT_SPREAD)cells.push([nr,nc]);
     }
   }
-  for(const [nr,nc] of cells)board[nr][nc]=color;
+  for(const [nr,nc] of cells)board[nr][nc]=repaint(board[nr][nc],color);
   cardEffect('paint',{cells,color});playSound('spell');
   commitPowerTarget();
   if(mode==='inject')addLog(`💉 Injected ${cells.length} ${GEM_ICONS[color]} gem${cells.length!==1?'s':''}!`,'shape');

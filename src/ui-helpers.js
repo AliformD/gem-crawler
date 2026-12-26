@@ -99,7 +99,7 @@ function flashPlayerHit(dmg){
   const bar=document.getElementById('p-hp-bar');bar.classList.add('hp-flash');setTimeout(()=>bar.classList.remove('hp-flash'),550);
   // Big damage number centred on screen
   const el=document.createElement('div');
-  el.className='big-dmg-number';
+  el.className='big-dmg-number'+(dmg<player.maxHp*.12?' small':'');
   el.textContent='-'+dmg+' HP';
   document.body.appendChild(el);
   setTimeout(()=>el.remove(),1700);

@@ -28,7 +28,13 @@ async function resolveMatches(groups, cascadeDepth=0){
   const cells=uniqueCells(groups);
   const wildOrigins=cells.filter(([r,c])=>baseGem(board[r][c])==='W');
   const charged=cells.filter(([r,c])=>isCharged(board[r][c])).length;
-  for(const group of groups)group.charged=group.cells.filter(([r,c])=>isCharged(board[r][c])&&baseGem(board[r][c])==='R').length;
+  const shinyCharged=cells.filter(([r,c])=>isCharged(board[r][c])&&isShiny(board[r][c])).length;
+  for(const group of groups){
+    const blood=group.cells.filter(([r,c])=>isCharged(board[r][c])&&baseGem(board[r][c])==='R');
+    group.shiny=shinyCount(group.cells);
+    group.charged=blood.length+shinyCount(blood);
+  }
+  if(groups.some(group=>group.shiny))addLog('🌟 Shiny gem: double!','shape');
   const bigMatch=groups.some(group=>group.cells.length>=4);
   const tally={};
   for(const {color,cells:shape} of groups)tally[color]=(tally[color]||0)+shape.length;
@@ -76,6 +82,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const _eggsSeen=new Set();
   const _eggsToRemove=[];
   const cracked={};   // how many of each kind
+  const chipped=[];
   const brokenStones=[];   // the Brittle Stone card
   for(const[r,c]of cells){
     for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
@@ -85,6 +92,7 @@ async function resolveMatches(groups, cascadeDepth=0){
         if(typeof cell==='object'&&cell?.counter!==undefined){
           _eggsSeen.add(nk);
           cell.counter--;
+          chipped.push([nr,nc]);
           if(cell.counter<=0){
             _eggsToRemove.push([nr,nc]);
             cracked[cell.special]=(cracked[cell.special]||0)+1;
@@ -96,6 +104,7 @@ async function resolveMatches(groups, cascadeDepth=0){
       }
     }
   }
+  foeShow('chipped',chipped);
   if(_eggsToRemove.length){
     for(const[r2,c2]of _eggsToRemove){
       const idx2=r2*COLS+c2;const g2=el.children[idx2];
@@ -119,11 +128,12 @@ async function resolveMatches(groups, cascadeDepth=0){
   // White row sweep
   let sweepTally={};
   const sweptBombs=[];
+  const sweptShine={};
   let sweptCharged=0;
   if(whiteBreakRows.size){
     sweptCharged=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
     for(const [row,origins] of whiteBreakRows){
-      const swept=sweepRow(row,origins,wildOrigins,sweptBombs);
+      const swept=sweepRow(row,origins,wildOrigins,sweptBombs,sweptShine);
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
     sweptCharged-=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
@@ -148,12 +158,14 @@ async function resolveMatches(groups, cascadeDepth=0){
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
   noteCleared(allTally);
   if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
-  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged);
+  applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged,sweptShine,shinyCharged+(sweptShine.charged||0));
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
   if(enemy?.onClear){
+    const before=foeShow('photo');
     await enemy.onClear({tally:allTally,groups,...wave});
     updateUI();
+    foeShow('changes',before,{falling:true});
     checkEnemyDead();
     if(transitioning)return;
   }
@@ -178,7 +190,7 @@ async function settleBoard(cascadeDepth){
 
 // ── White gem row sweep ─────────────────────────────
 // The sweep passes through bombs and sets them off. Only stone stops it.
-function sweepRow(row,origins,wildOrigins,bombs=[]){
+function sweepRow(row,origins,wildOrigins,bombs=[],shine={}){
   const tally={};
   const el=document.getElementById('board');
   // Expand from each qualifying white tile, visiting a shared segment only once.
@@ -199,6 +211,11 @@ function sweepRow(row,origins,wildOrigins,bombs=[]){
         const color=baseGem(t);
         if(color==='W')wildOrigins.push([row,c]);
         tally[color]=(tally[color]||0)+1;
+        if(isShiny(t)){
+          shine[color]=(shine[color]||0)+1;
+          if(isCharged(t))shine.charged=(shine.charged||0)+1;
+          if(typeof shinyPop==='function')shinyPop(row,c);
+        }
         clearPieces([[row,c]]);
         el.children[row*COLS+c]?.classList.add('sweeping');
         board[row][c]=null;

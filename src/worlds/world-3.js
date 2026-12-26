@@ -26,7 +26,11 @@
     for(const [r,step] of shuffle(pushes)){
       const before=board[r];
       board[r]=before.map((_,c)=>before[(c+step)%COLS]);
-      if(!findMatches().length)return true;
+      if(!findMatches().length){
+        foeShow('slide',before.map((_,c)=>[[r,(c+step)%COLS],[r,c]]));
+        foeShow('say','Drags a row sideways');
+        return true;
+      }
       board[r]=before;
     }
     return false;
@@ -35,7 +39,7 @@
   addWorld(3,{
     name:'Sunken Vault',
     cave:'templar',
-    strength:1.9,
+    strength:1.95,
     boss:{
       id:'tide_queen',name:'Tide Queen',art:'🔱',
       maxHp:320,atk:38,turns:2,gold:96,xp:85,shield:65,tide:0,
@@ -69,6 +73,7 @@
        onTurn(){this.puffed=!this.puffed;},
        onClear({groups}){
          const pricks=this.puffed?groups.filter(({color,cells})=>color==='R'&&cells.length===3).length:0;
+         if(pricks)foeShow('drain',groups.filter(({color,cells})=>color==='R'&&cells.length===3).flatMap(({cells})=>cells),'hp','#ffb36b','Its spines prick you');
          if(pricks)hurtPlayer(pricks*Math.round(this.atk*.1),'🐡 The spines prick you!');
        },
        status(){return this.puffed?'Puffed up: red groups of 3 hurt you':'';}},
@@ -160,11 +165,13 @@
        tip:'Sings every 2 turns: turns 4 gems blue, then heals for every blue gem on the board. Clear the blue ones first.',
        onTurn(){
          if(this.turnsAlive%2)return;
-         for(const [r,c] of randomCells(4,tile=>MATCH_COLORS.includes(tile)&&tile!=='B')){
+         for(const [r,c] of randomCells(4,tile=>isPlain(tile)&&baseGem(tile)!=='B')){
            const before=board[r][c];
-           board[r][c]='B';
+           board[r][c]=repaint(before,'B');
            if(findMatches().length)board[r][c]=before;   // her song never makes a match for you
          }
+         foeShow('say','Turns gems blue');
+         foeShow('drain',cellsWhere(tile=>baseGem(tile)==='B'),'foe','#43cbff');
          healFoe(this.maxHp*.002*board.flat().filter(tile=>baseGem(tile)==='B').length,'🎶 The Siren sings and heals.');
        },
        status(){return this.turnsAlive%2?'Sings next turn':'';}},
@@ -187,7 +194,16 @@
         text:v=>`Deal ${cardDamage(v)} damage. Double if the enemy is below half health.`,play:v=>deal(enemy.hp<enemy.maxHp/2?v*2:v)}
     },
     icons:{ink_cloud:'octopus',eel_shock:'electric',shell_breaker:'fist',siren_song:'musical-notes',blood_scent:'shark-jaws'},
-    marks:{'%':{id:'sea_stinger'}},
-    covers:{sea_anchor:{held:true,cleared(){enemy.pulled++;}},sea_ink:{},sea_spark:{},sea_tide:{}}
+    marks:{'%':{id:'sea_stinger',tip:'<b>Stinger</b>Clearing this gem poisons you.',
+      look:{color:'#ff7df0',enter:'splash',thing:'<i class="foe-blob"></i>',freed:'hp',says:n=>n>1?`Leaves ${n} stingers`:'Leaves a stinger'}}},
+    covers:{
+      sea_anchor:{held:true,tip:'<b>Anchor</b>This gem can\'t be moved. Clear gems in this column to lift the anchor.',cleared(){enemy.pulled++;},
+        look:{color:'#e0b25a',enter:'drop',order:'down',says:'Drops an anchor'}},
+      sea_ink:{tip:'<b>Ink</b>Clear this gem to wash it off.',look:{color:'#8a6fd0',enter:'splash',order:'out',says:'Squirts ink'}},
+      sea_spark:{tip:'<b>Charged</b>Makes the next strike stronger. Clear this gem to weaken it.',
+        look:{color:'#7ff3ff',enter:'zap',order:'right',gone:'hp',says:'Charges a row'}},
+      sea_tide:{tip:'<b>Under water</b>Clear 4 or more with a gem in the water to push it back.',
+        look:{color:'#4fc3ff',enter:'rise',order:'right',gone:'mp',says:'The tide rises'}}
+    }
   });
 }

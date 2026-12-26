@@ -1,0 +1,25 @@
+/* What a foe does to the board. src/effects/foe-effects.js puts these on the page. */
+
+/* The foe's face with a few words, on the top edge of the board. */
+.fx.foe-plate{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 3px;border-radius:99px;white-space:nowrap;
+  background:#1b1220f5;border:1px solid #e0a45c;box-shadow:0 4px 14px #000c;color:#fff0cf;font:700 14px/1 system-ui}
+.fx.foe-plate .foe-face{width:30px;height:30px}
+
+/* A changed square. */
+.fx.foe-square{width:var(--size);height:var(--size);margin:calc(var(--size)/-2);border-radius:20%;
+  border:3px solid var(--glow);box-shadow:0 0 12px var(--glow),inset 0 0 8px var(--glow)}
+.fx.foe-dust{width:15px;height:11px;border-radius:50%;background:var(--glow)}
+.fx.foe-thrown{width:var(--size);height:var(--size);display:grid;place-items:center;font-size:calc(var(--size)*.8);line-height:1;filter:drop-shadow(0 4px 5px #000b)}
+.foe-blob{width:62%;height:62%;border-radius:50% 50% 50% 12%;background:radial-gradient(circle at 35% 30%,#fff,var(--glow,#c4f05c) 45%,#0007)}
+.fx.foe-runner{width:var(--size);height:var(--size);filter:drop-shadow(0 0 10px #ffb04a)}
+
+/* The two jaws of a trap: around a gem, in the air and when it snaps. */
+.foe-trap{position:relative;width:100%;height:100%}
+.gem[data-cover=trap] .gem-cover b,.foe-trap b,.foe-snap b{position:absolute;left:0;width:100%;height:50%;top:0;background:url(jaw.svg) center/100% 100%}
+.gem[data-cover=trap] .gem-cover b+b,.foe-trap b+b,.foe-snap b+b{top:50%;transform:scaleY(-1)}
+.fx.foe-snap{width:var(--size);height:var(--size);margin:calc(var(--size)/-2);filter:drop-shadow(0 0 7px #ff4a2c)}
+
+/* An old gem that waits for its replacement. */
+.gem.foe-old{position:absolute;pointer-events:none;z-index:2}
+/* A small hit outside an attack should not hide the board. */
+.big-dmg-number.small{font-size:clamp(1.8rem,5vw,3rem)}

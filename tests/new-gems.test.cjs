@@ -5,7 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 const read=file=>fs.readFileSync(path.join(__dirname,'../src',file),'utf8');
-const source=read('seed.js')+read('board-generation.js');
+const source=read('seed.js')+read('matching.js')+read('board-generation.js');
 
 // Draws many new gems for one hero and counts each kind.
 function draw(color,{stones=0,wildRate=.04,hits=8,count=60000}={}){
@@ -23,7 +23,7 @@ function draw(color,{stones=0,wildRate=.04,hits=8,count=60000}={}){
     skillsTaken:new Set(),lasting:{},enemy:{},playerHitsThisFight:hits});
   vm.runInContext(source,ctx);
   const seen={};
-  for(let i=0;i<count;i++){const gem=ctx.randGem();seen[gem]=(seen[gem]||0)+1;}
+  for(let i=0;i<count;i++){const gem=ctx.randGem().charAt(0);seen[gem]=(seen[gem]||0)+1;}
   return seen;
 }
 
@@ -50,4 +50,17 @@ test('fewer stones fall as they pile up, and none at the limit',()=>{
   assert.ok(half>clear*.4&&half<clear*.6);
   assert.equal(draw('R',{stones:10}).S,undefined);
   assert.equal(draw('R',{stones:30}).S,undefined);
+});
+
+test('about 2 in 100 colored gems are shiny, and never stones, bombs or shard gems',()=>{
+  let seed=11;
+  const math=Object.create(Math);
+  math.random=()=>(seed=seed*48271%2147483647)/2147483647;
+  const ctx=vm.createContext({Math:math,board:[['R']],ROWS:1,COLS:1,classData:{color:'R',wildRate:.04},
+    skillsTaken:new Set(),lasting:{},enemy:{},playerHitsThisFight:0});
+  vm.runInContext(source,ctx);
+  const gems=Array.from({length:100000},()=>ctx.randGem());
+  const shiny=gems.filter(gem=>gem.endsWith('+'));
+  assert.ok(shiny.length>1700&&shiny.length<2100,`${shiny.length} of 100000`);
+  assert.deepEqual([...new Set(shiny)].sort(),['B+','G+','N+','P+','R+','W+','Y+']);
 });

@@ -59,16 +59,41 @@ Write these as functions on the enemy. Inside, `this` and `enemy` are the live f
 | `onDeath()` | Health reached 0. Set `this.hp` and return true to stay alive |
 | `status()` | Returns a short line for the enemy panel, such as "Charging: 2 turns" |
 
-Tools from `enemies.js`: `randomCells(count,fits)`, `markGems(sign,count)`, `coverSquares(kind,cells,count)`, `placeTiles(special,count,counter,type)`, `hurtPlayer(damage,text)` and `healFoe(amount,text)`. The board redraws by itself after `onTurn`, `onClear` and `onMove`. Anything random uses `chance()`, `pickOne` or `shuffle`, never `Math.random()`.
+Tools from `enemies.js`: `cellsWhere(fits)`, `randomCells(count,fits)`, `markGems(sign,count)`, `coverSquares(kind,cells,count)`, `placeTiles(special,count,counter,type)`, `hurtPlayer(damage,text)` and `healFoe(amount,text)`. The board redraws by itself after `onTurn`, `onClear` and `onMove`. Anything random uses `chance()`, `pickOne` or `shuffle`, never `Math.random()`.
+
+`status()`, `attack()` and anything else that only looks at the board must use `cellsWhere`. `randomCells` uses up luck, so a run code would play differently after a mere look.
 
 ## Special board pieces
 
-- **Marks travel with a gem.** A marked gem is its letter plus a sign, such as `'R*'`. It moves, falls and matches as its color. Use `baseGem(tile)` to read the color. Define with `marks:{'*':{id:'burning',icon:'🔥'}}`. Style with `.gem[data-mark=burning] .gem-mark`.
+- **Marks travel with a gem.** A marked gem is its letter plus a sign, such as `'R*'`. It moves, falls and matches as its color. Use `baseGem(tile)` to read the color. Define with `marks:{'*':{id:'burning',icon:'🔥'}}`. Style with `.gem[data-mark=burning] .gem-mark`. A shiny gem has a `+` at the end, such as `'R+'` or `'R*+'`. So never write a letter over a gem or compare one with `'R'`: use `repaint(tile,'B')`, `addMark`, `withoutMark`, `isPlain(tile)` and `baseGem(tile)`.
 - **Covers stay on a square** while gems fall through. `squares['r,c']` holds `{kind,count}`, and each clear on that square lowers the count until it is free. Define with `covers:{vine:{icon:'🌿'}}`. Style with `.gem[data-cover=vine] .gem-cover`.
 - Both take `held:true`, so the gem can't be moved but still matches where it is, and `cleared(r,c)`, which runs when one is cleared by a match, a row sweep or a bomb.
 - **Tiles replace a gem**, like the dragon's eggs. `tiles:{meteor:{icon,name,tip,cracked(count),landed(column)}}`. Clearing gems beside one lowers its counter, and `cracked` runs when it reaches 0. With `landed`, it goes off on the last row. Without it, it stays there. Style with `.gem[data-special=meteor]`.
 
 Signs in use, so two worlds never pick the same: `*` World 2, `#` World 5, `%` World 3, `&` World 4, `!` World 6, `?` World 7, `^` World 8. Also start names of covers and tiles with something of your own.
+
+## Show what an enemy does
+
+A player must see who did it, which squares changed and what that means. `src/effects/foe-effects.js` compares the board before and after an enemy acts, so new marks, covers, tiles, stones and recolored gems get an entrance by themselves. Every mark, cover and tile needs two things beside its icon. A test checks both.
+
+- `tip:'<b>Lava</b>Burns you every enemy turn.'` is read by hovering or holding the gem.
+- `look:{color,says}` is how it arrives. `says` is the few words by the enemy's face, or a function of the number of squares.
+
+More parts a `look` can have:
+
+| Part | What it does |
+|---|---|
+| `enter` | `drop`, `land`, `grow`, `splash`, `rise`, `wrap`, `swirl`, `zap`, `flip` or `swell` |
+| `order` | Which square goes first: `down`, `up`, `left`, `right` or `out` |
+| `thing` | An emoji or bit of HTML the enemy throws at the square |
+| `dust` | Dust when it lands |
+| `creeps` | It grows out of the nearest one that is already there |
+| `from` | The cover it grew from, so that one does not count as gone |
+| `leave:'snap'` | It snaps shut when its gem is cleared |
+| `freed`, `gone` | Lights run to `'hp'`, `'mp'` or `'foe'` when it is cleared, or when it leaves by itself |
+| `quiet` | No words or lights |
+
+For the rest, call `foeShow` from the enemy's own function: `foeShow('say',words)`, `foeShow('drain',cells,to,color,words)`, `foeShow('slide',moves)`, `foeShow('creep')`, `foeShow('jolt',row)` and `foeShow('pulse',color)`. These only draw. They must never change the board or use luck, and `tests/browser_foe_effects.py` plays every enemy with and without them to check that.
 
 ## Pictures
 

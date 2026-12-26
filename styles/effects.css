@@ -54,3 +54,23 @@ html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed
 #board[data-boost~=N] .gem[data-t=N]:not(.sel){outline:2px solid #fff6c9;outline-offset:-1px;border-radius:18%;box-shadow:0 0 12px 3px #ffe9a0b0}
 #in-play .elixir-on{color:#fff;border-color:var(--fill);background:color-mix(in srgb,var(--fill) 26%,#14101c)}
 #in-play .elixir-on .art{fill:var(--fill)}
+
+/* A shiny gem: brighter, with a pale light around its own shape, a small star in the
+   corner, and a gleam that crosses it now and then. Elixirs use a square frame instead. */
+.gem[data-shiny]::before{filter:brightness(1.22) saturate(1.2) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #d8f6ff)}
+.gem-shine{position:absolute;inset:-2px;z-index:3;pointer-events:none}
+.gem-shine::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 38%,#ffffffc4 50%,transparent 62%) 170% 0/280% 100% no-repeat;
+  mask:url(stone-cuts.svg) calc(var(--cut) * 100% / 9) center/1000% 100% no-repeat;
+  animation:shine-sweep 3.6s ease-in-out var(--at,0s) infinite;
+}
+.gem-shine::after{
+  content:"";position:absolute;left:-2%;top:-2%;width:44%;height:44%;background:#fff;
+  clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);
+  animation:shine-star 3.6s ease-in-out var(--at,0s) infinite;
+}
+@keyframes shine-sweep{0%,55%{background-position:170% 0}90%,100%{background-position:-70% 0}}
+@keyframes shine-star{0%,50%,100%{transform:scale(.8);opacity:.8}72%{transform:scale(1.1) rotate(45deg);opacity:1}}
+.low-graphics .gem-shine::before,.low-graphics .gem-shine::after{animation:none}
+.fx.shiny-pop{font:900 1.5rem Georgia,serif;color:#fff;text-shadow:0 2px 0 #24406a,0 0 12px #9fdcff}

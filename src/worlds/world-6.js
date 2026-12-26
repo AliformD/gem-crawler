@@ -26,7 +26,7 @@ const venomGems=()=>board.flatMap((row,r)=>row.flatMap((gem,c)=>markOf(gem)?.id=
 function regrowGem(r,c,not){
   const before=board[r][c];
   for(const color of shuffle(['R','B','Y','P','G'].filter(color=>color!==not))){
-    board[r][c]=color;
+    board[r][c]=repaint(before,color);
     if(!findMatches().some(([y,x])=>y===r&&x===c))return true;
   }
   board[r][c]=before;
@@ -43,11 +43,14 @@ function stampFootprint(){
 addWorld(6,{
   name:'Thunder Valley',
   cave:'world-6',
-  strength:1.3,
-  marks:{'!':{id:'spit',icon:'💧'}},
+  strength:1.34,
+  marks:{'!':{id:'spit',icon:'💧',tip:'<b>Venom</b>Poisons you if it is still here when the enemy attacks.',
+    look:{color:'#9dff2e',enter:'splash',thing:'<i class="foe-blob"></i>',gone:'hp',says:'Spits venom'}}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},
-  covers:{footprint:{icon:''}},
+  covers:{footprint:{icon:'',tip:'<b>Shadow</b>The foot lands here. Clear this gem to weaken the stomp.',
+    look:{color:'#ff7a3c',dust:true,gone:n=>n>STUMBLE?'hp':'',says:'Lifts its foot'}}},
   tiles:{dino_nest:{icon:'🪺',name:'Nest',tip:'<b>Nest</b>Clear a gem beside it and the Nest Mother gets angry.',
+    look:{color:'#ff9a5c',thing:'🪺',freed:'foe',says:'Builds a nest'},
     cracked(){
       enemy.anger=Math.min(4,enemy.anger+1);
       addLog(`🪺 The nest breaks. ${enemy.name} is furious!`,'warn');
@@ -74,6 +77,7 @@ addWorld(6,{
         delayEnemy();
         return;
       }
+      foeShow('say','Stomps down');
       const gems=left.map(key=>key.split(',').map(Number)).filter(([r,c])=>MATCH_COLORS.includes(baseGem(board[r][c])));
       for(const [r,c] of shuffle(gems).slice(0,CRUSHED_STONES))board[r][c]='S';
       hurtPlayer(Math.round(this.atk*STEP_DAMAGE*left.length),`🦶 ${this.name} stomps on ${left.length} squares!`);
@@ -113,7 +117,10 @@ addWorld(6,{
     {id:'fern_longneck',name:'Fern Longneck',art:'🦕',maxHp:225,atk:46,turns:3,gold:7,xp:9,
      tip:'Eats 3 green gems each turn and heals 1.5% for each. Clear the green before it does.',
      onTurn(){
-       const eaten=randomCells(GRAZE_GEMS,gem=>gem==='G').filter(([r,c])=>regrowGem(r,c,'G')).length;
+       const meal=randomCells(GRAZE_GEMS,gem=>isPlain(gem)&&baseGem(gem)==='G').filter(([r,c])=>regrowGem(r,c,'G'));
+       const eaten=meal.length;
+       foeShow('drain',meal,'foe','#4bffa5');
+       foeShow('say','Eats green gems');
        if(eaten)healFoe(this.maxHp*.015*eaten,`🌿 ${this.name} eats ${eaten} green gems.`);
      }},
     {id:'crested_spitter',name:'Crested Spitter',art:'🦎',maxHp:120,atk:52,turns:2,gold:7,xp:9,
@@ -124,7 +131,7 @@ addWorld(6,{
      },
      onAttack(){
        const left=venomGems();
-       for(const [r,c] of left)board[r][c]=board[r][c].charAt(0);
+       for(const [r,c] of left)board[r][c]=withoutMark(board[r][c]);
        if(left.length){
          playerPoison=Math.min(VENOM_LIMIT,playerPoison+left.length);
          addLog(`🤢 The venom splashes. +${left.length} poison`,'warn');
@@ -154,12 +161,20 @@ addWorld(6,{
      status(){return this.anger?`Attack +${this.anger*25}%`:'';}},
     {id:'sailback',name:'Sailback',art:'🦎',maxHp:195,atk:50,turns:3,gold:7,xp:9,
      tip:'Its sail glows in a new color each turn. Clear a group of that color or it heals 8%.',
-     onStart(){this.glow=pickOne(SAIL_COLORS);},
+     onStart(){
+       this.glow=pickOne(SAIL_COLORS);
+       this.show();
+     },
+     show(){
+       foeShow('pulse',this.glow);
+       foeShow('say',`Glows ${COLOR_NAMES[this.glow]}`);
+     },
      onClear({groups}){if(groups.some(({color})=>color===this.glow))this.cooled=true;},
      onTurn(){
        if(!this.cooled)healFoe(share(.08),`🌞 ${this.name} warms its sail.`);
        this.cooled=false;
        this.glow=pickOne(SAIL_COLORS.filter(color=>color!==this.glow));
+       this.show();
      },
      status(){return this.cooled?'It will not heal this turn':`Clear ${COLOR_NAMES[this.glow]} ${GEM_ICONS[this.glow]} or it heals ${share(.08)}`;}}
   ],

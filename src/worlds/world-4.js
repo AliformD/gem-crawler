@@ -3,8 +3,9 @@
 // See docs/worlds.md for everything a world can hold.
 
 // ── THINGS THAT GROW ON SQUARES ──────────────────────
-const plainSquare=(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`];
+const plainSquare=(tile,r,c)=>isPlain(tile)&&!squares[`${r},${c}`];
 const grownSquares=(...kinds)=>Object.keys(squares).filter(key=>kinds.includes(squares[key].kind));
+const spotsOf=kind=>grownSquares(kind).map(key=>key.split(',').map(Number));
 function growSquares(kind,count,limit){
   const room=limit-grownSquares(kind).length;
   coverSquares(kind,randomCells(Math.max(0,Math.min(count,room)),plainSquare));
@@ -38,15 +39,21 @@ function tradeColors(one,other){
   const before=board;
   const swap={[one]:other,[other]:one};
   board=board.map(row=>row.map(tile=>typeof tile==='string'&&swap[tile.charAt(0)]?swap[tile.charAt(0)]+tile.slice(1):tile));
-  if(!findMatches().length)return true;
+  if(!findMatches().length){
+    foeShow('say',`Trades ${COLOR_NAMES[one]} and ${COLOR_NAMES[other]}`);
+    return true;
+  }
   board=before;
   return false;
 }
 
+const MUSHROOM_TIP='<b>Mushroom</b>Bursts and poisons you when it is fully grown. Clear this gem to pick it.';
+const FLOWER_TIP='<b>Flower</b>Clear this gem and the flower heals you.';
+
 addWorld(4,{
   name:'Elder Glen',
   cave:'sentinel',
-  strength:1.9,
+  strength:1.95,
   boss:{
     id:'briar_wyrm',name:'Briar Wyrm',art:'🐲',maxHp:335,atk:44,turns:2,gold:120,xp:105,
     poisonPlayer:true,poisonAmt:2,
@@ -55,6 +62,7 @@ addWorld(4,{
     onTurn(){
       const room=VINE_LIMIT-grownSquares('vine').length;
       spreadVines(Math.min(room,this.hp<this.maxHp/2?4:2));
+      if(grownSquares('vine').length>=SQUEEZE_AT)foeShow('drain',spotsOf('vine'),'hp','#7fd04a');
       if(grownSquares('vine').length>=SQUEEZE_AT)hurtPlayer(Math.round(this.atk*.2),'🌿 The vines squeeze you!');
     },
     vineCut(){dealEnemyDmg(share(.014));},
@@ -124,6 +132,8 @@ addWorld(4,{
        if(this.turnsAlive%2)return;
        if(this.path!==undefined){
          scatterRow(this.path);
+         foeShow('jolt',this.path);
+         foeShow('say','Charges through the row!');
          this.leavePath();
          hurtPlayer(Math.round(this.atk*.3),'🦌 The stag charges!');
          if(transitioning)return;
@@ -162,6 +172,7 @@ addWorld(4,{
      tip:'Its roots hold gems in place. It heals for every root left on the board. Match the held gems to cut them.',
      onStart(){growSquares('oak_root',3,8);},
      onTurn(){
+       foeShow('drain',spotsOf('oak_root'),'foe','#c98a4a');
        healFoe(share(.007)*grownSquares('oak_root').length,'🌳 The roots drink.');
        if(this.turnsAlive%2===0)growSquares('oak_root',2,8);
      },
@@ -183,9 +194,9 @@ addWorld(4,{
      onStart(){this.power=0;this.weave();},
      onTurn(){this.weave();},
      weave(){
-       board.forEach(row=>row.forEach((tile,c)=>{if(typeof tile==='string'&&tile.charAt(1)==='&')row[c]=tile.charAt(0);}));
+       board.forEach(row=>row.forEach((tile,c)=>{if(typeof tile==='string'&&tile.charAt(1)==='&')row[c]=withoutMark(tile);}));
        this.color=pickOne(MATCH_COLORS);
-       markGems('&',9,tile=>tile===this.color);
+       markGems('&',9,tile=>baseGem(tile)===this.color);
      },
      onClear({marks}){
        if(!marks['&'])return;
@@ -211,19 +222,28 @@ addWorld(4,{
      status(){return combo>=2?'Caught! It takes full damage':'Takes half damage below combo 2';}}
   ],
   covers:{
-    vine:{icon:'<b></b>',held:true,cleared(){enemy.vineCut?.();}},
-    oak_root:{icon:'<b></b>',held:true},
-    wisp_light:{icon:'<b></b>',cleared(){
+    vine:{icon:'<b></b>',held:true,tip:'<b>Vine</b>This gem can\'t be moved. Match it where it is to cut the vine.',
+      look:{color:'#7fd04a',enter:'grow',creeps:true,freed:()=>enemy.vineCut?'foe':'',says:'Vines spread'},
+      cleared(){enemy.vineCut?.();}},
+    oak_root:{icon:'<b></b>',held:true,tip:'<b>Root</b>This gem can\'t be moved. Match it where it is to cut the root.',
+      look:{color:'#c98a4a',enter:'grow',says:'Roots grab your gems'}},
+    wisp_light:{icon:'<b></b>',tip:'<b>Wisp light</b>Clear this gem to burn the wisp.',
+      look:{color:'#7fe8ff',enter:'splash',creeps:true,quiet:true,freed:'foe',says:'Its light moves'},cleared(){
       const burn=share(.12);
       dealEnemyDmg(burn);
       addLog(`🔥 You catch the light: ${burn} dmg`,'shape');
       floatTxt('CAUGHT!','#7fe8ff');
     }},
-    spore_1:{icon:'<b>🍄</b>'},spore_2:{icon:'<b>🍄</b>'},spore_3:{icon:'<b>🍄</b>'},
-    flower_1:{icon:'<b>🌸</b>',cleared:pickFlower},flower_2:{icon:'<b>🌸</b>',cleared:pickFlower},
-    stag_path:{}
+    spore_1:{icon:'<b>🍄</b>',tip:MUSHROOM_TIP,look:{color:'#c06bff',enter:'grow',says:'Grows a mushroom'}},
+    spore_2:{icon:'<b>🍄</b>',tip:MUSHROOM_TIP,look:{color:'#c06bff',enter:'swell',from:'spore_1'}},
+    spore_3:{icon:'<b>🍄</b>',tip:MUSHROOM_TIP,look:{color:'#c06bff',enter:'swell',from:'spore_2',gone:'hp'}},
+    flower_1:{icon:'<b>🌸</b>',tip:FLOWER_TIP,cleared:pickFlower,look:{color:'#ff9cc8',enter:'grow',freed:'hp',says:'Opens flowers'}},
+    flower_2:{icon:'<b>🌸</b>',tip:FLOWER_TIP,cleared:pickFlower,look:{color:'#ff9cc8',enter:'swell',from:'flower_1',freed:'hp',gone:'foe'}},
+    stag_path:{tip:'<b>In its way</b>The stag will charge through this row. Clear gems here to trip it.',
+      look:{color:'#ffb04a',enter:'zap',order:'right',quiet:true,gone:'hp',says:'Picks a row to charge'}}
   },
-  marks:{'&':{id:'starlit',icon:'<b>✦</b>'}},
+  marks:{'&':{id:'starlit',icon:'<b>✦</b>',tip:'<b>Starlit</b>Clearing this gem makes the next hit stronger.',
+    look:{color:'#ffe27a',enter:'splash',quiet:true,freed:'foe',says:'Lights up gems'}}},
   icons:{heart_of_oak:'oak',wild_shape:'deer-track',falling_star:'star-formation',spring_bloom:'berry-bush',fae_dust:'sparkles'},
   cards:{
     heart_of_oak:{from:'walking_oak',rarity:4,icon:'🌳',name:'Heart of Oak',cost:13,v:[14,18,22,28],kind:'heal',
