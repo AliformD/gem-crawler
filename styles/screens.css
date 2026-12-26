@@ -157,6 +157,7 @@
 .run-heroes [data-c=Y]{--tone:#f5c842}.run-heroes [data-c=W]{--tone:#ff9f43}.run-heroes [data-c=B]{--tone:#77bdff}
 .run-heroes .hero-face{width:42px;font-size:1.45rem}
 .run-heroes strong{font:700 1.15rem Georgia,serif;color:#fff1d7}
+.run-drop{display:grid;justify-items:center;gap:9px}.run-drop h3,.run-drop p{margin:0}.run-drop .deck-card{width:min(186px,100%)}
 .run-medals>div{
   flex:0 1 calc((100% - 20px)/3);min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:11px;padding:9px 12px;
   border:1px solid #7d6a48;border-radius:12px;background:#1b2142;

@@ -55,7 +55,7 @@ function winWorld(){
   recordBossWin(world);
   unlockHero('templar');
   const opened=firstWin&&world<LAST_WORLD?` World ${world+1} is now open!`:'';
-  finishRun(true,`World ${world} cleared`,`Boss prize: ${prize} shards.${opened}`);
+  finishRun(true,`World ${world} cleared`,`Boss prize: ${prize} shards.${opened}`,dropBossCard(bossForWorld(world).id));
 }
 
 function cardReward(card,tag){
@@ -143,7 +143,7 @@ function showRelics(){
 
 function playerDied(){finishRun(false);}
 
-function finishRun(won,title='You Fell...',news=''){
+function finishRun(won,title='You Fell...',news='',drop=null){
   clearTimeout(stuckTimer);
   transitioning=true;
   resolving=false;
@@ -160,7 +160,7 @@ function finishRun(won,title='You Fell...',news=''){
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:'Main Menu',
     text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in World ${world}.`});
-  document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements});
+  document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements,drop});
   addRunAgain();
   const more=document.getElementById('more-medals');
   if(more)more.onclick=()=>{
@@ -174,7 +174,7 @@ function finishRun(won,title='You Fell...',news=''){
 
 // A run can end with no unlocks or with dozens, so the medal list starts short.
 const MEDALS_SHOWN=6;
-function runSummary({shards,xp,stats,heroes,medals}){
+function runSummary({shards,xp,stats,heroes,medals,drop}){
   const gains=[['shards',shards,runShardPay<1?`Shards (${Math.round(runShardPay*1000)/10}% pay)`:'Shards'],['xp',xp,'Career XP']];
   const facts=[['level',player.level,'Level'],['wins',killCount,'Wins'],['score',score.toLocaleString(),'Score'],
     ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],
@@ -182,13 +182,16 @@ function runSummary({shards,xp,stats,heroes,medals}){
   const hidden=medals.length-MEDALS_SHOWN;
   const heroPart=heroes.length?`<section><h3>${heroes.length>1?'New heroes':'New hero'}</h3>
     <div class="run-heroes">${heroes.map(key=>`<div data-c="${CLASSES[key].color}"><span class="hero-face">${art(key)}</span><strong>${CLASSES[key].name}</strong></div>`).join('')}</div></section>`:'';
+  const dropPart=drop?`<section class="run-drop"><h3>${foeById(CARDS[drop.id].boss).name} dropped a new card</h3>
+    <span class="deck-card" data-kind="${CARDS[drop.id].kind}" data-frame="${cardFrame(CARDS[drop.id])}">${cardFace(drop)}</span>
+    <p>You can now find it in shops, rewards and packs.</p></section>`:'';
   const medalPart=medals.length?`<section><h3>${medals.length>1?`${medals.length} achievements`:'Achievement'}</h3>
     <div class="run-medals" id="run-medals" data-count="${medals.length}">${medals.map(item=>
       `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc} ${prizeNote([item])}</p></div>`).join('')}</div>
     ${hidden>0?`<button class="more-medals" id="more-medals">Show ${hidden} more</button>`:''}</section>`:'';
   return `<div class="run-summary">
     <div class="run-gains">${gains.map(([icon,value,name])=>`<div class="${icon}"><span>${art(icon)}</span><strong>+${number(value)}</strong><small>${name}</small></div>`).join('')}</div>
-    ${heroPart}${medalPart}
+    ${dropPart}${heroPart}${medalPart}
     <dl class="run-facts">${facts.map(([icon,value,name])=>`<div><dt><span>${art(icon)}</span>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
   </div>`;
 }

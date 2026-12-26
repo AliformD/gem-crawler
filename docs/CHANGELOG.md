@@ -5,6 +5,13 @@
 - Worlds 5 to 8 borrow the dragon and the enemies of World 1 until their own are made.
 - Enemies can have their own rules, mark gems, cover squares and add special tiles.
 
+# Cards that only bosses drop
+
+- Every boss now has two cards of its own. A win has a 40% chance to drop one you have not seen yet. From then on that card can turn up in shops, rewards and packs, for every hero.
+- The end screen shows the dropped card. The world picker shows how many cards of each boss you found, and the Cards tab under Career lists them all.
+- Drops belong to the boss, not the world, so they move along with it. New ones go in `src/boss-cards.js`.
+- Daily runs drop no boss cards and never offer them. A drop does not follow the run code.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.
