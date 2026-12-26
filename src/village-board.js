@@ -11,7 +11,7 @@ const stockArt=key=>key in CAMP_COLORS?`<i class="camp-gem" data-gem="${key}"></
 const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
   `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'worker',loot:'loot'};
-const rewardChip=({kind,amount,color})=>`<span class="chip">${kind==='gems'?stockArt(color):art(REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?'':amount}</span>`;
+const rewardChip=({kind,amount,color},raised)=>`<span class="chip${raised===true?' raised':''}">${kind==='gems'?stockArt(color):art(REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?'':amount}</span>`;
 const rewardText=({kind,amount,color})=>({card:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
 const rowsText=rows=>rows===1?'1 row':rows+' rows';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
@@ -53,9 +53,12 @@ const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 function spotHtml(post,layout){
   const rules=postRules(post),[x,y]=layout.places[post.slot];
   const lock=rules.needs&&!post.left?`<span class="lock">${Object.entries(rules.needs).map(([skill,rank])=>art('sk_'+skill)+pips(rank,rank)).join('')}</span>`:'';
+  // The reward grows with the workers standing here.
+  const {gains}=post.plan||postPlan(post,post.crew.map(workerById));
+  const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount)).join('');
   return `<button type="button" class="spot${post.rare?' rare':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${JOB_TYPES[post.type].land}" style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
     <span class="medal">${art(post.type)}${lock}</span><strong>${rules.name}</strong>
-    <span class="chips">${post.pay.map(rewardChip).join('')}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
+    <span class="chips">${chips}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
 }
 function lotHtml(id,layout){
   const [x,y]=layout.lots[id],site=camp().sites[id],level=buildingLevel(id);
