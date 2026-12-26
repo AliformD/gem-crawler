@@ -15,7 +15,7 @@ c.spots = [
   {key: 'c', type: 'lake', slot: 4, pay: [{kind: 'food', amount: 5}], stay: 9, crew: [], left: 0},
   {key: 'd', type: 'quarry', slot: 2, pay: [{kind: 'stone', amount: 5}], stay: 9, crew: [], left: 0},
 ];
-c.wood = 20; c.stone = 9;
+c.wood = 20; c.stone = 9; c.food = 9;
 showMapScreen();'''
 
 
@@ -73,6 +73,17 @@ with sync_playwright() as pw:
         # A spot that needs a skill turns the wrong worker away.
         drag(page, worker(1), spot('b'))
         assert crew(page, 'b') == []
+
+        # The wood spot stays open while a group is out gathering.
+        page.evaluate("placeWorker(1, camp().spots.find(s => s.steady && s.type === 'quarry').key); campStep(); renderCamp()")
+        quarry = page.locator('#camp-spots [data-post]', has=page.locator('.out'))
+        assert quarry.count() == 1 and quarry.locator('.seat').count() == 2
+        page.evaluate("campStep(); workerById(1).energy = 7; workerById(1).hurt = 0; renderCamp()")
+
+        # A fight shows the enemy, its danger and the chance of a reward.
+        page.evaluate("camp().spots = camp().spots.filter(s => s.key !== 'c' && s.slot !== 4); camp().spots.push({key: 'c', type: 'rare_foe', foe: 'fish', slot: 4, pay: [{kind: 'gold', amount: 18}, {kind: 'loot', amount: 1, chance: .5}], stay: 2, crew: [], left: 0}); workerById(2).skills.fighting = 1; renderCamp()")
+        assert spot('c').locator('.foe-face').count() == 1 and spot('c').locator('.soon').count() == 1
+        assert '50%' in spot('c').locator('.danger').inner_text()
 
         # Tapping works too.
         page.locator('[data-choose="2"]').click()

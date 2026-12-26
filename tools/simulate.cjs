@@ -312,9 +312,10 @@ async function play(seed, cls, o) {
       for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!deck.some((c) => c.id === id)) order(id);
       for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
       if (place.food < 6) order('farm');
-      const value = ({ kind, amount }) =>
-        ({ worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, gems: amount * 1.6, gold: amount * 0.35 })[kind] ??
-        amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4);
+      const value = ({ kind, amount, chance = 1 }) =>
+        chance *
+        ({ worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, gems: amount * 1.6, gold: amount * 0.35 }[kind] ??
+          amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4));
       for (const w of free()) {
         const spots = place.spots
           .filter((p) => !p.left && !placeProblem(w, p))
