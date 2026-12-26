@@ -123,7 +123,7 @@ function trainingHtml(worker){
 function saleHtml(keys){
   return `<div class="sale">${keys.map(key=>{
     const gold=inStock(key)*SALE[key in CAMP_COLORS?'gems':key];
-    return `<button type="button" data-sell="${key}" ${campRunning()&&gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
+    return `<button type="button" data-sell="${key}" ${gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
 }
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
@@ -157,6 +157,8 @@ function renderCamp(){
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
   campPart('stock').innerHTML=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)].map(key=>
     `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
+  const stored=thingsIn(store()).length;
+  campPart('store').innerHTML=`${art('backpack')} Storage${stored?` <b>${stored}</b>`:''}`;
   const farOpen=buildingLevel('hall')>3,wild=campView!=='village',far=campView==='far';
   campBox.querySelector('[role=tab][data-view=far]').hidden=!farOpen;
   const here=place.spots.filter(spot=>(spot.slot>=LANDS.length)===far);
@@ -195,11 +197,10 @@ function closeCamp(){
   hideTip();
   if(document.getElementById('screen-map').classList.contains('active'))renderMap();
 }
-// Gold, cards and gear belong to the run, so both are saved together.
+// A run in progress is not touched by the village, so only the save is written.
 function campChanged(sound){
   if(sound)playSound(sound);
-  if(campRunning())saveRun();
-  else saveMeta();
+  saveMeta();
   checkAchievements();
   renderCamp();
 }

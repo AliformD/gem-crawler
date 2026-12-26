@@ -130,7 +130,7 @@ for(const color of Object.keys(CAMP_COLORS)){
     cost:()=>({[color]:SHARD_PRICE}),pay:()=>[{kind:'shards',amount:SHARDS_CUT}]};
 }
 
-let campBoost={};     // what the village made for the current run
+let campBoost={};     // the gear this run brought from the storage
 let campRow=-1;       // the last map row that already moved time forward
 let campNews=[];
 
@@ -166,7 +166,6 @@ function openCamp(){
 const buildingLevel=id=>profile.camp?.built[id]||0;
 const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
 const spotCount=place=>[0,5,7,8,12,14][place.built.hall];
-const campRunning=()=>!!mapData&&!!profile.run&&!daily;
 const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 
 // ── WORKERS ──────────────────────────────────────────
@@ -291,11 +290,11 @@ const crewReady=post=>{
 
 // ── WORK IN THE VILLAGE ──────────────────────────────
 const gearLimit=order=>order.gear in CAMP_COLORS?BOOST_LIMIT:GEAR_LIMIT;
-// Gear that is still being made counts too, so nobody pays for one too many.
+// The storage never holds more gear than one run can use.
 function orderProblem(id){
   const order=ORDERS[id];
   if(buildingLevel(order.at)<(order.level||1))return 'Improve this building first';
-  if(order.gear&&(campBoost[order.gear]||0)>=gearLimit(order))return 'You have the best one';
+  if(order.gear&&storedGear(order.gear)>=gearLimit(order))return `You already have ${gearLimit(order)}`;
   if(order.cost&&!canPay(order.cost()))return 'Not enough goods';
   return '';
 }
@@ -346,24 +345,24 @@ function pay(cost){
 }
 function sellStock(key,amount){
   const kind=key in CAMP_COLORS?'gems':key;
-  if(!buildingLevel(kind==='gems'?'prospector':'market')||!campRunning()||!amount||!canPay({[key]:amount}))return 0;
+  if(!buildingLevel(kind==='gems'?'prospector':'market')||!amount||!canPay({[key]:amount}))return 0;
   pay({[key]:amount});
-  player.gold+=amount*SALE[kind];
+  store().gold+=amount*SALE[kind];
   return amount*SALE[kind];
 }
-// Hands over what a job brought in and says what it was.
+// Hands over what a job brought in and says what it was. Goods stay in the
+// village and the rest goes to the storage.
 function payOut({kind,amount,color},charm=0,foe=null,shardRate=runShardPay){
   const place=camp();
   if(kind in GOODS){place[kind]+=amount;return `${amount} ${GOODS[kind].toLowerCase()}`;}
   if(kind==='gems'){place.gems[color]+=amount;return `${amount} ${CAMP_COLORS[color]} gems`;}
-  if(kind==='gold'){player.gold+=amount;return `${amount} gold`;}
-  if(kind==='shards')return `${earnShards(amount,shardRate)} shards`;
-  if(kind==='ink')return takeItem('ink');
-  if(kind==='loot')return takeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
+  if(kind==='gold'){store().gold+=amount;return `${amount} gold`;}
+  if(kind==='shards')return `${storeShards(amount*shardRate)} shards`;
+  if(kind==='ink')return storeItem('ink');
+  if(kind==='loot')return storeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
   if(kind==='card'){
     const card=RARE_CARDS[foe?.id]?newCard(RARE_CARDS[foe.id]):randomCards(1,[2,2,3])[0];
-    deck.push(card);
-    return `the card ${CARDS[card.id].name}`;
+    return `the card ${storeCard(card)}`;
   }
   if(place.workers.length>=workerRoom()){
     place.wood+=8;
@@ -391,13 +390,10 @@ function finishPost(post,news){
     worker.skills[post.skill]=Math.min(TOP_RANK,(worker.skills[post.skill]||0)+1);
     news.push(`${worker.name} is now ${RANK_NAMES[worker.skills[post.skill]].toLowerCase()} at ${SKILLS[post.skill].name.toLowerCase()}.`);
   }else if(rules.gear){
-    campBoost[rules.gear]=(campBoost[rules.gear]||0)+1;
-    if(rules.gear==='coat'){player.maxHp+=10;player.hp+=10;}
-    applyBoosts();
+    store().gear.push(rules.gear);
     news.push(`${names} finished: ${rules.name}.`);
   }else if(rules.card||rules.item){
-    if(rules.card)deck.push(newCard(rules.card,buildingLevel(rules.at)));
-    news.push(`${names} made ${rules.card?CARDS[rules.card].name:takeItem(rules.item)}.`);
+    news.push(`${names} made ${rules.card?storeCard(newCard(rules.card,buildingLevel(rules.at))):storeItem(rules.item)}.`);
   }else if(rules.tier&&hurt.length===crew.length){
     // Nobody was left standing to carry anything home.
     news.push(`${names} lost the fight: ${rules.name}.`);
@@ -579,5 +575,5 @@ function applyBoosts(){
   metaXp=upgrade('xp')+(campBoost.P||0);
   boostHeal=campBoost.G||0;
 }
-const boostPrice=color=>BOOST_PRICE*((campBoost[color]||0)+1);
+const boostPrice=color=>BOOST_PRICE*(storedGear(color)+1);
 const plateShield=()=>8*(campBoost.plate||0);

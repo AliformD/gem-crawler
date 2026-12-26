@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 // Files that only draw or play sound are left out. The real rules all run.
-const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|\/effects|clear-effects/;
+const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|storage-screen|\/effects|clear-effects/;
 const rules=[...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file));
 
 // `noise` starts the true random numbers, so every game here has other ones.

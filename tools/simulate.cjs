@@ -8,7 +8,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 async function play(seed, cls, o) {
@@ -317,7 +317,10 @@ async function play(seed, cls, o) {
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards,
       gems0 = campGems();
-    startGame(cls, o.world);
+    // The bot takes everything from the storage that fits.
+    const pack = freshStore();
+    packAll(structuredClone(store()), pack);
+    startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
     let maxCombo = 0,
       acts = 0,
@@ -360,8 +363,8 @@ async function play(seed, cls, o) {
       order('boostR');
       order('plate');
       order('coat');
-      if (bag.length < BAG_SIZE) order('ink');
-      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!deck.some((c) => c.id === id)) order(id);
+      if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
+      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
       for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
       if (place.food < 6) order('farm');
       const value = ({ kind, amount, chance = 1 }) =>

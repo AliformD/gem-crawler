@@ -1,0 +1,105 @@
+"""Pack things from the village storage for a run. Run against the README server.
+
+Pass a folder as the first argument to also save pictures of the screens."""
+from shutil import which
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright, expect
+
+SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+FILL = '''profile.store = {shards: 46.5, gold: 130, items: ['tonic','tonic','ink','smoke','storm_vial','goblet',...Array(7).fill('herb')],
+  cards: [newCard('masterwork', 2), newCard('war_council'), newCard('ambush'), newCard('fireball', 2)], gear: ['R','R','coat','plate']}; saveMeta()'''
+
+
+def shot(page, name):
+    if SHOTS:
+        page.wait_for_timeout(400)
+        page.screenshot(path=SHOTS / f'{name}.png')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    for name, width, height, mobile in (('computer', 1366, 768, False), ('phone', 390, 844, True)):
+        page = browser.new_context(viewport=dict(width=width, height=height), device_scale_factor=2 if SHOTS else 1,
+                                   has_touch=mobile, is_mobile=mobile, reduced_motion='reduce').new_page()
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.route('https://**', lambda route: route.abort())
+        page.goto('http://127.0.0.1:8765/')
+        menu = page.locator('#store-menu')
+        thing = lambda side, key: page.locator(f'[data-shelf={side}] .thing[data-key="{key}"]')
+        fits = lambda: page.evaluate("(()=>{const d=document.querySelector('#store-menu'),b=document.querySelector('#store-body');return d.scrollWidth<=d.clientWidth+1&&b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth;})()")
+
+        # With nothing in the storage a run starts right away.
+        page.locator('.cc[data-c=R]').first.click()
+        expect(page.locator('#screen-map')).to_be_visible()
+        expect(menu).to_be_hidden()
+
+        # During a run the storage can be seen from the village, but nothing can be taken.
+        page.evaluate(FILL)
+        page.locator('#map-camp').click()
+        page.locator('#camp-store').click()
+        expect(page.locator('#store-note')).to_contain_text('Locked')
+        expect(page.locator('#pack-start')).to_be_hidden()
+        assert fits()
+        shot(page, f'storage-{name}')
+        before = page.evaluate('JSON.stringify([bag, store()])')
+        expect(thing('left', 'tonic')).to_be_disabled()
+        assert page.evaluate('JSON.stringify([bag, store()])') == before
+        page.locator('#store-menu button', has_text='Back').click()
+        shot(page, f'village-{name}')
+        page.locator('#camp-close').click()
+
+        # Going back from packing keeps the old run.
+        page.evaluate('leaveRun()')
+        page.locator('.cc[data-c=R]').first.click()
+        page.locator('#ask-yes').click()
+        expect(menu).to_be_visible()
+        page.locator('#store-menu button', has_text='Back').click()
+        assert page.evaluate('!!profile.run && JSON.stringify([bag, store()])') == before
+
+        # Pack a few things, put one back, and start.
+        page.locator('.cc[data-c=R]').first.click()
+        page.locator('#ask-yes').click()
+        for key in ('tonic', 'tonic', 'smoke', 'R', 'coat', 'gold', 'shards', 'masterwork 2', 'war_council 1'):
+            thing('left', key).click()
+        thing('pack', 'tonic').click()
+        assert fits()
+        shot(page, f'packing-{name}')
+        page.locator('#pack-start').click()
+        expect(page.locator('#screen-map')).to_be_visible()
+        got = '[bag.join(), player.gold, gcMeta.shards, deck.map(card => card.id + card.rank).join(), metaAtk, player.maxHp - CLASSES.warlord.hp].join(" ")'
+        assert page.evaluate(got) == 'tonic,smoke 100 46 masterwork2,war_council1 1 10'
+        assert page.evaluate("[store().gold, store().shards, store().gear.join(), store().items.length].join(' ')") == '30 0.5 R,plate 11'
+
+        # It is all still there after a reload, on both sides.
+        page.reload()
+        page.locator('#continue-run').click()
+        assert page.evaluate(got) == 'tonic,smoke 100 46 masterwork2,war_council1 1 10'
+        assert page.evaluate('store().items.length') == 11
+
+        # "Pack all that fits" stops at the limits, for a run code and a run played again too.
+        page.evaluate('finishRun(false)')
+        page.locator('.run-again button', has_text='Play this run again').click()
+        page.locator('#pack-all').click()
+        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '10,2,30'
+        expect(thing('left', 'herb')).to_be_disabled()
+        page.keyboard.press('Escape')
+        expect(page.locator('.run-again')).to_be_visible()
+        page.evaluate("leaveEndScreen();document.getElementById('overlay').style.display='none'")
+        page.locator('button', has_text='Run code').first.click()
+        page.locator('#code-input').fill('W1-7KQ3XC')
+        page.locator('#code-play').click()
+        page.locator('#pack-start').click()
+        assert page.evaluate('[runSeed, bag.length, player.gold].join()') == '7KQ3XC,0,0'
+
+        # The daily run never asks.
+        page.evaluate('leaveRun();forgetRun();showDaily()')
+        page.locator('#daily-play').click()
+        expect(page.locator('#screen-map')).to_be_visible()
+        expect(menu).to_be_hidden()
+        assert page.evaluate('[bag.length, player.gold, !!daily].join()') == '0,0,true'
+        assert not errors, errors
+        print(name, 'storage passed')
+    browser.close()
