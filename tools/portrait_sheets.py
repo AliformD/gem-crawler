@@ -26,6 +26,8 @@ STYLE = """Match the attached sheet exactly:
 - The bottom of each bust fades out in rough, ragged brush strokes."""
 SHAPES = {6: (3, 2), 13: (4, 4), 14: (4, 4)}   # columns and rows by number of portraits
 SIZE = 400
+# Creatures that stick out of their square on the finished sheet: how far to move the cut, as a share of a square.
+NUDGES = {'tide_queen': (0, -.036), 'storm_eel': (0, -.036)}
 
 
 def prompt(world):
@@ -63,6 +65,8 @@ def cut(world, sheet):
     side = min(wide, tall)
     for n, name in enumerate(foes):
         middle, center = (n % columns + .5) * wide, (n // columns + .5) * tall
+        right, down = NUDGES.get(name, (0, 0))
+        middle, center = middle + right * side, center + down * side
         box = (middle - side / 2, center - side / 2, middle + side / 2, center + side / 2)
         face = picture.crop([round(edge) for edge in box])
         face.thumbnail((SIZE, SIZE), Image.LANCZOS)

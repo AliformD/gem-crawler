@@ -110,7 +110,7 @@ addWorld(2,{
     {id:'cinder_imp',name:'Cinder Imp',art:'👿',maxHp:105,atk:46,turns:2,gold:6,xp:8,
      tip:'Sets a gem on fire after every move you make.',
      status:burnStatus,onTurn:burnPlayer,onMove(){lightGems(1);}},
-    {id:'fire_ants',name:'Wildfire Ants',art:'🐜',maxHp:125,atk:46,turns:2,gold:6,xp:8,portrait:'slime',
+    {id:'fire_ants',name:'Wildfire Ants',art:'🐜',maxHp:125,atk:46,turns:2,gold:6,xp:8,
      tip:'Every turn fire jumps from up to 3 burning gems to the gems beside them. Put it out early.',
      status:burnStatus,
      onStart(){lightGems(2);},
@@ -120,7 +120,7 @@ addWorld(2,{
        if(burningGems().length)spreadFire(3);
        else lightGems(2);
      }},
-    {id:'cinder_monkey',name:'Cinder Monkey',art:'🐒',maxHp:130,atk:50,turns:2,gold:6,xp:8,portrait:'goblin',
+    {id:'cinder_monkey',name:'Cinder Monkey',art:'🐒',maxHp:130,atk:50,turns:2,gold:6,xp:8,
      tip:'Throws hot coals that fall with the gems. One on the last row blows up. Clear 2 gems beside a coal to put it out.',
      onStart(){this.throwCoal();},
      onTurn(){this.throwCoal();},
@@ -132,7 +132,7 @@ addWorld(2,{
        addLog(`🐒 ${this.name} throws a hot coal!`,'warn');
      },
      status(){const count=hotCoals();return count?`Hot coals: ${count}`:'';}},
-    {id:'steam_toad',name:'Steam Toad',art:'🐸',maxHp:165,atk:76,turns:3,gold:6,xp:8,portrait:'forest_troll',cooled:0,
+    {id:'steam_toad',name:'Steam Toad',art:'🐸',maxHp:165,atk:76,turns:3,gold:6,xp:8,cooled:0,
      tip:'Full of hot steam. Each blue gem you clear makes its next hit 4% weaker, down to 40%.',
      attack(damage){return damage*(1-this.cooled*.04);},
      onClear({tally}){this.cooled=Math.min(15,this.cooled+(tally.B||0));},

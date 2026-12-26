@@ -92,7 +92,7 @@
       {id:'piranhas',name:'Piranha Swarm',art:'🐟',maxHp:140,atk:70,turns:2,gold:4,xp:6,
        tip:'The fewer are left, the weaker they bite. Hurt the swarm before it strikes.',
        attack(damage){return damage*(.4+.6*this.hp/this.maxHp);}},
-      {id:'rusty_diver',name:'Rusty Diver',art:'⚓',maxHp:165,atk:52,turns:2,gold:6,xp:8,portrait:'skel_war',pulled:0,
+      {id:'rusty_diver',name:'Rusty Diver',art:'⚓',maxHp:165,atk:52,turns:2,gold:6,xp:8,pulled:0,
        tip:`Drops an anchor on a column, so its gems can't be moved. Clear ${ANCHOR_CLEARS} gems there to lift it.`,
        onTurn(){
          if(coveredBy('sea_anchor'))return;
@@ -109,13 +109,13 @@
          addLog('⚓ You lift the anchor.','shape');
        },
        status(){return coveredBy('sea_anchor')?`Anchor: clear ${Math.max(0,ANCHOR_CLEARS-this.pulled)} more gems in its column`:'';}},
-      {id:'giant_clam',name:'Giant Clam',art:'🦪',type:'Armored',maxHp:195,atk:52,turns:3,gold:8,xp:8,portrait:'guardian',open:0,
+      {id:'giant_clam',name:'Giant Clam',art:'🦪',type:'Armored',maxHp:195,atk:52,turns:3,gold:8,xp:8,open:0,
        tip:'Takes half damage while shut. Each yellow gem you clear opens it a little. It snaps shut when it attacks.',
        hurt(damage){return damage*(.5+this.open*.1);},
        onClear({tally}){this.open=Math.min(8,this.open+(tally.Y||0));},
        onAttack(){this.open=0;},
        status(){return `Takes ${50+this.open*10}% damage`;}},
-      {id:'swordfish',name:'Swordfish',art:'🗡️',maxHp:140,atk:68,turns:3,gold:5,xp:7,portrait:'fish',
+      {id:'swordfish',name:'Swordfish',art:'🗡️',maxHp:140,atk:68,turns:3,gold:5,xp:7,
        tip:'Waits for a slow turn. Without a group of 4 or more it attacks one turn sooner.',
        onClear({groups}){if(groups.some(({cells})=>cells.length>=4))this.held=true;},
        onTurn(){
