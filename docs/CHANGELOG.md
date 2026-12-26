@@ -35,6 +35,13 @@
 - Older saves keep their run, village and shards. Their storage starts empty.
 - Test bots (60 campaigns for each way of playing, all heroes): the first boss still falls in run 7 to 8. The second falls in run 16 to 21 instead of 14 to 18, because village goods now help the next run instead of the current one.
 
+# Elixirs: one-use boosts for one gem color
+
+- Six new bag items, one per gem color. Ruby, Sapphire, Emerald, Topaz and Amethyst Elixirs double what red, blue, green, yellow and purple gems give. With a Diamond Elixir, 3 white gems are enough to clear a row.
+- The boost lasts for the next match and everything that falls after it, then it is gone. Moves, cards and board powers all count. A swap that is undone, or a power that clears nothing, keeps it. A boost that is still waiting ends with the fight.
+- Drinking one costs no move. Different colors can be active together. The boosted gems glow on the board.
+- Shops sell them, enemies drop them, and the village can find them as a rare item.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.

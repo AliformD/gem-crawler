@@ -166,7 +166,20 @@ async function play(seed, cls, o) {
       }
     return mv;
   }
+  // Elixirs wait for a move that clears their color during a good combo.
+  function useElixirs([r, c, y, x]) {
+    [board[r][c], board[y][x]] = [board[y][x], board[r][c]];
+    const colors = findTriggeredGroups(new Set([r + ',' + c, y + ',' + x])).map((group) => group.color);
+    [board[r][c], board[y][x]] = [board[y][x], board[r][c]];
+    for (const id of new Set(bag)) {
+      if (!colors.includes(ITEMS[id].color) || !ITEMS[id].can()) continue;
+      dropItem(id);
+      ITEMS[id].use();
+      elixirsUsed++;
+    }
+  }
   const casts = {};
+  let elixirsUsed = 0;
   // Where to aim: try the places and keep the one that lines up the most gems.
   function aimFor(card) {
     const v = cardValue(card);
@@ -480,7 +493,7 @@ async function play(seed, cls, o) {
           }
           for (const id of bag.slice()) {
             const it = ITEMS[id];
-            if (!it.use || (it.can && !it.can())) continue;
+            if (!it.use || it.color || (it.can && !it.can())) continue;
             if (it.where === 'any' && player.hp > player.maxHp * 0.65) continue;
             if (it.where === 'fight' && (id === 'smoke' ? enemy.timer > 1 : combo < 2)) continue;
             dropItem(id);
@@ -490,6 +503,7 @@ async function play(seed, cls, o) {
           if (transitioning || enemy.hp <= 0) break;
           const mv = choose();
           if (!mv) break;
+          if (combo >= 2) useElixirs(mv);
           await doSwap(...mv);
           maxCombo = Math.max(maxCombo, combo);
           a++;
@@ -581,7 +595,7 @@ async function play(seed, cls, o) {
       }
     if (o.stop && boss[o.stop]) break;
   }
-  return { seed, cls, policy: o.policy, boss, runs, casts, shuf };
+  return { seed, cls, policy: o.policy, boss, runs, casts, shuf, elixirs: elixirsUsed };
 }
 const ctxOf = () => ({
   document: { getElementById: () => ({ addEventListener() {} }) },

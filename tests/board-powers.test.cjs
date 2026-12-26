@@ -15,7 +15,7 @@ function fixture(){
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
     cardEffect:noop,playSound:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,updateUI:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
     GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
-    setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
+    setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop,endGemBoosts:noop
   });
   for(const file of ['seed','matching','board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
