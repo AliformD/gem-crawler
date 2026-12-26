@@ -24,6 +24,11 @@ function announceTile(){
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;
+// A mouse lights up the tiles a card would touch before the click.
+boardElement.addEventListener('pointerover',event=>{
+  const gem=event.target.closest('.gem[data-r]');
+  if(gem&&baState.mode==='aim'&&!baState.pick)markAim(Number(gem.dataset.r),Number(gem.dataset.c));
+});
 boardElement.onkeydown=event=>{
   if(event.target.closest('.color-picker')){
     // Escape closes the picker, not the fight. Other keys work its buttons.

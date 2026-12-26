@@ -94,18 +94,26 @@ async function enemyTurn(){
     let dmg=enemy.atk;
     if(weakened)dmg=Math.floor(dmg*0.6);
     if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
+    // Puppet Strings may turn the whole attack around. One try either way.
+    let turned=false;
+    if(lasting.puppet_strings){
+      turned=Math.random()*100<lasting.puppet_strings.value;
+      retireCard('puppet_strings');
+      addLog(turned?`🎎 The strings pull! ${enemy.name} hits itself for ${dmg}.`:'🎎 The strings snap.','shape');
+      if(turned){dealEnemyDmg(dmg);floatTxt('PUPPET!','#e3b5ff');dmg=0;}
+    }
     // Poison Lizard: apply player poison
-    if(enemy.id==='lizard'||enemy.poisonPlayer){
+    if(!turned&&(enemy.id==='lizard'||enemy.poisonPlayer)){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
       addLog(`🦎 ${enemy.name} poisons you! +${enemy.poisonAmt} stacks (${playerPoison} total)`,'warn');
     }
     // Mana Fish: drain mana
-    if(enemy.id==='fish'||enemy.manaDrain){
+    if(!turned&&(enemy.id==='fish'||enemy.manaDrain)){
       player.mp=Math.floor(player.mp/2);manaDrainTurns=enemy.drainTurns;
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(!turned&&goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
@@ -140,7 +148,7 @@ async function enemyTurn(){
         addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
       }
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
-    } else if(dmg<=0){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    } else if(!turned){addLog(`🛡️ Hit fully blocked!`,'sys');}
     enemy.timer=enemy.turns;
     enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();return;}

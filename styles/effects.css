@@ -34,3 +34,12 @@ html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
   .color-picker{gap:0;padding:4px}
   .color-picker button{min-width:52px;padding:5px 0;font-size:10px}
 }
+
+/* A card that is aimed at the board: the tiles it will touch. */
+#board .aimed{outline:2px solid #7fe0ff;outline-offset:-1px;border-radius:18%;z-index:3;box-shadow:inset 0 0 12px #7fe0ff99}
+.board:has(.color-picker)>.gem.aimed{opacity:1}
+.aim-sign{font:700 26px/1 system-ui;color:#ffe29e}
+/* A bomb that can be moved or set off right now. */
+#board .bomb-ready{cursor:pointer;outline:2px solid #ffb14d;outline-offset:-1px;border-radius:18%;animation:mark-stone .95s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#board .bomb-ready,#hand .hand-card.primed{animation:none}}
+html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed{animation:none}

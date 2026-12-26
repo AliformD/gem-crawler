@@ -79,7 +79,7 @@ const enemySpot=()=>centerOf(byId('e-art'));
 function handSpot(){return centerOf(byId('hand'))||centerOf(byId('board'));}
 
 // ── CARDS AND BOARD POWERS ───────────────────────────
-function cardEffect(kind,{cells=[],color,card}={}){
+function cardEffect(kind,{cells=[],moves=[],color,card}={}){
   if(calmScreen())return;
   const hero=byId('p-class-badge')?.closest('.card');
   const tint=GLOW[color]||'#ffdf9a';
@@ -116,6 +116,14 @@ function cardEffect(kind,{cells=[],color,card}={}){
         setTimeout(()=>burst(point,tint,6,point.size),300+i*35);
       }
     });
+  }else if(kind==='slide'){
+    // The board is already in its new order, so each gem glides in from its old place.
+    for(const [[r,c],[y,x]] of moves){
+      const gem=byId(`cell-${y}-${x}`),old=byId(`cell-${r}-${c}`);
+      if(!gem||!old||gem===old)continue;
+      gem.animate([{transform:`translate(${old.offsetLeft-gem.offsetLeft}px,${old.offsetTop-gem.offsetTop}px)`},{transform:'none'}],
+        {duration:300,easing:'cubic-bezier(.3,.8,.4,1)'});
+    }
   }else if(kind==='lasting'){
     glowBox(byId('in-play')?.closest('.card'),'#e3b5ff');
     glowBox(hero,'#e3b5ff');

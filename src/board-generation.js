@@ -32,6 +32,7 @@ function buildBoard(){
   }
 }
 
+const CALL_LIMIT=50;   // percent, however many copies are in play
 function randGem(){
   const wr=classData?classData.wildRate:.05;
   const boost=skillsTaken.has('wc_wildrate')?1.5:1;
@@ -47,6 +48,9 @@ function randGem(){
   if(Math.random()<1/28)return'K';  // bombs: ~3.6%
   if(Math.random()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
   if(Math.random()<wr*boost)return'W';
+  for(const {calls,value} of Object.values(lasting)){   // cards that call one kind of gem
+    if(calls&&Math.random()*100<Math.min(CALL_LIMIT,value))return calls;
+  }
   const r=Math.random();
   if(r<.12)return'N';
   const base=['R','B','G','Y','P'];

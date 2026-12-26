@@ -34,6 +34,7 @@ let previewedCard=null;   // tapped once on a touch screen, waiting for a second
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
   if(!hint)return;
+  if(baState.mode==='aim'){hint.textContent=`${CARDS[baState.card.id].aim.hint} Choose the card again to put it back.`;return;}
   if(!card){hint.textContent=HAND_HELP;return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
@@ -46,8 +47,8 @@ function renderHand(){
   if(!row||!classData)return;
   // updateUI runs many times per match. Rebuilding only on a real change keeps
   // the card under the pointer or keyboard focus in place.
-  const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card)]),
-    drawPile.length,discardPile.length,lasting,metaAtk,combo]);
+  const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card),cardText(card),cardPrimed(card),baState.card===card]),
+    drawPile.length,discardPile.length,lasting,baState.mode==='aim',metaAtk,combo]);
   if(row.dataset.look===look)return;
   row.dataset.look=look;
   if(!hand.includes(previewedCard))previewedCard=null;
@@ -57,8 +58,8 @@ function renderHand(){
   drawPileInto('draw-pile','Deck',drawPile.length);
   drawPileInto('used-pile','Used',discardPile.length);
   const table=document.getElementById('in-play');
-  if(table)table.innerHTML=Object.entries(lasting).map(([id,{value,turns}])=>
-    `<span data-tip="${CARDS[id].name}|${CARDS[id].text(value)}">${itemArt(CARDS[id])} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):'until used'}</b></span>`).join('');
+  if(table)table.innerHTML=Object.entries(lasting).map(([id,{value,turns,ready}])=>
+    `<span data-tip="${CARDS[id].name}|${CARDS[id].text(value)}">${itemArt(CARDS[id])} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):id==='bomb_walk'&&!ready?'next turn':'until used'}</b></span>`).join('');
   setHandHint();
   if(focused>=0)row.querySelectorAll('button')[Math.min(focused,hand.length-1)]?.focus();
 }
@@ -73,7 +74,8 @@ function handCard(card){
   const info=CARDS[card.id];
   const tile=document.createElement('button');
   const blocked=cardBlocked(card);
-  tile.className='hand-card'+(blocked?' blocked':'')+(card.fresh?' dealt':'')+(card===previewedCard?' preview':'');
+  tile.className='hand-card'+(blocked?' blocked':'')+(card.fresh?' dealt':'')+(card===previewedCard?' preview':'')
+    +(cardPrimed(card)?' primed':'')+(baState.card===card?' aiming':'');
   card.fresh=false;
   dressCard(tile,card);
   tile.dataset.card=card.id;

@@ -65,7 +65,7 @@ test('strong enemies always drop an item, and their own rare card now and then',
   }
   assert.equal(run(`rollLoot({id:'bat'},true).card`),null);
   assert.equal(run(`Math.random=()=>.9;rollLoot({id:'slime'},false).item`),null);
-  assert.ok(run('DECK_POOL.every(id=>!CARDS[id].from)'),'shops never sell these');
+  assert.ok(run('deckPool().every(id=>!CARDS[id].from)'),'shops never sell these');
 });
 
 test('hero cards keep their rank for the next run, other cards do not',()=>{

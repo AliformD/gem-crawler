@@ -311,6 +311,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
 }
 
 function dealEnemyDmg(dmg){
+  if(lasting.marked)dmg=Math.round(dmg*(1+lasting.marked.value/100));
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);

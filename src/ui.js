@@ -46,10 +46,12 @@ function renderBoard(){
     if(selected&&selected[0]===r&&selected[1]===c)g.classList.add('sel');
     // normal range highlight
     if(selected&&!resolving&&!baState.mode){
-      const range=getSwapRange();
+      const carry=canMoveBomb();
+      const range=t==='K'||board[selected[0]][selected[1]]==='K'?1:getSwapRange();
       const dr=Math.abs(r-selected[0]),dc=Math.abs(c-selected[1]);
-      if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('inrange');
+      if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&(t!=='K'||carry)&&typeof t!=='object')g.classList.add('inrange');
     }
+    if(t==='K'&&(canMoveBomb()||baState.mode==='aim'&&baState.card.id==='light_fuse'))g.classList.add('bomb-ready');
     if(baState.mode==='smash'&&t==='S'){
       g.classList.add('smash-target');
       g.setAttribute('role','button');
@@ -67,16 +69,16 @@ function renderBoard(){
     g.onclick=()=>clickGem(r,c);
     el.appendChild(g);
   }
-  if(baState.pick)showColorPicker(el,...baState.pick);
+  if(!baState.pick)return;
+  if(baState.mode==='aim'){
+    markAim(...baState.pick);
+    showAimChoices(el,...baState.pick);
+  }else showColorPicker(el,...baState.pick);
 }
 
 // The six colors open beside the chosen gem and stay inside the board.
 function showColorPicker(el,r,c){
-  const picker=document.createElement('div');
-  picker.className='color-picker';
-  picker.setAttribute('role','group');
-  picker.setAttribute('aria-label','New color');
-  for(const color of RECOLORS){
+  openPicker(el,r,c,'New color',RECOLORS.map(color=>{
     const choice=document.createElement('button');
     choice.type='button';
     choice.disabled=color===baseGem(board[r][c]);
@@ -85,14 +87,23 @@ function showColorPicker(el,r,c){
       el.focus({preventScroll:true});   // the button is about to disappear
       recolorGem(color);
     };
-    picker.append(choice);
-  }
+    return choice;
+  }));
+}
+// A row of buttons beside one tile, clear of the rows `from` to `to`.
+function openPicker(el,r,c,label,buttons,from=r,to=r){
+  const picker=document.createElement('div');
+  picker.className='color-picker';
+  picker.setAttribute('role','group');
+  picker.setAttribute('aria-label',label);
+  picker.append(...buttons);
   el.append(picker);
   const gem=document.getElementById(`cell-${r}-${c}`);
   const left=gem.offsetLeft+gem.offsetWidth/2-picker.offsetWidth/2;
-  const above=gem.offsetTop-picker.offsetHeight-8;
+  const top=document.getElementById(`cell-${from}-${c}`),bottom=document.getElementById(`cell-${to}-${c}`);
+  const above=top.offsetTop-picker.offsetHeight-8;
   picker.style.left=Math.max(4,Math.min(left,el.clientWidth-picker.offsetWidth-4))+'px';
-  picker.style.top=(above>=4?above:gem.offsetTop+gem.offsetHeight+8)+'px';
+  picker.style.top=(above>=4?above:bottom.offsetTop+bottom.offsetHeight+8)+'px';
   picker.querySelector('button:enabled').focus({preventScroll:true});
 }
 

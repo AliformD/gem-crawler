@@ -10,7 +10,7 @@ function fixture(){
   const ctx=vm.createContext({
     board:[['R','R','B'],['B','G','R']],ROWS:2,COLS:3,
     bpCharges,bpUnlocked:new Set(Object.keys(bpCharges)),baState:{mode:null,extSrc:null},
-    HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,isCharged:()=>false,baseGem:gem=>gem,
+    canMoveBomb:()=>false,HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,isCharged:()=>false,baseGem:gem=>gem,
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
     cardEffect:noop,playSound:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,updateUI:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
