@@ -8,8 +8,8 @@
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
-  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 372px) / var(--columns,13) - var(--gap))));
-  --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 18px);
+  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 52px) / var(--columns,13) - var(--gap)),calc((100dvh - 400px) / var(--columns,13) - var(--gap))));
+  --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 46px);
   padding:18px 16px;
   gap:16px;
   color:var(--ink);
@@ -124,7 +124,6 @@
 .bf-php{background:linear-gradient(90deg,#00876c,#59f4ae)}
 .bf-mp{background:linear-gradient(90deg,#2254ca,#60cbff)}
 .bf-xp{background:linear-gradient(90deg,#713cba,#d393ff)}
-.passive-hint{font:normal 12px/1.45 system-ui;color:#c2cee5}
 .relics:empty::before{content:"No relics yet";color:#acb9d2;font-size:12px}
 
 #screen-game :is(.ab-btn,.bp-btn){display:flex;align-items:center;font:600 13px/1.25 system-ui;
@@ -150,7 +149,7 @@
   #screen-game :is(.ab-btn,.bp-btn){font-size:12px}
 }
 @media (max-width:920px){
-  #screen-game{--frame:248px;--game-width:calc(var(--side) + 34px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap))}
+  #screen-game{--frame:276px;--game-width:calc(var(--side) + 62px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap))}
   #screen-game .main-area{flex-wrap:wrap}
   #screen-game .right-col{width:100%;flex-flow:row wrap;align-items:stretch}
   #screen-game .right-col .card{flex:1}
@@ -161,7 +160,7 @@
   .top-bar .ts .lbl{font-size:9px}
 }
 @media (max-width:700px){
-  #screen-game{--gs:min(40px,calc((100vw - 42px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
+  #screen-game{--gs:min(40px,calc((100vw - 46px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
   #screen-game .top-bar,#screen-game .main-area{width:100%;max-width:560px}
   #screen-game .top-bar{grid-template-columns:repeat(3,1fr) auto;padding:6px 0;row-gap:6px}
   .sound-dial{grid-column:4;grid-row:1/3;flex-direction:column;padding:0 9px}
@@ -179,7 +178,6 @@
   #screen-game .class-badge{margin-bottom:5px}
   #screen-game .bar-row{font-size:11px;margin-bottom:2px}
   #screen-game .bar-track{height:8px;margin-bottom:5px}
-  #screen-game .passive-hint{font-size:11px}
   #screen-game .turn-row{padding:4px 7px;min-height:44px;gap:6px}
   .turn-row .turn-badge{font-size:10px;padding:4px 6px}
   #combo-disp{padding:4px 7px;font-size:9px}

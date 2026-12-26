@@ -57,7 +57,7 @@ Write these as functions on the enemy. Inside, `this` and `enemy` are the live f
 | `onYourTurn()` | The player's next turn begins, with 3 moves |
 | `onCard(card)` | The player plays a card |
 | `onDeath()` | Health reached 0. Set `this.hp` and return true to stay alive |
-| `status()` | Returns a short line for the enemy panel, such as "Charging: 2 turns" |
+| `status()` | Returns a short line for the enemy panel, such as "Charging: 2 turns". Its drawing is picked from its words by `STATUS_ART` in `src/fight-states.js` |
 
 Tools from `enemies.js`: `cellsWhere(fits)`, `randomCells(count,fits)`, `markGems(sign,count)`, `coverSquares(kind,cells,count)`, `placeTiles(special,count,counter,type)`, `hurtPlayer(damage,text)` and `healFoe(amount,text)`. The board redraws by itself after `onTurn`, `onClear` and `onMove`. Anything random uses `chance()`, `pickOne` or `shuffle`, never `Math.random()`.
 

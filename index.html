@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/effects.css">
 <link rel="stylesheet" href="styles/foe-effects.css">
 <link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/fight-states.css">
 <link rel="stylesheet" href="styles/worlds.css">
 <link rel="stylesheet" href="styles/talents.css">
 <link rel="stylesheet" href="styles/classes.css">
@@ -22,6 +23,7 @@
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
+<link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/world-1.css">
 <link rel="stylesheet" href="styles/world-2.css">
@@ -120,27 +122,27 @@
 <div id="screen-game" class="screen">
   <header class="top-bar" aria-label="Run statistics">
     <div class="ts stat-floor">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M4 16h4v-4h4V8h4V4h4M4 4v4h4M4 8l5-5"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:0;--y:2" aria-hidden="true"></i>
       <span class="lbl">Floor</span><span class="val" id="t-floor">1</span>
     </div>
     <div class="ts stat-lvl">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4 4 5-7 5 7 4-4-2 10H5ZM6 20h12"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:1;--y:2" aria-hidden="true"></i>
       <span class="lbl">Level</span><span class="val" id="t-lvl">1</span>
     </div>
     <div class="ts stat-gold">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a8 8 0 1 1-2 0ZM12 7l3 4-3 4-3-4Z"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:2;--y:2" aria-hidden="true"></i>
       <span class="lbl">Gold</span><span class="val" id="t-gold">0</span>
     </div>
     <div class="ts stat-shards">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l4-5h10l4 5-9 12ZM3 9h18M9 9l3 12 3-12-3-5Z"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:3;--y:2" aria-hidden="true"></i>
       <span class="lbl">Shards</span><span class="val" id="t-shards">0</span>
     </div>
     <div class="ts stat-score">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:4;--y:2" aria-hidden="true"></i>
       <span class="lbl">Score</span><span class="val" id="t-score">0</span>
     </div>
     <div class="ts stat-kills">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16C0 13 3 3 12 3s12 10 6 13v4H6ZM8 10l2 2H8Zm8 0-2 2h2Zm-6 10v-3m4 3v-3"/></svg>
+      <i class="painted" data-sheet="powers" style="--x:5;--y:2" aria-hidden="true"></i>
       <span class="lbl">Kills</span><span class="val" id="t-kills">0</span>
     </div>
     <div class="sound-dial">
@@ -165,12 +167,11 @@
         <div class="e-type-badge" id="e-type">Standard</div>
         <p class="e-tip" id="e-tip"></p>
         <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
-        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ Poison: <span id="e-poison-dmg">0</span> damage each turn</div></div>
-        <div class="bar-row"><span>HP</span><span id="e-hp-v">30/30</span></div>
+        <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:0;--y:3" aria-hidden="true"></i>Health</span><span id="e-hp-v">30/30</span></div>
         <div class="bar-track"><div class="bar-fill bf-ehp" id="e-hp-bar" style="width:100%"></div></div>
         <!-- enemy shield (armored) -->
         <div id="e-sh-wrap" class="shield-wrap">
-          <div class="bar-row"><span>🛡 Shield</span><span id="e-sh-v">0</span></div>
+          <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:3;--y:3" aria-hidden="true"></i>Shield</span><span id="e-sh-v">0</span></div>
           <div class="bar-track"><div class="bar-fill bf-shield" id="e-sh-bar" style="width:0%"></div></div>
         </div>
         <!-- mage color shield -->
@@ -178,25 +179,22 @@
           <div class="bar-row"><span id="mage-sh-lbl">🔵 Color Shield</span><span id="mage-sh-v">0/20</span></div>
           <div class="bar-track"><div class="bar-fill bf-shield" id="mage-sh-bar" style="width:0%"></div></div>
         </div>
-        <!-- sentinel heal warning -->
-        <div id="colossus-warn" style="display:none;font-size:.65rem;color:#f5c842;text-align:center;margin-top:3px;font-style:italic"></div>
+        <div class="states" id="foe-states" role="group" aria-label="Effects on the enemy"></div>
       </div>
       <div class="card">
         <div class="card-title">Hero</div>
         <div class="class-badge" id="p-class-badge">Warlord</div>
-        <div class="bar-row"><span>HP</span><span id="p-hp-v">100/100</span></div>
+        <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:0;--y:3" aria-hidden="true"></i>Health</span><span id="p-hp-v">100/100</span></div>
         <div class="bar-track"><div class="bar-fill bf-php" id="p-hp-bar" style="width:100%"></div></div>
         <div id="p-sh-wrap" class="shield-wrap">
-          <div class="bar-row"><span>Shield</span><span id="p-sh-v">0</span></div>
+          <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:3;--y:3" aria-hidden="true"></i>Shield</span><span id="p-sh-v">0</span></div>
           <div class="bar-track"><div class="bar-fill bf-shield" id="p-sh-bar" style="width:0%"></div></div>
         </div>
-        <div class="bar-row"><span>Mana</span><span id="p-mp-v">0/30</span></div>
+        <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:1;--y:3" aria-hidden="true"></i>Mana</span><span id="p-mp-v">0/30</span></div>
         <div class="bar-track"><div class="bar-fill bf-mp" id="p-mp-bar" style="width:0%"></div></div>
-        <div class="bar-row"><span>XP</span><span id="p-xp-v">0/20</span></div>
+        <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:2;--y:3" aria-hidden="true"></i>XP</span><span id="p-xp-v">0/20</span></div>
         <div class="bar-track"><div class="bar-fill bf-xp" id="p-xp-bar" style="width:0%"></div></div>
-        <div id="p-passive" class="passive-hint"></div>
-        <!-- player debuffs -->
-        <div id="p-debuffs" style="margin-top:4px;display:flex;flex-direction:column;gap:2px"></div>
+        <div class="states" id="hero-states" role="group" aria-label="Effects on you"></div>
       </div>
       <div class="card">
         <div class="card-title">Relics</div>
@@ -235,7 +233,6 @@
       <div class="card">
         <div class="card-title">Board Powers <span>Match gems to charge</span></div>
         <div id="bp-list"></div>
-        <div id="in-play" aria-label="Active cards and items"></div>
         <div id="bag" class="bag"></div>
       </div>
       <div class="card log-card">
@@ -471,6 +468,7 @@
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
+<script src="src/fight-states.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/upgrades-screen.js"></script>
 <script src="src/board-input.js"></script>

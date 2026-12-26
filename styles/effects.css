@@ -52,8 +52,6 @@ html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed
 #board[data-boost~=Y] .gem[data-t=Y]:not(.sel),
 #board[data-boost~=P] .gem[data-t=P]:not(.sel),
 #board[data-boost~=N] .gem[data-t=N]:not(.sel){outline:2px solid #fff6c9;outline-offset:-1px;border-radius:18%;box-shadow:0 0 12px 3px #ffe9a0b0}
-#in-play .elixir-on{color:#fff;border-color:var(--fill);background:color-mix(in srgb,var(--fill) 26%,#14101c)}
-#in-play .elixir-on .art{fill:var(--fill)}
 
 /* A shiny gem: brighter, with a pale light around its own shape, a small star in the
    corner, and a gleam that crosses it now and then. Elixirs use a square frame instead. */

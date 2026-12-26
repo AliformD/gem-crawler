@@ -96,3 +96,23 @@ function art(id,fallback=''){
 }
 // Shop items, relics and rewards carry their own id, and `art` when two share one.
 const itemArt=item=>art(item.art||item.id,item.icon);
+
+// ── ICON_SHEETS ICONS ────────────────────────────────────
+// Three sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is
+// see-through and only looks right on something dark.
+const ICON_SHEETS={
+  effects:['frenzy','triple','reach','poison','drained','stuck','waiting','weak','strong','armored','cracked','charging',
+    'countdown','healing','faded','angry','sack','watching','burning','frozen','rising','swarm','bomb_walk','powder_rain'],
+  cards:['anchor','bone_ward','gem_heart','regrowth','thorn_coat','mana_spring','stone_skin','ember_aura','rain_dance','golden_hour','candle','domino',
+    'war_banner','last_stand','brittle','red_moon','green_season','high_tide','gold_rush','violet_dusk','wild_wind','encore','puppet_strings','marked'],
+  powers:['extend','recolor','smash','inject','delete','rage','blood','thorn','void','jewel','prism','storm',
+    'floor','level','gold','shards','score','kills','health','mana','xp','shield','attack','bag']
+};
+// A painted icon, or the drawing when there is none.
+function painted(id,fallback=''){
+  for(const [sheet,ids] of Object.entries(ICON_SHEETS)){
+    const at=ids.indexOf(id);
+    if(at>=0)return `<i class="painted" data-sheet="${sheet}" style="--x:${at%6};--y:${Math.floor(at/6)}" aria-hidden="true"></i>`;
+  }
+  return art(id,fallback);
+}

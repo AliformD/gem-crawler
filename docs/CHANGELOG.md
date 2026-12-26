@@ -3,6 +3,14 @@
 - Every village building and every land around it is repainted in the style of the monsters. They stand in the same places as before.
 - On a phone, the three village tabs no longer run into each other once the Far Wilds are open.
 
+# Effects you can see
+
+- Everything that lasts now has its own picture beside the one it works on: Frenzy, poison, weaken, elixirs, lasting cards and what the enemy is up to. Hover, hold or highlight it to read what it does.
+- Good effects are round, harmful ones have eight sides. With more than three effects, the harmless ones shrink to a picture and a number.
+- Painted frames, bars, signs and icons for the whole fight screen. Board powers, the bag and the numbers on top have painted icons too.
+- Red gems glow while the next red match deals triple damage.
+- Its code is in `src/fight-states.js` and `styles/fight-states.css`. The painted art is in `styles/fight` and `styles/fight-art.css`. `tools/ui_sheets.py` holds the words for it and cuts the sheets.
+
 # Monsters and maps that match
 
 - Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.

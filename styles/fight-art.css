@@ -1,0 +1,154 @@
+/* Painted frames, bars, signs and icons of the fight screen. The pictures in
+   styles/fight are cut from painted sheets by tools/ui_sheets.py. */
+.painted{
+  display:inline-block;width:1.5em;height:1.5em;vertical-align:-.45em;
+  background:var(--sheet) calc(var(--x)*20%) calc(var(--y)*33.3333%)/600% 400% no-repeat;
+}
+.painted[data-sheet=effects]{--sheet:url(fight/effects.webp)}
+.painted[data-sheet=cards]{--sheet:url(fight/cards.webp)}
+.painted[data-sheet=powers]{--sheet:url(fight/powers.webp)}
+
+/* ── Frames ── The corners keep their shape and the sides repeat. */
+#screen-game{--rim:16px}
+#screen-game :is(.top-bar,.card,.turn-row,.hand-area){
+  border:8px solid transparent;border-radius:6px;
+  border-image:url(fight/panel.webp) 48/16px round;background-clip:border-box;background-origin:border-box;
+}
+#screen-game .top-bar{padding:4px 0}
+#screen-game .card{padding:9px}
+#screen-game .turn-row{padding:2px 6px;min-height:62px}
+#screen-game .board{
+  padding:7px;border:var(--rim) solid transparent;border-radius:8px;
+  border-image:url(fight/board.webp) 72/calc(var(--rim)*1.6) round;box-shadow:0 9px 28px #020612b0;
+}
+
+/* The painted ring stands still. It only glows when a hit is coming. */
+#screen-game .portrait{width:104px;height:104px;padding:13px;border:0;background:none;box-shadow:none;margin-bottom:4px}
+#screen-game .portrait::before{
+  inset:-4px;z-index:1;border:0;border-radius:0;background:url(fight/portrait.webp) center/100% no-repeat;animation:none;pointer-events:none;
+}
+#enemy-card.enemy-incoming .portrait::before{animation:ring-warns .8s ease-in-out infinite alternate!important}
+@keyframes ring-warns{to{filter:drop-shadow(0 0 7px #ff4a3a) brightness(1.25)}}
+
+/* ── Titles ── */
+#screen-game .card-title{
+  gap:0;min-height:27px;padding:4px 24px;margin:0 0 8px;justify-content:center;letter-spacing:.08em;color:#f4d79a;
+  background:url(fight/heading.webp) top center/100% 27px no-repeat;
+}
+#screen-game .card-title::before,#screen-game .card-title::after{display:none}
+#screen-game .card-title span{margin:9px -20px 0!important;text-align:center;color:#c9d3ea}
+#screen-game #save-log{flex:0 0 100%;margin-top:9px}
+
+/* ── Bars ── The holder is drawn over the liquid. */
+#screen-game .bar-track{
+  height:24px;margin-bottom:6px;border:0;border-radius:0;background:none;box-shadow:none;
+}
+#screen-game .bar-track::before{
+  background:none;border:solid transparent;border-width:0 14px;border-image:url(fight/bar-hero.webp) 0 58 fill/0 14px stretch;
+}
+#screen-game #enemy-card .bar-track::before{border-image-source:url(fight/bar-enemy.webp)}
+#screen-game .bar-track{background:linear-gradient(#04060e,#141a2c) 8px 4px/calc(100% - 16px) 16px no-repeat}
+#screen-game .bar-fill{height:16px;margin:4px 9px 0;max-width:calc(100% - 18px);border-radius:3px;
+  background-image:linear-gradient(#ffffff55,#fff0 45%,#0004),var(--liquid)}
+.bf-ehp{--liquid:linear-gradient(90deg,#9c1f3c,#ff5f4e)}
+.bf-php{--liquid:linear-gradient(90deg,#0a7a4c,#3fe08c)}
+.bf-mp{--liquid:linear-gradient(90deg,#2254ca,#48b4ff)}
+.bf-xp{--liquid:linear-gradient(90deg,#713cba,#c98aff)}
+.bf-shield{--liquid:linear-gradient(90deg,#7886a5,#d4def5)}
+#screen-game .bar-row{align-items:center;margin-bottom:1px;font-size:13px}
+.bar-row .painted{margin-right:3px}
+
+/* ── Signs ── */
+#screen-game .turn-row .turn-badge{
+  min-width:126px;padding:11px 16px;border:0;border-radius:0;box-shadow:none;color:#dcebff;text-shadow:0 1px 2px #000;
+  background:url(fight/turn-hero.webp) center/100% 100% no-repeat;
+}
+#screen-game .turn-row .turn-badge.chain{color:#ffd97a}
+#screen-game .turn-row .turn-badge.enemy{color:#ffd0c8;background-image:url(fight/turn-enemy.webp)}
+#screen-game #combo-disp{
+  min-width:148px;min-height:46px;padding:6px 26px;justify-content:center;border:0;border-radius:0;text-shadow:0 1px 2px #000;
+  background:url(fight/combo.webp) center/100% 100% no-repeat;
+}
+#screen-game #combo-disp:not(.on){background-image:linear-gradient(#0a0e1c99,#0a0e1c99),url(fight/combo.webp);background-size:94% 86%,100% 100%}
+#screen-game #combo-disp.blazing{filter:drop-shadow(0 0 9px #ff8a2ecc)}
+
+/* ── Powers ── */
+#screen-game .bp-btn{
+  min-height:44px;padding:5px 10px;border:0;border-radius:6px;overflow:hidden;
+  background:url(fight/power.webp) center/100% 100% no-repeat;box-shadow:none;
+}
+#screen-game .bp-btn[aria-disabled=true]{background:url(fight/power.webp) center/100% 100% no-repeat;border:0;color:#b9c5de}
+#screen-game .bp-btn[aria-disabled=true] .painted{filter:saturate(.5) brightness(.9)}
+#screen-game .bp-btn:is(.ready,.active){background:url(fight/power-ready.webp) center/100% 100% no-repeat;color:#fff4d6}
+#screen-game .bp-btn.active{filter:brightness(1.3)}
+.bp-label .painted{width:32px;height:32px;margin:-4px 5px -4px -2px;vertical-align:middle}
+#screen-game .bp-progress{left:7px;bottom:4px;max-width:calc(100% - 14px)}
+
+/* ── Numbers on top ── */
+.top-bar .painted{width:36px;height:36px;grid-row:span 2}
+.top-bar .ts{gap:0 7px}
+
+/* ── The bag ── */
+#screen-game .bag h3 .painted{width:26px;height:26px;margin-right:4px;vertical-align:-7px}
+#screen-game .bag-item{
+  width:48px;height:48px;border:0;border-radius:6px;box-shadow:none;
+  background:url(fight/item.webp) center/100% 100% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--fill) 60%,#180c06),#160d0a 65%) center/76% 76% no-repeat;
+}
+#screen-game .bag-item .art{width:27px;height:27px}
+
+/* ── Active effects ── The ring lies over the edge of the icon. Harmful things
+   have eight sides, so color is not the only sign. */
+#screen-game .state{min-height:46px;padding:0 8px 0 0;gap:6px}
+#screen-game .state>i{
+  width:50px;height:50px;margin:-2px 0;
+}
+#screen-game .state>i::before{
+  content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tone) 28%,#11172c),#060913 80%);
+}
+#screen-game .state>i::after{content:"";position:absolute;inset:0;background:url(fight/good.webp) center/100% no-repeat}
+#screen-game .state:is([data-tone=bad],[data-tone=foe])>i::after{background-image:url(fight/bad.webp)}
+#screen-game .state[data-tone=calm]>i::after{filter:saturate(.15) brightness(.7)}
+.many.states{gap:4px 3px}
+.state .painted{filter:brightness(1.2)}
+.state :is(.painted,.art){position:relative;width:35px;height:35px;border-radius:50%}
+.state .art{width:24px;height:24px;border-radius:0}
+.state[data-tone=calm] .painted{filter:saturate(.7) brightness(.85)}
+#screen-game .many .state:not(.loud){width:46px;height:46px}
+#screen-game .many .state:not(.loud) b:not(:empty){right:0;bottom:0;z-index:1}
+
+@media(max-width:1100px){
+  .top-bar .painted{width:28px;height:28px}
+  #screen-game .turn-row .turn-badge{min-width:108px;padding:10px 12px}
+  #screen-game #combo-disp{min-width:128px;padding:6px 20px}
+}
+/* A low window has a narrow board, so its signs must be narrow too. */
+@media(min-width:701px) and (max-height:900px){
+  #screen-game .turn-row .turn-badge{min-width:98px;padding:10px 9px;letter-spacing:.03em}
+  #screen-game #combo-disp{min-width:112px;padding:6px 17px}
+}
+@media(max-width:700px){
+  #screen-game{--rim:10px}
+  #screen-game :is(.top-bar,.card,.turn-row,.hand-area){border-width:6px;border-image-width:12px}
+  #screen-game .top-bar{padding:2px 0}
+  #screen-game .card{padding:5px}
+  #screen-game .turn-row{padding:0 3px;min-height:46px}
+  #screen-game .board{padding:3px}
+  #screen-game .left-col .card:has(.relics:empty){display:none}
+  .many.states{gap:0}
+  .many.states .loud{margin-bottom:4px}
+  .top-bar .painted{width:24px;height:24px}
+  #screen-game .portrait{width:54px;height:54px;padding:7px}
+  #screen-game .portrait::before{inset:-3px}
+  #screen-game .card-title{min-height:22px;padding:3px 14px;background-size:100% 22px}
+  #screen-game .bar-track{height:18px;background-size:calc(100% - 16px) 12px;background-position:8px 3px}
+  #screen-game .bar-track::before{border-width:0 11px;border-image-width:0 11px}
+  #screen-game .bar-fill{height:12px;margin:3px 7px 0;max-width:calc(100% - 14px)}
+  #screen-game .bar-row{font-size:12px}
+  #screen-game .turn-row .turn-badge{min-width:82px;padding:9px 8px;letter-spacing:0}
+  #screen-game #combo-disp{min-width:92px;min-height:38px;padding:4px 14px}
+  .bp-label .painted{width:26px;height:26px;margin-right:2px}
+  #screen-game .state{min-height:40px;padding-right:4px;gap:4px}
+  #screen-game .state>i{width:42px;height:42px}
+  .state .painted{width:29px;height:29px}
+  #screen-game .many .state:not(.loud){width:40px;height:40px}
+}

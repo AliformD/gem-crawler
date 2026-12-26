@@ -75,7 +75,7 @@ def check(browser, width, height, mobile, shots):
 
     page.evaluate(BOARD)
     play('bomb_walk')
-    expect(page.locator('#in-play')).to_contain_text('next turn')
+    expect(page.locator('#hero-states')).to_contain_text('next turn')
     page.evaluate("board[5].splice(3,2,'N','N');board[5][5]='G';board[6][5]='N';board[5][5]='K';startPlayerTurn();renderAll()")
     expect(page.locator('#board .bomb-ready')).to_have_count(1)
     shot('bomb-runner')

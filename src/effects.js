@@ -125,7 +125,6 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
         {duration:300,easing:'cubic-bezier(.3,.8,.4,1)'});
     }
   }else if(kind==='lasting'){
-    glowBox(byId('in-play')?.closest('.card'),'#e3b5ff');
     glowBox(hero,'#e3b5ff');
   }else if(kind==='trick'){
     glowBox(byId('hand'),'#cb9dff');

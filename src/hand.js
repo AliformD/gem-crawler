@@ -48,7 +48,7 @@ function renderHand(){
   // updateUI runs many times per match. Rebuilding only on a real change keeps
   // the card under the pointer or keyboard focus in place.
   const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card),cardText(card),cardPrimed(card),baState.card===card]),
-    drawPile.length,discardPile.length,lasting,[...gemBoosts],baState.mode==='aim',metaAtk,combo]);
+    drawPile.length,discardPile.length,[...gemBoosts],baState.mode==='aim',metaAtk,combo]);
   if(row.dataset.look===look)return;
   row.dataset.look=look;
   if(!hand.includes(previewedCard))previewedCard=null;
@@ -57,10 +57,6 @@ function renderHand(){
   if(!hand.length)row.innerHTML='<p class="empty-hand">No cards in hand. Clear a group of 4 to draw one.</p>';
   drawPileInto('draw-pile','Deck',drawPile.length);
   drawPileInto('used-pile','Used',discardPile.length);
-  const table=document.getElementById('in-play');
-  if(table)table.innerHTML=Object.entries(lasting).map(([id,{value,turns,ready}])=>
-    `<span data-tip="${CARDS[id].name}|${CARDS[id].text(value)}">${itemArt(CARDS[id])} ${CARDS[id].name}<b>${turns?turns+(turns===1?' turn':' turns'):id==='bomb_walk'&&!ready?'next turn':'until used'}</b></span>`).join('')
-    +activeElixirs().map(item=>`<span class="elixir-on" data-item="${item.id}" data-tip="${item.name}|${item.desc()}">${itemArt(item)} ${item.name}<b>next match</b></span>`).join('');
   setHandHint();
   if(focused>=0)row.querySelectorAll('button')[Math.min(focused,hand.length-1)]?.focus();
 }

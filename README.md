@@ -89,6 +89,7 @@ python tests/browser_music.py
 python tests/browser_recolor.py
 python tests/browser_seed.py
 python tests/browser_aim.py
+python tests/browser_states.py
 node tools/simulate.cjs
 ```
 

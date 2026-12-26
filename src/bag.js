@@ -129,7 +129,7 @@ function renderBag(place){
   const look=JSON.stringify([bag,kinds.map(itemBlocked),player.level]);
   if(place.dataset.look===look)return;
   place.dataset.look=look;
-  place.innerHTML=`<h3>Bag <small>${bag.length} / ${BAG_SIZE}</small></h3>`;
+  place.innerHTML=`<h3>${painted('bag')}Bag <small>${bag.length} / ${BAG_SIZE}</small></h3>`;
   const row=document.createElement('div');
   row.className='kit-row';
   if(kinds.length)row.append(...kinds.map(bagButton));
