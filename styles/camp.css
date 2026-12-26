@@ -28,6 +28,20 @@
   border:3px solid #f0d49a;background:radial-gradient(circle at 38% 28%,color-mix(in srgb,var(--land) 75%,white),var(--land) 45%,color-mix(in srgb,var(--land) 45%,black));box-shadow:0 5px 0 #3a2415,0 9px 14px #0008}
 .spot.rare .medal{box-shadow:0 5px 0 #3a2415,0 0 0 4px #c98bff,0 0 26px #c98bff}
 .spot.rare>strong{color:#fff3da;background:linear-gradient(#7d4fae,#553079);border-color:#e8ccff}
+.spot.fight .medal{overflow:visible;border-color:#e2574c;box-shadow:0 5px 0 #3a1512,0 0 0 3px #7c1f1a,0 9px 14px #0008}
+.spot.fight .medal .foe-face{width:100%;height:100%}
+.spot[data-tier="2"] .medal{box-shadow:0 5px 0 #3a1512,0 0 0 4px #c98bff,0 0 24px #c98bff}
+.spot[data-tier="3"] .medal{box-shadow:0 5px 0 #3a1512,0 0 0 4px #ffb03a,0 0 28px #ffb03a}
+.spot.fight>strong{color:#ffe9dc;background:linear-gradient(#8f2f2b,#5c1a18);border-color:#f0a08c}
+.spot[data-tier="2"]>strong{background:linear-gradient(#7d4fae,#553079);border-color:#e8ccff}
+.spot[data-tier="3"]>strong{background:linear-gradient(#a8621a,#6d3a0c);border-color:#ffd98c}
+.crews{display:flex;align-items:center;gap:7px}.outs{display:grid;gap:3px}
+.chip.danger{position:absolute;left:74%;bottom:-4px;padding:1px 6px;color:#ffb8ac;border-color:#c4483d}.chip.danger .art{color:#ff8a7a}
+.soon{position:absolute;left:-9px;top:-7px;display:flex;align-items:center;gap:2px;padding:2px 6px;border-radius:9px;font-size:max(13px,calc(var(--unit)*18));color:#2a1a10;background:#ffd98c;border:1.5px solid #6d4727}
+.soon .art{fill:#2a1a10;filter:none}
+.out{display:flex;align-items:center;gap:3px}
+.out .face{width:max(20px,calc(var(--unit)*28));aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #cdb88a;filter:saturate(.6)}
+#camp-info h3 .foe-face{width:44px;height:44px;flex:none}
 .facts .team{color:#2f7a3a;font-weight:700}
 .spot[data-land=forest]{--land:#3f8a4f}.spot[data-land=hills]{--land:#8a7f8f}.spot[data-land=water]{--land:#3b86bd}.spot[data-land=plains]{--land:#c39a34}.spot[data-land=ruins]{--land:#9a5a52}
 .medal .art{fill:#fff6e0;filter:drop-shadow(0 2px 2px #0008)}

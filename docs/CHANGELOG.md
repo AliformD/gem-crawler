@@ -18,6 +18,14 @@
 - New gems are 15% more likely to have the hero's own color. The Wildcard gets 15% more wild gems.
 - Fewer stones fall as they pile up, and none fall once the board holds 10. Stones made by enemies are not limited.
 
+# Steady work and fights in the village
+
+- Wood, stone and food can always be gathered: the Old Forest, the Quarry and the Wild Wheat never leave the map. While one group is out, the next can already leave from the same place.
+- Every other place comes and goes a little faster, and shows when it is about to leave. Gems, shards, iron and hides pay more per trip, because they are around less often.
+- Workers can fight. Regular enemies pay a little gold and rarely an item. Rare ones pay better and can drop their own card. Epic ones pay shards and a sure item, and need a rank 2 fighter and a second worker.
+- Fights hurt workers far more often than gathering, and pay nothing if the whole group gets hurt. They teach a worker 2 to 4 times as much.
+- A village without a fighter always finds one with its next worker.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.
