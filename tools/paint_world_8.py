@@ -13,8 +13,9 @@ from pathlib import Path
 
 import cv2
 
+import paint_kit
 from paint_faces import carve, egg, grid, melt, mesh_of, rod
-from paint_kit import (PALETTE, TAU, Matrix, Model, Vector, bpy, look, math, np, paint, place, rand, reseed, rgb, studio, tone_material, toned)
+from paint_kit import (PALETTE, TAU, Matrix, Model, Vector, bpy, look, math, np, paint, place, rand, reseed, rgb, studio, toned)
 
 OUT = Path(__file__).resolve().parent.parent / 'styles' / 'foes'
 SIZE = 420
@@ -39,6 +40,55 @@ def grain(p, size=1.0, seed=0.0):
         a, b, c = p[..., 0] * s + seed + k, p[..., 1] * s + seed * 1.7, p[..., 2] * s - seed
         total = total + (np.sin(a + 1.7 * np.sin(b * .9 + c * .6)) * np.sin(b + 1.3 * np.sin(c * 1.1)) * np.sin(c + 1.9 * np.sin(a * .8))) / 1.6 ** k
     return np.clip(.5 + total * .42, 0, 1)
+
+
+def tone_material(name, rough=.55, bump=.25, glow=0.0):
+    """The colors on the mesh, with dark creases, light worn ridges and fine pores."""
+    mat = paint_kit.tone_material(name, rough, 0, glow)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    if 'worn' in nodes:
+        return mat
+    skin, color = nodes['Principled BSDF'], nodes['Attribute']
+
+    def ramp(value, *stops):
+        item = nodes.new('ShaderNodeValToRGB')
+        band = item.color_ramp.elements
+        band[0].position, band[1].position = stops[0][0], stops[-1][0]
+        for spot, shade in stops[1:-1]:
+            band.new(spot)
+        for part, (_, shade) in zip(band, stops):
+            part.color = (*shade, 1)
+        links.new(value, item.inputs[0])
+        return item.outputs[0]
+
+    def times(a, b):
+        item = nodes.new('ShaderNodeVectorMath')
+        item.operation = 'MULTIPLY'
+        links.new(a, item.inputs[0])
+        links.new(b, item.inputs[1])
+        return item
+
+    where = nodes.new('ShaderNodeTexCoord').outputs['Object']
+
+    def noise(scale, detail):
+        item = nodes.new('ShaderNodeTexNoise')
+        item.inputs['Scale'].default_value, item.inputs['Detail'].default_value, item.inputs['Roughness'].default_value = scale, detail, .7
+        links.new(where, item.inputs['Vector'])
+        return item.outputs[0]
+    ridge = ramp(nodes.new('ShaderNodeNewGeometry').outputs['Pointiness'], (.42, (.12, .09, .2)), (.495, (.85, .85, .9)), (.51, (1, 1, 1)), (.6, (2.0, 1.85, 1.75)))
+    dirt = ramp(noise(7, 8), (.34, (.42, .38, .5)), (.52, (1, 1, 1)), (.7, (1.35, 1.3, 1.2)))
+    worn = times(times(color.outputs['Color'], ridge).outputs[0], dirt)
+    worn.name = 'worn'
+    links.new(worn.outputs[0], skin.inputs['Base Color'])
+    if bump:
+        relief, pores = nodes.new('ShaderNodeBump'), nodes.new('ShaderNodeBump')
+        relief.inputs['Strength'].default_value, relief.inputs['Distance'].default_value = min(1, bump * 1.6), .11
+        pores.inputs['Strength'].default_value, pores.inputs['Distance'].default_value = min(1, bump * 1.3), .035
+        links.new(noise(4.5, 7), relief.inputs['Height'])
+        links.new(noise(19, 5), pores.inputs['Height'])
+        links.new(relief.outputs[0], pores.inputs['Normal'])
+        links.new(pores.outputs[0], skin.inputs['Normal'])
+    return mat
 
 
 # ── PUTTING THINGS IN THE SCENE ───────────────────────
@@ -131,16 +181,32 @@ def ball(mat, spot, r, squash=(1, 1, 1), turn=0):
     return item
 
 
-def eye(spot, r, code, slit=0.0, power=5, look_at=(0, -9, 0), squash=(1, 1, 1)):
-    """A glowing eye with a dark pupil that faces the viewer."""
-    ball(glowing('eye' + code, code, power), spot, r, squash)
-    way = (Vector(look_at) - Vector(spot)).normalized()
-    front = Vector(spot) + way * r * .78 * squash[1]
-    if slit:
-        ball(tone_dark(), front, r * .5, (slit, .5, 1.35))
-    else:
-        ball(tone_dark(), front, r * .4)
-    ball(glowing('glint', '#ffffff', 6), Vector(spot) + way * r * 1.02 * squash[1] + Vector((-r * .32, 0, r * .36)), r * .13)
+def eye(spot, r, code, slit=0.0, power=1.0, squash=(1, 1, 1), lid=.35):
+    """A burning eye: hot around the pupil, dark at the rim, under a heavy slanted lid."""
+    side = 1 if spot[0] > .02 else -1 if spot[0] < -.02 else 0
+    low, step = (-1.1,) * 3, .05
+    p = grid(low, (1.1,) * 3, step)
+    points, faces = mesh_of(np.sqrt((p ** 2).sum(-1)) - 1, low, step)
+    # Everything here is measured on the front, seen from the viewer.
+    x, z = points[:, 0] + side * .12, points[:, 2]
+    far = np.sqrt((x * squash[0]) ** 2 + (z * squash[2]) ** 2) / max(squash[0], squash[2])
+    streak = .75 + .35 * np.sin(np.arctan2(z, x) * 17 + far * 5)
+    hot = np.exp(-(far / .5) ** 2)
+    tones = mixed(tone(code, .05), tone(code), np.clip(1.25 - far * 1.1, 0, 1) * streak)
+    tones = mixed(tones, tone('#ffe9b0'), hot * .4)
+    pupil = np.sqrt((x / (slit or .8)) ** 2 + (z / 1.5 if slit else z / .8) ** 2) / .42
+    tones = tones * (1 / (1 + np.exp(-(pupil - 1) * 16)))[:, None]
+    share = np.clip(tones.max(1) * 1.2, 0, 1)
+    where = Matrix.Translation(spot) @ Matrix.Diagonal((r * squash[0], r * squash[1], r * squash[2], 1))
+    item = show(toned('eye', points, faces, tones, self_lit('eyes', 1.1 * power, .12, 0)), where)
+    add_glow(item, share)
+    if lid:
+        # The upper lid cuts the eye at an angle, lower toward the nose.
+        slant = side * .5
+        shade = carved('lid', lambda q: np.maximum(np.abs(np.sqrt((q ** 2).sum(-1)) - 1.1) - .1, (1 - 2 * lid) + slant * q[..., 0] - q[..., 2]),
+                       (-1.35,) * 3, (1.35,) * 3, .06, lambda q: mixed(tone('#07040c'), tone(code, .16), np.clip(q[:, 2], 0, 1) * .7), tone_material('lids', .45, .3), where)
+        shade.name = 'lid'
+    ball(glowing('glint', '#ffffff', 2.5), (spot[0] - r * .3 * squash[0], spot[1] - r * .98 * squash[1], spot[2] + r * .12 * squash[2]), r * .09)
 
 
 def tone_dark():
@@ -188,7 +254,7 @@ def limb(name, path, radii, color, mat, sides=14):
 
 # ── THE ENEMIES ───────────────────────────────────────
 def star_tick():
-    shell, belly = tone_material('shell', .28, .35), self_lit('belly', 2.4, .3, .1)
+    shell, belly = tone_material('shell', .28, .35), self_lit('belly', 1.3, .3, .1)
 
     def body(p):
         d = egg(p, (0, .75, .42), (1.55, 1.25, 1.22))
@@ -219,7 +285,7 @@ def star_tick():
            lambda p: mixed(tone('#1c0c2b'), tone('#8d4a9c'), grain(p, .5, 5) * np.clip(p[:, 2] + .8, .1, 1)), shell)
     for x, z, r in ((.27, .2, .15), (.5, .36, .1), (.17, .47, .08)):
         for side in (-1, 1):
-            eye((side * x, -1.5 + abs(x) * .45, z), r, '#ff3a2a', .45, 6)
+            eye((side * x, -1.5 + abs(x) * .45, z), r, '#ff3a2a', .45, 1)
 
     def leg_tone(p, along):
         return mixed(tone('#32174a'), tone('#a55fc4'), np.abs(np.sin(along * 19)) ** 3 * .8)
@@ -232,7 +298,7 @@ def star_tick():
 
 def glass_drifter():
     bell = lit_edges('bell', '#6fe9ff', 2.6, .8, .08)
-    inner = self_lit('inner', 3, .3, 0)
+    inner = self_lit('inner', 1.3, .3, 0)
 
     def dome(p):
         turn = np.arctan2(p[..., 0], p[..., 1])
@@ -253,7 +319,7 @@ def glass_drifter():
     points = np.array([v.co for v in heart.data.vertices])
     add_glow(heart, .18 + grain(points, .6, 1) ** 2 * .6)
     for side in (-1, 1):
-        eye((side * .42, -1.16, .34), .2, '#f4ffb0', .4, 5, squash=(1.15, .7, .8))
+        eye((side * .42, -1.16, .34), .2, '#f4ffb0', .4, 1, squash=(1.15, .7, .8))
     reseed(4)
     for k in range(26):
         turn = TAU * k / 26 + rand(-.1, .1)
@@ -316,7 +382,7 @@ def moss_pilot():
         return mixed(base, top, cap)
     carved('face', face, (-1.05, -.85, -1.1), (1.05, 1.1, 1.05), .02, face_tone, flesh)
     for side in (-1, 1):
-        eye((side * .25, -.36, .0), .115, '#c8ff3a', 0, 7)
+        eye((side * .25, -.36, .0), .115, '#c8ff3a', 0, 1)
     # The helmet, cracked open on one side.
     carved('helmet', lambda p: np.maximum(np.abs(egg(p, (0, .1, .12), (1.18, 1.15, 1.18))) - .02, -egg(p, (.95, -.75, .95), (.62, .6, .5)) - .06 * np.sin(p[..., 0] * 19 + p[..., 2] * 13)),
            (-1.3, -1.2, -1.0), (1.3, 1.4, 1.45), .024, lambda p: np.repeat(tone('#7fb4c9')[None], len(p), 0), glass)
@@ -348,9 +414,11 @@ def pebblekin():
         m.crystal('amethyst', (.15, h), place(x, 0, z - .1, 0, 0, turn))
         m.crystal('amethyst', (.09, h * .6), place(x + .17, -.1, z - .1, 0, 0, turn + .4))
     m.build(.035)
-    ball(glowing('heart', '#8a4bff', 3.2), (0, .32, .05), .82)
+    heart = carved('heart', lambda p: egg(p, (0, .32, .05), (.86, .8, .86)) - .1 * np.abs(np.sin(p[..., 0] * 9 + 2 * np.sin(p[..., 2] * 5))) * np.abs(np.sin(p[..., 2] * 8)), (-1.1, -.8, -1.1), (1.1, 1.4, 1.2), .03,
+                   lambda p: mixed(tone('#12052e'), tone('#8a3df0'), grain(p, .5, 3) ** 2.2 * 1.3), self_lit('heart', .9, .2, .4))
+    add_glow(heart, grain(np.array([v.co for v in heart.data.vertices]), .5, 3) ** 3)
     for side in (-1, 1):
-        eye((side * .46, -.42, .25), .17, '#ffd23a', 0, 8, squash=(1.25, .6, .75))
+        eye((side * .46, -.42, .25), .17, '#ffd23a', 0, 1, squash=(1.3, .6, .7), lid=.42)
     for spot in ((0, -.6, -.45), (-.75, -.7, .1), (.75, -.7, .1), (0, -.3, .85)):
         light(spot, '#a45cff', 16, .15)
 
@@ -363,7 +431,8 @@ def hush():
         m[..., 0] = np.abs(m[..., 0])
         d = melt(egg(p, (0, .15, .62), (.78, .86, 1.0)), egg(p, (0, -.12, -.32), (.46, .52, .72)), .3)
         # Two long crests sweep up and back.
-        d = melt(d, rod(m, (.42, .25, 1.05), (.92, .75, 1.95), .4, .1), .3)
+        d = melt(d, rod(m, (.42, .25, 1.05), (1.12, .55, 1.75), .38, .07), .3)
+        d = melt(d, rod(m, (1.0, .55, 1.6), (1.02, .7, 2.3), .15, .02), .15)
         d = melt(d, egg(m, (.38, -.34, -.05), (.2, .2, .15)), .16)
         d = carve(d, egg(m, (.33, -.74, .3), (.3, .28, .2)), .12)
         d = carve(d, egg(p, (0, -.86, .98), (.13, .2, .22)), .08)
@@ -376,16 +445,16 @@ def hush():
 
     def head_tone(p):
         m = np.abs(p) * (1, 0, 1)
-        base = mixed(tone('#5d5a92'), tone('#d8c8ec'), .35 + .6 * grain(p, 1.4, 1))
+        base = mixed(tone('#2f2a63'), tone('#a99ad0'), .35 + .6 * grain(p, 1.4, 1))
         base = mixed(base, tone('#3a1f66'), near(m, (.33, 0, .3), .36) * (p[:, 1] < -.2))
         base = mixed(base, tone('#46e0d0'), np.clip(np.sin(p[:, 2] * 15 + np.abs(p[:, 0]) * 7) - .55, 0, 1) * np.clip(p[:, 2] - 1.0, 0, 1) * 2.2)
         return mixed(base, tone('#2c2350'), np.clip(-.75 - p[:, 2], 0, 1) * 1.6)
-    carved('head', head, (-1.3, -1.1, -2.1), (1.3, 1.3, 2.2), .024, head_tone, skin)
+    carved('head', head, (-1.4, -1.1, -2.1), (1.4, 1.3, 2.5), .024, head_tone, skin)
     for side in (-1, 1):
         ball(tone_dark(), (side * .32, -.56, .3), .26, (1.05, .72, .74))
-        ball(glowing('iris', '#43ffe4', 5), (side * .315, -.735, .3), .062, (.6, .4, 1.4))
+        ball(glowing('iris', '#43ffe4', 1.6), (side * .315, -.735, .3), .062, (.6, .4, 1.4))
         ball(glowing('glint', '#ffffff', 5), (side * .32 - .1, -.74, .39), .026)
-    ball(glowing('mind', '#43ffe4', 6), (0, -.66, .98), .1, (.75, .6, 1.4))
+    ball(glowing('mind', '#43ffe4', 1.3), (0, -.66, .98), .1, (.75, .6, 1.4))
 
     def robe(p):
         far = np.sqrt((p[..., 0] / 1.08) ** 2 + (p[..., 1] - .4) ** 2)
@@ -451,15 +520,14 @@ def rust_swarm():
         mite(spot, (rand(-1, 1), rand(-1.2, -.2), rand(-1, 1)), rand(.05, .13) * (1.35 - .3 * far / 2))
     m.build(.012)
     for side in (-1, 1):
-        ball(glowing('ember', '#ff7a1c', 7), (side * .45, -.42, .32), .19, (1.2, .6, .75))
-        ball(glowing('core', '#fff0a0', 9), (side * .45, -.53, .32), .085)
+        eye((side * .45, -.42, .32), .2, '#ff7a1c', .4, 1.3, squash=(1.25, .7, .85))
         light((side * .45, -.75, .3), '#ff6a14', 12, .15)
-    ball(glowing('maw', '#ff5210', 3), (0, -.28, -.74), .3, (1.35, .5, .42))
+    ball(glowing('maw', '#ff4a0c', 1.2), (0, -.28, -.74), .3, (1.35, .5, .42))
     light((0, -.8, -.75), '#ff5210', 12, .15)
 
 
 def star_strider():
-    shell, bone = self_lit('hide', 3, .42, .45), tone_material('bone', .45, .4)
+    shell, bone = self_lit('hide', 1.6, .42, .45), tone_material('bone', .45, .4)
 
     def head(p):
         m = p.copy()
@@ -485,7 +553,7 @@ def star_strider():
     skull = carved('head', head, (-1.6, -1.2, -1.7), (1.6, 1.3, 2.4), .027, head_tone, shell)
     add_glow(skull, veins(np.array([v.co for v in skull.data.vertices])))
     ball(tone_dark(), (0, -.42, .42), .42, (.72, .55, 1.15))
-    ball(glowing('iris', '#5fd8ff', 4.5), (0, -.56, .42), .24, (.85, .55, 1.5))
+    ball(glowing('iris', '#3fb8f0', 1.1), (0, -.56, .42), .24, (.85, .55, 1.5))
     ball(tone_dark(), (0, -.67, .42), .13, (.5, .5, 2.0))
     ball(glowing('glint', '#ffffff', 7), (-.09, -.72, .6), .035)
     # Three legs arch behind the head.
@@ -509,7 +577,7 @@ def star_strider():
 
 
 def brood_lantern():
-    shell, sac = tone_material('chitin', .25, .3), self_lit('sac', 3.2, .25, 0)
+    shell, sac = tone_material('chitin', .25, .3), self_lit('sac', 1.7, .25, 0)
 
     def head(p):
         m = p.copy()
@@ -531,9 +599,9 @@ def brood_lantern():
         return mixed(base, tone('#ffb45c'), tips * .75)
     carved('head', head, (-1.8, -1.35, -1.45), (1.8, 1.1, 2.1), .025, head_tone, shell)
     for side in (-1, 1):
-        eye((side * .38, -.52, .16), .2, '#ffe04a', .3, 5, squash=(1.2, .7, .75))
-        eye((side * .2, -.68, .52), .06, '#ffe04a', .4, 5)
-        eye((side * .55, -.46, .62), .055, '#ffe04a', .4, 5)
+        eye((side * .38, -.52, .16), .2, '#ffe04a', .3, 1, squash=(1.2, .7, .75))
+        eye((side * .2, -.68, .52), .06, '#ffe04a', .4, 1)
+        eye((side * .55, -.46, .62), .055, '#ffe04a', .4, 1)
 
     # Glowing brood sacs hang from her crown and shoulders.
     reseed(8)
@@ -541,11 +609,12 @@ def brood_lantern():
     for x, y, z, r in spots:
         def skin_tone(p, r=r):
             veins = np.clip(1 - np.abs(np.sin(p[:, 0] / r * 4 + 2 * np.sin(p[:, 2] / r * 3))) / .22, 0, 1)
-            inside = near(p, (0, -r * .5, -r * .1), r * .5)
-            return mixed(mixed(tone('#b5460c'), tone('#ffcf52'), np.clip(.5 - p[:, 2] / r * .5, 0, 1)), tone('#5a1408'), np.clip(veins * .7 + inside * .75, 0, 1))
+            curl = np.array((np.sin(p[:, 2] / r * 3.2) * r * .22, 0 * r, 0 * r), dtype=object)[0].astype(float)
+            inside = near(p + np.stack([curl, 0 * curl, 0 * curl], -1), (0, -r * .75, -r * .1), r * .42)
+            return mixed(mixed(tone('#6b1c06'), tone('#ff9a2c'), np.clip(.45 - p[:, 2] / r * .6, 0, 1)), tone('#2a0606'), np.clip(veins * .8 + inside * 1.1, 0, 1))
         item = carved('sac', lambda p: egg(p, (0, 0, 0), (r, r, r * 1.18)), (-r * 1.3,) * 3, (r * 1.3,) * 3, r / 16, skin_tone, sac, place(x, y, z))
         points = np.array([v.co for v in item.data.vertices])
-        add_glow(item, .32 - .22 * near(points, (0, -r * .5, -r * .1), r * .5))
+        add_glow(item, np.clip(.24 - points[:, 2] / r * .16, 0, 1) * (1 - near(points, (0, -r * .5, -r * .1), r * .5)))
         limb('cord', [(x * .55, y + .15, z + .5), (x * .85, y + .05, z + r * 1.35), (x, y, z + r * 1.05)], [.1, .07, .1], lambda p, along: np.repeat(tone('#5e1a28')[None], len(p), 0), shell, 9)
         light((x, y - r - .25, z), '#ff8a24', 5, .2)
     carved('chest', lambda p: egg(p, (0, .55, -1.45), (1.25, .7, .95)) - .05 * np.abs(np.sin(p[..., 2] * 8)), (-1.5, -.3, -2.5), (1.5, 1.5, -.3), .035, head_tone, shell)
@@ -571,11 +640,14 @@ def echo_twin():
 
     def make(where, dark, bright, edge, strength, clear, eyes):
         mat = lit_edges('spirit' + edge, edge, strength, clear, .18, .5)
-        carved('spirit', face, (-1.5, -1.1, -2.4), (1.5, 1.2, 2.1), .027,
+        body = carved('spirit', face, (-1.5, -1.1, -2.4), (1.5, 1.2, 2.1), .027,
                lambda p: mixed(tone(dark), tone(bright), np.clip(.15 + .45 * grain(p, 1.3, 2) + .3 * np.sin(p[:, 2] * 24 + 3 * np.sin(p[:, 0] * 3)) ** 8, 0, 1)), mat, where)
+        cut = body.modifiers.new('cut', 'DECIMATE')
+        cut.ratio = .012
+        body.data.shade_flat()
         for side in (-1, 1):
-            item = ball(glowing('eyes' + eyes, eyes, 7), (0, 0, 0), .13, (1.45, .5, .55))
-            item.matrix_world = where @ place(side * .28, -.6, .13, 0, 0, side * .25) @ Matrix.Diagonal((.18, .07, .075, 1))
+            item = ball(glowing('eyes' + eyes, eyes, 2.2), (0, 0, 0), .13, (1.45, .5, .55))
+            item.matrix_world = where @ place(side * .29, -.62, .13, 0, 0, -side * .32) @ Matrix.Diagonal((.2, .08, .06, 1))
     make(place(-.48, -.25, 0, .22), '#0a1f5c', '#3f7dff', '#6ff0ff', 1.5, 0, '#eaffff')
     make(place(.72, .75, .14, -.3, scale=1.04), '#3a0a58', '#c43cf0', '#ff7af2', 1.6, .75, '#ffe3ff')
     m = Model()
@@ -610,7 +682,7 @@ def void_collector():
     carved('mask', visor, (-.95, -1.15, -1.0), (.95, .75, 1.3), .018, visor_tone, mask)
     for x, z, r in ((.29, .33, .13), (.42, .74, .075), (.38, -.1, .075)):
         for side in (-1, 1):
-            eye((side * x, -.38 + x * .35, z), r, '#e64bff', .4, 5)
+            eye((side * x, -.38 + x * .35, z), r, '#e64bff', .4, 1)
 
     def hood(p):
         fold = .05 * np.sin(np.arctan2(p[..., 0], p[..., 2] + 1.0) * 17 + p[..., 1] * 5)
@@ -652,7 +724,7 @@ def void_collector():
 
 
 def hollow_star():
-    rock, fire = self_lit('crust', 4.2, .65, .9), glowing('fire', '#ff8a1e', 2.4)
+    rock, fire = self_lit('crust', 1.8, .65, .9), glowing('fire', '#ff8a1e', 2.4)
 
     def cracks(p):
         way = p / np.linalg.norm(p, axis=-1, keepdims=True)
@@ -681,13 +753,13 @@ def hollow_star():
     x, z = disc[..., 0], disc[..., 2]
     far = np.sqrt(x ** 2 + z ** 2)
     turn = np.arctan2(z, x)
-    swirl = .5 + .5 * np.sin(turn * 9 + far * 26) * np.sin(turn * 4 - far * 17 + 1)
+    swirl = .5 + .28 * np.sin(turn * 23 + far * 9) + .22 * np.sin(turn * 41 - far * 14 + 2 * np.sin(turn * 5))
     heat = np.clip(1.25 - far * 1.05, 0, 1) * (.55 + .6 * swirl)
     tones = mixed(mixed(tone('#5a0c30'), tone('#ff6a12'), heat * 1.6), tone('#fff0b0'), np.clip(heat * 2.2 - 1.15, 0, 1) + np.exp(-((far - .345) / .035) ** 2))
     rows, columns = x.shape
     points = np.stack([x.ravel(), (-1.02 + .32 * far ** 2).ravel(), z.ravel()], -1)
     faces = [(i * columns + k, i * columns + k + 1, (i + 1) * columns + k + 1, (i + 1) * columns + k) for i in range(rows - 1) for k in range(columns - 1)]
-    iris = show(toned('iris', points, faces, tones.reshape(-1, 3), self_lit('iris', 3.2, .5, 0)))
+    iris = show(toned('iris', points, faces, tones.reshape(-1, 3), self_lit('iris', 1.15, .5, 0)))
     add_glow(iris, np.clip(.25 + heat, 0, 1).ravel())
     ball(tone_dark(), (0, -1.03, 0), .31, (.8, .35, 1.05))
     hole = bpy.data.materials.new('nothing')
@@ -712,15 +784,15 @@ def hollow_star():
     m.build(.025)
     for away, thick in ((1.75, .012), (2.28, .016)):
         path = [tilt @ Vector((math.cos(TAU * k / 48) * away, math.sin(TAU * k / 48) * away, 0)) for k in range(49)]
-        limb('ring', path, [thick] * 49, lambda p, along: np.repeat(tone('#ffb25a')[None], len(p), 0), glowing('ringlight', '#b06bff', 4), 6)
+        limb('ring', path, [thick] * 49, lambda p, along: np.repeat(tone('#ffb25a')[None], len(p), 0), glowing('ringlight', '#a060ff', .9), 6)
     light((0, -2.0, 0), '#ff7a1e', 30, .3)
 
 
 # name: how far away the viewer stands, and where the middle is
 FOES = {
-    star_tick: (4.5, (0, 0, .15)), glass_drifter: (4.9, (0, 0, -.35)), moss_pilot: (4.3, (0, 0, -.45)), pebblekin: (4.5, (0, 0, .1)),
-    hush: (4.5, (0, 0, -.05)), rust_swarm: (4.3, (0, 0, -.05)), star_strider: (4.7, (0, 0, .2)), brood_lantern: (4.2, (0, 0, .05)),
-    echo_twin: (4.7, (.05, 0, -.15)), void_collector: (4.6, (0, 0, -.1)), hollow_star: (4.9, (0, 0, .1)),
+    star_tick: (4.5, (0, 0, .15)), glass_drifter: (4.2, (0, 0, -.15)), moss_pilot: (4.3, (0, 0, -.45)), pebblekin: (4.1, (0, 0, .1)),
+    hush: (4.5, (0, 0, -.05)), rust_swarm: (3.8, (0, 0, -.05)), star_strider: (4.7, (0, 0, .2)), brood_lantern: (4.2, (0, 0, .05)),
+    echo_twin: (4.7, (.05, 0, -.15)), void_collector: (4.6, (0, 0, -.1)), hollow_star: (4.0, (0, 0, .12)),
 }
 
 
@@ -729,6 +801,9 @@ def backdrop(image):
     tall, wide = image.shape[:2]
     alpha = image[..., 3:].astype(np.float32) / 255
     color = image[..., :3].astype(np.float32)
+    # Wide shadows go deeper and small highlights stay crisp.
+    color += (color - cv2.GaussianBlur(color, (0, 0), wide * .02)) * .4
+    color = (np.clip(color, 0, 255) / 255) ** 1.18 * 255
     y, x = np.mgrid[0:tall, 0:wide].astype(np.float32)
     back = np.zeros((tall, wide, 3), np.float32) + np.array([28, 9, 4], np.float32)
     back += np.exp(-((x - wide / 2) ** 2 + (y - tall / 2) ** 2) / (wide * .42) ** 2)[..., None] * np.array([34, 14, 13], np.float32)
@@ -747,8 +822,8 @@ def portrait_light():
     for item in list(bpy.context.scene.objects):
         bpy.data.objects.remove(item)
     world = bpy.context.scene.world.node_tree.nodes['Background']
-    world.inputs[0].default_value, world.inputs[1].default_value = rgb('#5a62a8'), .38
-    for code, power, size, aim in (('#ffe2c0', 3.6, .12, (.55, .8, -.6)), ('#6f7dff', 5.5, .2, (-.85, -.6, -.35)), ('#b45cff', 3.6, .2, (.9, -.55, -.2))):
+    world.inputs[0].default_value, world.inputs[1].default_value = rgb('#4a52a0'), .22
+    for code, power, size, aim in (('#ffdcb4', 4.2, .1, (.62, .62, -.85)), ('#6f7dff', 5.5, .2, (-.85, -.6, -.35)), ('#b45cff', 3.6, .2, (.9, -.55, -.2))):
         lamp = bpy.data.lights.new('sun', 'SUN')
         lamp.color, lamp.energy, lamp.angle = rgb(code)[:3], power, size
         item = bpy.data.objects.new('sun', lamp)
@@ -766,7 +841,7 @@ def main(names):
         make()
         rough = Path(tempfile.gettempdir()) / f'{make.__name__}.png'
         away = far * 2.05
-        look(rough, (middle[0], -away, middle[2] + .25), middle, 36 * 2.05 * 4.5 / 4.5, (SIZE * 2, SIZE * 2), 28)
+        look(rough, (middle[0], -away, middle[2] + .25), middle, 74, (SIZE * 2, SIZE * 2), 28)
         painted = rough.with_name(f'{make.__name__}-painted.png')
         paint(rough, painted, 3, .5)
         image = cv2.imread(str(painted), cv2.IMREAD_UNCHANGED)

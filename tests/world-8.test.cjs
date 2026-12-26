@@ -155,6 +155,12 @@ test('the black hole grows, warns, bursts and starts over',async()=>{
   assert.equal(size(),2);
 });
 
+test('the black hole never takes a stone or bomb',()=>{
+  const run=fight('hollow_star');
+  run("squares={};board=board.map((row,r)=>row.map((gem,c)=>(r+c)%2?gem:c%2?'S':'K'));growHole(5)");
+  assert.ok(run("holeSquares().length>0&&holeSquares().every(([r,c])=>!['S','K'].includes(board[r][c]))"));
+});
+
 test('clearing the squares of the black hole closes it, and the star takes more damage',()=>{
   const run=fight('hollow_star');
   assert.ok(run('holeSquares().every(([r,c])=>isHeld(r,c))'));

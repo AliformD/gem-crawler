@@ -14,10 +14,9 @@
 .gem[data-mark=spore] .gem-mark{
   inset:-3px;
   background:
-    radial-gradient(circle at 22% 24%,#f4ffc4 0 5%,#a6d83c 6% 13%,#3c5a10 14% 17%,transparent 18%),
-    radial-gradient(circle at 80% 32%,#f4ffc4 0 4%,#a6d83c 5% 10%,#3c5a10 11% 14%,transparent 15%),
-    radial-gradient(circle at 30% 80%,#f4ffc4 0 4%,#a6d83c 5% 11%,#3c5a10 12% 15%,transparent 16%),
-    radial-gradient(circle at 76% 76%,#f4ffc4 0 6%,#a6d83c 7% 15%,#3c5a10 16% 19%,transparent 20%);
+    radial-gradient(circle at 14% 16%,#f4ffc4 0 4%,#a6d83c 5% 10%,#3c5a10 11% 13%,transparent 14%),
+    radial-gradient(circle at 88% 22%,#f4ffc4 0 3%,#a6d83c 4% 8%,#3c5a10 9% 11%,transparent 12%),
+    radial-gradient(circle at 84% 86%,#f4ffc4 0 5%,#a6d83c 6% 12%,#3c5a10 13% 15%,transparent 16%);
   filter:drop-shadow(0 0 3px #c4f05c);
 }
 /* The black hole. The gem stays readable inside its ring. */

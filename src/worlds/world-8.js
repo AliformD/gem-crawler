@@ -14,7 +14,8 @@ function growHole(count){
   let grown=0;
   for(;grown<count;grown++){
     const hole=holeSquares();
-    const free=([r,c])=>board[r]?.[c]!==undefined&&!squares[`${r},${c}`];
+    // Never on a stone or bomb, because no match could close that square.
+    const free=([r,c])=>MATCH_COLORS.includes(baseGem(board[r]?.[c]))&&!squares[`${r},${c}`];
     const edge=hole.length?hole.flatMap(([r,c])=>[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]).filter(free)
       :randomCells(1,(tile,r,c)=>Math.abs(r-ROWS/2+.5)<3&&Math.abs(c-COLS/2+.5)<3&&free([r,c]));
     if(!edge.length)break;
@@ -226,7 +227,7 @@ addWorld(8,{
   marks:{'^':{id:'spore',icon:''}},
   covers:{black_hole:{held:true}},
   tiles:{
-    drift_rock:{icon:'☄️',name:'Floating rock',tip:'<b>Floating rock</b>Clear a gem beside it to break it.'},
+    drift_rock:{icon:'🪨',name:'Floating rock',tip:'<b>Floating rock</b>Clear a gem beside it to break it.'},
     star_pod:{icon:'🥚',name:'Pod',tip:'<b>Pod</b>Clear gems beside it twice to break it, before it hatches.'}
   }
 });
