@@ -38,7 +38,7 @@ test('all eight worlds are complete and every foe is one of a kind',()=>{
   assert.equal(new Set(ids).size,ids.length);
   for(let number=1;number<=8;number++){
     assert.ok(run(`WORLDS[${number}].name&&WORLDS[${number}].cave&&WORLDS[${number}].strength>0&&bossForWorld(${number}).isBoss`));
-    for(const kind of ['basic','strong'])assert.ok(run(`foesFor(${number},'${kind}').length>=MIN_FOES`));
+    assert.ok(run(`WORLDS[${number}].basic.length>=8&&WORLDS[${number}].strong.length>=5`),`World ${number} needs 8 normal and 5 stronger foes of its own`);
   }
   assert.ok(run('allFoes().every(foe=>foe.maxHp>0&&foe.atk>0&&foe.turns>0&&foe.gold>0&&foe.xp>0&&(foe.tip||NODE_MECHANIC_TIPS[foe.type]))'));
 });

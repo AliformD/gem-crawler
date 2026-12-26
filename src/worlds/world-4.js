@@ -21,6 +21,7 @@ function spreadVines(count){
 }
 const VINE_LIMIT=24;     // the board never fills up completely
 const SQUEEZE_AT=12;
+const BARK=1/7;          // the most one hit can take from the Bark Beetle
 
 // ── SHAPES OF THE GROVE DRUID ────────────────────────
 const DRUID_SHAPES=[
@@ -31,7 +32,16 @@ const DRUID_SHAPES=[
 // It changes on the turn after an attack, so the number on screen stays true.
 const druidShape=turn=>DRUID_SHAPES[Math.floor((turn+1)/2)%3];
 
-const COLOR_NAMES={R:'red',B:'blue',G:'green',Y:'yellow',P:'purple',N:'white'};
+// Every gem of one color becomes the other. Charged hero gems keep their color,
+// so the trade is called off if that would finish a line.
+function tradeColors(one,other){
+  const before=board;
+  const swap={[one]:other,[other]:one};
+  board=board.map(row=>row.map(tile=>typeof tile==='string'&&swap[tile.charAt(0)]?swap[tile.charAt(0)]+tile.slice(1):tile));
+  if(!findMatches().length)return true;
+  board=before;
+  return false;
+}
 
 addWorld(4,{
   name:'Elder Glen',
@@ -123,7 +133,29 @@ addWorld(4,{
      status(){
        if(this.path===undefined)return '';
        return `Charges in ${2-this.turnsAlive%2} turn${this.turnsAlive%2?'':'s'}. Clear ${this.toTrip} more in its row`;
-     }}
+     }},
+    {id:'mischief_pixie',name:'Mischief Pixie',art:'🧚',type:'Trickster',maxHp:170,atk:54,turns:2,gold:6,xp:8,portrait:'witch',
+     tip:'Every 2 turns two colors trade places on the whole board.',
+     onStart(){this.pickColors();},
+     pickColors(){this.trade=shuffle(['R','B','G','Y','P']).slice(0,2);},
+     onTurn(){
+       if(this.turnsAlive%2)return;
+       const [one,other]=this.trade;
+       if(tradeColors(one,other)){
+         addLog(`🧚 All ${COLOR_NAMES[one]} and ${COLOR_NAMES[other]} gems trade places!`,'warn');
+         floatTxt('COLOR TRADE!','#ffb3f0');
+       }
+       this.pickColors();
+     },
+     status(){return `${this.turnsAlive%2?'Next turn':'In 2 turns'} ${this.trade.map(color=>COLOR_NAMES[color]).join(' and ')} trade places`;}},
+    {id:'bark_beetle',name:'Bark Beetle',art:'🪲',type:'Armored',maxHp:180,atk:50,turns:2,gold:6,xp:8,portrait:'petrifier',
+     tip:'Its shell is so thick that one hit takes at most a seventh of its health. Many small hits work best.',
+     hurt(damage){return Math.min(damage,share(BARK));},
+     status(){return `One hit deals at most ${share(BARK)}`;}},
+    {id:'magpie',name:'Greedy Magpie',art:'🐦',type:'Beast',maxHp:155,atk:46,turns:2,gold:7,xp:8,portrait:'bat',
+     tip:'Wants your cards. Each card in your hand makes it hit 12% harder.',
+     attack(damage){return damage*(1+.12*hand.length);},
+     status(){return hand.length?`${hand.length} card${hand.length>1?'s':''} in hand: attack +${hand.length*12}%`:'';}}
   ],
   strong:[
     {id:'walking_oak',name:'Walking Oak',art:'🌳',type:'Healer',maxHp:370,atk:64,turns:2,gold:24,xp:30,loot:'idol',card:'heart_of_oak',

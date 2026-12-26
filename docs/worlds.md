@@ -11,16 +11,16 @@ Each world has its own files, so several people can work on different worlds wit
 
 | World | Theme | Boss now | Own enemies now |
 |---|---|---|---|
-| 1 | Classic, stays as it is | Dragon | 4 normal, 11 stronger |
-| 2 | Fire and volcano | Basalt King | 5 normal, 5 stronger |
-| 3 | Aquatic | Tide Queen | 5 normal, 6 stronger |
-| 4 | Forest, elves and spirits | Briar Wyrm | 5 normal, 5 stronger |
-| 5 | Ice | Yeti | 5 normal, 5 stronger |
-| 6 | Dinosaurs | Old Tyrant | 5 normal, 5 stronger |
-| 7 | Classic horror | Vampire Lord | 5 normal, 5 stronger |
-| 8 | Aliens and space | The Hollow Star | 6 normal, 4 stronger |
+| 1 | Classic, stays as it is | Dragon | 8 normal, 11 stronger |
+| 2 | Fire and volcano | Basalt King | 8 normal, 5 stronger |
+| 3 | Aquatic | Tide Queen | 8 normal, 6 stronger |
+| 4 | Forest, elves and spirits | Briar Wyrm | 8 normal, 5 stronger |
+| 5 | Ice | Yeti | 8 normal, 5 stronger |
+| 6 | Dinosaurs | Old Tyrant | 8 normal, 5 stronger |
+| 7 | Classic horror | Vampire Lord | 8 normal, 5 stronger |
+| 8 | Aliens and space | The Hollow Star | 8 normal, 5 stronger |
 
-A world with no boss borrows the dragon. A world with fewer than four normal or four stronger enemies also borrows those from World 1, so aim for at least four of each. Theme words such as "fire world" never appear in the game. The place name does.
+A world with no boss borrows the dragon. Every world needs at least eight normal and five stronger enemies of its own, each with its own trick. A test checks the numbers. `placeFoes` in `src/map.js` spreads them over the map, so a choice of road is a choice of enemies. Theme words such as "fire world" never appear in the game. The place name does.
 
 ## A world file
 
@@ -54,6 +54,8 @@ Write these as functions on the enemy. Inside, `this` and `enemy` are the live f
 | `hurt(damage)` | Returns how much damage it really takes. Poison skips this |
 | `onClear({tally,groups,cells,marks})` | After every wave of cleared gems. `tally` counts colors, `marks` counts marks by sign |
 | `onMove()` | After each move of the player, once the board is still |
+| `onYourTurn()` | The player's next turn begins, with 3 moves |
+| `onCard(card)` | The player plays a card |
 | `onDeath()` | Health reached 0. Set `this.hp` and return true to stay alive |
 | `status()` | Returns a short line for the enemy panel, such as "Charging: 2 turns" |
 

@@ -39,6 +39,18 @@ function slideRow(){
   return null;
 }
 
+// Drops one column a step. The lowest gem comes back on top. Only columns that
+// would not match by themselves are moved. Returns the column.
+function dropColumn(){
+  const before=board;
+  for(const c of shuffle(Array.from({length:COLS},(_,column)=>column))){
+    board=before.map((row,r)=>row.map((tile,x)=>x===c?before[(r-1+ROWS)%ROWS][c]:tile));
+    if(!findMatches().length)return c;
+  }
+  board=before;
+  return null;
+}
+
 // Turns gems white, but never into a finished line.
 function snowOn(count){
   let done=0;
@@ -132,7 +144,31 @@ addWorld(5,{
         addLog(`🔥 ${this.name} melts back down.`,'shape');
         floatTxt('MELTED!','#ffb27a');
       },
-      status(){return this.snow?`Attack +${this.snow*10}%`:'';}}
+      status(){return this.snow?`Attack +${this.snow*10}%`:'';}},
+    {id:'snow_hare',name:'Snow Hare',art:'🐇',maxHp:115,atk:42,turns:2,gold:4,xp:9,portrait:'cave_rat',stash:32,
+      tip:'Runs off with a sack of gold and drops 4 of it every turn. Beat it fast to get what is left.',
+      onTurn(){this.stash=Math.max(0,this.stash-4);},
+      onDeath(){
+        if(this.stash)addLog(`🐇 You take the sack: +${this.stash} gold`,'gold');
+        player.gold+=this.stash;
+        this.stash=0;
+        return false;
+      },
+      status(){return this.stash?`Gold in its sack: ${this.stash}`:'Its sack is empty';}},
+    {id:'lemmings',name:'Lemming Rush',art:'🐹',maxHp:140,atk:56,turns:2,gold:8,xp:9,portrait:'cave_rat',
+      tip:'Every turn 2 columns drop one step. The lowest gem comes back on top.',
+      onTurn(){
+        const dropped=[1,2].map(dropColumn).filter(column=>column!==null);
+        if(dropped.length)addLog(`🐹 The rush pushes down column ${dropped.map(column=>column+1).join(' and ')}.`,'warn');
+      }},
+    {id:'musk_ox',name:'Musk Ox',art:'🐂',maxHp:195,atk:74,turns:3,gold:9,xp:11,portrait:'orc',
+      tip:'Hits very hard. If your shield stops the whole hit, it is dazed and takes 50% more damage until it attacks again.',
+      hurt(damage){return this.dazed?damage*1.5:damage;},
+      onAttack(damage){
+        this.dazed=!damage;
+        if(!damage)addLog(`🐂 ${this.name} is dazed!`,'shape');
+      },
+      status(){return this.dazed?'Dazed: takes 50% more damage':'';}}
   ],
 
   strong:[

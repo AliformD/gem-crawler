@@ -34,7 +34,7 @@ function fight(id){
 test('World 6 has its own boss and enough foes to borrow none',()=>{
   const run=fight('tyrant');
   assert.equal(run("bossForWorld(6).id"),'tyrant');
-  for(const kind of ['basic','strong'])assert.ok(run(`foesFor(6,'${kind}').length===5&&foesFor(6,'${kind}').every(foe=>WORLDS[6]['${kind}'].includes(foe))`));
+  for(const kind of ['basic','strong'])assert.ok(run(`foesFor(6,'${kind}').length>=5&&foesFor(6,'${kind}').every(foe=>WORLDS[6]['${kind}'].includes(foe))`));
   assert.ok(run("WORLDS[6].strong.every(foe=>CARDS[foe.card]&&ITEMS[foe.loot])"));
 });
 

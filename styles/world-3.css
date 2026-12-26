@@ -35,3 +35,9 @@
   inset:-4px;border-radius:0;
   background:#1c86f05c
 }
+
+/* The chain of an anchor runs down the whole column. */
+.gem[data-cover=sea_anchor] .gem-cover{
+  inset:-4px 0;border-radius:0;border-inline:3px solid #b98a3c;
+  background:repeating-linear-gradient(#0000 0 9px,#d9a94c66 9px 13px),#06213866;
+}
