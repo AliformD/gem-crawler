@@ -1,5 +1,29 @@
 # Seeded combat study
 
+## The six heroes side by side, and Blood Price
+
+Single runs with rank 1 cards. Both bots, 120 runs for each number, seeds 101 to 160. "Shards" were spent on upgrades the way the campaign bot buys them.
+
+| Won | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 1, no shards | 15% | 5% | 4% | 5% | 1% | 8% |
+| World 1, 400 shards | 36% | 14% | 18% | 14% | 20% | 20% |
+| World 1, 1,500 shards | 70% | 35% | 41% | 46% | 63% | 47% |
+| World 3, 3,000 shards | 34% | 18% | 16% | 16% | 27% | 12% |
+| World 5, 10,000 shards | 46% | 22% | 12% | 21% | 50% | 25% |
+
+The bots favor red gems and do not plan around the special rules of the other heroes, so this flatters the Warlord.
+
+Blood Price now heals half the damage of the next red match, up to twice the card's number. Warlord only, 240 runs for each number, seeds 201 to 320:
+
+| Won (health lost per fight) | World 1, no shards | World 1, 1,500 | World 3, 3,000 |
+| --- | ---: | ---: | ---: |
+| Before | 10% (20.8) | 72% (5.8) | 34% (21.8) |
+| Healing with the limit (now) | 15% (19.3) | 78% (3.4) | 35% (19.2) |
+| Healing without a limit | 14% (18.5) | 78% (0.9) | 45% (13.1) |
+
+Each win rate can be off by about 4 to 6 points. The bot now also plays the card just before a likely big red match. In 80 Warlord campaigns, seeds 301 to 340, the first boss 1 win came on run 3 before and run 4 now for the median, which is no clear change.
+
 ## Shiny gems
 
 2% of new gems are shiny and pay twice. The careful bot counts a shiny gem as two when it picks a move, but does not save it for a long combo. Campaigns of up to 26 runs, seeds 71 to 94, 288 heroes on each side. The mean counts a hero who never won as run 27.

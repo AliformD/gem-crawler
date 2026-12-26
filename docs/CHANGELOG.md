@@ -1,3 +1,7 @@
+# Blood Price gives some back
+
+- The Warlord's Blood Price still costs 9 health and deals its damage. Now the next red match also heals half the damage it deals, up to 26 health (34, 42 and 52 at higher ranks). It waits beside the hero until then.
+
 # A painted village
 
 - Every village building and every land around it is repainted in the style of the monsters. They stand in the same places as before.

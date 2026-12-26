@@ -45,6 +45,19 @@ function endGemBoosts(){if(boostsUsed)clearGemBoosts();}
 // How many gems a clear pays for. A shiny gem pays twice.
 const worthOf=(tally,color)=>tally[color]+(tally.shiny||0);
 
+// Blood Price turns half the red damage of one clear into health. A clear that an
+// enemy blocks completely does not use it up.
+let redDamage=0;
+function collectBloodPrice(){
+  const card=lasting.blood_price;
+  if(!card||!redDamage)return;
+  const healed=Math.min(bloodReturn(card.value),Math.round(redDamage/2));
+  talentHeal(healed);
+  retireCard('blood_price');
+  addLog(`🩸 Blood Price: +${healed} HP`,'heal');
+  floatTxt(`+${healed} HP`,'#6fe08a');
+}
+
 function applyRedGems(tally, dmgMult){
   // BUG FIX: track frenzyFired locally instead of re-checking count/flag after the fact,
   // so Cleave fires correctly for both count-based AND Bloodrage-triggered Frenzy,
@@ -71,7 +84,9 @@ function applyRedGems(tally, dmgMult){
   dmg = Math.round(dmg * dmgMult);
   if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
   if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)talentHeal(10);
+  const before=enemy.hp+enemy.eShield;
   dealEnemyDmg(dmg);
+  redDamage+=Math.max(0,before-enemy.hp-enemy.eShield);
   addLog(`⚔️ ${tally.R} Attack → ${dmg} dmg` + (dmgMult > 1 ? ` ×${dmgMult.toFixed(1)}` : ''), 'atk');
   // BUG FIX: Cleave now fires iff frenzy actually triggered this match (any source)
   if(skillsTaken.has('w_splash') && frenzyFired){ dealEnemyDmg(40); addLog('⚔️ Cleave: +40 dmg','atk'); }
@@ -285,6 +300,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   // Preserve color order. Swept gems earn base effects without borrowing a shape.
   const handlers={R:applyRedGems,B:applyBlueGems,G:applyGreenGems,Y:applyYellowGems,P:applyPurpleGems};
   const startingGold=player.gold;
+  redDamage=0;
   for(const [color,apply] of Object.entries(handlers)){
     const mult=comboMult*(color==='R'?focus:1);
     for(const group of groups){
@@ -295,6 +311,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     }
     if(sweepTally[color])apply({...sweepTally,shiny:sweptShine[color]},mult);
   }
+  collectBloodPrice();
   applyHeroGems(charged,comboMult,shinyCharged);
   applyWhiteGems(tally,groups.some(breaksRow));
   applyWildGems  (tally);

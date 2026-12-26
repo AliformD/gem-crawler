@@ -254,7 +254,6 @@ async function play(seed, cls, o) {
           : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0));
       if (x >= enemy.hp + enemy.eShield) return 99;
       if (card.id === 'finisher' && x < 40) return 0;
-      if (card.id === 'blood_price' && player.hp < player.maxHp * 0.5) return 0;
     } else if (i.kind === 'heal')
       x = card.id === 'purify' ? 5 : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v)) * (low ? 1.5 : 0.7);
     else if (i.kind === 'guard') x = due && pShield < enemy.atk ? boosted(v) * 1.15 : 0;
@@ -262,6 +261,8 @@ async function play(seed, cls, o) {
       x =
         {
           regrowth: Math.min(miss, v * 4),
+          // Worth most right before a big red match.
+          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - 9,
           mana_spring: v * 3,
           stone_skin: v,
           hex: due ? enemy.atk * 0.4 * v : 0,

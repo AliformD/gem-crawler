@@ -48,8 +48,9 @@ function heroHabit(){
 const ON_FOE=['venom','marked','hex','radiance'];
 function cardState(id){
   const {value,turns,ready}=lasting[id],info=CARDS[id];
-  const left=turns?turnsText(turns):id==='bomb_walk'&&!ready?'next turn':'until used';
-  return {id,art:id,icon:info.icon,name:info.name,badge:turns||'',left,tone:'good',tip:info.text(value)};
+  const [until,does]=info.waiting?.(value)||[];
+  const left=until||(turns?turnsText(turns):id==='bomb_walk'&&!ready?'next turn':'until used');
+  return {id,art:id,icon:info.icon,name:info.name,badge:turns||'',left,tone:'good',tip:does||info.text(value)};
 }
 
 function heroStates(){

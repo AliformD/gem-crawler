@@ -60,9 +60,10 @@ const CARDS={
     text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   war_cry:{hero:'warlord',icon:'📯',name:'War Cry',cost:6,v:[4,5,6,7],kind:'board',
     text:v=>`Turn ${v} random gems red.`,play:v=>paintGems('R',v)},
-  blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[13,17,21,26],kind:'attack',
-    text:v=>`Lose 9 health. Deal ${cardDamage(v)} damage.`,can:()=>player.hp>9,why:'Not enough health',
-    play:v=>{player.hp-=9;deal(v);}},
+  blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[13,17,21,26],kind:'lasting',turns:0,
+    text:v=>`Lose 9 health. Deal ${cardDamage(v)} damage. Your next red match heals half its damage, up to ${bloodReturn(v)}.`,
+    waiting:v=>['next red match',`Heals half its damage, up to ${bloodReturn(v)}.`],
+    can:()=>player.hp>9,why:'Not enough health',play:v=>{player.hp-=9;deal(v);}},
   battle_guard:{hero:'warlord',icon:'🛡️',name:'Battle Guard',cost:6,v:[10,13,16,20],kind:'guard',
     text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
   // ── Sentinel ──
@@ -224,6 +225,7 @@ const CARDS={
     text:()=>'If a hit would beat you, stay alive with 1 health. Works once.'}
 };
 for(const [id,card] of Object.entries(CARDS))card.id=id;
+const bloodReturn=v=>v*2;   // the most health Blood Price can give back
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
 // Cards from an achievement or a boss wait until they are earned. Everything that hands out
