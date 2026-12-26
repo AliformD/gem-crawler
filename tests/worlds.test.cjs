@@ -69,6 +69,26 @@ test('every way up the map offers at least three forks in the road',()=>{
   }
 });
 
+test('campfires show up in the middle of the map, but never too many on one road',()=>{
+  const {run}=expedition();
+  let middle=0,early=0;
+  for(let count=0;count<300;count++){
+    run('generateMap()');
+    const nodes=nodesOf(run);
+    const fires=(node,pick)=>(node.type==='rest'&&node.layer<13?1:0)+
+      (node.edges.length?pick(...node.edges.map(id=>fires(nodes[id],pick))):0);
+    for(const start of nodes.filter(n=>n.layer===0)){
+      const most=fires(start,Math.max);
+      assert.ok(most>=1,'every start can reach a campfire before the last row');
+      assert.ok(most<=2,'no road has more than two before the last row');
+    }
+    const before=nodes.filter(n=>n.type==='rest'&&n.layer<13);
+    early+=before.length;
+    middle+=before.filter(n=>n.layer>=5&&n.layer<=9).length;
+  }
+  assert.ok(middle/early>.7,'most of them are in the middle rows');
+});
+
 test('later worlds and later rows are tougher, and four bosses take turns',()=>{
   const {run}=expedition();
   assert.equal(run('new Set([1,2,3,4].map(n=>bossForWorld(n).id)).size'),4);

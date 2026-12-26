@@ -17,6 +17,36 @@ Goods (food, wood, stone, ore, hides and colored gems) per minute with a full vi
 
 Before, World 1 was the fastest place for the village at every stage. Now the newest world is. The bots spend one minute per run on the map and the village; a faster player gains a little more from old worlds.
 
+## Campfires in the middle of the map
+
+20,000 maps on each side. The row before the boss always has campfires and is not counted here.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Campfires per map | 2.5 | 3.4 |
+| A road picked blindly has no campfire | 40% | 21% |
+| Starts that cannot reach any campfire | 9% | 0% |
+| Most campfires on one road | 4 | 2 |
+
+Campaigns of up to 26 runs, seeds 61 to 68, 71 to 78 and 81 to 84, 240 heroes on each side:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Boss 1, median run | 7 | 7 |
+| Boss 2, median run | 18 | 17 |
+| Beat boss 2 | 210 | 211 |
+| Level at the end of a run | 11.5 | 11.3 |
+| Has ink at an early campfire | 42% | 39% |
+
+One world at a time with fixed upgrades (the daily levels, no village, careful bot), 192 runs per number:
+
+| Won | World 1 | World 2 | World 3 | World 4 | World 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 41% | 18% | 21% | 10% | 13% |
+| After | 37% | 23% | 24% | 10% | 10% |
+
+The differences go both ways and are small enough to be luck, so no enemy or daily level was changed.
+
 ## Is an old world worth farming?
 
 Shards per minute for a strong hero, six heroes, 3 seeds and 3 runs each, every achievement card open. A minute counts 2.5 seconds per move, the animations and one minute per run for the map. "Upgrades" is the level of Strength and Vitality.

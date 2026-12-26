@@ -8,6 +8,8 @@ const MIN_FORKS=3;    // every way up offers at least this many choices of road
 const REST_ROW=13;    // everyone can rest once right before the boss
 const BOSS_ROW=14;
 const FIRST_HARD_ROW=4;
+const MIDDLE_ROWS=[5,9];     // campfires show up most often between these rows
+const MAX_EARLY_FIRES=2;     // on any one road, not counting the row before the boss
 let world=1;
 
 function pickOne(items,roll=chance){
@@ -64,7 +66,8 @@ function drawFairPaths(){
   return rows;
 }
 
-function pickNodeType(row,parentTypes){
+// firesBefore is the most campfires any road to this square has passed.
+function pickNodeType(row,parentTypes,firesBefore){
   if(row===0)return 'basic';
   if(row===REST_ROW)return 'rest';
   const choices=[['basic',45],['mystery',18]];
@@ -72,7 +75,8 @@ function pickNodeType(row,parentTypes){
   if(row>=2)breathers.push(['shop',9]);   // there is no gold to spend before this
   if(row>=FIRST_HARD_ROW){
     breathers.push(['elite',17]);
-    if(row!==REST_ROW-1)breathers.push(['rest',11]);
+    const middle=row>=MIDDLE_ROWS[0]&&row<=MIDDLE_ROWS[1];
+    if(row!==REST_ROW-1&&firesBefore<MAX_EARLY_FIRES)breathers.push(['rest',middle?28:8]);
   }
   // Never offer two elites, two shops or two campsites back to back.
   for(const choice of breathers)if(!parentTypes.has(choice[0]))choices.push(choice);
@@ -84,8 +88,25 @@ function pickNodeType(row,parentTypes){
   return 'basic';
 }
 
+// Every start needs a road with a campfire on it before the last row.
+function everyStartHasFire(nodes){
+  const warm=new Set();
+  for(const node of nodes.slice().reverse()){
+    if(node.layer<REST_ROW&&(node.type==='rest'||node.edges.some(id=>warm.has(id))))warm.add(node.id);
+  }
+  return nodes.every(node=>node.layer>0||warm.has(node.id));
+}
+
 function generateMap(){
+  let nodes;
+  do nodes=drawMap();
+  while(!everyStartHasFire(nodes));
+  mapData={nodes};
+}
+
+function drawMap(){
   const nodes=[];
+  const fires=[];   // by square: the most campfires on any road up to and including it
   function addNode(type,layer,slot){
     const node={id:nodes.length,type,layer,slot,edges:[],completed:false};
     // Show the actual opponent and stats before committing to a path.
@@ -100,14 +121,16 @@ function generateMap(){
   rows.forEach((columns,row)=>{
     for(const column of [...columns.keys()].sort()){
       const parents=nodes.filter(n=>n.layer===row-1&&rows[row-1].get(n.slot).has(column));
-      const type=pickNodeType(row,new Set(parents.map(n=>n.type)));
+      const firesBefore=Math.max(0,...parents.map(n=>fires[n.id]));
+      const type=pickNodeType(row,new Set(parents.map(n=>n.type)),firesBefore);
       const node=addNode(type,row,column);
+      fires[node.id]=firesBefore+(type==='rest'?1:0);
       for(const parent of parents)parent.edges.push(node.id);
     }
   });
   const boss=addNode('boss',BOSS_ROW,Math.floor(MAP_COLUMNS/2));
   for(const node of nodes)if(node.layer===REST_ROW)node.edges.push(boss.id);
-  mapData={nodes};
+  return nodes;
 }
 
 function showMapScreen(){
