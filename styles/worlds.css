@@ -6,7 +6,7 @@
   display:flex;flex-direction:column;align-items:center;
   font-family:inherit;color:inherit;
 }
-#ov-grid .reward-card:disabled {opacity:.57;cursor:not-allowed;transform:none;box-shadow:none}
+#ov-grid .reward-card:disabled {opacity:.75;cursor:not-allowed;transform:none;box-shadow:none}
 #ov-grid .reward-card:focus-visible {outline:2px solid var(--yellow);outline-offset:2px}
 #ov-grid .ri {font-size:1.65rem;margin-bottom:4px}
 #ov-grid .rd {font-size:.94rem}

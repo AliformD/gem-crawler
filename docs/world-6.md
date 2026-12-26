@@ -1,6 +1,6 @@
 # World 6: Thunder Valley
 
-Dinosaurs. Rules are in `src/worlds/world-6.js`, tests in `tests/world-6.test.cjs`. The portraits are described in [enemy-portraits.md](enemy-portraits.md), and `tools/paint_cave_maps.py` makes the map picture.
+Dinosaurs. Rules are in `src/worlds/world-6.js`, tests in `tests/world-6.test.cjs`. The portraits are described in [enemy-portraits.md](enemy-portraits.md), and the map picture in [backgrounds.md](backgrounds.md).
 
 ## Where the ideas come from
 

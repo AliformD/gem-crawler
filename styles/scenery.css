@@ -1,9 +1,11 @@
-/* Amethyst is the resting scene. Keep the menu art separate from the dungeon. */
+/* The mine gate is the resting scene. Keep the menu art separate from the dungeon.
+   Every picture has its landmark in the left third, so --framing keeps that part
+   on narrow screens. See docs/backgrounds.md. */
+:root{--framing:10% center/cover}
 #screen-title{isolation:isolate}
 .cave-previews,#meta-overlay::before{
   position:fixed;inset:0;pointer-events:none;z-index:-1;
   --veil:radial-gradient(ellipse at center,#050819bb 0%,#06091991 40%,#03041312 82%);
-  --framing:center/100% 100%;
   background:var(--veil),url(caves/arcanist.webp) var(--framing) no-repeat;
 }
 .cave-previews [data-cave]{
@@ -16,7 +18,7 @@
 [data-cave=sentinel]{--art:url(caves/sentinel.webp)}
 [data-cave=arcanist]{--art:url(caves/arcanist.webp)}
 [data-cave=merchant]{--art:url(caves/merchant.webp)}
-[data-cave=wildcard]{--art:url(caves/wildcard.webp)}
+[data-cave=wildcard]{--art:url(caves/world-2.webp)}
 [data-cave=templar]{--art:url(caves/templar.webp)}
 #meta-overlay::before{
   content:"";background:var(--veil),var(--art) var(--framing) no-repeat;
@@ -24,7 +26,6 @@
 @media(max-aspect-ratio:1/1){
   .cave-previews,#meta-overlay::before{
     --veil:linear-gradient(#06091a48,#06091ac4 55%,#06091a48);
-    --framing:12% center/cover;
   }
 }
 #screen-title .class-grid+div{color:#fff1cb!important;text-align:center;font-size:.94rem!important}

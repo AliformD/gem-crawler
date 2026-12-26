@@ -12,7 +12,7 @@
 #game-menu{
   margin:auto;width:min(760px,96vw);max-height:94dvh;overflow:auto;
   padding:clamp(14px,3vw,28px);border:1px solid #a38b63;border-radius:20px;
-  color:#e2e6fa;background:linear-gradient(#0c1127b8,#0c1127f2 230px),url(caves/arcanist.webp) top center/cover;
+  color:#e2e6fa;background:linear-gradient(#0c1127b8,#0c1127f2 230px),url(caves/arcanist.webp) 10% top/cover;
   box-shadow:0 25px 90px #000c,inset 0 0 0 5px #101329;
   font:15px/1.45 system-ui;accent-color:#edca86;color-scheme:dark;
 }
