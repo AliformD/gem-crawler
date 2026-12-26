@@ -57,7 +57,7 @@ function twinCells(r,c,size){
 
 addWorld(8,{
   name:'Silent Star',
-  cave:'arcanist',
+  cave:'world-8',
   strength:3.3,
   boss:{
     id:'hollow_star',name:'The Hollow Star',art:'🌑',type:'BOSS',maxHp:340,atk:43,turns:2,gold:150,xp:135,

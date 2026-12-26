@@ -1,4 +1,5 @@
 /* Pictures and looks for World 8. See docs/worlds.md for the line each picture needs. */
+[data-cave=world-8]{--art:url(caves/world-8.webp)}
 [data-enemy=star_tick]{--face:url(foes/star_tick.webp)}
 [data-enemy=glass_drifter]{--face:url(foes/glass_drifter.webp)}
 [data-enemy=moss_pilot]{--face:url(foes/moss_pilot.webp)}
