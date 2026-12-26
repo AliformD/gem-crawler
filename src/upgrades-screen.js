@@ -6,8 +6,8 @@
 // upgrades do and cost lives in state.js.
 const upgradesOverlay=document.getElementById('meta-overlay');
 const HERO_RANKS=[[3000,'Master'],[1000,'Veteran'],[300,'Adept'],[0,'Novice']];
-// Each gem shows the crystals of one cave painting.
-const UPGRADE_CAVES={hp:'sentinel',atk:'warlord',xp:'arcanist',gold:'merchant',mana:'templar',lvlhp:'wildcard'};
+// Where each gem stands in styles/upgrade-gems.webp.
+const UPGRADE_STONES={hp:0,atk:1,xp:2,gold:3,mana:4,lvlhp:5};
 
 function heroTabHtml(id,chosen){
   const open=isHeroUnlocked(id),{name,color}=CLASSES[id];
@@ -44,7 +44,7 @@ function upgradeHtml(upgrade,hero){
   const total=upgrade.desc.replace(/\d+.*/,amount=>parseInt(amount)*level);
   return `<button type="button" class="hero-upgrade${level?' lit':''}" data-upgrade="${upgrade.id}" ${hero.shards<cost?'disabled':''}
     aria-label="${upgrade.name}, level ${level}. ${upgrade.desc}. Costs ${cost} shards">
-    <span class="up-gem" data-cave="${UPGRADE_CAVES[upgrade.id]}"><i>${itemArt(upgrade)}</i><b>${level}</b></span>
+    <span class="up-gem" style="--stone:${UPGRADE_STONES[upgrade.id]}"><i>${itemArt(upgrade)}</i><b>${level}</b></span>
     <span class="up-text"><strong>${upgrade.name}</strong><span>${upgrade.desc}</span>${level?`<small>Now ${total}</small>`:''}</span>
     <span class="up-price">${art('shards')}${cost}</span></button>`;
 }

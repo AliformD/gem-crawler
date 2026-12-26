@@ -1,15 +1,15 @@
+# Monsters and maps that match
+
+- Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
+- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
+- The boss picture on the map no longer covers the campfires below it.
+
 # A new Upgrades screen
 
 - The Upgrades screen has a new look. The hero stands in the middle of their own cave with six cut gems around them. A gem is dull until its first level, then it lights up.
 - Heroes are picked from tabs instead of a dropdown list, which also work with LB and RB on a controller.
 - Each upgrade shows what it adds up to so far. Prices and effects are the same as before.
 - Its code is in `src/upgrades-screen.js` and `styles/upgrades.css`.
-
-# Monsters and maps that match
-
-- Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
-- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
-- The boss picture on the map no longer covers the campfires below it.
 
 # More enemies, and roads that differ
 

@@ -59,7 +59,7 @@
 .up-gem::before{content:"";position:absolute;inset:0;clip-path:var(--cut);background:linear-gradient(135deg,#fff0bd,#c88f2f 26%,#5a3809 52%,#d8a03c 74%,#6b4312)}
 .up-gem i{
   position:absolute;inset:7px;display:grid;place-items:center;clip-path:var(--cut);
-  background:var(--art) 1.5% 7%/560%;filter:saturate(.35) brightness(.5);transition:filter .3s;
+  background:url(upgrade-gems.webp) calc(var(--stone)*20%) 0/600% 100%;filter:saturate(.35) brightness(.5);transition:filter .3s;
 }
 /* The slanted edges of a cut stone, then its flat top. */
 .up-gem i::before{
@@ -68,7 +68,7 @@
 }
 .up-gem i::after{
   content:"";position:absolute;inset:15%;clip-path:var(--cut);
-  background:radial-gradient(circle,#0008 25%,#0000 75%),linear-gradient(135deg,#ffffff4d,#fff0 40% 70%,#0005),var(--art) 1.5% 7%/800%;
+  background:radial-gradient(circle,#0008 25%,#0000 75%),linear-gradient(135deg,#ffffff4d,#fff0 40% 70%,#0005),url(upgrade-gems.webp) calc(var(--stone)*20%) 0/600% 100%;
 }
 .up-gem i .art{position:relative;z-index:1;width:56px;height:56px;fill:#fffaf0;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 7px #000)}
 .lit .up-gem i{filter:saturate(1.15) brightness(1.18)}
