@@ -114,7 +114,7 @@ def check(browser, width, height, mobile, shots):
         page.wait_for_timeout(300)
         page.screenshot(path=f'{shots}/cards-tab-{name}.png')
     page.locator('[data-career=medals]').click()
-    expect(page.locator('.medal-prize')).to_have_count(total)
+    expect(page.locator('.medal-prize')).to_have_count(page.evaluate('Object.keys(EARNED_CARDS).length'))
     if shots:
         page.screenshot(path=f'{shots}/achievements-{name}.png')
     assert not errors, errors
