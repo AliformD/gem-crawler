@@ -7,6 +7,19 @@
 - Chimneys smoke, the smithy's fire flickers and the mill turns, unless reduce motion is on.
 - The pictures come from `tools/paint_village.py` and `tools/paint_faces.py`.
 
+# Shop offers with their own looks
+
+- Relics stand in a stone alcove with a gold rim. Things that get used up come in a leather pouch with a colored bottle. The same looks appear, smaller, on the relics you own and in your bag.
+- The Merchant has a painted portrait and a wide poster on its own row, with the hero's power and cards.
+- Fixed: the Sell Items screen showed the buying price next to the selling price, and refused items you could not afford to buy.
+
+# Cards that look like cards
+
+- Cards for your deck now have a playing card's shape, a metal frame, a painted picture, a name strip and a paper text box. They look the same in your hand, the shop, rewards and the deck screens.
+- The frame shows where a card comes from: black iron for hero cards, then bronze, silver and gold by rarity, and violet for rare drops.
+- Relics, supplies and other offers stay plain panels, and are shorter than the cards beside them.
+- The price sits under a card, not on it.
+
 # The village board shows the real reward
 
 - The reward under a place now changes as soon as workers are put there or taken away. A raised reward turns green.

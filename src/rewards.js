@@ -85,7 +85,7 @@ function spoils(elite=false){
   if(Math.random()<.3)picks[picks.length-1]=cardReward(randomCards(1,[1,1,2])[0],'Add to deck');
   if(Math.random()<.02){
     const relic=shuffle(RELIC_POOL.filter(r=>!relics.some(owned=>owned.id===r.id)))[0];
-    if(relic)picks.push({...relic,tag:'Rare trade',grant:()=>equipRelic(relic)});
+    if(relic)picks.push({...relic,tone:'relic',look:'relic',tag:'Rare trade',grant:()=>equipRelic(relic)});
   }
   return picks;
 }

@@ -95,6 +95,7 @@ function bagButton(id){
   const button=document.createElement('button');
   button.type='button';
   button.className='kit-tile bag-item'+(blocked?' blocked':'');
+  button.dataset.item=id;
   button.dataset.tone='item';
   button.dataset.tip=`${item.name}|${item.desc()}${blocked?` ${blocked}.`:' Click to use.'}`;
   button.setAttribute('aria-label',`${item.name}, ${holding(id)}. ${item.desc()} ${blocked}`);
@@ -128,7 +129,7 @@ function showBagSale(news='Shops buy anything in your bag.'){
   afterDeck=()=>showShopScreen();
   for(const id of [...new Set(bag)]){
     const item=ITEMS[id];
-    const card=offerCard({...item,tone:'supply',desc:item.desc(),tag:`You have ${holding(id)}. Sell 1 for 🪙 ${item.sale}`,gain:{gold:item.sale}});
+    const card=offerCard({...item,cost:0,tone:'supply',look:'pouch',desc:item.desc(),tag:`You have ${holding(id)}. Sell 1 for 🪙 ${item.sale}`,gain:{gold:item.sale}});
     card.onclick=()=>{
       if(overlayMode!=='deck'||!bag.includes(id))return;
       dropItem(id);

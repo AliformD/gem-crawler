@@ -11,12 +11,21 @@ function lastingNote(card){
   return turns?` Lasts ${turns} turns.`:' Lasts until used.';
 }
 
+// The metal of the frame shows where a card comes from: a hero, or how rare it is.
+const cardFrame=({hero,rarity})=>hero?'hero':['','bronze','silver','gold','violet'][rarity];
+function dressCard(tile,card){
+  const info=CARDS[card.id];
+  tile.dataset.kind=info.kind;
+  tile.dataset.frame=cardFrame(info);
+}
+const cardTop=card=>`<span class="card-cost" title="Mana">${cardCost(card)}</span>
+    <span class="card-art" aria-hidden="true">${itemArt(CARDS[card.id])}</span>
+    <span class="card-name">${CARDS[card.id].name}</span>`;
+
 function cardFace(card){
   const info=CARDS[card.id];
-  return `<span class="card-cost" title="Mana">${cardCost(card)}</span>
-    <span class="card-art" aria-hidden="true">${itemArt(info)}</span>
-    <span class="card-name">${info.name}</span>${rankStars(card)}
-    <span class="card-text">${cardText(card)}${lastingNote(card)}</span>
+  return `${cardTop(card)}${rankStars(card)}
+    <span class="card-text"><span>${cardText(card)}${lastingNote(card)}</span></span>
     <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
@@ -66,11 +75,10 @@ function handCard(card){
   const blocked=cardBlocked(card);
   tile.className='hand-card'+(blocked?' blocked':'')+(card.fresh?' dealt':'')+(card===previewedCard?' preview':'');
   card.fresh=false;
-  tile.dataset.kind=info.kind;
+  dressCard(tile,card);
   tile.dataset.card=card.id;
   tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardText(card)}${lastingNote(card)} ${blocked}`);
-  tile.innerHTML=`<span class="card-cost">${cardCost(card)}</span><span class="card-art" aria-hidden="true">${itemArt(info)}</span>
-    <span class="card-name">${info.name}</span>${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
+  tile.innerHTML=`${cardTop(card)}${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
   let touch=false;
