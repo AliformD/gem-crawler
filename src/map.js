@@ -150,7 +150,7 @@ function getNodeTooltip(n){
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foeTip(foe);
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]&&!foe.isBoss?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
 function reachableNodes(){
