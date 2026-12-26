@@ -12,7 +12,7 @@ function lastingNote(card){
 }
 
 // The metal of the frame shows where a card comes from: a hero, or how rare it is.
-const cardFrame=({hero,rarity})=>hero?'hero':['','bronze','silver','gold','violet'][rarity];
+const cardFrame=({hero,boss,rarity})=>hero?'hero':boss?'violet':['','bronze','silver','gold','violet'][rarity];
 function dressCard(tile,card){
   const info=CARDS[card.id];
   tile.dataset.kind=info.kind;
@@ -26,7 +26,7 @@ function cardFace(card){
   const info=CARDS[card.id];
   return `${cardTop(card)}${rankStars(card)}
     <span class="card-text"><span>${cardText(card)}${lastingNote(card)}</span></span>
-    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
+    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
 const HAND_HELP='Cards cost mana. Draw on each enemy attack and your first group of 4 each turn.';

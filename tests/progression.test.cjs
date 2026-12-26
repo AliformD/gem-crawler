@@ -35,7 +35,7 @@ test('beating a boss ends the run, saves the clear and pays a first-time prize',
   const {run}=game();
   const win=`currentNodeId=1;mapData={nodes:[{id:1,type:'boss'}]};
        enemy={name:'Dragon',xp:10,gold:15,maxHp:200};enemyDefeated()`;
-  run(`let world=1;var ended=[];finishRun=(...result)=>ended.push(result);${win}`);
+  run(`let world=1;var ended=[],bossForWorld=()=>({}),dropBossCard=()=>null;finishRun=(...result)=>ended.push(result);${win}`);
   assert.equal(run('gcMeta.bestWorld'),1);
   assert.ok(run('completedNodes.has(1)'));
   assert.equal(run('ended.length'),1);

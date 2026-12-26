@@ -41,6 +41,9 @@ const ART={
   hungry_blade:'relic-blade',young_oak:'oak',tide_pearl:'oyster-pearl',sleeping_book:'black-book',
   blood_ink:'fountain-pen',soul_bread:'sliced-bread',sleepless:'night-sleep',golden_cannon:'cannon',shield_throw:'shield-bounces',
   puppet_strings:'puppet',marked:'human-target',fester:'poison-cloud',old_tricks:'card-exchange',care_package:'cardboard-box-closed',
+  // Cards from bosses
+  dragon_breath:'dragon-breath',golden_scales:'scale-mail',crashing_tide:'wave-strike',coral_armor:'coral',
+  stone_throne:'throne-king',kings_wrath:'sharp-crown',wyrm_fang:'bestial-fangs',bramble_cage:'thorny-tentacle',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',

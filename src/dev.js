@@ -124,6 +124,7 @@ const DEV_ACTIONS=[
   ['⬆️ Level up',()=>{player.xp=player.xpNext;checkLevelUp();}],
   ['🃏 Random card',()=>{deck.push(...randomCards(1));}],
   ['🃏 All achievement cards (deck)',()=>{deck.push(...Object.keys(EARNED_CARDS).map(id=>newCard(id)));}],
+  ['🃏 All boss cards (deck)',()=>{deck.push(...Object.values(CARDS).filter(card=>card.boss).map(({id})=>newCard(id)));}],
   ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
   ['⛺ Village supplies',()=>{const place=camp();for(const good in GOODS)place[good]+=40;for(const color in place.gems)place.gems[color]+=20;}],
   ['👷 New worker',()=>{hire(camp(),newWorker(1));}],

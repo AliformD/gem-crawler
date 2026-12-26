@@ -226,10 +226,11 @@ const CARDS={
 for(const [id,card] of Object.entries(CARDS))card.id=id;
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
-// Cards from an achievement wait until it is done. Everything that hands out
+// Cards from an achievement or a boss wait until they are earned. Everything that hands out
 // random cards asks this one function which cards can appear. The daily run
 // leaves them out, so it is the same for everyone.
-const isCardOpen=({earn})=>!earn||!daily&&(everythingOpen()||careerDone().includes(earn));
+const isCardOpen=card=>!card.earn&&!card.boss
+  ||!daily&&(everythingOpen()||(card.boss?wasDropped(card):careerDone().includes(card.earn)));
 const deckPool=()=>Object.keys(CARDS).filter(id=>{
   const card=CARDS[id];
   return !card.hero&&!card.from&&!card.craft&&isCardOpen(card);
