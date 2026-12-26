@@ -27,7 +27,7 @@ A world with no boss borrows the dragon. Every world needs at least eight normal
 ```js
 addWorld(2,{
   name:'Ashfall Steps',   // the place name on the map
-  cave:'wildcard',        // map picture, a [data-cave=...] rule in css
+  cave:'world-2',         // map picture, a [data-cave=...] rule in css
   strength:2.55,          // how tough, see docs/simulation.md
   boss:{...}, basic:[...], strong:[...],
   cards:{...}, icons:{...}, marks:{...}, covers:{...}, tiles:{...}   // all optional
@@ -105,4 +105,4 @@ Save `styles/foes/<id>.webp` and add this line to your css file. A test checks b
 [data-enemy=hell_hound]{--face:url(foes/hell_hound.webp)}
 ```
 
-`portrait:'witch'` borrows a picture of World 1 until the real one exists. Remove it, and any color filter for that id in your css file, when you add the picture. For a new map picture, save it as `styles/caves/world-2.webp` and add `[data-cave=world-2]{--art:url(caves/world-2.webp)}`, then set `cave:'world-2'`.
+`portrait:'witch'` borrows a picture of World 1 until the real one exists. Remove it, and any color filter for that id in your css file, when you add the picture. For a new map picture, save it as `styles/caves/world-2.webp` and add `[data-cave=world-2]{--art:url(caves/world-2.webp)}`, then set `cave:'world-2'`. What it has to look like is in [backgrounds.md](backgrounds.md).

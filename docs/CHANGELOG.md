@@ -16,6 +16,13 @@
 - The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
 - The boss picture on the map no longer covers the campfires below it.
 
+# New painted backgrounds
+
+- The title screen, the shop and all eight world maps have new paintings that match the monsters. Every world is now a place of its own.
+- Rewards, campfires, mysteries, talents, your cards and the end of a run use them too.
+- On a phone, long place names no longer push the Menu button onto two lines.
+- Choices you can't pick yet are easier to read.
+
 # Shortcuts for the controller and keyboard
 
 - One button or key opens the Village, Upgrades, Run Code or Settings, and closes it again.

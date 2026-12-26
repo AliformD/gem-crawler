@@ -13,8 +13,8 @@
 }
 .overlay::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 75% 65% at 50% 45%,#080a1be8 20%,#080a1ba8 65%,#05071270),
-    var(--art,none) center/cover no-repeat;
+  background:radial-gradient(ellipse 75% 65% at 50% 45%,#080a1be0 20%,#080a1b99 60%,#05071238),
+    var(--art,none) var(--framing) no-repeat;
 }
 .overlay::after{
   content:"";position:fixed;left:50%;top:30%;width:90vmin;aspect-ratio:1;z-index:-1;pointer-events:none;
@@ -22,14 +22,18 @@
   background:radial-gradient(circle,color-mix(in srgb,var(--scene) 24%,transparent),transparent 66%);
   animation:scene-glow 4s ease-in-out infinite alternate;
 }
+/* On a tall screen the text stands in front of the landmark. */
+@media(max-aspect-ratio:1/1){
+  .overlay::before{background:linear-gradient(#080a1b66,#080a1bbd 25%,#080a1bbd 75%,#080a1b66),var(--art,none) var(--framing) no-repeat}
+}
 @keyframes scene-glow{to{opacity:.55;scale:1.08}}
 .overlay[data-scene=reward]{--art:url(caves/warlord.webp);--scene:#ffcf69}
 .overlay[data-scene=shop]{--art:url(caves/merchant.webp);--scene:#ffcf69}
 .overlay[data-scene=rest]{--art:url(caves/warlord.webp);--scene:#ff8a42}
-.overlay[data-scene=mystery]{--art:url(caves/wildcard.webp);--scene:#69b4ff}
+.overlay[data-scene=mystery]{--art:url(caves/arcanist.webp);--scene:#69b4ff}
 .overlay[data-scene=skill]{--art:url(caves/arcanist.webp);--scene:#c98bff}
 .overlay[data-scene=deck]{--art:url(caves/arcanist.webp);--scene:#c98bff}
-.overlay[data-scene=world]{--art:url(caves/templar.webp);--scene:#69b4ff}
+.overlay[data-scene=world]{--art:url(caves/arcanist.webp);--scene:#69b4ff}
 .overlay[data-scene=victory]{--art:url(caves/sentinel.webp);--scene:#ffe28c}
 .overlay[data-scene=death]{--art:url(caves/frost.webp);--scene:#ff5f5f}
 .overlay .ov-title{
@@ -123,7 +127,7 @@
 }
 #ov-grid .reward-card:disabled .offer-tag b{background:#4a4f6a;color:#dfe3f5}
 #ov-grid .world-card{width:min(156px,46%);overflow:hidden}
-.world-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c102466,#0c1024e0 62%),var(--art) center/cover}
+.world-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c102466,#0c1024e0 62%),var(--art) var(--framing)}
 #ov-grid .world-card{background:none;isolation:isolate}
 .world-card .foe-face{width:78px;box-shadow:0 0 0 2px #1a1330,0 0 0 3px #e8bd6b}
 .world-card:disabled .foe-face{filter:brightness(.12)}

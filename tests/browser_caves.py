@@ -3,6 +3,10 @@ from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
 
+# The Wildcard shares the picture of World 2.
+PICTURES = {'wildcard': 'world-2'}
+
+
 def check_cave(locator, name, pseudo=None):
     url = locator.evaluate("""(element, pseudo) => {
         const style = getComputedStyle(element, pseudo);
@@ -50,7 +54,7 @@ with sync_playwright() as pw:
         scene = previews.locator(f'[data-cave="{name}"]')
         card.hover()
         expect(scene).to_have_css("opacity", "1")
-        check_cave(scene, name)
+        check_cave(scene, PICTURES.get(name, name))
         page.mouse.move(1, 1)
         expect(scene).to_have_css("opacity", "0")
         card.focus()
