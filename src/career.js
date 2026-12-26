@@ -201,21 +201,22 @@ function achievementsHtml(save){
         ${have?'<small>Earned</small>':`<div class="medal-bar"><i style="width:${now/item.goal*100}%"></i></div><small>${number(now)} / ${number(item.goal)}</small>`}</div></div>`;
     }).join('')}</div>`).join('');
 }
-// Every card that an achievement opens. Closed ones can be read too.
+// Every card that an achievement or a boss opens. Closed ones can be read too.
 function showEarnedCards(place,save){
   const done=careerDone(save);
-  const cards=Object.values(CARDS).filter(card=>card.earn);
-  const isOpen=card=>done.includes(card.earn);
+  const cards=Object.values(CARDS).filter(card=>card.earn||card.boss);
+  const isOpen=card=>card.boss?wasDropped(card,save):done.includes(card.earn);
   place.innerHTML=`<p class="medal-count">${cards.filter(isOpen).length} of ${cards.length} unlocked</p>`;
   const grid=document.createElement('div');
   grid.className='card-shelf';
   for(const info of [...cards.filter(isOpen),...cards.filter(card=>!isOpen(card))]){
     const medal=allAchievements().find(item=>item.id===info.earn);
+    const [name,goal]=medal?[medal.name,medal.desc]:[foeById(info.boss).name,`Dropped by ${foeById(info.boss).name}`];
     const card=newCard(info.id);
     const tile=document.createElement('div');
     tile.className=isOpen(info)?'':'closed';
     dressCard(tile,card);
-    tile.innerHTML=`<span class="deck-card">${cardFace(card)}</span><p>${isOpen(info)?medal.name:`${art('lock')} ${medal.desc}`}</p>`;
+    tile.innerHTML=`<span class="deck-card">${cardFace(card)}</span><p>${isOpen(info)?name:`${art('lock')} ${goal}`}</p>`;
     grid.append(tile);
   }
   place.append(grid);
