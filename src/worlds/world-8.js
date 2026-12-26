@@ -1,10 +1,232 @@
 'use strict';
 // Aliens and space.
 // See docs/worlds.md for everything a world can hold.
+const SPORE_LIMIT=9;
+const ROCK_LIMIT=6;
+const POD_AGE=3;        // enemy turns until a pod hatches
+const HOLE_BURST=12;    // squares the black hole needs to burst
+
+const countTiles=special=>board.flat().filter(tile=>tile?.special===special).length;
+const holeSquares=()=>Object.keys(squares).filter(key=>squares[key].kind==='black_hole').map(key=>key.split(',').map(Number));
+
+// The black hole takes squares beside the ones it already has, or starts in the middle.
+function growHole(count){
+  let grown=0;
+  for(;grown<count;grown++){
+    const hole=holeSquares();
+    const free=([r,c])=>board[r]?.[c]!==undefined&&!squares[`${r},${c}`];
+    const edge=hole.length?hole.flatMap(([r,c])=>[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]).filter(free)
+      :randomCells(1,(tile,r,c)=>Math.abs(r-ROWS/2+.5)<3&&Math.abs(c-COLS/2+.5)<3&&free([r,c]));
+    if(!edge.length)break;
+    coverSquares('black_hole',[pickOne(edge)]);
+  }
+  return grown;
+}
+
+// Slides four neighboring rows sideways. Whatever leaves on one side comes back
+// on the other. Only slides that make no line count, so no match is ever skipped.
+function slideRows(){
+  const tops=shuffle(Array.from({length:ROWS-3},(_,r)=>r));
+  for(const top of tops)for(const step of shuffle([-3,-2,2,3])){
+    const before=board.map(row=>row.slice());
+    for(let r=top;r<top+4;r++)board[r]=before[r].map((_,c)=>before[r][(c-step+COLS)%COLS]);
+    if(!findMatches().length)return {top,step};
+    board=before;
+  }
+  return null;
+}
+
+// Puts a plain gem on a square without making a line.
+function calmGem(r,c){
+  for(const color of shuffle(MATCH_COLORS)){
+    board[r][c]=color;
+    if(!findMatches().length)return;
+  }
+}
+
+function sameColor(r,c){
+  const color=baseGem(board[r][c]);
+  return board.flatMap((row,y)=>row.flatMap((tile,x)=>baseGem(tile)===color?[[y,x]]:[]));
+}
+// Three columns around the picked gem, `size` rows high.
+function twinCells(r,c,size){
+  const top=Math.min(r,ROWS-size),left=Math.max(0,Math.min(COLS-3,c-1));
+  return Array.from({length:size*3},(_,i)=>[top+Math.floor(i/3),left+i%3]);
+}
+
 addWorld(8,{
   name:'Silent Star',
   cave:'arcanist',
   strength:3.3,
-  basic:[],
-  strong:[]
+  boss:{
+    id:'hollow_star',name:'The Hollow Star',art:'🌑',type:'BOSS',maxHp:340,atk:43,turns:2,gold:150,xp:135,
+    tip:`Opens a black hole that grows every turn and bursts at ${HOLE_BURST} squares. Match gems inside to shrink it. While it is closed, the star takes 50% more damage.`,
+    onStart(){growHole(2);},
+    onTurn(){
+      if(holeSquares().length>=HOLE_BURST){
+        squares={};
+        floatTxt('THE HOLE BURSTS!','#c78bff');
+        hurtPlayer(Math.round(this.atk*1.2),'🌑 The black hole bursts!');
+        if(!transitioning)growHole(2);
+        return;
+      }
+      const angry=this.hp<this.maxHp/2;
+      if(angry&&!this.angry){
+        this.angry=true;
+        addLog(`🌑 ${this.name} cracks open. The black hole grows faster!`,'warn');
+      }
+      growHole(angry?4:3);
+    },
+    hurt(damage){return holeSquares().length?damage:damage*1.5;},
+    status(){
+      const size=holeSquares().length;
+      return !size?'Black hole closed: takes 50% more damage'
+        :size>=HOLE_BURST?'⚠️ Black hole bursts this turn!':`Black hole: ${size} of ${HOLE_BURST} squares`;
+    }
+  },
+  basic:[
+    {id:'star_tick',name:'Star Tick',art:'🕷️',maxHp:120,atk:58,turns:2,gold:10,xp:12,
+     tip:'Drinks your mana every turn. A group of 4 or more shakes it off for a turn.',
+     onTurn(){
+       if(this.loose){this.loose=false;return;}
+       const drunk=Math.min(player.mp,Math.ceil(player.maxMp*.15));
+       if(!drunk)return;
+       player.mp-=drunk;
+       addLog(`🕷️ ${this.name} drinks ${drunk} mana.`,'warn');
+     },
+     onClear({groups}){if(groups.some(({cells})=>cells.length>=4))this.loose=true;},
+     status(){return this.loose?'Shaken off':'Drinks mana this turn';}},
+    {id:'glass_drifter',name:'Glass Drifter',art:'🪼',maxHp:140,atk:52,turns:2,gold:11,xp:13,
+     tip:'Its glass bell takes 40% less damage. A combo of 2 cracks it until its next turn.',
+     onTurn(){this.cracked=false;},
+     onClear(){
+       if(this.cracked||combo<2)return;
+       this.cracked=true;
+       addLog(`🪼 The glass of ${this.name} cracks!`,'shape');
+     },
+     hurt(damage){return this.cracked?damage:damage*.6;},
+     status(){return this.cracked?'Cracked: takes full damage':'Glass bell: takes 40% less damage';}},
+    {id:'moss_pilot',name:'Moss Pilot',art:'🍄',maxHp:180,atk:46,turns:3,gold:11,xp:14,
+     tip:'Puts spores on gems. Every spore hurts you each turn until you clear it.',
+     onStart(){markGems('^',2);},
+     onTurn(){
+       const spores=board.flat().filter(tile=>markOf(tile)?.id==='spore').length;
+       if(spores)hurtPlayer(Math.max(1,Math.round(spores*this.atk*.025)),`🍄 ${spores} spore${spores>1?'s':''} sting you!`);
+       if(!transitioning)markGems('^',Math.min(2,SPORE_LIMIT-spores));
+     }},
+    {id:'pebblekin',name:'Pebblekin',art:'☄️',maxHp:210,atk:42,turns:2,gold:11,xp:14,
+     tip:'Calls floating rocks. Each one makes its attack 10% stronger. Clear a gem beside a rock to break it.',
+     onStart(){placeTiles('drift_rock',2,1);},
+     onTurn(){placeTiles('drift_rock',Math.min(2,ROCK_LIMIT-countTiles('drift_rock')),1);},
+     attack(damage){return damage*(1+.1*countTiles('drift_rock'));}},
+    {id:'hush',name:'Hush',art:'👁️',maxHp:150,atk:55,turns:2,gold:12,xp:15,feedHeal:.008,
+     tip:'Reads the color you clear most. Next turn, clearing that color heals it.',
+     onStart(){this.seen={};},
+     onClear({tally}){for(const color of MATCH_COLORS)this.seen[color]=(this.seen[color]||0)+(tally[color]||0);},
+     onTurn(){
+       const [color,count]=Object.entries(this.seen).sort((a,b)=>b[1]-a[1])[0]||[];
+       this.seen={};
+       this.feedsOn=count?color:'';
+     },
+     status(){return this.feedsOn?`Feeds on ${GEM_ICONS[this.feedsOn]} this turn`:'Listening...';}},
+    {id:'rust_swarm',name:'Rust Swarm',art:'🦟',maxHp:135,atk:44,turns:2,gold:10,xp:13,
+     tip:'Its attack grows 12% every turn. A group of 5 or more scatters the swarm.',
+     onStart(){this.swarm=0;},
+     onTurn(){this.swarm=Math.min(8,this.swarm+1);},
+     attack(damage){return damage*(1+.12*this.swarm);},
+     onClear({groups}){
+       if(!this.swarm||!groups.some(({cells})=>cells.length>=5))return;
+       this.swarm=0;
+       addLog(`🦟 ${this.name} scatters!`,'shape');
+     },
+     status(){return this.swarm?`Swarm: +${this.swarm*12}% attack`:'';}}
+  ],
+  strong:[
+    {id:'star_strider',name:'Star Strider',art:'🛸',type:'Giant',maxHp:440,atk:78,turns:2,gold:30,xp:36,
+     tip:'Every two turns it pulls four rows sideways.',
+     onTurn(){
+       if(this.turnsAlive%2)return;
+       const slide=slideRows();
+       if(!slide)return;
+       addLog(`🛸 ${this.name} pulls four rows to the ${slide.step>0?'right':'left'}.`,'warn');
+       floatTxt(slide.step>0?'PULL ➡':'⬅ PULL','#9fd0ff');
+     },
+     status(){return this.turnsAlive%2?'Pulls four rows this turn':'Pulls four rows in 2 turns';}},
+    {id:'brood_lantern',name:'Brood Lantern',art:'🏮',type:'Hive Mother',maxHp:400,atk:70,turns:2,gold:30,xp:36,
+     tip:`Lays pods that hatch after ${POD_AGE} turns and bite. Clear gems beside a pod twice to break it.`,
+     onStart(){placeTiles('star_pod',2,2);},
+     onTurn(){
+       const ready=[];
+       board.forEach((row,r)=>row.forEach((tile,c)=>{
+         if(tile?.special!=='star_pod')return;
+         tile.age=(tile.age||0)+1;
+         if(tile.age>=POD_AGE)ready.push([r,c]);
+       }));
+       for(const [r,c] of ready)calmGem(r,c);
+       if(ready.length)hurtPlayer(Math.round(ready.length*this.atk*.3),`🏮 ${ready.length} pod${ready.length>1?'s hatch and bite':' hatches and bites'} you!`);
+       if(!transitioning&&this.turnsAlive%2===0)placeTiles('star_pod',2,2);
+     },
+     status(){
+       const ages=board.flat().filter(tile=>tile?.special==='star_pod').map(tile=>tile.age||0);
+       const left=POD_AGE-Math.max(...ages);
+       return !ages.length?'':left===1?'⚠️ Pods hatch this turn!':`Pods hatch in ${left} turns`;
+     }},
+    {id:'echo_twin',name:'Echo Twin',art:'👥',type:'Phantom',maxHp:380,atk:80,turns:2,gold:30,xp:36,
+     tip:'Fades every third turn. While it is faded, it takes half damage.',
+     onTurn(){this.faded=this.turnsAlive%3===2;},
+     hurt(damage){return this.faded?damage/2:damage;},
+     status(){return this.faded?'Faded: takes half damage':this.turnsAlive%3===1?'Fades next turn':'Solid';}},
+    {id:'void_collector',name:'Void Collector',art:'🎭',type:'Thief',maxHp:360,atk:74,turns:2,gold:36,xp:38,
+     tip:'Takes a card from your hand every three turns. Deal enough damage to get it back.',
+     onStart(){this.taken=[];},
+     onTurn(){
+       this.giveBack();
+       if(this.turnsAlive%3!==1||!hand.length||this.taken.length)return;
+       const card=pickOne(hand);
+       hand.splice(hand.indexOf(card),1);
+       this.taken=[card];
+       this.owed=Math.max(0,this.hp-Math.round(this.maxHp*.12));
+       addLog(`🎭 ${this.name} takes ${CARDS[card.id].name}!`,'warn');
+       renderHand();
+     },
+     onMove(){this.giveBack();},
+     // The card goes back to the hand, or onto the deck when the hand is full.
+     giveBack(){
+       if(!this.taken.length||this.hp>this.owed)return;
+       const card=this.taken.pop();
+       (hand.length<handLimit()?hand:drawPile).push(card);
+       addLog(`🎭 ${this.name} drops ${CARDS[card.id].name}.`,'shape');
+       renderHand();
+     },
+     status(){return this.taken.length?`Holds ${CARDS[this.taken[0].id].name}: deal ${Math.max(1,this.hp-this.owed)} damage`:'';}}
+  ],
+  cards:{
+    pocket_star:{boss:'hollow_star',rarity:3,icon:'🌟',name:'Pocket Star',cost:15,v:[1,1.2,1.5,1.9],kind:'board',
+      aim:{hint:'Pick a gem.',fits:gem=>isColored(gem),why:'Pick a colored gem.',area:sameColor,choices:[['🌟','Swallow',0]]},
+      text:v=>`Pick a gem. Swallow every gem of its color. Deal ${v} damage for each.`,
+      play:async(v,card,{r,c})=>{
+        const cells=sameColor(r,c);
+        for(const [y,x] of cells)board[y][x]=null;
+        cardEffect('smash',{cells});
+        deal(v*cells.length);
+        if(enemy.hp>0)await settleAfterPower();
+      }},
+    twin_stars:{boss:'hollow_star',rarity:3,icon:'✨',name:'Twin Stars',cost:12,v:[2,3,4,5],kind:'board',
+      aim:{hint:'Pick a gem.',fits:gem=>isColored(gem),why:'Pick a colored gem.',area:twinCells,choices:[['✨','Copy',0]]},
+      text:v=>`Pick a gem. In ${v} rows, the gems left and right of its column become copies of the gem between them.`,
+      play:async(v,card,{r,c})=>{
+        const cells=twinCells(r,c,v);
+        const middle=cells[0][1]+1;
+        for(const [y,x] of cells)if(x!==middle&&isColored(board[y][middle])&&canSlide([y,x]))board[y][x]=baseGem(board[y][middle]);
+        cardEffect('paint',{cells,color:baseGem(board[r][c])});
+        await settleAfterPower();
+      }}
+  },
+  icons:{pocket_star:'black-hole-bolas',twin_stars:'star-swirl'},
+  marks:{'^':{id:'spore',icon:''}},
+  covers:{black_hole:{held:true}},
+  tiles:{
+    drift_rock:{icon:'☄️',name:'Floating rock',tip:'<b>Floating rock</b>Clear a gem beside it to break it.'},
+    star_pod:{icon:'🥚',name:'Pod',tip:'<b>Pod</b>Clear gems beside it twice to break it, before it hatches.'}
+  }
 });
