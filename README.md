@@ -74,6 +74,7 @@ node --test tests/*.test.cjs
 python tests/browser_smoke.py
 python tests/browser_caves.py
 python tests/browser_deadboard.py
+python tests/browser_foe_effects.py
 python tests/browser_hud.py
 python tests/browser_run.py
 python tests/browser_saves.py
