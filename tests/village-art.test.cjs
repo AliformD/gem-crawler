@@ -11,8 +11,8 @@ const camp=read('src/camp.js');
 const lands=eval(camp.match(/const LANDS=(\[.*?\])/)[1]),farLands=eval(camp.match(/const FAR_LANDS=(\[.*?\])/)[1]);
 const levels=Object.fromEntries([...camp.matchAll(/^  (\w+):\{name:.*?levels:\[([\s\S]*?)\]\}/gm)].map(([,id,list])=>[id,list.match(/\{text:/g).length]));
 const names=eval(camp.match(/const WORKER_NAMES=(\[.*?\])/)[1]);
-const game=new Function('WORKER_NAMES','LANDS','BOARD_PLACES','buildingLevel','matchMedia',read('src/village-art.js')+';return {landBoard,villageBoard,faceArt}')(
-  names,lands,lands.length+farLands.length,id=>levels[id],()=>({matches:false}));
+const game=new Function('WORKER_NAMES','LANDS','BOARD_PLACES','matchMedia',read('src/village-art.js')+';return {landBoard,villageBoard,faceArt}')(
+  names,lands,lands.length+farLands.length,()=>({matches:false}));
 
 test('every picture on every board is in the stylesheet and on disk',()=>{
   const used=new Set();
@@ -20,7 +20,9 @@ test('every picture on every board is in the stylesheet and on disk',()=>{
   assert.equal(Object.keys(levels).length,10);
   for(const shape of ['wide','tall'])for(let level=0;level<=5;level++){
     const built=Object.fromEntries(Object.entries(levels).map(([id,most])=>[id,Math.min(level,most)]));
-    const place={seed:level,lands:[...lands,...farLands],built};
+    // The other buildings stand on each other's plots.
+    const others=Object.keys(levels).slice(1),plots={hall:'hall',...Object.fromEntries(others.map((id,at)=>[id,others[(at+level)%others.length]]))};
+    const place={seed:level,lands:[...lands,...farLands],built:level?built:{hall:1},plots:level?plots:{hall:'hall'}};
     for(const far of [false,true])collect(game.landBoard(place,shape,far));
     collect(game.villageBoard(place,shape,{hall:'build'}));
   }

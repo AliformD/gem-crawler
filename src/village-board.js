@@ -3,7 +3,7 @@
 //  VILLAGE: THE BOARD
 // ═══════════════════════════════════════════════════════
 // Workers are dragged onto a spot, or tapped first and then sent.
-let campView='land',campWorker=null,campPick=null,campForget=null;
+let campView='land',campWorker=null,campPick=null,campForget=null,campMoving=null;
 const campBox=document.getElementById('camp-menu');
 const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key in CAMP_COLORS?`${CAMP_COLORS[key]} gems`:GOODS[key].toLowerCase();
@@ -69,13 +69,24 @@ function spotHtml(post,layout,out=[]){
     <span class="medal">${spotArt(post)}${lock}${soon}${danger}</span><strong>${rules.name}</strong>
     <span class="chips">${chips}</span>${out.length?`<span class="crews">${seatsHtml(post,rules)}<span class="outs">${awayHtml(out)}</span></span>`:seatsHtml(post,rules)}${clockHtml(post)}</button>`;
 }
-function lotHtml(id,layout){
-  const [x,y]=layout.lots[id],site=camp().sites[id],level=buildingLevel(id);
+// An empty plot is picked as "plot:" and its name.
+const pickedPlot=()=>campPick?.startsWith('plot:')?campPick.slice(5):null;
+const unplaced=()=>Object.keys(BUILDINGS).filter(id=>!camp().plots[id]);
+const farmGrows=()=>`<span class="chip">${stockArt('food')}+${FARM_GROWS[buildingLevel('farm')]}</span>`;
+function plotHtml(plot,layout){
+  const [x,y]=layout.lots[plot],id=buildingOn(plot),target=campMoving&&id!==campMoving&&plot!=='hall';
+  if(id)return lotHtml(id,x,y,layout,target);
+  const key='plot:'+plot,ready=unplaced().some(other=>canPay(buildPrice(other)));
+  return `<button type="button" class="lot-label empty${target?' target':''}${campPick===key?' picked':''}${ready&&!campMoving?' ready':''}" data-post="${key}" style="${spotAt(x,y+16,layout)}">
+    <strong>${campMoving?'Move here':'Build'}</strong></button>`;
+}
+function lotHtml(id,x,y,layout,target){
+  const site=camp().sites[id],level=buildingLevel(id);
   const next=buildPrice(id);
   const rules=site&&postRules(site);
-  return `<button type="button" class="lot-label${level?'':' empty'}${campPick===id?' picked':''}${!site&&next&&canPay(next)?' ready':''}" data-post="${id}" style="${spotAt(x,y+16,layout)}" aria-label="${BUILDINGS[id].name}">
+  return `<button type="button" class="lot-label${level?'':' empty'}${target?' target':''}${campMoving===id||campPick===id?' picked':''}${!campMoving&&!site&&next&&canPay(next)?' ready':''}" data-post="${id}" style="${spotAt(x,y+16,layout)}" aria-label="${BUILDINGS[id].name}">
     <strong>${BUILDINGS[id].name}${level>1?` <em>${'I'.repeat(level)}</em>`:''}</strong>
-    ${level?'':`<span class="chips">${priceTag(next)}</span>`}${site?seatsHtml(site,rules)+clockHtml(site):''}</button>`;
+    ${id==='farm'&&level?farmGrows():''}${site?seatsHtml(site,rules)+clockHtml(site):''}</button>`;
 }
 
 // ── THE CARD FOR WHAT IS PICKED ──────────────────────
@@ -125,10 +136,21 @@ function saleHtml(keys){
     const gold=inStock(key)*SALE[key in CAMP_COLORS?'gems':key];
     return `<button type="button" data-sell="${key}" ${gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
 }
+// Everything that can still be built, for the plot that was picked.
+function plotInfo(plot){
+  const worker=freeWorker(chosenWorker())?chosenWorker():null;
+  const post=id=>({key:id,order:'build',level:1,crew:[],left:0});
+  const [any]=unplaced(),rules=postRules(post(any));
+  return `<h3>${art('sk_building')} Build here</h3>${planFacts(postPlan(post(any),worker?[worker]:[]),rules)}${skillFacts(rules)}`+unplaced().map(id=>{
+    const price=buildPrice(id),problem=!canPay(price)?'Not enough goods':worker&&placeProblem(worker,post(id));
+    return `<div class="order plan"><i class="plan-art paint-${id}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
+      ${sendButton(worker,problem,`data-build="${id}" data-plot="${plot}"`,'Start with')}</div>`;}).join('');
+}
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
   const worker=freeWorker(chosenWorker())?chosenWorker():null;
   let html=`<h3>${art(id)} ${name}</h3>${level?`<p>${levels[level-1].text}</p>`:''}`;
+  if(id==='farm'&&level)html+=`<p class="pay">${farmGrows()} food every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}</p>`;
   if(site){
     const rules=postRules(site),crew=site.crew.map(workerById),names=crew.map(({name})=>name).join(' and ');
     html+=`<p class="now"><b>${rules.name}</b> · ${names}${site.left?` · ${rowsText(site.left)} left`:''}</p>`;
@@ -147,6 +169,7 @@ function lotInfo(id){
   }
   if(level&&id==='prospector')html+=saleHtml(Object.keys(CAMP_COLORS));
   if(level&&id==='market')html+=saleHtml(Object.keys(GOODS));
+  if(id!=='hall')html+=`<button type="button" class="move" data-move="${id}">Move this building</button>`;
   return html;
 }
 
@@ -165,7 +188,7 @@ function renderCamp(){
   for(const button of campBox.querySelectorAll('[data-view]'))button.setAttribute('aria-selected',String(button.dataset.view===campView));
   const working=Object.fromEntries(Object.values(place.sites).map(site=>[site.key,site.order]));
   // The painting only changes with the land or the buildings.
-  const board=campPart('board'),look=JSON.stringify([campView,name,place.seed,place.lands,place.built,working]);
+  const board=campPart('board'),look=JSON.stringify([campView,name,place.seed,place.lands,place.built,place.plots,working]);
   if(look!==drawnBoard){
     drawnBoard=look;
     board.dataset.shape=name;
@@ -175,19 +198,20 @@ function renderCamp(){
   const [vx,vy]=layout.village;
   campPart('spots').innerHTML=wild
     ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.filter(post=>!post.steady||!post.left).map(post=>spotHtml(post,layout,post.steady?here.filter(other=>other.steady&&other.left&&other.slot===post.slot):[])).join('')
-    :Object.keys(BUILDINGS).map(id=>lotHtml(id,layout)).join('');
+    :PLOTS.map(plot=>plotHtml(plot,layout)).join('')+(campMoving?`<p class="moving">Where should the ${BUILDINGS[campMoving].name} go? <button type="button" data-stay>Cancel</button></p>`:'');
   const post=wild?here.find(spot=>spot.key===campPick):null;
-  const info=post?spotInfo(post):BUILDINGS[campPick]&&campView==='village'?lotInfo(campPick):'';
+  const plot=pickedPlot();
+  const info=post?spotInfo(post):campView!=='village'||campMoving?'':plot?plotInfo(plot):BUILDINGS[campPick]?lotInfo(campPick):'';
   campPart('info').hidden=!info;
   // Keep the card away from what it describes.
-  const [pickX]=post?layout.places[post.slot]:layout.lots[campPick]||[0];
+  const [pickX]=post?layout.places[post.slot]:layout.lots[plot||place.plots[campPick]]||[0];
   campPart('info').classList.toggle('left',pickX>layout.w/2);
   campPart('info').innerHTML=info&&`<button type="button" class="close" data-close aria-label="Close">×</button>${info}`;
   campPart('crew').innerHTML=`<h3>Workers <small>${place.workers.length} / ${workerRoom()}</small></h3><div class="crew-list">${place.workers.map(workerCard).join('')}</div>`;
   campPart('news').innerHTML=campNews.map(line=>`<li>${line}</li>`).join('');
 }
 function showCamp(){
-  campPick=null;
+  campPick=campMoving=null;
   renderCamp();
   if(!campBox.open)campBox.showModal();
 }
@@ -210,12 +234,21 @@ campBox.onclick=event=>{
   const button=event.target.closest('button');
   if(!button||button.disabled)return;
   hideTip();
-  const {view,choose,back,dismiss,post,send,order,build,train,sell,close}=button.dataset;
+  const {view,choose,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay}=button.dataset;
   const worker=chosenWorker();
   let done=true,sound='guard';
-  if(view){campView=view;campPick=null;campNews=[];sound='click';}
+  if(view){campView=view;campPick=campMoving=null;campNews=[];sound='click';}
   else if(choose){campWorker=campWorker===Number(choose)&&!campPick?null:Number(choose);sound='click';}
   else if(close!==undefined){campPick=null;sound='click';}
+  else if(move){campMoving=move;campPick=null;campNews=[];sound='click';}
+  else if(stay!==undefined){campMoving=null;sound='click';}
+  else if(post&&campMoving){
+    // Pressing the building itself again leaves it where it is.
+    const target=post.startsWith('plot:')?post.slice(5):camp().plots[post];
+    if(post==='hall')return;
+    done=moveBuilding(campMoving,target);
+    campMoving=null;
+  }
   else if(post){campPick=campPick===post?null:post;sound='click';}
   else if(back){done=takeBack(Number(back));sound='click';}
   else if(dismiss){
@@ -224,21 +257,21 @@ campBox.onclick=event=>{
     return;
   }
   else if(send)done=placeWorker(worker.id,send);
-  else if(build)done=startBuilding(build,worker.id);
+  else if(build)done=startBuilding(build,worker.id,plot);
   else if(order)done=startWork(ORDERS[order].at,order,worker.id);
   else if(train)done=startTraining(worker.id,train,campForget);
   else if(sell){done=sellStock(sell,inStock(sell));sound='gold';}
   else return;
   if(done&&(send||build||order||train)){
     campWorker=camp().workers.find(freeWorker)?.id??campWorker;
-    if(send)campPick=null;
+    if(send||plot)campPick=null;
   }
   campChanged(done&&sound);
 };
 campBox.addEventListener('change',event=>{
   if(event.target.matches('[data-forget]'))campForget=event.target.value;
 });
-campBox.addEventListener('cancel',event=>{event.preventDefault();if(campPick){campPick=null;renderCamp();}else closeCamp();});
+campBox.addEventListener('cancel',event=>{event.preventDefault();if(campPick||campMoving){campPick=campMoving=null;renderCamp();}else closeCamp();});
 
 // ── DRAGGING ─────────────────────────────────────────
 let campDrag=null;
@@ -253,6 +286,7 @@ function dropWorker(id,target){
   // A building without work: start the only thing it can do, or show the choices.
   campWorker=id;
   campPick=key;
+  if(pickedPlot())return false;
   const simple={farm:'farm',lodge:'rest'}[key];
   if(!buildingLevel(key))return startBuilding(key,id);
   return simple?startWork(key,simple,id):false;

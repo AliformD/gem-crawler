@@ -82,8 +82,8 @@ const BUILDINGS={
     {text:'Room for 10 workers. The Far Wilds open.',wood:40,stone:36,ore:8},
     {text:'Room for 12 workers. The Far Wilds grow.',wood:60,stone:50,ore:20}]},
   farm:{name:'Farm',levels:[
-    {text:'Grow food here.',wood:8},
-    {text:'Room for a second farmer, and bigger harvests.',wood:16,stone:8}]},
+    {text:'Food grows here, even without a farmer.',wood:8},
+    {text:'More food grows. Room for a second farmer, and bigger harvests.',wood:16,stone:8}]},
   lodge:{name:'Hearth Inn',levels:[
     {text:'2 beds. Guests recover 3 energy per row.',wood:12,stone:4},
     {text:'4 beds. Guests recover 4 energy per row.',wood:22,stone:12}]},
@@ -98,10 +98,14 @@ const BUILDINGS={
     {text:'Write cards and brew Arcane Ink.',wood:10,stone:12},
     {text:'Cards written here start at rank 2.',wood:20,stone:22}]},
   infirmary:{name:'Healer\'s House',levels:[
-    {text:'Hurt workers heal twice as fast. A healer speeds it up more.',wood:10,stone:8}]},
+    {text:'Workers get hurt less often and heal twice as fast. A healer speeds it up more.',wood:10,stone:8}]},
   yard:{name:'Training Yard',levels:[{text:'Teach a worker a new skill. It takes a lot of time and food.',wood:18,stone:14}]},
   market:{name:'Market',levels:[{text:'Sell goods for gold. More workers look for a job in shops.',wood:12,stone:10}]}
 };
+// Every plot is named after the building that stood there before players could
+// choose, and the ground pictures lead a road to each. The hall never moves.
+const PLOTS=Object.keys(BUILDINGS);
+const FARM_GROWS=[0,1,2];        // food per step without any worker
 const BUILD_ENERGY=2;
 const BOOST_LIMIT=2,GEAR_LIMIT=2;
 const BOOST_PRICE=8;             // times the level being bought
@@ -111,7 +115,7 @@ const SALE={gems:3,wood:2,stone:2,food:2,ore:3,hides:3};
 const TRAIN_COST={food:12,wood:10,stone:10};
 // Work inside a building. `at` is the building and `level` the level it needs.
 const ORDERS={
-  farm:{at:'farm',name:'Work the fields',skill:'farming',rows:2,energy:1,pay:()=>[{kind:'food',amount:5+buildingLevel('farm')}]},
+  farm:{at:'farm',name:'Work the fields',skill:'farming',rows:2,energy:1,pay:()=>[{kind:'food',amount:6+2*buildingLevel('farm')}]},
   rest:{at:'lodge',name:'Rest at the inn',stay:true,energy:0},
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
   tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
@@ -161,6 +165,8 @@ function openCamp(){
   else if(profile.camp.v!==2)profile.camp=updateCamp(profile.camp);
   // Villages saved before the Far Wilds only know the near land.
   if(profile.camp.lands.length<BOARD_PLACES)profile.camp.lands.push(...shuffle(FAR_LANDS));
+  // Villages from before the free plots keep every building where it stood.
+  if(!profile.camp.plots)profile.camp.plots=Object.fromEntries([...Object.keys(profile.camp.built),...Object.keys(profile.camp.sites)].map(id=>[id,id]));
   fillSpots(profile.camp);
   return profile.camp;
 }
@@ -228,9 +234,9 @@ function postPlan(post,crew){
   const rules=postRules(post);
   const rank=bestRank(crew,rules.skill);
   const levels=crew.reduce((sum,worker)=>sum+worker.level-1,0)/(crew.length||1);
-  const wild=!!post.type;
+  const wild=!!post.type,gathering=wild||post.order==='farm';
   // Everyone knowing the work pays extra, more for each pair of hands.
-  const team=wild&&crew.length>1&&crew.every(worker=>worker.skills[rules.skill])?.2*(crew.length-1):0;
+  const team=gathering&&crew.length>1&&crew.every(worker=>worker.skills[rules.skill])?.2*(crew.length-1):0;
   const share=1+SKILL_SHARE[rank]+.2*Math.max(0,crew.length-rules.need)+team+levels*.05;
   const faster=wild?(crew.some(worker=>worker.skills.scouting)?1:0)+(post.type==='village'?rank:0):post.order==='build'?rank+Math.max(0,crew.length-1):0;
   // Friends watch each other's backs.
@@ -280,7 +286,10 @@ function takeBack(id){
   if(!post.crew.length){
     for(const [key,amount] of Object.entries(post.paid||{}))addStock(key,amount);
     delete post.paid;
-    if(!post.type)delete profile.camp.sites[post.key];
+    if(!post.type){
+      delete profile.camp.sites[post.key];
+      if(!buildingLevel(post.key))delete profile.camp.plots[post.key];
+    }
   }
   return true;
 }
@@ -314,7 +323,24 @@ function startWork(at,orderId,workerId,extra={}){
   place.sites[at]=post;
   return placeWorker(workerId,at);
 }
-const startBuilding=(at,workerId)=>buildPrice(at)?startWork(at,'build',workerId,{level:buildingLevel(at)+1}):false;
+// ── PLOTS ────────────────────────────────────────────
+// A building takes its plot when the work on it begins.
+const buildingOn=plot=>Object.keys(camp().plots).find(id=>camp().plots[id]===plot);
+const freePlots=()=>PLOTS.filter(plot=>!buildingOn(plot));
+function startBuilding(at,workerId,plot=camp().plots[at]||(buildingOn(at)?freePlots()[0]:at)){
+  if(!buildPrice(at)||![undefined,at].includes(buildingOn(plot)))return false;
+  if(!startWork(at,'build',workerId,{level:buildingLevel(at)+1}))return false;
+  camp().plots[at]??=plot;
+  return true;
+}
+// Two buildings trade places when the plot is taken.
+function moveBuilding(id,plot){
+  const {plots}=camp(),other=buildingOn(plot);
+  if(!plots[id]||!PLOTS.includes(plot)||[id,plot,other].includes('hall')||other===id)return false;
+  if(other)plots[other]=plots[id];
+  plots[id]=plot;
+  return true;
+}
 function startTraining(workerId,skill,forget=null){
   const worker=workerById(workerId);
   if(!worker||(worker.skills[skill]||0)>=TOP_RANK)return false;
@@ -494,6 +520,7 @@ function campStep(){
     post.worth=(post.worth??(post.rows-post.left)*runShardPay)+runShardPay;
     if(--post.left<=0)finishPost(post,news);
   }
+  place.food+=FARM_GROWS[buildingLevel('farm')];
   recover(place,working,news);
   // Free spots move on after a while, so the best rewards come and go.
   place.spots=place.spots.filter(spot=>spot.steady||spot.crew.length||--spot.stay>0);

@@ -296,3 +296,45 @@ test('rows left over from an old world count in the next run, but give no free s
   run(`mapData={nodes:[]};world=5;passRow()`);
   assert.equal(run(`[postByKey('forest').left,camp().passed].join()`),'1,0');
 });
+
+test('a farm feeds the village without a worker and beats the free places with one',()=>{
+  const {run}=fixture();
+  run(board+`camp().food=0;workerById(1).skills={};steps(3)`);
+  assert.equal(run('camp().food'),0);
+  run(`camp().built.farm=1;steps(3)`);
+  assert.equal(run('camp().food'),3);
+  run(`camp().built.farm=2;steps(3)`);
+  assert.equal(run('camp().food'),9);
+  // Food per trip on average, for one worker without the skill.
+  const trip=run(`const worker=workerById(1),farmTrip=level=>{camp().built.farm=level;
+      return postPlan({key:'farm',order:'farm',crew:[]},[worker]).gains[0].amount;};
+    const landTrip=id=>JOB_TYPES[id].pay[0].slice(1).reduce((a,b)=>a+b)/2;
+    ({one:farmTrip(1),two:farmTrip(2),wheat:landTrip('meadow'),lake:landTrip('lake')})`);
+  assert.ok(trip.one>trip.wheat&&trip.one+2>trip.lake,'level 1 with what grows in two steps');
+  assert.ok(trip.two>trip.lake,'level 2 even on its own');
+});
+
+test('buildings go where the player wants and can trade places',()=>{
+  const {run}=fixture();
+  run(board+`add();Object.assign(camp(),{wood:90,stone:90});for(const w of camp().workers)w.energy=9`);
+  assert.equal(run(`startBuilding('market',1,'farm')`),true);
+  assert.equal(run(`[buildingOn('farm'),freePlots().includes('farm'),freePlots().includes('market')].join()`),'market,false,true');
+  assert.equal(run(`startBuilding('farm',2,'farm')`),false,'the plot is taken');
+  assert.equal(run(`startBuilding('farm',2,'hall')`),false);
+  run('takeBack(1)');
+  assert.equal(run(`[camp().plots.market===undefined,camp().wood,freePlots().length].join()`),'true,90,9','calling the builder back frees the plot');
+  run(`startBuilding('market',1,'farm');steps(2);workerById(1).energy=9;startBuilding('farm',1)`);
+  assert.equal(run(`[buildingLevel('market'),camp().plots.market].join()`),'1,farm');
+  const farm=run('camp().plots.farm');
+  assert.notEqual(farm,'farm','without a choice it takes a free plot');
+  assert.equal(run(`moveBuilding('market',camp().plots.farm)`),true,'also while the other one is being built');
+  assert.equal(run('[camp().plots.market,camp().plots.farm].join()'),farm+',farm');
+  assert.equal(run(`moveBuilding('market','yard')&&camp().plots.market`),'yard');
+  assert.equal(run(`[moveBuilding('market','hall'),moveBuilding('hall','lodge'),moveBuilding('market','yard'),moveBuilding('smithy','lodge')].join()`),'false,false,false,false');
+});
+
+test('an older village keeps its buildings where they stood',()=>{
+  const {run}=fixture();
+  run(board+`Object.assign(camp(),{wood:90,stone:90});camp().built.yard=1;camp().built.farm=2;startBuilding('smithy',1);delete camp().plots;profile.camp=JSON.parse(JSON.stringify(profile.camp))`);
+  assert.equal(run('Object.entries(camp().plots).map(pair=>pair.join(":")).sort().join()'),'farm:farm,hall:hall,smithy:smithy,yard:yard');
+});

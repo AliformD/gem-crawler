@@ -47,8 +47,8 @@ const groundArt=(name,region,inside)=>`<div class="board-art ground-${name}-${re
 // The village seen from the wilds, with every building that stands.
 function villageMini(place,layout){
   const [vx,vy]=layout.village,zoom=layout.zoom;
-  const spots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150]};
-  return Object.entries(spots).filter(([id])=>place.built[id]).sort((a,b)=>a[1][1]-b[1][1])
+  const plots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150]};
+  return Object.keys(place.built).map(id=>[id,plots[place.plots[id]]]).sort((a,b)=>a[1][1]-b[1][1])
     .map(([id,[x,y]])=>buildingArt(id,place.built[id],vx+x*zoom,vy+22+y*zoom,layout,zoom)).join('');
 }
 // The near land holds the first places of a layout, the Far Wilds the rest.
@@ -65,8 +65,9 @@ function landBoard(place,name,far=false){
 }
 function villageBoard(place,name,working){
   const layout=BOARD_LAYOUTS[name];
-  const lots=Object.entries(layout.lots).sort((a,b)=>a[1][1]-b[1][1]).map(([id,[x,y]])=>
-    `<div class="lot${place.built[id]?'':' empty'}" data-lot="${id}">${buildingArt(id,buildingLevel(id),x,y,layout,1.08)}${working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x,y,layout,1.08):''}</div>`).join('');
+  const lots=Object.entries(layout.lots).sort((a,b)=>a[1][1]-b[1][1]).map(([plot,[x,y]])=>{
+    const id=Object.keys(place.plots).find(key=>place.plots[key]===plot),level=place.built[id]||0;
+    return `<div class="lot${level?'':' empty'}">${buildingArt(id,level,x,y,layout,1.08)}${working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x,y,layout,1.08):''}</div>`;}).join('');
   return groundArt(name,'village',lots);
 }
 
