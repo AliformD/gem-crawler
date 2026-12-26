@@ -1,6 +1,8 @@
 // Test bots that play the real game scripts: cards, powers, stops, talents and shard upgrades.
 // Usage: node tools/simulate.cjs '{"mode":"campaign","seeds":[1,2],"max":30,"stop":2}'
 //   mode "campaign" buys upgrades between runs and stops after beating world `stop`.
+//   "tricks":true lets the bot use Recolor, Inject and Extended Swap, and value each hero's own color. Older tables in docs/simulation.md did not.
+//   "audit":true adds where damage, health and shield came from in every fight.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -71,6 +73,58 @@ async function play(seed, cls, o) {
   Object.assign(hero.upg, o.upg || {});
   if (o.world) hero.bestWorld = o.best ?? o.world - 1;
   const smart = o.policy !== 'largest';
+  // Notes for "audit". Each source is the color, card or talent that caused it.
+  let source = 'other',
+    notes;
+  const freshNotes = () => (notes = { damage: {}, heal: {}, shield: {}, cleared: {}, redOnBoard: 0 });
+  const note = (list, amount, key = source) => amount > 0 && (notes[list][key] = (notes[list][key] || 0) + amount);
+  freshNotes();
+  if (o.audit) {
+    const from = (key, run) => (...args) => {
+      const old = source;
+      source = key;
+      const [shield] = [pShield];
+      try {
+        return run(...args);
+      } finally {
+        if (key === 'green') note('shield', pShield - shield);
+        source = old;
+      }
+    };
+    applyRedGems = from('red', applyRedGems);
+    applyBlueGems = from('blue', applyBlueGems);
+    applyGreenGems = from('green', applyGreenGems);
+    applyYellowGems = from('yellow', applyYellowGems);
+    applyPurpleGems = from('purple', applyPurpleGems);
+    const hit = dealEnemyDmg;
+    dealEnemyDmg = (amount) => {
+      const before = enemy.hp + enemy.eShield;
+      hit(amount);
+      note('damage', before - enemy.hp - enemy.eShield);
+    };
+    const healed = countHeal;
+    countHeal = (before) => {
+      healed(before);
+      note('heal', player.hp - before);
+    };
+    const shielded = talentShield;
+    talentShield = (amount) => {
+      const before = pShield;
+      shielded(amount);
+      if (source !== 'green') note('shield', pShield - before);
+    };
+    const play1 = playCard;
+    playCard = async (...args) => {
+      source = 'cards';
+      await play1(...args);
+      source = 'other';
+    };
+    const cleared = noteCleared;
+    noteCleared = (tally) => {
+      cleared(tally);
+      for (const color of 'RBGYPWN') note('cleared', tally[color], color);
+    };
+  }
   const w = (t) => {
     if (!smart) return 1;
     const tgt = enemy.mageShield && !enemy.mageShieldOpen ? enemy.mageShieldColor : 'R';
@@ -81,6 +135,8 @@ async function play(seed, cls, o) {
           ? 1.4
           : cls === 'sentinel' && t === 'G'
             ? 0.6
+            : o.tricks && cls === 'arcanist' && t === 'P'
+              ? 1.5
             : cls === 'arcanist' && t === 'B'
               ? 0.6
               : 0;
@@ -139,10 +195,9 @@ async function play(seed, cls, o) {
     return [s, len];
   }
   const mvb = (t) => typeof t === 'string' && t !== 'S' && t !== 'K';
-  function choose() {
+  function choose(range = getSwapRange()) {
     let top = 0,
       mv;
-    const range = getSwapRange();
     const steps = [];
     for (let dr = 0; dr <= range; dr++)
       for (let dc = -range; dc <= range; dc++) if (dr || dc > 0) steps.push([dr, dc]);
@@ -172,6 +227,25 @@ async function play(seed, cls, o) {
         }
       }
     return mv;
+  }
+  // Recolor and Inject: paint the gem that makes the best group.
+  async function paintBest(power) {
+    let top = 4 * w('R'), best;
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++) {
+        const old = board[r][c];
+        if (!isColored(old) || isHeld(r, c)) continue;
+        for (const t of MATCH_COLORS) {
+          if (t === baseGem(old)) continue;
+          board[r][c] = repaint(old, t);
+          const [s, len] = val(r, c);
+          if (len >= 4 && s > top) { top = s; best = [r, c, t]; }
+        }
+        board[r][c] = old;
+      }
+    if (!best) return;
+    baState = { mode: power, pick: best.slice(0, 2) };
+    await paintPicked(best[2]);
   }
   // Elixirs wait for a move that clears their color during a good combo.
   function useElixirs([r, c, y, x]) {
@@ -261,8 +335,9 @@ async function play(seed, cls, o) {
       x =
         {
           regrowth: Math.min(miss, v * 4),
+          battle_trance: v * 0.8,
           // Worth most right before a big red match.
-          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - 9,
+          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
           mana_spring: v * 3,
           stone_skin: v,
           hex: due ? enemy.atk * 0.4 * v : 0,
@@ -463,6 +538,7 @@ async function play(seed, cls, o) {
         const hp0 = player.hp,
           g0 = player.gold;
         let a = 0;
+        freshNotes();
         const ehp = enemy.maxHp;
         while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 150) {
           if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
@@ -509,7 +585,14 @@ async function play(seed, cls, o) {
           }
           await useCards();
           if (transitioning || enemy.hp <= 0) break;
-          const mv = choose();
+          if (o.tricks)
+            for (const power of ['recolor', 'inject'])
+              if (!transitioning && bpUnlocked.has(power) && bpCharges[power] >= BP_DATA[power].threshold) await paintBest(power);
+          if (transitioning || enemy.hp <= 0) break;
+          notes.redOnBoard += board.flat().filter((g) => baseGem(g) === 'R').length;
+          const reach = o.tricks && bpUnlocked.has('extend') && bpCharges.extend >= BP_DATA.extend.threshold;
+          const mv = choose(reach ? 3 : undefined);
+          if (reach) bpCharges.extend = 0;
           if (!mv) break;
           if (combo >= 2) useElixirs(mv);
           await doSwap(...mv);
@@ -527,6 +610,7 @@ async function play(seed, cls, o) {
           Math.round(hp0 - player.hp),
           ehp,
           enemy.turnsAlive,
+          ...(o.audit ? [notes] : []),
         ]);
         if (!ok) break;
         enemyDefeated();

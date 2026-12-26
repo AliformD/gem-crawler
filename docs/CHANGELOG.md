@@ -1,6 +1,9 @@
-# Blood Price gives some back
+# A stronger Warlord
 
-- The Warlord's Blood Price still costs 9 health and deals its damage. Now the next red match also heals half the damage it deals, up to 26 health (34, 42 and 52 at higher ranks). It waits beside the hero until then.
+- Blood Price costs 5 health (was 9) and deals 18 damage (was 13). The next red match also heals half the damage it deals, up to 27 health at rank 1.
+- New Warlord card, Battle Trance, in the place of Battle Guard. It can only be played right after 4 or more red gems were cleared, and glows when it can. It draws a card, and 30% of new gems are red for the rest of the turn. Ink spent on Battle Guard counts for it.
+- Battle Guard is now a card any hero can find. It gives 20 shield (was 10) for 10 mana (was 6).
+- The Templar's Holy Light sign now shows the real damage of blue gems, 5.5 or 8.
 
 # A painted village
 

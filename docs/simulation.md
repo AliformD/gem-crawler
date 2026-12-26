@@ -1,28 +1,32 @@
 # Seeded combat study
 
-## The six heroes side by side, and Blood Price
+## The six heroes side by side, and the Warlord's cards
 
-Single runs with rank 1 cards. Both bots, 120 runs for each number, seeds 101 to 160. "Shards" were spent on upgrades the way the campaign bot buys them.
+Earlier bots never used Recolor, Inject or Extended Swap and hardly valued purple for the Arcanist, which hid how strong those heroes are. `"tricks":true` fixes both, and `"audit":true` writes down where damage and health came from. All numbers here use it, rank 1 cards, both policies, single runs.
 
-| Won | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| World 1, no shards | 15% | 5% | 4% | 5% | 1% | 8% |
-| World 1, 400 shards | 36% | 14% | 18% | 14% | 20% | 20% |
-| World 1, 1,500 shards | 70% | 35% | 41% | 46% | 63% | 47% |
-| World 3, 3,000 shards | 34% | 18% | 16% | 16% | 27% | 12% |
-| World 5, 10,000 shards | 46% | 22% | 12% | 21% | 50% | 25% |
+World 1 without shards, seeds 401 to 520, 240 runs for each hero. The middle columns are per move, in rows 1 to 5.
 
-The bots favor red gems and do not plan around the special rules of the other heroes, so this flatters the Warlord.
+| | Damage | From red | From own color | From cards | Red gems cleared | Won | Reached the boss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Templar | 109 | 45 | 60 | 3 | 2.5 | 35% | 75% |
+| Arcanist | 102 | 46 | 53 | 3 | 2.5 | 33% | 71% |
+| Warlord before | 93 | 88 | | 5 | 3.1 | 23% | 51% |
+| Wildcard | 77 | 74 | | 3 | 3.4 | 6% | 31% |
+| Merchant | 57 | 48 | 6 | 2 | 2.4 | 8% | 31% |
+| Sentinel | 53 | 37 | 8 | 3 | 2.0 | 5% | 53% |
+| Warlord now | 116 | 108 | | 8 | 3.9 | 34% | 63% |
 
-Blood Price now heals half the damage of the next red match, up to twice the card's number. Warlord only, 240 runs for each number, seeds 201 to 320:
+The Templar and the Arcanist hit with two colors, the Warlord only with red.
 
-| Won (health lost per fight) | World 1, no shards | World 1, 1,500 | World 3, 3,000 |
-| --- | ---: | ---: | ---: |
-| Before | 10% (20.8) | 72% (5.8) | 34% (21.8) |
-| Healing with the limit (now) | 15% (19.3) | 78% (3.4) | 35% (19.2) |
-| Healing without a limit | 14% (18.5) | 78% (0.9) | 45% (13.1) |
+Won with shards, 240 runs for the Warlord and 120 for the others (80 each in World 5):
 
-Each win rate can be off by about 4 to 6 points. The bot now also plays the card just before a likely big red match. In 80 Warlord campaigns, seeds 301 to 340, the first boss 1 win came on run 3 before and run 4 now for the median, which is no clear change.
+| | Warlord before | Warlord now | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 1, 1,500 shards | 79% | 82% | 46% | 79% | 45% | 70% | 74% |
+| World 3, 3,000 shards | 42% | 58% | 25% | 53% | 25% | 49% | 41% |
+| World 5, 10,000 shards | | 68% | | 56% | | 53% | 40% |
+
+Battle Trance for one more turn won 46%, 88% and 68% in the first three settings, so it lasts one turn. Blood Price without a limit on its healing won 45% against 35% in World 3 (older bot, first version of the card), so it has one.
 
 ## Shiny gems
 
