@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles/worlds.css">
 <link rel="stylesheet" href="styles/talents.css">
 <link rel="stylesheet" href="styles/classes.css">
+<link rel="stylesheet" href="styles/upgrades.css">
 <link rel="stylesheet" href="styles/menu.css">
 <link rel="stylesheet" href="styles/screens.css">
 <link rel="stylesheet" href="styles/map.css">
@@ -107,11 +108,11 @@
 </div>
 
 <!-- META UPGRADE OVERLAY -->
-<div id="meta-overlay" style="display:none;position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px">
-  <div style="font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:#b06ef3;margin-bottom:6px">💎 Shard Upgrades</div>
-  <div style="color:#b06ef3;font-size:.85rem;margin-bottom:20px">You have <span id="meta-shards-disp">0</span> 💎 Shards</div>
-  <div id="meta-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px;margin-bottom:20px"></div>
-  <button onclick="document.getElementById('meta-overlay').style.display='none'" style="background:rgba(255,255,255,.05);border:1px solid #1e2340;border-radius:8px;padding:8px 24px;color:#6070a0;font-size:.75rem;cursor:pointer">Close</button>
+<div id="meta-overlay" role="dialog" aria-label="Upgrades">
+  <h1>Upgrades</h1>
+  <div id="up-heroes" role="tablist" aria-label="Hero"></div>
+  <div id="meta-grid"></div>
+  <button type="button" onclick="document.getElementById('meta-overlay').style.display='none'">Close</button>
 </div>
 
 <!-- ══ GAME ══ -->
@@ -459,6 +460,7 @@
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/upgrades-screen.js"></script>
 <script src="src/board-input.js"></script>
 <script src="src/bombs.js"></script>
 <script src="src/clear-effects.js"></script>

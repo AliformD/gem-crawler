@@ -331,10 +331,6 @@ body{touch-action:manipulation}
   .skill-card{width:90%}
 }
 
-/* Keep the dialog controls reachable on short screens. */
-#meta-grid{min-height:0;overflow-y:auto}
-#meta-overlay > button{flex-shrink:0}
-
 /* Crystal grotto */
 :root{
   --panel:#10142b; --panel2:#191f3c; --border:#383d60;
