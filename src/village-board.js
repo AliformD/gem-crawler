@@ -96,7 +96,7 @@ function orderHtml(id,worker){
   const plan=postPlan(post,worker?[worker]:[]);
   const text=made?cardText(made)+lastingNote(made):item?item.desc():order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(rewardText).join(', '));
   const problem=orderProblem(id)||(worker?placeProblem(worker,post):'');
-  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.color?stockArt(order.color):art(order.card||order.item||order.gear||({farm:'food',rest:'energy',care:'infirmary'}[id]))}</span>
+  return `<div class="order"><span class="order-art${made?` deck-card" data-kind="${CARDS[made.id].kind}" data-frame="${cardFrame(CARDS[made.id])}`:''}"${order.color?` data-gem="${order.color}"`:''}>${order.color?stockArt(order.color):art(order.card||order.item||order.gear||({farm:'food',rest:'energy',care:'infirmary'}[id]))}</span>
     <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${order.stay?'':planFacts(plan,rules)}${rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.())}</p></div>
     ${sendButton(worker,problem,`data-order="${id}"`,order.stay?'Send':'Start with')}</div>`;
 }
