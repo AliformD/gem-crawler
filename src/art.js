@@ -68,7 +68,9 @@ const ART={
   // Supplies and bag items
   hpot:'health-potion',mpot:'magic-potion',egreed:'round-potion',etome:'secret-book',ward_supply:'rune-stone',
   herb:'herbs-bundle',tonic:'square-bottle',spark_dust:'sparkles',storm_vial:'fizzing-flask',smoke:'smoke-bomb',
-  tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',pack:'card-pick',bag:'swap-bag',hire:'swap-bag',worker_hire:'miner',
+  tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',
+  ruby_elixir:'fire-bottle',sapphire_elixir:'water-flask',emerald_elixir:'heart-bottle',topaz_elixir:'honey-jar',amethyst_elixir:'potion-ball',diamond_elixir:'snow-bottle',
+  pack:'card-pick',bag:'swap-bag',hire:'swap-bag',worker_hire:'miner',
   // Camp
   chest:'open-treasure-chest',footprints:'footprint',pray:'prayer',tablet:'stone-tablet',backpack:'backpack',map:'treasure-map',hand:'hand',leave:'walking-boot',page:'scroll-unfurled',burn:'burning-book',tea:'teapot',master:'monk-face',shrine:'candle-holder',statue:'totem-head',
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',

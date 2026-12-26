@@ -24,6 +24,7 @@ async function settleAfterPower(){
   resolving=true;setTurn('chain');
   renderBoard();updateBPUI();
   try { await settleBoard(1); } catch(e){ console.error('settleBoard:',e); }
+  endGemBoosts();
   resolving=false;
   if(transitioning)return;
   renderAll();setTurn('your');

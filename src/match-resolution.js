@@ -36,7 +36,7 @@ async function resolveMatches(groups, cascadeDepth=0){
 
   const whiteBreakRows=new Map();
   for(const group of groups){
-    if(group.color==='N'&&group.cells.length>=4){
+    if(breaksRow(group)){
       for(const [row,col] of group.cells){
         if(!whiteBreakRows.has(row))whiteBreakRows.set(row,new Set());
         whiteBreakRows.get(row).add(col);

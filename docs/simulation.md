@@ -1,5 +1,18 @@
 # Seeded combat study
 
+## Elixirs
+
+Campaigns of up to 26 runs, seeds 61 to 84, six heroes, two policies, 288 heroes on each side.
+
+| | Before | With elixirs |
+| --- | ---: | ---: |
+| Median run of the first boss 1 win | 7 | 7 |
+| Boss 1 beaten by run 4 | 76 | 73 |
+| Median run of the first boss 2 win | 17 | 16 |
+| Beat boss 2 | 253 | 253 |
+
+With the boost set to 1, so elixirs do nothing, boss 2 also falls on run 16, so that change does not come from the boost. The bots drink only about one elixir every three runs, at a combo of 2 or more, and never buy one. A person who saves several for a boss gets more out of them, which this does not measure.
+
 ## Is an old world worth farming?
 
 Shards per minute for a strong hero, six heroes, 3 seeds and 3 runs each, every achievement card open. A minute counts 2.5 seconds per move, the animations and one minute per run for the map. "Upgrades" is the level of Strength and Vitality.

@@ -30,6 +30,12 @@
 :is([data-look=pouch],.bag-item):is([data-item=ink],[data-item=etome]){--fill:#b36bff}
 :is([data-look=pouch],.bag-item):is([data-item=smoke],[data-item=tooth],[data-item=ward]){--fill:#aebbd4}
 :is([data-look=pouch],.bag-item):is([data-item=spark_dust],[data-item=egreed],[data-item=idol],[data-item=goblet]){--fill:#ffbe3d}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=ruby_elixir]{--fill:#ff3b3b}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=sapphire_elixir]{--fill:#3f9bff}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=emerald_elixir]{--fill:#3fdc74}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=topaz_elixir]{--fill:#ffc93d}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=amethyst_elixir]{--fill:#b45cff}
+:is([data-look=pouch],.bag-item,.elixir-on)[data-item=diamond_elixir]{--fill:#e4f6ff}
 #ov-grid .reward-card[data-look=pouch]{
   margin-top:12px;padding:30px 16px 18px;min-height:214px;border:1.5px solid #160b05;border-radius:20px 20px 46px 46px;
   background:

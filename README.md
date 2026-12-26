@@ -49,6 +49,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Hover over a gem, or press and hold it on a touch screen, to see what it does. Relics, talents and powers explain themselves the same way.
 - The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
 - Enemies drop items for your bag. Using one never costs a move. Strong enemies always drop an item, and rarely a card nobody else has.
+- An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
 - Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. Food, wood, stone, ore and hides build and feed the village.

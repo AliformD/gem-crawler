@@ -15,7 +15,7 @@ function expedition(){
     document:{body:element(),querySelector:()=>null,getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
     addLog:noop,allAchievements:()=>[],campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',heroKit:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
-    shuffle:items=>items.slice(),structuredClone,floatTxt:noop,setTimeout:noop
+    shuffle:items=>items.slice(),structuredClone,floatTxt:noop,clearGemBoosts:noop,setTimeout:noop
   });
   const run=code=>vm.runInContext(code,context);
   for(const file of ['seed','daily','data','map','state','cards','screens','hand','bag','saves','enemies','rewards','stops','progression']){

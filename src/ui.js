@@ -169,6 +169,7 @@ function updateUI(){
   countGold();
   checkAchievements();
   renderBag(document.getElementById('bag'));
+  document.getElementById('board').dataset.boost=[...gemBoosts].join(' ');
   document.getElementById('save-log').hidden=!devMode;
   const e=enemy;
   // enemy

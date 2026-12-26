@@ -44,3 +44,13 @@ html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
 #board .bomb-ready{cursor:pointer;outline:2px solid #ffb14d;outline-offset:-1px;border-radius:18%;animation:mark-stone .95s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){#board .bomb-ready,#hand .hand-card.primed{animation:none}}
 html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed{animation:none}
+
+/* An elixir is active: the gems it makes stronger glow until the next match. */
+#board[data-boost~=R] .gem[data-t=R]:not(.sel),
+#board[data-boost~=B] .gem[data-t=B]:not(.sel),
+#board[data-boost~=G] .gem[data-t=G]:not(.sel),
+#board[data-boost~=Y] .gem[data-t=Y]:not(.sel),
+#board[data-boost~=P] .gem[data-t=P]:not(.sel),
+#board[data-boost~=N] .gem[data-t=N]:not(.sel){outline:2px solid #fff6c9;outline-offset:-1px;border-radius:18%;box-shadow:0 0 12px 3px #ffe9a0b0}
+#in-play .elixir-on{color:#fff;border-color:var(--fill);background:color-mix(in srgb,var(--fill) 26%,#14101c)}
+#in-play .elixir-on .art{fill:var(--fill)}

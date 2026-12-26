@@ -55,6 +55,7 @@ async function doSwap(r1,c1,r2,c2){
     floatTxt(`+${paid} 💎`,'#b06ef3');updateShardUI();
   }
   try { await resolveMatches(groups); } catch(e){ console.error('resolveMatches:',e); }
+  endGemBoosts();
   // ALWAYS clear resolving — never leave the game locked
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }

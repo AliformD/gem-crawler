@@ -366,7 +366,7 @@ const SHOP_OFFERS={
     return item&&{...item,tone:'supply',look:'pouch',tag:'Next fight',grant:()=>useConsumable(item)};
   },
   healing:()=>bagOffer(player.maxHp-player.hp>25?'hpot':'tonic'),
-  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust'])),
+  trick:()=>bagOffer(pickOne(['storm_vial','smoke','spark_dust',pickOne(Object.keys(ELIXIRS)),pickOne(Object.keys(ELIXIRS))])),
   ink:()=>bagOffer('ink'),
   card:()=>{
     const [card]=randomCards(1);
