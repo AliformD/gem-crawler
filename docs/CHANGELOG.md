@@ -1,3 +1,11 @@
+# Shiny gems
+
+- 2 in 100 new gems are shiny. A shiny gem counts double for whatever its color gives, and the combo bonus applies on top. It still counts as one gem for shapes, combos and "4 or more".
+- A shiny white gem counts as two whites, so three whites with a shiny one clear the row. A shiny wild counts double for the color it joins.
+- The shine stays when a gem moves, falls, is recolored, or gets fire, ice or another mark.
+- Enemies are 3% stronger to keep the pace, see [simulation.md](simulation.md).
+- The same run code gives different gems than before this change.
+
 # Monsters and maps that match
 
 - Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.

@@ -63,7 +63,7 @@ Tools from `enemies.js`: `randomCells(count,fits)`, `markGems(sign,count)`, `cov
 
 ## Special board pieces
 
-- **Marks travel with a gem.** A marked gem is its letter plus a sign, such as `'R*'`. It moves, falls and matches as its color. Use `baseGem(tile)` to read the color. Define with `marks:{'*':{id:'burning',icon:'🔥'}}`. Style with `.gem[data-mark=burning] .gem-mark`.
+- **Marks travel with a gem.** A marked gem is its letter plus a sign, such as `'R*'`. It moves, falls and matches as its color. Use `baseGem(tile)` to read the color. Define with `marks:{'*':{id:'burning',icon:'🔥'}}`. Style with `.gem[data-mark=burning] .gem-mark`. A shiny gem has a `+` at the end, such as `'R+'` or `'R*+'`. So never write a letter over a gem or compare one with `'R'`: use `repaint(tile,'B')`, `addMark`, `withoutMark`, `isPlain(tile)` and `baseGem(tile)`.
 - **Covers stay on a square** while gems fall through. `squares['r,c']` holds `{kind,count}`, and each clear on that square lowers the count until it is free. Define with `covers:{vine:{icon:'🌿'}}`. Style with `.gem[data-cover=vine] .gem-cover`.
 - Both take `held:true`, so the gem can't be moved but still matches where it is, and `cleared(r,c)`, which runs when one is cleared by a match, a row sweep or a bomb.
 - **Tiles replace a gem**, like the dragon's eggs. `tiles:{meteor:{icon,name,tip,cracked(count),landed(column)}}`. Clearing gems beside one lowers its counter, and `cracked` runs when it reaches 0. With `landed`, it goes off on the last row. Without it, it stays there. Style with `.gem[data-special=meteor]`.

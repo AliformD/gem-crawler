@@ -22,7 +22,7 @@ function announceTile(){
   cell.classList.add('cursor');
   if(baState.mode==='aim'&&!baState.pick)markAim(cursorRow,cursorCol);
   const name=tile?.special?[TILES[tile.special].name,tile.counter].filter(Boolean).join(', '):cell.classList.contains('smash-target')?'Smash Stone target':isCharged(tile)?BP_DATA[HERO_GEMS[classKey].power].name:tileNames[baseGem(tile)]||'Empty';
-  boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
+  boardElement.setAttribute('aria-label',`${isShiny(tile)?'Shiny ':''}${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;
 // A mouse lights up the tiles a card would touch before the click.

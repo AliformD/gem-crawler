@@ -85,8 +85,8 @@ function randomCells(count,fits){
 }
 // Puts a mark on some plain colored gems, and returns where.
 function markGems(sign,count,fits=()=>true){
-  const cells=randomCells(count,(tile,r,c)=>MATCH_COLORS.includes(tile)&&fits(tile,r,c));
-  for(const [r,c] of cells)board[r][c]+=sign;
+  const cells=randomCells(count,(tile,r,c)=>isPlain(tile)&&fits(tile,r,c));
+  for(const [r,c] of cells)board[r][c]=addMark(board[r][c],sign);
   return cells;
 }
 // Covers squares of the board. Gems fall through them. It takes `count` clears to free one.
@@ -95,7 +95,7 @@ function coverSquares(kind,cells,count=1){
 }
 // Swaps some gems for special tiles, see TILES in matching.js.
 function placeTiles(special,count,counter,type='Y'){
-  const cells=randomCells(count,tile=>MATCH_COLORS.includes(tile));
+  const cells=randomCells(count,isPlain);
   for(const [r,c] of cells)board[r][c]={special,type,counter};
   return cells;
 }

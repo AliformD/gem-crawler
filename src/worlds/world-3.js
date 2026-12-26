@@ -35,7 +35,7 @@
   addWorld(3,{
     name:'Sunken Vault',
     cave:'templar',
-    strength:1.9,
+    strength:1.95,
     boss:{
       id:'tide_queen',name:'Tide Queen',art:'🔱',
       maxHp:320,atk:38,turns:2,gold:96,xp:85,shield:65,tide:0,
@@ -160,9 +160,9 @@
        tip:'Sings every 2 turns: turns 4 gems blue, then heals for every blue gem on the board. Clear the blue ones first.',
        onTurn(){
          if(this.turnsAlive%2)return;
-         for(const [r,c] of randomCells(4,tile=>MATCH_COLORS.includes(tile)&&tile!=='B')){
+         for(const [r,c] of randomCells(4,tile=>isPlain(tile)&&baseGem(tile)!=='B')){
            const before=board[r][c];
-           board[r][c]='B';
+           board[r][c]=repaint(before,'B');
            if(findMatches().length)board[r][c]=before;   // her song never makes a match for you
          }
          healFoe(this.maxHp*.002*board.flat().filter(tile=>baseGem(tile)==='B').length,'🎶 The Siren sings and heals.');

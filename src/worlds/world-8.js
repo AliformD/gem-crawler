@@ -68,7 +68,7 @@ function twinCells(r,c,size){
 addWorld(8,{
   name:'Silent Star',
   cave:'world-8',
-  strength:0.9,
+  strength:0.93,
   boss:{
     id:'hollow_star',name:'The Hollow Star',art:'🌑',type:'BOSS',maxHp:340,atk:43,turns:2,gold:150,xp:135,
     tip:`Opens a black hole that grows every turn and bursts at ${HOLE_BURST} squares. Match gems inside to shrink it. While it is closed, the star takes 50% more damage.`,
@@ -262,7 +262,7 @@ addWorld(8,{
       play:async(v,card,{r,c})=>{
         const cells=twinCells(r,c,v);
         const middle=cells[0][1]+1;
-        for(const [y,x] of cells)if(x!==middle&&isColored(board[y][middle])&&canSlide([y,x]))board[y][x]=baseGem(board[y][middle]);
+        for(const [y,x] of cells)if(x!==middle&&isColored(board[y][middle])&&canSlide([y,x]))board[y][x]=repaint(board[y][x],baseGem(board[y][middle]));
         cardEffect('paint',{cells,color:baseGem(board[r][c])});
         await settleAfterPower();
       }}

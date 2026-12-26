@@ -26,7 +26,7 @@ const venomGems=()=>board.flatMap((row,r)=>row.flatMap((gem,c)=>markOf(gem)?.id=
 function regrowGem(r,c,not){
   const before=board[r][c];
   for(const color of shuffle(['R','B','Y','P','G'].filter(color=>color!==not))){
-    board[r][c]=color;
+    board[r][c]=repaint(before,color);
     if(!findMatches().some(([y,x])=>y===r&&x===c))return true;
   }
   board[r][c]=before;
@@ -43,7 +43,7 @@ function stampFootprint(){
 addWorld(6,{
   name:'Thunder Valley',
   cave:'world-6',
-  strength:1.3,
+  strength:1.34,
   marks:{'!':{id:'spit',icon:'💧'}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},
   covers:{footprint:{icon:''}},
@@ -113,7 +113,7 @@ addWorld(6,{
     {id:'fern_longneck',name:'Fern Longneck',art:'🦕',maxHp:225,atk:46,turns:3,gold:7,xp:9,
      tip:'Eats 3 green gems each turn and heals 1.5% for each. Clear the green before it does.',
      onTurn(){
-       const eaten=randomCells(GRAZE_GEMS,gem=>gem==='G').filter(([r,c])=>regrowGem(r,c,'G')).length;
+       const eaten=randomCells(GRAZE_GEMS,gem=>isPlain(gem)&&baseGem(gem)==='G').filter(([r,c])=>regrowGem(r,c,'G')).length;
        if(eaten)healFoe(this.maxHp*.015*eaten,`🌿 ${this.name} eats ${eaten} green gems.`);
      }},
     {id:'crested_spitter',name:'Crested Spitter',art:'🦎',maxHp:120,atk:52,turns:2,gold:7,xp:9,
@@ -124,7 +124,7 @@ addWorld(6,{
      },
      onAttack(){
        const left=venomGems();
-       for(const [r,c] of left)board[r][c]=board[r][c].charAt(0);
+       for(const [r,c] of left)board[r][c]=withoutMark(board[r][c]);
        if(left.length){
          playerPoison=Math.min(VENOM_LIMIT,playerPoison+left.length);
          addLog(`🤢 The venom splashes. +${left.length} poison`,'warn');
