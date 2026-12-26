@@ -54,6 +54,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
+- The village pictures in `styles/village` are made by `tools/paint_village.py` and `tools/paint_faces.py`. Change the script, not the picture.
 - Icons are from game-icons.net. See [the credits](docs/CREDITS.md).
 - Hover over a class or focus it with the keyboard to preview its cavern. The map and battle share a quieter backdrop.
 

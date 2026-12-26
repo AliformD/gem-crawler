@@ -1,0 +1,61 @@
+/* The painted village. Every picture is made by tools/paint_village.py and tools/paint_faces.py. */
+.board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
+.board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
+.paint{position:absolute;background-size:100% 100%}
+.lands{position:absolute;inset:0}
+.lot.empty{opacity:.85}
+#camp-board[data-region=far] .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+.ground-wide-land{background-image:url(village/ground-wide-land.webp)}
+.ground-wide-far{background-image:url(village/ground-wide-far.webp)}
+.ground-wide-village{background-image:url(village/ground-wide-village.webp)}
+.ground-tall-land{background-image:url(village/ground-tall-land.webp)}
+.ground-tall-far{background-image:url(village/ground-tall-far.webp)}
+.ground-tall-village{background-image:url(village/ground-tall-village.webp)}
+.paint-hall-1{background-image:url(village/hall-1.webp)}
+.paint-hall-2{background-image:url(village/hall-2.webp)}
+.paint-hall-3{background-image:url(village/hall-3.webp)}
+.paint-hall-4{background-image:url(village/hall-4.webp)}
+.paint-hall-5{background-image:url(village/hall-5.webp)}
+.paint-farm-1{background-image:url(village/farm-1.webp)}
+.paint-farm-2{background-image:url(village/farm-2.webp)}
+.paint-lodge-1{background-image:url(village/lodge-1.webp)}
+.paint-lodge-2{background-image:url(village/lodge-2.webp)}
+.paint-prospector-1{background-image:url(village/prospector-1.webp)}
+.paint-prospector-2{background-image:url(village/prospector-2.webp)}
+.paint-smithy-1{background-image:url(village/smithy-1.webp)}
+.paint-smithy-2{background-image:url(village/smithy-2.webp)}
+.paint-tannery-1{background-image:url(village/tannery-1.webp)}
+.paint-scriptorium-1{background-image:url(village/scriptorium-1.webp)}
+.paint-scriptorium-2{background-image:url(village/scriptorium-2.webp)}
+.paint-infirmary-1{background-image:url(village/infirmary-1.webp)}
+.paint-yard-1{background-image:url(village/yard-1.webp)}
+.paint-market-1{background-image:url(village/market-1.webp)}
+.paint-lot-1{background-image:url(village/lot-1.webp)}
+.paint-scaffold-1{background-image:url(village/scaffold-1.webp)}
+.paint-forest-1{background-image:url(village/forest-1.webp)}
+.paint-forest-2{background-image:url(village/forest-2.webp)}
+.paint-hills-1{background-image:url(village/hills-1.webp)}
+.paint-hills-2{background-image:url(village/hills-2.webp)}
+.paint-water-1{background-image:url(village/water-1.webp)}
+.paint-water-2{background-image:url(village/water-2.webp)}
+.paint-plains-1{background-image:url(village/plains-1.webp)}
+.paint-plains-2{background-image:url(village/plains-2.webp)}
+.paint-ruins-1{background-image:url(village/ruins-1.webp)}
+.paint-ruins-2{background-image:url(village/ruins-2.webp)}
+
+/* Moving parts */
+.paint b{position:absolute}
+.paint .sails{width:50%;aspect-ratio:1;translate:-50% -50%;scale:1 .8}
+.paint .sails::before{content:'';position:absolute;inset:0;background:url(village/sails-1.webp) center/100% 100%;animation:sails 14s linear infinite}
+@keyframes sails{to{transform:rotate(360deg)}}
+.paint .smoke,.paint .smoke::before{width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#c9c4d066,#8f8a9c33 45%,#0000 70%)}
+.paint .smoke{translate:-50% -50%;animation:smoke 5s ease-out infinite}
+.paint .smoke::before{content:'';position:absolute;width:100%;animation:smoke 5s -2.5s ease-out infinite}
+@keyframes smoke{0%{transform:scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(70%,-190%) scale(2.6);opacity:0}}
+.paint .forge{width:34%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ff8a2a88,#ff5a1030 40%,#0000 68%);mix-blend-mode:screen;animation:forge 1.7s ease-in-out infinite alternate}
+@keyframes forge{30%{opacity:.65}55%{opacity:.95}75%{opacity:.6}}
+.reduce-motion .board-art *,.reduce-motion .board-art ::before{animation:none!important}
+
+/* Workers' faces */
+.face-art{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#5b4a63,#231a2c 75%)}
+.face-art i{position:absolute;inset:0;background:url(village/faces.webp) 0 0/800% 700%}

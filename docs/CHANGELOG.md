@@ -1,3 +1,10 @@
+# A painted village
+
+- The Wilds, the Far Wilds and the Village are painted in the same dark fantasy style as the monsters. Every place and building keeps its spot, colors and shape.
+- Workers have painted portraits. Skin, hair, coat, hat and beard are the same as before.
+- Chimneys smoke, the smithy's fire flickers and the mill turns, unless reduce motion is on.
+- The pictures come from `tools/paint_village.py` and `tools/paint_faces.py`.
+
 # The village board shows the real reward
 
 - The reward under a place now changes as soon as workers are put there or taken away. A raised reward turns green.

@@ -9,3 +9,7 @@ This license requires the credit to stay visible to players. The game shows it a
 ## Music
 
 The songs were written for this game by [tools/music.py](../tools/music.py). The players are recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), released into the public domain under CC0.
+
+## Village pictures
+
+The village boards and workers were made for this game with [tools/paint_village.py](../tools/paint_village.py) and [tools/paint_faces.py](../tools/paint_faces.py), using Blender.
