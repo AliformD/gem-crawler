@@ -15,7 +15,7 @@ document.hasFocus=()=>true;
 let seed=4321;
 Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
 """
-BUTTONS = dict(a=0, b=1, y=3, lb=4, rb=5, start=9, up=12, down=13, left=14, right=15)
+BUTTONS = dict(a=0, b=1, x=2, y=3, lb=4, rb=5, lt=6, rt=7, view=8, start=9, r3=11, up=12, down=13, left=14, right=15)
 FRAMES = "n=>new Promise(done=>{const next=()=>n--?requestAnimationFrame(next):done();next();})"
 # No lines anywhere. Moving the red gem at 5,5 down one row completes four in a row.
 BOARD = """() => {
@@ -111,6 +111,57 @@ def check(browser, width, height, shots):
     assert not page.evaluate('gameMenu.open')
     settle()
 
+    # Every shortcut opens its screen, the next one replaces it and a second press closes it.
+    def is_open(name):
+        return page.evaluate("()=>openBoxes().map(box=>box.id).join()") == name
+    for button, box in [('x', 'camp-menu'), ('lt', 'meta-overlay'), ('rt', 'code-menu'), ('view', 'game-menu')]:
+        press(button)
+        assert is_open(box), (button, box)
+        settle()
+    press('view')
+    assert is_open('')
+    settle()
+    for key, box in [('v', 'camp-menu'), ('u', 'meta-overlay'), ('o', 'game-menu'), ('r', 'code-menu')]:
+        page.keyboard.press(key)
+        assert is_open(box), (key, box)
+    assert page.evaluate("codeInput.value===''")
+    page.keyboard.type('vuo')   # letters are text here, not shortcuts
+    assert is_open('code-menu') and page.evaluate("codeInput.value==='vuo'")
+    page.keyboard.press('Escape')
+
+    # Change a button. The action that had it takes the old one. It survives a reload.
+    press('up')
+    settle()
+    press('view')
+    settle()
+    go_to('#open-keys')
+    press('a')
+    settle()
+    go_to('[data-bind=village][data-kind=pad]')
+    press('a', 'up')
+    assert page.evaluate("listening!==null")   # the D-pad can't be taken
+    shot('keys')
+    press('y')
+    assert page.evaluate('[bindings.village.pad,bindings.info.pad,bindings.cards.pad].join()') == '3,2,3'
+    page.locator('[data-bind=village][data-kind=key]').click()
+    page.keyboard.press('Escape')
+    assert is_open('game-menu,keys-menu') and page.evaluate('listening===null&&bindings.village.key==="v"')
+    page.locator('[data-bind=village][data-kind=key]').click()
+    page.keyboard.press('u')
+    assert page.evaluate('bindings.village.key+bindings.upgrades.key') == 'uv'
+    page.locator('[data-bind=board][data-kind=pad]').click()
+    press('r3')   # the first press after the mouse already counts
+    assert page.evaluate('bindings.board.pad') == 11
+    page.reload()
+    assert page.evaluate('[bindings.village.pad,bindings.village.key,bindings.board.pad].join()') == '3,u,11'
+    page.evaluate("showButtons()")
+    page.locator('#keys-reset').click()
+    assert page.evaluate('JSON.stringify(bindings)===JSON.stringify(startButtons())')
+    page.keyboard.press('Escape')
+    page.evaluate("profile.unlocked=Object.keys(CLASSES);updateClassCards()")
+    press('up')
+    settle()
+
     # Start a run and walk to the first fight.
     go_to('.cc[data-c=R]')
     press('a')
@@ -148,6 +199,33 @@ def check(browser, width, height, shots):
     page.evaluate('fake.axes[1]=0')
     frames(3)
     assert page.evaluate('cursorRow===ROWS-1') and here('#board')
+
+    # The suggested move takes the highlight along, and the second gem stays lit after the first pick.
+    page.evaluate(BOARD)
+    page.evaluate("preferences.hints=true;cursorRow=0;cursorCol=0;announceTile();flashHint()")
+    first, second = page.evaluate('shownHint')
+    assert page.evaluate('[cursorRow,cursorCol]') == first
+    shot('hint')
+    settle()
+    press('a')
+    assert page.evaluate("[...document.querySelectorAll('.hinted')].map(gem=>gem.id).join()") == f'cell-{second[0]}-{second[1]}'
+    press('b')
+
+    # Jump around the fight.
+    press('x')
+    assert here('.hand-card')
+    press('rt')
+    assert here('#bp-list button')
+    press('lt')
+    assert here('#board')
+    page.keyboard.press('2')
+    assert here('.hand-card')
+    page.keyboard.press('3')
+    assert here('#bp-list button')
+    page.keyboard.press('1')
+    assert here('#board')
+    press('up')
+    page.evaluate('cursorRow=ROWS-1;announceTile()')
 
     # Play a card and pick a color.
     page.evaluate("""()=>{player.mp=18;hand=[newCard('heavy_strike'),newCard('mend')];
