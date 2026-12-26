@@ -8,7 +8,7 @@ const path=require('node:path');
 // '.' is a stone filler. New gems come from `refill`, then stones.
 function fixture(rows,refill=''){
   const noop=()=>{},queue=[...refill];
-  const game=vm.createContext({
+  const game=vm.createContext({stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
     comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',

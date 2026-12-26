@@ -121,6 +121,9 @@ function handleBPTarget(r,c){
     cardEffect('smash',{cells:[[r,c]]});playSound('bomb');
     commitPowerTarget();
     addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
+    stonesBroken([[r,c]]);
+    checkEnemyDead();
+    if(transitioning)return;
     settleAfterPower();return;
   }
 }

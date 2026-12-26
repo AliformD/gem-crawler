@@ -1,6 +1,8 @@
 // Test bots that play the real game scripts: cards, powers, stops, talents and shard upgrades.
 // Usage: node tools/simulate.cjs '{"mode":"campaign","seeds":[1,2],"max":30,"stop":2}'
 //   mode "campaign" buys upgrades between runs and stops after beating world `stop`.
+//   policy "planner" plays each likely move out on a copy of the board, with the real damage, healing and
+//   combo rules of the hero, and also uses "tricks". It is slower, and closest to a person who knows the hero.
 //   "tricks":true lets the bot use Recolor, Inject and Extended Swap, and value each hero's own color. Older tables in docs/simulation.md did not.
 //   "audit":true adds where damage, health and shield came from in every fight.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
@@ -73,6 +75,8 @@ async function play(seed, cls, o) {
   Object.assign(hero.upg, o.upg || {});
   if (o.world) hero.bestWorld = o.best ?? o.world - 1;
   const smart = o.policy !== 'largest';
+  const planner = o.policy === 'planner';
+  if (planner) o = { ...o, tricks: true };
   // Notes for "audit". Each source is the color, card or talent that caused it.
   let source = 'other',
     notes;
@@ -194,10 +198,98 @@ async function play(seed, cls, o) {
     }
     return [s, len];
   }
+  // What a clear is worth, counted in damage. `cells` are taken off the board first, then
+  // everything that falls into a match by itself is added. New gems are not known, so they stay empty.
+  function worth(groups, removed) {
+    const kept = [board, combo];
+    board = board.map((row) => row.slice());
+    let total = 0, dealt = 0, reds = frenzyCount, ready = frenzyReady, hp = player.hp, shield = pShield, mana = player.mp;
+    const closed = enemy.mageShield && !enemy.mageShieldOpen;
+    const need = player.hp / player.maxHp;
+    const care = need < 0.4 ? 1.6 : need < 0.7 ? 1.1 : 0.5;
+    const pow = (id) => skillsTaken.has(id);
+    for (let depth = removed ? 1 : 0; ; depth++) {
+      if (!removed) {
+        const cells = uniqueCells(groups), gain = groups.reduce((sum, g) => sum + comboWorth(g), 0);
+        combo = depth ? combo + gain : cells.length >= 4 ? combo + Math.max(1, gain) : 0;
+        const mult = comboBonus();
+        for (const { color, cells: line, shape } of groups) {
+          const n = line.length + shinyCount(line), grow = mult * (shape?.mult ?? 1);
+          let hit = 0;
+          if (closed && color === enemy.mageShieldColor) total += n * 9;
+          if (color === 'R') {
+            hit = n * (6 + metaAtk + (pow('w_dmg1') ? 2 : 0)) * grow;
+            if (cls === 'warlord') {
+              if (++reds % (pow('w_frenzy2') ? 3 : 4) === 0) ready = true;
+              if (ready) hit *= 3;
+              ready = false;
+            }
+            const back = lasting.blood_price;
+            if (back && !depth) total += Math.min(player.maxHp - hp, bloodReturn(back.value), hit / 2) * care;
+          } else if (color === 'B') {
+            const got = Math.min(player.maxMp - mana, n * (3 * classData.manaRate + metaMana));
+            mana += got;
+            total += got * 0.9;
+            if (cls === 'templar') hit = n * (pow('t_blueatkbonus') ? 8 : 5.5) * grow;
+          } else if (color === 'G') {
+            const healed = n * ((pow('s_regen1') ? 9 : 6) + boostHeal), got = Math.min(player.maxHp - hp, healed);
+            hp += got;
+            total += got * care;
+            if (cls === 'sentinel') {
+              const over = Math.min(maxShield - shield, healed - got);
+              shield += over;
+              total += over * 0.5;
+              hit = n * (pow('s_briar') ? 6 : 3);
+            }
+          } else if (color === 'Y') {
+            total += n;
+            if (cls === 'merchant') {
+              hit = n * MERCHANT_HIT * grow;
+              total += n;
+              if (line.length >= 4 && !enemy.delayed) total += enemy.atk * 0.4;
+            }
+          } else if (color === 'P') {
+            total += n * 1.5;
+            if (cls === 'arcanist') hit = n * (pow('a_manaburn') ? 8 : 5.5) * grow;
+          } else if (breaksRow({ color, cells: line })) total += 14 * mult;
+          if (!closed) dealt += hit;
+        }
+        const seen = new Set();
+        for (const [r, c] of cells)
+          for (const [y, x] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+            const tile = board[y]?.[x];
+            if (tile?.counter === undefined || seen.has(tile)) continue;
+            seen.add(tile);
+            total += tile.counter <= 1 ? 30 : 10;
+          }
+        removed = cells;
+      }
+      for (const [r, c] of removed) board[r][c] = null;
+      removed = null;
+      for (let c = 0; c < COLS; c++) {
+        let to = ROWS - 1;
+        for (let r = ROWS - 1; r >= 0; r--)
+          if (board[r][c] !== null) {
+            const tile = board[r][c];
+            board[r][c] = null;
+            board[to--][c] = tile;
+          }
+        // An egg or another special tile that reaches the last row hurts.
+        if (board[ROWS - 1][c]?.counter !== undefined) total -= enemy.atk;
+      }
+      groups = findMatchGroups();
+      if (!groups.length || depth > 7) break;
+    }
+    total += dealt + (comboBonus() - 1) * (30 + 4 * metaAtk);
+    if (dealt >= enemy.hp + enemy.eShield) total += 1000;
+    [board, combo] = kept;
+    return total;
+  }
   const mvb = (t) => typeof t === 'string' && t !== 'S' && t !== 'K';
   function choose(range = getSwapRange()) {
     let top = 0,
       mv;
+    const likely = [];
     const steps = [];
     for (let dr = 0; dr <= range; dr++)
       for (let dc = -range; dc <= range; dc++) if (dr || dc > 0) steps.push([dr, dc]);
@@ -220,12 +312,26 @@ async function play(seed, cls, o) {
           if (!s) continue;
           if (smart && l1 + l2 >= 4) s += 6 + 2 * combo;
           if (a === 'D' || b === 'D') s += 2;
+          if (planner) likely.push([s, r, c, y, x]);
           if (s > top) {
             top = s;
             mv = [r, c, y, x];
           }
         }
       }
+    if (planner) {
+      top = -Infinity;
+      for (const [, r, c, y, x] of likely.sort((p, q) => q[0] - p[0]).slice(0, 16)) {
+        const swap = () => ([board[r][c], board[y][x]] = [board[y][x], board[r][c]]);
+        swap();
+        const s = worth(findTriggeredGroups(new Set([r + ',' + c, y + ',' + x])));
+        swap();
+        if (s > top) {
+          top = s;
+          mv = [r, c, y, x];
+        }
+      }
+    }
     return mv;
   }
   // Recolor and Inject: paint the gem that makes the best group.
@@ -374,7 +480,13 @@ async function play(seed, cls, o) {
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
           tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
         }[card.id] || 0;
-    return x / (cost + 2) - (i.gold || 0) * 0.05;
+    if (card.id === 'golden_streak') {
+      const before = comboBonus();
+      combo += streak(v);
+      x = (comboBonus() - before) * (30 + 4 * metaAtk);
+      combo -= streak(v);
+    }
+    return x / (cost + 2) - ((i.gold || 0) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
   }
   async function useCards() {
     for (let n = 0; n < 14 && !transitioning; n++) {
@@ -546,7 +658,7 @@ async function play(seed, cls, o) {
           const heroGem = HERO_GEMS[cls].power;
           if (bpUnlocked.has(heroGem) && bpCharges[heroGem] >= BP_DATA[heroGem].threshold && player.hp > player.maxHp * 0.3)
             activateBP(heroGem);
-          if (bpUnlocked.has('delete') && deletePurgeAvail > 0) {
+          if (bpUnlocked.has('delete') && deletePurgeAvail > 0 && (!planner || combo >= 2 || a >= 5)) {
             deletePurgeAvail--;
             const n = {};
             for (const g of board.flat()) if (isPlain(g)) n[baseGem(g)] = (n[baseGem(g)] || 0) + 1;
@@ -568,9 +680,12 @@ async function play(seed, cls, o) {
               }),
             );
             if (s.length) {
-              const [r, c] = pickOne(s);
+              const [r, c] = planner ? s.map((cell) => [worth(null, [cell]) + (cell[0] + 1) * (cls === 'sentinel' ? 3 : 0.1), cell]).sort((x, y) => y[0] - x[0])[0][1] : pickOne(s);
               board[r][c] = null;
               bpCharges.smash = 0;
+              stonesBroken([[r, c]]);
+              checkEnemyDead();
+              if (transitioning) break;
               await settleAfterPower();
               if (transitioning) break;
             }
@@ -583,6 +698,7 @@ async function play(seed, cls, o) {
             dropItem(id);
             it.use();
           }
+          if (cls === 'merchant' && !buyBlocked() && hand.length < 3 && player.gold >= cardFee() + (enemy.isBoss ? 0 : 60)) buyCard();
           await useCards();
           if (transitioning || enemy.hp <= 0) break;
           if (o.tricks)
@@ -669,6 +785,7 @@ async function play(seed, cls, o) {
       maxCombo,
       tal: [...skillsTaken],
       cards: deck.length,
+      relics: relics.length,
       hp: Math.round((player.hp / player.maxHp) * 100),
       fights: o.fights ? fights : undefined,
       left: win ? 0 : enemy.hp / enemy.maxHp,

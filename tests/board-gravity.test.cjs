@@ -6,7 +6,7 @@ const path=require('node:path');
 
 function fixture(rows){
   const noop=()=>{};
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({classKey:'warlord',stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
     ROWS:rows.length,COLS:rows[0].length,
     board:rows.map(row=>[...row].map(tile=>tile==='.'?null:tile)),
     document:{getElementById:()=>({children:[]})},

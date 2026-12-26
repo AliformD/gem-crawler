@@ -316,6 +316,13 @@ function buildBPList(){
     btn.className='bp-btn';btn.textContent='🎲 Reroll';btn.disabled=!rerollAvail;
     btn.onclick=rerollBoard;el.appendChild(btn);
   }
+  if(classKey==='merchant'){
+    const btn=document.createElement('button');
+    btn.className='bp-btn';btn.id='buy-card';btn.onclick=buyCard;
+    btn.innerHTML=`<div class="bp-label"><span>${painted('gold','🪙')}Buy a Card</span><span class="bp-charge"></span></div>`;
+    btn.setAttribute('aria-description','Draw a card for gold. Each one costs more until the fight ends.');
+    el.appendChild(btn);
+  }
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
     const btn=document.createElement('button');
@@ -333,6 +340,14 @@ function buildBPList(){
   updateBPUI();
 }
 function updateBPUI(){
+  const buy=document.getElementById('buy-card');
+  if(buy){
+    const reason=buyBlocked();
+    buy.querySelector('.bp-charge').textContent=`${cardFee()} gold`;
+    buy.setAttribute('aria-disabled',!!reason);
+    buy.classList.toggle('ready',!reason);
+    buy.dataset.tip=`Buy a Card|Draw a card for ${cardFee()} gold. Each one costs ${FEE_GROWS} more until the fight ends.${reason?` ${reason}.`:''}`;
+  }
   for(const[id,bp]of Object.entries(BP_DATA)){
     const btn=document.getElementById('bp-'+id);if(!btn)continue;
     const chg=document.getElementById('bp-chg-'+id);

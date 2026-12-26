@@ -39,7 +39,9 @@ function setHandHint(card=previewedCard){
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
   const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost()*100)/100}.`:'';
-  hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${reason?` (${reason})`:''}`;
+  const gold=goldForMana(card);
+  const pays=gold&&!reason?` Costs ${gold} gold for the missing mana.`:'';
+  hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${pays}${reason?` (${reason})`:''}`;
 }
 
 function renderHand(){
@@ -47,7 +49,7 @@ function renderHand(){
   if(!row||!classData)return;
   // updateUI runs many times per match. Rebuilding only on a real change keeps
   // the card under the pointer or keyboard focus in place.
-  const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card),cardText(card),cardPrimed(card),baState.card===card]),
+  const look=JSON.stringify([hand.map(card=>[card.id,card.rank,cardCost(card),cardBlocked(card),cardText(card),cardPrimed(card),baState.card===card,goldForMana(card)]),
     drawPile.length,discardPile.length,[...gemBoosts],baState.mode==='aim',metaAtk,combo]);
   if(row.dataset.look===look)return;
   row.dataset.look=look;

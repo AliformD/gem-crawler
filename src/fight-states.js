@@ -31,14 +31,14 @@ function heroHabit(){
   if(classKey==='wildcard'){
     const range=getSwapRange(),need=skillsTaken.has('wc_comboless')?1:2;
     return {id:'reach',art:'reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
-      left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away.`};
+      left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
   if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
-    tip:'A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once per attack.'};
+    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once per attack. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
-      tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield.`};
+      tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield. A stone you break deals ${STONE_HIT} damage and heals ${STONE_HEAL} for each row it is down: ${STONE_HIT*ROWS} and ${STONE_HEAL*ROWS} on the last row.`};
   }
   const hit=skillsTaken.has('t_blueatkbonus')?8:5.5;
   return {id:'smite',art:'mana',name:'Holy Light',badge:hit,tone:'calm',left:`Blue gems: ${hit} damage`,tip:`Each blue gem deals ${hit} damage.`};

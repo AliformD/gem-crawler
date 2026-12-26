@@ -1,3 +1,11 @@
+# Sentinel, Wildcard and Merchant
+
+- Sentinel: every stone broken hurts the enemy and heals the Sentinel, however it breaks. It is 4 damage and 2 health in the top row and 12 times that at the bottom. In the dragon's fight the Sentinel gets more stones.
+- Wildcard: each wild gem in a group of 4 or more adds 1 combo. Health is 120 (was 105).
+- Merchant: yellow gems deal 3 damage (was 2), and it now grows with the combo. About 27% of new gems are yellow (was 22%).
+- Merchant: Buy a Card in a fight costs 6 gold, and 3 more each time in the same fight. Missing mana can be paid with 2 gold each.
+- New Merchant card, Golden Streak: only right after clearing yellow gems. Adds 1 combo for each of them, falling gems included, up to 6 at rank 1. Coin Toss is now a card any hero can find. Ink spent on it counts for Golden Streak.
+
 # A stronger Warlord
 
 - Blood Price costs 5 health (was 9) and deals 18 damage (was 13). The next red match also heals half the damage it deals, up to 27 health at rank 1.

@@ -6,8 +6,11 @@
 // it fell into place, so planning ahead for a chain always pays something.
 const FALLING_THREE=.25;
 const EXTRA_GEM=.25;      // each gem past the fourth
+const WILD_COMBO=1;       // each wild gem in a group of 4 or more, for the Wildcard
 function comboWorth({cells}){
-  return cells.length<4?(lasting.domino?1:FALLING_THREE):1+(cells.length-4)*EXTRA_GEM;
+  if(cells.length<4)return lasting.domino?1:FALLING_THREE;
+  const wilds=classKey==='wildcard'?cells.filter(([r,c])=>baseGem(board[r][c])==='W').length:0;
+  return 1+(cells.length-4)*EXTRA_GEM+wilds*WILD_COMBO;
 }
 
 function countClear(cells,groups){
@@ -123,6 +126,7 @@ async function resolveMatches(groups, cascadeDepth=0){
     const damage=brokenStones.length*lasting.brittle.value;
     dealEnemyDmg(damage);
     addLog(`🪨 ${brokenStones.length} stone${brokenStones.length>1?'s':''} broke: ${damage} dmg`,'atk');
+    stonesBroken(brokenStones);
   }
 
   // White row sweep
