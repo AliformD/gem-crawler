@@ -31,6 +31,9 @@ function showRunCode(place){
   button.onclick=async()=>{button.textContent=await copyText(code)?'Copied':'Copy failed';};
 }
 
+// What a code would pay if it was started now.
+const nextPay=(hero,number,seed)=>shardPay(loadMeta(hero),number)*codePay(runCode(hero,number,seed));
+
 // ── AFTER A RUN ──────────────────────────────────────
 function addRunAgain(){
   const row=document.createElement('div');
@@ -42,7 +45,7 @@ function addRunAgain(){
   const again=document.createElement('button');
   again.type='button';
   again.className='pause-button';
-  again.textContent=daily?'Try again':'Play this run again';
+  again.textContent=daily?'Try again':`Play this run again (${payText(nextPay(classKey,world,runSeed))})`;
   again.onclick=()=>{
     if(!['death','victory'].includes(overlayMode))return;
     document.getElementById('overlay').style.display='none';
@@ -68,7 +71,7 @@ function checkRunCode(text){
   const name=CLASSES[run.hero].name;
   if(!isHeroUnlocked(run.hero))return {text:`This run needs the ${name}. ${HERO_UNLOCKS[run.hero]} to unlock this hero.`};
   if(run.world>newestWorld(loadMeta(run.hero)))return {text:`This run is in World ${run.world}. Beat World ${run.world-1} with the ${name} first.`};
-  return {text:`${name} · World ${run.world}, ${regionForWorld(run.world).name}`,ready:run};
+  return {text:`${name} · World ${run.world}, ${regionForWorld(run.world).name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
 }
 function showCodeCheck(){
   const {text,ready}=checkRunCode(codeInput.value);

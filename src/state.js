@@ -219,9 +219,11 @@ function shardPay(hero,number){
   return .5**Math.max(0,Math.min(LAST_WORLD,hero.bestWorld+1)-number);
 }
 
+const payText=pay=>`${Math.round(pay*1000)/10}% shards`;
+
 // Keep the leftover fraction so small finds still add up to the right total.
-function earnShards(amount){
-  shardChange+=amount*runShardPay;
+function earnShards(amount,pay=runShardPay){
+  shardChange+=amount*pay;
   const whole=Math.floor(shardChange);
   shardChange-=whole;
   gcMeta.shards+=whole;

@@ -63,3 +63,15 @@ function readRunCode(text){
   if([...seed].some(letter=>!SEED_LETTERS.includes(letter)))return null;
   return {hero,world:number,seed};
 }
+
+// ── PLAYING A CODE AGAIN ─────────────────────────────
+// A run you already know is easier, so each time you play the same code it pays
+// half as many shards as the time before.
+const CODES_KEPT=500;   // older codes are forgotten, to keep the save small
+const codePay=code=>.5**(profile.codes?.[code]||0);
+function countCodePlay(code){
+  const pay=codePay(code);
+  const {[code]:plays=0,...others}=profile.codes??{};
+  profile.codes=Object.fromEntries([...Object.entries(others),[code,plays+1]].slice(-CODES_KEPT));
+  return pay;
+}

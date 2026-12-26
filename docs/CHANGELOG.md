@@ -1,3 +1,8 @@
+# Repeats and old worlds pay less
+
+- Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.
+- Shards from village work follow the worlds in which the work was done. Work started in an old world could be finished in the newest one for full pay.
+
 # Six features in one build
 
 - Color picking, run codes, new gems, village work, achievement cards and controller support now work together.
