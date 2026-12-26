@@ -67,7 +67,7 @@ const MYSTERIES=[
   {title:'Dusty Chest',art:'chest',icon:'🧰',text:'A chest sits alone in the dark. The lock is already broken.',
     choices:()=>[
       {art:'chest',icon:'🧰',tone:'gold',name:'Open it',desc:'70%: 28 gold. 30%: a trap, lose 12 health.',
-        act:()=>Math.random()<.7?stopGold(28):'It was a trap! '+stopHurt(12)},
+        act:()=>chance()<.7?stopGold(28):'It was a trap! '+stopHurt(12)},
       {art:'footprints',icon:'👣',tone:'gold',name:'Search around it',desc:'Gain 10 gold.',gain:{gold:10},act:()=>stopGold(10)}
     ]},
   {title:'Quiet Shrine',art:'shrine',icon:'🕯️',text:'Candles still burn here, but nobody is around.',
@@ -83,7 +83,7 @@ const MYSTERIES=[
   {title:'Strange Statue',art:'statue',icon:'🗿',text:'A stone figure holds out both hands. One hand is open.',
     choices:()=>[
       {art:'hand',icon:'✋',tone:'card',name:'Take the hand',desc:'50%: a random relic. 50%: lose 18 health.',
-        act:()=>Math.random()<.5?stopRelic():'The hand closes. '+stopHurt(18)},
+        act:()=>chance()<.5?stopRelic():'The hand closes. '+stopHurt(18)},
       {art:'leave',icon:'🚶',tone:'xp',name:'Walk away',desc:'Gain 6 XP.',gain:{xp:6},act:()=>stopXP(6)}
     ]},
   {title:'Torn Spellbook',art:'page',icon:'📜',text:'Loose pages drift through the air. One of them glows.',
@@ -103,7 +103,7 @@ const MYSTERIES=[
 ];
 function pickMystery(){
   const rare=MYSTERIES.filter(event=>event.rare&&event.when());
-  if(rare.length&&Math.random()<.15)return pickOne(rare);
+  if(rare.length&&chance()<.15)return pickOne(rare);
   return pickOne(MYSTERIES.filter(event=>!event.rare));
 }
 

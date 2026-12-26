@@ -15,7 +15,7 @@ function fixture(){
     addLog:noop,logLines:[],playSound:noop,toast:(icon,title,text)=>context.toasts.push(text),announceHero:noop,art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['data','state','map','cards','gem-effects','bag','camp','career','saves','run'])
+  for(const file of ['seed','daily','data','state','map','cards','gem-effects','bag','camp','career','saves','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;

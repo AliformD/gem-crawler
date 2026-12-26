@@ -134,7 +134,7 @@ function paintPicked(color){
     for(let nr=Math.max(0,r-1);nr<=Math.min(ROWS-1,r+1);nr++)for(let nc=Math.max(0,c-1);nc<=Math.min(COLS-1,c+1);nc++){
       if(nr===r&&nc===c)continue;
       const cell=board[nr][nc];
-      if(cell!=='S'&&cell!=='K'&&typeof cell==='string'&&Math.random()<INJECT_SPREAD)cells.push([nr,nc]);
+      if(cell!=='S'&&cell!=='K'&&typeof cell==='string'&&chance()<INJECT_SPREAD)cells.push([nr,nc]);
     }
   }
   for(const [nr,nc] of cells)board[nr][nc]=color;

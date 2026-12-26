@@ -4,6 +4,15 @@
 - The gems around it that may also change are outlined. Each still has an 11% chance.
 - A line it makes clears right away.
 
+# Run codes and a daily run
+
+- Every run has a code, such as W1-PWT9VW: the hero, the world and a seed. The pause menu and the end screen show it with a Copy button. Type a code under Run code on the title screen to play that run.
+- The same code with the same hero upgrades, cards, village and moves gives the same map, enemies, shops, rewards and falling gems. The end screen can start the same run again.
+- The daily run is one run per day with a fixed hero, world and upgrade levels, so it is the same for everyone. The first try each day pays shards, and the best result of the day is kept. It opens no heroes or worlds and leaves the village alone.
+- A fight that starts over after a reload now has the same board as before.
+- New code that affects a run must use `chance()` from `src/seed.js` instead of `Math.random()`. A test checks this.
+- A code only gives the same run in the same version of the game.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.

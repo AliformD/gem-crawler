@@ -52,7 +52,7 @@ async function enemyTurn(){
   if(enemy.petrify&&enemy.turnsAlive%enemy.petrifyEvery===0){
     let petrified=0;
     for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
-      const pr=Math.floor(Math.random()*ROWS),pc=Math.floor(Math.random()*COLS);
+      const pr=Math.floor(chance()*ROWS),pc=Math.floor(chance()*COLS);
       if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
         board[pr][pc]='S';petrified++;
       }
@@ -188,7 +188,7 @@ function eggStartCounter(){
 function layEggs(count){
   let placed=0;
   for(let attempt=0;attempt<80&&placed<count;attempt++){
-    const r=Math.floor(Math.random()*ROWS),c=Math.floor(Math.random()*COLS);
+    const r=Math.floor(chance()*ROWS),c=Math.floor(chance()*COLS);
     if(typeof board[r][c]==='string'&&board[r][c]!=='S'){
       board[r][c]={special:'egg',type:'Y',counter:eggStartCounter()};placed++;
     }
@@ -206,7 +206,7 @@ function tickEggs(){
         player.hp=Math.max(0,player.hp-15);
         // convert neighbors to eggs
         [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc])=>{
-          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&Math.random()<0.5){
+          if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS&&typeof board[nr][nc]==='string'&&board[nr][nc]!=='S'&&chance()<0.5){
             board[nr][nc]={special:'egg',type:'Y',timer:3};
           }
         });
@@ -272,7 +272,7 @@ function checkEggClusters(){
 }
 // ── Cave Bat corruption ───────────────────────────────
 function batCorruptColumn(){
-  const col=Math.floor(Math.random()*COLS);
+  const col=Math.floor(chance()*COLS);
   addLog(`🦇 Cave Bat targets column ${col+1}! Every other gem turns to stone!`,'warn');
   for(let r=0;r<ROWS;r+=2){
     if(typeof board[r][col]==='string'&&board[r][col]!=='S')board[r][col]='S';

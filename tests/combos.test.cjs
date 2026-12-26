@@ -20,7 +20,7 @@ function fixture(rows,combo=0){
     playClearEffects:(groups,depth)=>game.events.push(['fx',depth,groups.length]),
     sleep:ms=>game.events.push(['wait',ms])
   });
-  for(const name of ['matching','bombs','match-resolution']){
+  for(const name of ['seed','matching','bombs','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),game);
   }
   return game;

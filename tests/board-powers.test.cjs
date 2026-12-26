@@ -17,7 +17,7 @@ function fixture(){
     GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
     setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop
   });
-  for(const file of ['board-input','board-powers']){
+  for(const file of ['seed','board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.doSwap=(...args)=>ctx.swaps.push(args);

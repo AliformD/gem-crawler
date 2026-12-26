@@ -13,7 +13,7 @@ function saveRun(){
   countGold();
   best('bestRow',(world-1)*15+(currentNodeId===null?1:mapData.nodes[currentNodeId].layer+1));
   profile.run={
-    hero:classKey,world,score,killCount,currentNodeId,runShardPay,shardChange,
+    hero:classKey,world,seed:runSeed,daily,score,killCount,currentNodeId,runShardPay,shardChange,
     player:{...player},
     startShards:runStartShards,startXP:runStartXP,shardsSince:0,
     // Foes are looked up again by id, and a shop is never reopened.
@@ -37,6 +37,8 @@ function resumeRun(){
   const saved=structuredClone(profile.run);
   // Shards from the unfinished fight are earned again when it is replayed.
   loadMeta(saved.hero).shards=Math.max(0,loadMeta(saved.hero).shards-saved.shardsSince);
+  runSeed=saved.seed??freshSeed();   // older saves have none
+  daily=saved.daily??'';
   resetRun(saved.hero);
   ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
@@ -68,7 +70,7 @@ function resumeRun(){
 
 function describeRun(run){
   const row=run.currentNodeId===null?1:run.nodes[run.currentNodeId].layer+2;
-  return `${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
+  return `${run.daily?'Daily run · ':''}${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
 }
 
 // ── SAVE SLOTS ───────────────────────────────────────

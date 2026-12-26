@@ -17,7 +17,7 @@ function game(storage=new Map()){
   });
   const run=code=>vm.runInContext(code,ctx);
   run('let world=1');
-  for(const file of ['data','state','run']){
+  for(const file of ['seed','daily','data','state','run']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   return run;

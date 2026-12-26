@@ -195,14 +195,14 @@ function applyMageShieldTracking(tally){
 //  APPLY EFFECTS  (dispatches to per-gem sub-handlers)
 // ─────────────────────────────────────────────────────
 function spreadContagion(r,c){
-  if(Math.random()>=0.4)return;
+  if(chance()>=0.4)return;
   const colors=['R','B','G','Y','P','N'];
   const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
     .filter(([y,x])=>colors.includes(board[y]?.[x]));
   if(!neighbors.length)return;
-  const [y,x]=neighbors[Math.floor(Math.random()*neighbors.length)];
+  const [y,x]=neighbors[Math.floor(chance()*neighbors.length)];
   const choices=colors.filter(color=>color!==board[y][x]);
-  board[y][x]=choices[Math.floor(Math.random()*choices.length)];
+  board[y][x]=choices[Math.floor(chance()*choices.length)];
   addLog('🌀 Wild contagion spreads!','shape');
 }
 

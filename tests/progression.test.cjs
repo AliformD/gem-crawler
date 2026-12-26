@@ -13,7 +13,7 @@ function game(raw=null){
     updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['data','state','progression','rewards']){
+  for(const name of ['seed','daily','data','state','progression','rewards']){
     run(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'));
   }
   run(`player={level:1,xp:103,xpNext:20,maxHp:100,hp:100,maxMp:10,gold:0};
