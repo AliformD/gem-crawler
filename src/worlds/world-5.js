@@ -33,7 +33,11 @@ function slideRow(){
   for(const [r,step] of ways){
     const before=board[r];
     board[r]=before.map((_,c)=>before[(c-step+COLS)%COLS]);
-    if(!findMatches().length)return [r,step];
+    if(!findMatches().length){
+      foeShow('slide',before.map((_,c)=>[[r,(c-step+COLS)%COLS],[r,c]]));
+      foeShow('say','Slides a row');
+      return [r,step];
+    }
     board[r]=before;
   }
   return null;
@@ -45,7 +49,11 @@ function dropColumn(){
   const before=board;
   for(const c of shuffle(Array.from({length:COLS},(_,column)=>column))){
     board=before.map((row,r)=>row.map((tile,x)=>x===c?before[(r-1+ROWS)%ROWS][c]:tile));
-    if(!findMatches().length)return c;
+    if(!findMatches().length){
+      foeShow('slide',before.map((_,r)=>[[(r-1+ROWS)%ROWS,c],[r,c]]));
+      foeShow('say','Pushes columns down');
+      return c;
+    }
   }
   board=before;
   return null;
@@ -60,6 +68,7 @@ function snowOn(count){
     if(findMatches().length)board[r][c]=before;
     else if(++done===count)break;
   }
+  foeShow('say','Covers gems in snow');
   return done;
 }
 
@@ -71,7 +80,8 @@ addWorld(5,{
   name:'Stillwind Peak',
   cave:'frost',
   strength:1.45,
-  covers:{ice:{held:true}},
+  covers:{ice:{held:true,tip:'<b>Frozen</b>This gem can\'t be moved. Clear a gem beside it to break the ice.',
+    look:{color:'#bff0ff',thing:'❄️',gone:'hp',says:n=>`Freezes ${n>1?n+' gems':'a gem'}`}}},
 
   boss:{
     id:'yeti',name:'Yeti',art:'🦍',maxHp:340,atk:42,turns:2,gold:132,xp:116,
@@ -117,8 +127,6 @@ addWorld(5,{
         const slid=slideRow();
         if(!slid)return;
         const [r,step]=slid;
-        renderBoard();
-        cardEffect('slide',{moves:board[r].map((_,c)=>[[r,(c-step+COLS)%COLS],[r,c]])});
         addLog(`🦭 ${this.name} slides row ${r+1} to the ${step>0?'right':'left'}.`,'warn');
       }},
     {id:'snow_fox',name:'Snow Fox',art:'🦊',maxHp:110,atk:62,turns:2,gold:9,xp:9,

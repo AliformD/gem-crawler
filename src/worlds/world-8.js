@@ -32,7 +32,11 @@ function slideRows(){
   for(const top of tops)for(const step of shuffle([-3,-2,2,3])){
     const before=board.map(row=>row.slice());
     for(let r=top;r<top+4;r++)board[r]=before[r].map((_,c)=>before[r][(c-step+COLS)%COLS]);
-    if(!findMatches().length)return {top,step};
+    if(!findMatches().length){
+      foeShow('slide',before.slice(top,top+4).flatMap((row,i)=>row.map((_,c)=>[[top+i,(c-step+COLS)%COLS],[top+i,c]])));
+      foeShow('say','Pulls four rows');
+      return {top,step};
+    }
     board=before;
   }
   return null;
@@ -41,6 +45,8 @@ function slideRows(){
 // Turns the board upside down. Every line stays a line, so nothing matches by itself.
 function flipBoard(){
   board.reverse();
+  foeShow('slide',board.flatMap((row,r)=>row.map((_,c)=>[[ROWS-1-r,c],[r,c]])),true);
+  foeShow('say','Flips the board');
   squares=Object.fromEntries(Object.entries(squares).map(([key,square])=>{
     const [r,c]=key.split(',').map(Number);
     return [`${ROWS-1-r},${c}`,square];
@@ -76,6 +82,7 @@ addWorld(8,{
     onTurn(){
       if(holeSquares().length>=HOLE_BURST){
         squares={};
+        foeShow('say','The black hole bursts');
         floatTxt('THE HOLE BURSTS!','#c78bff');
         hurtPlayer(Math.round(this.atk*1.2),'🌑 The black hole bursts!');
         if(!transitioning)growHole(2);
@@ -122,6 +129,7 @@ addWorld(8,{
      onStart(){markGems('^',2);},
      onTurn(){
        const spores=board.flat().filter(tile=>markOf(tile)?.id==='spore').length;
+       foeShow('drain',cellsWhere(tile=>markOf(tile)?.id==='spore'),'hp','#c4f05c');
        if(spores)hurtPlayer(Math.max(1,Math.round(spores*this.atk*.025)),`🍄 ${spores} spore${spores>1?'s':''} sting you!`);
        if(!transitioning)markGems('^',Math.min(2,SPORE_LIMIT-spores));
      }},
@@ -138,6 +146,9 @@ addWorld(8,{
        const [color,count]=Object.entries(this.seen).sort((a,b)=>b[1]-a[1])[0]||[];
        this.seen={};
        this.feedsOn=count?color:'';
+       if(!count)return;
+       foeShow('pulse',color);
+       foeShow('say',`Feeds on ${COLOR_NAMES[color]}`);
      },
      status(){return this.feedsOn?`Feeds on ${GEM_ICONS[this.feedsOn]} this turn`:'Listening...';}},
     {id:'rust_swarm',name:'Rust Swarm',art:'🦟',maxHp:135,atk:44,turns:2,gold:10,xp:13,
@@ -189,6 +200,7 @@ addWorld(8,{
          if(tile.age>=POD_AGE)ready.push([r,c]);
        }));
        for(const [r,c] of ready)calmGem(r,c);
+       if(ready.length)foeShow('say','Pods hatch and bite');
        if(ready.length)hurtPlayer(Math.round(ready.length*this.atk*.3),`🏮 ${ready.length} pod${ready.length>1?'s hatch and bite':' hatches and bites'} you!`);
        if(!transitioning&&this.turnsAlive%2===0)placeTiles('star_pod',2,2);
      },
@@ -268,10 +280,14 @@ addWorld(8,{
       }}
   },
   icons:{pocket_star:'black-hole-bolas',twin_stars:'star-swirl'},
-  marks:{'^':{id:'spore',icon:''}},
-  covers:{black_hole:{held:true}},
+  marks:{'^':{id:'spore',icon:'',tip:'<b>Spores</b>Hurt you every enemy turn. Clear this gem to get rid of them.',
+    look:{color:'#c4f05c',enter:'splash',thing:'<i class="foe-blob"></i>',says:'Puts spores on your gems'}}},
+  covers:{black_hole:{held:true,tip:'<b>Black hole</b>This gem can\'t be moved. Match it where it is to shrink the hole.',
+    look:{color:'#b277ff',enter:'swirl',creeps:true,gone:'hp',says:'The black hole grows'}}},
   tiles:{
-    drift_rock:{icon:'🪨',name:'Floating rock',tip:'<b>Floating rock</b>Clear a gem beside it to break it.'},
-    star_pod:{icon:'🥚',name:'Pod',tip:'<b>Pod</b>Clear gems beside it twice to break it, before it hatches.'}
+    drift_rock:{icon:'🪨',name:'Floating rock',tip:'<b>Floating rock</b>Clear a gem beside it to break it.',
+      look:{color:'#b9a8e0',thing:'🪨',says:n=>n>1?`Calls ${n} rocks`:'Calls a rock'}},
+    star_pod:{icon:'🥚',name:'Pod',tip:'<b>Pod</b>Clear gems beside it twice to break it, before it hatches.',
+      look:{color:'#ffb14d',thing:'🥚',gone:'hp',says:n=>n>1?`Lays ${n} pods`:'Lays a pod'}}
   }
 });

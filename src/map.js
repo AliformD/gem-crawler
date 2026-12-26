@@ -381,7 +381,10 @@ function travelToNode(id){
     pShield=Math.min(maxShield,pShield+plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
-    buildBoard();enemy.onStart?.();startFightCards();renderAll();buildBPList();
+    buildBoard();
+    const before=foeShow('photo');
+    enemy.onStart?.();startFightCards();renderAll();buildBPList();
+    foeShow('changes',before,{delay:300});
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
     addLog(`${label} Row ${floor}: ${enemy.name}, ${enemy.maxHp} HP`,'sys');
     hurtBefore=runStats.hurt||0;

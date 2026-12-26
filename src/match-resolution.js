@@ -76,6 +76,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const _eggsSeen=new Set();
   const _eggsToRemove=[];
   const cracked={};   // how many of each kind
+  const chipped=[];
   const brokenStones=[];   // the Brittle Stone card
   for(const[r,c]of cells){
     for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
@@ -85,6 +86,7 @@ async function resolveMatches(groups, cascadeDepth=0){
         if(typeof cell==='object'&&cell?.counter!==undefined){
           _eggsSeen.add(nk);
           cell.counter--;
+          chipped.push([nr,nc]);
           if(cell.counter<=0){
             _eggsToRemove.push([nr,nc]);
             cracked[cell.special]=(cracked[cell.special]||0)+1;
@@ -96,6 +98,7 @@ async function resolveMatches(groups, cascadeDepth=0){
       }
     }
   }
+  foeShow('chipped',chipped);
   if(_eggsToRemove.length){
     for(const[r2,c2]of _eggsToRemove){
       const idx2=r2*COLS+c2;const g2=el.children[idx2];
@@ -152,8 +155,10 @@ async function resolveMatches(groups, cascadeDepth=0){
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
   if(enemy?.onClear){
+    const before=foeShow('photo');
     await enemy.onClear({tally:allTally,groups,...wave});
     updateUI();
+    foeShow('changes',before,{falling:true});
     checkEnemyDead();
     if(transitioning)return;
   }

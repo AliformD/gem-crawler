@@ -28,6 +28,7 @@ addWorld(7,{
     onDeath(){
       const coffin=pickOne(tilesOf('manor_coffin'));
       if(!coffin)return false;
+      foeShow('drain',[coffin],'foe','#c79aff','Rises from a coffin');
       board[coffin[0]][coffin[1]]=randomGemColor();
       this.hp=share(.2);
       addLog(`⚰️ ${this.name} rises from a coffin with ${this.hp} HP!`,'shape');
@@ -67,9 +68,10 @@ addWorld(7,{
      status(){return this.faded()?'Faded: takes half damage':'Solid: takes full damage';}},
     {id:'young_vampire',name:'Young Vampire',art:'🧛',maxHp:150,atk:54,turns:2,gold:12,xp:15,drinks:true,
      tip:'Heals for the damage it deals. White gems burn it.',
-     onClear({tally}){
+     onClear({tally,groups}){
        if(!tally.N)return;
        const burn=share(.012)*tally.N;
+       foeShow('drain',groups.filter(({color})=>color==='N').flatMap(({cells})=>cells),'foe','#fff3c4');
        addLog(`☀️ White gems burn ${this.name}: ${burn} dmg`,'atk');
        dealEnemyDmg(burn);
      }},
@@ -158,6 +160,7 @@ addWorld(7,{
          return;
        }
        if(--this.fuse>0)return;
+       foeShow('say','The pumpkin goes off');
        board[pumpkin[0]][pumpkin[1]]=randomGemColor();
        playSound('bomb');
        hurtPlayer(Math.round(this.atk*.6),'🎃 The pumpkin goes off!');
@@ -187,6 +190,7 @@ addWorld(7,{
        if(this.lastMove===move||!groups.length)return;
        this.lastMove=move;
        const {color}=groups.reduce((most,group)=>group.cells.length>most.cells.length?group:most);
+       if(color===this.shown)foeShow('drain',groups.flatMap(({cells})=>cells),'hp',color,'Throws your move back');
        if(color===this.shown)hurtPlayer(Math.round(this.atk*.2),'🪞 The mirror throws your move back!');
        this.shown=color;
      },
@@ -221,8 +225,11 @@ addWorld(7,{
   },
   icons:{night_swarm:'moon-bats',coffin_rest:'coffin',storm_heart:'lightning-tree',moon_howl:'wolf-howl',grave_lantern:'pumpkin-lantern',
     final_act:'drama-masks',mirror_image:'mirror-mirror'},
-  marks:{'?':{id:'masked',icon:'🎭'}},
-  covers:{manor_wrap:{held:true,cleared(){
+  marks:{'?':{id:'masked',icon:'🎭',tip:'<b>Mask</b>Makes the enemy hit harder. Clear a gem beside it to lift it.',
+    look:{color:'#d9a94c',thing:'🎭',says:n=>`Hides ${n>1?n+' gems':'a gem'}`}}},
+  covers:{manor_wrap:{held:true,tip:'<b>Wrapped</b>This gem can\'t be moved. Match it where it is to free it.',
+    look:{color:'#e8d9af',enter:'wrap',freed:()=>enemy.id==='mummy'?'foe':'',says:n=>`Wraps ${n>1?n+' gems':'a gem'}`},
+    cleared(){
     if(enemy?.id!=='mummy')return;
     // Never the last blow, because a bomb can also free a gem.
     dealEnemyDmg(Math.min(share(.03),enemy.hp-1));
@@ -230,6 +237,7 @@ addWorld(7,{
   }}},
   tiles:{
     manor_coffin:{icon:'⚰️',name:'Coffin',tip:'<b>Coffin</b>Clear gems beside it 3 times to break it.',
+      look:{color:'#c79aff',thing:'⚰️',dust:true,freed:'foe',says:n=>n>1?`Hides ${n} coffins`:'Hides a coffin'},
       cracked(count){
         playSound('egg');
         dealEnemyDmg(share(.04)*count);
@@ -237,6 +245,7 @@ addWorld(7,{
         floatTxt('COFFIN BROKEN!','#f5c842');
       }},
     manor_pumpkin:{icon:'🎃',name:'Burning pumpkin',tip:'<b>Burning pumpkin</b>Clear gems beside it twice to break it before it goes off.',
+      look:{color:'#ff9a2e',thing:'🎃',dust:true,freed:'foe',gone:'hp',says:'Throws a burning pumpkin'},
       cracked(count){
         playSound('egg');
         dealEnemyDmg(share(.05)*count);

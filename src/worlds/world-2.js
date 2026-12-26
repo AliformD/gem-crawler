@@ -6,6 +6,7 @@
 // A burning gem moves and matches like any other. Each one costs health on every
 // enemy turn until it is cleared.
 const BURN_DAMAGE=2;
+const FIRE='#ff8a2c';
 const BURN_LIMIT=10;     // most burning gems on the board at once
 const isBurning=tile=>typeof tile==='string'&&tile.endsWith('*');
 const burningGems=()=>cellsWhere(isBurning);
@@ -17,6 +18,7 @@ function lightGems(count){
 }
 function burnPlayer(){
   const count=burningGems().length;
+  foeShow('drain',burningGems(),'hp',FIRE);
   if(count)hurtPlayer(count*BURN_DAMAGE,`🔥 ${gemCount(count)}:`);
 }
 const burnStatus=()=>{
@@ -40,6 +42,8 @@ function spreadFire(count){
     board[y][x]+='*';
     lit++;
   }
+  foeShow('creep');
+  foeShow('say',lit?'The fire spreads':'');
   if(lit)addLog(`🔥 The fire spreads to ${lit} more gem${lit===1?'':'s'}.`,'warn');
 }
 
@@ -59,9 +63,12 @@ addWorld(2,{
   name:'Ashfall Steps',
   cave:'world-2',
   strength:1.7,
-  marks:{'*':{id:'burning'}},
-  covers:{lava:{}},
+  marks:{'*':{id:'burning',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Clear it to put it out.`,
+    look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}}},
+  covers:{lava:{tip:'<b>Lava</b>Burns you every enemy turn. Clear this gem to cool it.',
+    look:{color:'#ff6a1c',enter:'rise',order:'up',gone:'hp',says:'The lava rises'}}},
   tiles:{hot_coal:{icon:'🔥',name:'Hot coal',tip:'<b>Hot coal</b>Clear gems beside it twice to put it out. It blows up on the last row.',
+    look:{color:FIRE,thing:'🔥',dust:true,says:'Throws a hot coal'},
     cracked(count){addLog(`💨 ${count>1?count+' coals go':'A coal goes'} out.`,'shape');},
     landed(){
       playSound('bomb');
@@ -75,6 +82,7 @@ addWorld(2,{
     status(){return `Lava: row ${lavaHeight()} of ${LAVA_ROWS}`;},
     onTurn(){
       const heat=Math.ceil(lavaCells().length/LAVA_BURN);
+      foeShow('drain',lavaCells(),'hp','#ff6a1c');
       if(heat)hurtPlayer(heat,'🌋 The lava burns you.');
       if(transitioning)return;
       const dry=randomCells(ROWS*COLS,(tile,r,c)=>tile!=='S'&&!isLava(r,c)).sort(([a],[b])=>b-a);
@@ -82,6 +90,7 @@ addWorld(2,{
       if(lavaHeight()<=LAVA_ROWS)return;
       for(const [r,c] of lavaCells())delete squares[`${r},${c}`];
       for(const [r,c] of randomCells(4,tile=>MATCH_COLORS.includes(tile)))board[r][c]='S';
+      foeShow('say','The lava erupts');
       floatTxt('ERUPTION!','#ff7a2c');
       hurtPlayer(Math.round(this.atk*.6),'🌋 The lava erupts!');
     }
@@ -103,6 +112,7 @@ addWorld(2,{
      tip:'Sets 2 gems on fire each turn, and heals 2% for each burning gem.',
      status:burnStatus,
      onTurn(){
+       foeShow('drain',burningGems(),'foe',FIRE);
        healFoe(this.maxHp*.02*burningGems().length,`🦎 ${this.name} basks in the heat.`);
        burnPlayer();
        if(!transitioning)lightGems(2);
@@ -167,6 +177,7 @@ addWorld(2,{
        const embers=burningGems();
        if(this.rose||!embers.length)return false;
        this.rose=true;
+       foeShow('drain',embers,'foe',FIRE,'Rises from the embers');
        this.hp=Math.ceil(this.maxHp*.35);
        for(const [r,c] of embers)board[r][c]=board[r][c].slice(0,-1);
        renderBoard();
@@ -184,6 +195,7 @@ addWorld(2,{
      onTurn(){
        const lost=Math.min(player.mp,burningGems().length*3);
        player.mp-=lost;
+       foeShow('drain',burningGems(),'mp',FIRE);
        if(lost)addLog(`🧞 ${this.name} burns ${Math.round(lost)} of your mana.`,'warn');
        lightGems(3);
      }},

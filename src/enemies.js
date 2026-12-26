@@ -73,6 +73,8 @@ function pickNewMageColor(){
   enemy.mageShieldGoal=6+floor;
   enemy.mageShieldOpen=false;
   enemy.mageShieldOpenTurns=0;
+  foeShow('pulse',enemy.mageShieldColor);
+  foeShow('say',`Raises a ${COLOR_NAMES[enemy.mageShieldColor]} shield`);
   addLog(`🧙 ${enemy.name} raises a new ${GEM_ICONS[enemy.mageShieldColor]} shield — clear ${enemy.mageShieldGoal} to break it!`,'warn');
 }
 

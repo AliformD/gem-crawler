@@ -16,12 +16,21 @@ const PLAYER_MATCH=1;
 const baseGem=tile=>typeof tile==='string'?tile.charAt(0).toUpperCase():tile;
 const isCharged=tile=>typeof tile==='string'&&baseGem(tile)!==tile.charAt(0);
 
+// Pictures of what a foe does, drawn by src/effects/foe-effects.js. Tests and bots
+// leave that file out. A mistake in a picture must never stop a turn.
+function foeShow(name,...details){
+  if(typeof FOE_SHOWS==='undefined')return;
+  try{return FOE_SHOWS[name](...details);}
+  catch(error){console.error('foeShow '+name+':',error);}
+}
+
 // ── PIECES THE WORLDS ADD ────────────────────────────
 // Filled by the files in src/worlds/, explained in docs/worlds.md.
 const GEM_MARKS={};   // by sign: marks that travel with a gem
 const COVERS={};      // by name: things that cover a square while gems fall through
 const TILES={         // by name: tiles that are not gems. Clears beside one lower its counter.
   egg:{icon:'🥚',name:'Egg',tip:'<b>Dragon egg</b>Clear gems beside it to crack it. Don\'t let it reach the bottom.',
+    look:{color:'#ffd24a',thing:'🥚',dust:true,freed:'foe',says:n=>n>1?`Lays ${n} eggs`:'Lays an egg'},
     cracked(count){
       playSound('egg');
       dealEnemyDmg(count*5);
@@ -40,6 +49,7 @@ const isHeld=(r,c)=>!!(markOf(board[r]?.[c])?.held||coverAt(r,c)?.held);
 let wave={cells:[],marks:{}};
 // Call this just before tiles leave the board in a match, a row sweep or a blast.
 function clearPieces(cells){
+  foeShow('clearing',cells);
   for(const [r,c] of cells){
     const mark=markOf(board[r][c]);
     wave.cells.push([r,c]);

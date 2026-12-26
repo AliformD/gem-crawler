@@ -129,6 +129,8 @@ addWorld(1,{
     bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:13,v:[20,25,31,38],kind:'attack',
       text:v=>`Deal ${cardDamage(v)} damage. The enemy hits 40% weaker for 2 turns.`,play:v=>{deal(v);weakenEnemy(2);}}
   },
-  covers:{trap:{icon:'<b>🪤</b>',cleared(){enemy.sprung++;}}},
+  covers:{trap:{icon:'<b></b><b></b>',tip:'<b>Trap</b>Clearing this gem hurts you.',
+    look:{color:'#ff7a4a',thing:'<i class="foe-trap"><b></b><b></b></i>',dust:true,leave:'snap',freed:'hp',says:n=>n>1?`Sets ${n} traps`:'Sets a trap'},
+    cleared(){enemy.sprung++;}}},
   icons:{open_chest:'mimic-chest',bull_rush:'minotaur'}
 });

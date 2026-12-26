@@ -34,7 +34,11 @@ function gemTip(tile){
   return `<b>${name||text[0]}</b>${text[1]}.${desc?`<br>${desc}.`:''}`;
 }
 function tipFor(element){
-  if(element.classList.contains('gem'))return gemTip(board[element.dataset.r]?.[element.dataset.c]);
+  if(element.classList.contains('gem')){
+    const {r,c}=element.dataset,tile=board[r]?.[c];
+    // What a foe put on the gem comes first, because it can hurt.
+    return [markOf(tile)?.tip,coverAt(r,c)?.tip,gemTip(tile)].filter(Boolean).join('<br>');
+  }
   const [title,...rest]=element.dataset.tip.split('|');
   return `<b>${escapeText(title)}</b>${escapeText(rest.join('|'))}`;
 }
