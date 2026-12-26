@@ -8,8 +8,8 @@
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
-  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 24px) / var(--columns,13) - var(--gap)),calc((100dvh - 372px) / var(--columns,13) - var(--gap))));
-  --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 18px);
+  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 52px) / var(--columns,13) - var(--gap)),calc((100dvh - 400px) / var(--columns,13) - var(--gap))));
+  --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 46px);
   padding:18px 16px;
   gap:16px;
   color:var(--ink);
@@ -149,7 +149,7 @@
   #screen-game :is(.ab-btn,.bp-btn){font-size:12px}
 }
 @media (max-width:920px){
-  #screen-game{--frame:248px;--game-width:calc(var(--side) + 34px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap))}
+  #screen-game{--frame:276px;--game-width:calc(var(--side) + 62px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap))}
   #screen-game .main-area{flex-wrap:wrap}
   #screen-game .right-col{width:100%;flex-flow:row wrap;align-items:stretch}
   #screen-game .right-col .card{flex:1}
@@ -160,7 +160,7 @@
   .top-bar .ts .lbl{font-size:9px}
 }
 @media (max-width:700px){
-  #screen-game{--gs:min(40px,calc((100vw - 42px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
+  #screen-game{--gs:min(40px,calc((100vw - 46px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
   #screen-game .top-bar,#screen-game .main-area{width:100%;max-width:560px}
   #screen-game .top-bar{grid-template-columns:repeat(3,1fr) auto;padding:6px 0;row-gap:6px}
   .sound-dial{grid-column:4;grid-row:1/3;flex-direction:column;padding:0 9px}

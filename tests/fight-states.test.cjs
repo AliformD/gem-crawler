@@ -31,7 +31,7 @@ test('every hero, lasting card and enemy line has a drawing and words', () => {
   const run=game();
   assert.deepEqual([...run(`(()=>{
     const bad=[];
-    const check=(label,list)=>{for(const state of list)if(!state.name||!art(state.art)||!state.tip&&state.id!=='status')bad.push(label+' '+state.id);};
+    const check=(label,list)=>{for(const state of list)if(!state.name||!painted(state.art)||!state.tip&&state.id!=='status')bad.push(label+' '+state.id);};
     for(const [id,card] of Object.entries(CARDS))if(card.kind==='lasting')lasting[id]={value:card.v[0],turns:2,cards:[]};
     for(const hero of Object.keys(CLASSES)){classKey=hero;classData=CLASSES[hero];check(hero,heroStates());}
     for(const world of Object.values(WORLDS))for(const foe of [...world.basic,...world.strong,world.boss].filter(Boolean)){

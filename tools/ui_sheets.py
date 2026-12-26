@@ -2,19 +2,23 @@
 
     python tools/ui_sheets.py prompt frames       # the words to paste: frames, plates, effects, cards or powers
     python tools/ui_sheets.py shapes out_folder   # the shape sheets to attach for frames and plates
+    python tools/ui_sheets.py cut frames sheet.png   # cuts a painted sheet into styles/fight
 
 Attach styles/enemies.webp with every prompt: it is the look to match. Frames and plates also need
 their shape sheet. Those two are painted on flat green, so that the outside and the holes can be
 cut away. The icons stay on dark navy, because the game shows each one inside a round or square frame.
-Needs pillow.
+Needs pillow and numpy.
 """
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 WIDE, HIGH = 1536, 1024
 GREEN = (0, 255, 0)
+OUT = Path(__file__).resolve().parent.parent / 'styles' / 'fight'
+ICON = 144   # pixels for one icon in the game
 
 # id: (words, shape, width, height, thickness of the metal; 0 means a filled plate).
 # Shapes stand in the middle of their cell. Cutting uses the same numbers.
@@ -222,12 +226,75 @@ def shape_sheet(name):
     return sheet.resize((WIDE, HIGH), Image.LANCZOS)
 
 
+def without_green(sheet):
+    """Green becomes see-through, and edges lose their green shine."""
+    pixels = np.asarray(sheet.convert('RGB'), dtype=np.float32)
+    red, green, blue = np.moveaxis(pixels, 2, 0)
+    extra = green - np.maximum(red, blue)
+    alpha = 1 - np.clip((extra - 12) / 190, 0, 1)
+    solid = (pixels - (1 - alpha[..., None]) * np.array([3, 249, 4])) / np.maximum(alpha, .05)[..., None]
+    solid[..., 1] = np.minimum(solid[..., 1], np.maximum(solid[..., 0], solid[..., 2]))
+    alpha[alpha < .08] = 0
+    return Image.fromarray(np.dstack([np.clip(solid, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
+
+
+def without_navy(sheet):
+    """The plain dark ground becomes see-through and glows stay soft. Only for dark places."""
+    pixels = np.asarray(sheet.convert('RGB'), dtype=np.float32)
+    ground = np.median(pixels[:8].reshape(-1, 3), axis=0)
+    away = np.abs(pixels - ground).max(axis=2)
+    alpha = np.clip((away - 10) / 60, 0, 1)
+    solid = (pixels - (1 - alpha[..., None]) * ground) / np.maximum(alpha, .05)[..., None]
+    return Image.fromarray(np.dstack([np.clip(solid, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
+
+
+def repeating(frame, corner, blend=48):
+    """Makes the sides between the corners start the way they end, so the game can repeat them."""
+    pixels = np.asarray(frame, dtype=np.float32)
+    for _ in range(2):   # the width, then the height
+        end = pixels.shape[1] - corner
+        side = pixels[:, corner:end]
+        fade = np.linspace(0, 1, blend)[None, :, None]
+        joined = side[:, :-blend].copy()
+        joined[:, :blend] = side[:, -blend:] * (1 - fade) + side[:, :blend] * fade
+        pixels = np.concatenate([pixels[:, :corner], joined, pixels[:, end:]], axis=1).transpose(1, 0, 2)
+    return Image.fromarray(pixels.astype(np.uint8), 'RGBA')
+
+
+CORNERS = {'board': 72, 'panel': 48}   # must match border-image in styles/fight-art.css
+
+
+def cut(name, file):
+    OUT.mkdir(exist_ok=True)
+    sheet = Image.open(file).convert('RGB').resize((WIDE, HIGH), Image.LANCZOS)
+    _, _, pieces, columns, rows = SHEETS[name]
+    if name not in ('frames', 'plates'):
+        without_navy(sheet).resize((ICON * columns, ICON * rows), Image.LANCZOS).save(OUT / f'{name}.webp', quality=86, method=6)
+        return
+    sheet = without_green(sheet)
+    wide, high = WIDE // columns, HIGH // rows
+    for number, piece in enumerate(pieces):
+        x, y = number % columns * wide, number // columns * high
+        cell = sheet.crop((x, y, x + wide, y + high))
+        shape = pieces[piece][1]
+        # Round pieces keep their middle, so that a longer thorn does not push the hole aside.
+        image = cell.crop((16, 16, 496, 496)) if shape != 'square' else cell.crop(cell.getchannel('A').getbbox())
+        if piece in CORNERS:
+            image = repeating(image, CORNERS[piece])
+        image.save(OUT / f'{piece}.webp', quality=90, method=6)
+        print(piece, image.size)
+
+
 if __name__ == '__main__':
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
     task, where = sys.argv[1:3]
     if task == 'prompt':
         print(prompt(where))
     elif task == 'shapes':
         for sheet in ('frames', 'plates'):
             shape_sheet(sheet).save(Path(where) / f'{sheet}-shapes.png')
+    elif task == 'cut':
+        cut(where, sys.argv[3])
     else:
         sys.exit(__doc__)

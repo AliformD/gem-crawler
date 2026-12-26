@@ -44,11 +44,6 @@ const ART={
   // Cards from bosses
   dragon_breath:'dragon-breath',golden_scales:'scale-mail',crashing_tide:'wave-strike',coral_armor:'coral',
   stone_throne:'throne-king',kings_wrath:'sharp-crown',wyrm_fang:'bestial-fangs',bramble_cage:'thorny-tentacle',
-  // Active effects, see fight-states.js
-  st_frenzy:'enrage',st_triple:'star-formation',st_reach:'move',st_poison:'poison-bottle',st_drained:'droplets',st_stuck:'spider-web',st_waiting:'hourglass',
-  st_weak:'broken-heart',st_strong:'mighty-force',st_armored:'checked-shield',st_cracked:'cracked-shield',st_charging:'lightning-arc',st_countdown:'sands-of-time',
-  st_healing:'healing',st_faded:'cloak-dagger',st_angry:'enrage',st_sack:'swap-bag',st_watching:'evil-eyes',st_burning:'burning-embers',
-  st_frozen:'frozen-block',st_rising:'big-wave',st_swarm:'monster-grasp',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',
@@ -101,3 +96,23 @@ function art(id,fallback=''){
 }
 // Shop items, relics and rewards carry their own id, and `art` when two share one.
 const itemArt=item=>art(item.art||item.id,item.icon);
+
+// ── ICON_SHEETS ICONS ────────────────────────────────────
+// Three sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is
+// see-through and only looks right on something dark.
+const ICON_SHEETS={
+  effects:['frenzy','triple','reach','poison','drained','stuck','waiting','weak','strong','armored','cracked','charging',
+    'countdown','healing','faded','angry','sack','watching','burning','frozen','rising','swarm','bomb_walk','powder_rain'],
+  cards:['anchor','bone_ward','gem_heart','regrowth','thorn_coat','mana_spring','stone_skin','ember_aura','rain_dance','golden_hour','candle','domino',
+    'war_banner','last_stand','brittle','red_moon','green_season','high_tide','gold_rush','violet_dusk','wild_wind','encore','puppet_strings','marked'],
+  powers:['extend','recolor','smash','inject','delete','rage','blood','thorn','void','jewel','prism','storm',
+    'floor','level','gold','shards','score','kills','health','mana','xp','shield','attack','bag']
+};
+// A painted icon, or the drawing when there is none.
+function painted(id,fallback=''){
+  for(const [sheet,ids] of Object.entries(ICON_SHEETS)){
+    const at=ids.indexOf(id);
+    if(at>=0)return `<i class="painted" data-sheet="${sheet}" style="--x:${at%6};--y:${Math.floor(at/6)}" aria-hidden="true"></i>`;
+  }
+  return art(id,fallback);
+}

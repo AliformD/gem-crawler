@@ -326,7 +326,7 @@ function buildBPList(){
     const lbl=document.createElement('div');lbl.className='bp-label';
     const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
     chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
-    lbl.innerHTML=`<span>${itemArt(bp)} ${bp.name}</span>`;lbl.appendChild(chargeSpan);
+    lbl.innerHTML=`<span>${painted(id,bp.icon)}${bp.name}</span>`;lbl.appendChild(chargeSpan);
     btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':''}`;btn.setAttribute("aria-description",bp.desc);
     el.appendChild(btn);
   }

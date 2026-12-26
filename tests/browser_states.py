@@ -47,6 +47,14 @@ with sync_playwright() as pw:
         expect(page.locator('#tip')).to_contain_text('Ember Aura')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
+        # The combo sign never covers the damage of the next attack.
+        for wide, high in (size['width'], size['height']), (1366, 768), (1000, 800), (320, 640), (390, 844):
+            page.set_viewport_size(dict(width=wide, height=high))
+            page.evaluate('enemy.timer=3;movesLeft=3;combo=12;updateUI()')
+            room = page.evaluate("document.querySelector('#combo-disp').getBoundingClientRect().left-document.querySelector('.strike').getBoundingClientRect().right")
+            assert room >= 0, (wide, high, room)
+        page.set_viewport_size(size)
+
         page.evaluate('lasting={};playerPoison=0;frenzyReady=false;updateUI()')
         assert page.locator('#hero-states .state').count() == 1
         assert page.locator('#board[data-frenzy]').count() == 0
