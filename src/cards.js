@@ -18,6 +18,9 @@ const HAND_LIMIT=5;
 const BOSS_CARDS=2;          // extra cards at the start of a boss fight
 const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
+const BLOOD_COST=5;         // health for Blood Price
+const bloodReturn=v=>Math.round(v*1.5);   // the most health it can give back
+const TRANCE_GEMS=4;        // red gems to clear before Battle Trance
 const CARD_PRICE=[0,20,32,48,64];   // by rarity
 const CARD_SALE=[0,7,11,16,30];
 
@@ -60,11 +63,14 @@ const CARDS={
     text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   war_cry:{hero:'warlord',icon:'📯',name:'War Cry',cost:6,v:[4,5,6,7],kind:'board',
     text:v=>`Turn ${v} random gems red.`,play:v=>paintGems('R',v)},
-  blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[13,17,21,26],kind:'attack',
-    text:v=>`Lose 9 health. Deal ${cardDamage(v)} damage.`,can:()=>player.hp>9,why:'Not enough health',
-    play:v=>{player.hp-=9;deal(v);}},
-  battle_guard:{hero:'warlord',icon:'🛡️',name:'Battle Guard',cost:6,v:[10,13,16,20],kind:'guard',
-    text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
+  blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[18,23,28,35],kind:'lasting',turns:0,
+    text:v=>`Lose ${BLOOD_COST} health. Deal ${cardDamage(v)} damage. Your next red match heals half its damage, up to ${bloodReturn(v)}.`,
+    waiting:v=>['next red match',`Heals half its damage, up to ${bloodReturn(v)}.`],
+    can:()=>player.hp>BLOOD_COST,why:'Not enough health',play:v=>{player.hp-=BLOOD_COST;deal(v);}},
+  battle_trance:{hero:'warlord',was:'battle_guard',icon:'🔴',name:'Battle Trance',cost:5,v:[30,35,40,45],kind:'lasting',turns:1,calls:'R',
+    text:v=>`Only right after you clear ${TRANCE_GEMS} red gems. Draw a card. This turn, ${v}% of new gems are red, on top of the usual ones.`,
+    waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],glows:true,
+    can:()=>(lastClear.R||0)>=TRANCE_GEMS,why:`Clear ${TRANCE_GEMS} red gems first`,play:()=>{drawCards(1);}},
   // ── Sentinel ──
   shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[32,42,52,64],kind:'attack',
     text:v=>`Deal 10 damage plus your shield, up to ${cardDamage(v)}.`,play:v=>dealEnemyDmg(Math.min(cardDamage(v),10+pShield))},
@@ -136,6 +142,8 @@ const CARDS={
     text:v=>`Cure poison and mana drain. Draw ${v} card${v>1?'s':''}.`,play:v=>{playerPoison=0;manaDrainTurns=0;drawCards(v);}},
   anchor:{rarity:1,icon:'⚓',name:'Anchor',cost:6,v:[1,2,3,4],kind:'lasting',turns:0,
     text:v=>`${v===1?'The next move':`The next ${v} moves`} that would end your combo can't.`},
+  battle_guard:{rarity:2,icon:'🛡️',name:'Battle Guard',cost:10,v:[20,26,32,40],kind:'guard',
+    text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
   quick_draw:{rarity:2,icon:'🃏',name:'Quick Draw',cost:3,v:[2,2,3,3],kind:'trick',
     text:v=>`Draw ${v} cards.`,play:v=>drawCards(v)},
   small_bomb:{rarity:2,icon:'🧨',name:'Small Bomb',cost:9,v:[11,15,19,24],kind:'attack',
@@ -294,7 +302,8 @@ function noteCleared(tally){
 }
 // True while a card is at its best, so it can glow in the hand.
 function cardPrimed(card){
-  const {after,holds,grow}=CARDS[card.id];
+  const {after,holds,grow,glows,can}=CARDS[card.id];
+  if(glows)return can();
   if(after)return justCleared(after);
   if(holds)return heldTurns(card)>=HOLD_TURNS;
   return !!grow&&isGrown(card.id);
@@ -318,7 +327,9 @@ function raiseRank(card){
 }
 
 function setupDeck(){
-  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,daily?1:gcMeta.ranks?.[id]));
+  // A card that took another one's place (`was`) keeps the ink spent on the old one.
+  const rankOf=id=>daily?1:gcMeta.ranks?.[id]??gcMeta.ranks?.[CARDS[id].was];
+  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,rankOf(id)));
   deck=[];
   bag=[];
 }

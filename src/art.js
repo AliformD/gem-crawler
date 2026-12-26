@@ -13,7 +13,7 @@ const ART={
   // Numbers
   gold:'two-coins',shards:'cut-diamond',health:'hearts',mana:'water-drop',xp:'spell-book',level:'upgrade',wins:'crossed-swords',score:'laurels',
   // Hero cards
-  heavy_strike:'sword-smithing',war_cry:'hunting-horn',blood_price:'bleeding-wound',battle_guard:'round-shield',
+  heavy_strike:'sword-smithing',war_cry:'hunting-horn',blood_price:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
   shield_bash:'shield-bash',raise_shield:'checked-shield',living_stone:'stone-sphere',second_wind:'heart-wings',
   arcane_bolt:'bolt-spell-cast',mana_weave:'spider-web',frost_ward:'ice-shield',time_slip:'hourglass',
   coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',side_deal:'standing-potion',

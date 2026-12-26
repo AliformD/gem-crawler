@@ -40,7 +40,7 @@ function heroHabit(){
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
       tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield.`};
   }
-  const hit=skillsTaken.has('t_blueatkbonus')?4:2;
+  const hit=skillsTaken.has('t_blueatkbonus')?8:5.5;
   return {id:'smite',art:'mana',name:'Holy Light',badge:hit,tone:'calm',left:`Blue gems: ${hit} damage`,tip:`Each blue gem deals ${hit} damage.`};
 }
 
@@ -48,8 +48,9 @@ function heroHabit(){
 const ON_FOE=['venom','marked','hex','radiance'];
 function cardState(id){
   const {value,turns,ready}=lasting[id],info=CARDS[id];
-  const left=turns?turnsText(turns):id==='bomb_walk'&&!ready?'next turn':'until used';
-  return {id,art:id,icon:info.icon,name:info.name,badge:turns||'',left,tone:'good',tip:info.text(value)};
+  const [until,does]=info.waiting?.(value)||[];
+  const left=until||(turns?turnsText(turns):id==='bomb_walk'&&!ready?'next turn':'until used');
+  return {id,art:id,icon:info.icon,name:info.name,badge:turns||'',left,tone:'good',tip:does||info.text(value)};
 }
 
 function heroStates(){

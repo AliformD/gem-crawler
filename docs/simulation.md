@@ -1,5 +1,33 @@
 # Seeded combat study
 
+## The six heroes side by side, and the Warlord's cards
+
+Earlier bots never used Recolor, Inject or Extended Swap and hardly valued purple for the Arcanist, which hid how strong those heroes are. `"tricks":true` fixes both, and `"audit":true` writes down where damage and health came from. All numbers here use it, rank 1 cards, both policies, single runs.
+
+World 1 without shards, seeds 401 to 520, 240 runs for each hero. The middle columns are per move, in rows 1 to 5.
+
+| | Damage | From red | From own color | From cards | Red gems cleared | Won | Reached the boss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Templar | 109 | 45 | 60 | 3 | 2.5 | 35% | 75% |
+| Arcanist | 102 | 46 | 53 | 3 | 2.5 | 33% | 71% |
+| Warlord before | 93 | 88 | | 5 | 3.1 | 23% | 51% |
+| Wildcard | 77 | 74 | | 3 | 3.4 | 6% | 31% |
+| Merchant | 57 | 48 | 6 | 2 | 2.4 | 8% | 31% |
+| Sentinel | 53 | 37 | 8 | 3 | 2.0 | 5% | 53% |
+| Warlord now | 116 | 108 | | 8 | 3.9 | 34% | 63% |
+
+The Templar and the Arcanist hit with two colors, the Warlord only with red.
+
+Won with shards, 240 runs for the Warlord and 120 for the others (80 each in World 5):
+
+| | Warlord before | Warlord now | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 1, 1,500 shards | 79% | 82% | 46% | 79% | 45% | 70% | 74% |
+| World 3, 3,000 shards | 42% | 58% | 25% | 53% | 25% | 49% | 41% |
+| World 5, 10,000 shards | | 68% | | 56% | | 53% | 40% |
+
+Battle Trance for one more turn won 46%, 88% and 68% in the first three settings, so it lasts one turn. Blood Price without a limit on its healing won 45% against 35% in World 3 (older bot, first version of the card), so it has one.
+
 ## Shiny gems
 
 2% of new gems are shiny and pay twice. The careful bot counts a shiny gem as two when it picks a move, but does not save it for a long combo. Campaigns of up to 26 runs, seeds 71 to 94, 288 heroes on each side. The mean counts a hero who never won as run 27.
