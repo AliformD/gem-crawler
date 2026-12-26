@@ -2,8 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  VILLAGE: DRAWINGS
 // ═══════════════════════════════════════════════════════
-// The boards are painted by tools/paint_village.py, the faces are cut by
-// tools/village_sheets.py. They live in styles/village. The code here only decides what stands where.
+// Buildings, lands and faces are cut by tools/village_sheets.py, the ground is
+// painted by tools/paint_village.py. They live in styles/village. The code here only decides what stands where.
 function seededRandom(seed){
   let state=seed||1;
   return ()=>{

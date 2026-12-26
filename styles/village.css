@@ -1,4 +1,4 @@
-/* The painted village. The boards are made by tools/paint_village.py, the faces are cut by tools/village_sheets.py. */
+/* The painted village. The ground is made by tools/paint_village.py, the rest is cut by tools/village_sheets.py. */
 .board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
 .board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
@@ -119,6 +119,7 @@
   .camp-tabs{gap:5px;min-width:0}#camp-menu #camp-close{padding:8px 10px;font-size:.84rem}
   #camp-menu .camp-tabs button{justify-content:center;gap:5px;padding:4px 3px;min-width:0;font-size:.8rem}
   .camp-tabs button::before{width:24px;height:24px;flex:none}
+  .camp-tabs:not(:has([hidden])) button::before{display:none}   /* three tabs only fit without pictures */
   #camp-stock{display:grid;grid-template-columns:repeat(10,1fr);gap:0;padding:0;font-size:.82rem}
   #camp-stock span{flex-direction:column;gap:0;padding:0}
   #camp-stock span:nth-child(6){margin-left:0}

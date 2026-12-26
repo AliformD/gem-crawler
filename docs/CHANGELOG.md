@@ -1,3 +1,8 @@
+# A painted village
+
+- Every village building and every land around it is repainted in the style of the monsters. They stand in the same places as before.
+- On a phone, the three village tabs no longer run into each other once the Far Wilds are open.
+
 # Monsters and maps that match
 
 - Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
@@ -14,7 +19,6 @@
 
 - All 20 villagers have a new painted face that matches the monsters. Each name keeps its own face, also in villages that were saved before.
 - A hurt villager's face turns pale with a red edge, in place of the old bandage.
-- The forest, mountains, lake, wheat field, ruins and empty building plots are repainted to match.
 
 # Eight worlds
 
