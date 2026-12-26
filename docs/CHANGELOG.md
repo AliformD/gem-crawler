@@ -3,6 +3,15 @@
 - Every village building and every land around it is repainted in the style of the monsters. They stand in the same places as before.
 - On a phone, the three village tabs no longer run into each other once the Far Wilds are open.
 
+# A farm worth building, and free plots
+
+- The farm grows food without a worker: 1 every row, 2 at level 2. In an older world it takes more rows, like all village work.
+- Working the fields brings 8 and 10 food instead of 6 and 7, and two skilled farmers get the team bonus.
+- Every building except the Great Hall can go on any of the nine plots. Pick an empty plot to see what can be built there.
+- "Move this building" takes a building to another plot for free. If the plot is taken, the two trade places.
+- Buildings in older saves stay where they stood.
+- The Healer's House now says that workers get hurt less often. It always did that.
+
 # Effects you can see
 
 - Everything that lasts now has its own picture beside the one it works on: Frenzy, poison, weaken, elixirs, lasting cards and what the enemy is up to. Hover, hold or highlight it to read what it does.

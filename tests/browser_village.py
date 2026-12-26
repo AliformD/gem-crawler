@@ -1,5 +1,6 @@
 """Exercise the village board with a real mouse and a real finger."""
 from shutil import which
+from sys import argv
 
 from playwright.sync_api import sync_playwright
 
@@ -27,6 +28,11 @@ def drag(page, source, target):
     page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 24, steps=6)
     page.mouse.up()
     page.wait_for_timeout(60)
+
+
+def shot(page, width, name):
+    if len(argv) > 1:
+        page.screenshot(path=f'{argv[1]}/{width}-{name}.png')
 
 
 def crew(page, key):
@@ -93,18 +99,40 @@ with sync_playwright() as pw:
 
         # Raise a building by dropping a worker on its lot.
         page.locator('.camp-tabs [data-view="village"]').click()
-        drag(page, worker(1), spot('farm'))
+        drag(page, worker(1), spot('plot:market'))
+        shot(page, width, 'build')
+        page.locator('#camp-info [data-build="farm"]').click()
         assert page.evaluate("camp().sites.farm.order") == 'build'
-        assert page.evaluate('camp().wood') == 12
+        assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
         page.evaluate('campNews = [...campStep(), ...campStep()]; renderCamp()')
         assert page.evaluate("buildingLevel('farm')") == 1
         assert page.locator('#camp-news').inner_text()
+        assert spot('farm').locator('.chip').inner_text().strip() == '+1'
+
+        # Move it to an empty plot, change the mind once, then trade places.
+        move = lambda: (spot('farm').click(position=near), page.locator('[data-move]').click())
+        near = {'x': 20, 'y': 70}
+        move()
+        shot(page, width, 'move')
+        page.locator('[data-stay]').click()
+        assert page.locator('.lot-label.target').count() == 0
+        move()
+        spot('plot:yard').click()
+        assert page.evaluate('camp().plots.farm') == 'yard'
+        page.evaluate("camp().built.lodge = 1; camp().plots.lodge = 'farm'; renderCamp()")
+        move()
+        spot('lodge').click()
+        assert page.evaluate('[camp().plots.farm, camp().plots.lodge].join()') == 'farm,yard'
+        shot(page, width, 'moved')
+        move()
+        page.keyboard.press('Escape')
+        assert page.evaluate('campMoving') is None and page.locator('#camp-menu').is_visible()
 
         # What was set up survives a reload.
         page.evaluate('saveRun()')
         page.reload()
         page.locator('#continue-run').click()
-        assert page.evaluate("[buildingLevel('farm'), camp().workers.length].join()") == '1,2'
+        assert page.evaluate("[buildingLevel('farm'), camp().workers.length, camp().plots.farm].join()") == '1,2,farm'
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors
         print(width, 'village board passed')

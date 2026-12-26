@@ -21,6 +21,17 @@ Daily levels, careful bot, no village, seeds 201 to 212, 288 runs for each numbe
 
 The daily levels were not changed.
 
+## A farm that grows food by itself
+
+Campaigns of up to 26 runs with the village and all achievement cards, seeds 71 to 78, 96 heroes on each side. The bots build the farm first. The mean counts a hero who never won as run 27.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Boss 1, median run (mean) | 6 (6.0) | 6 (6.4) |
+| Boss 2, median run (mean) | 13 (13.7) | 13 (13.5) |
+
+The extra food does not change the pace. The bots don't sell food at the Market, so what a player earns that way was not measured.
+
 ## Eight normal and five stronger enemies in every world
 
 25 new enemies, and `placeFoes` spreads them over the map. 1,500 maps for each world, five random roads on each. The numbers hardly differ between worlds, so this shows the lowest and highest.
