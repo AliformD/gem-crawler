@@ -1,2 +1,32 @@
 /* Pictures and looks for World 4. See docs/worlds.md for the line each picture needs. */
-[data-enemy=briar_wyrm],[data-enemy=thorn_orc]{filter:hue-rotate(95deg)}
+[data-enemy=marsh_wisp]{--face:url(foes/marsh_wisp.webp)}
+[data-enemy=briar_sprite]{--face:url(foes/briar_sprite.webp)}
+[data-enemy=puffcap]{--face:url(foes/puffcap.webp)}
+[data-enemy=elven_archer]{--face:url(foes/elven_archer.webp)}
+[data-enemy=old_stag]{--face:url(foes/old_stag.webp)}
+[data-enemy=walking_oak]{--face:url(foes/walking_oak.webp)}
+[data-enemy=grove_druid]{--face:url(foes/grove_druid.webp)}
+[data-enemy=star_weaver]{--face:url(foes/star_weaver.webp)}
+[data-enemy=dryad]{--face:url(foes/dryad.webp)}
+[data-enemy=fae_drake]{--face:url(foes/fae_drake.webp)}
+[data-enemy=briar_wyrm]{--face:url(foes/briar_wyrm.webp)}
+
+/* What grows on the squares. The pictures come from tools/paint_forest.py. */
+.gem:is([data-cover=vine],[data-cover=oak_root],[data-cover^=spore],[data-cover^=flower]) .gem-cover b{position:absolute;display:block;background:center/contain no-repeat;font-size:0}
+.gem[data-cover=vine] .gem-cover{box-shadow:inset 0 0 0 2px #1d3a10,inset 0 0 10px 5px #10220aee}
+.gem[data-cover=oak_root] .gem-cover{box-shadow:inset 0 0 0 2px #2a170b,inset 0 0 10px 5px #1c0f07ee}
+.gem[data-cover=vine] .gem-cover b{inset:-11%;filter:brightness(1.7) saturate(1.2) drop-shadow(0 1px 2px #000);background-image:url(foes/forest-vine.webp)}
+.gem[data-cover=oak_root] .gem-cover b{inset:-11%;filter:brightness(1.8) drop-shadow(0 1px 2px #000);background-image:url(foes/forest-root.webp)}
+.gem[data-cover^=spore] .gem-cover b{right:-4%;bottom:-4%;width:54%;height:54%;background-image:url(foes/forest-mushroom.webp);filter:drop-shadow(0 1px 2px #000)}
+.gem[data-cover=spore_2] .gem-cover b{width:72%;height:72%}
+.gem[data-cover=spore_3] .gem-cover b{width:90%;height:90%;animation:about-to-burst .8s ease-in-out infinite alternate;transform-origin:bottom}
+.gem[data-cover=spore_3] .gem-cover{box-shadow:inset 0 0 0 2px #c06bff,0 0 8px #c06bff}
+.gem[data-cover^=flower] .gem-cover b{right:-6%;bottom:-6%;width:66%;height:66%;background-image:url(foes/forest-flower.webp);filter:drop-shadow(0 1px 2px #000)}
+.gem[data-cover=flower_2] .gem-cover b{filter:drop-shadow(0 1px 2px #000) saturate(.45) brightness(.8)}
+.gem[data-cover^=flower] .gem-cover{box-shadow:inset 0 0 0 2px #ff9cc8}
+.gem[data-cover=wisp_light] .gem-cover{box-shadow:inset 0 0 0 3px #dffcff,0 0 14px 5px #46dcff;animation:wisp-glow 1.1s ease-in-out infinite alternate}
+.gem[data-cover=stag_path] .gem-cover{border-radius:0;background:linear-gradient(#ffb04a00,#ffb04a38 30% 70%,#ffb04a00);box-shadow:0 -2px #ffb04a,0 2px #ffb04a}
+.gem[data-mark=starlit] .gem-mark{box-shadow:inset 0 0 0 2px #ffe27a,0 0 9px #ffd24a}
+.gem[data-mark=starlit] .gem-mark b{position:absolute;right:2%;top:-14%;font-size:.62em;color:#fff3b0;text-shadow:0 0 4px #000,0 0 6px #ffd24a}
+@keyframes about-to-burst{to{transform:scale(1.14)}}
+@keyframes wisp-glow{to{box-shadow:inset 0 0 0 3px #dffcff,0 0 6px 2px #46dcff}}
