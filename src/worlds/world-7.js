@@ -11,16 +11,17 @@ const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
 const share=part=>Math.round(enemy.maxHp*part);
 
 addWorld(7,{
-  name:'Moonless Manor',
+  name:'Moonlit Manor',
   cave:'world-7',
   strength:3.3,
   boss:{
-    id:'vampire',name:'Vampire Lord',art:'🧛',maxHp:320,atk:43,turns:2,gold:135,xp:125,drinks:true,
-    tip:'Heals for the damage he deals. If he falls while a coffin stands, he rises from it. Break the coffins by clearing gems beside them.',
+    id:'vampire',name:'Vampire Lord',art:'🧛',maxHp:265,atk:55,turns:2,gold:135,xp:125,
+    tip:'Heals for half the damage he deals. If he falls while a coffin stands, he rises from it. Break the coffins by clearing gems beside them.',
     onStart(){placeTiles('manor_coffin',COFFINS,3,'P');},
+    onHit(damage){healFoe(damage/2,`🧛 ${this.name} drinks.`);},
     // A slow fight gives him time to hide another one.
     onTurn(){
-      if(this.turnsAlive%6||tilesOf('manor_coffin').length>=COFFINS)return;
+      if(this.turnsAlive%8||tilesOf('manor_coffin').length>=COFFINS)return;
       placeTiles('manor_coffin',1,3,'P');
       addLog(`⚰️ ${this.name} hides another coffin.`,'warn');
     },
@@ -28,7 +29,7 @@ addWorld(7,{
       const [coffin]=tilesOf('manor_coffin');
       if(!coffin)return false;
       board[coffin[0]][coffin[1]]=randomGemColor();
-      this.hp=share(.3);
+      this.hp=share(.2);
       addLog(`⚰️ ${this.name} rises from a coffin with ${this.hp} HP!`,'shape');
       floatTxt('HE RISES!','#ff6a7d');
       if(!resolving)renderBoard();

@@ -1,0 +1,27 @@
+/* Pictures and looks for World 7. See docs/worlds.md for the line each picture needs. */
+[data-cave=world-7]{--art:url(caves/world-7.webp)}
+[data-enemy=zombie]{--face:url(foes/zombie.webp)}
+[data-enemy=mummy]{--face:url(foes/mummy.webp)}
+[data-enemy=ghost]{--face:url(foes/ghost.webp)}
+[data-enemy=young_vampire]{--face:url(foes/young_vampire.webp)}
+[data-enemy=scarecrow]{--face:url(foes/scarecrow.webp)}
+[data-enemy=stitched_giant]{--face:url(foes/stitched_giant.webp)}
+[data-enemy=werewolf]{--face:url(foes/werewolf.webp)}
+[data-enemy=headless_rider]{--face:url(foes/headless_rider.webp)}
+[data-enemy=phantom]{--face:url(foes/phantom.webp)}
+[data-enemy=haunted_mirror]{--face:url(foes/haunted_mirror.webp)}
+
+/* A mask hides the color of its gem. */
+.gem[data-mark=masked] .gem-mark{display:grid;place-items:center;inset:-2px;font-size:1.25em;
+  background:radial-gradient(circle at 40% 30%,#6d4a86,#2a1838 75%);border:2px solid #c79a3a;z-index:5}
+/* Bandages across a gem that can't be moved. */
+.gem[data-cover=manor_wrap] .gem-cover{
+  background:
+    linear-gradient(28deg,#0000 34%,#5d4c2c 34% 36%,#e8d9af 36% 50%,#5d4c2c 50% 52%,#0000 52%),
+    linear-gradient(-34deg,#0000 40%,#5d4c2c 40% 42%,#d6c494 42% 56%,#5d4c2c 56% 58%,#0000 58%);
+  opacity:.94}
+.gem[data-special=manor_coffin]{background:linear-gradient(145deg,#4a2c52,#1a0e22);border-color:#c79a3a;box-shadow:0 0 12px #a04ad0aa}
+.gem[data-special=manor_pumpkin]{background:radial-gradient(circle,#ff9a2e,#6a2408);border-color:#ffc04a;animation:manor-fuse .8s ease-in-out infinite alternate}
+@keyframes manor-fuse{from{box-shadow:0 0 5px #ff8a20aa}to{box-shadow:0 0 18px #ff8a20}}
+html.reduce-motion .gem[data-special=manor_pumpkin]{animation:none}
+@media(prefers-reduced-motion:reduce){.gem[data-special=manor_pumpkin]{animation:none}}

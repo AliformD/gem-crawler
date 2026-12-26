@@ -145,8 +145,8 @@ test('the Vampire Lord rises once for each coffin, and breaking them ends it',as
   run('enemy.onStart()');
   assert.equal(run("tiles('manor_coffin')"),3);
   run('enemy.hp=0;checkEnemyDead()');
-  assert.equal(run("transitioning+':'+enemy.hp+':'+tiles('manor_coffin')"),'false:300:2');
-  run('enemy.turnsAlive=6;enemy.onTurn();enemy.turnsAlive=12;enemy.onTurn()');
+  assert.equal(run("transitioning+':'+enemy.hp+':'+tiles('manor_coffin')"),'false:200:2');
+  run('enemy.turnsAlive=8;enemy.onTurn();enemy.turnsAlive=16;enemy.onTurn()');
   assert.equal(run("tiles('manor_coffin')"),3,'never more than three');
   run("board=structuredClone(QUIET);line('Y');board[1][1]={special:'manor_coffin',type:'P',counter:1};enemy.hp=900");
   await run('doSwap(0,0,1,0)');
