@@ -1,3 +1,8 @@
+# A painted village
+
+- Every village building and every land around it is repainted in the style of the monsters. They stand in the same places as before.
+- On a phone, the three village tabs no longer run into each other once the Far Wilds are open.
+
 # Monsters and maps that match
 
 - Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.

@@ -1,8 +1,11 @@
 """Paints every picture of the village board into styles/village/.
 
     pip install bpy opencv-python-headless scipy
-    python tools/paint_village.py            # everything
+    python tools/paint_village.py            # the ground, goods, scaffold and sails
     python tools/paint_village.py hall-3     # only names that start with this
+
+The game's buildings and lands now come from painted sheets, see village_sheets.py.
+Naming one here replaces it with the old 3D look.
 """
 import json
 import subprocess
@@ -962,11 +965,17 @@ for board in ('wide', 'tall'):
 JOBS['backdrop'], JOBS['goods'] = (backdrop, 0, None), (goods, 0, None)
 
 
+ON_SHEETS = ('hall', 'farm', 'lodge', 'infirmary', 'prospector', 'scriptorium', 'smithy', 'tannery', 'market', 'yard', 'lot',
+             'forest', 'hills', 'water', 'plains', 'ruins')
+
+
 def main(wanted):
     OUT.mkdir(exist_ok=True)
     ROUGH.mkdir(exist_ok=True)
     for name, (build, step, box) in JOBS.items():
         if wanted and not any(name.startswith(start) for start in wanted):
+            continue
+        if not wanted and name.startswith(ON_SHEETS):
             continue
         studio()
         reseed(sum(map(ord, build.__name__)) + (step if box == LAND_BOX else 0))

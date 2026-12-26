@@ -3,10 +3,12 @@
     python tools/village_sheets.py prompt villagers     # the words to paste: villagers, buildings or land
     python tools/village_sheets.py shapes out_folder    # the shape sheets to attach for buildings and land
     python tools/village_sheets.py cut villagers sheet.png   # cuts the villagers into the game
+    python tools/village_sheets.py cut land sheet.png        # cuts the pieces of land into the game
+    python tools/village_sheets.py cut buildings sheet.png   # cuts the buildings into the game
 
 Attach styles/enemies.webp with every prompt: it is the look to match. Buildings and land
 also need their shape sheet, so that everything keeps its form, angle and place.
-Needs pillow.
+Needs pillow. Cutting land and buildings also needs opencv-python-headless.
 """
 import sys
 from pathlib import Path
@@ -71,6 +73,17 @@ FACES = [(175, 115), (480, 115), (772, 115), (1085, 115), (1388, 110),
          (165, 634), (480, 634), (772, 634), (1095, 634), (1392, 634),
          (185, 890), (482, 890), (780, 890), (1095, 890), (1396, 890)]
 FACE_CUT, FACE_SIZE = 222, 224
+# Where each thing sat in its first picture. The sheets were laid out from these, so they never change.
+BOXES = {
+    'hall-1': (44, 133, 495, 465), 'hall-2': (44, 89, 495, 465), 'hall-3': (40, 82, 495, 465),
+    'hall-4': (40, 16, 495, 465), 'farm-2': (5, 143, 491, 462), 'lodge-1': (63, 150, 459, 449),
+    'lodge-2': (63, 88, 483, 449), 'infirmary-1': (78, 144, 465, 440), 'prospector-1': (75, 157, 474, 437),
+    'prospector-2': (53, 154, 482, 437), 'scriptorium-1': (62, 79, 482, 445), 'scriptorium-2': (62, 79, 486, 445),
+    'smithy-1': (57, 101, 482, 437), 'tannery-1': (58, 170, 482, 435), 'market-1': (61, 225, 481, 433),
+    'yard-1': (45, 182, 483, 446), 'forest-1': (63, 105, 631, 525), 'hills-1': (49, 104, 632, 508),
+    'water-1': (41, 192, 641, 491), 'plains-1': (55, 152, 633, 522), 'ruins-1': (45, 98, 630, 529),
+    'lot-1': (78, 278, 449, 424),
+}
 SHEETS = {'buildings': (BUILDINGS, 4, 4, 512), 'land': (LAND, 3, 2, 683)}
 
 PAINT = """- Painterly dark fantasy digital art with fine detail. It must look hand painted, never like a 3D render, clay, plastic, a toy, a photo or a flat cartoon.
@@ -156,7 +169,7 @@ def fitted(kind):
     things, columns, _, cell = SHEETS[kind]
     for n, name in enumerate(things):
         art = Image.open(ART / f'{name}.webp').convert('RGBA')
-        left, top, right, bottom = art.getchannel('A').point(lambda a: 255 * (a > 150)).getbbox()
+        left, top, right, bottom = BOXES[name]
         scale = cell * .9 / max(right - left, bottom - top)
         yield (name, art, scale, round((n % columns + .5) * cell - (left + right) / 2 * scale),
                round((n // columns + .5) * cell - (top + bottom) / 2 * scale))
@@ -191,6 +204,105 @@ def cut_villagers(sheet):
     faces.save(ART / 'faces.webp', quality=90, method=6)
 
 
+def without_background(picture):
+    """Clears the plain dark blue, also inside gates and between branches, and keeps soft edges."""
+    import cv2
+    import numpy as np
+    rgb = np.asarray(picture.convert('RGB')).astype(np.float32)
+    plain = np.median(rgb[:12].reshape(-1, 3), 0)
+    away = np.abs(cv2.GaussianBlur(rgb, (0, 0), .6) - plain).max(-1)
+    count, spots, stats, _ = cv2.connectedComponentsWithStats((away < 13).astype(np.uint8), connectivity=4)
+    empty = np.isin(spots, [n for n in range(1, count) if stats[n, cv2.CC_STAT_AREA] > 160])
+    # Near the empty part, paint fades by how much it still looks like the background.
+    edge = cv2.dilate(empty.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    alpha = np.where(empty, 0, np.where(edge, np.clip((away - 8) / 45, 0, 1), 1))
+    clean = np.where(alpha[..., None] > 0, (rgb - (1 - alpha[..., None]) * plain) / np.maximum(alpha[..., None], .15), 0)
+    return np.dstack([clean.clip(0, 255), alpha * 255]).round().astype(np.uint8)
+
+
+def pieces(kind, picture, cut):
+    """Every piece in the frame of the old picture, so it lands where the old one stood."""
+    from PIL import Image
+    _, columns, _, cell = SHEETS[kind]
+    grow = picture.width / (columns * cell)
+    for n, (name, art, scale, x, y) in enumerate(fitted(kind)):
+        # The old picture's frame can be wider than its cell, so the neighbors are cleared first.
+        left, top = n % columns * cell * grow, n // columns * cell * grow
+        alone = Image.new('RGBA', cut.size)
+        box = [round(edge) for edge in (left, top, left + cell * grow, top + cell * grow)]
+        alone.paste(cut.crop(box), box[:2])
+
+        def framed(sheet, art=art, scale=scale, x=x, y=y):
+            frame = (x * grow, y * grow, (x + art.width * scale) * grow, (y + art.height * scale) * grow)
+            return sheet.transform(art.size, Image.EXTENT, frame, Image.BICUBIC)
+        yield name, alone, framed
+
+
+def keep(piece, name):
+    piece.save(ART / f'{name}.webp', quality=88, method=6)
+
+
+def cut_land(sheet):
+    """The second look of a land is its mirror image."""
+    from PIL import Image, ImageOps
+    picture = Image.open(sheet)
+    for name, alone, framed in pieces('land', picture, Image.fromarray(without_background(picture))):
+        keep(framed(alone), name)
+        if name != 'lot-1':
+            keep(ImageOps.mirror(framed(alone)), f'{name[:-1]}2')
+
+
+# Outlines of the parts that are used again, on a 1254 sheet.
+CRYSTALS = [(243, 815), (256, 801), (269, 815), (270, 829), (278, 825), (287, 838), (284, 856), (286, 862), (281, 873), (240, 874),
+            (223, 867), (222, 857), (230, 853), (226, 845), (232, 836), (242, 842)]
+FLAG = [(94, 68), (100, 68), (101, 74), (134, 75), (131, 84), (118, 92), (101, 93), (100, 102), (94, 102)]
+
+
+def lifted(cut, outline):
+    from PIL import Image, ImageChops, ImageDraw
+    mask = Image.new('L', cut.size)
+    ImageDraw.Draw(mask).polygon(outline, fill=255)
+    part = cut.copy()
+    part.putalpha(ImageChops.multiply(cut.getchannel('A'), mask))
+    return part.crop(mask.getbbox())
+
+
+def cut_buildings(sheet):
+    """The three levels that are not on the sheet are put together from parts that are. Spots are for a 1254 sheet."""
+    import numpy as np
+    from PIL import Image, ImageOps
+    picture = Image.open(sheet).convert('RGB').resize((1254, 1254), Image.LANCZOS)
+    cut = Image.fromarray(without_background(picture))
+    crystals = np.asarray(lifted(cut, CRYSTALS)).copy()
+    color = crystals[..., :3].astype(float)
+    # Purple and red crystals turn blue. The stones below them keep their color.
+    bright, gem = color.max(-1), (color.max(-1) - color.min(-1) > 70)
+    white = color.min(-1) / 255
+    crystals[..., :3][gem] = np.stack([bright * white * .8, bright * (.5 + .5 * white), bright], -1)[gem]
+    crystals = Image.fromarray(crystals)
+    flag, barrels = lifted(cut, FLAG), cut.crop((545, 511, 599, 561))
+    for name, alone, framed in pieces('buildings', picture, cut):
+        keep(framed(alone), name)
+        if name == 'hall-4':
+            alone.alpha_composite(ImageOps.mirror(crystals), (944, 196))
+            alone.alpha_composite(crystals, (1184, 204))
+            keep(framed(alone), 'hall-5')
+        elif name == 'farm-2':
+            # Without the mill. The wheat in front of it is yellow, the mill is not.
+            paint = np.asarray(alone).copy()
+            mill = paint[355:502, 55:152]
+            rows = np.arange(355, 502)[:, None]
+            red, green, blue = (mill[..., k].astype(int) for k in range(3))
+            wheat = (rows > np.where(np.arange(55, 152) < 68, 480, 487)) & (red - blue > 62) & (green > red * .55)
+            mill[..., 3][~wheat] = 0
+            paint[464:488, 150:162, 3] = 0   # the shadow of the mill
+            keep(framed(Image.fromarray(paint)), 'farm-1')
+        elif name == 'smithy-1':
+            alone.alpha_composite(flag, (84, 1032))
+            alone.alpha_composite(barrels, (222, 1146))
+            keep(framed(alone), 'smithy-2')
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'prompt' and sys.argv[2] in ('villagers', *SHEETS):
         print(villagers_prompt() if sys.argv[2] == 'villagers' else places_prompt(sys.argv[2]))
@@ -198,5 +310,9 @@ if __name__ == '__main__':
         shapes(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'villagers']:
         cut_villagers(sys.argv[3])
+    elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'land']:
+        cut_land(sys.argv[3])
+    elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'buildings']:
+        cut_buildings(sys.argv[3])
     else:
         sys.exit(__doc__)
