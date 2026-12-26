@@ -1,5 +1,33 @@
 # Seeded combat study
 
+## Eight worlds together
+
+Campaigns with the village, storage, slower village time, campfires and elixirs all in one build. Each cell is the median run in which a boss first falls.
+
+Bosses 1 and 2, up to 26 runs. A hero who never wins counts as later than run 26.
+
+| Strength of World 1 and 2 | Seeds | Heroes | Boss 1 | Boss 2 | Never beat boss 2 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1.7 and 2.55, before | 61 to 72 | 144 | 7 | 23 | 54 |
+| 1.55 and 1.7, now | 71 to 82 | 144 | 6 | 14 | 9 |
+
+All worlds with the strengths they have now (1.55, 1.7, 1.9, 1.9, 1.45, 1.3, 1.15, 0.9), seeds 73 and 74, 24 heroes, up to 120 runs:
+
+| Boss | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Median run | 6 | 14 | 23 | 32 | 44.5 | 60.5 | 78 | 95 |
+
+The strength number falls in later worlds because health also grows by 1.32 and attack by 1.17 with every world. The total still rises each time. With the old strengths, boss 3 fell on run 45 and most heroes never beat boss 5 in 110 runs (seeds 71 and 72).
+
+Daily runs, careful bot, 144 runs for each world at the levels in `src/daily.js`:
+
+| World | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Upgrade level | 5 | 10 | 13 | 19 | 21 | 28 | 33 | 36 |
+| Won | 40% | 48% | 52% | 52% | 40% | 47% | 46% | 50% |
+
+The bots do not aim at coffins, lava, vines or the black hole, so a player who does should win a little sooner. The tables further down were measured with older strengths.
+
 ## Does an old world speed up the village?
 
 Goods (food, wood, stone, ore, hides and colored gems) per minute with a full village: 10 workers, level 5 hall. Six heroes, 4 seeds and 4 runs each, 96 runs per number. Minutes are counted as in the next section.

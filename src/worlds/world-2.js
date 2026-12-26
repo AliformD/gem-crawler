@@ -41,7 +41,7 @@ const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
 addWorld(2,{
   name:'Ashfall Steps',
   cave:'world-2',
-  strength:2.55,
+  strength:1.7,
   marks:{'*':{id:'burning'}},
   covers:{lava:{}},
   icons:{hound_bite:'wolf-head',magma_plate:'volcano',phoenix_plume:'feather',genie_favor:'magic-lamp',forge_hammer:'flat-hammer'},

@@ -106,7 +106,7 @@ def check(browser, width, height, mobile, shots):
 
     page.evaluate("profile.career={stats:{},done:['wins1','combo5','turn300']};showCareer()")
     page.locator('[data-career=cards]').click()
-    total = page.evaluate('Object.keys(EARNED_CARDS).length')
+    total = page.evaluate('Object.values(CARDS).filter(card => card.earn || card.boss).length')
     expect(page.locator('.card-shelf .deck-card')).to_have_count(total)
     expect(page.locator('.card-shelf .closed')).to_have_count(total - 3)
     assert page.evaluate("document.getElementById('career-menu').scrollWidth <= innerWidth")

@@ -2,8 +2,17 @@
 
 - There are now eight worlds. Each one has its own file for its enemies and boss, see [worlds.md](worlds.md).
 - The Vampire Lord left World 1 for World 7, and the Mana Fish left for World 3. Basalt King is now the boss of World 2 and Tide Queen of World 3.
-- Worlds 5 to 8 borrow the dragon and the enemies of World 1 until their own are made.
+- Every world now has its own boss, at least five normal and four stronger enemies with their own pictures and rules, and rare cards to win from them.
+- World 1 gets a Mimic and a Minotaur in place of the two foes that left.
+- World 2: gems burn, and Basalt King floods the board with rising lava. He no longer petrifies.
+- World 3: ink, stings and charged squares. The Tide Queen raises the water row by row. Flood Wight is gone.
+- World 4: roots, flowers and stars. Briar Wyrm spreads vines that hold gems, and no longer heals.
+- World 5: frozen gems, and a Yeti whose avalanche hits for each of them.
+- World 6: packs, armor and venom. Old Tyrant stomps where its shadow falls.
+- World 7: bandages, masks and pumpkins. The Vampire Lord rises from every coffin that still stands.
+- World 8: spores, pods and floating rocks. The Hollow Star opens a black hole on the board.
 - Enemies can have their own rules, mark gems, cover squares and add special tiles.
+- Worlds 1 to 8 and the daily run were tuned again with the test bots. Boss 1 falls around run 6 and boss 2 around run 14, see [simulation.md](simulation.md).
 
 # Cards that only bosses drop
 

@@ -14,7 +14,7 @@ The boss pours 11 squares of lava on the board each turn, from the bottom up. Ev
 
 ## Balance
 
-Test bots played World 2 alone with every hero. Only the "smart" bot was used.
+Measured with strength 2.55, before all worlds were tuned together (now 1.7, see [simulation.md](simulation.md)). Test bots played World 2 alone with every hero. Only the "smart" bot was used.
 
 | Every upgrade at | Runs won, old World 2 | Runs won, now |
 |---|---|---|

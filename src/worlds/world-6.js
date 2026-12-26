@@ -42,7 +42,7 @@ function stampFootprint(){
 addWorld(6,{
   name:'Thunder Valley',
   cave:'world-6',
-  strength:3.3,
+  strength:1.3,
   marks:{'!':{id:'spit',icon:'💧'}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},
   covers:{footprint:{icon:''}},
@@ -191,7 +191,7 @@ addWorld(6,{
       play:v=>{enemy.eShield=0;deal(v);}},
     thunder_step:{boss:'tyrant',rarity:3,icon:'🦶',name:'Thunder Step',cost:12,v:[8,11,14,18],kind:'board',
       aim:{hint:'Pick a square to crush.',area:(r,c)=>blockCells(r,c,3),choices:[['🦶','Crush',0]]},
-      text:v=>`Pick a 3×3 square and crush it, stones too. Deal ${cardDamage(v)} damage, and ${cardDamage(v/2)} more for each stone.`,
+      text:v=>`Crush a 3×3 square, stones too. Deal ${cardDamage(v)} damage, plus ${cardDamage(v/2)} for each stone.`,
       play:async(v,card,{r,c})=>{
         // Bombs, eggs and shard gems are too hard to crush.
         const cells=blockCells(r,c,3).filter(([y,x])=>typeof board[y][x]==='string'&&!['K','D'].includes(board[y][x]));

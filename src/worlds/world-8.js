@@ -58,7 +58,7 @@ function twinCells(r,c,size){
 addWorld(8,{
   name:'Silent Star',
   cave:'world-8',
-  strength:3.3,
+  strength:0.9,
   boss:{
     id:'hollow_star',name:'The Hollow Star',art:'🌑',type:'BOSS',maxHp:340,atk:43,turns:2,gold:150,xp:135,
     tip:`Opens a black hole that grows every turn and bursts at ${HOLE_BURST} squares. Match gems inside to shrink it. While it is closed, the star takes 50% more damage.`,
@@ -214,7 +214,7 @@ addWorld(8,{
       }},
     twin_stars:{boss:'hollow_star',rarity:3,icon:'✨',name:'Twin Stars',cost:12,v:[2,3,4,5],kind:'board',
       aim:{hint:'Pick a gem.',fits:gem=>isColored(gem),why:'Pick a colored gem.',area:twinCells,choices:[['✨','Copy',0]]},
-      text:v=>`Pick a gem. In ${v} rows, the gems left and right of its column become copies of the gem between them.`,
+      text:v=>`Pick a gem. In ${v} rows, its column is copied to the left and right.`,
       play:async(v,card,{r,c})=>{
         const cells=twinCells(r,c,v);
         const middle=cells[0][1]+1;

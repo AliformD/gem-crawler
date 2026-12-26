@@ -7,7 +7,7 @@
 // the village, new heroes and new worlds stay out of it.
 //
 // Test bots win a bit under half of their daily runs with these levels.
-const DAILY_LEVEL=[7,13,28,31,47,60,75,90];   // upgrade levels, by world
+const DAILY_LEVEL=[5,10,13,19,21,28,33,36];   // upgrade levels, by world
 const DAILY_SHARE={atk:1,hp:1,lvlhp:.6,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
 
 const twoDigits=value=>String(value).padStart(2,'0');

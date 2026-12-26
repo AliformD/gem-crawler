@@ -82,12 +82,11 @@ const STRONG_LOOT=[['tonic',22],['storm_vial',18],['idol',20],['goblet',8],['smo
 const CARD_DROP=.12;
 const FAVORITE_LOOT={
   goblin:'goblet',bat:'storm_vial',guardian:'idol',mage:'ink',lizard:'tonic',fish:'storm_vial',orc:'idol',
-  witch:'ink',colossus:'goblet',vampire:'tonic',petrifier:'idol',flood_wight:'smoke',thorn_orc:'tonic'
+  witch:'ink',colossus:'goblet',vampire:'tonic',petrifier:'idol'
 };
 const RARE_CARDS={
   goblin:'ambush',bat:'echo_screech',guardian:'guardian_wall',mage:'bone_ward',lizard:'lizard_brew',fish:'deep_gulp',
-  orc:'rampage',witch:'witch_brew',colossus:'colossus_fist',vampire:'crimson_feast',petrifier:'petrify',
-  flood_wight:'deep_gulp',thorn_orc:'rampage'
+  orc:'rampage',witch:'witch_brew',colossus:'colossus_fist',vampire:'crimson_feast',petrifier:'petrify'
 };
 function pickWeighted(table){
   let roll=chance()*table.reduce((sum,[,weight])=>sum+weight,0);

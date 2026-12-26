@@ -7,7 +7,7 @@ const CHARGE_SHARE=.2;
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
-  strength:1.7,
+  strength:1.55,
   boss:{id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50,
    tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},

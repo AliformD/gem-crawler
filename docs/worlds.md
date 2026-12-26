@@ -11,14 +11,14 @@ Each world has its own files, so several people can work on different worlds wit
 
 | World | Theme | Boss now | Own enemies now |
 |---|---|---|---|
-| 1 | Classic, stays as it is | Dragon | 4 normal, 9 stronger |
+| 1 | Classic, stays as it is | Dragon | 4 normal, 11 stronger |
 | 2 | Fire and volcano | Basalt King | 5 normal, 5 stronger |
-| 3 | Aquatic | Tide Queen | stronger: Mana Fish, Flood Wight |
-| 4 | Forest, elves and spirits | Briar Wyrm | stronger: Thorn Orc |
-| 5 | Ice | none | none |
-| 6 | Dinosaurs | none | none |
-| 7 | Classic horror | none | stronger: Vampire Lord |
-| 8 | Aliens and space | none | none |
+| 3 | Aquatic | Tide Queen | 5 normal, 6 stronger |
+| 4 | Forest, elves and spirits | Briar Wyrm | 5 normal, 5 stronger |
+| 5 | Ice | Yeti | 5 normal, 5 stronger |
+| 6 | Dinosaurs | Old Tyrant | 5 normal, 5 stronger |
+| 7 | Classic horror | Vampire Lord | 5 normal, 5 stronger |
+| 8 | Aliens and space | The Hollow Star | 6 normal, 4 stronger |
 
 A world with no boss borrows the dragon. A world with fewer than four normal or four stronger enemies also borrows those from World 1, so aim for at least four of each. Theme words such as "fire world" never appear in the game. The place name does.
 

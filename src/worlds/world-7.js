@@ -12,7 +12,7 @@ const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
 addWorld(7,{
   name:'Moonlit Manor',
   cave:'world-7',
-  strength:3.3,
+  strength:1.15,
   boss:{
     id:'vampire',name:'Vampire Lord',art:'🧛',maxHp:265,atk:55,turns:2,gold:135,xp:125,
     tip:'Heals for half the damage he deals. If he falls while a coffin stands, he rises from it. Break the coffins by clearing gems beside them.',

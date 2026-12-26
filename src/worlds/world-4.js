@@ -36,7 +36,7 @@ const COLOR_NAMES={R:'red',B:'blue',G:'green',Y:'yellow',P:'purple',N:'white'};
 addWorld(4,{
   name:'Elder Glen',
   cave:'sentinel',
-  strength:3.3,
+  strength:1.9,
   boss:{
     id:'briar_wyrm',name:'Briar Wyrm',art:'🐲',maxHp:335,atk:44,turns:2,gold:120,xp:105,
     poisonPlayer:true,poisonAmt:2,

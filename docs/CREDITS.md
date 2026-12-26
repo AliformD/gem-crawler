@@ -18,6 +18,6 @@ The songs were written for this game by [tools/music.py](../tools/music.py). The
 
 The village boards and workers were made for this game with [tools/paint_village.py](../tools/paint_village.py) and [tools/paint_faces.py](../tools/paint_faces.py), using Blender.
 
-## Mimic and Minotaur pictures
+## Enemy pictures
 
-Made for this game with [tools/paint_foes.py](../tools/paint_foes.py), using Blender.
+The enemies outside the first picture sheet were made for this game with the `paint_*.py` scripts in [tools](../tools), using Blender.

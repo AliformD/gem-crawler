@@ -58,7 +58,7 @@ const GROW_LIMIT=8;         // turns the snowman keeps growing
 addWorld(5,{
   name:'Stillwind Peak',
   cave:'frost',
-  strength:3.3,
+  strength:1.45,
   covers:{ice:{held:true}},
 
   boss:{
