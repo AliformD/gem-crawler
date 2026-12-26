@@ -1,0 +1,127 @@
+/* The painted village. Every picture is made by tools/paint_village.py and tools/paint_faces.py. */
+.board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
+.board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
+.paint{position:absolute;background-size:100% 100%}
+.lands{position:absolute;inset:0}
+.lot.empty{opacity:.85}
+#camp-board[data-region=far] .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+.ground-wide-land{background-image:url(village/ground-wide-land.webp)}
+.ground-wide-far{background-image:url(village/ground-wide-far.webp)}
+.ground-wide-village{background-image:url(village/ground-wide-village.webp)}
+.ground-tall-land{background-image:url(village/ground-tall-land.webp)}
+.ground-tall-far{background-image:url(village/ground-tall-far.webp)}
+.ground-tall-village{background-image:url(village/ground-tall-village.webp)}
+.paint-hall-1{background-image:url(village/hall-1.webp)}
+.paint-hall-2{background-image:url(village/hall-2.webp)}
+.paint-hall-3{background-image:url(village/hall-3.webp)}
+.paint-hall-4{background-image:url(village/hall-4.webp)}
+.paint-hall-5{background-image:url(village/hall-5.webp)}
+.paint-farm-1{background-image:url(village/farm-1.webp)}
+.paint-farm-2{background-image:url(village/farm-2.webp)}
+.paint-lodge-1{background-image:url(village/lodge-1.webp)}
+.paint-lodge-2{background-image:url(village/lodge-2.webp)}
+.paint-prospector-1{background-image:url(village/prospector-1.webp)}
+.paint-prospector-2{background-image:url(village/prospector-2.webp)}
+.paint-smithy-1{background-image:url(village/smithy-1.webp)}
+.paint-smithy-2{background-image:url(village/smithy-2.webp)}
+.paint-tannery-1{background-image:url(village/tannery-1.webp)}
+.paint-scriptorium-1{background-image:url(village/scriptorium-1.webp)}
+.paint-scriptorium-2{background-image:url(village/scriptorium-2.webp)}
+.paint-infirmary-1{background-image:url(village/infirmary-1.webp)}
+.paint-yard-1{background-image:url(village/yard-1.webp)}
+.paint-market-1{background-image:url(village/market-1.webp)}
+.paint-lot-1{background-image:url(village/lot-1.webp)}
+.paint-scaffold-1{background-image:url(village/scaffold-1.webp)}
+.paint-forest-1{background-image:url(village/forest-1.webp)}
+.paint-forest-2{background-image:url(village/forest-2.webp)}
+.paint-hills-1{background-image:url(village/hills-1.webp)}
+.paint-hills-2{background-image:url(village/hills-2.webp)}
+.paint-water-1{background-image:url(village/water-1.webp)}
+.paint-water-2{background-image:url(village/water-2.webp)}
+.paint-plains-1{background-image:url(village/plains-1.webp)}
+.paint-plains-2{background-image:url(village/plains-2.webp)}
+.paint-ruins-1{background-image:url(village/ruins-1.webp)}
+.paint-ruins-2{background-image:url(village/ruins-2.webp)}
+
+/* Moving parts */
+.paint b{position:absolute}
+.paint .sails{width:50%;aspect-ratio:1;translate:-50% -50%;scale:1 .8}
+.paint .sails::before{content:'';position:absolute;inset:0;background:url(village/sails-1.webp) center/100% 100%;animation:sails 14s linear infinite}
+@keyframes sails{to{transform:rotate(360deg)}}
+.paint .smoke,.paint .smoke::before{width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#c9c4d066,#8f8a9c33 45%,#0000 70%)}
+.paint .smoke{translate:-50% -50%;animation:smoke 5s ease-out infinite}
+.paint .smoke::before{content:'';position:absolute;width:100%;animation:smoke 5s -2.5s ease-out infinite}
+@keyframes smoke{0%{transform:scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(70%,-190%) scale(2.6);opacity:0}}
+.paint .forge{width:34%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ff8a2a88,#ff5a1030 40%,#0000 68%);mix-blend-mode:screen;animation:forge 1.7s ease-in-out infinite alternate}
+@keyframes forge{30%{opacity:.65}55%{opacity:.95}75%{opacity:.6}}
+.reduce-motion .board-art *,.reduce-motion .board-art ::before{animation:none!important}
+
+/* Workers' faces */
+.face-art{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#5b4a63,#231a2c 75%)}
+.face-art i{position:absolute;inset:0;background:url(village/faces.webp) 0 0/800% 700%}
+
+/* Goods, from one sheet of 6 by 2 */
+.goods{display:inline-block;flex:none;width:1.5em;height:1.5em;vertical-align:-.4em;background:url(village/goods.webp) 0 0/600% 200%;filter:brightness(1.18)}
+.goods[data-goods=food]{background-position:0% 0%}
+.goods[data-goods=wood]{background-position:20% 0%}
+.goods[data-goods=stone]{background-position:40% 0%}
+.goods[data-goods=ore]{background-position:60% 0%}
+.goods[data-goods=hides]{background-position:80% 0%}
+.goods[data-goods=gold]{background-position:100% 0%}
+.goods[data-goods=R]{background-position:0% 100%}
+.goods[data-goods=G]{background-position:20% 100%}
+.goods[data-goods=B]{background-position:40% 100%}
+.goods[data-goods=Y]{background-position:60% 100%}
+.goods[data-goods=P]{background-position:80% 100%}
+.goods[data-goods=shards]{background-position:100% 100%}
+.chip .goods,.price .goods{width:1.65em;height:1.65em;margin:-.25em 0 -.25em -.2em}
+.sale .goods{width:26px;height:26px;margin:-3px 0}
+.order-art .goods{width:44px;height:44px}
+
+/* The screen around the board */
+#camp-menu{
+  background:linear-gradient(#070a1c66,#070a1c22 22%,#070a1c22 80%,#070a1c66),url(village/backdrop.webp) center top/cover;
+  border:1px solid #a88a57;box-shadow:0 18px 60px #000c;
+}
+.camp-head{flex-wrap:nowrap;padding:7px 10px 7px 18px;border:1px solid #6d5f7e;border-radius:16px;background:linear-gradient(#161c3af2,#0b1024f2);box-shadow:0 8px 24px #0008,inset 0 1px 0 #ffffff14}
+#camp-menu h2{color:#ffe2a5}
+.camp-tabs{gap:8px}
+#camp-menu .camp-tabs button{
+  display:flex;align-items:center;gap:8px;padding:4px 15px 4px 6px;border-radius:12px;border:1px solid #4c5680;color:#c3cdee;white-space:nowrap;
+  background:linear-gradient(#232b52,#141a36);box-shadow:inset 0 1px 0 #ffffff14;transition:color .15s,border-color .15s,box-shadow .15s;
+}
+#camp-menu .camp-tabs button[hidden]{display:none}
+.camp-tabs button::before{content:'';width:38px;height:38px;border-radius:9px;border:1px solid #0008;background:#1c2a24 center/cover}
+.camp-tabs [data-view=land]::before{background-image:url(village/forest-1.webp);background-color:#33452a;background-size:112%;background-position:45% 45%;filter:brightness(1.35)}
+.camp-tabs [data-view=far]::before{background-image:url(village/ruins-1.webp);background-color:#274048;background-size:210%;background-position:78% 38%}
+.camp-tabs [data-view=village]::before{background-image:url(village/hall-3.webp);background-color:#33452a;background-size:125%;background-position:50% 62%}
+#camp-menu .camp-tabs button:hover{color:#fff1d0;border-color:#a88a57}
+#camp-menu .camp-tabs button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:linear-gradient(#4b3a5e,#2a2145);box-shadow:0 0 14px #f0b04a55,inset 0 0 12px #f0b04a33}
+.camp-tabs button[aria-selected=true]::before{border-color:#f0c36c}
+#camp-stock{flex-wrap:nowrap;gap:2px;padding:0;border:0;background:none;font:700 1rem system-ui;color:#fff}
+#camp-stock span{gap:3px;padding:3px 7px 3px 3px;border-radius:9px}
+#camp-stock span:nth-child(6){margin-left:7px;position:relative}
+#camp-stock span:nth-child(6)::before{content:'';position:absolute;left:-5px;top:6px;bottom:6px;width:1px;background:#6d5f7e}
+#camp-stock .goods{width:32px;height:32px}
+#camp-stock b{min-width:1ch;text-shadow:0 1px 2px #000}
+#camp-stock .none b{color:#8d97bd}#camp-stock .none .goods{opacity:.55}
+#camp-crew{border-color:#4c5680;background:#10152bdb;box-shadow:0 8px 20px #0007}
+.worker{border-color:#4c5680;background:linear-gradient(110deg,#262d52,#141933)}
+.worker.chosen{border-color:#f0c36c;box-shadow:0 0 0 1px #f0c36c66,inset 0 0 18px #f0b04a22}
+#camp-news{border-color:#a88a57;background:#0b1024f2}
+
+@media(max-width:1180px) and (min-width:701px){
+  .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;justify-content:space-around}#camp-close{margin-left:auto}
+}
+@media(max-width:700px){
+  #camp-menu{border:0;background-position:center,52% top;background-size:auto,auto 100%}
+  .camp-head{flex-wrap:wrap;padding:7px}
+  .camp-tabs{gap:5px;min-width:0}#camp-menu #camp-close{padding:8px 10px;font-size:.84rem}
+  #camp-menu .camp-tabs button{justify-content:center;gap:5px;padding:4px 3px;min-width:0;font-size:.8rem}
+  .camp-tabs button::before{width:24px;height:24px;flex:none}
+  #camp-stock{display:grid;grid-template-columns:repeat(10,1fr);gap:0;padding:0;font-size:.82rem}
+  #camp-stock span{flex-direction:column;gap:0;padding:0}
+  #camp-stock span:nth-child(6){margin-left:0}
+  #camp-stock .goods{width:27px;height:27px}
+}
+@media(max-width:380px){.camp-tabs button::before{width:18px;height:22px}#camp-menu .camp-tabs button{gap:4px;font-size:.76rem}}

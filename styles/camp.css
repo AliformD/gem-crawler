@@ -12,15 +12,12 @@
 #camp-stock{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto;padding:7px 14px;border-radius:12px;border:1px solid #8a6a3e;background:#170e08cc;font:700 1rem Georgia,serif;color:#ffe9c4}
 #camp-stock span{display:flex;align-items:center;gap:5px;text-transform:none}
 #camp-stock .art{width:20px;height:20px;color:#e2bd8b}
-.camp-gem{display:inline-block;flex:none;width:15px;height:15px;border-radius:4px;transform:rotate(45deg) scale(.82);border:1px solid #fff6;background:linear-gradient(135deg,color-mix(in srgb,var(--gem) 55%,white),var(--gem) 48%,color-mix(in srgb,var(--gem) 60%,black) 52%)}
 [data-gem=R]{--gem:#e8475a}[data-gem=G]{--gem:#33b86c}[data-gem=B]{--gem:#3f93f0}[data-gem=Y]{--gem:#f0b52e}[data-gem=P]{--gem:#a85df0}
 .camp-table{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:12px;min-height:0}
 .camp-stage{position:relative;display:grid;place-items:center;min-height:0;container-type:size}
 #camp-board{position:relative;width:min(100cqw,100cqh*12/7);aspect-ratio:12/7;border-radius:16px;overflow:hidden;border:6px solid #6d4727;outline:2px solid #d2a566;box-shadow:0 10px 30px #000a,inset 0 0 0 2px #000;--unit:calc(min(100cqw,100cqh*12/7)/1200)}
 #camp-board[data-shape=tall]{width:100%;aspect-ratio:760/1080;--unit:calc(100cqw/620)}
-.board-art{position:absolute;inset:0;width:100%;height:100%}
 #camp-art,#camp-spots{position:absolute;inset:0}
-.lot.empty{opacity:.8}
 
 /* A spot is a wooden token with a picture, a name, its pay and its places. */
 #camp-menu .spot{
@@ -32,7 +29,6 @@
 .spot.rare .medal{box-shadow:0 5px 0 #3a2415,0 0 0 4px #c98bff,0 0 26px #c98bff}
 .spot.rare>strong{color:#fff3da;background:linear-gradient(#7d4fae,#553079);border-color:#e8ccff}
 .facts .team{color:#2f7a3a;font-weight:700}
-#camp-board[data-region=far] .board-art{filter:hue-rotate(28deg) saturate(.85) brightness(.9)}
 .spot[data-land=forest]{--land:#3f8a4f}.spot[data-land=hills]{--land:#8a7f8f}.spot[data-land=water]{--land:#3b86bd}.spot[data-land=plains]{--land:#c39a34}.spot[data-land=ruins]{--land:#9a5a52}
 .medal .art{fill:#fff6e0;filter:drop-shadow(0 2px 2px #0008)}
 .spot>strong,.lot-label strong,.to-village strong{padding:2px 9px;border-radius:7px;color:#3a2415;background:linear-gradient(#fbecc6,#e6c98f);border:1.5px solid #6d4727;box-shadow:0 2px 4px #0007;white-space:nowrap}
@@ -46,7 +42,6 @@
 .seat,.pawn{display:block;width:max(26px,calc(var(--unit)*40));aspect-ratio:1;border-radius:50%}
 .seat{border:2.5px dashed #fff0c8;background:#1c120a88}.seat.extra{opacity:.55}
 .pawn{overflow:hidden;border:2.5px solid #ffe29e;background:#c9a26a;box-shadow:0 3px 0 #6d4727,0 5px 8px #0008;touch-action:none;cursor:grab}
-.face-art{display:block;width:100%;height:100%}
 .clock{display:flex;gap:3px;padding:3px 6px;border-radius:7px;background:#1c120ae0;border:1px solid #b98a4d}
 .clock i{width:13px;height:7px;border-radius:3px;background:#5a4630}.clock i.done{background:#ffd98c}
 #camp-menu .spot:hover,#camp-menu .spot:focus-visible{scale:1.06;z-index:3}
@@ -90,7 +85,7 @@
 #camp-menu #camp-info .go:disabled{color:#6b5a44;background:#d8c190;border-color:#b99c66;opacity:1}
 .order{display:grid;grid-template-columns:46px 1fr;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1.5px solid #c9a86c}
 .order-art{display:grid;place-items:center;align-self:start;width:46px;height:46px;border-radius:12px;font-size:1.9rem;color:#fff3da;background:#6d4727}
-.order-art .art{fill:#ffe9c4}.order-art .camp-gem{width:24px;height:24px}
+.order-art .art{fill:#ffe9c4}
 .order .go{grid-column:1/-1}
 .learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 #camp-menu .learn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;font:600 .84rem system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d;text-align:left}
@@ -128,12 +123,6 @@
 #camp-menu .worker-more button{margin-left:auto;padding:5px 11px;border-radius:8px;font-size:.8rem;white-space:nowrap}
 #map-camp b{margin-left:8px;padding:1px 9px;border-radius:9px;font:700 12px system-ui;color:#1d1530;background:#ffd98c}
 #map-camp,#map-deck{width:100%}
-
-.mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}
-.smoke{animation:smoke 4s ease-in-out infinite}@keyframes smoke{50%{transform:translate(4px,-5px);opacity:.6}}
-.glint{animation:glint 3s ease-in-out infinite}@keyframes glint{50%{filter:brightness(1.35)}}
-.waves{animation:waves 4s ease-in-out infinite}@keyframes waves{50%{transform:translateX(6px)}}
-.reduce-motion .board-art *{animation:none!important}
 
 @media(max-width:900px) and (min-width:701px){.camp-table{grid-template-columns:minmax(0,1fr) 236px}}
 @media(max-width:700px){
