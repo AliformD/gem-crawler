@@ -38,6 +38,8 @@
   <div class="game-sub">— choose your path —</div>
   <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
   <div class="run-options">
+    <button type="button" class="pause-button" onclick="showDaily()">Daily run</button>
+    <button type="button" class="pause-button" onclick="showCodeMenu()">Run code</button>
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
     <button type="button" class="pause-button" onclick="showCamp()">Village</button>
@@ -281,6 +283,7 @@
 <dialog id="game-menu" aria-labelledby="menu-heading">
   <h2 id="menu-heading">Settings</h2>
   <p id="menu-stats"></p>
+  <div id="menu-code" class="run-code"></div>
   <div id="menu-options">
     <div class="hero-panel" id="menu-hero"></div>
     <div id="menu-tabs" role="tablist">
@@ -363,6 +366,24 @@
   <button onclick="this.closest('dialog').close()">Done</button>
 </dialog>
 
+<dialog id="daily-menu" class="panel-menu" aria-labelledby="daily-heading">
+  <h2 id="daily-heading">Daily Run</h2>
+  <div id="daily-body"></div>
+  <button type="button" class="main" id="daily-play">Play</button>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="code-menu" class="panel-menu" aria-labelledby="code-heading">
+  <h2 id="code-heading">Run Code</h2>
+  <form id="code-form">
+    <label for="code-input">Type or paste a code</label>
+    <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="W1-7KQ3XC" aria-describedby="code-info">
+    <p id="code-info" role="status"></p>
+    <button class="main" id="code-play">Play</button>
+  </form>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
 <dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
   <h2 id="dev-heading">Dev Tools</h2>
   <p>This is a separate test save. Your real saves are never changed.</p>
@@ -373,6 +394,7 @@
 <script src="src/music.js"></script>
 <script src="src/icons.js"></script>
 <script src="src/art.js"></script>
+<script src="src/seed.js"></script>
 <script src="src/data.js"></script>
 <script src="src/map.js"></script>
 <script src="src/state.js"></script>
@@ -385,6 +407,7 @@
 <script src="src/village-board.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
+<script src="src/daily.js"></script>
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
@@ -408,6 +431,7 @@
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
+<script src="src/run-menu.js"></script>
 <script src="src/dev.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>

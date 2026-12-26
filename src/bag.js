@@ -9,7 +9,7 @@ const sparkAmount=()=>player.level>=12?.75:player.level>=6?.5:.25;
 const missingHealth=()=>player.hp<player.maxHp;
 const ITEMS={
   herb:{name:'Healing Herb',sale:4,where:'any',desc:()=>'Heal 4 to 6 health.',can:missingHealth,
-    use:()=>talentHeal(4+Math.floor(Math.random()*3))},
+    use:()=>talentHeal(4+Math.floor(chance()*3))},
   tonic:{name:'Healing Tonic',sale:9,cost:14,where:'any',desc:()=>'Heal 20 health.',can:missingHealth,use:()=>talentHeal(20)},
   hpot:{name:'Health Potion',sale:12,cost:22,where:'any',desc:()=>'Heal 40 health.',can:missingHealth,use:()=>talentHeal(40)},
   spark_dust:{name:'Spark Dust',sale:5,cost:10,where:'fight',desc:()=>`Add ${sparkAmount()} to your combo. Grows at levels 6 and 12.`,use:()=>addCombo(sparkAmount())},
@@ -76,15 +76,15 @@ const RARE_CARDS={
   flood_wight:'deep_gulp',thorn_orc:'rampage'
 };
 function pickWeighted(table){
-  let roll=Math.random()*table.reduce((sum,[,weight])=>sum+weight,0);
+  let roll=chance()*table.reduce((sum,[,weight])=>sum+weight,0);
   return table.find(([,weight])=>(roll-=weight)<0)?.[0]??table[0][0];
 }
 function rollLoot(foe,strong){
-  if(!strong)return {item:Math.random()<DROP_CHANCE?pickWeighted(COMMON_LOOT):null,card:null};
+  if(!strong)return {item:chance()<DROP_CHANCE?pickWeighted(COMMON_LOOT):null,card:null};
   const favorite=FAVORITE_LOOT[foe.id];
   return {
     item:pickWeighted(favorite?[...STRONG_LOOT,[favorite,30]]:STRONG_LOOT),
-    card:RARE_CARDS[foe.id]&&Math.random()<CARD_DROP?RARE_CARDS[foe.id]:null
+    card:RARE_CARDS[foe.id]&&chance()<CARD_DROP?RARE_CARDS[foe.id]:null
   };
 }
 

@@ -16,7 +16,7 @@ function dragonFight(movesLeft,hp){
     setTimeout:fn=>pending.push(fn),playerDied:()=>ctx.deaths++,deaths:0,
     setTurn:turn=>ctx.turn=turn,enemyActions:0
   });
-  for(const file of ['matching','enemy-turn','board-input']){
+  for(const file of ['seed','matching','enemy-turn','board-input']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.startPlayerTurn=()=>{ctx.movesLeft=3;};

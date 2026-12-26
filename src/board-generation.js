@@ -19,7 +19,7 @@ function buildBoard(){
     }
   }
   // At most 10 stones and bombs on a fresh board.
-  const plain=()=>pickOne(['R','B','G','Y','P']);
+  const plain=()=>pickOne(['R','B','G','Y','P'],gemChance);
   let hazards=0;
   for(const row of board)row.forEach((gem,c)=>{
     if((gem==='S'||gem==='K')&&++hazards>10)row[c]=plain();
@@ -43,13 +43,13 @@ function randGem(){
     (enemy&&enemy.id==='dragon')?0.01:
     (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:
     (_stoneBase+(_stoneMax-_stoneBase)*_t);
-  if(Math.random()<_stoneRate)return'S';
-  if(Math.random()<1/28)return'K';  // bombs: ~3.6%
-  if(Math.random()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
-  if(Math.random()<wr*boost)return'W';
-  const r=Math.random();
+  if(gemChance()<_stoneRate)return'S';
+  if(gemChance()<1/28)return'K';  // bombs: ~3.6%
+  if(gemChance()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
+  if(gemChance()<wr*boost)return'W';
+  const r=gemChance();
   if(r<.12)return'N';
   const base=['R','B','G','Y','P'];
-  return base[Math.floor(Math.random()*base.length)];
+  return base[Math.floor(gemChance()*base.length)];
 }
 

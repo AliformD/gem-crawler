@@ -121,7 +121,9 @@ function openGameMenu(){
   menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
   showMenuTab(atTitle?'settings':'build');
   menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
+  menuElement('menu-code').hidden=atTitle;
   if(!atTitle){
+    showRunCode(menuElement('menu-code'));
     renderBuild();
     menuElement('menu-career').innerHTML=statsHtml(profile);
     menuElement('menu-medals').innerHTML=achievementsHtml(profile);
@@ -155,6 +157,7 @@ function leaveRun(){
 }
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
+  recordDaily({daily,score,row:floor});
   bankRun();
   forgetRun();
   leaveRun();
@@ -171,6 +174,7 @@ document.addEventListener('keydown',event=>{
   else openGameMenu();
 });
 function returnToTitle(){
+  closeDice();
   updateClassCards();
   titleScreen.classList.add('active');
 }

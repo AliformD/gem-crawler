@@ -24,7 +24,7 @@ function game() {
     offerCard: item => ({item}), randomCards: () => [], unlearned: () => [], deck: [], setTurn: noop, playSound: noop, checkLevelUp: noop
   });
   const run = code => vm.runInContext(code, context);
-  for (const file of ['data','state','map','rewards','run','gem-effects']) {
+  for (const file of ['seed','daily','data','state','map','rewards','run','gem-effects']) {
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'), 'utf8'));
   }
   run(`

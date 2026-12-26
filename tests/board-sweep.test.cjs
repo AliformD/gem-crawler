@@ -15,7 +15,7 @@ async function sweep(...rows){
     checkEggsAtBottom:noop,detonateBombClusters:noop,resolveBombs:cells=>{ctx.bombs=cells.length;},randGem:()=>'S',
     renderBoard:noop,transitioning:false
   });
-  for(const file of ['matching','match-resolution']){
+  for(const file of ['seed','matching','match-resolution']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   await ctx.resolveMatches(ctx.findMatchGroups());

@@ -119,7 +119,7 @@ function handleBPTarget(r,c){
     settleAfterPower();return;
   }
   if(mode==='inject'){
-    const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(Math.random()*6)];
+    const col=classKey==='warlord'?'R':classKey==='templar'?'B':['R','B','G','Y','P','N'][Math.floor(chance()*6)];
     // Selected gem always changes; each other gem in 3×3 has 11% chance (no stones/bombs/eggs)
     board[r][c]=col;let placed=1;
     const cells=[[r,c]];
@@ -128,7 +128,7 @@ function handleBPTarget(r,c){
       const nr=r+dr,nc=c+dc;
       if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS){
         const cell=board[nr][nc];
-        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&Math.random()<0.11){board[nr][nc]=col;placed++;cells.push([nr,nc]);}
+        if(cell!=='S'&&cell!=='K'&&typeof cell!=='object'&&chance()<0.11){board[nr][nc]=col;placed++;cells.push([nr,nc]);}
       }
     }
     cardEffect('paint',{cells,color:col});playSound('spell');

@@ -61,7 +61,7 @@ with sync_playwright() as pw:
         page.locator('.map-node.open').first.click()
         check_dungeon(page, '#screen-game')
         page.evaluate('playerDied()')
-        page.get_by_role('button', name='Try Again').click()
+        page.get_by_role('button', name='Main Menu').click()
         page.mouse.move(1, 1)
         expect(previews).to_be_visible()
         expect(previews.locator('.visible')).to_have_count(0)

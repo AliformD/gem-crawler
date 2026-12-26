@@ -142,7 +142,8 @@ function updateCamp(old){
   }
   return place;
 }
-function camp(){
+function camp(){return freely(openCamp);}
+function openCamp(){
   if(!profile.camp)profile.camp=freshCamp();
   else if(profile.camp.v!==2)profile.camp=updateCamp(profile.camp);
   // Villages saved before the Far Wilds only know the near land.
@@ -153,7 +154,7 @@ function camp(){
 const buildingLevel=id=>profile.camp?.built[id]||0;
 const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
 const spotCount=place=>[0,4,6,8,12,14][place.built.hall];
-const campRunning=()=>!!mapData&&!!profile.run;
+const campRunning=()=>!!mapData&&!!profile.run&&!daily;
 const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 
 // ── WORKERS ──────────────────────────────────────────
@@ -163,8 +164,8 @@ function newWorker(charm=0){
   const names=WORKER_NAMES.filter(name=>!used.includes(name));
   const skills={};
   const count=pickWeighted([[1,50-charm*10],[2,40],[3,10+charm*10]]);
-  for(const skill of shuffle(Object.keys(SKILLS)).slice(0,count))skills[skill]=Math.random()<.15+charm*.1?2:1;
-  return {name:pickOne(names),skills,quirk:Math.random()<.6?pickOne(Object.keys(QUIRKS)):null,level:1};
+  for(const skill of shuffle(Object.keys(SKILLS)).slice(0,count))skills[skill]=chance()<.15+charm*.1?2:1;
+  return {name:pickOne(names),skills,quirk:chance()<.6?pickOne(Object.keys(QUIRKS)):null,level:1};
 }
 // The look is only used to draw a face.
 function hire(place,{name,skills,quirk=null,level=1}){
@@ -525,7 +526,7 @@ function campArrive(){
 // ── WHAT THE RUN GETS ────────────────────────────────
 // A boost adds 1 per gem of its color, just like a permanent upgrade does.
 function applyBoosts(){
-  const upgrade=id=>gcMeta.upg[id]||0;
+  const upgrade=id=>runUpgrades()[id]||0;
   metaAtk=upgrade('atk')+(campBoost.R||0);
   metaMana=upgrade('mana')+(campBoost.B||0);
   metaGold=upgrade('gold')+(campBoost.Y||0);

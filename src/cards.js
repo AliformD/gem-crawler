@@ -98,7 +98,7 @@ const CARDS={
   shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[5,4,3,1],v:[1,1,1,1],kind:'board',
     text:()=>'Mix every loose gem on the board.',play:()=>mixBoard()},
   lucky_shot:{hero:'wildcard',icon:'🎯',name:'Lucky Shot',cost:7,v:[24,31,38,46],kind:'attack',
-    text:v=>`Deal ${cardDamage(5)} to ${cardDamage(v)} damage.`,play:v=>deal(5+Math.floor(Math.random()*(v-4)))},
+    text:v=>`Deal ${cardDamage(5)} to ${cardDamage(v)} damage.`,play:v=>deal(5+Math.floor(chance()*(v-4)))},
   double_down:{hero:'wildcard',icon:'🎲',name:'Double Down',cost:9,v:[1,1.5,2,2.5],kind:'trick',
     text:v=>`Add ${v} to your combo.`,play:v=>addCombo(v)},
   // ── Templar ──
@@ -140,7 +140,7 @@ const CARDS={
     text:v=>`Draw ${v} cards.`,play:v=>drawCards(v)},
   small_bomb:{rarity:2,icon:'🧨',name:'Small Bomb',cost:9,v:[11,15,19,24],kind:'attack',
     text:v=>`Blast a random 3×3 area. Deal ${cardDamage(v)} damage.`,play:async v=>{
-      const r=1+Math.floor(Math.random()*(ROWS-2)),c=1+Math.floor(Math.random()*(COLS-2));
+      const r=1+Math.floor(chance()*(ROWS-2)),c=1+Math.floor(chance()*(COLS-2));
       const cells=[];
       for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(typeof board[y][x]==='string')cells.push([y,x]);
       for(const [y,x] of cells)board[y][x]=null;
@@ -275,14 +275,14 @@ const inkPrice=card=>CARDS[card.id].hero?card.rank:1;
 function raiseRank(card){
   for(let used=inkPrice(card);used>0;used--)dropItem('ink');
   card.rank++;
-  if(!CARDS[card.id].hero)return;
+  if(!CARDS[card.id].hero||daily)return;
   (gcMeta.ranks??={})[card.id]=card.rank;
   best('bestHeroRank',card.rank);
   saveMeta();
 }
 
 function setupDeck(){
-  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,gcMeta.ranks?.[id]));
+  classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey).map(id=>newCard(id,daily?1:gcMeta.ranks?.[id]));
   deck=[];
   bag=[];
 }

@@ -199,7 +199,7 @@ function isHeroUnlocked(key){
 }
 // Returns true the first time a hero is earned.
 function unlockHero(key){
-  if(profile.unlocked.includes(key))return false;
+  if(daily||profile.unlocked.includes(key))return false;
   profile.unlocked.push(key);
   heroesFound.push(key);
   saveMeta();
@@ -230,7 +230,7 @@ function earnShards(amount){
 }
 
 function recordBossWin(world){
-  if(world<=gcMeta.bestWorld)return;
+  if(daily||world<=gcMeta.bestWorld)return;
   gcMeta.bestWorld=world;
   saveMeta();
 }
