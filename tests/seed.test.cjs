@@ -197,3 +197,27 @@ test('the rules never use Math.random directly',()=>{
     assert.deepEqual(lines,[],`${file} should use chance() from seed.js`);
   }
 });
+
+test('looking at a foe never uses up the luck of a run',()=>{
+  const run=game();
+  const spent=JSON.parse(run(`(()=>{
+    startGame('warlord',1,'7KQ3XC');
+    const lucky=[];
+    for(const foe of allFoes()){
+      openDice('look '+foe.id);
+      spawnEnemy('basic',3,foe.id);
+      buildBoard();
+      enemy.onStart?.();
+      enemy.onTurn?.();
+      transitioning=false;
+      const kept=dice.luck;
+      let used=0;
+      dice.luck=()=>{used++;return kept();};
+      enemy.status?.();
+      enemy.attack?.(enemy.atk);
+      if(used)lucky.push(foe.id);
+    }
+    return JSON.stringify(lucky);
+  })()`));
+  assert.deepEqual(spent,[]);
+});

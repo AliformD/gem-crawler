@@ -8,7 +8,7 @@
 const BURN_DAMAGE=2;
 const BURN_LIMIT=10;     // most burning gems on the board at once
 const isBurning=tile=>typeof tile==='string'&&tile.endsWith('*');
-const burningGems=()=>randomCells(ROWS*COLS,isBurning);
+const burningGems=()=>cellsWhere(isBurning);
 const gemCount=count=>`${count} burning gem${count===1?'':'s'}`;
 
 function lightGems(count){
@@ -32,7 +32,7 @@ const fireTurn=count=>function(){
 // Fire jumps from burning gems to plain ones right beside them.
 function spreadFire(count){
   let lit=0;
-  for(const [r,c] of burningGems()){
+  for(const [r,c] of shuffle(burningGems())){
     if(lit>=count||burningGems().length>=BURN_LIMIT)break;
     const beside=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>MATCH_COLORS.includes(board[y]?.[x]));
     if(!beside.length)continue;
@@ -52,7 +52,7 @@ const LAVA_FLOW=11;       // squares per enemy turn
 const LAVA_ROWS=5;       // it erupts when it climbs higher than this
 const LAVA_BURN=3;       // this many squares cost 1 health a turn
 const isLava=(r,c)=>squares[`${r},${c}`]?.kind==='lava';
-const lavaCells=()=>randomCells(ROWS*COLS,(tile,r,c)=>isLava(r,c));
+const lavaCells=()=>cellsWhere((tile,r,c)=>isLava(r,c));
 const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
 
 addWorld(2,{
@@ -153,7 +153,7 @@ addWorld(2,{
        burnPlayer();
        if(transitioning)return;
        if(this.turnsAlive%2===0){
-         const cooled=burningGems().slice(0,3);
+         const cooled=randomCells(3,isBurning);
          for(const [r,c] of cooled)board[r][c]='S';
          if(cooled.length)addLog(`🪨 ${gemCount(cooled.length)} cooled into stone.`,'warn');
        }

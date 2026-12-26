@@ -6,8 +6,8 @@ const WRAPS_MOST=9;      // wrapped gems on the board at once
 const COFFINS=3;
 const SKIN_CRACKS=3;
 const MASK_POWER=.06;    // extra attack for each masked gem
-const tilesOf=kind=>randomCells(ROWS*COLS,tile=>tile?.special===kind);
-const markedWith=sign=>randomCells(ROWS*COLS,tile=>typeof tile==='string'&&tile.charAt(1)===sign);
+const tilesOf=kind=>cellsWhere(tile=>tile?.special===kind);
+const markedWith=sign=>cellsWhere(tile=>typeof tile==='string'&&tile.charAt(1)===sign);
 const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
 
 addWorld(7,{
@@ -26,7 +26,7 @@ addWorld(7,{
       addLog(`⚰️ ${this.name} hides another coffin.`,'warn');
     },
     onDeath(){
-      const [coffin]=tilesOf('manor_coffin');
+      const coffin=pickOne(tilesOf('manor_coffin'));
       if(!coffin)return false;
       board[coffin[0]][coffin[1]]=randomGemColor();
       this.hp=share(.2);

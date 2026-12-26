@@ -78,11 +78,11 @@ function pickNewMageColor(){
 
 // ── TOOLS FOR FOE RULES ──────────────────────────────
 // Used by the functions on foes in src/worlds/. See docs/worlds.md.
-function randomCells(count,fits){
-  const cells=[];
-  board.forEach((row,r)=>row.forEach((tile,c)=>{if(fits(tile,r,c))cells.push([r,c]);}));
-  return shuffle(cells).slice(0,count);
-}
+// Every square that fits, in reading order. It uses no luck, so status() and attack()
+// may call it. They run each time the screen updates, and luck spent there would
+// change the rest of a seeded run.
+const cellsWhere=fits=>board.flatMap((row,r)=>row.flatMap((tile,c)=>fits(tile,r,c)?[[r,c]]:[]));
+const randomCells=(count,fits)=>shuffle(cellsWhere(fits)).slice(0,count);
 // Puts a mark on some plain colored gems, and returns where.
 function markGems(sign,count,fits=()=>true){
   const cells=randomCells(count,(tile,r,c)=>MATCH_COLORS.includes(tile)&&fits(tile,r,c));
