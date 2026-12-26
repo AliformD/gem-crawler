@@ -1,3 +1,9 @@
+# Campfires across the map
+
+- Campfires now show up most often in rows 6 to 10, so cards can be upgraded earlier. The row before the boss still always has them.
+- Every start can reach a campfire before that last row. No road has more than two of them on the way.
+- An old run code gives a different map than before.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.
