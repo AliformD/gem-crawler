@@ -1,25 +1,10 @@
-"""Paints the workers' portraits into one sheet, styles/village/faces.webp.
+"""Heads, hair, beards, coats and hats in 3D, shared by the paint scripts for enemies.
 
-    pip install bpy opencv-python-headless scipy scikit-image
-    python tools/paint_faces.py
-
-Every cell is one layer: a head, a coat, hair, a beard, a hat or a bandage.
-The game stacks them, so a few small pictures make thousands of faces. The
-order of the cells must match FACE_SHEET in src/village-art.js.
+The workers' own faces are painted now, see tools/village_sheets.py.
 """
-import tempfile
-from pathlib import Path
-
-import paint_kit as kit
-from paint_kit import TAU, Matrix, Vector, bpy, math, np, paint, place, rand, reseed, rgb, shoot, studio, tone_material, toned
+from paint_kit import TAU, Vector, math, np, rand, rgb
 from skimage.measure import marching_cubes
 
-OUT = Path(__file__).resolve().parent.parent / 'styles' / 'village' / 'faces.webp'
-SKIN = ['#e0a884', '#c98d62', '#a96a42', '#7c4729', '#54301d', '#e8bfa0']
-HAIR = ['#1f1714', '#43281a', '#6d4122', '#b0793a', '#b9b3a8', '#8c3219']
-COATS = ['#24406b', '#6b2623', '#34502d', '#4b2d66', '#70501f', '#1f4c55', '#4c382d', '#3b414e']
-COLUMNS, CELL = 8, 4.0
-TURN = place(0, 0, 0, .3, scale=1.08)
 
 
 # ── CARVING ───────────────────────────────────────────
@@ -244,55 +229,3 @@ def bandage_mesh():
     tones = np.repeat(np.array(rgb('#cfc2a4')[:3])[None], len(points), 0)
     spot = np.exp(-(((points[:, 0] + .35) ** 2 + (points[:, 2] - .42) ** 2) / .03)) * (points[:, 1] < 0)
     return points, faces, tones + (np.array(rgb('#8c1d1d')[:3]) - tones) * spot[:, None] * .85
-
-
-# ── THE SHEET ─────────────────────────────────────────
-def main():
-    studio()
-    reseed(11)
-    skin = tone_material('skin', .5, .22, .12)
-    hair, cloth, eye = tone_material('hair', .5, 0), tone_material('cloth', .9, .4), tone_material('eye', .12, 0)
-    points, faces = head_mesh()
-    heads = [toned('head', points, faces, skin_tones(points, color), skin) for color in SKIN]
-    ring = grid((-.18, -.18, -.18), (.181, .181, .181), .012)
-    ball, ball_faces = mesh_of(np.sqrt((ring ** 2).sum(-1)) - .168, (-.18, -.18, -.18), .012)
-    off = np.sqrt(ball[:, 0] ** 2 + ball[:, 2] ** 2) + (ball[:, 1] > 0) * 9
-    white = np.where((off < .038)[:, None], .005, np.where((off < .088)[:, None], rgb('#4a3018')[:3], rgb('#c9bfae')[:3]))
-    eyes = toned('eye', ball, ball_faces, white, eye)
-    coats = [toned('coat', *coat_mesh(color), cloth) for color in COATS]
-    layers = [[('head', mesh)] for mesh in heads] + [[('coat', mesh)] for mesh in coats]
-    for style in ('long', 'short', 'wild', 'bun'):
-        for color in HAIR:
-            reseed(5)
-            layers.append([('hair', toned('hair', *locks(hair_paths(style), color, {'wild': .1, 'bun': .06}.get(style, .085)), hair))])
-    for color in HAIR:
-        reseed(6)
-        layers.append([('beard', toned('beard', *locks(beard_paths(), color, .06), hair))])
-    layers += [[('hat', toned('cap', *cap_mesh(color), cloth))] for color in COATS]
-    layers += [[('hat', toned('straw', *straw_mesh(), cloth))], [('hat', toned('bandage', *bandage_mesh(), cloth))]]
-
-    def put(mesh, where, hidden=False):
-        item = bpy.data.objects.new(mesh.name, mesh)
-        item.matrix_world = where
-        item.is_holdout = hidden
-        bpy.context.scene.collection.objects.link(item)
-
-    for index, layer in enumerate(layers):
-        where = Matrix.Translation((index % COLUMNS * CELL + CELL / 2, index % 2 * 30, -(index // COLUMNS) * CELL - CELL / 2 + .1)) @ TURN
-        for kind, mesh in layer:
-            put(mesh, where)
-            if kind == 'head':
-                for side in (-1, 1):
-                    put(eyes, where @ place(side * .31, -.64, .02))
-            else:
-                # What lies behind the head or in the coat is cut away.
-                put(heads[0], where, True)
-    rows = math.ceil(len(layers) / COLUMNS)
-    rough = Path(tempfile.gettempdir()) / 'faces.png'
-    shoot(rough, (0, 0, COLUMNS * CELL * 10, rows * CELL * 10), 8, 32, front=True)
-    paint(rough, OUT, brush=3, ink=.5, size=(COLUMNS * 160, rows * 160), quality=88)
-    print(len(layers), 'layers in', COLUMNS, 'by', rows)
-
-
-if __name__ == '__main__':
-    main()

@@ -2,6 +2,7 @@
 
     python tools/village_sheets.py prompt villagers     # the words to paste: villagers, buildings or land
     python tools/village_sheets.py shapes out_folder    # the shape sheets to attach for buildings and land
+    python tools/village_sheets.py cut villagers sheet.png   # cuts the villagers into the game
 
 Attach styles/enemies.webp with every prompt: it is the look to match. Buildings and land
 also need their shape sheet, so that everything keeps its form, angle and place.
@@ -64,6 +65,12 @@ LAND = {
     'ruins-1': 'Ruins: broken pillars and a stone gate with glowing cyan runes, cracked mossy paving and a fallen stone head',
     'lot-1': 'Building plot: a flat patch of dirt marked off with four wooden posts and rope, with a few planks',
 }
+# The middle of each face on the finished sheet, 1536 by 1024, and the side of the square to cut.
+FACES = [(175, 115), (480, 115), (772, 115), (1085, 115), (1388, 110),
+         (185, 378), (478, 378), (782, 378), (1105, 378), (1395, 378),
+         (165, 634), (480, 634), (772, 634), (1095, 634), (1392, 634),
+         (185, 890), (482, 890), (780, 890), (1095, 890), (1396, 890)]
+FACE_CUT, FACE_SIZE = 222, 224
 SHEETS = {'buildings': (BUILDINGS, 4, 4, 512), 'land': (LAND, 3, 2, 683)}
 
 PAINT = """- Painterly dark fantasy digital art with fine detail. It must look hand painted, never like a 3D render, clay, plastic, a toy, a photo or a flat cartoon.
@@ -169,10 +176,27 @@ def shapes(folder):
         sheet.save(folder / f'{kind}-shapes.png')
 
 
+def cut_villagers(sheet):
+    """Faces fill round frames in the game, so each is cut closer than its cell."""
+    from PIL import Image
+    picture = Image.open(sheet).convert('RGB')
+    grow = picture.width / 1536
+    faces = Image.new('RGB', (5 * FACE_SIZE, 4 * FACE_SIZE))
+    for n, (x, y) in enumerate(FACES):
+        # Stay inside the cell, so no neighbor shows.
+        left = min(max(x - FACE_CUT / 2, n % 5 * 307.2 + 4), (n % 5 + 1) * 307.2 - 4 - FACE_CUT)
+        top = min(max(y - FACE_CUT / 2, n // 5 * 256 + 4), (n // 5 + 1) * 256 - 4 - FACE_CUT)
+        box = [edge * grow for edge in (left, top, left + FACE_CUT, top + FACE_CUT)]
+        faces.paste(picture.resize((FACE_SIZE, FACE_SIZE), Image.LANCZOS, box), (n % 5 * FACE_SIZE, n // 5 * FACE_SIZE))
+    faces.save(ART / 'faces.webp', quality=90, method=6)
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'prompt' and sys.argv[2] in ('villagers', *SHEETS):
         print(villagers_prompt() if sys.argv[2] == 'villagers' else places_prompt(sys.argv[2]))
     elif len(sys.argv) == 3 and sys.argv[1] == 'shapes':
         shapes(sys.argv[2])
+    elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'villagers']:
+        cut_villagers(sys.argv[3])
     else:
         sys.exit(__doc__)

@@ -25,6 +25,7 @@ const QUIRKS={
   lucky:{name:'Lucky',desc:'Sometimes brings back double.'},
   hardy:{name:'Hardy',desc:'Heals twice as fast.'}
 };
+// Each name has its own face in styles/village/faces.webp, in this order.
 const WORKER_NAMES=['Pip','Mora','Bram','Tilly','Osk','Wren','Dag','Fenna','Rook','Isla','Gus','Nell','Hob','Yara','Finn','Greta','Milo','Sunna','Tam','Edda'];
 const WORKER_TOP=8;
 const HURT_ROWS=4;
@@ -182,7 +183,7 @@ function newWorker(charm=0){
   for(const skill of known.slice(0,count))skills[skill]=chance()<.15+charm*.1?2:1;
   return {name:pickOne(names),skills,quirk:chance()<.6?pickOne(Object.keys(QUIRKS)):null,level:1};
 }
-// The look is only used to draw a face.
+// The look is only used to pick a face for a name that has none of its own.
 function hire(place,{name,skills,quirk=null,level=1}){
   const worker={id:place.nextId++,name,skills,quirk,level,done:0,hurt:0,look:Math.floor(Math.random()*1e6)};
   worker.energy=maxEnergy(worker);
