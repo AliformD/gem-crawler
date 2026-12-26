@@ -268,3 +268,29 @@ test('a village without a fighter finds one next',()=>{
   const {run}=fixture();
   assert.equal(run('newWorker().skills.fighting>0'),true);
 });
+
+test('an old world needs more rows for each step of village time',()=>{
+  const {run}=fixture();
+  run(board+`const rows=count=>{while(count--){currentNodeId=(currentNodeId??-1)+1;campArrive();}};
+    const visit=(best,number)=>{gcMeta.bestWorld=best;world=number;currentNodeId=null;campRow=-1;};
+    const send=()=>{put('forest',[{kind:'wood',amount:4}]);workerById(1).energy=5;placeWorker(1,'forest');camp().wood=0;};`);
+  run('visit(0,1);send();rows(2)');
+  assert.equal(run('camp().wood'),5,'the first world is not slower');
+  run('visit(2,3);send();rows(2)');
+  assert.equal(run('camp().wood'),5,'the newest world is not slower');
+  run('visit(2,1);send()');
+  assert.equal(run('mapRows(2)'),6);
+  run('rows(5)');
+  assert.equal(run('[camp().wood,mapRows(1)].join()'),'0,1');
+  run('rows(1)');
+  assert.equal(run('camp().wood'),5);
+});
+
+test('rows left over from an old world count in the next run, but give no free steps',()=>{
+  const {run}=fixture();
+  run(board+`gcMeta.bestWorld=4;world=1;put('forest',[{kind:'wood',amount:4}]);placeWorker(1,'forest');
+    for(let i=0;i<4;i++)passRow();resetRun('warlord');`);
+  assert.equal(run('camp().passed'),4);
+  run(`mapData={nodes:[]};world=5;passRow()`);
+  assert.equal(run(`[postByKey('forest').left,camp().passed].join()`),'1,0');
+});

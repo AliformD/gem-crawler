@@ -1,3 +1,9 @@
+# The village is slower in old worlds
+
+- Village time no longer rushes by when a strong hero replays an easy world. One world back it takes 2 map rows to move the village one step, two worlds back 3 rows, and so on. The newest open world is unchanged, so nothing is slower for a hero still in World 1.
+- This covers everything that uses village time: work, building, training, food, rest and healing.
+- The village shows how many map rows are really left in the world being played. Rows that are left over count in the next run.
+
 # Repeats and old worlds pay less
 
 - Playing the same run code again pays half as many shards as the time before: 100%, 50%, 25% and so on. The end screen and the Run Code screen show the pay. The first prize for beating a boss is always paid in full.

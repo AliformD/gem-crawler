@@ -339,7 +339,7 @@ async function play(seed, cls, o) {
       if (o.camp === false) return;
       if (currentNodeId !== null && mapData.nodes[currentNodeId].layer > campRow) {
         campRow = mapData.nodes[currentNodeId].layer;
-        campStep();
+        passRow();
       }
       const place = camp();
       const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
