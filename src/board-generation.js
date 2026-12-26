@@ -32,9 +32,23 @@ function buildBoard(){
   }
 }
 
+// How much more often a new gem has the hero's own color. The Wildcard's color
+// is the wild gem.
+const HERO_COLOR_BOOST=.15;
+// Stones never clear on their own, so they pile up as other gems are cleared.
+// The more stones the board holds, the fewer fall. At this many, none do.
+const STONE_LIMIT=10;
+
+function plainGem(){
+  const colors=['R','B','G','Y','P'];
+  const heroColor=colors.includes(classData?.color)?classData.color:null;
+  const roll=Math.random()*(colors.length+(heroColor?HERO_COLOR_BOOST:0));
+  return colors[Math.floor(roll)]??heroColor;
+}
+
 function randGem(){
   const wr=classData?classData.wildRate:.05;
-  const boost=skillsTaken.has('wc_wildrate')?1.5:1;
+  const boost=(skillsTaken.has('wc_wildrate')?1.5:1)*(classData?.color==='W'?1+HERO_COLOR_BOOST:1);
   // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.
   // Dragon special-case keeps it low; Stone Shaper gets +10%.
   const _stoneBase=1/50, _stoneMax=1/20;
@@ -43,13 +57,13 @@ function randGem(){
     (enemy&&enemy.id==='dragon')?0.01:
     (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:
     (_stoneBase+(_stoneMax-_stoneBase)*_t);
-  if(Math.random()<_stoneRate)return'S';
+  const _stones=board.flat().filter(gem=>gem==='S').length;
+  if(Math.random()<_stoneRate*Math.max(0,1-_stones/STONE_LIMIT))return'S';
   if(Math.random()<1/28)return'K';  // bombs: ~3.6%
   if(Math.random()<0.01)return'D';  // 💎 Shard gem: 1% — earn meta-currency when swapped into a match
   if(Math.random()<wr*boost)return'W';
   const r=Math.random();
   if(r<.12)return'N';
-  const base=['R','B','G','Y','P'];
-  return base[Math.floor(Math.random()*base.length)];
+  return plainGem();
 }
 
