@@ -157,7 +157,7 @@ def ball(middle, r, turn, iris, pupil='round', look=(0, -1, 0), glow=5.0, wide=.
     up = np.cross(side, way)
     x, z, front = points @ side / r, points @ up / r, points @ way > 0
     off = np.hypot(x, z)
-    hole = np.hypot(x / (.13 if pupil == 'slit' else .27), z / (.6 if pupil == 'slit' else .27)) < 1
+    hole = (pupil != 'none') & (np.hypot(x / (.13 if pupil == 'slit' else .27), z / (.6 if pupil == 'slit' else .27)) < 1)
     tones = np.where((off < wide)[:, None], tint(iris) * (1.25 - .7 * off[:, None] / wide), tint(iris) * .1 + .004)
     tones[(hole & front) | ~front] = .001
     name = f'eye{glow}'
@@ -548,7 +548,7 @@ def snowman(turn):
     mat = tone_material('snow', .75, .9, .25)
     put(toned('snow', points, faces, clay.tone, mat), turn)
     for side in (-1, 1):
-        ball((side * .42, -.82, .22), .1, turn, '#37c8ff', 'slit', look=(side * .1, -1, 0), glow=9, wide=1.2)
+        ball((side * .42, -.84, .22), .1, turn, '#1fa0ff', 'none', look=(side * .1, -1, 0), glow=3.2, wide=3)
     spikes = []
     for k in range(-4, 5):
         x = k * .165
@@ -690,7 +690,7 @@ def ice_golem(turn):
     # A heavy brow, a blunt nose and a cracked jaw over a blue glow.
     chunks(pair(.36, -.95, .47, (.38, .24, .13), -.4) + [((0, -.98, .1), (.14, .16, .26), 0), ((0, -.92, -.62), (.46, .22, .2), 0)] + pair(.44, -.82, -.32, (.2, .22, .3), .3), turn, ('#08234e', '#1f66ac', '#86cdf0'))
     for side in (-1, 1):
-        ball((side * .32, -.82, .24), .1, turn, '#46dcff', look=(side * .1, -1, 0), glow=9, wide=3, pupil='slit')
+        ball((side * .32, -.82, .24), .1, turn, '#1fa8ff', look=(side * .1, -1, 0), glow=3.2, wide=3, pupil='none')
     solid([(np.array((-.34, -.9, -.29)), np.array((.34, -.9, -.29)), .07, .07)], turn, '#050a18', '#050a18', name='gap')
     shards([((x, -1.02, -.18), (x, -1.06, -.36 - .07 * (k % 2)), .06) for k, x in enumerate(np.linspace(-.3, .3, 6))]
            + [((x, -1.02, -.45), (x, -1.06, -.27), .055) for x in np.linspace(-.24, .24, 5)], turn)
