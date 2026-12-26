@@ -6,15 +6,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-const FILES=['seed','daily','data','map','state','cards','aim','earned-cards','boss-cards','bag','career','saves','rewards','run','enemies',
-  'board-generation','board-input','bombs','matching','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
+const FILES=['seed','daily','data','map','state','cards','aim','earned-cards','boss-cards','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8',
+  'career','saves','rewards','run','enemies',
+  'board-generation','board-input','bombs','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 function game(raw=null){
   const noop=()=>{};
   const element=()=>({style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop},children:[],append:noop,prepend:noop,appendChild:noop,remove:noop});
   const context=vm.createContext({
     document:{getElementById:element,createElement:element,querySelectorAll:()=>[],body:element()},
-    localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value;}},setTimeout:noop,clearTimeout:noop,structuredClone,console
+    localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value;}},setTimeout:noop,clearTimeout:noop,structuredClone,console,ART:{}
   });
   const run=code=>vm.runInContext(code,context);
   for(const file of FILES)run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
@@ -36,7 +37,7 @@ function game(raw=null){
 
 test('every boss of every world has cards, and every boss card has a boss and can be offered',()=>{
   const {run}=game();
-  assert.equal(run('regions.filter(({boss})=>!bossCards(boss.id).length).map(({boss})=>boss.id).join()'),'');
+  assert.equal(run('Object.values(WORLDS).map((_,i)=>bossForWorld(i+1)).filter(boss=>!bossCards(boss.id).length).map(boss=>boss.id).join()'),'');
   assert.equal(run(`Object.values(CARDS).filter(card=>card.boss).filter(card=>!foeById(card.boss)?.isBoss||![1,2,3].includes(card.rarity)
     ||card.v.length!==MAX_RANK||[1,2,3,4].some(rank=>cardText(newCard(card.id,rank)).length<10)).map(card=>card.id).join()`),'');
 });
@@ -80,7 +81,7 @@ test('the drop does not follow the run code',()=>{
 
 test('a boss keeps its cards when it moves to another world',()=>{
   const {run}=game();
-  run('regions.reverse();winWorld()');
+  run('WORLDS[1]=WORLDS[4];winWorld()');
   assert.equal(run('CARDS[ended[0][3].id].boss'),'briar_wyrm');
 });
 

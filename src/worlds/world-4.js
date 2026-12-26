@@ -9,7 +9,6 @@ function growSquares(kind,count,limit){
   const room=limit-grownSquares(kind).length;
   coverSquares(kind,randomCells(Math.max(0,Math.min(count,room)),plainSquare));
 }
-const share=part=>Math.round(enemy.maxHp*part);
 
 // Vines creep from square to square. A few start on their own when none are left.
 function spreadVines(count){

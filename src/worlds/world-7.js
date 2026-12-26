@@ -8,7 +8,6 @@ const MASK_POWER=.06;    // extra attack for each masked gem
 const tilesOf=kind=>randomCells(ROWS*COLS,tile=>tile?.special===kind);
 const markedWith=sign=>randomCells(ROWS*COLS,tile=>typeof tile==='string'&&tile.charAt(1)===sign);
 const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
-const share=part=>Math.round(enemy.maxHp*part);
 
 addWorld(7,{
   name:'Moonlit Manor',

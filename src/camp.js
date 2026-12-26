@@ -166,6 +166,7 @@ function openCamp(){
 const buildingLevel=id=>profile.camp?.built[id]||0;
 const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
 const spotCount=place=>[0,5,7,8,12,14][place.built.hall];
+const campRunning=()=>!!mapData&&!!profile.run&&!daily;
 const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 
 // ── WORKERS ──────────────────────────────────────────

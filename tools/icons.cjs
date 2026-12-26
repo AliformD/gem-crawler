@@ -1,6 +1,6 @@
 'use strict';
 
-// Collect the drawings that src/art.js names into src/icons.js.
+// Collect the drawings that src/art.js and the world files name into src/icons.js.
 // First: npm pack @iconify-json/game-icons, unpack it, then
 //   node tools/icons.cjs path/to/package/icons.json
 const fs = require('node:fs');
@@ -8,7 +8,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../src/art.js'), 'utf8');
-const names = [...new Set(Object.values(vm.runInNewContext(source + ';ART')))].sort();
+const context = vm.createContext({addWorld: (number, {icons = {}}) => found.push(...Object.values(icons))});
+const found = [...Object.values(vm.runInContext(source + ';ART', context))];
+const worlds = path.join(__dirname, '../src/worlds');
+for (const file of fs.readdirSync(worlds)) vm.runInNewContext(fs.readFileSync(path.join(worlds, file), 'utf8'), {addWorld: context.addWorld});
+const names = [...new Set(found)].sort();
 const {icons} = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const shapes = names.map(name => {
   const paths = [...(icons[name]?.body ?? '').matchAll(/ d="([^"]+)"/g)];

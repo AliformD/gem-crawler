@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|audio|music|village-|\/effects|clear-effects/;
+const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|audio|music|village-|storage-screen|\/effects|clear-effects/;
 const rules=[...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file));
 const QUIET=Array.from({length:12},(_,r)=>Array.from({length:12},(_,c)=>'RYBGP'[(2*r+c)%5]));
 
@@ -120,6 +120,7 @@ test('the druid changes shape every two turns, and the number on screen is the r
 
 test('lit gems of one color feed the next hit of the weaver',()=>{
   const run=fight('star_weaver');
+  run("pickOne=()=>'R';enemy.weave()"); // the small test board does not hold every color
   assert.equal(run("board.flat().filter(tile=>tile.charAt(1)==='&').length"),9);
   assert.equal(run("new Set(board.flat().filter(tile=>tile.charAt(1)==='&')).size"),1);
   run("enemy.weave()");
