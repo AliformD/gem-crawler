@@ -868,7 +868,6 @@ def queen():
     seam, shade = plates(points, .2, 3)
     tones = blend(tones, ink('#3f7ae0'), (seam - .6) * shade)
     s.put(points, faces, tones, 'cloth')
-    s.lamp((0, -1.9, -1.1), '#4fd8ff', 8, .3)
     s.picture(TRY / 'queen.png', 3.75)
 
 
