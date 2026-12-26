@@ -6,6 +6,7 @@
 // first. Then moves in the bottom third, because more gems fall above them.
 const HINT_WAIT=45000;
 let hintStep=null;
+let shownHint=null;   // the last suggested move
 
 function findHint(){
   let best=null,bestScore=0;
@@ -35,11 +36,25 @@ function flashHint(){
   const playing=document.getElementById('screen-game').classList.contains('active')&&
     document.getElementById('overlay').style.display==='none';
   if(!playing||resolving||transitioning||baState.mode||!preferences.hints)return;
-  for(const [r,c] of findHint()||[])document.getElementById(`cell-${r}-${c}`)?.classList.add('hinted');
+  shownHint=findHint();
+  if(!shownHint)return;
+  shownHint.forEach(markHint);
+  snapToHint(shownHint[0]);
+}
+function markHint([r,c]){
+  document.getElementById(`cell-${r}-${c}`)?.classList.add('hinted');
+}
+// Picking the first gem of a suggestion keeps the second one flashing.
+function keepHint(){
+  if(!shownHint||!selected)return;
+  const [from,to]=shownHint;
+  if(selected.join()===from.join()&&JSON.stringify(findHint())===JSON.stringify(shownHint))markHint(to);
+  shownHint=null;
 }
 // Any input starts the wait again. The pause menu stops the clock.
 function restartHint(){
   clearHint();
+  keepHint();
   if(hintStep)cancelStep(hintStep);
   hintStep=gameDelay(flashHint,HINT_WAIT);
 }

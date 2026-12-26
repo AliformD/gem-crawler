@@ -322,6 +322,7 @@
       <label>Reduce motion <input type="checkbox" id="motion"></label>
       <h3>Help</h3>
       <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
+      <button type="button" class="pause-button" id="open-keys" onclick="showButtons()">Buttons and keys</button>
       <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
       <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. Orchestra recordings: VSCO 2 Community Edition by Versilian Studios.</p>
     </div>
@@ -409,6 +410,16 @@
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
+<dialog id="keys-menu" class="panel-menu" aria-labelledby="keys-heading">
+  <h2 id="keys-heading">Buttons and Keys</h2>
+  <p id="keys-news" role="status"></p>
+  <div id="keys-list"></div>
+  <div class="keys-foot">
+    <button type="button" id="keys-reset">Reset all</button>
+    <button type="button" class="main" onclick="this.closest('dialog').close()">Done</button>
+  </div>
+</dialog>
+
 <dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
   <p id="ask-text"></p>
   <form method="dialog">
@@ -481,6 +492,7 @@
 <script src="src/storage-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
+<script src="src/controller-keys.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

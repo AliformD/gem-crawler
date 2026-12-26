@@ -130,8 +130,8 @@
 #screen-game :is(.ab-btn,.bp-btn){display:flex;align-items:center;font:600 13px/1.25 system-ui;
   min-height:39px;background:linear-gradient(#273655,#1b2743);border:1px solid #43567b;
   box-shadow:inset 0 1px #ffffff0a,0 2px 3px #0003;color:#e7efff;border-radius:8px;padding:7px 9px}
-#screen-game :is(.ab-btn,.bp-btn):disabled{opacity:1;background:#131d35;color:#9daecc;border-color:#303f5e}
-#screen-game :is(.ab-btn,.bp-btn):enabled:hover{border-color:#ecd28c;filter:brightness(1.15)}
+#screen-game :is(.ab-btn,.bp-btn):is(:disabled,[aria-disabled=true]){opacity:1;background:#131d35;color:#9daecc;border-color:#303f5e}
+#screen-game :is(.ab-btn,.bp-btn):not(:disabled,[aria-disabled=true]):hover{border-color:#ecd28c;filter:brightness(1.15)}
 #screen-game .bp-btn.active{border-color:#ffda7e;color:#ffe6a5;background:#3e3340}
 #screen-game .ab-cost,.bp-charge{font:600 11px system-ui;padding:3px 5px;border-radius:4px;background:#0d162c;color:#98d1ff}
 .bp-label{width:100%;gap:3px;text-align:left}

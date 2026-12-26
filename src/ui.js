@@ -451,12 +451,12 @@ function updateBPUI(){
     if(id==='delete'){
       if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
       if(prog)prog.style.width='100%';
-      btn.disabled=deletePurgeAvail<=0;
+      btn.setAttribute('aria-disabled',deletePurgeAvail<=0);
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
       if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
-      btn.disabled=c<t;
+      btn.setAttribute('aria-disabled',c<t);   // still reachable, so its tip can be read
       btn.classList.toggle('ready',c>=t&&!active);
     }
   }

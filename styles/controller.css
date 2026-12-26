@@ -20,3 +20,18 @@
 #code-keys{display:none}
 .controller #code-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
 .controller #code-keys button{min-width:0;padding:8px 0;font:700 1.1rem ui-monospace,Consolas,monospace}
+/* Changing buttons and keys. */
+#pad-guide:empty{display:none}
+#open-keys{display:block;width:100%;margin:10px 0}
+#keys-menu{width:min(600px,96vw);padding-block:18px}
+#keys-news{min-height:1.5em;margin:0;color:#ffe2a5}
+.keys-head,.keys-row{display:grid;grid-template-columns:1fr 120px 120px;gap:4px 10px;align-items:center;text-align:center}
+.keys-head :first-child,.keys-row>:first-child{text-align:left}
+.keys-head span{font-size:13px;color:#b3bddd}
+.keys-row{padding:2px 0}
+#keys-menu h3{margin:6px 0 2px}
+#keys-list button{padding:4px 8px;min-height:30px}
+#keys-list button.waiting{border-color:#ffe29e;color:#ffe29e;background:#3e3340}
+#keys-list kbd{font:600 14px system-ui;color:#b3bddd}
+.keys-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:700px){.keys-head,.keys-row{grid-template-columns:1fr 84px 84px}}
