@@ -41,6 +41,7 @@
 .chips{display:flex;gap:4px;justify-content:center}
 .chip,.lot-label .price{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:8px;color:#fff3d8;background:#1c120ae0;border:1px solid #b98a4d;font:700 max(11.5px,calc(var(--unit)*16)) system-ui}
 .chip .art{width:1.2em;height:1.2em;color:#f0cd96}
+.chip.raised{color:#c9f59a;border-color:#8fc45e}
 .seats{display:flex;gap:4px}
 .seat,.pawn{display:block;width:max(26px,calc(var(--unit)*40));aspect-ratio:1;border-radius:50%}
 .seat{border:2.5px dashed #fff0c8;background:#1c120a88}.seat.extra{opacity:.55}

@@ -5,6 +5,10 @@
 - Relics, supplies and other offers stay plain panels, and are shorter than the cards beside them.
 - The price sits under a card, not on it.
 
+# The village board shows the real reward
+
+- The reward under a place now changes as soon as workers are put there or taken away. A raised reward turns green.
+
 # A calmer end-of-run screen
 
 - The summary is one panel in the middle: shards and career XP first, then new heroes, then achievements, then the run's numbers in one line.

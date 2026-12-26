@@ -58,6 +58,18 @@ with sync_playwright() as pw:
         drag(page, spot('d').locator('.pawn'), page.locator('#camp-crew'))
         assert crew(page, 'd') == [] and page.evaluate('workerById(1).energy') == energy
 
+        # The board shows what the workers standing there will really bring.
+        reward = lambda: spot('a').locator('.chip').inner_text().strip()
+        assert reward() == '4'
+        drag(page, worker(1), spot('a'))
+        if not touch:     # on a phone the second worker is off the side of the screen
+            drag(page, worker(2), spot('a'))
+        raised = page.evaluate("postPlan(postByKey('a'), postByKey('a').crew.map(workerById)).gains[0].amount")
+        assert raised > 4 and reward() == str(raised) and spot('a').locator('.chip.raised').count() == 1
+        while spot('a').locator('.pawn').count():
+            drag(page, spot('a').locator('.pawn').first, page.locator('#camp-crew'))
+        assert reward() == '4'
+
         # A spot that needs a skill turns the wrong worker away.
         drag(page, worker(1), spot('b'))
         assert crew(page, 'b') == []
