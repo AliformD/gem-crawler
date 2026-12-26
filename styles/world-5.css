@@ -1,2 +1,27 @@
 /* Pictures and looks for World 5. See docs/worlds.md for the line each picture needs. */
 [data-cave=frost]{--art:url(caves/frost.webp)}
+
+[data-enemy=penguin]{--face:url(foes/penguin.webp)}
+[data-enemy=seal]{--face:url(foes/seal.webp)}
+[data-enemy=snow_fox]{--face:url(foes/snow_fox.webp)}
+[data-enemy=snowy_owl]{--face:url(foes/snowy_owl.webp)}
+[data-enemy=snowman]{--face:url(foes/snowman.webp)}
+[data-enemy=polar_bear]{--face:url(foes/polar_bear.webp)}
+[data-enemy=walrus]{--face:url(foes/walrus.webp)}
+[data-enemy=winter_wolf]{--face:url(foes/winter_wolf.webp)}
+[data-enemy=ice_golem]{--face:url(foes/ice_golem.webp)}
+[data-enemy=mammoth]{--face:url(foes/mammoth.webp)}
+[data-enemy=yeti]{--face:url(foes/yeti.webp)}
+
+/* Ice over a square: a cold pane with a bright rim and two cracks. */
+.gem[data-cover=ice] .gem-cover{
+  inset:-2px;border-radius:7px;border:2px solid #d8f6ff;
+  background:
+    linear-gradient(118deg,transparent 46%,#f4fdffcc 47% 49%,transparent 50%),
+    linear-gradient(28deg,transparent 60%,#f4fdff99 61% 62.5%,transparent 63.5%),
+    linear-gradient(150deg,#ffffffc4 0 14%,#a9e4ff70 32%,#57b4f05c 65%,#dff7ffa8);
+  box-shadow:inset 0 0 7px #ffffffd0,0 0 7px #7fd4ff90;
+  animation:frozen .3s ease-out
+}
+@keyframes frozen{from{opacity:0;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.gem[data-cover=ice] .gem-cover{animation:none}}

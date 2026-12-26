@@ -142,12 +142,12 @@ async function play(seed, cls, o) {
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         const a = board[r][c];
-        if (!mvb(a)) continue;
+        if (!mvb(a) || isHeld(r, c)) continue;
         for (const [dr, dc] of steps) {
           const y = r + dr,
             x = c + dc,
             b = board[y]?.[x];
-          if (!mvb(b) || a === b) continue;
+          if (!mvb(b) || a === b || isHeld(y, x)) continue;
           board[r][c] = b;
           board[y][x] = a;
           const [s1, l1] = val(r, c),
