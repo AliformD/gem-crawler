@@ -29,7 +29,6 @@ def open_game(browser, errors, width=1280, height=860, scale=1, mobile=False):
                                has_touch=mobile, is_mobile=mobile).new_page()
     page.set_default_timeout(5000)
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('dialog', lambda dialog: dialog.accept())
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
     page.evaluate('sleep=async()=>{}')
@@ -106,7 +105,8 @@ with sync_playwright() as pw:
     assert fight(one, 9) == first, 'the fight starts over the same after a reload'
     one.evaluate('leaveRun()')
     one.locator('.cc[data-c=R]').click()
-    assert one.evaluate('runCode(classKey,world,runSeed)') != code
+    one.locator('#ask-yes').click()
+    one.wait_for_function('code=>runCode(classKey,world,runSeed)!==code', arg=code)
 
     # The daily run asks before it ends the saved run, and works for a locked hero.
     for page in (one, two):
@@ -118,6 +118,8 @@ with sync_playwright() as pw:
     days = []
     for page in (one, two):
         page.locator('#daily-play').click()
+        page.locator('#ask-yes').click()
+        page.wait_for_function("daily!==''")
         assert page.evaluate('runShardPay') == 1
         expect(page.locator('#world-summary')).to_contain_text('Daily run')
         expect(page.locator('#map-camp')).to_be_hidden()

@@ -6,7 +6,7 @@ const codeMenu=menuElement('code-menu');
 const codeInput=menuElement('code-input');
 const dailyMenu=menuElement('daily-menu');
 
-const mayEndSavedRun=()=>!profile.run||confirm(`Start a new run? Your saved run will end:\n${describeRun(profile.run)}`);
+const mayEndSavedRun=async()=>!profile.run||ask(`Start a new run? Your saved run will end:\n${describeRun(profile.run)}`,'Start a new run');
 
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}
@@ -82,10 +82,24 @@ function showCodeMenu(){
   codeInput.focus();
 }
 codeInput.oninput=showCodeCheck;
-menuElement('code-form').onsubmit=event=>{
+// A controller can't type, so it gets these keys. The mouse and keyboard never see them.
+for(const letter of [...new Set([...Object.values(HERO_LETTERS),...'12345',...SEED_LETTERS])].sort().concat('⌫')){
+  const key=document.createElement('button');
+  key.type='button';
+  key.textContent=letter;
+  if(letter==='⌫')key.setAttribute('aria-label','Delete the last letter');
+  key.onclick=()=>{
+    const code=codeInput.value.replace(/-/g,'');
+    const next=letter==='⌫'?code.slice(0,-1):(code+letter).slice(0,2+SEED_LENGTH);
+    codeInput.value=next.length>2?next.slice(0,2)+'-'+next.slice(2):next;
+    showCodeCheck();
+  };
+  menuElement('code-keys').append(key);
+}
+menuElement('code-form').onsubmit=async event=>{
   event.preventDefault();
   const {ready}=checkRunCode(codeInput.value);
-  if(!ready||!mayEndSavedRun())return;
+  if(!ready||!await mayEndSavedRun())return;
   codeMenu.close();
   startGame(ready.hero,ready.world,ready.seed);
 };
@@ -109,8 +123,8 @@ function showDaily(){
   menuElement('daily-play').textContent=record?'Try again':'Play';
   if(!dailyMenu.open)dailyMenu.showModal();
 }
-menuElement('daily-play').onclick=()=>{
-  if(!mayEndSavedRun())return;
+menuElement('daily-play').onclick=async()=>{
+  if(!await mayEndSavedRun())return;
   dailyMenu.close();
   startDaily();
 };

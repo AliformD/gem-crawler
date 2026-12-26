@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 // Files that only draw or play sound are left out. The real rules all run.
-const SCREEN_ONLY=/bootstrap|hud|menu|dev|tips|hints|audio|music|village-|\/effects|clear-effects/;
+const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|\/effects|clear-effects/;
 const rules=[...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file));
 
 // `noise` starts the true random numbers, so every game here has other ones.
@@ -132,7 +132,8 @@ test('the daily run is the same for a new player and an old one',async()=>{
   const veteran=game(77);
   veteran(`for(const key of Object.keys(CLASSES))Object.assign(loadMeta(key),{upg:{hp:9,atk:9},bestWorld:4,
     ranks:Object.fromEntries(Object.keys(CARDS).map(id=>[id,3]))});
-    camp().built.market=3;camp().built.hall=5;`);
+    camp().built.market=3;camp().built.hall=5;
+    profile.career={stats:{},done:allAchievements().map(item=>item.id)};`);
   const beginner=game(3);
   beginner("profile.unlocked=['warlord']");
   assert.deepEqual(await wholeRun(beginner,start),await wholeRun(veteran,start));

@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
+<link rel="stylesheet" href="styles/controller.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -379,10 +380,19 @@
   <form id="code-form">
     <label for="code-input">Type or paste a code</label>
     <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="W1-7KQ3XC" aria-describedby="code-info">
+    <div id="code-keys"></div>
     <p id="code-info" role="status"></p>
     <button class="main" id="code-play">Play</button>
   </form>
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
+  <p id="ask-text"></p>
+  <form method="dialog">
+    <button value="no" autofocus>Cancel</button>
+    <button value="yes" class="main" id="ask-yes">Yes</button>
+  </form>
 </dialog>
 
 <dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
@@ -436,6 +446,7 @@
 <script src="src/menu.js"></script>
 <script src="src/run-menu.js"></script>
 <script src="src/dev.js"></script>
+<script src="src/controller.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

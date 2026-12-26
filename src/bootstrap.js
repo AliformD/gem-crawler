@@ -20,6 +20,7 @@ function announceTile(){
   if(!cell)return;
   boardElement.querySelector('.cursor')?.classList.remove('cursor');
   cell.classList.add('cursor');
+  if(baState.mode==='aim'&&!baState.pick)markAim(cursorRow,cursorCol);
   const name=tile?.special==='egg'?`Egg, ${tile.counter}`:cell.classList.contains('smash-target')?'Smash Stone target':isCharged(tile)?BP_DATA[HERO_GEMS[classKey].power].name:tileNames[tile]||'Empty';
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
@@ -29,14 +30,17 @@ boardElement.addEventListener('pointerover',event=>{
   const gem=event.target.closest('.gem[data-r]');
   if(gem&&baState.mode==='aim'&&!baState.pick)markAim(Number(gem.dataset.r),Number(gem.dataset.c));
 });
+function closeColorPicker(){
+  boardElement.focus({preventScroll:true});
+  baState.pick=null;
+  renderBoard();
+}
 boardElement.onkeydown=event=>{
   if(event.target.closest('.color-picker')){
     // Escape closes the picker, not the fight. Other keys work its buttons.
     if(event.key!=='Escape')return;
     event.preventDefault();event.stopPropagation();
-    boardElement.focus({preventScroll:true});
-    baState.pick=null;
-    renderBoard();
+    closeColorPicker();
     return;
   }
   const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];

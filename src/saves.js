@@ -101,17 +101,17 @@ function showSaves(){
       const button=document.createElement('button');
       button.textContent=label;
       button.className=kind;
-      button.onclick=()=>{action();updateClassCards();showSaves();};
+      button.onclick=async()=>{await action();updateClassCards();showSaves();};
       buttons.append(button);
     };
     if(!current&&!broken)add(save?'Load':'Start new',()=>openProfile(slot,false),'main');
     if(save)add('Career',()=>showCareer(current?profile:save,`Save ${slot+1} career`));
-    if(!current&&!broken)add('Copy my game here',()=>{
-      if(save&&!confirm(`Replace Save ${slot+1} with a copy of the game you are playing?`))return;
+    if(!current&&!broken)add('Copy my game here',async()=>{
+      if(save&&!await ask(`Replace Save ${slot+1} with a copy of the game you are playing?`,'Replace'))return;
       remember(key,JSON.stringify(profile));
     });
-    if(save||broken)add('Erase',()=>{
-      if(!confirm(`Erase Save ${slot+1}? This can't be undone.`))return;
+    if(save||broken)add('Erase',async()=>{
+      if(!await ask(`Erase Save ${slot+1}? This can't be undone.`,'Erase'))return;
       localStorage.removeItem(key);
       if(current)openProfile(slot,false);
     },'danger');

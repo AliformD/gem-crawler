@@ -300,3 +300,7 @@
 .daily-upgrades b{color:#ffdc86}
 .daily-best{font-size:1.1rem}.daily-best b{color:#ffdc86}
 @media(max-width:480px){.daily-upgrades{grid-template-columns:1fr 1fr}}
+
+#ask-menu{width:min(440px,92vw);z-index:1}
+#ask-menu p{white-space:pre-line;text-align:center;font-size:1.05rem}
+#ask-menu form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
