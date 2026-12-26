@@ -12,6 +12,9 @@
 [data-enemy=ice_golem]{--face:url(foes/ice_golem.webp)}
 [data-enemy=mammoth]{--face:url(foes/mammoth.webp)}
 [data-enemy=yeti]{--face:url(foes/yeti.webp)}
+[data-enemy=snow_hare]{--face:url(foes/snow_hare.webp)}
+[data-enemy=lemmings]{--face:url(foes/lemmings.webp)}
+[data-enemy=musk_ox]{--face:url(foes/musk_ox.webp)}
 
 /* Ice over a square: a cold pane with a bright rim and two cracks. */
 .gem[data-cover=ice] .gem-cover{

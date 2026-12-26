@@ -29,6 +29,23 @@ const fireTurn=count=>function(){
   if(!transitioning)lightGems(count);
 };
 
+// Fire jumps from burning gems to plain ones right beside them.
+function spreadFire(count){
+  let lit=0;
+  for(const [r,c] of burningGems()){
+    if(lit>=count||burningGems().length>=BURN_LIMIT)break;
+    const beside=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>MATCH_COLORS.includes(board[y]?.[x]));
+    if(!beside.length)continue;
+    const [y,x]=pickOne(beside);
+    board[y][x]+='*';
+    lit++;
+  }
+  if(lit)addLog(`🔥 The fire spreads to ${lit} more gem${lit===1?'':'s'}.`,'warn');
+}
+
+const COAL_ROWS=[4,7];   // where a thrown coal lands
+const hotCoals=()=>board.flat().filter(tile=>tile?.special==='hot_coal').length;
+
 // ── RISING LAVA ──────────────────────────────────────
 // Lava fills the board from the bottom row up. Clearing a gem cools its square.
 const LAVA_FLOW=11;       // squares per enemy turn
@@ -44,6 +61,12 @@ addWorld(2,{
   strength:1.7,
   marks:{'*':{id:'burning'}},
   covers:{lava:{}},
+  tiles:{hot_coal:{icon:'🔥',name:'Hot coal',tip:'<b>Hot coal</b>Clear gems beside it twice to put it out. It blows up on the last row.',
+    cracked(count){addLog(`💨 ${count>1?count+' coals go':'A coal goes'} out.`,'shape');},
+    landed(){
+      playSound('bomb');
+      hurtPlayer(Math.round(enemy.atk*.6),'🔥 A hot coal blows up!');
+    }}},
   icons:{hound_bite:'wolf-head',magma_plate:'volcano',phoenix_plume:'feather',genie_favor:'magic-lamp',forge_hammer:'flat-hammer'},
   boss:{
     id:'basalt_king',name:'Basalt King',art:'🌋',type:'BOSS',isBoss:true,
@@ -86,7 +109,35 @@ addWorld(2,{
      }},
     {id:'cinder_imp',name:'Cinder Imp',art:'👿',maxHp:105,atk:46,turns:2,gold:6,xp:8,
      tip:'Sets a gem on fire after every move you make.',
-     status:burnStatus,onTurn:burnPlayer,onMove(){lightGems(1);}}
+     status:burnStatus,onTurn:burnPlayer,onMove(){lightGems(1);}},
+    {id:'fire_ants',name:'Wildfire Ants',art:'🐜',maxHp:125,atk:46,turns:2,gold:6,xp:8,
+     tip:'Every turn fire jumps from up to 3 burning gems to the gems beside them. Put it out early.',
+     status:burnStatus,
+     onStart(){lightGems(2);},
+     onTurn(){
+       burnPlayer();
+       if(transitioning)return;
+       if(burningGems().length)spreadFire(3);
+       else lightGems(2);
+     }},
+    {id:'cinder_monkey',name:'Cinder Monkey',art:'🐒',maxHp:130,atk:50,turns:2,gold:6,xp:8,
+     tip:'Throws hot coals that fall with the gems. One on the last row blows up. Clear 2 gems beside a coal to put it out.',
+     onStart(){this.throwCoal();},
+     onTurn(){this.throwCoal();},
+     throwCoal(){
+       if(hotCoals()>=3)return;
+       const [spot]=randomCells(1,(tile,r)=>MATCH_COLORS.includes(tile)&&r>=COAL_ROWS[0]&&r<=COAL_ROWS[1]);
+       if(!spot)return;
+       board[spot[0]][spot[1]]={special:'hot_coal',type:'R',counter:2};
+       addLog(`🐒 ${this.name} throws a hot coal!`,'warn');
+     },
+     status(){const count=hotCoals();return count?`Hot coals: ${count}`:'';}},
+    {id:'steam_toad',name:'Steam Toad',art:'🐸',maxHp:165,atk:76,turns:3,gold:6,xp:8,cooled:0,
+     tip:'Full of hot steam. Each blue gem you clear makes its next hit 4% weaker, down to 40%.',
+     attack(damage){return damage*(1-this.cooled*.04);},
+     onClear({tally}){this.cooled=Math.min(15,this.cooled+(tally.B||0));},
+     onAttack(){this.cooled=0;},
+     status(){return this.cooled?`Cooled: hits ${this.cooled*4}% weaker`:'Boiling hot';}}
   ],
   strong:[
     {id:'hell_hound',name:'Hell Hound',art:'🐺',type:'Berserker',maxHp:370,atk:66,turns:2,gold:18,xp:21,

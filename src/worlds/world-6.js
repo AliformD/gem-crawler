@@ -10,6 +10,7 @@ const VENOM_LIMIT=8;
 const ARMOR_SHARE=.08;     // of full health
 const ARMOR_REGROWTH=.03;
 const CHARGE_COMBO=4;
+const SAIL_COLORS=['R','B','G','Y','P'];
 
 // The Tyrant's footprint: three toes and a heel.
 const FOOTPRINT=['X.X.X','X.X.X','.XXX.','..X..'];
@@ -46,6 +47,12 @@ addWorld(6,{
   marks:{'!':{id:'spit',icon:'💧'}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},
   covers:{footprint:{icon:''}},
+  tiles:{dino_nest:{icon:'🪺',name:'Nest',tip:'<b>Nest</b>Clear a gem beside it and the Nest Mother gets angry.',
+    cracked(){
+      enemy.anger=Math.min(4,enemy.anger+1);
+      addLog(`🪺 The nest breaks. ${enemy.name} is furious!`,'warn');
+      floatTxt('ANGRY!','#ff7a3c');
+    }}},
   boss:{
     id:'tyrant',name:'Old Tyrant',art:'🦖',maxHp:320,atk:40,turns:2,gold:135,xp:115,
     tip:'Clear the gems in its shadow before the foot lands. With 3 squares or fewer left, it trips and attacks later.',
@@ -132,7 +139,29 @@ addWorld(6,{
        const [card]=hand.splice(Math.floor(chance()*hand.length),1);
        discardPile.push(card);
        addLog(`🦅 ${this.name} snatches ${CARDS[card.id].name} and drops it on the used pile.`,'warn');
-     }}
+     }},
+    {id:'nippers',name:'Nipper Flock',art:'🦎',maxHp:130,atk:38,turns:1,gold:7,xp:9,scared:0,
+     tip:'Bites every turn. Each group you clear scares some away and makes the next bite 10% weaker.',
+     attack(damage){return damage*(1-this.scared*.1);},
+     onClear({groups}){this.scared=Math.min(7,this.scared+groups.length);},
+     onAttack(){this.scared=0;},
+     status(){return this.scared?`Next bite ${this.scared*10}% weaker`:'';}},
+    {id:'nest_mother',name:'Nest Mother',art:'🥚',maxHp:195,atk:46,turns:2,gold:7,xp:9,anger:0,
+     tip:'Guards a nest on the board. Clear a gem beside it and she hits 25% harder for the rest of the fight.',
+     onStart(){placeTiles('dino_nest',1,1);},
+     onTurn(){if(!board.flat().some(tile=>tile?.special==='dino_nest'))placeTiles('dino_nest',1,1);},
+     attack(damage){return damage*(1+.25*this.anger);},
+     status(){return this.anger?`Attack +${this.anger*25}%`:'';}},
+    {id:'sailback',name:'Sailback',art:'🦎',maxHp:195,atk:50,turns:3,gold:7,xp:9,
+     tip:'Its sail glows in a new color each turn. Clear a group of that color or it heals 8%.',
+     onStart(){this.glow=pickOne(SAIL_COLORS);},
+     onClear({groups}){if(groups.some(({color})=>color===this.glow))this.cooled=true;},
+     onTurn(){
+       if(!this.cooled)healFoe(share(.08),`🌞 ${this.name} warms its sail.`);
+       this.cooled=false;
+       this.glow=pickOne(SAIL_COLORS.filter(color=>color!==this.glow));
+     },
+     status(){return this.cooled?'It will not heal this turn':`Clear ${COLOR_NAMES[this.glow]} ${GEM_ICONS[this.glow]} or it heals ${share(.08)}`;}}
   ],
   strong:[
     {id:'spikeplate',name:'Spikeplate',type:'Spiked',art:'🦕',maxHp:400,atk:66,turns:2,gold:24,xp:26,loot:'tonic',card:'guardian_wall',

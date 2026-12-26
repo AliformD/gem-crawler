@@ -11,6 +11,9 @@
 [data-enemy=echo_twin]{--face:url(foes/echo_twin.webp)}
 [data-enemy=void_collector]{--face:url(foes/void_collector.webp)}
 [data-enemy=hollow_star]{--face:url(foes/hollow_star.webp)}
+[data-enemy=zero_tumbler]{--face:url(foes/zero_tumbler.webp)}
+[data-enemy=scout_probe]{--face:url(foes/scout_probe.webp)}
+[data-enemy=hour_eater]{--face:url(foes/hour_eater.webp)}
 /* Spores on a gem */
 .gem[data-mark=spore] .gem-mark{
   inset:-3px;

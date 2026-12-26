@@ -10,6 +10,9 @@
 [data-enemy=headless_rider]{--face:url(foes/headless_rider.webp)}
 [data-enemy=phantom]{--face:url(foes/phantom.webp)}
 [data-enemy=haunted_mirror]{--face:url(foes/haunted_mirror.webp)}
+[data-enemy=spiteful_doll]{--face:url(foes/spiteful_doll.webp)}
+[data-enemy=manor_gargoyle]{--face:url(foes/manor_gargoyle.webp)}
+[data-enemy=grave_digger]{--face:url(foes/grave_digger.webp)}
 
 /* A mask hides the color of its gem. */
 .gem[data-mark=masked] .gem-mark{display:grid;place-items:center;inset:-2px;font-size:1.25em;

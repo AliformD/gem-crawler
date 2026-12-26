@@ -1,5 +1,28 @@
 # Seeded combat study
 
+## Eight normal and five stronger enemies in every world
+
+25 new enemies, and `placeFoes` spreads them over the map. 1,500 maps for each world, five random roads on each. The numbers hardly differ between worlds, so this shows the lowest and highest.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Fights on one road | 8.5 | 8.5 |
+| Different enemies on one road | 4.7 to 5.5 | 7.3 to 7.4 |
+| Repeats on one road | 3.1 to 3.9 | 1.1 to 1.2 |
+| Same enemy twice in a row, per road | 0.9 to 1.3 | 0.02 |
+| Forks that offer the same enemy twice | 22 to 29% | 0.01% |
+
+Campaigns of up to 26 runs, seeds 71 to 82, 144 heroes on each side: boss 1 falls on run 6 and boss 2 on run 14, the same as before.
+
+Daily levels, careful bot, no village, seeds 201 to 212, 288 runs for each number:
+
+| Won | World 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 46% | 51% | 46% | 52% | 41% | 45% | 41% | 48% |
+| After | 47% | 50% | 44% | 55% | 36% | 44% | 41% | 46% |
+
+The differences are small enough to be luck, so no world or daily level was changed. The bots do not work around traps or nests and do not hold back cards.
+
 ## Eight worlds together
 
 Campaigns with the village, storage, slower village time, campfires and elixirs all in one build. Each cell is the median run in which a boss first falls.

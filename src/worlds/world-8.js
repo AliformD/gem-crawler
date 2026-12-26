@@ -4,6 +4,7 @@
 const SPORE_LIMIT=9;
 const ROCK_LIMIT=6;
 const POD_AGE=3;        // enemy turns until a pod hatches
+const HOURS=3;           // enemy turns until the Hour Eater turns back time
 const HOLE_BURST=12;    // squares the black hole needs to burst
 
 const countTiles=special=>board.flat().filter(tile=>tile?.special===special).length;
@@ -35,6 +36,15 @@ function slideRows(){
     board=before;
   }
   return null;
+}
+
+// Turns the board upside down. Every line stays a line, so nothing matches by itself.
+function flipBoard(){
+  board.reverse();
+  squares=Object.fromEntries(Object.entries(squares).map(([key,square])=>{
+    const [r,c]=key.split(',').map(Number);
+    return [`${ROWS-1-r},${c}`,square];
+  }));
 }
 
 // Puts a plain gem on a square without making a line.
@@ -140,7 +150,22 @@ addWorld(8,{
        this.swarm=0;
        addLog(`🦟 ${this.name} scatters!`,'shape');
      },
-     status(){return this.swarm?`Swarm: +${this.swarm*12}% attack`:'';}}
+     status(){return this.swarm?`Swarm: +${this.swarm*12}% attack`:'';}},
+    {id:'zero_tumbler',name:'Zero Tumbler',art:'🙃',maxHp:165,atk:52,turns:2,gold:11,xp:14,
+     tip:'Every 2 turns it flips the whole board upside down.',
+     onTurn(){
+       if(this.turnsAlive%2)return;
+       flipBoard();
+       addLog(`🙃 ${this.name} turns everything upside down!`,'warn');
+       floatTxt('FLIP!','#9fd0ff');
+     },
+     status(){return this.turnsAlive%2?'Flips the board next turn':'Flips the board in 2 turns';}},
+    {id:'scout_probe',name:'Scout Probe',art:'🛰️',maxHp:155,atk:46,turns:2,gold:11,xp:14,learned:0,
+     tip:'Studies you. Each card you play makes its next hit 15% harder.',
+     onCard(){this.learned=Math.min(8,this.learned+1);},
+     attack(damage){return damage*(1+.15*this.learned);},
+     onAttack(){this.learned=0;},
+     status(){return this.learned?`Next hit +${this.learned*15}%`:'';}}
   ],
   strong:[
     {id:'star_strider',name:'Star Strider',art:'🛸',type:'Giant',maxHp:440,atk:78,turns:2,gold:30,xp:36,
@@ -199,7 +224,26 @@ addWorld(8,{
        addLog(`🎭 ${this.name} drops ${CARDS[card.id].name}.`,'shape');
        renderHand();
      },
-     status(){return this.taken.length?`Holds ${CARDS[this.taken[0].id].name}: deal ${Math.max(1,this.hp-this.owed)} damage`:'';}}
+     status(){return this.taken.length?`Holds ${CARDS[this.taken[0].id].name}: deal ${Math.max(1,this.hp-this.owed)} damage`:'';}},
+    {id:'hour_eater',name:'Hour Eater',art:'⏳',type:'Timekeeper',maxHp:390,atk:74,turns:2,gold:32,xp:37,clock:HOURS,
+     tip:`Every ${HOURS} turns it turns back time and wins back half of the health it lost. A group of 5 or more stops the clock.`,
+     onStart(){this.before=this.hp;},
+     wins(){return Math.max(0,Math.round((this.before-this.hp)/2));},
+     onTurn(){
+       if(--this.clock>0)return;
+       if(this.stopped)addLog('⏳ The clock stands still.','sys');
+       else healFoe(this.wins(),`⏳ ${this.name} turns back time.`);
+       this.stopped=false;
+       this.clock=HOURS;
+       this.before=this.hp;
+     },
+     onClear({groups}){
+       if(this.stopped||!groups.some(({cells})=>cells.length>=5))return;
+       this.stopped=true;
+       addLog('⏳ You stop the clock!','shape');
+       floatTxt('CLOCK STOPPED!','#ffe28c');
+     },
+     status(){return this.stopped?'Clock stopped':`Turns back time ${this.clock===1?'next turn':`in ${this.clock} turns`}: +${this.wins()} HP`;}}
   ],
   cards:{
     pocket_star:{boss:'hollow_star',rarity:3,icon:'🌟',name:'Pocket Star',cost:15,v:[1,1.2,1.5,1.9],kind:'board',

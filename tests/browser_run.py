@@ -46,7 +46,8 @@ def play(page, expected_outcome):
         if node["type"] == "shop":
             shops += 1
             assert page.evaluate("overlayMode") == "shop"
-            card = page.locator('#ov-grid .reward-card:enabled').first
+            # A won Mystery Bag pays more gold than it costs, so never buy that one.
+            card = page.locator('#ov-grid .reward-card:enabled').filter(has_not_text='Mystery Bag').first
             if card.count():
                 gold = page.evaluate('player.gold')
                 card.click()
