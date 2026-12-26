@@ -33,6 +33,5 @@
 /* The squares touch, so the water reads as one pool. */
 .gem[data-cover=sea_tide] .gem-cover{
   inset:-4px;border-radius:0;
-  background:linear-gradient(#2fb4ff59,#0b4fd06b);
-  box-shadow:inset 0 2px 0 #a6e8ff80
+  background:#1c86f05c
 }

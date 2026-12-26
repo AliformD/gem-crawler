@@ -37,7 +37,7 @@
     strength:3.2,
     boss:{
       id:'tide_queen',name:'Tide Queen',art:'🔱',
-      maxHp:320,atk:42,turns:2,gold:96,xp:85,shield:65,tide:0,
+      maxHp:320,atk:38,turns:2,gold:96,xp:85,shield:65,tide:0,
       tip:`The tide rises every turn and makes her hit harder. Clear 4 or more with a gem under water to push it back. At ${HIGH_TIDE} rows a great wave takes all your mana.`,
       onTurn(){
         this.tide++;
@@ -59,11 +59,11 @@
       status(){return `Tide: ${this.tide} of ${HIGH_TIDE} rows`;}
     },
     basic:[
-      {id:'shore_crab',name:'Shore Crab',art:'🦀',maxHp:150,atk:54,turns:2,gold:5,xp:6,
+      {id:'shore_crab',name:'Shore Crab',art:'🦀',maxHp:145,atk:50,turns:2,gold:5,xp:6,
        tip:'Walks sideways: every 2 turns it drags a row of gems one step.',
        onTurn(){if(this.turnsAlive%2===0&&dragRow())addLog('🦀 Shore Crab drags a row sideways.','warn');},
        status(){return this.turnsAlive%2?'Drags a row next turn':'';}},
-      {id:'pufferfish',name:'Pufferfish',art:'🐡',maxHp:120,atk:60,turns:3,gold:5,xp:6,puffed:false,
+      {id:'pufferfish',name:'Pufferfish',art:'🐡',maxHp:140,atk:62,turns:3,gold:5,xp:6,puffed:false,
        tip:'Puffs up every other turn. While puffed up, red groups of 3 prick you.',
        onTurn(){this.puffed=!this.puffed;},
        onClear({groups}){
@@ -71,7 +71,7 @@
          if(pricks)hurtPlayer(pricks*Math.round(this.atk*.1),'🐡 The spines prick you!');
        },
        status(){return this.puffed?'Puffed up: red groups of 3 hurt you':'';}},
-      {id:'moon_jelly',name:'Moon Jelly',art:'🎐',type:'Toxic',maxHp:130,atk:46,turns:3,gold:4,xp:6,
+      {id:'moon_jelly',name:'Moon Jelly',art:'🎐',type:'Toxic',maxHp:150,atk:54,turns:3,gold:4,xp:6,
        tip:'Leaves stingers on gems. Each one you clear poisons you. Green gems cure poison.',
        onTurn(){
          const stingers=board.flat().filter(tile=>markOf(tile)?.id==='sea_stinger').length;
@@ -103,7 +103,7 @@
          coverSquares('sea_ink',[0,1,2].flatMap(r=>[0,1,2].map(c=>[top+r,left+c])));
          addLog('🐙 Ink Octopus squirts ink over your gems!','warn');
        }},
-      {id:'storm_eel',name:'Storm Eel',art:'⚡',type:'Caster',maxHp:340,atk:66,turns:2,gold:17,xp:20,card:'eel_shock',
+      {id:'storm_eel',name:'Storm Eel',art:'⚡',type:'Caster',maxHp:340,atk:62,turns:2,gold:17,xp:20,card:'eel_shock',
        tip:'Charges a row before it strikes. Every charged square you clear makes the strike weaker.',
        onTurn(){
          if(this.timer<2||coveredBy('sea_spark'))return;
