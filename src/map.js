@@ -188,15 +188,15 @@ function svgPart(name,attributes){
 }
 
 // The map climbs from the bottom row to the boss at the top.
-const MAP_SIZE={width:440,step:78,edge:62};
-const MAP_HEIGHT=2*MAP_SIZE.edge+BOSS_ROW*MAP_SIZE.step;
+const MAP_SIZE={width:440,step:78,edge:62,bossGap:26};   // bossGap keeps the big boss picture off the last row
+const MAP_HEIGHT=2*MAP_SIZE.edge+MAP_SIZE.bossGap+BOSS_ROW*MAP_SIZE.step;
 function nodePosition(node){
-  const {width,step,edge}=MAP_SIZE;
+  const {width,step,edge,bossGap}=MAP_SIZE;
   // Shift rows and columns a little so the paths look less like a grid.
   const wobble=node.type==='boss'?0:((node.layer*7+node.slot*5)%5-2)*6;
   return {
     x:edge+node.slot*(width-2*edge)/(MAP_COLUMNS-1)+wobble,
-    y:edge+(BOSS_ROW-node.layer)*step
+    y:edge+(BOSS_ROW-node.layer)*step+(node.type==='boss'?0:bossGap)
   };
 }
 
