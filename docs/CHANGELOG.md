@@ -1,6 +1,8 @@
 # A painted village
 
 - The Wilds, the Far Wilds and the Village are painted in the same dark fantasy style as the monsters. Every place and building keeps its spot, colors and shape.
+- A night valley with the lights of the village lies behind the boards.
+- The top bar matches the rest of the game. Each board's button shows a picture of it, and food, wood, stone, ore, hides, gems, gold and shards have painted pictures everywhere in the village.
 - Workers have painted portraits. Skin, hair, coat, hat and beard are the same as before.
 - Chimneys smoke, the smithy's fire flickers and the mill turns, unless reduce motion is on.
 - The pictures come from `tools/paint_village.py` and `tools/paint_faces.py`.

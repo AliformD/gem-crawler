@@ -12,7 +12,6 @@
 #camp-stock{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto;padding:7px 14px;border-radius:12px;border:1px solid #8a6a3e;background:#170e08cc;font:700 1rem Georgia,serif;color:#ffe9c4}
 #camp-stock span{display:flex;align-items:center;gap:5px;text-transform:none}
 #camp-stock .art{width:20px;height:20px;color:#e2bd8b}
-.camp-gem{display:inline-block;flex:none;width:15px;height:15px;border-radius:4px;transform:rotate(45deg) scale(.82);border:1px solid #fff6;background:linear-gradient(135deg,color-mix(in srgb,var(--gem) 55%,white),var(--gem) 48%,color-mix(in srgb,var(--gem) 60%,black) 52%)}
 [data-gem=R]{--gem:#e8475a}[data-gem=G]{--gem:#33b86c}[data-gem=B]{--gem:#3f93f0}[data-gem=Y]{--gem:#f0b52e}[data-gem=P]{--gem:#a85df0}
 .camp-table{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:12px;min-height:0}
 .camp-stage{position:relative;display:grid;place-items:center;min-height:0;container-type:size}
@@ -86,7 +85,7 @@
 #camp-menu #camp-info .go:disabled{color:#6b5a44;background:#d8c190;border-color:#b99c66;opacity:1}
 .order{display:grid;grid-template-columns:46px 1fr;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1.5px solid #c9a86c}
 .order-art{display:grid;place-items:center;align-self:start;width:46px;height:46px;border-radius:12px;font-size:1.9rem;color:#fff3da;background:#6d4727}
-.order-art .art{fill:#ffe9c4}.order-art .camp-gem{width:24px;height:24px}
+.order-art .art{fill:#ffe9c4}
 .order .go{grid-column:1/-1}
 .learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 #camp-menu .learn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;font:600 .84rem system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d;text-align:left}

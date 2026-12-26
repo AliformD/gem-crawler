@@ -31,6 +31,13 @@ test('every picture on every board is in the stylesheet and on disk',()=>{
   }
 });
 
+test('every good has its own picture on the sheet',()=>{
+  const goods=[...Object.keys(eval('('+camp.match(/const GOODS=(\{.*?\})/)[1]+')')),'R','G','B','Y','P','gold','shards'];
+  const spots=goods.map(key=>css.match(new RegExp(`\\[data-goods=${key}\\]\\{background-position:(.+?)\\}`))?.[1]);
+  assert.ok(spots.every(Boolean));
+  assert.equal(new Set(spots).size,goods.length);
+});
+
 test('a worker always keeps the same face and shows a bandage only while hurt',()=>{
   assert.equal(game.faceArt({look:42}),game.faceArt({look:42}));
   for(let look=0;look<200;look++)assert.notEqual(game.faceArt({look}),game.faceArt({look,hurt:2}));

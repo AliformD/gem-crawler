@@ -484,6 +484,76 @@ def toned(name, points, faces, tones, mat, smooth=True):
     return mesh
 
 
+def mist(y, low, high, wide, color, strength, thick):
+    """A standing sheet of haze, densest at its foot."""
+    mat = bpy.data.materials.new('mist')
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    out, both = nodes.new('ShaderNodeOutputMaterial'), nodes.new('ShaderNodeMixShader')
+    glow, clear = nodes.new('ShaderNodeEmission'), nodes.new('ShaderNodeBsdfTransparent')
+    glow.inputs[0].default_value, glow.inputs[1].default_value = rgb(color), strength
+    where, split, noise = nodes.new('ShaderNodeTexCoord'), nodes.new('ShaderNodeSeparateXYZ'), nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value, noise.inputs['Detail'].default_value = 5, 4
+    links.new(where.outputs['Generated'], split.inputs[0])
+    links.new(where.outputs['Generated'], noise.inputs['Vector'])
+    fall = nodes.new('ShaderNodeMapRange')
+    for key, value in {'From Min': 0, 'From Max': 1, 'To Min': thick, 'To Max': -thick * .15}.items():
+        fall.inputs[key].default_value = value
+    links.new(split.outputs['Z'], fall.inputs['Value'])
+    share = nodes.new('ShaderNodeMath')
+    share.operation, share.use_clamp = 'MULTIPLY', True
+    links.new(fall.outputs[0], share.inputs[0])
+    links.new(noise.outputs[0], share.inputs[1])
+    links.new(share.outputs[0], both.inputs[0])
+    links.new(clear.outputs[0], both.inputs[1])
+    links.new(glow.outputs[0], both.inputs[2])
+    links.new(both.outputs[0], out.inputs[0])
+    mesh = bpy.data.meshes.new('mist')
+    mesh.from_pydata([(-wide, y, low), (wide, y, low), (wide, y, high), (-wide, y, high)], [], [(0, 1, 2, 3)])
+    mesh.materials.append(mat)
+    item = bpy.data.objects.new('mist', mesh)
+    item.visible_shadow = item.visible_diffuse = item.visible_glossy = False
+    bpy.context.scene.collection.objects.link(item)
+
+
+def look(path, eye, aim, lens, size, samples=40):
+    """Render a scene through an ordinary camera."""
+    scene = bpy.context.scene
+    camera = bpy.data.cameras.new('camera')
+    camera.lens, camera.clip_end = lens, 2000
+    item = bpy.data.objects.new('camera', camera)
+    item.location = eye
+    item.rotation_euler = (Vector(aim) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
+    scene.collection.objects.link(item)
+    scene.camera = item
+    scene.render.resolution_x, scene.render.resolution_y = size
+    scene.render.film_transparent = True
+    scene.render.image_settings.file_format, scene.render.image_settings.color_mode = 'PNG', 'RGBA'
+    scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = samples, True, 4
+    scene.cycles.transparent_max_bounces = 16
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+
+
+def night_sky(path):
+    """Put a moonlit sky behind a render."""
+    image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    tall, wide = image.shape[:2]
+    y, x = np.mgrid[0:tall, 0:wide].astype(np.float32)
+    t = np.clip(y / (tall * .36), 0, 1)[..., None]
+    sky = np.array([58, 26, 20], np.float32) * (1 - t) + np.array([128, 78, 92], np.float32) * t
+    clouds = sum(cv2.resize(rng.uniform(0, 1, (3 * 2 ** k, 4 * 2 ** k)).astype(np.float32), (wide, tall), interpolation=cv2.INTER_CUBIC) / 2 ** k for k in range(5)) / 1.94
+    sky += (np.clip(clouds - .46, 0, 1) * 190)[..., None] * np.array([1, .72, .74], np.float32)
+    off = np.hypot(x - wide * .73, y - tall * .085)
+    sky += (np.exp(-off / (wide * .06)) * 130)[..., None] * np.array([1, .86, .7], np.float32)
+    moon = np.clip(wide * .021 - off, 0, 1.5)[..., None] / 1.5
+    sky = sky * (1 - moon) + np.array([205, 226, 238], np.float32) * moon * (.86 + .2 * np.clip(clouds, 0, 1))[..., None]
+    alpha = image[..., 3:] / 255
+    result = image[..., :3] * alpha + sky * (1 - alpha)
+    cv2.imwrite(str(path), np.dstack([result, np.full((tall, wide), 255, np.float32)]).clip(0, 255).astype(np.uint8))
+
+
 def ground_material(far):
     """Moss, dry grass and trodden earth. The road value is painted on the mesh."""
     mat = bpy.data.materials.new('ground')

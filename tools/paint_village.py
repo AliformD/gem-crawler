@@ -826,6 +826,123 @@ SAILS_BOX = (-65, -65, 65, 65)
 BUILDING_BOX = (-130, -180, 130, 70)
 
 
+# ── BEHIND THE BOARDS ─────────────────────────────────
+def backdrop():
+    """A night valley with the lights of the village, seen from a ridge."""
+    steps = 150
+    ax, ay = np.linspace(-150, 150, steps), np.linspace(-14, 150, steps)
+    gx, gy = np.meshgrid(ax, ay)
+    lift = np.sin(gx * .09) * np.cos(gy * .07) * 1.2 + np.clip((np.abs(gx) - 26) / 40, 0, 1) * 7 - np.clip(gy / 60, 0, 1) * 5
+    path = np.abs(gx - np.sin(gy * .06) * 9 + 2)
+    kit.bare_ground(np.column_stack([gx.ravel(), gy.ravel(), lift.ravel()]), steps, np.clip(1.3 - path.ravel() / 3.2, -.5, 1).astype(np.float32), True)
+    ground = lambda x, y: lift[int(np.clip((y + 14) / 164 * (steps - 1), 0, steps - 1)), int(np.clip((x + 150) / 300 * (steps - 1), 0, steps - 1))]
+    m = Model()
+    for x, y, wide, tall in ((-95, 190, 60, 62), (-38, 205, 52, 78), (18, 215, 58, 60), (62, 190, 46, 70), (118, 200, 66, 84), (-150, 200, 60, 80)):
+        crag(m, x, y, wide, tall)
+    for _ in range(420):
+        y = rand(6, 130)
+        x = rand(-1, 1) * (22 + y * .75)
+        if abs(x - math.sin(y * .06) * 9 + 2) < 5.5 or (y > 62 and abs(x) < 24) or (y < 30 and abs(x) < 13):
+            continue
+        pine(m, x, y, rand(8, 14), ground(x, y) - .3)
+    old = m.at
+    for x, y, build, step in ((0, 86, hall, 4), (-17, 78, lodge, 2), (17, 80, smithy, 1), (-10, 100, scriptorium, 1), (13, 100, infirmary, 1)):
+        m.at = place(x, y, ground(x, y) + .2)
+        build(m, step)
+        lamp(x - 3, y - 9, ground(x, y) + 4, power=1500, size=1)
+    m.at = old
+    for _ in range(90):
+        x, y = rand(-26, 26), rand(-9, 14)
+        if abs(x + 2) > 4:
+            size = rand(.3, 1.3)
+            m.rock('rock', (size, size, size * .8), place(x, y, ground(x, y), rand(0, 6)))
+    tufts(m, [(x, y, ground(x, y)) for x, y in ((rand(-40, 40), rand(-12, 40)) for _ in range(2600))], 1.0, 'heath', 7)
+    for k, y in enumerate((-3, 6, 17, 30)):
+        x = math.sin(y * .06) * 9 - 2 + (5.2 if k % 2 else -5.6)
+        m.at = place(x, y, ground(x, y))
+        lantern(m, 0, 0)
+        m.at = old
+        lamp(x + .8, y - 1, ground(x, y) + 3, power=420, size=.4)
+    m.build()
+    for y, high, tone, thick in ((150, 46, '#6a76b0', 1.5), (118, 24, '#5c68a4', 1.2), (66, 12, '#4c5890', .8), (34, 7, '#46528a', .5)):
+        kit.mist(y, -7, high, 260, tone, .5, thick)
+    # Moonlight instead of the evening sun.
+    for item in kit.bpy.data.objects:
+        if item.name == 'sun':
+            item.data.color, item.data.energy = kit.rgb('#93a6ff')[:3], 2.0
+    kit.bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .4
+    kit.look(ROUGH / 'backdrop.png', (0, -26, 17), (0, 60, 1.5), 30, (1920, 1200))
+    kit.night_sky(ROUGH / 'backdrop.png')
+    paint(ROUGH / 'backdrop.png', OUT / 'backdrop.webp', quality=78)
+
+
+# ── GOODS ─────────────────────────────────────────────
+# One sheet, six cells across. The order must match styles/village.css.
+def food(m):
+    m.tube('hide', [(-1.35, .5, .5), (-1.0, .4, .62), (0, 0, .75), (1.0, -.4, .62), (1.35, -.5, .5)], [.2, .55, .7, .55, .2], 14, tint=.75)
+    for k in range(4):
+        m.beam('cream', (-.9 + k * .52, .0 - k * .16, 1.24 + .1 * (k in (1, 2))), (-.55 + k * .52, .65 - k * .16, 1.2 + .1 * (k in (1, 2))), .13, tint=.5)
+    m.rock('redcloth', (.52, .52, .5), place(-.75, -1.0, .45), 40, tint=.95)
+    m.beam('timber', (-.75, -1.0, .9), (-.65, -1.0, 1.25), .08)
+
+
+def wood(m):
+    for x, z in ((-.62, .5), (.62, .5), (0, 1.45)):
+        m.tube('bark', [(x - .5, 1.0, z), (x + .3, -1.0, z)], [.58, .58], 11, tint=.75, jitter=.04)
+        for r, mat, tint in ((.5, 'straw', .8), (.33, 'plank', .8), (.18, 'straw', .9)):
+            m.tube(mat, [(x + .3, -1.0 - (.5 - r) * .1, z), (x + .32, -1.05 - (.5 - r) * .1, z)], [r, r], 11, tint=tint)
+
+
+def stone(m):
+    for x, y, s, turn in ((-.6, .3, 1.0, .4), (.7, .2, .85, 1.3), (.05, -.8, .8, 2.2)):
+        m.rock('stone', (s, s * .9, s * .8), place(x, y, s * .55, turn), 14, tint=.75)
+
+
+def ore(m):
+    m.rock('darkstone', (1.35, 1.15, 1.15), place(0, 0, .8, .5), 18, tint=.6)
+    for x, y, z, s in ((-.6, -.95, .8, .36), (.35, -1.05, .55, .3), (.1, -.75, 1.5, .4), (.9, -.6, 1.1, .3), (-.75, -.3, 1.55, .26)):
+        m.rock('orangecloth', (s, s * .8, s), place(x, y, z, rand(0, 6)), 10, tint=.95)
+
+
+def hides(m):
+    m.tube('hide', [(-1.3, .4, .55), (1.3, .4, .55)], [.6, .6], 14, tint=.7)
+    m.tube('palehide', [(-1.2, -.5, .5), (1.2, -.5, .5)], [.52, .52], 14, tint=.8)
+    m.tube('hide', [(-1.1, 0, 1.3), (1.1, 0, 1.3)], [.52, .52], 14, tint=.95)
+    for x in (-.55, .55):
+        m.tube('cream', [(x + math.cos(t) * .02, math.sin(t) * 1.12, .92 + math.cos(t) * 1.0) for t in (k * TAU / 14 for k in range(15))], [.07] * 15, 5, tint=.6)
+
+
+def coins(m):
+    for x, y, high in ((-.6, .3, 5), (.6, .35, 8), (0, -.7, 3)):
+        for k in range(high):
+            m.tube('gold', [(x + rand(-.06, .06), y, k * .2), (x + rand(-.06, .06), y, k * .2 + .16)], [.62, .62], 16, tint=.85)
+
+
+def cut_gem(gem):
+    def draw(m):
+        ring = lambda r, z, turn: [(math.cos(TAU * k / 8 + turn) * r, math.sin(TAU * k / 8 + turn) * r, z) for k in range(8)]
+        m.hull(gem, ring(.75, .62, 0) + ring(1.32, .12, TAU / 16) + ring(1.32, -.02, TAU / 16) + [(0, 0, -1.4)], place(0, 0, 1.0, .2, .62))
+    return draw
+
+
+def shard(m):
+    for x, h, lean in ((-.55, 1.7, -.35), (.5, 2.0, .3), (0, 2.8, 0)):
+        m.crystal('amethyst', (.5, h), place(x, -.2 if lean else .1, 0, .3, 0, lean))
+
+
+SHEET = [food, wood, stone, ore, hides, coins, cut_gem('ruby'), cut_gem('emerald'), cut_gem('sapphire'), cut_gem('topaz'), cut_gem('amethyst'), shard]
+
+
+def goods():
+    m = Model()
+    for index, draw in enumerate(SHEET):
+        m.at = place(index % 6 * 4 + 2, -(index // 6 * 4 + 3.0) / DEPTH, 0)
+        draw(m)
+    m.build(bevel=.03)
+    shoot(ROUGH / 'goods.png', (0, 0, 240, 80), 8, 48)
+    paint(ROUGH / 'goods.png', OUT / 'goods.webp', ink=.35, size=(576, 192), quality=90)
+
+
 # ── RUNNING IT ────────────────────────────────────────
 JOBS = {}
 for build, levels in BUILDINGS.items():
@@ -842,6 +959,9 @@ for board in ('wide', 'tall'):
         JOBS[f'ground-{board}-{region}'] = (ground, (board, region), None)
 
 
+JOBS['backdrop'], JOBS['goods'] = (backdrop, 0, None), (goods, 0, None)
+
+
 def main(wanted):
     OUT.mkdir(exist_ok=True)
     ROUGH.mkdir(exist_ok=True)
@@ -850,6 +970,9 @@ def main(wanted):
             continue
         studio()
         reseed(sum(map(ord, build.__name__)) + (step if box == LAND_BOX else 0))
+        if box is None and build is not ground:
+            build()
+            continue
         if build is ground:
             ground(*step)
             size = (1200, 700) if step[0] == 'wide' else (760, 1080)

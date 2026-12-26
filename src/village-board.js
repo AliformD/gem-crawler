@@ -7,11 +7,12 @@ let campView='land',campWorker=null,campPick=null,campForget=null;
 const campBox=document.getElementById('camp-menu');
 const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key in CAMP_COLORS?`${CAMP_COLORS[key]} gems`:GOODS[key].toLowerCase();
-const stockArt=key=>key in CAMP_COLORS?`<i class="camp-gem" data-gem="${key}"></i>`:art(key);
+const PAINTED=['gold','shards'];
+const stockArt=key=>key in CAMP_COLORS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
 const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
   `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'worker',loot:'loot'};
-const rewardChip=({kind,amount,color},raised)=>`<span class="chip${raised===true?' raised':''}">${kind==='gems'?stockArt(color):art(REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?'':amount}</span>`;
+const rewardChip=({kind,amount,color},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?'':amount}</span>`;
 const rewardText=({kind,amount,color})=>({card:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
 const rowsText=rows=>rows===1?'1 row':rows+' rows';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
@@ -114,7 +115,7 @@ function trainingHtml(worker){
 function saleHtml(keys){
   return `<div class="sale">${keys.map(key=>{
     const gold=inStock(key)*SALE[key in CAMP_COLORS?'gems':key];
-    return `<button type="button" data-sell="${key}" ${campRunning()&&gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${art('gold')} ${gold}</span></button>`;}).join('')}</div>`;
+    return `<button type="button" data-sell="${key}" ${campRunning()&&gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
 }
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
@@ -147,7 +148,7 @@ function renderCamp(){
   const place=camp(),name=boardShape(),layout=BOARD_LAYOUTS[name];
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
   campPart('stock').innerHTML=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)].map(key=>
-    `<span data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}${inStock(key)}</span>`).join('');
+    `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
   const farOpen=buildingLevel('hall')>3,wild=campView!=='village',far=campView==='far';
   campBox.querySelector('[role=tab][data-view=far]').hidden=!farOpen;
   const here=place.spots.filter(spot=>(spot.slot>=LANDS.length)===far);
