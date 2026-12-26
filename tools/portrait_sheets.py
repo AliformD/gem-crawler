@@ -1,12 +1,13 @@
 """Enemy portraits come as one sheet per world, painted by an image maker.
 
     python tools/portrait_sheets.py prompt 2              # the words to paste for World 2
-    python tools/portrait_sheets.py cut 2 sheet.png       # cuts the sheet into styles/foes
+    python tools/portrait_sheets.py cut 2 sheet.png       # cuts the sheet into the game
 
 The descriptions are in portrait-prompts.json. Attach styles/enemies.webp with
 every prompt: it is the look to match. Cutting needs pillow.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -66,6 +67,21 @@ def cut(world, sheet):
         face = picture.crop([round(edge) for edge in box])
         face.thumbnail((SIZE, SIZE), Image.LANCZOS)
         face.save(ROOT / 'styles' / 'foes' / f'{name}.webp', quality=90, method=6)
+    name_pictures(world)
+
+
+def name_pictures(world):
+    """Adds the css line of each picture, and drops the World 1 face it borrowed."""
+    style = ROOT / 'styles' / f'world-{world}.css'
+    code = ROOT / 'src' / 'worlds' / f'world-{world}.js'
+    css, script = style.read_text(), code.read_text()
+    lines = ''.join(f'[data-enemy={name}]{{--face:url(foes/{name}.webp)}}\n' for name in WORLDS[world] if f'[data-enemy={name}]{{--face' not in css)
+    last = css.rfind('[data-enemy=')
+    at = css.index('\n', last) + 1 if last >= 0 else 0
+    style.write_text(css[:at] + lines + css[at:])
+    for name in WORLDS[world]:
+        script = re.sub(rf"(id:'{name}',(?:(?!id:')[\s\S])*?)\s?portrait:'\w+',", r'\1', script, count=1)
+    code.write_text(script)
 
 
 if __name__ == '__main__':

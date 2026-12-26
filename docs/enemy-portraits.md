@@ -7,7 +7,7 @@ The other portraits were 3D models with a paint filter, which look like clay bes
 - What each creature looks like: `tools/portrait-prompts.json`
 - The style rules and the layout of a sheet: `tools/portrait_sheets.py`
 - The words to paste for a world: `python tools/portrait_sheets.py prompt 2`
-- Cut a finished sheet into `styles/foes`: `python tools/portrait_sheets.py cut 2 sheet.png`
+- Cut a finished sheet into `styles/foes`, add the css lines and drop the borrowed faces: `python tools/portrait_sheets.py cut 2 sheet.png`
 
 For a new enemy, add its id and a description to the JSON file. The order there is the order on the sheet.
 

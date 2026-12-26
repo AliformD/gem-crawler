@@ -1,5 +1,9 @@
 [data-enemy=mimic]{--face:url(foes/mimic.webp)}
 [data-enemy=minotaur]{--face:url(foes/minotaur.webp)}
+[data-enemy=cave_spider]{--face:url(foes/cave_spider.webp)}
+[data-enemy=kobold]{--face:url(foes/kobold.webp)}
+[data-enemy=jelly_cube]{--face:url(foes/jelly_cube.webp)}
+[data-enemy=gnoll]{--face:url(foes/gnoll.webp)}
 
 /* A rusty trap lies on the square. The gem stays easy to read. */
 .gem[data-cover=trap] .gem-cover{border-radius:6px;box-shadow:inset 0 0 0 3px #b5552c,inset 0 0 9px 3px #3a0f04d0}

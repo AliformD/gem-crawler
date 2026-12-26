@@ -21,7 +21,7 @@ addWorld(1,{
      hardBones:true,tip:'Hard bones: red groups of 3 deal half damage. Bigger groups hit in full.'},
     {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8,
      regrow:.05,tip:'Heals 5% every turn. A red group of 4 or more stops the healing that turn.'},
-    {id:'cave_spider', name:'Cave Spider',       art:'🕷️',type:'Basic',  maxHp:125, atk:56, turns:2,gold:4, xp:6, portrait:'bat',
+    {id:'cave_spider', name:'Cave Spider',       art:'🕷️',type:'Basic',  maxHp:125, atk:56, turns:2,gold:4, xp:6,
      tip:'A bite that takes health wraps you in web: 1 move fewer on your next turn. Block the bite to stay free.',
      onHit(){this.caught=true;},
      onYourTurn(){
@@ -32,7 +32,7 @@ addWorld(1,{
        addLog(`🕸️ You are stuck in the web. ${movesLeft} moves this turn.`,'warn');
      },
      status(){return this.stuck?'Stuck in its web: 1 move fewer this turn':'';}},
-    {id:'kobold',      name:'Kobold Trapper',    art:'🪤',type:'Basic',  maxHp:120, atk:54, turns:2,gold:5, xp:6, portrait:'goblin',sprung:0,
+    {id:'kobold',      name:'Kobold Trapper',    art:'🪤',type:'Basic',  maxHp:120, atk:54, turns:2,gold:5, xp:6,sprung:0,
      tip:'Hides traps on the board. Clearing the gem on a trap hurts you, so work around them.',
      onStart(){this.setTraps(3);},
      onTurn(){
@@ -48,7 +48,7 @@ addWorld(1,{
        hurtPlayer(Math.round(this.sprung*this.atk*.12),`🪤 ${this.sprung>1?this.sprung+' traps snap':'A trap snaps'} shut!`);
        this.sprung=0;
      }},
-    {id:'jelly_cube',  name:'Jelly Cube',        art:'🟩',type:'Basic',  maxHp:200, atk:44, turns:3,gold:6, xp:8, portrait:'slime',
+    {id:'jelly_cube',  name:'Jelly Cube',        art:'🟩',type:'Basic',  maxHp:200, atk:44, turns:3,gold:6, xp:8,
      tip:'Soaks up most of the first hit you land each turn. Start with a small one.',
      hurt(damage){
        if(this.soaked)return damage;
@@ -57,7 +57,7 @@ addWorld(1,{
      },
      onTurn(){this.soaked=false;},
      status(){return this.soaked?'Soaked: takes full damage':'Soaks up most of the next hit';}},
-    {id:'gnoll',       name:'Gnoll Raider',      art:'🐺',type:'Basic',  maxHp:150, atk:50, turns:2,gold:5, xp:7, portrait:'orc',riled:0,
+    {id:'gnoll',       name:'Gnoll Raider',      art:'🐺',type:'Basic',  maxHp:150, atk:50, turns:2,gold:5, xp:7,riled:0,
      tip:'Each move without a red gem makes it hit 12% harder. Clear red to calm it down.',
      attack(damage){return damage*(1+.12*this.riled);},
      onClear({tally}){if(tally.R)this.red=true;},
