@@ -1,3 +1,10 @@
+# Cards that look like cards
+
+- Cards for your deck now have a playing card's shape, a metal frame, a painted picture, a name strip and a paper text box. They look the same in your hand, the shop, rewards and the deck screens.
+- The frame shows where a card comes from: black iron for hero cards, then bronze, silver and gold by rarity, and violet for rare drops.
+- Relics, supplies and other offers stay plain panels, and are shorter than the cards beside them.
+- The price sits under a card, not on it.
+
 # A calmer end-of-run screen
 
 - The summary is one panel in the middle: shards and career XP first, then new heroes, then achievements, then the run's numbers in one line.
