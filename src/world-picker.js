@@ -3,9 +3,9 @@
 //  WORLD PICKER
 // ═══════════════════════════════════════════════════════
 // A hero with one open world starts right away. Otherwise the player picks.
-function chooseWorld(cls){
+async function chooseWorld(cls){
   if(!isHeroUnlocked(cls))return;
-  if(profile.run&&!confirm(`Start a new run? Your saved run will end:\n${describeRun(profile.run)}`))return;
+  if(profile.run&&!await ask(`Start a new run? Your saved run will end:\n${describeRun(profile.run)}`,'Start a new run'))return;
   const hero=loadMeta(cls);
   const newest=newestWorld(hero);
   if(newest===1){startGame(cls,1);return;}

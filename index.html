@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
+<link rel="stylesheet" href="styles/controller.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -363,6 +364,14 @@
   <button onclick="this.closest('dialog').close()">Done</button>
 </dialog>
 
+<dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
+  <p id="ask-text"></p>
+  <form method="dialog">
+    <button value="no" autofocus>Cancel</button>
+    <button value="yes" class="main" id="ask-yes">Yes</button>
+  </form>
+</dialog>
+
 <dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
   <h2 id="dev-heading">Dev Tools</h2>
   <p>This is a separate test save. Your real saves are never changed.</p>
@@ -409,6 +418,7 @@
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
 <script src="src/dev.js"></script>
+<script src="src/controller.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

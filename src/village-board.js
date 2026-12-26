@@ -211,9 +211,8 @@ campBox.onclick=event=>{
   else if(back){done=takeBack(Number(back));sound='click';}
   else if(dismiss){
     const leaving=workerById(Number(dismiss));
-    if(!confirm(`Send ${leaving.name} away?`))return;
-    done=dismissWorker(leaving.id);
-    sound='click';
+    ask(`Send ${leaving.name} away?`,'Send away').then(yes=>{if(yes)campChanged(dismissWorker(leaving.id)&&'click');});
+    return;
   }
   else if(send)done=placeWorker(worker.id,send);
   else if(build)done=startBuilding(build,worker.id);

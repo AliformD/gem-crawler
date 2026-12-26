@@ -1,3 +1,9 @@
+# Controller support
+
+- The whole game can be played with a controller, from picking a hero to the village. A small guide in the corner shows the buttons.
+- Moving the mouse, touching the screen or pressing a key switches back at once.
+- Questions such as "Start a new run?" now open inside the game, because a controller can't press the browser's own box.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.

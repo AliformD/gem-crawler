@@ -305,8 +305,8 @@ function showMetaScreen(key=classKey){
     const claim=document.createElement('button');
     claim.className='hero-claim';
     claim.textContent=`Claim ${profile.legacy} legacy shards for ${name}`;
-    claim.onclick=()=>{
-      if(!confirm(`Assign your old balance and refunded upgrade costs to ${name}? This one-time transfer is permanent.`))return;
+    claim.onclick=async()=>{
+      if(!await ask(`Assign your old balance and refunded upgrade costs to ${name}? This one-time transfer is permanent.`,'Assign'))return;
       claimLegacy(key);
       showMetaScreen(key);
     };
@@ -331,8 +331,8 @@ function showMetaScreen(key=classKey){
     const reset=document.createElement('button');
     reset.className='hero-refund';
     reset.textContent=`Reset ${name} upgrades · Refund ${spent} 💎`;
-    reset.onclick=()=>{
-      if(!confirm(`Reset all ${name} upgrades and refund ${spent} shards to ${name}?`))return;
+    reset.onclick=async()=>{
+      if(!await ask(`Reset all ${name} upgrades and refund ${spent} shards to ${name}?`,'Reset'))return;
       refundUpgrades(key);
       showMetaScreen(key);
     };

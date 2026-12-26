@@ -29,6 +29,7 @@ With the server running on port 8765, run `python tests/browser_smoke.py` using 
 
 Choose a class and follow the glowing map nodes. Click or tap two neighboring tiles, including diagonals, to swap. On a keyboard, Tab to the board, navigate with arrows and select with Enter or Space. A board with no legal swap is reshuffled for free. Each run covers one world: 15 rows, with the boss at the top. Beating a boss opens the next world.
 
+- A controller works on every screen. The D-pad or left stick moves the highlight and A picks. B goes back or cancels, Y explains a gem or a picture, LB and RB switch tabs or jump between the board, hand and powers, and the right stick scrolls. The guide in the corner shows the buttons that work right now, with PlayStation and Nintendo names when it knows the controller.
 - Press Escape or Pause to inspect your build, change settings or end the run.
 - Settings on the title screen has a dev mode with its own save. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
@@ -73,6 +74,7 @@ python tests/browser_run.py
 python tests/browser_saves.py
 python tests/browser_summary.py
 python tests/browser_cards.py
+python tests/browser_controller.py
 python tests/browser_village.py
 python tests/browser_music.py
 python tests/browser_recolor.py

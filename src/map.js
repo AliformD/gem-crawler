@@ -210,7 +210,7 @@ function drawNode(node,available){
   place.onmouseleave=place.onblur=hide;
   place.onfocus=()=>{
     const box=place.getBoundingClientRect();
-    if(place.matches(':focus-visible'))showNodeTip(node,{clientX:box.right,clientY:box.top});
+    if(place.matches(':focus-visible')||document.documentElement.classList.contains('controller'))showNodeTip(node,{clientX:box.right,clientY:box.top});
   };
   // On touch screens a tap shows the box for two seconds.
   place.onpointerdown=event=>{

@@ -271,3 +271,6 @@
   .run-medals>div,.run-medals[data-count]>div{flex-basis:100%;padding:7px 11px}
   .run-facts div{flex-basis:76px}
 }
+#ask-menu{width:min(440px,92vw);z-index:1}
+#ask-menu p{white-space:pre-line;text-align:center;font-size:1.05rem}
+#ask-menu form{display:grid;grid-template-columns:1fr 1fr;gap:10px}

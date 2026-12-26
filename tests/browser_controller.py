@@ -1,0 +1,279 @@
+"""Play with nothing but a controller. Run against the README server.
+
+The controller is a stand-in that answers navigator.getGamepads, so this checks
+the game's side of it and not a real device. Pass a folder to save screenshots.
+"""
+import sys
+from shutil import which
+from playwright.sync_api import sync_playwright, expect
+
+PAD = """
+window.fake={id:'Xbox Controller',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],
+  buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+navigator.getGamepads=()=>window.unplugged?[null]:[window.fake];
+document.hasFocus=()=>true;
+let seed=4321;
+Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+"""
+BUTTONS = dict(a=0, b=1, y=3, lb=4, rb=5, start=9, up=12, down=13, left=14, right=15)
+FRAMES = "n=>new Promise(done=>{const next=()=>n--?requestAnimationFrame(next):done();next();})"
+# No lines anywhere. Moving the red gem at 5,5 down one row completes four in a row.
+BOARD = """() => {
+    board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>'YBGP'[(2*r+c)%4]));
+    board[5][5]='R';for(const c of [3,4,6])board[6][c]='R';
+    selected=null;enemy.hp=enemy.maxHp=9999;renderAll();
+}"""
+
+
+def check(browser, width, height, shots):
+    page = browser.new_page(viewport=dict(width=width, height=height))
+    page.set_default_timeout(5000)
+    errors = []
+    page.on('pageerror', lambda error: (errors.append(str(error)), print(error)))
+    page.route('https://**', lambda route: route.abort())
+    page.add_init_script(PAD)
+    page.goto('http://127.0.0.1:8765/')
+
+    def frames(count):
+        page.evaluate(FRAMES, count)
+
+    def press(*names):
+        for name in names:
+            page.evaluate('b=>{fake.buttons[b]={pressed:true,value:1}}', BUTTONS[name])
+            frames(3)
+            page.evaluate('b=>{fake.buttons[b]={pressed:false,value:0}}', BUTTONS[name])
+            frames(3)
+
+    def settle():
+        page.wait_for_timeout(400)  # a new screen ignores buttons for a moment
+
+    def shot(name):
+        if shots:
+            page.wait_for_timeout(250)
+            page.screenshot(path=f'{shots}/{width}-{name}.png')
+
+    def here(selector):
+        return page.evaluate('s=>document.activeElement.matches(s)', selector)
+
+    def go_to(selector, tries=40):
+        """Walk to an element the way a player would, looking at where it is."""
+        for _ in range(tries):
+            if here(selector):
+                return
+            way = page.evaluate("""s=>{
+                const list=padTargets(padLayer()),goal=list.find(e=>e.matches(s));
+                if(!goal)return '';
+                // The shortest route over the real D-pad moves.
+                const seen=new Map([[document.activeElement,'']]),queue=[document.activeElement];
+                while(queue.length){
+                    const from=queue.shift();
+                    if(from===goal)break;
+                    for(const way of ['up','down','west','east']){
+                        padWay=way;const to=targetToward(way,from,list);padWay='';
+                        if(to&&!seen.has(to)){seen.set(to,seen.get(from)||way);queue.push(to);}
+                    }
+                }
+                return seen.get(goal)||'';
+            }""", selector)
+            assert way, (width, 'no way to', selector, page.evaluate('document.activeElement.outerHTML.slice(0,120)'))
+            press(dict(up='up', down='down', west='left', east='right')[way])
+        raise AssertionError((width, 'never reached', selector))
+
+    # The first press only shows the highlight.
+    page.evaluate("profile.unlocked=Object.keys(CLASSES);updateClassCards()")
+    press('a')
+    assert page.evaluate("padOn&&document.querySelector('#screen-title.active')!==null")
+    expect(page.locator('#pad-guide')).to_be_visible()
+    settle()
+    for card in ['R', 'G', 'P', 'Y', 'W', 'B']:
+        go_to(f'.cc[data-c={card}]')
+    go_to('#open-saves')
+    shot('title')
+
+    # Settings: sliders, lists and switches.
+    go_to('[onclick="openGameMenu()"]')
+    press('a')
+    settle()
+    assert here('#resume')
+    go_to('#set-music')
+    before = page.evaluate('preferences.music')
+    press('right')
+    assert page.evaluate('preferences.music') == before + 5
+    page.evaluate("document.querySelector('#set-graphics').focus()")
+    press('right')
+    assert page.evaluate('preferences.graphics') == 'medium'
+    press('left')
+    go_to('#set-hints')
+    press('a')
+    assert not page.evaluate('preferences.hints')
+    shot('settings')
+    press('b')
+    assert not page.evaluate('gameMenu.open')
+    settle()
+
+    # Start a run and walk to the first fight.
+    go_to('.cc[data-c=R]')
+    press('a')
+    settle()
+    assert here('.map-node.open')
+    expect(page.locator('#map-tooltip')).to_be_visible()
+    go_to('#map-deck')
+    press('a')
+    settle()
+    shot('cards')
+    press('b')
+    settle()
+    page.wait_for_selector('#screen-map.active')
+    go_to('.map-node.open')
+    shot('map')
+    press('a')
+    settle()
+    assert here('#board')
+
+    # Swap two gems, and cancel a pick with B.
+    page.evaluate(BOARD)
+    page.evaluate('cursorRow=4;cursorCol=5;announceTile()')
+    press('down', 'y')
+    expect(page.locator('#tip')).to_contain_text('Attack')
+    shot('fight')
+    press('a')
+    assert page.evaluate('selected.join()') == '5,5'
+    press('b')
+    assert page.evaluate('selected===null')
+    press('a', 'down', 'a')
+    page.wait_for_function('!resolving&&movesLeft===2&&enemy.hp<9999')
+    # The stick moves too, and holding it repeats but never leaves the board.
+    page.evaluate('cursorRow=5;fake.axes[1]=.9')
+    page.wait_for_timeout(1500)
+    page.evaluate('fake.axes[1]=0')
+    frames(3)
+    assert page.evaluate('cursorRow===ROWS-1') and here('#board')
+
+    # Play a card and pick a color.
+    page.evaluate("""()=>{player.mp=18;hand=[newCard('heavy_strike'),newCard('mend')];
+        bpUnlocked.add('recolor');buildBPList();bpCharges.recolor=99;updateUI()}""")
+    press('down')
+    assert here('.hand-card')
+    go_to('[data-card=heavy_strike]')
+    shot('hand')
+    press('a')
+    page.wait_for_function('hand.length===1&&!resolving')
+    assert here('.hand-card')
+    press('rb')
+    go_to('#bp-recolor')
+    press('a')
+    assert page.evaluate("baState.mode==='recolor'")
+    press('b')
+    assert page.evaluate('baState.mode===null')
+    press('a', 'b')
+    page.evaluate("baState={mode:null,extSrc:null};activateBP('recolor')")
+    press('b')
+    if not here('#board'):
+        press('b')
+    assert here('#board')
+    page.evaluate(BOARD)
+    page.evaluate("activateBP('recolor');cursorRow=2;cursorCol=2;announceTile()")
+    press('a')
+    settle()
+    assert here('.color-picker button')
+    press('b')
+    assert here('#board') and page.evaluate("baState.mode==='recolor'&&!baState.pick")
+    settle()
+    press('a')
+    settle()
+    press('right', 'a')
+    page.wait_for_function('baState.mode===null&&!resolving')
+    assert page.evaluate('bpCharges.recolor') < 5
+
+    # Holding A through the last hit must not take a reward.
+    page.evaluate('enemy.hp=0;checkEnemyDead()')
+    page.wait_for_function("overlayMode==='reward'")
+    press('a')
+    assert page.evaluate("overlayMode==='reward'")
+    settle()
+    assert here('.reward-card')
+    shot('reward')
+    press('b')
+    assert page.evaluate("overlayMode==='reward'")
+    press('a')
+    page.wait_for_selector('#screen-map.active')
+    settle()
+
+    # Village: a place, a worker, Send.
+    go_to('#map-camp')
+    press('a')
+    settle()
+    go_to('#camp-spots .spot.good')
+    shot('village')
+    press('a')
+    assert here('#camp-info .go:enabled')
+    shot('village-send')
+    press('b')
+    assert page.evaluate("campPart('info').hidden&&campBox.open") and here('.spot')
+    press('a', 'a')
+    assert page.evaluate('camp().workers.some(worker=>postOf(worker.id))')
+    press('rb')
+    assert page.evaluate("campView==='village'")
+    go_to('.lot-label')
+    press('b')
+    settle()
+    assert page.evaluate('!campBox.open')
+
+    # Menu tabs, then quit and answer the question about the saved run.
+    press('start')
+    settle()
+    press('rb')
+    assert page.evaluate("document.querySelector('[data-tab=career]').ariaSelected==='true'")
+    shot('menu')
+    go_to('#save-quit')
+    press('a')
+    settle()
+    assert here('#screen-title *')
+    go_to('.cc[data-c=G]')
+    press('a')
+    settle()
+    assert page.evaluate("document.querySelector('#ask-menu').open")
+    shot('question')
+    press('b')
+    assert page.evaluate("!document.querySelector('#ask-menu').open&&!!profile.run&&classKey!=='sentinel'")
+    settle()
+    press('a')
+    settle()
+    go_to('#ask-yes')
+    press('a')
+    page.wait_for_function("classKey==='sentinel'")
+    settle()
+
+    # Shop, campsite and talents all start on something useful.
+    page.evaluate("""()=>{player.gold=500;const n=mapData.nodes.find(n=>n.layer===0);n.type='shop';n.foe=null;renderMap()}""")
+    page.evaluate("travelToNode(mapData.nodes.find(n=>n.type==='shop').id)")
+    settle()
+    assert here('.reward-card')
+    shot('shop')
+    press('a')
+    settle()
+    assert page.evaluate('player.gold<500')
+    go_to('#ov-btn')
+    press('a')
+    page.wait_for_selector('#screen-map.active')
+
+    # A key gives control back to the keyboard. Unplugging hides everything.
+    page.keyboard.press('Shift')
+    assert not page.evaluate('padOn')
+    expect(page.locator('#pad-guide')).to_be_hidden()
+    press('up')
+    assert page.evaluate('padOn')
+    page.evaluate('window.unplugged=true')
+    frames(4)
+    assert not page.evaluate('padOn||padRunning')
+    assert not errors, errors
+    page.close()
+    print(width, 'controller passed')
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    shots = sys.argv[1] if len(sys.argv) > 1 else None
+    check(browser, 1280, 800, shots)   # the size of a Steam Deck screen
+    check(browser, 1440, 900, shots)
+    browser.close()

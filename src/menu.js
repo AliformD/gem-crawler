@@ -75,6 +75,18 @@ function keepSliderVolume(){
 volumeSlider.addEventListener('input',keepSliderVolume);
 muteButton.addEventListener('click',keepSliderVolume);
 
+// ── YES OR NO ────────────────────────────────────────
+// A question inside the page, because a controller can't press the buttons of
+// the browser's own confirm box. Use it as: if(await ask('Sure?','Erase')).
+function ask(text,yes='Yes'){
+  const box=menuElement('ask-menu');
+  menuElement('ask-text').textContent=text;
+  menuElement('ask-yes').textContent=yes;
+  box.returnValue='';
+  box.showModal();
+  return new Promise(resolve=>{box.onclose=()=>resolve(box.returnValue==='yes');});
+}
+
 // ── PAUSE MENU ───────────────────────────────────────
 function showMenuTab(name){
   for(const button of gameMenu.querySelectorAll('[data-tab]'))button.setAttribute('aria-selected',String(button.dataset.tab===name));

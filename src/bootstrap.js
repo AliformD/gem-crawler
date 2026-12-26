@@ -24,14 +24,17 @@ function announceTile(){
   boardElement.setAttribute('aria-label',`${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
 boardElement.onfocus=announceTile;
+function closeColorPicker(){
+  boardElement.focus({preventScroll:true});
+  baState.pick=null;
+  renderBoard();
+}
 boardElement.onkeydown=event=>{
   if(event.target.closest('.color-picker')){
     // Escape closes the picker, not the fight. Other keys work its buttons.
     if(event.key!=='Escape')return;
     event.preventDefault();event.stopPropagation();
-    boardElement.focus({preventScroll:true});
-    baState.pick=null;
-    renderBoard();
+    closeColorPicker();
     return;
   }
   const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
