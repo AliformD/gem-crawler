@@ -68,6 +68,20 @@ test('a spot can need a skill, a rank or a second pair of hands',()=>{
   assert.match(run('runShardPay=1;Math.random=()=>.99;steps(3)'),/Pip and Mora won against Monster Den and brought \d+ shards/);
 });
 
+test('shards from village work follow the runs in which the work was done',()=>{
+  const {run}=fixture();
+  const start=`mine=put('old_mine',[{kind:'shards',amount:16}],{crew:[1,2]});gcMeta.shards=shardChange=0;runShardPay=.0625;`;
+  run(board+'let mine;add({mining:1});Math.random=()=>.99;camp().food=50;'+start+'steps(1)');
+  const rows=run('mine.rows'),gain=run("mine.plan.gains.find(gain=>gain.kind==='shards').amount");
+  assert.ok(rows>1);
+  // The last row happens in a run that pays in full.
+  run(`steps(${rows-2});runShardPay=1;steps(1)`);
+  assert.equal(run('gcMeta.shards'),Math.floor(gain*(1+(rows-1)*.0625)/rows));
+  // Work from an older save has no record, so it counts at the current rate.
+  run(start+`camp().food=50;for(const w of camp().workers){w.energy=9;w.hurt=0;}steps(1);delete mine.worth;runShardPay=1;steps(${rows-1})`);
+  assert.equal(run('gcMeta.shards'),gain);
+});
+
 test('tired workers eat to recover, and rest faster at the inn',()=>{
   const {run}=fixture();
   run(board+`camp().food=1;workerById(1).energy=0;put('forest',[]);steps(1)`);

@@ -20,7 +20,7 @@ async function chooseWorld(cls){
     card.className='reward-card world-card';
     card.dataset.cave=WORLD_ART[number-1];
     card.disabled=!open;
-    const pay=`${shardPay(hero,number)*100}% shards`;
+    const pay=payText(shardPay(hero,number));
     const status=!open?`🔒 Beat World ${number-1}`:number<=hero.bestWorld?`✓ Cleared · ${pay}`:pay;
     card.innerHTML=`${foeFace(region.boss)}<div class="rn">World ${number}</div>
       <div class="rd">${region.name}<br>Boss: ${region.boss.name}</div><div class="offer-tag">${status}</div>`;

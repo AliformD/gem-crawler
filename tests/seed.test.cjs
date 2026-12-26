@@ -164,6 +164,30 @@ test('only the first daily try pays, and the best result is kept',()=>{
   assert.equal(run('gcMeta.bestWorld'),0,'a daily boss opens no world');
 });
 
+test('playing the same code again pays half as much each time',()=>{
+  const run=game(5);
+  const start="startGame('warlord',1,'7KQ3XC')";
+  const pays=[1,2,3].map(()=>run(start+';runShardPay'));
+  assert.deepEqual(pays,[1,.5,.25]);
+  assert.equal(run("codePay('W1-7KQ3XC')"),.125);
+  assert.equal(run("startGame('warlord',1);runShardPay"),1,'a new code pays in full');
+  assert.equal(run("startGame('templar',1,'7KQ3XC');runShardPay"),1,'so does another hero');
+  // Old worlds and repeats both count.
+  run("loadMeta('warlord').bestWorld=2");
+  assert.equal(run(start+';runShardPay'),.125*.25);
+  assert.equal(run('resumeRun();runShardPay'),.125*.25,'a resumed run is not a repeat');
+  run('for(let n=0;n<600;n++)countCodePlay("W1-"+n)');
+  assert.equal(run('Object.keys(profile.codes).length'),500);
+});
+
+test('the first boss prize is paid in full, also on a repeated code',()=>{
+  const run=game(5);
+  run("startGame('warlord',1,'7KQ3XC');startGame('warlord',1,'7KQ3XC');winWorld()");
+  assert.equal(run('gcMeta.shards'),60);
+  run("startGame('warlord',1,'7KQ3XC');winWorld()");
+  assert.equal(run('gcMeta.shards'),61,'10 for a repeat win, at an eighth');
+});
+
 test('the rules never use Math.random directly',()=>{
   // Looks and the village may. Everything else would make two equal runs differ.
   const free=/seed\.js|camp\.js|effects\.js$|village-|icons/;

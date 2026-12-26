@@ -69,7 +69,7 @@ async function play(seed, cls, o) {
   if (o.earned) profile.career = { stats: {}, done: allAchievements().map((item) => item.id) };
   const hero = loadMeta(cls);
   Object.assign(hero.upg, o.upg || {});
-  if (o.world) hero.bestWorld = o.world - 1;
+  if (o.world) hero.bestWorld = o.best ?? o.world - 1;
   const smart = o.policy !== 'largest';
   const w = (t) => {
     if (!smart) return 1;
@@ -311,10 +311,12 @@ async function play(seed, cls, o) {
       applySkill(k.id);
     }
   }
+  const campGems = () => Object.values(camp().gems).reduce((sum, count) => sum + count, 0);
   const runs = [],
     boss = {};
   for (let run = 1; run <= (o.max || 1); run++) {
-    const sh0 = hero.shards;
+    const sh0 = hero.shards,
+      gems0 = campGems();
     startGame(cls, o.world);
     profile.run = { shardsSince: 0 };
     let maxCombo = 0,
@@ -550,6 +552,7 @@ async function play(seed, cls, o) {
       layer: last.layer,
       win,
       earned: hero.shards - sh0,
+      campGems: campGems() - gems0,
       lvl: player.level,
       gold: goldIn,
       acts,

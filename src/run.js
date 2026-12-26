@@ -47,7 +47,7 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day=''){
   const hp=classData.hp+(runUpgrades().hp||0)*5;
   player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:0};
   world=day?chosenWorld:Math.min(newestWorld(),chosenWorld??newestWorld());
-  runShardPay=day?countDailyTry(day):shardPay(gcMeta,world);
+  runShardPay=day?countDailyTry(day):shardPay(gcMeta,world)*countCodePlay(runCode(cls,world,seed));
   shardChange=0;
   openDice('map');
   generateMap();

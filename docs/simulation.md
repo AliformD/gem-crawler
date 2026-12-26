@@ -1,5 +1,18 @@
 # Seeded combat study
 
+## Is an old world worth farming?
+
+Shards per minute for a strong hero, six heroes, 3 seeds and 3 runs each, every achievement card open. A minute counts 2.5 seconds per move, the animations and one minute per run for the map. "Upgrades" is the level of Strength and Vitality.
+
+| Newest world | Upgrades | World 1 | Newest world |
+| --- | ---: | ---: | ---: |
+| 2 | 13 | 6.5 | 13.2 |
+| 4 | 31 | 1.9 | 16.8 |
+| 5 | 60 | 0.9 | 13.9 |
+| 5 | 110 | 1.0 | 20.9 |
+
+With a full village (10 workers, level 5 hall) the last row becomes 4.2 against 41.6. World 1 then also brings about 55 colored gems per run, the same as any world. Colored gems do not follow the pay of a world, and 8 of them can be cut into 6 shards.
+
 ## All six features together
 
 Inject colors, village work and fights, run codes, achievement cards, hero colors and controller support in one build. 48 heroes each, seeds 61 to 64, up to 26 runs.

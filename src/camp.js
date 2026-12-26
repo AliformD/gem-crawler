@@ -352,12 +352,12 @@ function sellStock(key,amount){
   return amount*SALE[kind];
 }
 // Hands over what a job brought in and says what it was.
-function payOut({kind,amount,color},charm=0,foe=null){
+function payOut({kind,amount,color},charm=0,foe=null,shardRate=runShardPay){
   const place=camp();
   if(kind in GOODS){place[kind]+=amount;return `${amount} ${GOODS[kind].toLowerCase()}`;}
   if(kind==='gems'){place.gems[color]+=amount;return `${amount} ${CAMP_COLORS[color]} gems`;}
   if(kind==='gold'){player.gold+=amount;return `${amount} gold`;}
-  if(kind==='shards')return `${earnShards(amount)} shards`;
+  if(kind==='shards')return `${earnShards(amount,shardRate)} shards`;
   if(kind==='ink')return takeItem('ink');
   if(kind==='loot')return takeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
   if(kind==='card'){
@@ -409,7 +409,7 @@ function finishPost(post,news){
         if(lucky)amount*=2;
         if(hurt.length===crew.length)amount=Math.floor(amount/2);
       }
-      return payOut({...gain,amount},bestRank(crew,'charm'),foeOf(post));
+      return payOut({...gain,amount},bestRank(crew,'charm'),foeOf(post),post.worth/post.rows);
     });
     news.push(`${names} ${rules.tier?`won against ${foeOf(post)?.name||rules.name} and brought`:`${crew.length>1?'are':'is'} back with`} ${found.join(' and ')}.${lucky?' Lucky!':''}`);
   }
@@ -478,6 +478,9 @@ function campStep(){
       post.plan=postPlan(post,post.crew.map(workerById));
       post.left=post.rows=post.plan.rows;
     }
+    // Each row is worth what its run pays, so work done in an old world can't be
+    // cashed in at full price in a newer one.
+    post.worth=(post.worth??(post.rows-post.left)*runShardPay)+runShardPay;
     if(--post.left<=0)finishPost(post,news);
   }
   recover(place,working,news);
