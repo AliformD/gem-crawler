@@ -70,7 +70,7 @@ test('Cascade only boosts qualifying attack groups',async()=>{
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
   const ctx=vm.createContext({board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
-  for(const file of ['seed','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
+  for(const file of ['seed','matching','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   vm.runInContext('Math.random=()=>0;spreadContagion(1,1)',ctx);
   assert.deepEqual(ctx.board,[['B','K','P'],['S',null,'D'],['G','R','R']]);
 });

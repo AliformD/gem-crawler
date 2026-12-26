@@ -41,7 +41,7 @@ function looseGems(filter=()=>true){
 // Repaint some gems. Any line this makes clears right away.
 async function paintGems(color,count){
   const cells=looseGems(gem=>baseGem(gem)!==color&&baseGem(gem)!=='W').slice(0,count);
-  for(const [r,c] of cells)board[r][c]=color;
+  for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color);
   cardEffect('paint',{cells,color});
   await settleAfterPower();
 }

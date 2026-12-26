@@ -13,7 +13,7 @@ const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
 addWorld(7,{
   name:'Moonlit Manor',
   cave:'world-7',
-  strength:1.15,
+  strength:1.19,
   boss:{
     id:'vampire',name:'Vampire Lord',art:'🧛',maxHp:265,atk:55,turns:2,gold:135,xp:125,
     tip:'Heals for half the damage he deals. If he falls while a coffin stands, he rises from it. Break the coffins by clearing gems beside them.',
@@ -57,7 +57,7 @@ addWorld(7,{
      onTurn(){
        if(this.turnsAlive%2===0)return;
        const wrapped=Object.keys(squares).length;
-       const cells=randomCells(Math.min(3,WRAPS_MOST-wrapped),(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`]);
+       const cells=randomCells(Math.min(3,WRAPS_MOST-wrapped),(tile,r,c)=>isPlain(tile)&&!squares[`${r},${c}`]);
        coverSquares('manor_wrap',cells);
        if(cells.length)addLog(`🤕 ${this.name} wraps ${cells.length} gems.`,'warn');
      }},
@@ -178,7 +178,7 @@ addWorld(7,{
      onClear({cells}){
        for(const [r,c] of cells)for(const [y,x] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
          const tile=board[y]?.[x];
-         if(typeof tile==='string'&&tile.charAt(1)==='?')board[y][x]=tile.charAt(0);
+         if(typeof tile==='string'&&tile.charAt(1)==='?')board[y][x]=withoutMark(tile);
        }
      },
      status(){const masks=markedWith('?').length;return masks?`Masks: ${masks}`:'';}},

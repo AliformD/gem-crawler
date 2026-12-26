@@ -24,6 +24,19 @@ function foeShow(name,...details){
   catch(error){console.error('foeShow '+name+':',error);}
 }
 
+// ── SHINY GEMS ───────────────────────────────────────
+// A shiny gem ends in '+', after its mark if it has one: 'R+' or 'R*+'.
+// It is worth two gems, but counts as one for shapes, combos and "4 or more".
+const SHINE='+';
+const isShiny=tile=>typeof tile==='string'&&tile.length>1&&tile.endsWith(SHINE);
+const shinyCount=cells=>cells.filter(([r,c])=>isShiny(board[r][c])).length;
+// A colored gem with no mark on it, and not a charged hero gem. It may be shiny.
+const isPlain=tile=>typeof tile==='string'&&MATCH_COLORS.includes(isShiny(tile)?tile.slice(0,-1):tile);
+// Change a tile and keep its shine. `gem` is the new letter, such as 'R'.
+const repaint=(tile,gem)=>gem+(isShiny(tile)?SHINE:'');
+const addMark=(tile,sign)=>repaint(tile,tile.charAt(0)+sign);
+const withoutMark=tile=>repaint(tile,tile.charAt(0));
+
 // ── PIECES THE WORLDS ADD ────────────────────────────
 // Filled by the files in src/worlds/, explained in docs/worlds.md.
 const GEM_MARKS={};   // by sign: marks that travel with a gem

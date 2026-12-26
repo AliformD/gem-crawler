@@ -3,7 +3,7 @@
 // See docs/worlds.md for everything a world can hold.
 
 // ── THINGS THAT GROW ON SQUARES ──────────────────────
-const plainSquare=(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`];
+const plainSquare=(tile,r,c)=>isPlain(tile)&&!squares[`${r},${c}`];
 const grownSquares=(...kinds)=>Object.keys(squares).filter(key=>kinds.includes(squares[key].kind));
 const spotsOf=kind=>grownSquares(kind).map(key=>key.split(',').map(Number));
 function growSquares(kind,count,limit){
@@ -53,7 +53,7 @@ const FLOWER_TIP='<b>Flower</b>Clear this gem and the flower heals you.';
 addWorld(4,{
   name:'Elder Glen',
   cave:'sentinel',
-  strength:1.9,
+  strength:1.95,
   boss:{
     id:'briar_wyrm',name:'Briar Wyrm',art:'🐲',maxHp:335,atk:44,turns:2,gold:120,xp:105,
     poisonPlayer:true,poisonAmt:2,
@@ -194,9 +194,9 @@ addWorld(4,{
      onStart(){this.power=0;this.weave();},
      onTurn(){this.weave();},
      weave(){
-       board.forEach(row=>row.forEach((tile,c)=>{if(typeof tile==='string'&&tile.charAt(1)==='&')row[c]=tile.charAt(0);}));
+       board.forEach(row=>row.forEach((tile,c)=>{if(typeof tile==='string'&&tile.charAt(1)==='&')row[c]=withoutMark(tile);}));
        this.color=pickOne(MATCH_COLORS);
-       markGems('&',9,tile=>tile===this.color);
+       markGems('&',9,tile=>baseGem(tile)===this.color);
      },
      onClear({marks}){
        if(!marks['&'])return;

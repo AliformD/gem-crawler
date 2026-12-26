@@ -31,7 +31,8 @@ function gemTip(tile){
   }[color];
   if(!text)return '';
   const {name,desc}=isCharged(tile)?BP_DATA[HERO_GEMS[classKey].power]:{};
-  return `<b>${name||text[0]}</b>${text[1]}.${desc?`<br>${desc}.`:''}`;
+  const shiny=isShiny(tile);
+  return `<b>${shiny?'Shiny ':''}${name||text[0]}</b>${text[1]}.${shiny?'<br>This one counts double.':''}${desc?`<br>${desc}.`:''}`;
 }
 function tipFor(element){
   if(element.classList.contains('gem')){

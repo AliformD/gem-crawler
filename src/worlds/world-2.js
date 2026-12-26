@@ -8,7 +8,7 @@
 const BURN_DAMAGE=2;
 const FIRE='#ff8a2c';
 const BURN_LIMIT=10;     // most burning gems on the board at once
-const isBurning=tile=>typeof tile==='string'&&tile.endsWith('*');
+const isBurning=tile=>typeof tile==='string'&&tile.charAt(1)==='*';
 const burningGems=()=>cellsWhere(isBurning);
 const gemCount=count=>`${count} burning gem${count===1?'':'s'}`;
 
@@ -36,10 +36,10 @@ function spreadFire(count){
   let lit=0;
   for(const [r,c] of shuffle(burningGems())){
     if(lit>=count||burningGems().length>=BURN_LIMIT)break;
-    const beside=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>MATCH_COLORS.includes(board[y]?.[x]));
+    const beside=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>isPlain(board[y]?.[x]));
     if(!beside.length)continue;
     const [y,x]=pickOne(beside);
-    board[y][x]+='*';
+    board[y][x]=addMark(board[y][x],'*');
     lit++;
   }
   foeShow('creep');
@@ -62,7 +62,7 @@ const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
 addWorld(2,{
   name:'Ashfall Steps',
   cave:'world-2',
-  strength:1.7,
+  strength:1.75,
   marks:{'*':{id:'burning',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Clear it to put it out.`,
     look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}}},
   covers:{lava:{tip:'<b>Lava</b>Burns you every enemy turn. Clear this gem to cool it.',
@@ -89,7 +89,7 @@ addWorld(2,{
       coverSquares('lava',dry.slice(0,LAVA_FLOW));
       if(lavaHeight()<=LAVA_ROWS)return;
       for(const [r,c] of lavaCells())delete squares[`${r},${c}`];
-      for(const [r,c] of randomCells(4,tile=>MATCH_COLORS.includes(tile)))board[r][c]='S';
+      for(const [r,c] of randomCells(4,isPlain))board[r][c]='S';
       foeShow('say','The lava erupts');
       floatTxt('ERUPTION!','#ff7a2c');
       hurtPlayer(Math.round(this.atk*.6),'🌋 The lava erupts!');
@@ -136,7 +136,7 @@ addWorld(2,{
      onTurn(){this.throwCoal();},
      throwCoal(){
        if(hotCoals()>=3)return;
-       const [spot]=randomCells(1,(tile,r)=>MATCH_COLORS.includes(tile)&&r>=COAL_ROWS[0]&&r<=COAL_ROWS[1]);
+       const [spot]=randomCells(1,(tile,r)=>isPlain(tile)&&r>=COAL_ROWS[0]&&r<=COAL_ROWS[1]);
        if(!spot)return;
        board[spot[0]][spot[1]]={special:'hot_coal',type:'R',counter:2};
        addLog(`🐒 ${this.name} throws a hot coal!`,'warn');
@@ -179,7 +179,7 @@ addWorld(2,{
        this.rose=true;
        foeShow('drain',embers,'foe',FIRE,'Rises from the embers');
        this.hp=Math.ceil(this.maxHp*.35);
-       for(const [r,c] of embers)board[r][c]=board[r][c].slice(0,-1);
+       for(const [r,c] of embers)board[r][c]=withoutMark(board[r][c]);
        renderBoard();
        addLog(`🔥 ${this.name} rises from the embers!`,'warn');
        floatTxt('IT RISES!','#ffb02c');

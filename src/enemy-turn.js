@@ -60,7 +60,7 @@ async function enemyTurn(){
     let petrified=0;
     for(let attempt=0;attempt<80&&petrified<enemy.petrifyCount;attempt++){
       const pr=Math.floor(chance()*ROWS),pc=Math.floor(chance()*COLS);
-      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'){
+      if(typeof board[pr][pc]==='string'&&board[pr][pc]!=='S'&&board[pr][pc]!=='W'+SHINE&&board[pr][pc]!=='W'){
         board[pr][pc]='S';petrified++;
       }
     }

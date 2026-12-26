@@ -8,7 +8,7 @@ const TRAP_LIMIT=6;
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
-  strength:1.55,
+  strength:1.6,
   boss:{id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50,
    tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},
@@ -41,7 +41,7 @@ addWorld(1,{
      },
      setTraps(count){
        const free=TRAP_LIMIT-Object.keys(squares).length;
-       coverSquares('trap',randomCells(Math.min(count,free),(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`]));
+       coverSquares('trap',randomCells(Math.min(count,free),(tile,r,c)=>isPlain(tile)&&!squares[`${r},${c}`]));
      },
      onClear(){
        if(!this.sprung)return;

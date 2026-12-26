@@ -135,8 +135,22 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
 // ── MATCHES ──────────────────────────────────────────
 // Every cleared shape sends its power to whatever it feeds.
 const FEEDS={R:'e-art',G:'p-hp-bar',B:'p-mp-bar',P:'p-xp-bar',Y:'t-gold'};
+// A cleared shiny gem shows that it paid twice.
+function shinyPop(r,c){
+  if(calmScreen())return;
+  const point=centerOf(byId(`cell-${r}-${c}`));
+  if(!onScreen(point))return;
+  burst(point,'#f4fbff',8,point.size*1.1);
+  spark('shiny-pop',point,{},[
+    {transform:'translate(-50%,-50%) scale(.4)',opacity:0},
+    {transform:'translate(-50%,-90%) scale(1.25)',opacity:1,offset:.25},
+    {transform:'translate(-50%,-110%) scale(1)',opacity:1,offset:.7},
+    {transform:'translate(-50%,-160%) scale(.9)',opacity:0}
+  ],{duration:900,easing:'ease-out'}).textContent='×2';
+}
 function matchEffect(groups,comboBefore=combo){
   if(calmScreen())return;
+  for(const [r,c] of uniqueCells(groups))if(isShiny(board[r][c]))shinyPop(r,c);
   groups.slice(0,6).forEach(({color,cells},index)=>{
     const target=byId(FEEDS[color]);
     const goal=centerOf(target?.closest('.bar-track')||target);

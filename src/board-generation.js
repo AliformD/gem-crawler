@@ -5,17 +5,18 @@
 function buildBoard(){
   board=[];
   for(let r=0;r<ROWS;r++){board[r]=[];for(let c=0;c<COLS;c++)board[r][c]=randGem();}
+  const gemAt=(r,c)=>baseGem(board[r][c]);
   // Pass 1: fast same-color prevention (doesn't catch wild-gem matches)
   for(let pass=0;pass<2;pass++){
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-      if(board[r][c]==='S'||board[r][c]==='W'||board[r][c]==='K'||board[r][c]==='D')continue;
-      let t=board[r][c],tries=0;
+      if('SWKD'.includes(gemAt(r,c)))continue;
+      let t=gemAt(r,c),tries=0;
       while(tries<40&&(
-        (c>=2&&board[r][c-1]===t&&board[r][c-2]===t)||
-        (r>=2&&board[r-1][c]===t&&board[r-2][c]===t)||
-        (c>=1&&r>=1&&c+1<COLS&&board[r][c-1]===t&&board[r][c+1]===t)||
-        (r>=1&&c>=1&&r+1<ROWS&&board[r-1][c]===t&&board[r+1][c]===t)
-      )){board[r][c]=randGem();t=board[r][c];tries++;}
+        (c>=2&&gemAt(r,c-1)===t&&gemAt(r,c-2)===t)||
+        (r>=2&&gemAt(r-1,c)===t&&gemAt(r-2,c)===t)||
+        (c>=1&&r>=1&&c+1<COLS&&gemAt(r,c-1)===t&&gemAt(r,c+1)===t)||
+        (r>=1&&c>=1&&r+1<ROWS&&gemAt(r-1,c)===t&&gemAt(r+1,c)===t)
+      )){board[r][c]=randGem();t=gemAt(r,c);tries++;}
     }
   }
   // At most 10 stones and bombs on a fresh board.
@@ -46,7 +47,13 @@ function plainGem(){
   return colors[Math.floor(roll)]??heroColor;
 }
 const CALL_LIMIT=50;   // percent, however many copies are in play
+const SHINY_RATE=.02;
+// Colored and wild gems can be shiny. Stones, bombs and shard gems can't.
 function randGem(){
+  const gem=rollGem();
+  return !'SKD'.includes(gem)&&gemChance()<SHINY_RATE?gem+SHINE:gem;
+}
+function rollGem(){
   const wr=classData?classData.wildRate:.05;
   const boost=(skillsTaken.has('wc_wildrate')?1.5:1)*(classData?.color==='W'?1+HERO_COLOR_BOOST:1);
   // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.

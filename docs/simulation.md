@@ -1,5 +1,26 @@
 # Seeded combat study
 
+## Shiny gems
+
+2% of new gems are shiny and pay twice. The careful bot counts a shiny gem as two when it picks a move, but does not save it for a long combo. Campaigns of up to 26 runs, seeds 71 to 94, 288 heroes on each side. The mean counts a hero who never won as run 27.
+
+| | Before | Shiny gems | Shiny gems, foes 3% stronger (now) |
+| --- | ---: | ---: | ---: |
+| Boss 1, median run (mean) | 6 (6.4) | 6 (5.8) | 6 (6.3) |
+| Boss 2, median run (mean) | 14 (14.3) | 13 (13.3) | 13 (13.5) |
+| Never beat boss 2 | 9 | 5 | 1 |
+
+The strengths are now 1.6, 1.75, 1.95, 1.95, 1.5, 1.34, 1.19 and 0.93. Bosses 3 to 8 were not measured again in campaigns.
+
+Daily levels, careful bot, no village, seeds 201 to 212, 288 runs for each number:
+
+| Won | World 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 47% | 50% | 44% | 55% | 36% | 44% | 41% | 46% |
+| Now | 51% | 54% | 44% | 60% | 40% | 45% | 44% | 45% |
+
+The daily levels were not changed.
+
 ## Eight normal and five stronger enemies in every world
 
 25 new enemies, and `placeFoes` spreads them over the map. 1,500 maps for each world, five random roads on each. The numbers hardly differ between worlds, so this shows the lowest and highest.
@@ -32,9 +53,9 @@ Bosses 1 and 2, up to 26 runs. A hero who never wins counts as later than run 26
 | Strength of World 1 and 2 | Seeds | Heroes | Boss 1 | Boss 2 | Never beat boss 2 |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 1.7 and 2.55, before | 61 to 72 | 144 | 7 | 23 | 54 |
-| 1.55 and 1.7, now | 71 to 82 | 144 | 6 | 14 | 9 |
+| 1.55 and 1.7, after | 71 to 82 | 144 | 6 | 14 | 9 |
 
-All worlds with the strengths they have now (1.55, 1.7, 1.9, 1.9, 1.45, 1.3, 1.15, 0.9), seeds 73 and 74, 24 heroes, up to 120 runs:
+All worlds with the strengths of that time (1.55, 1.7, 1.9, 1.9, 1.45, 1.3, 1.15, 0.9), seeds 73 and 74, 24 heroes, up to 120 runs:
 
 | Boss | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

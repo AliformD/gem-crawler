@@ -64,7 +64,7 @@ function snowOn(count){
   let done=0;
   for(const [r,c] of randomCells(ROWS*COLS,tile=>isColored(tile)&&baseGem(tile)!=='N')){
     const before=board[r][c];
-    board[r][c]='N';
+    board[r][c]=repaint(before,'N');
     if(findMatches().length)board[r][c]=before;
     else if(++done===count)break;
   }
@@ -79,7 +79,7 @@ const GROW_LIMIT=8;         // turns the snowman keeps growing
 addWorld(5,{
   name:'Stillwind Peak',
   cave:'frost',
-  strength:1.45,
+  strength:1.5,
   covers:{ice:{held:true,tip:'<b>Frozen</b>This gem can\'t be moved. Clear a gem beside it to break the ice.',
     look:{color:'#bff0ff',thing:'❄️',gone:'hp',says:n=>`Freezes ${n>1?n+' gems':'a gem'}`}}},
 
