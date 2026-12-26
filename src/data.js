@@ -25,7 +25,7 @@ const CLASSES={
 // ── BOARD POWERS ──────────────────────────────────────
 const BP_DATA={
   extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
-  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to the next color'},
+  recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to any color you pick'},
   smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
   inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
   delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},

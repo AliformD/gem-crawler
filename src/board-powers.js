@@ -2,6 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  BOARD POWERS
 // ═══════════════════════════════════════════════════════
+const RECOLORS=['R','B','G','Y','P','N'];
+
 function setPowerTarget(mode){
   selected=null;
   baState={mode,extSrc:null};
@@ -79,7 +81,7 @@ function activateBP(id){
   const thresh=BP_DATA[id].threshold;
   if((bpCharges[id]||0)<thresh)return;
   setPowerTarget(id);
-  const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Click gem to cycle color',
+  const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Choose a gem, then its new color',
                smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Click center of 3×3 region'};
   addLog(hints[id]||'','sys');renderBoard();updateBPUI();
 }
@@ -103,10 +105,10 @@ function handleBPTarget(r,c){
   }
   if(mode==='recolor'){
     if(baseGem(tile)==='W'){addLog("Can't recolor that");return;}
-    const cols=['R','B','G','Y','P','N'];
-    board[r][c]=cols[(cols.indexOf(baseGem(tile))+1)%cols.length];
-    cardEffect('paint',{cells:[[r,c]],color:board[r][c]});playSound('spell');
-    commitPowerTarget();addLog(`🎨 Recolored to ${GEM_ICONS[board[r][c]]}!`,'sys');renderBoard();updateBPUI();checkForDeadBoard();return;
+    // Choosing the same gem again closes the color picker.
+    const same=baState.pick?.[0]===r&&baState.pick[1]===c;
+    baState.pick=same?null:[r,c];
+    renderBoard();return;
   }
   if(mode==='smash'){
     if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
@@ -134,6 +136,17 @@ function handleBPTarget(r,c){
   }
 }
 
+// Any line the new color makes clears right away, as it does for cards.
+function recolorGem(color){
+  if(resolving||transitioning||baState.mode!=='recolor'||!baState.pick)return;
+  const [r,c]=baState.pick;
+  if(!RECOLORS.includes(color)||color===baseGem(board[r][c]))return;
+  board[r][c]=color;
+  cardEffect('paint',{cells:[[r,c]],color});playSound('spell');
+  commitPowerTarget();
+  addLog(`🎨 Recolored to ${GEM_ICONS[color]}!`,'sys');
+  return settleAfterPower();
+}
 
 function rerollBoard(){
   if(resolving||transitioning||!rerollAvail||!skillsTaken.has('wc_reroll'))return;

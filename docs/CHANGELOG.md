@@ -1,3 +1,9 @@
+# Pick the color with Recolor Gem
+
+- Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.
+- A line made by the new color clears right away, as it already did for cards that repaint gems.
+- Choosing the same gem again, Escape or Cancel closes the colors without using the charge.
+
 # A painted village
 
 - The Wilds, the Far Wilds and the Village are painted in the same dark fantasy style as the monsters. Every place and building keeps its spot, colors and shape.

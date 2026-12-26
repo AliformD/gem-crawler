@@ -25,6 +25,15 @@ function announceTile(){
 }
 boardElement.onfocus=announceTile;
 boardElement.onkeydown=event=>{
+  if(event.target.closest('.color-picker')){
+    // Escape closes the picker, not the fight. Other keys work its buttons.
+    if(event.key!=='Escape')return;
+    event.preventDefault();event.stopPropagation();
+    boardElement.focus({preventScroll:true});
+    baState.pick=null;
+    renderBoard();
+    return;
+  }
   const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
   if(delta){
     cursorRow=Math.max(0,Math.min(ROWS-1,cursorRow+delta[0]));
