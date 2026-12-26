@@ -1,0 +1,25 @@
+/* Pictures and looks for World 6. See docs/worlds.md for the line each picture needs. */
+[data-enemy=razor_raptor]{--face:url(foes/razor_raptor.webp)}
+[data-enemy=dome_basher]{--face:url(foes/dome_basher.webp)}
+[data-enemy=fern_longneck]{--face:url(foes/fern_longneck.webp)}
+[data-enemy=crested_spitter]{--face:url(foes/crested_spitter.webp)}
+[data-enemy=cliff_swooper]{--face:url(foes/cliff_swooper.webp)}
+[data-enemy=spikeplate]{--face:url(foes/spikeplate.webp)}
+[data-enemy=clubtail]{--face:url(foes/clubtail.webp)}
+[data-enemy=threehorn]{--face:url(foes/threehorn.webp)}
+[data-enemy=scytheclaw]{--face:url(foes/scytheclaw.webp)}
+[data-enemy=riverjaw]{--face:url(foes/riverjaw.webp)}
+[data-enemy=tyrant]{--face:url(foes/tyrant.webp)}
+[data-cave=world-6]{--art:url(caves/world-6.webp)}
+
+/* The shadow of the Tyrant's foot */
+.gem[data-cover=footprint] .gem-cover{
+  background:radial-gradient(circle,#1a050566 35%,#0b0203b8);
+  box-shadow:inset 0 0 0 2px #ff7a3c,0 0 8px #ff5a1c99;
+}
+/* A gem with venom on it */
+.gem[data-mark=spit] .gem-mark{
+  background:radial-gradient(circle at 25% 12%,#b6ff4a 0 14%,transparent 16%),radial-gradient(circle at 74% 20%,#8fe820 0 18%,transparent 20%),linear-gradient(#7ed321cc,transparent 42%);
+  box-shadow:inset 0 0 0 2px #9dff2e;
+  font-size:0;
+}
