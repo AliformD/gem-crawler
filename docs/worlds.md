@@ -12,7 +12,7 @@ Each world has its own files, so several people can work on different worlds wit
 | World | Theme | Boss now | Own enemies now |
 |---|---|---|---|
 | 1 | Classic, stays as it is | Dragon | 4 normal, 9 stronger |
-| 2 | Fire and volcano | Basalt King | Lantern Rat, Crag Troll |
+| 2 | Fire and volcano | Basalt King | 5 normal, 5 stronger |
 | 3 | Aquatic | Tide Queen | stronger: Mana Fish, Flood Wight |
 | 4 | Forest, elves and spirits | Briar Wyrm | stronger: Thorn Orc |
 | 5 | Ice | none | none |

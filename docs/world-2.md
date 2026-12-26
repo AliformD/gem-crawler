@@ -1,0 +1,28 @@
+# World 2: fire and volcano
+
+## Ideas and where they came from
+
+- Fire that costs you a little every turn until you remove it: [Burn in Slay the Spire](https://slaythespire.wiki.gg/wiki/Burn).
+- Myth: [the Cherufe](https://en.wikipedia.org/wiki/Cherufe), a creature of rock and magma from Chile, became the Magma Golem. The salamander, hell hound, phoenix, fire genie and fire giant are old folklore.
+- Animals: [real animals that live by volcanoes](https://a-z-animals.com/articles/six-remarkable-species-that-call-volcanoes-home/), such as iguanas that use the warm ash, and finches. Crabs live there too.
+
+## Rules
+
+A burning gem moves and matches as normal. It costs 2 health each enemy turn. New fires start after the old ones burn, so there is always one turn to clear them. At most 10 burn at once.
+
+The boss pours 11 squares of lava on the board each turn, from the bottom up. Every 3 squares cost 1 health a turn, and clearing a gem cools its square. Above row 5 it erupts: a hit for 60% of its attack and 4 stones.
+
+## Balance
+
+Test bots played World 2 alone with every hero. Only the "smart" bot was used.
+
+| Every upgrade at | Runs won, old World 2 | Runs won, now |
+|---|---|---|
+| Level 7 | 27% of 1,440 | 26% of 480 |
+| Level 13 | 66% of 1,440 | 77% of 480 |
+
+In 55 boss fights by bots with level 10 upgrades, lava erupted 39 times, most often on turn 6 or 7.
+
+## Pictures
+
+`tools/paint_foes_fire.py` makes the portraits with the sculpting tools in `tools/clay.py`. The map picture is the World 1 cave, mirrored and recolored to orange.
