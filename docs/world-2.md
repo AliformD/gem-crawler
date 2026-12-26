@@ -25,4 +25,4 @@ In 55 boss fights by bots with level 10 upgrades, lava erupted 39 times, most of
 
 ## Pictures
 
-`tools/paint_foes_fire.py` makes the portraits with the sculpting tools in `tools/clay.py`. The map picture is the World 1 cave, mirrored and recolored to orange.
+How the portraits are made is in [enemy-portraits.md](enemy-portraits.md). The map picture is the World 1 cave, mirrored and recolored to orange.

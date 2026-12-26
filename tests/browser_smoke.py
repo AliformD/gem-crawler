@@ -29,8 +29,8 @@ def openings(browser):
         return {own: classCards.every(card => CARDS[card.id].hero === key), cards: classCards.length,
             hand: hand.length, tiles: document.querySelectorAll('.hand-card').length,
             powers: document.querySelectorAll('.bp-btn').length, moves: movesLeft,
-            legal: hasLegalSwap(1) && !findMatches().length, face: getComputedStyle(
-                document.querySelector('#e-art')).backgroundImage.includes('enemies.webp')};
+            legal: hasLegalSwap(1) && !findMatches().length, face: getComputedStyle(document.querySelector('#e-art')).backgroundImage.includes(
+                hasOwnPicture(enemy) ? `foes/${enemy.id}.webp` : 'enemies.webp')};
     })""")
     page.close()
     assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=1, moves=3, legal=True, face=True)] * 6, states

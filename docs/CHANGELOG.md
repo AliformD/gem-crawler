@@ -1,3 +1,15 @@
+# Monsters and maps that match
+
+- Every enemy outside the first 16 has a new painted portrait in the same style as the originals. The 25 newest enemies have their own pictures too.
+- The map pictures of Worlds 6 and 7 are now crystal caves in the style of the others.
+- The boss picture on the map no longer covers the campfires below it.
+
+# More enemies, and roads that differ
+
+- Every world now has at least eight normal and five stronger enemies of its own. 25 are new, each with its own trick.
+- The map spreads them out. A fork never offers the same enemy twice if it can be helped, and one road rarely repeats an enemy.
+- The same run code gives a different map than before this change.
+
 # New faces for the village
 
 - All 20 villagers have a new painted face that matches the monsters. Each name keeps its own face, also in villages that were saved before.

@@ -33,9 +33,9 @@ function fight(id){
 
 test('World 4 has its own foes and borrows none',()=>{
   const run=fight('marsh_wisp');
-  assert.equal(run("foesFor(4,'basic').length+':'+foesFor(4,'strong').length"),'5:5');
+  assert.equal(run("foesFor(4,'basic').length+':'+foesFor(4,'strong').length"),'8:5');
   assert.equal(run("foesFor(4,'strong').every(foe=>CARDS[RARE_CARDS[foe.id]].from===foe.id&&ITEMS[FAVORITE_LOOT[foe.id]])"),true);
-  assert.equal(run("allFoes().filter(foe=>WORLDS[4].basic.concat(WORLDS[4].strong,WORLDS[4].boss).includes(foe)).every(hasOwnPicture)"),true);
+  assert.equal(run("allFoes().filter(foe=>WORLDS[4].basic.concat(WORLDS[4].strong,WORLDS[4].boss).includes(foe)).every(foe=>foe.portrait||hasOwnPicture(foe))"),true);
 });
 
 test('the wisp light moves each turn and burns the wisp when it is caught',async()=>{

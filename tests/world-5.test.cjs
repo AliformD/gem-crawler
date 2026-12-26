@@ -43,7 +43,7 @@ const meet=id=>{
 test('World 5 fields only its own foes and boss, each with a rare card for the strong ones',()=>{
   const run=fight();
   assert.equal(run('bossForWorld(5).id'),'yeti');
-  assert.equal(run("foesFor(5,'basic').length+foesFor(5,'strong').length"),10);
+  assert.equal(run("foesFor(5,'basic').length+foesFor(5,'strong').length"),13);
   assert.ok(run("WORLDS[5].strong.every(foe=>CARDS[foe.card].from===foe.id&&CARDS[foe.card].rarity===4)"));
   assert.ok(run("Object.values(CARDS).filter(card=>card.boss==='yeti').length>=2"));
 });
@@ -135,7 +135,11 @@ test('the bear rears up after a hit, the mammoth rages when hurt and the golem b
   const mammoth=meet('mammoth');
   assert.equal(mammoth('enemy.hp=450;enemy.attack(100)'),130);
   const golem=meet('ice_golem');
-  assert.deepEqual([1,2,3,4,5].map(()=>golem('enemy.onTurn();frozenSquares()')),[0,9,9,9,14]);
+  assert.deepEqual([1,2,3,4].map(()=>golem('enemy.onTurn();frozenSquares()')),[0,9,9,9]);
+  // The next breath is random and may land on frozen gems, so clear the ice first.
+  assert.equal(golem('squares={};enemy.onTurn();frozenSquares()'),9);
+  // Two blocks side by side would be 18, but the board never holds more than 14.
+  assert.equal(golem('squares={};freeze(blockCells(1,1,3));freeze(blockCells(8,8,3));frozenSquares()'),14);
 });
 
 test('every new card works in a fight',async()=>{

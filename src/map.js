@@ -101,7 +101,47 @@ function generateMap(){
   let nodes;
   do nodes=drawMap();
   while(!everyStartHasFire(nodes));
+  placeFoes(nodes);
   mapData={nodes};
+}
+
+// ── WHO STANDS WHERE ─────────────────────────────────
+// Two fights of one kind should not have the same foe when a player can meet
+// both, or has to choose between them. This says how bad it would be.
+const SAME_ROAD=4;       // on one road, and more when they are close together
+const SAME_CHOICE=12;    // side by side at a fork
+const SAME_AREA=3;       // near each other on the map
+const SAME_MAP=.3;       // anywhere, so every foe gets its turn
+function clash(a,b,roads,forks){
+  const [low,high]=a.layer<b.layer?[a,b]:[b,a];
+  const rows=high.layer-low.layer;
+  return SAME_MAP+
+    (roads[low.id].has(high.id)?SAME_ROAD*(1+3/rows):0)+
+    (forks.has(low.id+','+high.id)||forks.has(high.id+','+low.id)?SAME_CHOICE:0)+
+    (rows<=1&&Math.abs(a.slot-b.slot)<=2?SAME_AREA:0);
+}
+// Gives every fight a foe, then goes over the map again to trade the ones that clash.
+function placeFoes(nodes){
+  const roads=[];   // by square: every square that can still be reached from it
+  for(const node of nodes.slice().reverse())roads[node.id]=new Set(node.edges.flatMap(id=>[id,...roads[id]]));
+  const forks=new Set();
+  const choices=[nodes.filter(node=>!node.layer).map(node=>node.id),...nodes.map(node=>node.edges)];
+  for(const ids of choices)for(const one of ids)for(const other of ids)if(one<other)forks.add(one+','+other);
+  // Show the actual opponent and stats before committing to a path.
+  for(const type of ['basic','elite']){
+    const fights=nodes.filter(node=>node.type===type);
+    const pool=encounterPool(type);
+    const clashes=fights.map(node=>fights.filter(other=>other!==node).map(other=>[other,clash(node,other,roads,forks)]));
+    for(let round=0;round<4;round++)fights.forEach((node,index)=>{
+      const cost=new Map(pool.map(foe=>[foe,0]));
+      for(const [other,amount] of clashes[index])if(other.foe)cost.set(other.foe,cost.get(other.foe)+amount);
+      const least=Math.min(...cost.values());
+      node.foe=pickOne(pool.filter(foe=>cost.get(foe)-least<1e-9));
+    });
+  }
+  const boss=nodes.at(-1);
+  boss.foe=bossForWorld(world);
+  for(const node of nodes)if(node.foe)node.enemyId=node.foe.id;
 }
 
 function drawMap(){
@@ -109,11 +149,6 @@ function drawMap(){
   const fires=[];   // by square: the most campfires on any road up to and including it
   function addNode(type,layer,slot){
     const node={id:nodes.length,type,layer,slot,edges:[],completed:false};
-    // Show the actual opponent and stats before committing to a path.
-    if(type==='basic'||type==='elite'||type==='boss'){
-      node.foe=type==='boss'?bossForWorld(world):pickOne(encounterPool(type));
-      node.enemyId=node.foe.id;
-    }
     nodes.push(node);
     return node;
   }
@@ -188,15 +223,15 @@ function svgPart(name,attributes){
 }
 
 // The map climbs from the bottom row to the boss at the top.
-const MAP_SIZE={width:440,step:78,edge:62};
-const MAP_HEIGHT=2*MAP_SIZE.edge+BOSS_ROW*MAP_SIZE.step;
+const MAP_SIZE={width:440,step:78,edge:62,bossGap:26};   // bossGap keeps the big boss picture off the last row
+const MAP_HEIGHT=2*MAP_SIZE.edge+MAP_SIZE.bossGap+BOSS_ROW*MAP_SIZE.step;
 function nodePosition(node){
-  const {width,step,edge}=MAP_SIZE;
+  const {width,step,edge,bossGap}=MAP_SIZE;
   // Shift rows and columns a little so the paths look less like a grid.
   const wobble=node.type==='boss'?0:((node.layer*7+node.slot*5)%5-2)*6;
   return {
     x:edge+node.slot*(width-2*edge)/(MAP_COLUMNS-1)+wobble,
-    y:edge+(BOSS_ROW-node.layer)*step
+    y:edge+(BOSS_ROW-node.layer)*step+(node.type==='boss'?0:bossGap)
   };
 }
 

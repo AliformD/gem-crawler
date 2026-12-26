@@ -26,6 +26,7 @@ function game(hero='warlord'){
     sleep=async()=>{};
     profile.unlocked=Object.keys(CLASSES);
     startGame('${hero}',1,'7KQ3XC');travelToNode(reachableNodes()[0].id);
+    spawnEnemy('basic',0,'cave_rat');
     player={...player,hp:10,maxHp:9999,mp:0,maxMp:999,gold:0,xp:0,xpNext:99999,level:1};
     enemy.hp=enemy.maxHp=99999;
     // Nothing falls into a match: the rest of the board is stone.

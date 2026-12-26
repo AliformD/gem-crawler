@@ -3,6 +3,7 @@
 // See docs/worlds.md for everything a world can hold.
 // The Minotaur stumbles once it loses this share of its health between two attacks.
 const CHARGE_SHARE=.2;
+const TRAP_LIMIT=6;
 
 addWorld(1,{
   name:'Ember Hollow',
@@ -19,7 +20,52 @@ addWorld(1,{
     {id:'skel_war',    name:'Skeleton Warrior',  art:'💀',type:'Basic',  maxHp:160, atk:55, turns:2,gold:5, xp:6,
      hardBones:true,tip:'Hard bones: red groups of 3 deal half damage. Bigger groups hit in full.'},
     {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8,
-     regrow:.05,tip:'Heals 5% every turn. A red group of 4 or more stops the healing that turn.'}
+     regrow:.05,tip:'Heals 5% every turn. A red group of 4 or more stops the healing that turn.'},
+    {id:'cave_spider', name:'Cave Spider',       art:'🕷️',type:'Basic',  maxHp:125, atk:56, turns:2,gold:4, xp:6,
+     tip:'A bite that takes health wraps you in web: 1 move fewer on your next turn. Block the bite to stay free.',
+     onHit(){this.caught=true;},
+     onYourTurn(){
+       this.stuck=this.caught;
+       this.caught=false;
+       if(!this.stuck)return;
+       movesLeft--;
+       addLog(`🕸️ You are stuck in the web. ${movesLeft} moves this turn.`,'warn');
+     },
+     status(){return this.stuck?'Stuck in its web: 1 move fewer this turn':'';}},
+    {id:'kobold',      name:'Kobold Trapper',    art:'🪤',type:'Basic',  maxHp:120, atk:54, turns:2,gold:5, xp:6,sprung:0,
+     tip:'Hides traps on the board. Clearing the gem on a trap hurts you, so work around them.',
+     onStart(){this.setTraps(3);},
+     onTurn(){
+       this.sprung=0;
+       this.setTraps(1);
+     },
+     setTraps(count){
+       const free=TRAP_LIMIT-Object.keys(squares).length;
+       coverSquares('trap',randomCells(Math.min(count,free),(tile,r,c)=>MATCH_COLORS.includes(tile)&&!squares[`${r},${c}`]));
+     },
+     onClear(){
+       if(!this.sprung)return;
+       hurtPlayer(Math.round(this.sprung*this.atk*.12),`🪤 ${this.sprung>1?this.sprung+' traps snap':'A trap snaps'} shut!`);
+       this.sprung=0;
+     }},
+    {id:'jelly_cube',  name:'Jelly Cube',        art:'🟩',type:'Basic',  maxHp:200, atk:44, turns:3,gold:6, xp:8,
+     tip:'Soaks up most of the first hit you land each turn. Start with a small one.',
+     hurt(damage){
+       if(this.soaked)return damage;
+       this.soaked=true;
+       return damage*.25;
+     },
+     onTurn(){this.soaked=false;},
+     status(){return this.soaked?'Soaked: takes full damage':'Soaks up most of the next hit';}},
+    {id:'gnoll',       name:'Gnoll Raider',      art:'🐺',type:'Basic',  maxHp:150, atk:50, turns:2,gold:5, xp:7,riled:0,
+     tip:'Each move without a red gem makes it hit 12% harder. Clear red to calm it down.',
+     attack(damage){return damage*(1+.12*this.riled);},
+     onClear({tally}){if(tally.R)this.red=true;},
+     onMove(){
+       this.riled=this.red?0:Math.min(6,this.riled+1);
+       this.red=false;
+     },
+     status(){return this.riled?`Attack +${this.riled*12}%`:'';}}
   ],
   strong:[
     {id:'goblin',   name:'Goblin Scout',    art:'👹',type:'Standard', maxHp:300, atk:68,  turns:2,gold:9,  xp:12,
@@ -83,5 +129,6 @@ addWorld(1,{
     bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:13,v:[20,25,31,38],kind:'attack',
       text:v=>`Deal ${cardDamage(v)} damage. The enemy hits 40% weaker for 2 turns.`,play:v=>{deal(v);weakenEnemy(2);}}
   },
+  covers:{trap:{icon:'<b>🪤</b>',cleared(){enemy.sprung++;}}},
   icons:{open_chest:'mimic-chest',bull_rush:'minotaur'}
 });

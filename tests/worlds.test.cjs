@@ -89,6 +89,30 @@ test('campfires show up in the middle of the map, but never too many on one road
   assert.ok(middle/early>.7,'most of them are in the middle rows');
 });
 
+test('roads differ in the foes they hold, and a choice never shows the same foe twice',()=>{
+  const {run}=expedition();
+  let fights=0,repeats=0,forks=0,twins=0;
+  for(let count=0;count<240;count++){
+    run(`world=${count%8+1};generateMap()`);
+    const nodes=nodesOf(run);
+    assert.equal(new Set(nodes.filter(n=>n.type==='basic').map(n=>n.enemyId)).size,8);
+    for(const ids of [nodes.filter(n=>!n.layer).map(n=>n.id),...nodes.map(n=>n.edges)]){
+      const foes=ids.map(id=>nodes[id].enemyId).filter(Boolean);
+      if(foes.length<2)continue;
+      forks++;
+      if(new Set(foes).size<foes.length)twins++;
+    }
+    for(let node=nodes[0],met=new Set();node.type!=='boss';node=nodes[node.edges[count%node.edges.length]]){
+      if(!node.enemyId)continue;
+      fights++;
+      if(met.has(node.enemyId))repeats++;
+      met.add(node.enemyId);
+    }
+  }
+  assert.ok(twins/forks<.01,`${twins} of ${forks}`);
+  assert.ok(repeats/fights<.2,`${repeats} of ${fights}`);
+});
+
 test('later worlds and later rows are tougher, and four bosses take turns',()=>{
   const {run}=expedition();
   assert.equal(run('new Set([1,2,3,4].map(n=>bossForWorld(n).id)).size'),4);

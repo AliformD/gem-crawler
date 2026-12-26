@@ -10,6 +10,9 @@
 [data-enemy=siren]{--face:url(foes/siren.webp)}
 [data-enemy=reef_shark]{--face:url(foes/reef_shark.webp)}
 [data-enemy=tide_queen]{--face:url(foes/tide_queen.webp)}
+[data-enemy=rusty_diver]{--face:url(foes/rusty_diver.webp)}
+[data-enemy=giant_clam]{--face:url(foes/giant_clam.webp)}
+[data-enemy=swordfish]{--face:url(foes/swordfish.webp)}
 
 /* A small ring of poison threads around a stung gem. */
 .gem[data-mark=sea_stinger] .gem-mark{
@@ -34,4 +37,10 @@
 .gem[data-cover=sea_tide] .gem-cover{
   inset:-4px;border-radius:0;
   background:#1c86f05c
+}
+
+/* The chain of an anchor runs down the whole column. */
+.gem[data-cover=sea_anchor] .gem-cover{
+  inset:-4px 0;border-radius:0;border-inline:3px solid #b98a3c;
+  background:repeating-linear-gradient(#0000 0 9px,#d9a94c66 9px 13px),#06213866;
 }

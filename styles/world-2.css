@@ -10,6 +10,9 @@
 [data-enemy=fire_genie]{--face:url(foes/fire_genie.webp)}
 [data-enemy=forge_giant]{--face:url(foes/forge_giant.webp)}
 [data-enemy=basalt_king]{--face:url(foes/basalt_king.webp)}
+[data-enemy=fire_ants]{--face:url(foes/fire_ants.webp)}
+[data-enemy=cinder_monkey]{--face:url(foes/cinder_monkey.webp)}
+[data-enemy=steam_toad]{--face:url(foes/steam_toad.webp)}
 [data-cave=world-2]{--art:url(caves/world-2.webp)}
 
 /* A burning gem: flames lick up from below and its edge glows. */
@@ -30,3 +33,5 @@
   box-shadow:inset 0 -5px 8px #ffb02c99,inset 0 0 0 1px #ff6a1480;
 }
 .low-graphics .gem-mark,.reduce-motion .gem-mark{animation:none}
+
+.gem[data-special=hot_coal]{background:radial-gradient(circle at 45% 40%,#ffb43c,#b5300c 48%,#1d0f0d 78%);border-color:#ff8a2c;box-shadow:0 0 12px #ff6a14b0}
