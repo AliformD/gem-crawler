@@ -44,6 +44,11 @@ const ART={
   // Cards from bosses
   dragon_breath:'dragon-breath',golden_scales:'scale-mail',crashing_tide:'wave-strike',coral_armor:'coral',
   stone_throne:'throne-king',kings_wrath:'sharp-crown',wyrm_fang:'bestial-fangs',bramble_cage:'thorny-tentacle',
+  // Active effects, see fight-states.js
+  st_frenzy:'enrage',st_triple:'star-formation',st_reach:'move',st_poison:'poison-bottle',st_drained:'droplets',st_stuck:'spider-web',st_waiting:'hourglass',
+  st_weak:'broken-heart',st_strong:'mighty-force',st_armored:'checked-shield',st_cracked:'cracked-shield',st_charging:'lightning-arc',st_countdown:'sands-of-time',
+  st_healing:'healing',st_faded:'cloak-dagger',st_angry:'enrage',st_sack:'swap-bag',st_watching:'evil-eyes',st_burning:'burning-embers',
+  st_frozen:'frozen-block',st_rising:'big-wave',st_swarm:'monster-grasp',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',

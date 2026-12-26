@@ -114,8 +114,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .e-intent{text-align:center;font-size:.88rem;color:#e87070;margin-bottom:6px}
 .enemy-incoming{animation:incomingPulse .7s ease-in-out infinite alternate;border-color:rgba(232,69,69,.5)!important}
 @keyframes incomingPulse{from{box-shadow:0 0 0 rgba(232,69,69,0)}to{box-shadow:0 0 18px 4px rgba(232,69,69,.4)}}
-.poison-badge{display:inline-block;background:rgba(180,60,180,.18);border:1px solid rgba(176,110,243,.3);
-  border-radius:5px;padding:2px 6px;font-size:.65rem;color:#c080ff;margin-top:3px}
 /* Mage shield bar */
 .mage-shield-wrap{display:none;margin-top:4px}.mage-shield-wrap.on{display:block}
 .mage-color-dot{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}
@@ -126,7 +124,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
   border:1px solid var(--border);color:#bac3e2;margin-bottom:7px;display:inline-block}
 .stat-row{display:flex;justify-content:space-between;font-size:.85rem;color:#abb8d6;margin-bottom:3px}
 .stat-val{color:#c0c8e8;font-weight:600}
-.passive-hint{font-size:.8rem;color:#abb8d6;margin-top:5px;font-style:italic;line-height:1.4}
 
 /* RELICS */
 .relics{display:flex;flex-wrap:wrap;gap:4px}
@@ -418,7 +415,6 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
   .cc-name{font-size:.8rem;letter-spacing:.05em}
   .cc-desc,.cc-passive{font-size:.78rem}
   .cc-passive{padding:5px}
-  .passive-hint{line-height:1.2}
   .combo-disp{margin:0}
 }
 @media(prefers-reduced-motion:reduce){

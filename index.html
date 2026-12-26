@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/effects.css">
 <link rel="stylesheet" href="styles/foe-effects.css">
 <link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/fight-states.css">
 <link rel="stylesheet" href="styles/worlds.css">
 <link rel="stylesheet" href="styles/talents.css">
 <link rel="stylesheet" href="styles/classes.css">
@@ -165,7 +166,6 @@
         <div class="e-type-badge" id="e-type">Standard</div>
         <p class="e-tip" id="e-tip"></p>
         <div class="e-intent" id="e-intent">⚔️ Attacks in <span id="e-timer" style="color:#e84545;font-weight:700">2</span></div>
-        <div id="e-poison-disp" style="display:none"><div class="poison-badge">☠️ Poison: <span id="e-poison-dmg">0</span> damage each turn</div></div>
         <div class="bar-row"><span>HP</span><span id="e-hp-v">30/30</span></div>
         <div class="bar-track"><div class="bar-fill bf-ehp" id="e-hp-bar" style="width:100%"></div></div>
         <!-- enemy shield (armored) -->
@@ -178,8 +178,7 @@
           <div class="bar-row"><span id="mage-sh-lbl">🔵 Color Shield</span><span id="mage-sh-v">0/20</span></div>
           <div class="bar-track"><div class="bar-fill bf-shield" id="mage-sh-bar" style="width:0%"></div></div>
         </div>
-        <!-- sentinel heal warning -->
-        <div id="colossus-warn" style="display:none;font-size:.65rem;color:#f5c842;text-align:center;margin-top:3px;font-style:italic"></div>
+        <div class="states" id="foe-states" role="group" aria-label="Effects on the enemy"></div>
       </div>
       <div class="card">
         <div class="card-title">Hero</div>
@@ -194,9 +193,7 @@
         <div class="bar-track"><div class="bar-fill bf-mp" id="p-mp-bar" style="width:0%"></div></div>
         <div class="bar-row"><span>XP</span><span id="p-xp-v">0/20</span></div>
         <div class="bar-track"><div class="bar-fill bf-xp" id="p-xp-bar" style="width:0%"></div></div>
-        <div id="p-passive" class="passive-hint"></div>
-        <!-- player debuffs -->
-        <div id="p-debuffs" style="margin-top:4px;display:flex;flex-direction:column;gap:2px"></div>
+        <div class="states" id="hero-states" role="group" aria-label="Effects on you"></div>
       </div>
       <div class="card">
         <div class="card-title">Relics</div>
@@ -235,7 +232,6 @@
       <div class="card">
         <div class="card-title">Board Powers <span>Match gems to charge</span></div>
         <div id="bp-list"></div>
-        <div id="in-play" aria-label="Active cards and items"></div>
         <div id="bag" class="bag"></div>
       </div>
       <div class="card log-card">
@@ -471,6 +467,7 @@
 <script src="src/run.js"></script>
 <script src="src/enemies.js"></script>
 <script src="src/board-generation.js"></script>
+<script src="src/fight-states.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/upgrades-screen.js"></script>
 <script src="src/board-input.js"></script>

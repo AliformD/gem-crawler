@@ -124,7 +124,6 @@
 .bf-php{background:linear-gradient(90deg,#00876c,#59f4ae)}
 .bf-mp{background:linear-gradient(90deg,#2254ca,#60cbff)}
 .bf-xp{background:linear-gradient(90deg,#713cba,#d393ff)}
-.passive-hint{font:normal 12px/1.45 system-ui;color:#c2cee5}
 .relics:empty::before{content:"No relics yet";color:#acb9d2;font-size:12px}
 
 #screen-game :is(.ab-btn,.bp-btn){display:flex;align-items:center;font:600 13px/1.25 system-ui;
@@ -179,7 +178,6 @@
   #screen-game .class-badge{margin-bottom:5px}
   #screen-game .bar-row{font-size:11px;margin-bottom:2px}
   #screen-game .bar-track{height:8px;margin-bottom:5px}
-  #screen-game .passive-hint{font-size:11px}
   #screen-game .turn-row{padding:4px 7px;min-height:44px;gap:6px}
   .turn-row .turn-badge{font-size:10px;padding:4px 6px}
   #combo-disp{padding:4px 7px;font-size:9px}

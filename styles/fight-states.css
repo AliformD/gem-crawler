@@ -1,0 +1,53 @@
+/* Active effects of the hero and the enemy, from src/fight-states.js. */
+.states{display:flex;flex-wrap:wrap;gap:6px}
+.states:not(:empty){margin-top:10px}
+.state{
+  --tone:#ffd36b;position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:3px 8px 3px 3px;
+  border-radius:21px 9px 9px 21px;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 24%,#0c1226),#0c1226 85%);cursor:help;
+}
+.state:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.state i{
+  flex:none;width:36px;height:36px;display:grid;place-items:center;font-size:22px;font-style:normal;border-radius:50%;
+  border:2px solid var(--tone);color:color-mix(in srgb,var(--tone) 45%,#fff);
+  background:radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--tone) 50%,#141a33),#090d1d 85%);
+}
+.state span{display:grid;line-height:1.25}
+.state strong{font:600 13px/1.25 system-ui;color:#fff}
+.state small{font:500 12px/1.25 system-ui;color:color-mix(in srgb,var(--tone) 55%,#fff)}
+.state small:empty{display:none}
+.state b{display:none}
+
+/* Harmful things have eight sides, so color is not the only sign. */
+.state[data-tone=bad]{--tone:#ff6257}
+.state[data-tone=foe]{--tone:#ff9a62}
+.state:is([data-tone=bad],[data-tone=foe]){border-radius:9px}
+.state:is([data-tone=bad],[data-tone=foe]) i{border:0;border-radius:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+  background:radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--tone) 65%,#141a33),#2a0d12 85%)}
+.state[data-tone=calm]{--tone:#8fa0c8;background:none}
+.state[data-tone=calm] i{border-color:#5a6a92;color:#c5cfe8}
+.state[data-item]{--tone:var(--fill)}
+.state[data-tone=good].loud{box-shadow:0 0 0 1px var(--tone),0 0 12px color-mix(in srgb,var(--tone) 55%,transparent)}
+.state[data-state=frenzy].loud{--tone:#ff5a4a}
+
+/* Many effects: small pictures with a number. The words are in the tip. */
+.many .state:not(.loud){width:40px;height:40px;min-height:0;padding:2px;background:none}
+.many .state:not(.loud) span{display:none}
+.many .state:not(.loud) b:not(:empty){
+  display:block;position:absolute;right:-3px;bottom:-4px;min-width:18px;padding:0 4px;border-radius:9px;text-align:center;
+  font:700 12px/18px system-ui;color:#fff;background:#0a0e1e;box-shadow:0 0 0 1.5px var(--tone);
+}
+.state.arrives{animation:state-arrives .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes state-arrives{from{transform:scale(.4);opacity:0;filter:brightness(2.4)}}
+
+#board[data-frenzy] .gem[data-t=R]:not(.sel){outline:2px solid #ff8d6b;outline-offset:-1px;border-radius:18%;box-shadow:0 0 7px 1px #ff4a2e90}
+
+@media(max-width:700px){
+  .states{gap:5px}
+  .states:not(:empty){margin-top:7px;clear:both}
+  .state{min-height:34px;gap:6px;padding:2px 5px 2px 2px}
+  .state i{width:30px;height:30px;font-size:18px}
+  .state strong,.state small{font-size:12px}
+  .many .state:not(.loud){width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){.state.arrives{animation:none}}
+html.reduce-motion .state.arrives{animation:none}

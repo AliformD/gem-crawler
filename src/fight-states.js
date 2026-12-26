@@ -1,0 +1,156 @@
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  ACTIVE EFFECTS
+// ═══════════════════════════════════════════════════════
+// Everything that lasts is shown in one of two places: #hero-states under the
+// hero's bars and #foe-states under the enemy's. heroStates() and foeStates()
+// only look at the fight. They return a list of:
+//   id     unique in its list
+//   art    a drawing from art.js
+//   name   a word or two
+//   left   how long it lasts, or what it still needs
+//   badge  a very short number for the small version
+//   tip    what it does, for hovering or holding
+//   tone   'good' or 'bad' for the player, 'calm' while it is not working yet
+//   loud   always shows its words, even when there are many effects
+const turnsText=turns=>turns===1?'1 turn':`${turns} turns`;
+
+// What every hero can always do, or is saving up for.
+function heroHabit(){
+  if(classKey==='warlord'){
+    const need=skillsTaken.has('w_frenzy2')?3:4,missing=need-frenzyCount%need;
+    const ready=frenzyReady||missing===1;
+    return {id:'frenzy',art:'st_frenzy',name:'Frenzy',badge:ready?'×3':missing,tone:ready?'good':'calm',loud:ready,
+      left:ready?'Next red match: ×3':`${missing} more red matches`,
+      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} triple damage.`};
+  }
+  if(classKey==='arcanist')return {id:'triple',art:'st_triple',name:'Triple Cast',badge:tripleReady?'×3':3-manaFullTurns,
+    tone:tripleReady?'good':'calm',loud:tripleReady,
+    left:tripleReady?`Next card: ×${skillsTaken.has('a_quadcast')?4:3}`:`Full mana: ${turnsText(3-manaFullTurns)} more`,
+    tip:`Hold full mana for 3 turns and your next card that costs mana plays ${skillsTaken.has('a_quadcast')?4:3} times.`};
+  if(classKey==='wildcard'){
+    const range=getSwapRange(),need=skillsTaken.has('wc_comboless')?1:2;
+    return {id:'reach',art:'st_reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
+      left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away.`};
+  }
+  if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'bribe',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
+    tip:'A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once per attack.'};
+  if(classKey==='sentinel'){
+    const hit=skillsTaken.has('s_briar')?6:3;
+    return {id:'briar',art:'sentinel',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
+      tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield.`};
+  }
+  const hit=skillsTaken.has('t_blueatkbonus')?4:2;
+  return {id:'smite',art:'templar',name:'Holy Light',badge:hit,tone:'calm',left:`Blue gems: ${hit} damage`,tip:`Each blue gem deals ${hit} damage.`};
+}
+
+// These cards work on the enemy, so they stand beside the enemy.
+const ON_FOE=['venom','marked','hex','radiance'];
+function cardState(id){
+  const {value,turns,ready}=lasting[id],info=CARDS[id];
+  const left=turns?turnsText(turns):id==='bomb_walk'&&!ready?'next turn':'until used';
+  return {id,art:id,icon:info.icon,name:info.name,badge:turns||'',left,tone:'good',tip:info.text(value)};
+}
+
+function heroStates(){
+  const list=[heroHabit()];
+  if(playerPoison>0)list.push({id:'poison',art:'st_poison',name:'Poisoned',badge:playerPoison,left:`-${playerPoison} health a turn`,tone:'bad',loud:true,
+    tip:`You lose ${playerPoison} health after every enemy turn.`});
+  if(manaDrainTurns>0)list.push({id:'drained',art:'st_drained',name:'No Mana',badge:manaDrainTurns,left:turnsText(manaDrainTurns),tone:'bad',loud:true,
+    tip:'Blue gems give you no mana.'});
+  for(const item of activeElixirs())
+    list.push({id:item.id,item:item.id,art:item.art||item.id,icon:item.icon,name:item.name,badge:item.color==='N'?'3':'×2',left:'next match',tone:'good',tip:item.desc()});
+  if(spellChainBonus)list.push({id:'chain',art:'a_chain',name:'Spell Chain',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
+  if(consumableBonuses.goldBoost)list.push({id:'greed',art:'egreed',name:'Greed',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more gold.'});
+  if(consumableBonuses.xpBoost)list.push({id:'tome',art:'etome',name:'Knowledge',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more XP.'});
+  for(const id in lasting)if(!ON_FOE.includes(id))list.push(cardState(id));
+  return list.filter(Boolean);
+}
+
+// The enemy's own line from status() is only words. This picks its drawing: the
+// first row with a word that is in the line.
+const STATUS_ART=[
+  ['faded',/fade/i],
+  ['frozen',/avalanche|frost/i],
+  ['charging',/charg|taking aim|raised|reared|gone off|goes off/i],
+  ['rising',/tide/i],
+  ['burning',/burn|lava|coal|boiling/i],
+  ['cracked',/full damage|more damage|cracked|broken|stumbl|dazed|spoiled|shaken|cooled/i],
+  ['armored',/less damage|half|third|at most|shell|armor|soaks|takes \d+%/i],
+  ['strong',/attack \+|harder|next hit \+|double attack|anger/i],
+  ['healing',/heal|\+\d+ hp/i],
+  ['stuck',/web|vine|root|anchor/i],
+  ['sack',/gold|sack|swallowed|holds|buried/i],
+  ['countdown',/turn/i],
+  ['swarm',/pack|swarm|masks|spores/i],
+];
+const statusArt=line=>'st_'+(STATUS_ART.find(([,words])=>words.test(line))?.[0]||'watching');
+// The drawing takes the place of an emoji at the start of the line.
+const withoutSign=line=>line.replace(/^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u,'');
+
+function foeStates(){
+  const list=[],line=enemy.status?.();
+  if(line)list.push({id:'status',art:statusArt(line),name:withoutSign(line),tone:'foe',loud:true,tip:foeTip(enemy)});
+  if(enemy.colossus){
+    const turns=Math.max(1,enemy.healThreshold-enemy.colossusNoHitTurns);
+    list.push({id:'heals',art:'st_healing',name:`Heals in ${turnsText(turns)}`,left:'Match 4 to stop it',tone:'foe',loud:true,
+      tip:'A group of 4 or more starts the count again.'});
+  }
+  if(enemy.berserkTriggered)list.push({id:'berserk',art:'st_angry',name:'Berserk',badge:`+${enemy.berserkBonus}`,left:`+${enemy.berserkBonus} attack`,tone:'foe',
+    tip:'It hits harder and more often for the rest of the fight.'});
+  const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
+  if(venom)list.push({id:'poison',art:'st_poison',name:'Poisoned',badge:venom,left:`-${venom} health a turn`,tone:'good',
+    tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
+  if(enemy.weakenTurns>0)list.push({id:'weak',art:'st_weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
+    tip:'The enemy hits 40% weaker.'});
+  if(enemy.delayed)list.push({id:'waiting',art:'st_waiting',name:'Waiting',badge:'+1',left:'1 extra turn',tone:'good',
+    tip:'Its next attack comes 1 turn later. Once per attack.'});
+  if(lasting.marked)list.push(cardState('marked'));
+  return list;
+}
+
+// ── DRAWING ──────────────────────────────────────────
+const FEW_STATES=3;   // up to this many, every effect shows its words
+function stateTile(){
+  const tile=document.createElement('div');
+  tile.tabIndex=0;   // so a keyboard and a controller can reach it
+  tile.setAttribute('role','img');
+  tile.innerHTML='<i></i><b></b><span><strong></strong><small></small></span>';
+  return tile;
+}
+// Tiles are kept and changed in place, so the highlight of a controller stays where
+// it is and only a new effect plays its entrance.
+function drawStates(tray,list){
+  const old=new Map([...tray.children].map(tile=>[tile.dataset.state,tile]));
+  tray.classList.toggle('many',list.length>FEW_STATES);
+  const tiles=list.map(state=>{
+    const tile=old.get(state.id)||stateTile();
+    const look=JSON.stringify(state);
+    if(tile.dataset.look===look)return tile;
+    const wasCalm=tile.dataset.tone==='calm';
+    tile.dataset.look=look;
+    tile.dataset.state=state.id;
+    tile.dataset.tone=state.tone;
+    if(state.item)tile.dataset.item=state.item;
+    tile.dataset.tip=`${state.name}|${[state.left&&state.left[0].toUpperCase()+state.left.slice(1)+'.',state.tip].filter(Boolean).join(' ')}`;
+    tile.setAttribute('aria-label',tile.dataset.tip.replace('|','. '));
+    const [face,badge,words]=tile.children;
+    face.innerHTML=art(state.art,state.icon);
+    badge.textContent=state.badge??'';
+    words.firstChild.textContent=state.name;
+    words.lastChild.textContent=state.left||'';
+    // The entrance plays for a new effect, and when a calm one starts to work.
+    tile.className='state'+(state.loud?' loud':'')+(!old.has(state.id)||wasCalm&&state.tone!=='calm'?' arrives':'');
+    return tile;
+  });
+  if(tiles.length===tray.children.length&&tiles.every((tile,index)=>tile===tray.children[index]))return;
+  for(const tile of tray.querySelectorAll('.state'))if(!tiles.includes(tile))tile.remove();
+  tiles.forEach((tile,index)=>{if(tray.children[index]!==tile)tray.insertBefore(tile,tray.children[index]||null);});
+}
+function renderStates(){
+  const mine=heroStates();
+  drawStates(document.getElementById('hero-states'),mine);
+  drawStates(document.getElementById('foe-states'),foeStates());
+  // Red gems glow while the next red match hits three times as hard.
+  document.getElementById('board').toggleAttribute('data-frenzy',mine.some(state=>state.id==='frenzy'&&state.loud));
+}
