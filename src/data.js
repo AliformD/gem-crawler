@@ -27,7 +27,7 @@ const BP_DATA={
   extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
   recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to any color you pick'},
   smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
-  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem, and maybe some around it, in one color'},
+  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem any color you pick, and maybe some gems around it'},
   delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
   rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
   // One per hero, learned from a level 9 talent. See HERO_GEMS.

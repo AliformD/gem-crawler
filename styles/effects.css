@@ -19,9 +19,10 @@ html.reduce-motion .clear-effects{display:none}
 .gem[data-charged].clearing{animation:clearPop .36s ease forwards}
 html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
 
-/* Recolor Gem: the chosen gem, and the colors to pick from beside it. */
+/* Recolor Gem and Inject Color: the chosen gem, and the colors to pick from beside it. */
 #board .recolor-target{outline:3px solid #fff;outline-offset:1px;border-radius:18%;z-index:4}
-.board:has(.color-picker)>.gem:not(.recolor-target){opacity:.6}
+.board:has(.color-picker)>.gem:not(.recolor-target,.inject-near){opacity:.6}
+#board .inject-near{outline:2px dashed #ffffffb0;outline-offset:-1px;border-radius:18%}
 .color-picker{position:absolute;z-index:10;display:flex;gap:2px;padding:6px;border-radius:12px;
   background:#141c33f7;border:1px solid #cb9d55;box-shadow:0 6px 20px #000c}
 .color-picker button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;

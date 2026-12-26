@@ -1,4 +1,4 @@
-"""Pick a color with Recolor Gem by mouse, touch and keyboard on the README server."""
+"""Pick a color with Recolor Gem and Inject Color by mouse, touch and keyboard on the README server."""
 import sys
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
@@ -56,7 +56,29 @@ def check(browser, width, height, mobile, shots):
     assert page.evaluate('bpCharges.recolor') < 5 and page.evaluate('player.gold') > gold
     assert page.evaluate('movesLeft') == moves
 
+    # Inject uses the same colors, for a hero whose color was once fixed.
+    page.evaluate("startGame('templar');travelToNode(0)")
+    page.evaluate(BOARD)
+    page.evaluate("bpCharges.inject=7;updateBPUI()")
+    press('#bp-inject')
+    for row, col in [(0, 0), (0, 11), (11, 0), (11, 11), (2, 5), (3, 5)]:
+        page.evaluate('([r,c])=>clickGem(r,c)', [row, col])
+        assert page.evaluate(inside), (width, row, col)
+    press('#cell-3-5')
+    expect(picker).to_have_count(0)
+    press('#cell-0-1')
+    expect(picker.locator('button')).to_have_count(6)
+    expect(page.locator('.inject-near')).to_have_count(5)
+    assert page.evaluate(inside)
+    if shots:
+        page.screenshot(path=f'{shots}/inject-{"phone" if mobile else "computer"}.png')
+    gold = page.evaluate('player.gold')
+    press('.color-picker button:has-text("Gold")')
+    page.wait_for_function('!resolving')
+    assert page.evaluate("player.gold") > gold and page.evaluate("baState.mode===null")
+
     if not mobile:
+        page.evaluate("startGame('arcanist');travelToNode(0)")
         page.evaluate(BOARD)
         press('#bp-recolor')
         page.evaluate('cursorRow=5;cursorCol=5')
@@ -74,7 +96,7 @@ def check(browser, width, height, mobile, shots):
         assert label and page.evaluate("baState.mode===null&&document.activeElement.id==='board'")
     assert not errors, errors
     page.close()
-    print(width, 'Recolor passed')
+    print(width, 'Recolor and Inject passed')
 
 
 with sync_playwright() as pw:

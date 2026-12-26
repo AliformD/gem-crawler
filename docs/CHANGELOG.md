@@ -1,3 +1,9 @@
+# Pick the color with Inject Color
+
+- Inject Color opens the same six colors as Recolor Gem, for every hero. It used to paint a random color, or always red for the Warlord and blue for the Templar.
+- The gems around it that may also change are outlined. Each still has an 11% chance.
+- A line it makes clears right away.
+
 # Pick the color with Recolor Gem
 
 - Recolor Gem opens all six colors beside the gem you choose, and you pick one. It used to move to the next color in a hidden order.
