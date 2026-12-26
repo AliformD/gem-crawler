@@ -134,7 +134,7 @@ addWorld(4,{
        if(this.path===undefined)return '';
        return `Charges in ${2-this.turnsAlive%2} turn${this.turnsAlive%2?'':'s'}. Clear ${this.toTrip} more in its row`;
      }},
-    {id:'mischief_pixie',name:'Mischief Pixie',art:'🧚',type:'Trickster',maxHp:170,atk:54,turns:2,gold:6,xp:8,portrait:'witch',
+    {id:'mischief_pixie',name:'Mischief Pixie',art:'🧚',type:'Trickster',maxHp:170,atk:54,turns:2,gold:6,xp:8,
      tip:'Every 2 turns two colors trade places on the whole board.',
      onStart(){this.pickColors();},
      pickColors(){this.trade=shuffle(['R','B','G','Y','P']).slice(0,2);},
@@ -148,11 +148,11 @@ addWorld(4,{
        this.pickColors();
      },
      status(){return `${this.turnsAlive%2?'Next turn':'In 2 turns'} ${this.trade.map(color=>COLOR_NAMES[color]).join(' and ')} trade places`;}},
-    {id:'bark_beetle',name:'Bark Beetle',art:'🪲',type:'Armored',maxHp:180,atk:50,turns:2,gold:6,xp:8,portrait:'petrifier',
+    {id:'bark_beetle',name:'Bark Beetle',art:'🪲',type:'Armored',maxHp:180,atk:50,turns:2,gold:6,xp:8,
      tip:'Its shell is so thick that one hit takes at most a seventh of its health. Many small hits work best.',
      hurt(damage){return Math.min(damage,share(BARK));},
      status(){return `One hit deals at most ${share(BARK)}`;}},
-    {id:'magpie',name:'Greedy Magpie',art:'🐦',type:'Beast',maxHp:155,atk:46,turns:2,gold:7,xp:8,portrait:'bat',
+    {id:'magpie',name:'Greedy Magpie',art:'🐦',type:'Beast',maxHp:155,atk:46,turns:2,gold:7,xp:8,
      tip:'Wants your cards. Each card in your hand makes it hit 12% harder.',
      attack(damage){return damage*(1+.12*hand.length);},
      status(){return hand.length?`${hand.length} card${hand.length>1?'s':''} in hand: attack +${hand.length*12}%`:'';}}

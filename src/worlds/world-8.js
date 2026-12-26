@@ -151,7 +151,7 @@ addWorld(8,{
        addLog(`🦟 ${this.name} scatters!`,'shape');
      },
      status(){return this.swarm?`Swarm: +${this.swarm*12}% attack`:'';}},
-    {id:'zero_tumbler',name:'Zero Tumbler',art:'🙃',maxHp:165,atk:52,turns:2,gold:11,xp:14,portrait:'slime',
+    {id:'zero_tumbler',name:'Zero Tumbler',art:'🙃',maxHp:165,atk:52,turns:2,gold:11,xp:14,
      tip:'Every 2 turns it flips the whole board upside down.',
      onTurn(){
        if(this.turnsAlive%2)return;
@@ -160,7 +160,7 @@ addWorld(8,{
        floatTxt('FLIP!','#9fd0ff');
      },
      status(){return this.turnsAlive%2?'Flips the board next turn':'Flips the board in 2 turns';}},
-    {id:'scout_probe',name:'Scout Probe',art:'🛰️',maxHp:155,atk:46,turns:2,gold:11,xp:14,portrait:'guardian',learned:0,
+    {id:'scout_probe',name:'Scout Probe',art:'🛰️',maxHp:155,atk:46,turns:2,gold:11,xp:14,learned:0,
      tip:'Studies you. Each card you play makes its next hit 15% harder.',
      onCard(){this.learned=Math.min(8,this.learned+1);},
      attack(damage){return damage*(1+.15*this.learned);},
@@ -225,7 +225,7 @@ addWorld(8,{
        renderHand();
      },
      status(){return this.taken.length?`Holds ${CARDS[this.taken[0].id].name}: deal ${Math.max(1,this.hp-this.owed)} damage`:'';}},
-    {id:'hour_eater',name:'Hour Eater',art:'⏳',type:'Timekeeper',maxHp:390,atk:74,turns:2,gold:32,xp:37,portrait:'mage',clock:HOURS,
+    {id:'hour_eater',name:'Hour Eater',art:'⏳',type:'Timekeeper',maxHp:390,atk:74,turns:2,gold:32,xp:37,clock:HOURS,
      tip:`Every ${HOURS} turns it turns back time and wins back half of the health it lost. A group of 5 or more stops the clock.`,
      onStart(){this.before=this.hp;},
      wins(){return Math.max(0,Math.round((this.before-this.hp)/2));},

@@ -10,6 +10,9 @@
 [data-enemy=dryad]{--face:url(foes/dryad.webp)}
 [data-enemy=fae_drake]{--face:url(foes/fae_drake.webp)}
 [data-enemy=briar_wyrm]{--face:url(foes/briar_wyrm.webp)}
+[data-enemy=mischief_pixie]{--face:url(foes/mischief_pixie.webp)}
+[data-enemy=bark_beetle]{--face:url(foes/bark_beetle.webp)}
+[data-enemy=magpie]{--face:url(foes/magpie.webp)}
 
 /* What grows on the squares. The pictures come from tools/paint_forest.py. */
 .gem:is([data-cover=vine],[data-cover=oak_root],[data-cover^=spore],[data-cover^=flower]) .gem-cover b{position:absolute;display:block;background:center/contain no-repeat;font-size:0}

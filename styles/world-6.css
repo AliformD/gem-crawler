@@ -10,6 +10,9 @@
 [data-enemy=scytheclaw]{--face:url(foes/scytheclaw.webp)}
 [data-enemy=riverjaw]{--face:url(foes/riverjaw.webp)}
 [data-enemy=tyrant]{--face:url(foes/tyrant.webp)}
+[data-enemy=nippers]{--face:url(foes/nippers.webp)}
+[data-enemy=nest_mother]{--face:url(foes/nest_mother.webp)}
+[data-enemy=sailback]{--face:url(foes/sailback.webp)}
 [data-cave=world-6]{--art:url(caves/world-6.webp)}
 
 /* The shadow of the Tyrant's foot */

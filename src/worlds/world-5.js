@@ -145,7 +145,7 @@ addWorld(5,{
         floatTxt('MELTED!','#ffb27a');
       },
       status(){return this.snow?`Attack +${this.snow*10}%`:'';}},
-    {id:'snow_hare',name:'Snow Hare',art:'🐇',maxHp:115,atk:42,turns:2,gold:4,xp:9,portrait:'cave_rat',stash:32,
+    {id:'snow_hare',name:'Snow Hare',art:'🐇',maxHp:115,atk:42,turns:2,gold:4,xp:9,stash:32,
       tip:'Runs off with a sack of gold and drops 4 of it every turn. Beat it fast to get what is left.',
       onTurn(){this.stash=Math.max(0,this.stash-4);},
       onDeath(){
@@ -155,13 +155,13 @@ addWorld(5,{
         return false;
       },
       status(){return this.stash?`Gold in its sack: ${this.stash}`:'Its sack is empty';}},
-    {id:'lemmings',name:'Lemming Rush',art:'🐹',maxHp:140,atk:56,turns:2,gold:8,xp:9,portrait:'cave_rat',
+    {id:'lemmings',name:'Lemming Rush',art:'🐹',maxHp:140,atk:56,turns:2,gold:8,xp:9,
       tip:'Every turn 2 columns drop one step. The lowest gem comes back on top.',
       onTurn(){
         const dropped=[1,2].map(dropColumn).filter(column=>column!==null);
         if(dropped.length)addLog(`🐹 The rush pushes down column ${dropped.map(column=>column+1).join(' and ')}.`,'warn');
       }},
-    {id:'musk_ox',name:'Musk Ox',art:'🐂',maxHp:195,atk:74,turns:3,gold:9,xp:11,portrait:'orc',
+    {id:'musk_ox',name:'Musk Ox',art:'🐂',maxHp:195,atk:74,turns:3,gold:9,xp:11,
       tip:'Hits very hard. If your shield stops the whole hit, it is dazed and takes 50% more damage until it attacks again.',
       hurt(damage){return this.dazed?damage*1.5:damage;},
       onAttack(damage){

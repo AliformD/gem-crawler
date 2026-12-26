@@ -2,7 +2,7 @@
 
 The 16 portraits in `styles/enemies.webp` set the look: Green Slime, Cave Rat, Skeleton Warrior, Forest Troll, Goblin Scout, Cave Bat, Stone Guardian, Skeleton Mage, Poison Lizard, Mana Fish, Orc Brute, Dark Witch, Stone Colossus, Vampire Lord, Stone Shaper and Dragon. They were painted together as one sheet and stay as they are.
 
-The other portraits were 3D models with a paint filter, which look like clay beside the originals. They are being replaced with sheets that an image maker paints, one sheet per world, with the original sheet attached as the style to match.
+The other portraits come from sheets that ChatGPT painted, one sheet per world, with the original sheet attached as the style to match. Don't mix in 3D renders: they look like clay beside these.
 
 - What each creature looks like: `tools/portrait-prompts.json`
 - The style rules and the layout of a sheet: `tools/portrait_sheets.py`

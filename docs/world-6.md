@@ -1,6 +1,6 @@
 # World 6: Thunder Valley
 
-Dinosaurs. Rules are in `src/worlds/world-6.js`, tests in `tests/world-6.test.cjs`. Pictures are made by `tools/paint_dinos.py` and the map by `tools/paint_cave_maps.py`. Change the script, not the picture.
+Dinosaurs. Rules are in `src/worlds/world-6.js`, tests in `tests/world-6.test.cjs`. The portraits are described in [enemy-portraits.md](enemy-portraits.md), and `tools/paint_cave_maps.py` makes the map picture.
 
 ## Where the ideas come from
 

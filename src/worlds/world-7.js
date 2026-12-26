@@ -82,7 +82,7 @@ addWorld(7,{
        addLog(`🐦‍⬛ The crows take 3 charge from each board power.`,'warn');
      },
      status(){return this.turnsAlive%2?'The crows come next turn':'';}},
-    {id:'spiteful_doll',name:'Spiteful Doll',art:'🪆',maxHp:155,atk:50,turns:2,gold:11,xp:14,portrait:'witch',pain:0,
+    {id:'spiteful_doll',name:'Spiteful Doll',art:'🪆',maxHp:155,atk:50,turns:2,gold:11,xp:14,pain:0,
      tip:'Gives your hits back. The more you hurt it in one turn, the more it hurts you, up to a third of a hit.',
      hurt(damage){
        this.pain+=damage;
@@ -95,7 +95,7 @@ addWorld(7,{
        if(spite)hurtPlayer(spite,`🪆 ${this.name} gives your pain back.`);
      },
      status(){return this.spite()?`Gives back ${this.spite()} damage this turn`:'';}},
-    {id:'manor_gargoyle',name:'Manor Gargoyle',art:'🗿',type:'Armored',maxHp:155,atk:52,turns:2,gold:12,xp:15,portrait:'colossus',cracks:0,
+    {id:'manor_gargoyle',name:'Manor Gargoyle',art:'🗿',type:'Armored',maxHp:155,atk:52,turns:2,gold:12,xp:15,cracks:0,
      tip:`Its stone skin lets through less than half of your damage. ${SKIN_CRACKS} groups of 4 or more break it for good.`,
      hurt(damage){return this.cracks<SKIN_CRACKS?damage*.45:damage*1.2;},
      onClear({groups}){
@@ -105,7 +105,7 @@ addWorld(7,{
        floatTxt('SKIN BROKEN!','#ffe28c');
      },
      status(){return this.cracks<SKIN_CRACKS?`Cracks in its skin: ${this.cracks} of ${SKIN_CRACKS}`:'Skin broken: takes 20% more damage';}},
-    {id:'grave_digger',name:'Grave Digger',art:'⚰️',maxHp:180,atk:48,turns:2,gold:12,xp:15,portrait:'skel_war',buried:null,
+    {id:'grave_digger',name:'Grave Digger',art:'⚰️',maxHp:180,atk:48,turns:2,gold:12,xp:15,buried:null,
      tip:'Buries the top card of your deck every turn and hits 8% harder for each one. A purple group digs them all up.',
      onStart(){this.buried=[];},
      onTurn(){

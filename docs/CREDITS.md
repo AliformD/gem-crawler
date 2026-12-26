@@ -20,4 +20,4 @@ The village boards and workers were made for this game with [tools/paint_village
 
 ## Enemy pictures
 
-The enemies outside the first picture sheet were made for this game with the `paint_*.py` scripts in [tools](../tools), using Blender.
+All enemy portraits were painted with ChatGPT for this game, see [enemy-portraits.md](enemy-portraits.md). The vines, roots, mushrooms and flowers on the board of World 4 come from [tools/paint_forest.py](../tools/paint_forest.py), using Blender.
