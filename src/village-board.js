@@ -15,7 +15,7 @@ const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'work
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
 const rewardChip=({kind,amount,color,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
 const rewardText=({kind,amount,color},foe)=>({card:foe&&RARE_CARDS[foe]?CARDS[RARE_CARDS[foe]].name:'a good card',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
-const rowsText=rows=>rows===1?'1 row':rows+' rows';
+const rowsText=steps=>{const rows=mapRows(steps);return rows===1?'1 row':rows+' rows';};
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
 const freeWorker=worker=>worker&&!worker.hurt&&!postOf(worker.id);
@@ -64,7 +64,7 @@ function spotHtml(post,layout,out=[]){
   const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
   const {risk}=post.plan||postPlan(post,post.crew.map(workerById));
   const danger=rules.tier&&!post.left?`<span class="chip danger">${art('hurt')}${Math.round(risk*100)}%</span>`:'';
-  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${post.stay}</span>`:'';
+  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${mapRows(post.stay)}</span>`:'';
   return `<button type="button" class="spot${post.rare?' rare':''}${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${camp().lands[post.slot]}"${rules.tier?` data-tier="${rules.tier}"`:''} style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
     <span class="medal">${spotArt(post)}${lock}${soon}${danger}</span><strong>${rules.name}</strong>
     <span class="chips">${chips}</span>${out.length?`<span class="crews">${seatsHtml(post,rules)}<span class="outs">${awayHtml(out)}</span></span>`:seatsHtml(post,rules)}${clockHtml(post)}</button>`;

@@ -3,9 +3,9 @@
 //  VILLAGE: WORKERS, JOBS AND BUILDINGS
 // ═══════════════════════════════════════════════════════
 // Workers are placed on spots, on the land around the village or on its
-// buildings. One row on the map is one step of time. The village belongs to the
-// save, not to the run. This file holds the rules. The drawings are in
-// village-art.js and the board itself is in village-board.js.
+// buildings. One row on the map is one step of time, or part of a step in an older
+// world. The village belongs to the save, not to the run. This file holds the rules.
+// The drawings are in village-art.js and the board itself is in village-board.js.
 const CAMP_COLORS={R:'red',G:'green',B:'blue',Y:'yellow',P:'purple'};
 const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'};
 const SKILLS={
@@ -374,6 +374,19 @@ function payOut({kind,amount,color},charm=0,foe=null,shardRate=runShardPay){
 }
 
 // ── TIME ─────────────────────────────────────────────
+// A strong hero runs through an old world two or three times as fast. So that this
+// doesn't speed up the village, every world back from the newest asks for one more
+// map row per step. Rows that are left over count in the next run.
+const rowsPerStep=()=>1+(campRunning()?worldsBack(gcMeta,world):0);
+// How many map rows it takes until this many steps are done.
+const mapRows=steps=>Math.max(1,steps*rowsPerStep()-(campRunning()?camp().passed||0:0));
+function passRow(){
+  const place=camp();
+  place.passed=(place.passed||0)+1;
+  if(place.passed<rowsPerStep())return [];
+  place.passed=0;
+  return campStep();
+}
 function finishPost(post,news){
   const place=camp(),rules=postRules(post);
   const crew=post.crew.map(workerById);
@@ -466,7 +479,7 @@ function recover(place,working,news){
     }
   }
 }
-// One step on the map. Returns what happened in the village.
+// One step of time. Returns what happened in the village.
 function campStep(){
   const place=camp(),news=[];
   const working=new Set();
@@ -562,7 +575,7 @@ function campArrive(){
   const row=mapData.nodes[currentNodeId].layer;
   if(row<=campRow)return;
   campRow=row;
-  const news=campStep();
+  const news=passRow();
   if(!news.length)return;
   campNews=news;
   for(const line of news)addLog('⛺ '+line,'sys');

@@ -214,10 +214,10 @@ function newestWorld(hero=gcMeta){
   return everythingOpen()?LAST_WORLD:Math.min(LAST_WORLD,hero.bestWorld+1);
 }
 
+const worldsBack=(hero,number)=>Math.max(0,Math.min(LAST_WORLD,hero.bestWorld+1)-number);
+
 // Older worlds stay open, but each step back from the newest halves the shards.
-function shardPay(hero,number){
-  return .5**Math.max(0,Math.min(LAST_WORLD,hero.bestWorld+1)-number);
-}
+const shardPay=(hero,number)=>.5**worldsBack(hero,number);
 
 const payText=pay=>`${Math.round(pay*1000)/10}% shards`;
 

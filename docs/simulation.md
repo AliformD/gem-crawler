@@ -1,5 +1,22 @@
 # Seeded combat study
 
+## Does an old world speed up the village?
+
+Goods (food, wood, stone, ore, hides and colored gems) per minute with a full village: 10 workers, level 5 hall. Six heroes, 4 seeds and 4 runs each, 96 runs per number. Minutes are counted as in the next section.
+
+| Newest world | Upgrades | Old world | Old world, before | Old world, now | Newest world |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 2 | 20 | World 1 | 38.3 | 19.1 | 23.5 |
+| 3 | 28 | World 1 | 43.8 | 14.4 | 20.2 |
+| 3 | 28 | World 2 | 26.2 | 14.4 | 20.2 |
+| 5 | 60 | World 1 | 60.5 | 9.9 | 23.3 |
+| 5 | 60 | World 4 | 24.9 | 13.8 | 23.3 |
+| 5 | 110 | World 1 | 71.7 | 12.3 | 27.6 |
+| 5 | 110 | World 3 | 41.7 | 13.2 | 27.6 |
+| 5 | 110 | World 4 | 34.4 | 17.2 | 27.6 |
+
+Before, World 1 was the fastest place for the village at every stage. Now the newest world is. The bots spend one minute per run on the map and the village; a faster player gains a little more from old worlds.
+
 ## Is an old world worth farming?
 
 Shards per minute for a strong hero, six heroes, 3 seeds and 3 runs each, every achievement card open. A minute counts 2.5 seconds per move, the animations and one minute per run for the map. "Upgrades" is the level of Strength and Vitality.
