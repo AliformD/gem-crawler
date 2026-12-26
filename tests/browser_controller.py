@@ -225,6 +225,7 @@ def check(browser, width, height, shots):
     page.keyboard.press('1')
     assert here('#board')
     press('up')
+    settle()
     page.evaluate('cursorRow=ROWS-1;announceTile()')
 
     # Play a card and pick a color.
