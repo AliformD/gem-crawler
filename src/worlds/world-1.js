@@ -1,6 +1,9 @@
 'use strict';
 // Goblins, trolls and a dragon. The first world.
 // See docs/worlds.md for everything a world can hold.
+// The Minotaur stumbles once it loses this share of its health between two attacks.
+const CHARGE_SHARE=.2;
+
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
@@ -36,6 +39,49 @@ addWorld(1,{
     {id:'colossus', name:'Stone Colossus', art:'🗿',type:'Healer',   maxHp:480, atk:60,  turns:2,gold:30, xp:40,
      colossus:true,healThreshold:2,healAmt:.05},
     {id:'petrifier',name:'Stone Shaper',   art:'⛰️',type:'Petrifier',maxHp:420, atk:72,  turns:2,gold:20, xp:15,
-     petrify:true,petrifyEvery:2,petrifyCount:3}
-  ]
+     petrify:true,petrifyEvery:2,petrifyCount:3},
+    {id:'mimic',    name:'Mimic',          art:'🧰',type:'Trickster',maxHp:320, atk:68,  turns:2,gold:22, xp:14,
+     loot:'goblet',card:'open_chest',swallowed:null,
+     tip:'Swallows a card from your hand with every hit. A yellow group of 4 or more makes it spit them out.',
+     onStart(){this.swallowed=[];},
+     onHit(){
+       if(!hand.length)return;
+       const card=pickOne(hand);
+       hand.splice(hand.indexOf(card),1);
+       this.swallowed.push(card);
+       addLog(`🧰 ${this.name} swallows ${CARDS[card.id].name}!`,'warn');
+     },
+     onClear({groups}){
+       if(!this.swallowed.length||!groups.some(({color,cells})=>color==='Y'&&cells.length>=4))return;
+       hand.push(...this.swallowed.map(card=>({...card,fresh:true})));
+       this.swallowed=[];
+       addLog(`🧰 ${this.name} spits out your cards!`,'shape');
+       floatTxt('CARDS BACK!','#ffe28c');
+     },
+     status(){
+       const names=this.swallowed.map(card=>CARDS[card.id].name);
+       return names.length?`Swallowed: ${names.join(', ')}`:'';
+     }},
+    {id:'minotaur', name:'Minotaur',       art:'🐂',type:'Charger',  maxHp:580, atk:130, turns:2,gold:30, xp:38,
+     loot:'idol',card:'bull_rush',charge:0,
+     tip:'Charges at you. Deal enough damage before it attacks and it stumbles, so the hit is halved.',
+     onStart(){this.charge=Math.ceil(this.maxHp*CHARGE_SHARE);},
+     attack(damage){return this.charge>0?damage:damage/2;},
+     hurt(damage){
+       if(this.charge>0&&(this.charge-=damage)<=0){
+         addLog(`🐂 ${this.name} stumbles! Its next hit is halved.`,'shape');
+         floatTxt('STUMBLE!','#ffe28c');
+       }
+       return damage;
+     },
+     onAttack(){this.onStart();},
+     status(){return this.charge>0?`Charging: deal ${this.charge} damage to halve its hit`:'Stumbling: its next hit is halved';}}
+  ],
+  cards:{
+    open_chest:{from:'mimic',rarity:4,icon:'🧰',name:'Open Chest',cost:5,v:[4,6,8,11],kind:'trick',
+      text:v=>`Draw 2 cards. Gain ${v} gold.`,play:v=>{drawCards(2);player.gold+=v;}},
+    bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:13,v:[20,25,31,38],kind:'attack',
+      text:v=>`Deal ${cardDamage(v)} damage. The enemy hits 40% weaker for 2 turns.`,play:v=>{deal(v);weakenEnemy(2);}}
+  },
+  icons:{open_chest:'mimic-chest',bull_rush:'minotaur'}
 });
