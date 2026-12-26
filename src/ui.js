@@ -315,6 +315,19 @@ function showMetaScreen(key=classKey){
     warning.textContent='Progress is temporary. Reload the game to check your save.';
     grid.append(warning);
   }
+  const waiting=Math.floor(store().shards);
+  if(waiting){
+    const send=document.createElement('button');
+    send.type='button';
+    send.className='hero-claim';
+    send.disabled=!!profile.run;
+    send.textContent=profile.run?`🔒 ${waiting} shards in storage. Locked until your run ends`:`Send ${waiting} shards from storage to the ${name}`;
+    send.onclick=()=>{
+      sendShards(key);
+      showMetaScreen(key);
+    };
+    grid.append(send);
+  }
   if(profile.legacy){
     const claim=document.createElement('button');
     claim.className='hero-claim';

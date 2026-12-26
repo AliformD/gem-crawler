@@ -100,6 +100,21 @@ with sync_playwright() as pw:
         expect(page.locator('#screen-map')).to_be_visible()
         expect(menu).to_be_hidden()
         assert page.evaluate('[bag.length, player.gold, !!daily].join()') == '0,0,true'
+
+        # Between runs the Upgrades screen sends stored shards to a hero. A run in progress locks it.
+        page.evaluate("leaveRun();Object.assign(store(),{shards:46.5});loadMeta('warlord').shards=0;saveMeta()")
+        send = page.locator('.hero-claim', has_text='storage')
+        page.locator('button', has_text='Upgrades').first.click()
+        expect(send).to_be_disabled()
+        page.locator('#meta-overlay > button').click()
+        page.evaluate('forgetRun()')
+        page.locator('button', has_text='Upgrades').first.click()
+        assert page.evaluate("document.getElementById('meta-grid').scrollWidth<=innerWidth")
+        shot(page, f'send-{name}')
+        send.click()
+        expect(send).to_have_count(0)
+        assert page.evaluate("[loadMeta('warlord').shards, store().shards].join()") == '46,0.5'
+        expect(page.locator('#meta-shards-disp')).to_have_text('46')
         assert not errors, errors
         print(name, 'storage passed')
     browser.close()

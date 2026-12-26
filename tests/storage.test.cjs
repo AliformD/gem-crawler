@@ -90,6 +90,17 @@ test('a save from before the storage opens, with its run and village as they wer
   assert.equal(later('[player.gold,bag.join(),metaAtk,thingsIn(store()).length].join()'),'33,tonic,2,0');
 });
 
+test('between runs shards can go to any open hero, but not during a run',()=>{
+  const saved={};
+  const run=game(saved);
+  run(`unlockHero('sentinel');profile.store={...freshStore(),shards:12.5}`);
+  assert.equal(run(`sendShards('templar')`),0,'a locked hero gets nothing');
+  assert.equal(run(`startGame('warlord',1);sendShards('warlord')`),0);
+  assert.equal(run(`forgetRun();sendShards('sentinel')`),12);
+  assert.equal(run(`sendShards('sentinel')`),0,'only once');
+  assert.equal(game(saved)(`[loadMeta('sentinel').shards,store().shards].join()`),'12,0.5');
+});
+
 test('sold goods turn into gold in the storage',()=>{
   const run=game();
   run('camp().built.market=1;camp().wood=10');

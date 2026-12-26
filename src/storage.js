@@ -38,6 +38,16 @@ function storeCard(card){
 }
 const storedGear=id=>store().gear.filter(other=>other===id).length;
 
+// Between runs shards can also go to a hero right away, to buy upgrades before the next run.
+function sendShards(key){
+  const amount=Math.floor(store().shards);
+  if(profile.run||!amount||!isHeroUnlocked(key))return 0;
+  store().shards-=amount;
+  loadMeta(key).shards+=amount;
+  saveMeta();
+  return amount;
+}
+
 // ── PACKING FOR A RUN ────────────────────────────────
 const sameThing=(kind,key)=>thing=>(kind==='cards'?`${thing.id} ${thing.rank}`:thing)===key;
 // How much of this could still go along. Shards need no limit, because the hero

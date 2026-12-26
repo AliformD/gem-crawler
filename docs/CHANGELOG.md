@@ -2,6 +2,7 @@
 
 - Shards, gold, items, cards and gear from the village go into a storage that belongs to the save, instead of straight to the hero being played. Wood, stone and other goods stay in the village as before.
 - When a run starts and there is something in the storage, the player picks what to bring. A run can bring 10 items, 3 cards, 100 gold and the 2 pieces of each kind of gear the village can hold. Shards go to the hero for good. The rest lasts for that run.
+- Between runs, a button on the Upgrades screen sends the stored shards to a hero right away.
 - During a run the storage can be looked at, but nothing can be taken out.
 - Run codes and "Play this run again" ask too. A code gives the same map and gems, and what you bring comes on top. The daily run never asks, so it stays the same for everyone.
 - Goods can be sold at any time. The gold goes into the storage.
