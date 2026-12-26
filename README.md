@@ -75,6 +75,7 @@ python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_village.py
 python tests/browser_music.py
+python tests/browser_recolor.py
 node tools/simulate.cjs
 ```
 

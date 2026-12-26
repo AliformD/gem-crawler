@@ -63,9 +63,37 @@ function renderBoard(){
         else{const dr=Math.abs(r-sr),dc=Math.abs(c-sc);if(dr<=3&&dc<=3&&t!=='S'&&t!=='K'&&typeof t!=='object')g.classList.add('ext-tgt');}
       }
     }
+    if(baState.pick?.[0]===r&&baState.pick[1]===c)g.classList.add('recolor-target');
     g.onclick=()=>clickGem(r,c);
     el.appendChild(g);
   }
+  if(baState.pick)showColorPicker(el,...baState.pick);
+}
+
+// The six colors open beside the chosen gem and stay inside the board.
+function showColorPicker(el,r,c){
+  const picker=document.createElement('div');
+  picker.className='color-picker';
+  picker.setAttribute('role','group');
+  picker.setAttribute('aria-label','New color');
+  for(const color of RECOLORS){
+    const choice=document.createElement('button');
+    choice.type='button';
+    choice.disabled=color===baseGem(board[r][c]);
+    choice.innerHTML=`<span class="gem" data-t="${color}" aria-hidden="true">${GEM_ICONS[color]}</span>${tileNames[color]}`;
+    choice.onclick=()=>{
+      el.focus({preventScroll:true});   // the button is about to disappear
+      recolorGem(color);
+    };
+    picker.append(choice);
+  }
+  el.append(picker);
+  const gem=document.getElementById(`cell-${r}-${c}`);
+  const left=gem.offsetLeft+gem.offsetWidth/2-picker.offsetWidth/2;
+  const above=gem.offsetTop-picker.offsetHeight-8;
+  picker.style.left=Math.max(4,Math.min(left,el.clientWidth-picker.offsetWidth-4))+'px';
+  picker.style.top=(above>=4?above:gem.offsetTop+gem.offsetHeight+8)+'px';
+  picker.querySelector('button:enabled').focus({preventScroll:true});
 }
 
 function gemColorCSS(t){
