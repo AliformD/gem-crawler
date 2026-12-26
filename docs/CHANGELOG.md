@@ -1,3 +1,10 @@
+# Six features in one build
+
+- Color picking, run codes, new gems, village work, achievement cards and controller support now work together.
+- New gems, card effects and enemy tricks from every feature follow the run code.
+- The daily run leaves out achievement cards, so it stays the same for everyone.
+- With a controller, choosing a card or power that needs a place moves the highlight to the board, and the tiles a card would touch light up. Letters on the screen let you enter a run code.
+
 # Pick the color with Inject Color
 
 - Inject Color opens the same six colors as Recolor Gem, for every hero. It used to paint a random color, or always red for the Warlord and blue for the Templar.

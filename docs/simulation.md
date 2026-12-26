@@ -1,5 +1,17 @@
 # Seeded combat study
 
+## All six features together
+
+Inject colors, village work and fights, run codes, achievement cards, hero colors and controller support in one build. 48 heroes each, seeds 61 to 64, up to 26 runs.
+
+| Build | Boss 1, median run | Boss 2, median run | Beat boss 2 |
+| --- | --- | --- | --- |
+| Before these features | 7 | 19.5 | 36 of 48 |
+| Together, no achievement cards open | 6 | 17.5 | 44 of 48 |
+| Together, every achievement card open | 7 | 15 | 43 of 48 |
+
+A hero who has not beaten the boss counts as later than run 26. Daily runs were won 47% of the time over 240 tries, from 33% in World 5 to 56% in World 3, so the daily upgrade levels stay as they are.
+
 ## Achievement cards
 
 Campaigns of up to 18 runs with the careful bot, seeds 61 to 84, six heroes, 144 heroes on each side. `"earned":true` opens all 41 cards from the first run, which is more than a real player has.
