@@ -386,8 +386,8 @@ const SHOP_OFFERS={
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
       desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
-  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
-    desc:`A new hero to play.<span class="hire-kit">${heroKit('merchant')}</span>`,grant:()=>{unlockHero('merchant');}},
+  hire:()=>isHeroUnlocked('merchant')?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+    desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
   worker:()=>{
     if(camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
