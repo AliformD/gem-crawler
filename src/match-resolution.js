@@ -65,7 +65,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   if(combo>=2)addLog(`💥 Combo ${combo}!`,'combo');
   comboGrew(comboBefore);
   countClear(cells,groups);
-  if(bigMatch)drawAfterGroup();
+  const ownCount=ownGems(tally,groups);   // while the gems are still there
 
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
@@ -161,6 +161,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const allTally={...tally};
   for(const[k,v]of Object.entries(sweepTally))allTally[k]=(allTally[k]||0)+v;
   noteCleared(allTally);
+  drawForColor(ownCount+ownGems(sweepTally,[]));
   if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged,sweptShine,shinyCharged+(sweptShine.charged||0));
   // A terminal wave must not schedule gravity or blasts in the next encounter.

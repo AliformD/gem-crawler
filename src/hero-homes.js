@@ -11,7 +11,7 @@
 const HOME_COSTS=[{hall:2,wood:120,stone:100,hides:15,gold:10},{hall:4,wood:320,stone:280,ore:40,hides:40,gold:30},{hall:6,wood:750,stone:700,ore:130,hides:100,gold:70}];
 
 const GRIT=.15,THIRST=.05,FINAL_BLOW={below:.3,more:.5};
-const QUARRY=.5,DEEP_ROOTS=.5,TITAN_HEALTH=50,SPIKES=1/3;
+const QUARRY=.5,DEEP_ROOTS=.5,TITAN_HEALTH=50,SPIKES=1/6;
 const FREE_CARD=4,STARFIRE={mana:2,most:40},WARP_BELOW=.4;
 const REBATE=.15,INTEREST={gold:10,most:10},GOLD_EDGE={gold:40,most:4},HIRED={gold:4,most:40};
 const WARM_UP=2,WILD_FURY=8;
@@ -23,7 +23,7 @@ const HOMES={
   warlord:{name:'War Lodge',talents:[
     {id:'wl_ready',tier:1,icon:'😤',name:'Battle Ready',values:READY,desc:v=>`Start every fight with Frenzy ready. Frenzy deals ${v}% more damage.`},
     {id:'wl_thirst',tier:2,icon:'🩸',name:'Thirst',desc:()=>`Red groups of 5 or more heal ${THIRST*100}% of your maximum health.`},
-    {id:'wl_scars',tier:2,icon:'⚔️',name:'Old Scars',desc:()=>'The first attack of each fight deals half damage.'},
+    {id:'wl_scars',tier:2,icon:'⚔️',name:'Old Scars',desc:()=>`The first ${PACE} attacks of each fight deal half damage.`},
     {id:'wl_finish',tier:3,icon:'🪓',name:'Final Blow',desc:()=>`Red gems deal ${FINAL_BLOW.more*100}% more damage to enemies below ${FINAL_BLOW.below*100}% health.`},
     {id:'wl_grit',tier:3,icon:'🪨',name:'Grit',desc:()=>`Take ${GRIT*100}% less damage while below half health.`}]},
   sentinel:{name:'Bastion',talents:[
@@ -31,7 +31,7 @@ const HOMES={
     {id:'bs_quarry',tier:2,icon:'⛏️',name:'Stone Breaker',desc:()=>`Broken stones hurt and heal ${QUARRY*100}% more.`},
     {id:'bs_roots',tier:2,icon:'🌳',name:'Deep Roots',desc:()=>`Healing above full health gives ${DEEP_ROOTS*100}% more shield.`},
     {id:'bs_titan',tier:3,icon:'🗿',name:'Titan',desc:()=>`Red gems deal 1 more damage each for every ${TITAN_HEALTH} maximum health.`},
-    {id:'bs_spikes',tier:3,icon:'🌵',name:'Spiked Shield',desc:()=>'When the enemy attacks, a third of your shield hits it first.'}]},
+    {id:'bs_spikes',tier:3,icon:'🌵',name:'Spiked Shield',desc:()=>'When the enemy attacks, a sixth of your shield hits it first.'}]},
   arcanist:{name:'Star Tower',talents:[
     {id:'st_dawn',tier:1,icon:'🌟',name:'Morning Star',values:DAWN,desc:v=>`Gain ${v} mana at the start of every fight.`},
     {id:'st_free',tier:2,icon:'✨',name:'Fourth Star',desc:()=>'Every fourth card you play in a fight costs no mana.'},
@@ -54,7 +54,7 @@ const HOMES={
     {id:'ch_prayer',tier:1,icon:'🙏',name:'Evening Prayer',values:PRAYER,desc:v=>`Heal ${v}% of your maximum health after every win.`},
     {id:'ch_fire',tier:2,icon:'🔥',name:'Holy Fire',desc:()=>`Green gems deal ${HOLY_FIRE} damage each, more with a combo.`},
     {id:'ch_armor',tier:2,icon:'🛡️',name:'Shining Armor',desc:()=>`Blue groups of 4 or more give ${SHINING} shield.`},
-    {id:'ch_avenge',tier:3,icon:'⚡',name:'Avenger',desc:()=>'After an attack hurts you, your next blue group deals double damage.'},
+    {id:'ch_avenge',tier:3,icon:'⚡',name:'Avenger',desc:()=>'After an attack hurts you, your next blue group deals 50% more damage.'},
     {id:'ch_angel',tier:3,icon:'👼',name:'Guardian Angel',desc:()=>`Once per run, get back up with ${ANGEL_HEALTH*100}% of your health.`}]}
 };
 const HOME_TALENTS={};
@@ -101,11 +101,12 @@ function homeHtml(id){
 }
 
 // ── WHAT THEY DO ─────────────────────────────────────
-let scarred=false,warped=false,netUsed=false,vengeful=false;   // this fight
+let scarred=0,warped=false,netUsed=false,vengeful=false;   // this fight
 let angelUsed=false;                                           // this run
 let fightCards=0;
 function startFightPerks(){
-  scarred=warped=netUsed=vengeful=false;
+  scarred=0;
+  warped=netUsed=vengeful=false;
   fightCards=0;
   if(homeHas('wl_ready'))frenzyReady=true;
   talentShield(perk('fortitude')*FORT_START+Math.round(player.maxHp*homeValue('bs_wall')/100)
@@ -127,9 +128,10 @@ function afterWinPerks(){
   if(healed)talentHeal(Math.round(player.maxHp*healed/100));
   if(homeHas('th_interest'))player.gold+=Math.min(INTEREST.most,Math.floor(player.gold/INTEREST.gold));
 }
+const scarsLeft=()=>homeHas('wl_scars')&&scarred<PACE;
 function firstHit(damage){
-  if(scarred||!homeHas('wl_scars'))return damage;
-  scarred=true;
+  if(!scarsLeft())return damage;
+  scarred++;
   return Math.ceil(damage/2);
 }
 const titanDamage=()=>homeHas('bs_titan')?Math.floor(player.maxHp/TITAN_HEALTH):0;
@@ -148,12 +150,12 @@ function netCatches(){
   addLog(`🕸️ Safety Net keeps your combo at ${combo}.`,'combo');
   return true;
 }
-// Doubles one blue group after an attack got through.
+// Makes one blue group stronger after an attack got through.
 function avenge(){
   if(!vengeful||!homeHas('ch_avenge'))return 1;
   vengeful=false;
-  addLog('⚡ Avenger! Double damage.','shape');
-  return 2;
+  addLog('⚡ Avenger! 50% more damage.','shape');
+  return 1.5;
 }
 function angelSaves(){
   if(angelUsed||!homeHas('ch_angel'))return false;

@@ -3,9 +3,9 @@
 // See docs/worlds.md for everything a world can hold.
 const PACK_LIMIT=3;
 const HEAD_DOWN=1.4;       // a dome at full speed
-const DAZE=.2;             // what each big group takes off it
+const DAZE=.4;             // what each big group takes off it
 const GRAZE_GEMS=3;
-const SPIT_GEMS=3;
+const SPIT_GEMS=2;
 const VENOM_LIMIT=8;
 const ARMOR_SHARE=.08;     // of full health
 const ARMOR_REGROWTH=.03;
@@ -43,7 +43,7 @@ function stampFootprint(){
 addWorld(6,{
   name:'Thunder Valley',
   cave:'world-6',
-  strength:2.4,
+  strength:3.9,
   marks:{'!':{id:'spit',icon:'💧',tip:'<b>Venom</b>Poisons you if it is still here when the enemy attacks.',
     look:{color:'#9dff2e',enter:'splash',thing:'<i class="foe-blob"></i>',gone:'hp',says:'Spits venom'}}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},
@@ -109,7 +109,7 @@ addWorld(6,{
      dazed:0,
      attack(damage){return damage*(HEAD_DOWN-DAZE*this.dazed);},
      onClear({groups}){
-       if(biggestGroup(groups)<4||this.dazed>=4)return;
+       if(biggestGroup(groups)<4||this.dazed>=2)return;
        this.dazed++;
      },
      onAttack(){this.dazed=0;},
@@ -124,7 +124,7 @@ addWorld(6,{
        if(eaten)healFoe(this.maxHp*.015*eaten,`🌿 ${this.name} eats ${eaten} green gems.`);
      }},
     {id:'crested_spitter',name:'Crested Spitter',art:'🦎',maxHp:120,atk:52,turns:2,gold:7,xp:9,
-     tip:'Spits on 3 gems before it attacks. Each one still on the board poisons you.',
+     tip:'Spits on 2 gems before it attacks. Each one still on the board poisons you.',
      onStart(){this.spit();},
      spit(){
        if(markGems('!',SPIT_GEMS).length)addLog(`💧 ${this.name} spits venom on ${SPIT_GEMS} gems.`,'warn');
@@ -140,19 +140,19 @@ addWorld(6,{
      },
      status(){const left=venomGems().length;return left?`💧 Venom gems left: ${left}`:'';}},
     {id:'cliff_swooper',name:'Cliff Swooper',art:'🦅',maxHp:95,atk:66,turns:2,gold:7,xp:9,
-     tip:'Snatches a card from your hand when it hurts you. Block the whole hit to keep it.',
+     tip:'Every second time it hurts you, it snatches a card from your hand. Block the whole hit to keep it.',
      onHit(){
-       if(!hand.length)return;
+       if(!hand.length||!secondHit(this))return;
        const [card]=hand.splice(Math.floor(chance()*hand.length),1);
        discardPile.push(card);
        addLog(`🦅 ${this.name} snatches ${CARDS[card.id].name} and drops it on the used pile.`,'warn');
      }},
     {id:'nippers',name:'Nipper Flock',art:'🦎',maxHp:130,atk:38,turns:1,gold:7,xp:9,scared:0,
-     tip:'Bites every turn. Each group you clear scares some away and makes the next bite 10% weaker.',
+     tip:'Bites twice every turn. Each group you clear scares some away and makes the next bites 10% weaker.',
      attack(damage){return damage*(1-this.scared*.1);},
      onClear({groups}){this.scared=Math.min(7,this.scared+groups.length);},
-     onAttack(){this.scared=0;},
-     status(){return this.scared?`Next bite ${this.scared*10}% weaker`:'';}},
+     onYourTurn(){this.scared=0;},
+     status(){return this.scared?`Next bites ${this.scared*10}% weaker`:'';}},
     {id:'nest_mother',name:'Nest Mother',art:'🥚',maxHp:195,atk:46,turns:2,gold:7,xp:9,anger:0,
      tip:'Guards a nest on the board. Clear a gem beside it and she hits 25% harder for the rest of the fight.',
      onStart(){placeTiles('dino_nest',1,1);},
@@ -216,10 +216,10 @@ addWorld(6,{
      },
      status(){return this.charging?`🦏 Charging! Reach combo ${CHARGE_COMBO}`:'';}},
     {id:'scytheclaw',name:'Scytheclaw',type:'Slasher',art:'🦖',maxHp:330,atk:76,turns:2,gold:24,xp:26,loot:'storm_vial',card:'ambush',
-     tip:'Cuts your combo in half when it hurts you. Use a big combo before it strikes, or block the hit.',
+     tip:'Cuts a third off your combo when it hurts you. Use a big combo before it strikes, or block the hit.',
      onHit(){
        if(!combo)return;
-       combo=Math.floor(combo/2);
+       combo=Math.floor(combo*2/3);
        updateComboBadge();
        addLog(`🪝 ${this.name} cuts your combo down to ${combo}.`,'warn');
      }},

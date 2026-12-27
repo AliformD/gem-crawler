@@ -186,7 +186,7 @@ const NODE_MECHANIC_TIPS={
   Armored:   '🛡️ Has an armor shield that absorbs damage first.',
   Caster:    '🔵 Protected by a color shield — match that gem type to break it.',
   Toxic:     '☠️ Poisons you on each attack. Green gems cure stacks.',
-  Drainer:   '🐟 Halves your mana on hit.',
+  Drainer:   '🐟 Every second hit halves your mana.',
   Healer:    '🗿 Heals itself every 2 turns without a big match — keep pressure on!',
   Petrifier: '⛰️ Converts gems to stones every 2 turns. Use Smash Stone to clear them.',
 };
@@ -208,7 +208,7 @@ function getNodeTooltip(n){
   const foe=n.foe;
   const {hp,atk}=encounterStats(foe,n.type,n.layer);
   const tip=foeTip(foe);
-  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${atk} ATK every ${foe.turns} turns<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]&&!foe.isBoss?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
+  return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${attackPart(atk)} ATK ${attackRate(foe.turns)}<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]&&!foe.isBoss?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
 function reachableNodes(){
@@ -297,7 +297,7 @@ function renderMapSides(region){
   const {hp,atk}=encounterStats(boss.foe,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
   document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${boss.foe.name}</h3>
-    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${atk}</span><span>${art('time')} ${boss.foe.turns} turns</span></p>
+    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${attackPart(atk)}</span><span>${art('time')} ${attackRate(boss.foe.turns)}</span></p>
     <p>${foeTip(boss.foe)}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 
@@ -374,7 +374,7 @@ function travelToNode(id){
     spellChainBonus=false;
     rerollAvail=true;
     if(skillsTaken.has("t_barrier"))player.barrierMana=0;
-    goldArmorAvail=skillsTaken.has('m_goldarmor');
+    goldArmorAvail=skillsTaken.has('m_goldarmor')?PACE:0;
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
     if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);

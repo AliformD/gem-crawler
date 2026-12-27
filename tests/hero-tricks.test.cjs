@@ -78,13 +78,13 @@ test('every hero card gets better with every rank, and says so',()=>{
   assert.equal(same,'');
 });
 
-test('a delay of 2 turns moves the attack by 2 and works once per attack',async()=>{
+test('a delay of 2 turns moves the attack by 2 and works once every two attacks',async()=>{
   const run=game('arcanist');
   run("enemy.timer=2;player.mp=60;movesLeft=3;hand=[newCard('time_slip',4),newCard('time_slip',4)];drawPile=[newCard('mend')]");
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.timer'),4);
+  assert.equal(run('enemy.timer'),6);
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.timer+":"+hand.length'),'4:1');
+  assert.equal(run('enemy.timer+":"+hand.length'),'6:1');
 });
 
 test('Frost Ward also weakens the enemy from rank 3',()=>{

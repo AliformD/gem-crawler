@@ -109,7 +109,7 @@ test('the druid changes shape every two turns, and the number on screen is the r
   run('enemy.timer=enemy.turns');
   for(let turn=0;turn<7;turn++){
     names.push(run('druidShape(enemy.turnsAlive).name'));
-    const promised=run('Math.round(enemy.attack(enemy.atk))'),due=run('enemy.timer===1');
+    const promised=run('attackPart(enemy.attack(enemy.atk))'),due=run('turnsToAttack()===1');
     run('player.hp=100');
     await run('enemyTurn()');
     assert.equal(run('100-player.hp'),due?promised:0);
@@ -126,7 +126,7 @@ test('lit gems of one color feed the next hit of the weaver',()=>{
   run("enemy.weave()");
   assert.ok(run("board.flat().filter(tile=>tile.length>1).length")<=9);
   run("enemy.onClear({marks:{'&':3}})");
-  assert.equal(run('Math.round(enemy.attack(100))'),124);
+  assert.equal(run('Math.round(enemy.attack(100))'),148);
   run('enemy.onAttack(5)');
   assert.equal(run('enemy.attack(100)'),100);
 });

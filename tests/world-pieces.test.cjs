@@ -60,13 +60,13 @@ test('World 1 has no vampire or fish, and a moved foe is still found by a saved 
 });
 
 test('foe rules run in a fight',async()=>{
-  const run=fight(`{timer:1,onTurn(){log.push('turn');},attack:damage=>damage*2,onHit(damage){log.push('hit '+damage);},
+  const run=fight(`{turns:2,timer:2,onTurn(){log.push('turn');},attack:damage=>damage*2,onHit(damage){log.push('hit '+damage);},
     onAttack(damage){log.push('attack '+damage);},hurt:damage=>damage/2,
     onClear({tally,cells}){log.push('clear '+tally.R+' '+cells.length);},onMove(){log.push('move');},
     onDeath(){if(this.rose)return false;this.rose=true;this.hp=50;return true;}}`);
   await run('enemyTurn()');
-  assert.equal(run('log.join()'),'turn,hit 20,attack 20');
-  assert.equal(run('player.hp'),80);
+  assert.equal(run('log.join()'),'turn,hit 10,attack 10');
+  assert.equal(run('player.hp'),90);
   assert.equal(run('dealEnemyDmg(40);enemy.hp'),880);
   await run(`log=[];board[0]=['Y','R','R','G','B','P','Y','R','B','G','P','Y'];board[1][0]='R';board[1][1]='Y';doSwap(0,0,1,0)`);
   assert.equal(run('log.join()'),'clear 3 3,move');

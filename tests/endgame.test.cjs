@@ -22,7 +22,7 @@ async function swapIntoBombPair(hp) {
   const ctx = vm.createContext({...require('./no-homes.cjs'),
     ROWS: 3, COLS: 4, board: ['BGKY', 'RRBK', 'BGRP'].map(row => [...row]),
     enemy: {hp}, player: {}, classKey: 'merchant', metaAtk: 0,
-    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
+    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,ownGems:()=>0,drawForColor(){},lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
     resolving: false, transitioning: false, spellChainBonus: false, stuckTimer: null,
     console: {error: (label, error) => { throw error; }},
     document: {getElementById: id => id === 'board' ? {children: []} : null},
@@ -31,7 +31,7 @@ async function swapIntoBombPair(hp) {
       pending.push({at: now + ms, callback});
       pending.sort((a,b) => a.at - b.at);
     },
-    addLog:noop,rollLoot:()=>({item:null,card:null}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, renderAll: noop, renderBoard: noop, setTurn: noop,
+    addLog:noop,rollLoot:()=>({item:null,card:null}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, renderAll: noop, renderBoard: noop, setTurn: noop,
     floatTxt: noop, updateComboBadge: noop, checkEggsAtBottom: noop, checkEggClusters: noop,
     randGem: () => 'S', bombs: 0, victories: 0,
     playSound(name) { if (name === 'bomb') ctx.bombs++; },

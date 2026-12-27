@@ -77,7 +77,7 @@ function saveLog(){
     `Talents: ${learnedTalents().map(item=>item.name).join(', ')||'none'}`,
     `Relics: ${relics.map(item=>item.name).join(', ')||'none'}`,
     `Cards: ${[...classCards,...deck].map(card=>`${CARDS[card.id].name} ${card.rank}`).join(', ')}`,
-    enemy?`Enemy: ${enemy.name} ${enemy.hp}/${enemy.maxHp}, attack ${enemy.atk}`:'',''];
+    enemy?`Enemy: ${enemy.name} ${enemy.hp}/${enemy.maxHp}, attack ${attackPart(enemy.atk)}`:'',''];
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([[...facts,...logLines].join('\n')],{type:'text/plain'}));
   link.download=`gem-crawler-log-row-${floor}.txt`;

@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-const FILES=['seed','daily','data','map','upgrades','state','cards','aim','earned-cards','bag','career','saves','rewards','run','enemies','board-generation',
+const FILES=['seed','daily','data','map','upgrades','state','cards','aim','draw-cards','earned-cards','bag','career','saves','rewards','run','enemies','board-generation',
   'board-input','bombs','matching','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 // No two neighbors match, and nothing can be matched by accident.
@@ -182,7 +182,7 @@ test('held cards grow each turn, stop at four, and start over once played',async
   assert.equal(run('cardPrimed(bow)'),true);
   await run('playCard(bow)');
   assert.equal(run('lost()'),24);
-  assert.equal(run('discardPile[0].held'),undefined);
+  assert.equal(run('[...discardPile,...drawPile].find(({id})=>id==="drawn_bow").held'),undefined);
 });
 
 test('growing cards count gems for the whole run, and the save keeps the count',()=>{
@@ -232,11 +232,13 @@ test('cards that trade one thing for another take exactly what they say',async()
   assert.equal(run('bag.length'),1);
 });
 
-test('Puppet Strings turns one attack around, poison and all',async()=>{
+test('Puppet Strings turns two attacks around, poison and all',async()=>{
   const run=fixture("enemy.timer=1;enemy.poisonPlayer=true;enemy.poisonAmt=2;lasting.puppet_strings={value:100,turns:0,cards:[]};");
   await run('enemyTurn()');
-  assert.equal(run('[player.hp,playerPoison,lost()].join()'),'60,0,10');
-  assert.equal(run('!!lasting.puppet_strings'),false);
+  assert.equal(run('[player.hp,playerPoison,lost()].join()'),'60,0,5');
+  assert.equal(run('!!lasting.puppet_strings'),true);
+  await run('enemy.timer=1;enemyTurn()');
+  assert.equal(run('player.hp+":"+!!lasting.puppet_strings'),'60:false');
   await run('enemy.timer=1;enemyTurn()');
   assert.ok(run('player.hp')<60);
 });
@@ -249,9 +251,44 @@ test('season cards add their gem, and Marked Target adds damage',()=>{
   assert.equal(run('lost()'),12);
 });
 
-test('Old Tricks brings back used cards but never another Old Tricks',async()=>{
+test('Old Tricks brings back used cards but does not draw another Old Tricks',async()=>{
   const run=fixture("drawPile=[];discardPile=[newCard('mend'),newCard('old_tricks')];");
   await run("playCard(deal1('old_tricks'))");
   assert.equal(run("hand.map(card=>card.id).join()"),'mend');
-  assert.equal(run("discardPile.every(card=>card.id==='old_tricks')&&discardPile.length"),2);
+  assert.equal(run("[...drawPile,...discardPile].every(card=>card.id==='old_tricks')&&drawPile.length+discardPile.length"),2);
+});
+
+test('a color card draws two cards, but only right after three gems of its color',async()=>{
+  const cards={red_rally:'R',green_gift:'G',blue_insight:'B',golden_deal:'Y',violet_vision:'P',white_flurry:'N'};
+  for(const [id,color] of Object.entries(cards)){
+    const run=fixture(`drawPile=['a','b','c'].map(()=>newCard('mend'));hand=[];var card=deal1('${id}');`);
+    run(`lastClear={${color}:2}`);
+    await run('playCard(card)');
+    assert.equal(run('hand.length+":"+player.mp'),'1:30',`${id} waits for its color and costs nothing`);
+    run(`lastClear={${color}:3}`);
+    await run('playCard(card)');
+    assert.equal(run('hand.length+":"+discardPile.length'),'2:1',id);
+    assert.ok(run('player.mp')<=30,id);
+  }
+});
+
+test('Chain Reaction needs a combo and Big Haul needs a big move',async()=>{
+  const run=fixture("drawPile=Array.from({length:9},()=>newCard('mend'));hand=[];var chain=deal1('chain_reaction'),haul=deal1('big_haul');combo=2;lastClear={R:6,B:5};");
+  await run('playCard(chain)');
+  await run('playCard(haul)');
+  assert.equal(run('hand.length'),2,'neither is ready');
+  run('combo=3');
+  await run('playCard(chain)');
+  assert.equal(run('hand.length'),3);
+  run('lastClear={R:6,B:6}');
+  await run('playCard(haul)');
+  assert.equal(run('hand.length'),5);
+});
+
+test('every new draw card can turn up for any hero',()=>{
+  const run=fixture();
+  for(const hero of run('Object.keys(CLASSES).join()').split(',')){
+    run(`classKey='${hero}';classData=CLASSES['${hero}']`);
+    assert.ok(run('Object.keys(DRAW_CARDS).every(id=>deckPool().includes(id))'),hero);
+  }
 });

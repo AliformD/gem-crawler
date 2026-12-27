@@ -2,13 +2,13 @@
 // Goblins, trolls and a dragon. The first world.
 // See docs/worlds.md for everything a world can hold.
 // The Minotaur stumbles once it loses this share of its health between two attacks.
-const CHARGE_SHARE=.2;
+const CHARGE_SHARE=.1;
 const TRAP_LIMIT=6;
 
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
-  strength:1.75,
+  strength:2.45,
   boss:{id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50,
    tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},
@@ -16,14 +16,14 @@ addWorld(1,{
     {id:'slime',       name:'Green Slime',      art:'🟢',type:'Basic',  maxHp:105, atk:60, turns:3,gold:4, xp:5,
      feedsOn:'G',feedHeal:.008,tip:'Feeds on green. Every green gem you clear also heals it a little.'},
     {id:'cave_rat',    name:'Cave Rat',          art:'🐀',type:'Basic',  maxHp:80,  atk:70, turns:2,gold:3, xp:4,
-     steals:6,tip:'Steals 6 gold with every hit. Beat it to win back double.'},
+     steals:3,tip:'Steals 3 gold with every hit. Beat it to win back double.'},
     {id:'skel_war',    name:'Skeleton Warrior',  art:'💀',type:'Basic',  maxHp:160, atk:55, turns:2,gold:5, xp:6,
      hardBones:true,tip:'Hard bones: red groups of 3 deal half damage. Bigger groups hit in full.'},
     {id:'forest_troll',name:'Forest Troll',      art:'🧌',type:'Basic',  maxHp:240, atk:40, turns:3,gold:6, xp:8,
      regrow:.05,tip:'Heals 5% every turn. A red group of 4 or more stops the healing that turn.'},
     {id:'cave_spider', name:'Cave Spider',       art:'🕷️',type:'Basic',  maxHp:125, atk:56, turns:2,gold:4, xp:6,
-     tip:'A bite that takes health wraps you in web: 1 move fewer on your next turn. Block the bite to stay free.',
-     onHit(){this.caught=true;},
+     tip:'Every second bite that takes health wraps you in web: 1 move fewer on your next turn. Block bites to stay free.',
+     onHit(){this.caught=secondHit(this);},
      onYourTurn(){
        this.stuck=this.caught;
        this.caught=false;
@@ -69,7 +69,7 @@ addWorld(1,{
   ],
   strong:[
     {id:'goblin',   name:'Goblin Scout',    art:'👹',type:'Standard', maxHp:300, atk:68,  turns:2,gold:9,  xp:12,
-     bolder:.12,tip:'Gets bolder: every hit makes its next attack 12% stronger.'},
+     bolder:.06,tip:'Gets bolder: every hit makes its next attack 6% stronger.'},
     {id:'bat',      name:'Cave Bat',        art:'🦇',type:'Berserker',maxHp:350, atk:75,  turns:3,gold:8,  xp:10,
      berserk:true,berserkAt:4,berserkBonus:30},
     {id:'guardian', name:'Stone Guardian', art:'🪨',type:'Armored',  maxHp:500, atk:88,  turns:2,gold:14, xp:18,
@@ -77,7 +77,7 @@ addWorld(1,{
     {id:'mage',     name:'Skeleton Mage',  art:'💀',type:'Caster',   maxHp:320, atk:72,  turns:2,gold:13, xp:16,
      mageShield:true,shieldHp:20,shieldMax:20},
     {id:'lizard',   name:'Poison Lizard',  art:'🦎',type:'Toxic',    maxHp:380, atk:65,  turns:2,gold:12, xp:15,
-     poisonPlayer:true,poisonAmt:2},
+     poisonPlayer:true,poisonAmt:1},
     {id:'orc',      name:'Orc Brute',      art:'👺',type:'Berserker',maxHp:425, atk:82,  turns:2,gold:18, xp:22,
      berserk:true,berserkAt:3,berserkBonus:15},
     {id:'witch',    name:'Dark Witch',     art:'🧙',type:'Caster',   maxHp:250, atk:78,  turns:2,gold:20, xp:28,
@@ -88,10 +88,10 @@ addWorld(1,{
      petrify:true,petrifyEvery:2,petrifyCount:3},
     {id:'mimic',    name:'Mimic',          art:'🧰',type:'Trickster',maxHp:320, atk:68,  turns:2,gold:22, xp:14,
      loot:'goblet',card:'open_chest',swallowed:null,
-     tip:'Swallows a card from your hand with every hit. A yellow group of 4 or more makes it spit them out.',
+     tip:'Swallows a card from your hand with every second hit. A yellow group of 4 or more makes it spit them out.',
      onStart(){this.swallowed=[];},
      onHit(){
-       if(!hand.length)return;
+       if(!hand.length||!secondHit(this))return;
        const card=pickOne(hand);
        hand.splice(hand.indexOf(card),1);
        this.swallowed.push(card);

@@ -4,9 +4,10 @@
 // ═══════════════════════════════════════════════════════
 // Every card costs mana and never a move.
 //   Your deck holds four hero cards, which are never sold, plus any you find.
-//   You draw when the enemy attacks, and on the first group of 4 or more each
-//   turn. A played card goes to the used pile. Once
-//   every card has been used, the pile is shuffled and becomes the deck again.
+//   You draw one card every enemy turn, whatever the enemy does, and one for each
+//   move, card or power that clears 4 or more gems of your hero's color. A played
+//   card goes to the used pile. The moment the deck runs out, the used pile is
+//   shuffled and becomes the deck again. Cards in your hand stay there.
 //
 // There are two types. Instant cards work once, right away. Lasting cards stay
 // in play for some turns (`turns`, or 0 for "until something uses it up").
@@ -16,6 +17,8 @@
 const HAND_SIZE=2;           // cards you start a fight with
 const HAND_LIMIT=5;
 const BOSS_CARDS=2;          // extra cards at the start of a boss fight
+const COLOR_DRAW=4;          // gems of the hero's color that draw a card
+const FEW_USED=3;            // used cards to wait for when there was nothing to shuffle
 const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
 const HERO_BOOST=[.15,.2,.25,.3];   // the same for the hero's own four cards, by rank
@@ -41,7 +44,7 @@ const heal=(amount,card)=>talentHeal(boosted(amount,card));
 const guard=(amount,card)=>talentShield(boosted(amount,card));
 const byRank=(card,list)=>list[card.rank-1];   // a second number that grows with the rank
 const cardsText=count=>count>1?`${count} cards`:'a card';
-const waitText=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}. Once per attack.`;
+const waitText=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}. Once every ${PACE} attacks.`;
 
 function looseGems(filter=()=>true){
   const places=[];
@@ -232,7 +235,7 @@ const CARDS={
     text:()=>'The enemy hits 40% weaker.',play:v=>weakenEnemy(v)},
   regrowth:{rarity:2,icon:'🍃',name:'Regrowth',cost:9,v:[6,8,10,12],kind:'lasting',turns:4,
     text:v=>`Heal ${v} health each turn.`},
-  thorn_coat:{rarity:2,icon:'🌵',name:'Thorn Coat',cost:7,v:[14,18,23,28],kind:'lasting',turns:4,
+  thorn_coat:{rarity:2,icon:'🌵',name:'Thorn Coat',cost:7,v:[7,9,12,14],kind:'lasting',turns:4,
     text:v=>`Deal ${v} damage back whenever you are hit.`},
   mana_spring:{rarity:2,icon:'⛲',name:'Mana Spring',cost:6,v:[4,5,6,8],kind:'lasting',turns:4,
     text:v=>`Gain ${v} mana each turn.`},
@@ -284,7 +287,7 @@ const deckPool=()=>Object.keys(CARDS).filter(id=>{
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only
 let cardsPlayedThisTurn=0;
-let groupDrawUsed=false;
+let ownCleared=0;      // gems of the hero's color cleared by this move, card or power
 
 const newCard=(id,rank=1)=>({id,rank});
 const cardValue=card=>CARDS[card.id].v[card.rank-1];
@@ -403,37 +406,49 @@ function startFightCards(){
   lastClear={};
   cardsPlayedThisTurn=0;
   cardsBought=0;
-  groupDrawUsed=false;
+  ownCleared=0;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)+(homeHas('hc_hand')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
 }
-// Used cards only come back once the hand and the deck are both empty.
-function refillDeck(){
-  if(hand.length||drawPile.length||!discardPile.length)return;
+// Used cards come back the moment the deck runs out. If there were none at that
+// moment, the game waits for 3 of them, or a card or two would go around forever.
+// A small deck with cards in play can't always spare 3, so one held card is enough
+// to keep back.
+const usedNeeded=()=>Math.max(1,Math.min(FEW_USED,hand.length+discardPile.length-1));
+function refillDeck(needed=usedNeeded()){
+  if(drawPile.length||discardPile.length<needed)return;
   drawPile=shuffle(discardPile);
   discardPile=[];
-  addLog('🃏 Every card was used. They are shuffled into a new deck.','sys');
+  addLog('🃏 The deck is empty. Your used cards are shuffled into a new one.','sys');
 }
 function drawCards(count){
   let drawn=0;
+  refillDeck();
   for(;drawn<count&&hand.length<handLimit();drawn++){
-    refillDeck();
     if(!drawPile.length)break;
     hand.push({...drawPile.pop(),fresh:true});
+    if(!drawPile.length)refillDeck(1);
   }
   return drawn;
 }
-// Called after each enemy attack, even one that your shield stopped.
-function drawAfterHit(){
-  const drawn=drawCards(enemy.isBoss?2:1);
-  if(drawn)addLog(`🃏 The attack lets you draw ${drawn===1?'a card':drawn+' cards'}.`,'sys');
+// Called once every enemy turn, also when the attack misses, is blocked or has to wait.
+function drawForTurn(){
+  if(drawCards(1))addLog('🃏 You draw a card.','sys');
 }
-// A big group pulls in a card, once between enemy attacks. A full hand keeps
-// the bonus for later.
-function drawAfterGroup(){
-  if(groupDrawUsed||!drawCards(1))return;
-  groupDrawUsed=true;
-  addLog('🃏 A group of 4 draws you a card.','sys');
+// Everything one move, card or power sets off counts together, and draws one card.
+function newColorDraw(){ownCleared=0;}
+function drawForColor(gems){
+  const before=ownCleared;
+  ownCleared+=gems;
+  if(before>=COLOR_DRAW||ownCleared<COLOR_DRAW||!drawCards(1))return;
+  addLog(`🃏 You cleared ${ownGoal()} and draw a card.`,'sys');
+}
+const ownGoal=()=>classData.color==='W'?`a group of ${COLOR_DRAW} with a wild gem`:`${COLOR_DRAW} ${COLOR_NAMES[classData.color]} gems`;
+// Hardly anyone can clear 4 wild gems at once, so the Wildcard needs one
+// group of 4 with a wild gem in it.
+function ownGems(tally,groups){
+  if(classData?.color!=='W')return tally[classData?.color]||0;
+  return groups.some(({cells})=>cells.length>=COLOR_DRAW&&cells.some(([r,c])=>baseGem(board[r][c])==='W'))?COLOR_DRAW:0;
 }
 function retireCard(id){
   discardPile.push(...lasting[id].cards);
@@ -446,7 +461,6 @@ function startPlayerTurn(){
   startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
-  groupDrawUsed=false;
   if(classKey==='arcanist'){
     if(player.mp>=player.maxMp)manaFullTurns++;
     else{manaFullTurns=0;tripleReady=false;}
@@ -475,7 +489,7 @@ const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.m
 const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
 function buyBlocked(){
   if(hand.length>=handLimit())return 'Your hand is full';
-  if(!drawPile.length&&(hand.length||!discardPile.length))return 'Your deck is empty';
+  if(!drawPile.length)return 'Your deck is empty';
   return player.gold<cardFee()?'Not enough gold':'';
 }
 function buyCard(){
@@ -562,11 +576,11 @@ async function playCard(card,target){
   if(index<0)return;
   hand.splice(index,1);
   startAction();
+  newColorDraw();
   count('cards');
   fightCards++;
   enemy.onCard?.(card);
   const used=newCard(card.id,card.rank);
-  if(info.kind!=='lasting')discardPile.push(used);
 
   for(let i=0;i<casts;i++){
     const price=i<paid?cost:0;
@@ -587,6 +601,8 @@ async function playCard(card,target){
     if(info.kind==='attack'&&homeHas('st_fire'))dealEnemyDmg(starfire());
     if(transitioning||enemy.hp<=0)break;
   }
+  // Only now, so that a card that draws can't shuffle itself in and draw itself.
+  if(info.kind!=='lasting')discardPile.push(used);
   if(!transitioning)resolving=false;
   refillDeck();
   checkEnemyDead();

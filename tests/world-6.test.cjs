@@ -43,7 +43,7 @@ test('Razor Raptor gathers a pack, and a group of 5 scares one away',async()=>{
   await run('enemyTurn()');
   assert.equal(run('enemy.pack'),0);
   await run('enemyTurn()');
-  assert.equal(run('enemy.pack+":"+player.hp'),'1:880');
+  assert.equal(run('enemy.pack+":"+player.hp'),'1:890');
   for(let turn=0;turn<10;turn++)await run('player.hp=1000;enemyTurn()');
   assert.equal(run('enemy.pack'),3);
   run('enemy.onClear(group(4))');
@@ -59,7 +59,7 @@ test('Dome Basher loses speed for each big group and gets it back after a hit',a
   run('for(let i=0;i<9;i++)enemy.onClear(group(4));enemy.onClear(group(3))');
   assert.equal(run('Math.round(enemy.attack(100))'),60);
   await run('enemyTurn()');
-  assert.equal(run('player.hp+":"+enemy.dazed'),'940:0');
+  assert.equal(run('player.hp+":"+enemy.dazed'),'970:0');
 });
 
 test('Fern Longneck eats green gems and heals, and goes hungry without them',async()=>{
@@ -76,20 +76,22 @@ test('Fern Longneck eats green gems and heals, and goes hungry without them',asy
 
 test('Crested Spitter poisons for each venom gem left, then spits again',async()=>{
   const run=fight('crested_spitter');
-  assert.equal(run('venomGems().length'),3);
+  assert.equal(run('venomGems().length'),2);
   run("const [r,c]=venomGems()[0];board[r][c]=board[r][c].charAt(0);enemy.timer=1");
   await run('enemyTurn()');
-  assert.equal(run('playerPoison'),2);
-  assert.equal(run('venomGems().length'),3);
+  assert.equal(run('playerPoison'),1);
+  assert.equal(run('venomGems().length'),2);
   assert.ok(run("board.flat().every(gem=>gem.length<=2)"));
 });
 
-test('Cliff Swooper drops one card on the used pile, but only if it hurts you',async()=>{
+test('Cliff Swooper drops a card on the used pile every second time it hurts you',async()=>{
   const run=fight('cliff_swooper');
-  run("hand=[newCard('heavy_strike')];drawPile=[];discardPile=[];enemy.timer=1;pShield=500;drawAfterHit=()=>{}");
+  run("hand=[newCard('heavy_strike')];drawPile=[];discardPile=[];enemy.timer=1;pShield=500;drawForTurn=()=>{}");
   await run('enemyTurn()');
   assert.equal(run('hand.length'),1);
-  run('enemy.timer=1;pShield=0');
+  run('pShield=0');
+  await run('enemyTurn()');
+  assert.equal(run('hand.length'),1);
   await run('enemyTurn()');
   assert.equal(run('hand.length+":"+discardPile.length'),'0:1');
   run('enemy.timer=1');
@@ -121,22 +123,22 @@ test('Clubtail grows armor every turn unless a group of 5 cracked it',async()=>{
 test('Threehorn charges on every second attack until a big combo stops it',async()=>{
   const run=fight('threehorn');
   const hit=async()=>{run('player.hp=1000;enemy.timer=1');await run('enemyTurn()');return run('1000-player.hp');};
-  assert.deepEqual([await hit(),await hit(),await hit(),await hit()],[100,170,100,170]);
+  assert.deepEqual([await hit(),await hit(),await hit(),await hit()],[50,85,50,85]);
   await hit();
   run('combo=3;enemy.onClear(group(4))');
   assert.equal(run('enemy.charging'),true);
   run('combo=4;enemy.onClear(group(4))');
-  assert.deepEqual([await hit(),await hit()],[100,170],'a broken charge is a plain attack, then it charges again');
+  assert.deepEqual([await hit(),await hit()],[50,85],'a broken charge is a plain attack, then it charges again');
 });
 
-test('Scytheclaw halves the combo when it hurts you',async()=>{
+test('Scytheclaw cuts a third of the combo when it hurts you',async()=>{
   const run=fight('scytheclaw');
   run('combo=5.25;enemy.timer=1;pShield=500');
   await run('enemyTurn()');
   assert.equal(run('combo'),5.25);
   run('enemy.timer=1;pShield=0');
   await run('enemyTurn()');
-  assert.equal(run('combo'),2);
+  assert.equal(run('combo'),3);
 });
 
 test('Riverjaw hits harder for each quarter of health it lost',()=>{
@@ -149,11 +151,11 @@ test('Old Tyrant stomps on what is left of its shadow, between its bites',async(
   const run=fight('tyrant');
   assert.equal(run('footprintSquares().length'),10);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),1000-60);
+  assert.equal(run('player.hp'),1000-60-50);
   assert.equal(run("board.flat().filter(gem=>gem==='S').length"),3);
   assert.equal(run('footprintSquares().length+enemy.status()'),'0');
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),1000-160);
+  assert.equal(run('player.hp'),1000-60-100);
   assert.equal(run('footprintSquares().length'),10);
 });
 
@@ -164,7 +166,7 @@ test('Old Tyrant trips when 3 squares or fewer are left, and roars once at half 
   await run('enemyTurn()');
   assert.equal(run('player.hp+":"+enemy.timer+":"+enemy.atk'),'1000:2:115');
   await run('enemyTurn()');
-  assert.equal(run('player.hp+":"+enemy.atk'),'1000:115');
+  assert.equal(run('player.hp+":"+enemy.atk'),'942:115');
 });
 
 test('the boss cards break armor and crush stones, but leave bombs and shard gems',async()=>{

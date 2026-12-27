@@ -29,13 +29,13 @@ function cardFace(card){
     <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
-const HAND_HELP='Cards cost mana. Draw on each enemy attack and your first group of 4 each turn.';
+const handHelp=()=>`Cards cost mana. You draw one every enemy turn, and for ${ownGoal()}.`;
 let previewedCard=null;   // tapped once on a touch screen, waiting for a second tap
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
   if(!hint)return;
   if(baState.mode==='aim'){hint.textContent=`${CARDS[baState.card.id].aim.hint} Choose the card again to put it back.`;return;}
-  if(!card){hint.textContent=HAND_HELP;return;}
+  if(!card){hint.textContent=handHelp();return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
   const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
@@ -56,7 +56,7 @@ function renderHand(){
   if(!hand.includes(previewedCard))previewedCard=null;
   const focused=[...row.querySelectorAll('button')].indexOf(document.activeElement);
   row.replaceChildren(...hand.map(handCard));
-  if(!hand.length)row.innerHTML='<p class="empty-hand">No cards in hand. Clear a group of 4 to draw one.</p>';
+  if(!hand.length)row.innerHTML=`<p class="empty-hand">No cards in hand. Clear ${ownGoal()} to draw one.</p>`;
   drawPileInto('draw-pile','Deck',drawPile.length);
   drawPileInto('used-pile','Used',discardPile.length);
   setHandHint();

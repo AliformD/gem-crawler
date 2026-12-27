@@ -160,19 +160,25 @@ function renderEnemyPortrait(e){
 
 // ── TURN TRACK ───────────────────────────────────────
 // Everything counts in moves, because moves are all the player controls.
-const movesUntilAttack=()=>Math.max(1,movesLeft)+3*(Math.max(1,enemy.timer)-1);
+const movesUntilAttack=()=>Math.max(1,movesLeft)+3*(Math.max(1,turnsToAttack())-1);
+// A very fast foe attacks more than once in the same turn.
+function attacksDue(){
+  let timer=enemy.timer-PACE*Math.max(1,turnsToAttack()),count=0;
+  for(;timer<=0;timer+=enemy.turns)count++;
+  return count;
+}
 const countMoves=count=>count===1?'1 move':count+' moves';
 function renderTurnTrack(damage){
   const track=document.getElementById('turn-track');
-  const total=movesUntilAttack();
+  const total=movesUntilAttack(),hits=attacksDue();
   const mine=document.getElementById('turn-badge').classList.contains('your');
   // One gem per move, in groups that end with the enemy's turn.
   let html='';
   for(let i=0;i<total;i++){
-    if(i&&i>=movesLeft&&(i-movesLeft)%3===0)html+='<span class="turn-gap" data-tip="Enemy turn|The enemy acts here, but does not attack yet."></span>';
+    if(i&&i>=movesLeft&&(i-movesLeft)%3===0)html+='<span class="turn-gap" data-tip="Enemy turn|The enemy acts here, but does not attack yet. You draw a card."></span>';
     html+=`<i class="${i===0&&mine?'next':''}"></i>`;
   }
-  track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}. You draw a card.">${art('wins')} ${damage}</b>`;
+  track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}${hits>1?', twice':''}. You draw a card.">${art('wins')} ${damage}${hits>1?' ×'+hits:''}</b>`;
   track.classList.toggle('danger',total===1);
   track.classList.toggle('long',total>6);
   track.classList.toggle('spending',!!selected);
@@ -194,11 +200,12 @@ function updateUI(){
   document.getElementById('e-name').textContent=e.name;
   document.getElementById('e-type').textContent=e.type;
   document.getElementById('e-tip').textContent=foeTip(e);
-  const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
-  const _atk=e.attack?Math.round(e.attack(e.atk)):e.atk;
+  const _moves=movesUntilAttack(),_hits=attacksDue();
+  const tc=_moves<=1?'#ff4444':_moves<=3?'#f5a742':'#e87070';
+  const _atk=attackPart(e.attack?e.attack(e.atk):e.atk);
   const _hit=lessDamage(e.weakenTurns>0?Math.floor(_atk*0.6):_atk);
-  const _prev=homeHas('wl_scars')&&!scarred?Math.ceil(_hit/2):_hit;
-  document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}</span> in <span style="color:${tc};font-weight:700">${countMoves(movesUntilAttack())}</span>`;
+  const _prev=scarsLeft()?Math.ceil(_hit/2):_hit;
+  document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}${_hits>1?' ×'+_hits:''}</span> in <span style="color:${tc};font-weight:700">${countMoves(_moves)}</span>`;
   renderTurnTrack(_prev);
   setBar('e-hp-bar','e-hp-v',e.hp,e.maxHp);
   // enemy armored shield
@@ -217,7 +224,7 @@ function updateUI(){
     document.getElementById('mage-sh-bar').style.background=`linear-gradient(90deg,${gemColorHex(col)}88,${gemColorHex(col)})`;
   } else mshWrap.classList.remove('on');
   // incoming attack pulse
-  document.getElementById('enemy-card').classList.toggle('enemy-incoming',e.timer<=1);
+  document.getElementById('enemy-card').classList.toggle('enemy-incoming',_moves<=1);
 
   // player
   setBar('p-hp-bar','p-hp-v',player.hp,player.maxHp);

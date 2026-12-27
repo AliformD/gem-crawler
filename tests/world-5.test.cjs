@@ -109,7 +109,7 @@ test('the seal slides one whole row and never makes a match by itself',()=>{
 test('the owl turns gems white without finishing a line, and the fox picks your color',()=>{
   const run=meet('snowy_owl');
   run('for(let n=0;n<8;n++)enemy.onHit()');
-  assert.equal(run('whiteGems()'),32);
+  assert.equal(run('whiteGems()'),16);
   assert.equal(run('findMatches().length'),0);
   const other=meet('snow_fox');
   other('enemy.onTurn()');
@@ -128,7 +128,7 @@ test('the snowman grows each turn and melts to a red group of 4',()=>{
 
 test('the bear rears up after a hit, the mammoth rages when hurt and the golem breathes every third turn',async()=>{
   const bear=meet('polar_bear');
-  bear('enemy.timer=1;enemy.turns=1');
+  bear('enemy.timer=2;enemy.turns=2;enemy.atk=20');
   await bear('enemyTurn()');
   await bear('enemyTurn()');
   assert.equal(bear('player.hp'),500-10-17);
