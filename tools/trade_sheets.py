@@ -211,6 +211,8 @@ def cut(name, file):
     sheet = Image.open(file).convert('RGB').resize((WIDE, HIGH), Image.LANCZOS)
     if name == 'market':
         sheet.save(OUT / 'scene-wide.webp', quality=84, method=6)
+        # The planks of the counter are also the wood of the stall and the cart.
+        sheet.crop((0, 762, 1536, 1024)).resize((1152, 196), Image.LANCZOS).save(OUT / 'wood.webp', quality=80, method=6)
         return
     if name == 'crates':
         size = 330

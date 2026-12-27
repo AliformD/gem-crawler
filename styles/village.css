@@ -169,8 +169,8 @@
 .home-tier h4{font:600 .85rem system-ui;color:#6d4727;display:flex;align-items:center;gap:6px}
 .home-tier h4:empty{display:none}
 .home-tier h4 .art{width:15px;height:15px;fill:currentColor}
-.home-talent{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #4c5680;border-radius:10px;background:#10152c;color:#e2e6fa;font:inherit;text-align:left}
-.home-talent .art{width:32px;height:32px;fill:#b9c0dc}
+.home-talent{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #4c5680;border-radius:10px;background:#10152c;color:#e2e6fa;font:inherit;text-align:left}
+.home-talent .art{width:32px;height:32px;fill:#b9c0dc}.home-talent .painted{width:46px;height:46px}
 .home-talent strong{display:block;color:#ffe7bd}
 .home-talent small{display:block;font-size:.88rem;line-height:1.35;color:#d3dbf5}
 button.home-talent{cursor:pointer}

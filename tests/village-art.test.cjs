@@ -75,3 +75,15 @@ test('every wild place and every shard upgrade has a painted icon, each in one s
     assert.ok(file&&fs.existsSync(path.join(root,'styles',file)),sheet);
   }
 });
+
+test('every home talent, every card from a home or the Card Workshop and every piece of the trade stall is painted',()=>{
+  const painted=[...read('src/art.js').match(/const ICON_SHEETS=\{[\s\S]*?\n\};/)[0].matchAll(/'([\w-]+)'/g)].map(([,id])=>id);
+  const talents=[...read('src/hero-homes.js').matchAll(/\{id:'(\w+)',tier/g)].map(([,id])=>id);
+  assert.equal(talents.length,30);
+  const cards=[...read('src/made-cards.js').matchAll(/^  (\w+):\{plan:/gm),...read('src/hero-stat-cards.js').matchAll(/^  (\w+):\{only:/gm)].map(([,id])=>id);
+  assert.ok(cards.length>=19);
+  for(const id of [...talents,...cards.filter(id=>id!=='polishing_cloth')])assert.ok(painted.includes(id),id);
+  const css=read('styles/trade.css'),files=[...css.matchAll(/url\(([\w/.-]+)\)/g)].map(([,file])=>file);
+  for(const file of files)assert.ok(fs.existsSync(path.join(root,'styles',file)),file);
+  for(const [,id] of read('src/trade.js').matchAll(/^  (\w+):\{name:'\w+',hall/gm))assert.ok(css.includes(`.town-${id}{`),id);
+});

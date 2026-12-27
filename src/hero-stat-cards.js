@@ -19,7 +19,7 @@ Object.assign(CARDS,{
     text:v=>`Each red gem heals ${v} more health.`},
   mind_burst:{only:'arcanist',plan:['home_arcanist',1],rarity:2,icon:'🧠',name:'Mind Burst',cost:12,v:[50,65,80,100],kind:'attack',
     text:v=>`Deal ${v}% of your maximum mana as damage. Now: ${cardDamage(player.maxMp*v/100)}.`,play:v=>deal(player.maxMp*v/100)},
-  polishing_cloth:{only:'merchant',plan:['home_merchant',1],rarity:2,icon:'✨',name:'Polishing Cloth',cost:5,v:[5,7,9,12],kind:'board',
+  polishing_cloth:{only:'merchant',art:'polish',plan:['home_merchant',1],rarity:2,icon:'✨',name:'Polishing Cloth',cost:5,v:[5,7,9,12],kind:'board',
     text:v=>`Make ${v} random gems shiny. Shiny gems count double.`,
     play:v=>{
       const cells=looseGems(gem=>!isShiny(gem)).slice(0,v);

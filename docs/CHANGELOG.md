@@ -1,3 +1,9 @@
+# Painted market stall and hero icons
+
+- The trade screen has its own painted market: a trader for each neighbor, crates of goods, brass scales, hanging signs and a market square at dusk. Crates run empty with the stock.
+- All 30 home talents and the cards from hero homes and the Card Workshop have painted icons. `itemArt()` now shows the painted icon wherever there is one, so lasting cards have theirs in the hand too.
+- `tools/trade_sheets.py` holds the words for the pictures and cuts them. The villages and the icons are in `tools/village_new_sheets.py`.
+
 # One big village screen
 
 - The village fills the whole window and has three pages: Village, Wilds and Workers. All regions stand under each other, side by side on wide screens. The area buttons and the keys 1 to 9 jump to one.
@@ -11,7 +17,7 @@
 
 - The Market opens trade with Millbrook. Stonehollow, Fernwick, Saltmere and Emberfall follow at Great Hall 3, 5, 7 and 9.
 - Every neighbor has its own stock of goods and small gems. What they have plenty of is cheap, what they lack is dear, and every piece traded moves the price. Stocks drift, and now and then a village has far too much or too little of something for 6 to 10 steps.
-- The screen is a market stall: the trader and their crates above, your cart below, the deal on the scales between. A tap on a crate lays 1, 10 or 50 on the scales. The pictures are named at the top of `styles/trade.css`; some are stand-ins until `styles/trade/` is painted.
+- The screen is a market stall: the trader and their crates above, your cart below, the deal on the scales between. A tap on a crate lays 1, 10 or 50 on the scales.
 - One deal can hold any mix of goods to give and to get. Gold fills the gap.
 - Buying costs about 1.25 times what a good is worth and selling brings about three quarters. Bargains come and go. Trading the same goods back always loses.
 - `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 4 gold per step with all five neighbors open, less than one worker. Stocks grow with the Great Hall as fast as building prices do.

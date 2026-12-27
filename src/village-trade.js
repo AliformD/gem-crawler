@@ -6,19 +6,18 @@
 // crate lays some of it on the scales, a tap on the scales puts it back.
 const tradeMenu=menuElement('trade-menu');
 const TRADE_STEPS=[1,10,50];
-const PILE=5;                    // the most pieces drawn in a crate
+const PILE=5,FEW=2;              // steps from an empty to a full crate, and up to where single pieces lie in it
 let tradeTown=null,tradeDeal={},tradeBy=10,tradeThanks=false;
 
-// Who stands behind the stall. face is a cell of faces.webp until every trader has a picture.
+// Who stands behind the stall. Their pictures are in styles/trade/traders.webp.
 const TRADERS={
-  millbrook:{name:'Hanne',face:3,hello:'Fresh from the fields. What do you need?'},
-  stonehollow:{name:'Borin',face:4,hello:'Good stone, honest weight.'},
-  fernwick:{name:'Sylva',face:5,hello:'The forest was kind this week.'},
-  saltmere:{name:'Old Brine',face:6,hello:'Come closer, the catch is in.'},
-  emberfall:{name:'Vulka',face:15,hello:'Mind the sparks. Everything here is hot.'}
+  millbrook:{name:'Hanne',hello:'Fresh from the fields. What do you need?'},
+  stonehollow:{name:'Borin',hello:'Good stone, honest weight.'},
+  fernwick:{name:'Sylva',hello:'The forest was kind this week.'},
+  saltmere:{name:'Old Brine',hello:'Come closer, the catch is in.'},
+  emberfall:{name:'Vulka',hello:'Mind the sparks. Everything here is hot.'}
 };
 const capital=text=>text[0].toUpperCase()+text.slice(1);
-const traderFace=id=>faceArt({name:'',look:TRADERS[id].face});
 // The trader talks about whatever matters most right now.
 function traderSays(id){
   const {rush}=tradeState().towns[id];
@@ -50,7 +49,7 @@ function changeDeal(key,way){
 }
 function pileHtml(key,share){
   const count=share>0?Math.max(1,Math.min(PILE,Math.round(share*PILE))):0;
-  return `<span class="crate-box" data-crate="${count?key:'empty'}" data-count="${count}">${`<i class="piece">${stockArt(key)}</i>`.repeat(count)}</span>`;
+  return `<span class="crate-box" data-crate="${count>FEW?key:'empty'}" data-count="${count}">${`<i class="piece">${stockArt(key)}</i>`.repeat(count>FEW?0:count)}</span>`;
 }
 function crateHtml(key,way){
   const step=nextStep(key,way),now=(tradeDeal[key]||0)*way,name=goodLabel(key),mine=way<0;
@@ -62,7 +61,7 @@ function crateHtml(key,way){
   const tag=step.undo?`<small>Put back</small>`:step.amount?`${step.amount<tradeBy?`<small>${step.amount}×</small>`:''}${stockArt('gold')}${mine?Math.floor(step.gold):Math.ceil(step.gold)}`:`<small>${why}</small>`;
   return `<button type="button" class="crate${now>0?' on':''}" data-${mine?'sell':'buy'}-good="${key}" ${step.amount?'':'disabled'} aria-label="${mine?'Sell':'Buy'} ${step.amount} ${name}">
     ${pileHtml(key,share)}${good&&!step.undo?`<b class="ribbon">${mine?'Pays well':'Bargain'}</b>`:''}
-    <strong>${capital(key==='ore'?'ore':CAMP_COLORS[key]||name)}</strong><span class="left">${left}</span><span class="tag">${tag}</span></button>`;
+    <span class="tag">${tag}</span><strong>${capital(key==='ore'?'ore':CAMP_COLORS[key]||name)}</strong><span class="left">${left}</span></button>`;
 }
 
 // ── THE SCALES ───────────────────────────────────────
@@ -70,19 +69,19 @@ function tableHtml(){
   const {gold}=dealValue(tradeTown,tradeDeal),problem=dealProblem(tradeTown,tradeDeal);
   const some=Object.values(tradeDeal).some(Boolean);
   const pan=(title,way)=>{
-    const here=Object.entries(tradeDeal).filter(([,amount])=>amount*way>0),many=here.length>3;
+    const here=Object.entries(tradeDeal).filter(([,amount])=>amount*way>0),many=here.length+(gold*way>0)>3;
     const goods=here.map(([key,amount])=>
       `<button type="button" data-back-good="${key}" aria-label="Put ${goodLabel(key)} back">${stockArt(key)}<b>${Math.abs(amount)}</b></button>`).join('');
     const coins=gold*way>0?`<span class="coins">${stockArt('gold')}<b>${Math.abs(gold)}</b></span>`:'';
     return `<div class="pan${many?' many':''}"><h4>${title}</h4><div>${goods}${coins}</div></div>`;
   };
-  return `${pan('You give',-1)}<div class="deal-buttons"><button type="button" id="trade-go" ${problem?'disabled':''}>${some&&problem?problem:'Trade'}</button>
-    <button type="button" id="trade-clear" ${some?'':'disabled'}>Clear</button></div>${pan('You get',1)}`;
+  return `<div class="scales">${pan('You give',-1)}${pan('You get',1)}</div><div class="deal-buttons"><button type="button" id="trade-go" ${problem?'disabled':''}>${some&&problem?problem:'Trade'}</button>
+    <button type="button" id="trade-clear" ${some?'':'disabled'}>Clear</button></div>`;
 }
 function renderTrade(){
   menuElement('trade-gold').innerHTML=`${stockArt('gold')}<b>${Math.floor(store().gold)}</b>`;
   menuElement('trade-towns').innerHTML=Object.keys(NEIGHBORS).map(townSign).join('');
-  menuElement('trade-keeper').innerHTML=`<div class="trader trader-${tradeTown}">${traderFace(tradeTown)}</div><strong class="trader-name">${TRADERS[tradeTown].name}</strong><p class="speech" role="status">${traderSays(tradeTown)}</p>`;
+  menuElement('trade-keeper').innerHTML=`<i class="trader trader-${tradeTown}"></i><strong class="trader-name">${TRADERS[tradeTown].name}</strong><p class="speech" role="status">${traderSays(tradeTown)}</p>`;
   menuElement('stall-name').textContent=NEIGHBORS[tradeTown].name;
   menuElement('trade-stall').innerHTML=TRADE_GOODS.map(key=>crateHtml(key,1)).join('');
   menuElement('trade-cart').innerHTML=TRADE_GOODS.map(key=>crateHtml(key,-1)).join('');
