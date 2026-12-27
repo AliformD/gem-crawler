@@ -17,7 +17,7 @@ function game(saved={}){
     art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','upgrades','state','map','cards','aim','boss-cards','made-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','gems','storage','workshop','career','saves','run','enemies'])
+  for(const file of ['seed','daily','data','upgrades','state','map','cards','aim','boss-cards','made-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp-data','camp','gems','storage','workshop','career','saves','run','enemies'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('renderMap=()=>{};showRelics=()=>{}');
   return run;
@@ -104,8 +104,10 @@ test('between runs shards can go to any open hero, but not during a run',()=>{
 test('sold goods turn into gold in the storage',()=>{
   const run=game();
   run('camp().built.market=1;camp().wood=10');
-  assert.equal(run(`sellStock('wood',10)`),20);
-  assert.equal(run('[store().gold,camp().wood].join()'),'20,0');
+  assert.equal(run(`sellStock('wood',10)`),15);
+  assert.equal(run('[store().gold,camp().wood].join()'),'15,0');
+  // A better Market pays more, but never what gathering is worth.
+  assert.ok(run(`camp().built.market=2;saleValue('wood',10)`)>15&&run('Object.keys(GOODS).every(key=>saleValue(key,100)<GOOD_WORTH[key]*100)'));
 });
 
 test('things that are the same are shown together',()=>{

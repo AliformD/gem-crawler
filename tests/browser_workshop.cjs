@@ -7,8 +7,10 @@ const shots=process.argv[2];
 const setup=()=>{
   const place=camp();
   Object.assign(place.built,{hall:4,scriptorium:2,workshop:2,smithy:1});
-  for(const id in place.built)place.plots[id]??=homePlot(id);
   for(const good in GOODS)place[good]=400;
+  store().gold=900;
+  place.cleared=plotsInReach();
+  for(const id in place.built)place.plots[id]??=homePlot(id);
   Object.assign(place,{paper:20,leaf:12,seal:4});
   for(const key in place.gems)place.gems[key]=GEMS[key].size===1?30:5;
   hire(place,{name:'Mora',skills:{scribing:2}});

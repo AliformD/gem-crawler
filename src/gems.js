@@ -44,10 +44,10 @@ function halfOf(cost){
 
 // ── RARE PLACES TO MINE ──────────────────────────────
 Object.assign(JOB_TYPES,{
-  great_vein:{name:'Giant Gem Vein',land:'hills',skill:'jewels',needs:{jewels:1},everyone:'jewels',event:true,rows:4,energy:3,food:4,risk:.08,
-    need:4,seats:5,waits:[6,9],weight:3,pay:[['gems',3,4,0,3],['gems',3,5,0,2],['rainbow',1,1,.1]]},
-  rainbow_cave:{name:'Rainbow Cave',land:'hills',skill:'jewels',needs:{jewels:2},everyone:'jewels',event:true,rows:5,energy:4,food:6,risk:.1,
-    need:5,seats:5,waits:[6,9],weight:1,pay:[['rainbow',1,1],['gems',6,9,0,2]]}
+  great_vein:{name:'Giant Gem Vein',land:'hills',skill:'jewels',needs:{jewels:1},everyone:'jewels',event:true,rarity:3,rows:4,energy:3,risk:.08,
+    need:4,seats:5,weight:3,pay:[['gems',3,4,0,3],['gems',3,5,0,2],['rainbow',1,1,.1]]},
+  rainbow_cave:{name:'Rainbow Cave',land:'hills',skill:'jewels',needs:{jewels:2},everyone:'jewels',event:true,rarity:3,rows:5,energy:4,risk:.1,
+    need:5,seats:5,weight:1,pay:[['rainbow',1,1],['gems',6,9,0,2]]}
 });
 
 // ── WORK WITH GEMS ───────────────────────────────────
@@ -63,7 +63,7 @@ for(const [color,name] of Object.entries(CAMP_COLORS)){
 }
 Object.assign(ORDERS,{
   rainbow_setting:{at:'prospector',level:3,name:'Rainbow Setting',text:'+1 damage, health, mana, gold and XP for every gem of that color you clear.',face:'rainbow_setting',
-    skill:'jewels',needs:{jewels:2},rows:3,energy:2,limit:1,gear:'rainbow_setting',cost:()=>({rainbow:1})},
+    skill:'jewels',needs:{jewels:2},rows:3,energy:2,limit:1,gear:'rainbow_setting',cost:()=>({rainbow:1,gold:40})},
   rainbow_card:{at:'prospector',level:3,name:'Rainbow Card',text:`A random rare card at rank ${TOP_CARD_RANK}.`,face:'rainbow',
-    skill:'jewels',needs:{jewels:2},rows:3,energy:2,cost:()=>({rainbow:1}),pay:()=>[{kind:'card',amount:1,rarities:[3],rank:TOP_CARD_RANK}]}
+    skill:'jewels',needs:{jewels:2},rows:3,energy:2,cost:()=>({rainbow:1,gold:40}),pay:()=>[{kind:'card',amount:1,rarities:[3],rank:TOP_CARD_RANK}]}
 });

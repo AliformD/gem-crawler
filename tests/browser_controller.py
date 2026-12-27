@@ -317,6 +317,7 @@ def check(browser, width, height, shots):
     shot('village-send')
     press('b')
     assert page.evaluate("campPart('info').hidden&&campBox.open") and here('.spot')
+    go_to('#camp-spots .spot.good')
     press('a', 'a')
     assert page.evaluate('camp().workers.some(worker=>postOf(worker.id))')
     press('rb')
