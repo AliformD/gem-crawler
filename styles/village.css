@@ -125,6 +125,8 @@
 .goods[data-goods=P3]{background-position:80% 100%}
 .goods[data-goods=rainbow_setting]{background-position:100% 100%}
 
+#camp-info .gain{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+
 /* The gem table at the Jeweler */
 .gem-table{margin-top:10px;padding:10px;border-radius:12px;background:#241727;border:1.5px solid #8a5a35;color:#fff3da}
 .gem-tabs{display:flex;gap:5px}
