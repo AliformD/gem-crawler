@@ -16,7 +16,7 @@ function localFile(directory, name) {
   return file;
 }
 
-function styleTag(tag, href) {
+function styleText(href) {
   const file = localFile(root, href);
   const css = fs.readFileSync(file, 'utf8')
     .replace(/^@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^'"]+['"]\);/gm, '')
@@ -28,8 +28,10 @@ function styleTag(tag, href) {
       return 'url("data:' + type + ';base64,' + bytes.toString('base64') + '")';
     });
   if (/@import|<\/style/i.test(css)) throw Error('Unsupported stylesheet: ' + href);
-  return '<style>\n' + css + '\n</style>';
+  return css;
 }
+
+const styleTag = (tag, href) => '<style>\n' + styleText(href) + '\n</style>';
 
 function scriptTag(tag, src) {
   // Preserve classic script order, strict-mode boundaries and shared globals.
@@ -64,9 +66,13 @@ function build(output) {
   console.log('Created', output, '(' + Buffer.byteLength(html) + ' bytes)');
 }
 
-try {
-  build(process.argv[2]);
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+if (require.main === module) {
+  try {
+    build(process.argv[2]);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
+
+module.exports = {root, localFile, styleText};
