@@ -60,14 +60,6 @@ const HERO_UNLOCKS={
   merchant:'Hire the Merchant in a shop',
   wildcard:`Reach a combo of ${UNLOCK_COMBO}`
 };
-const META_UPGRADES=[
-  {id:'hp',art:'health',icon:'❤️',name:'Vitality',desc:'+5 starting HP',cost:35,legacy:20},
-  {id:'atk',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,legacy:25},
-  {id:'xp',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,legacy:15},
-  {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,legacy:15},
-  {id:'mana',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,legacy:20},
-  {id:'lvlhp',art:'level',icon:'⬆️',name:'Fortitude',desc:'+2 HP per level gained',cost:35,legacy:20}
-];
 let storageAvailable=true;
 let devMode=false;
 let activeSlot=0;
@@ -86,22 +78,7 @@ function validCount(value){
 
 function validWallet(wallet){
   return validCount(wallet?.shards)&&wallet.upg&&typeof wallet.upg==='object'&&!Array.isArray(wallet.upg)
-    &&META_UPGRADES.every(({id})=>!(id in wallet.upg)||validCount(wallet.upg[id]));
-}
-
-function upgradeCost(upgrade,level){
-  return upgrade.cost+Math.floor(level*upgrade.cost/2);
-}
-
-// Sum base + floor(base * level / 2) for all purchased levels, including odd costs.
-function upgradeSpend(wallet,price='cost'){
-  return META_UPGRADES.reduce((sum,upgrade)=>{
-    const levels=wallet.upg[upgrade.id]||0;
-    const base=upgrade[price];
-    const growth=base*levels*(levels-1)/4;
-    const rounding=base%2 ? Math.floor(levels/2)/2 : 0;
-    return sum+base*levels+growth-rounding;
-  },0);
+    &&Object.values(wallet.upg).every(validCount);
 }
 
 // Cards made in the village: `cards` holds the rank of each one, `plans` the blueprints
@@ -126,7 +103,7 @@ function validProfile(data){
 function fillUnlocks(data){
   if(Array.isArray(data.unlocked))return data;
   const beat=hero=>data.heroes[hero]?.bestWorld>=1;
-  const open=Object.keys(data.heroes).filter(key=>data.heroes[key].lifetimeXP>0||upgradeSpend(data.heroes[key])>0);
+  const open=Object.keys(data.heroes).filter(key=>data.heroes[key].lifetimeXP>0||Object.values(data.heroes[key].upg).some(level=>level>0));
   if(beat('warlord'))open.push('merchant');
   if(beat('arcanist'))open.push('wildcard');
   if(beat('sentinel'))open.push('templar');
@@ -140,7 +117,9 @@ function peekProfile(key){
   if(raw==null)return null;
   const data=JSON.parse(raw);
   if(!validProfile(data))throw Error('Invalid class profile');
-  return fillUnlocks(data);
+  fillUnlocks(data);
+  Object.values(data.heroes).forEach(refundRetired);
+  return data;
 }
 
 function readProfile(){
@@ -154,7 +133,7 @@ function readProfile(){
     if(legacy==null)return freshProfile();
     const old=JSON.parse(legacy);
     if(!validWallet(old))throw Error('Invalid legacy wallet');
-    const amount=old.shards+upgradeSpend(old,'legacy');
+    const amount=old.shards+firstSpend(old);
     if(!validCount(amount))throw Error('Invalid legacy balance');
     return {...freshProfile(),legacy:amount};
   }catch{
@@ -250,7 +229,7 @@ function recordClassXP(amount){
 }
 
 function spendShards(key,id){
-  const upgrade=META_UPGRADES.find(item=>item.id===id);
+  const upgrade=upgradesFor(key).find(item=>item.id===id);
   if(!upgrade||!isHeroUnlocked(key))return;
   const hero=loadMeta(key);
   const level=hero.upg[id]||0;
@@ -258,13 +237,15 @@ function spendShards(key,id){
   if(hero.shards<cost)return;
   hero.shards-=cost;
   hero.upg[id]=level+1;
+  delete hero.refund;
   saveMeta();
 }
 
 function refundUpgrades(key){
   const hero=loadMeta(key);
-  hero.shards+=upgradeSpend(hero);
+  hero.shards+=upgradeSpend(key,hero);
   hero.upg={};
+  delete hero.refund;
   saveMeta();
 }
 
@@ -277,7 +258,7 @@ function claimLegacy(key){
 
 
 // Module-level meta bonus vars (applied in startGame)
-let metaAtk=0,metaXp=0,metaGold=0,metaMana=0,metaLvlHp=0;
+let metaAtk=0,metaXp=0,metaGold=0,metaMana=0;
 let boostHeal=0;              // extra healing per green gem, from the Gem Workshop
 
 let overlayMode='';

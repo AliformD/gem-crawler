@@ -20,6 +20,7 @@ function saveRun(){
     deck,classCards,cardGrowth,bag,campBoost,campRow,
     maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound,stats:runStats,
+    angelUsed,
     medals:runAchievements.map(({id})=>id)
   };
   saveMeta();
@@ -56,6 +57,7 @@ function resumeRun(){
   bpUnlocked=new Set(saved.powers);
   pendingConsumables=saved.supplies;
   heroesFound=saved.found;
+  angelUsed=!!saved.angelUsed;
   // An older save does not list them.
   runAchievements=allAchievements().filter(({id})=>saved.medals?.includes(id));
   mapData={nodes:saved.nodes};

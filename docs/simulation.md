@@ -17,6 +17,30 @@ The bot has built everything by about run 30. Shards at that point include cut g
 
 Whole campaigns, 48 heroes, policy `smart`, seeds 71 to 78: half had beaten boss 1 by run 4 before and after. Boss 2 fell on run 10.2 on average before and 9.0 after, and 11.1 with no village at all. The village bot is also cleverer than the old one, so part of that is the bot. Shard prices are due to change in the same update.
 
+## Hero upgrades and homes
+
+Policy `planner`, no homes, 32 runs for each number, so each can be off by about 15 points. "Old" is 60 runs with the six upgrades every hero used to have. The Sentinel, Arcanist and Merchant were changed after a first round, so their row is 40 runs with nearly the final numbers (Mana Shield 10, now 12).
+
+| Runs won, % | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 5, 3,500 shards, old | 40 | 20 | 40 | 35 | 35 | 25 |
+| World 5, 3,500 shards, new | 47 | 48 | 55 | 48 | 28 | 31 |
+| World 7, 7,000 shards, old | 18 | 15 | 15 | 20 | 23 | 10 |
+| World 7, 7,000 shards, new | 31 | 30 | 8 | 28 | 22 | 22 |
+
+A home at level 3 (30 runs a hero, before the last changes) brought World 5 to 67, 53, 47, 67, 67 and 37.
+
+Whole campaigns with the bigger village and homes, seeds 71 to 78, 48 heroes each, before the last small changes. Mean run of the first win, then the median:
+
+| Bot | Boss 1 before | Boss 1 now | Boss 2 before | Boss 2 now |
+| --- | ---: | ---: | ---: | ---: |
+| `smart` | 4.6 (4) | 4.7 (5) | 10.2 (10) | 9.7 (9) |
+| `largest` | 5.7 (6) | 6.1 (6) | 11.3 (10) | 10.7 (9) |
+
+The goal is boss 2 around run 13 to 14. Prices are not what decides this: three times the price growth moved boss 2 by only 1 to 2 runs. The strength of World 2 is the better place to change it, once every part of the update is joined.
+
+Daily levels, policy `smart`, no village, seeds 201 to 208, 384 runs: 50% won, from 40% in World 7 to 60% in World 1. With the old levels it was 76%. The bot plays the Arcanist (16%) and Templar (25%) badly in these runs.
+
 ## Hero card ranks
 
 All four hero cards at one rank, policy `planner`, 40 runs for each number at new ranks 3 and 4 and 20 at the others. Each can be off by 10 to 20 points. "Old 4" is rank 4 before the change. Damage is what the hero's own damage cards dealt in one boss fight, out of the boss's full health.

@@ -103,6 +103,7 @@ function placeTiles(special,count,counter,type='Y'){
 }
 // Damage outside a normal attack. It skips the shield.
 function hurtPlayer(damage,text){
+  damage=lessDamage(damage);
   player.hp=Math.max(0,player.hp-damage);
   count('hurt',damage);
   flashPlayerHit(damage);

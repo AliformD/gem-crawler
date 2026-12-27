@@ -6,7 +6,7 @@ const path=require('node:path');
 
 async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({...require('./no-homes.cjs'),
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
@@ -69,7 +69,7 @@ test('Cascade only boosts qualifying attack groups',async()=>{
 });
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
-  const ctx=vm.createContext({board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
+  const ctx=vm.createContext({...require('./no-homes.cjs'),board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
   for(const file of ['seed','matching','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   vm.runInContext('Math.random=()=>0;spreadContagion(1,1)',ctx);
   assert.deepEqual(ctx.board,[['B','K','P'],['S',null,'D'],['G','R','R']]);

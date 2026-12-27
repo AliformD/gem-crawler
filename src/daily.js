@@ -7,8 +7,9 @@
 // the village, new heroes and new worlds stay out of it.
 //
 // Test bots win a bit under half of their daily runs with these levels.
-const DAILY_LEVEL=[5,10,13,19,21,28,33,36];   // upgrade levels, by world
-const DAILY_SHARE={atk:1,hp:1,lvlhp:.6,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
+const DAILY_LEVEL=[3,7,8,12,15,20,24,25];   // upgrade levels, by world
+const DAILY_SHARE={atk:1,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
+const DAILY_UNIQUE=.3;   // the share of the hero's own two
 
 const twoDigits=value=>String(value).padStart(2,'0');
 const today=(date=new Date())=>`${date.getFullYear()}-${twoDigits(date.getMonth()+1)}-${twoDigits(date.getDate())}`;
@@ -23,11 +24,15 @@ function dailyPlan(day=today()){
   const heroes=Object.keys(CLASSES);
   return {day,hero:heroes[number%heroes.length],world:(number+Math.floor(number/24))%LAST_WORLD+1,seed:`daily ${day}`};
 }
-function dailyUpgrades(number){
-  return Object.fromEntries(Object.entries(DAILY_SHARE).map(([id,share])=>[id,Math.round(DAILY_LEVEL[number-1]*share)]));
+function dailyUpgrades(number,hero){
+  return Object.fromEntries(upgradesFor(hero).map(({id})=>[id,Math.round(DAILY_LEVEL[number-1]*(DAILY_SHARE[id]??DAILY_UNIQUE))]));
 }
 // The upgrades that count in this run.
-const runUpgrades=()=>daily?dailyUpgrades(dailyPlan(daily).world):gcMeta.upg;
+function runUpgrades(){
+  if(!daily)return gcMeta.upg;
+  const {world,hero}=dailyPlan(daily);
+  return dailyUpgrades(world,hero);
+}
 
 // Returns how much of the shards this try pays. Only the first one each day does.
 function countDailyTry(day){

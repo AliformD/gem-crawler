@@ -5,6 +5,12 @@ const WANT = ['sawmill', 'stoneyard', 'farm', 'hall', 'prospector', 'lodge', 'fa
   'smithy', 'tannery', 'watchtower', 'workshop', 'sawmill', 'stoneyard', 'infirmary', 'stables', 'prospector', 'pasture', 'farm', 'hall', 'lodge', 'prospector', 'workshop', 'crystal_spring',
   'market', 'yard', 'sawmill', 'stoneyard', 'farm', 'scriptorium', 'smithy', 'watchtower', 'pasture', 'crystal_spring', 'hall', 'stables', 'sawmill', 'stoneyard',
   'farm', 'crystal_spring', 'infirmary', 'pasture', 'lodge', 'market', 'yard', 'pasture'];
+// The same order with the home of the hero in it, once per level.
+function wantWithHome(hero) {
+  const list = [...WANT];
+  for (const at of [39, 26, 9]) list.splice(at, 0, 'home_' + hero);
+  return list;
+}
 // With craft it also makes cards. villageBot.made counts what it made.
 function villageBot(want, color, craft = true) {
   const madeCount = (villageBot.made ||= {});
@@ -105,4 +111,4 @@ function villageBot(want, color, craft = true) {
   }
   for (const w of free()) if (w.energy < 3) startWork('lodge', 'rest', w.id);
 }
-module.exports = { WANT, villageBot };
+module.exports = { WANT, wantWithHome, villageBot };

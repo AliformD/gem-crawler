@@ -15,7 +15,7 @@ function fixture(){
     addLog:noop,logLines:[],playSound:noop,toast:noop,announceHero:noop,art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','gem-effects','matching','bag','worlds','worlds/world-1','camp','gems','storage','workshop','career','saves','run'])
+  for(const file of ['seed','daily','data','upgrades','state','map','cards','gem-effects','matching','bag','worlds','worlds/world-1','camp','gems','storage','workshop','career','saves','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.99;runShardPay=1;

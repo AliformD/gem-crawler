@@ -6,7 +6,7 @@ const path=require('node:path');
 
 async function sweep(...rows){
   const noop=()=>{};
-  const ctx=vm.createContext({classKey:'warlord',stonesBroken(){},isStone:()=>false,checkEnemyDead(){},enemy:{},
+  const ctx=vm.createContext({...require('./no-homes.cjs'),classKey:'warlord',stonesBroken(){},isStone:()=>false,checkEnemyDead(){},enemy:{},
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     document:{getElementById:()=>({children:[]})},watchForStuck:noop,sleep:noop,
     comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,

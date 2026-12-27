@@ -4,9 +4,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { WANT, villageBot } = require('./village-bot.cjs');
+const { wantWithHome, villageBot } = require('./village-bot.cjs');
 
-const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|earned-cards|camp|made-cards|gems|workshop|storage|career|saves|run)\.js/;
+const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|earned-cards|camp|made-cards|hero-stat-cards|upgrades|gems|hero-homes|workshop|storage|career|saves|run)\.js/;
 const files = [...fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').matchAll(/src="src\/([\w/-]+)\.js/g)].map(([, file]) => file).filter((file) => wanted.test(`src/${file}.js`));
 const source = files.map((file) => fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8')).join('\n');
 const noop = () => {};
@@ -19,7 +19,7 @@ function play(runs) {
   context.shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
   run(source);
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();player={hp:50,maxHp:100,gold:0,level:1};profile.run={shardsSince:0};runShardPay=1;mapData={nodes:[]};
-    var bot=${villageBot};var want=${JSON.stringify(WANT)};var earned={},kinds={},shown={},waiting=[];
+    var bot=${villageBot};var want=${JSON.stringify(wantWithHome('warlord'))};var earned={},kinds={},shown={},waiting=[];
     const track=(name,old)=>function(...all){const [first]=all;earned[first.kind]=(earned[first.kind]||0)+first.amount;return old(...all);};
     payOut=track('payOut',payOut);
     const oldMake=makeSpot;var foes={};`);

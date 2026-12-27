@@ -103,6 +103,13 @@ with sync_playwright() as pw:
         assert page.evaluate("camp().sites.farm.order") == 'build'
         assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
 
+        # A hero home shows its talents, and a click picks one of a pair.
+        page.evaluate("camp().built.home_sentinel = 2; camp().plots.home_sentinel = 'yard'; campPick = 'home_sentinel'; renderCamp()")
+        assert page.locator('#camp-info [data-talent]').count() == 2
+        page.locator('#camp-info [data-talent="%s"]' % page.evaluate("HOMES.sentinel.talents.find(t => t.tier === 2).id")).click()
+        assert page.evaluate("camp().homes.sentinel[2] === HOMES.sentinel.talents.find(t => t.tier === 2).id && !homeWaits('sentinel')")
+        page.evaluate("delete camp().built.home_sentinel; delete camp().plots.home_sentinel; campPick = 'farm'; renderCamp()")
+
         # The plan stays readable while the work goes on, for a new building and a better one.
         def site_card(key, *parts):
             if not page.locator('#camp-info .now').count():

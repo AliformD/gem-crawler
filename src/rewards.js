@@ -35,6 +35,7 @@ function enemyDefeated(){
   if(node&&!enemy.isBoss)node.loot=collectLoot(rollLoot(enemy,elite));
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
+  afterWinPerks();
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
   score+=enemy.maxHp*20;
   if(node?.type==='boss'){

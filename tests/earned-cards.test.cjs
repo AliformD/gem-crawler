@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-const FILES=['seed','daily','data','map','state','cards','aim','earned-cards','bag','career','saves','rewards','run','enemies','board-generation',
+const FILES=['seed','daily','data','map','upgrades','state','cards','aim','earned-cards','bag','career','saves','rewards','run','enemies','board-generation',
   'board-input','bombs','matching','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 // No two neighbors match, and nothing can be matched by accident.
@@ -15,7 +15,7 @@ const QUIET=Array.from({length:12},(_,r)=>Array.from({length:12},(_,c)=>'RYBGP'[
 function fixture(setup=''){
   const noop=()=>{};
   const element=()=>({style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>true},children:[],append:noop,prepend:noop,appendChild:noop,remove:noop});
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     document:{getElementById:element,createElement:element,querySelectorAll:()=>[],body:element()},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,
     applyBoosts:noop,plateShield:()=>0,toasts:[],toast(icon,name,text){context.toasts.push(text);},QUIET

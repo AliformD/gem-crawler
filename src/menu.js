@@ -101,7 +101,7 @@ function renderBuild(){
   const next=nextTalentLevel();
   const group=(title,cards,empty)=>`<h3>${title}</h3><div class="build-grid">${cards.join('')||`<p class="build-empty">${empty}</p>`}</div>`;
   menuElement('menu-build').innerHTML=
-    group('Talents',learnedTalents().map(talent=>buildCard(talent,'talent')),'You have not learned a talent yet.')+
+    group('Talents',[...learnedTalents(),...homeTalents()].map(talent=>buildCard(talent,'talent')),'You have not learned a talent yet.')+
     (next?`<p class="build-next">Next talent at level ${next}</p>`:'')+
     group('Relics',relics.map(relic=>buildCard(relic,'relic')),'You have not found a relic yet.')+
     group('Board powers',[...bpUnlocked].map(id=>buildCard(BP_DATA[id],'power')),'');

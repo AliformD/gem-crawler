@@ -46,6 +46,21 @@ const ART={
   // Cards from bosses
   dragon_breath:'dragon-breath',golden_scales:'scale-mail',crashing_tide:'wave-strike',coral_armor:'coral',
   stone_throne:'throne-king',kings_wrath:'sharp-crown',wyrm_fang:'bestial-fangs',bramble_cage:'thorny-tentacle',
+  // Cards for one hero
+  titan_slam:'giant',great_heart:'heart-inside',shield_crush:'shield-impact',blood_feast:'jeweled-chalice',mind_burst:'brainstorm',
+  polishing_cloth:'gems',wild_harvest:'scythe',holy_burst:'sunbeams',
+  // A hero's own shard upgrades
+  vampirism:'vampire-cape',iron_hide:'layered-armor',vitality:'shining-heart',fortitude:'surrounded-shield',spellpower:'wizard-staff',mana_shield:'energy-shield',
+  polish:'floating-crystal',gilded:'shoulder-armor',wild_blood:'star-prominences',dumb_luck:'horseshoe',zeal:'shining-sword',renewal:'healing-shield',
+  // Hero homes and their talents
+  home_warlord:'barracks-tent',home_sentinel:'guarded-tower',home_arcanist:'white-tower',home_merchant:'warehouse',home_wildcard:'house',home_templar:'church',
+  wl_ready:'enrage',wl_thirst:'blood',wl_scars:'scar-wound',wl_finish:'guillotine',wl_grit:'mighty-force',
+  bs_wall:'spiked-wall',bs_quarry:'war-pick',bs_roots:'oak',bs_titan:'rock-golem',bs_spikes:'spiked-shield',
+  st_dawn:'polar-star',st_free:'star-formation',st_sight:'crystal-eye',st_fire:'falling-star',st_warp:'clock-tower',
+  th_purse:'shiny-purse',th_rebate:'price-tag',th_interest:'profit',th_blade:'broadsword',th_guard:'guards',
+  hc_ace:'card-ace-spades',hc_hand:'card-pickup',hc_warm:'flame',hc_fury:'vortex',hc_net:'fishing-net',
+  ch_prayer:'prayer',ch_fire:'fire-shrine',ch_armor:'templar-shield',ch_avenge:'winged-sword',ch_angel:'angel-outfit',
+  transmute:'crystalize',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',

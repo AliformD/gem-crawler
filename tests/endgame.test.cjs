@@ -19,7 +19,7 @@ async function swapIntoBombPair(hp) {
 
   const noop = () => {};
   const nextBoard = ['KKYP', 'RPBY', 'GBPR'].map(row => [...row]);
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({...require('./no-homes.cjs'),
     ROWS: 3, COLS: 4, board: ['BGKY', 'RRBK', 'BGRP'].map(row => [...row]),
     enemy: {hp}, player: {}, classKey: 'merchant', metaAtk: 0,
     LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},lasting:{}, movesLeft: 3, combo: 0, score: 0, bpCharges: {}, skillsTaken: new Set(), relics: [],
