@@ -20,3 +20,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - You draw a card every enemy turn, and one more for clearing 4 gems of your hero's color.
 - Every world is a little tougher to match the extra cards.
 - The Merchant pays more gold for extra cards and slows enemies down less.
+
+### Fixed
+
+- The XP you earned is no longer cut off on the screen at the end of a run.

@@ -43,6 +43,8 @@ def check(browser, size, case, folder):
     assert page.evaluate("document.getElementById('overlay').scrollWidth <= innerWidth")
     assert page.evaluate("""[...document.querySelectorAll('.run-summary *')].every(part=>
         part.scrollWidth<=part.clientWidth+1||getComputedStyle(part).display==='inline')""")
+    # Nothing in the top row is cut off at the bottom.
+    assert page.evaluate("[...document.querySelectorAll('.run-gains > div')].every(part=>part.scrollHeight<=part.clientHeight+1)")
     in_view = """()=>{const box=document.getElementById('ov-btn').getBoundingClientRect();
         return box.top>=0&&box.bottom<=innerHeight;}"""
     assert page.evaluate(in_view)
