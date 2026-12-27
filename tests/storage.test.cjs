@@ -17,7 +17,7 @@ function game(saved={}){
     art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','aim','boss-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run','enemies'])
+  for(const file of ['seed','daily','data','state','map','cards','aim','boss-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','gems','storage','career','saves','run','enemies'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('renderMap=()=>{};showRelics=()=>{}');
   return run;

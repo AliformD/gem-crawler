@@ -15,7 +15,7 @@ const freshStore=()=>({shards:0,gold:0,items:[],cards:[],gear:[]});
 // Older saves have no storage yet.
 const store=()=>profile.store??=freshStore();
 const PACK_GOLD=100,PACK_CARDS=3;   // the most one run can bring. Items have to fit in the bag.
-const GEAR={plate:ORDERS.plate,coat:ORDERS.coat};
+const GEAR={plate:ORDERS.plate,coat:ORDERS.coat,rainbow_setting:ORDERS.rainbow_setting};
 for(const [color,name] of Object.entries(CAMP_COLORS))
   GEAR[color]={name:`${name[0].toUpperCase()+name.slice(1)} Gem Setting`,text:`+1 ${BOOST_TEXT[color]} for every ${name} gem you clear.`};
 
