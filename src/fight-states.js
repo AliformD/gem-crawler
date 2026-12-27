@@ -104,8 +104,8 @@ function foeStates(){
     tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
   if(enemy.weakenTurns>0)list.push({id:'weak',art:'weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
     tip:'The enemy hits 40% weaker.'});
-  if(enemy.delayed)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:'+1',left:'1 extra turn',tone:'good',
-    tip:'Its next attack comes 1 turn later. Once per attack.'});
+  if(enemy.delayed)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
+    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once per attack.`});
   if(lasting.marked)list.push(cardState('marked'));
   return list;
 }

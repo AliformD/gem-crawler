@@ -14,10 +14,10 @@ function talentShield(amount){
 }
 
 // Only one delay counts between two attacks, or an enemy would never get to act.
-function delayEnemy(){
+function delayEnemy(turns=1){
   if(enemy.delayed)return false;
-  enemy.delayed=true;
-  enemy.timer++;
+  enemy.delayed=turns;
+  enemy.timer+=turns;
   return true;
 }
 

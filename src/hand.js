@@ -38,7 +38,7 @@ function setHandHint(card=previewedCard){
   if(!card){hint.textContent=HAND_HELP;return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
-  const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost()*100)/100}.`:'';
+  const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
   const gold=goldForMana(card);
   const pays=gold&&!reason?` Costs ${gold} gold for the missing mana.`:'';
   hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${pays}${reason?` (${reason})`:''}`;
@@ -99,6 +99,14 @@ function handCard(card){
   return tile;
 }
 
+// Ink already in the card, out of what the next rank takes.
+const inkTag=card=>card.ink?`${card.ink} / ${inkPrice(card)} ink`:`${inkPrice(card)} ink`;
+
+const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||card.id==='blood_price';
+const percent=part=>Math.round(part*100)+'%';
+const comboTag=(card,after)=>growsWithCombo(card)&&comboShare(after)>comboShare(card)
+  ?` Bonus per combo point: ${percent(comboShare(card))}, then ${percent(comboShare(after))}.`:'';
+
 // ── DECK SCREEN ──────────────────────────────────────
 // mode: 'view' from the map, 'sell' in a shop, 'upgrade' at a campsite.
 function showDeckScreen(mode,onDone){
@@ -117,8 +125,8 @@ function showDeckScreen(mode,onDone){
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${inkPrice(card)} ink · Now: ${cardText(card)}`:''});
-    if(upgrade&&inkPrice(card)>holding('ink'))tile.disabled=true;
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${inkTag(card)} · Now: ${cardText(card)}${comboTag(card,after)}`:''});
+    if(upgrade&&!holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{
       if(overlayMode!=='deck')return;
@@ -129,9 +137,13 @@ function showDeckScreen(mode,onDone){
         playSound('gold');
         showDeckScreen(mode,onDone);
       }else{
-        if(inkPrice(card)>holding('ink'))return;
-        raiseRank(card);
+        if(!holding('ink'))return;
         playSound('shape');
+        // Ink that is not enough yet stays in the card and does not use up the campsite.
+        if(!addInk(card)){
+          showDeckScreen(mode,onDone);
+          return;
+        }
         overlayMode='';
         onDone(card);
       }
