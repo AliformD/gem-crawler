@@ -340,23 +340,26 @@
   </div>
 </dialog>
 
-<dialog id="camp-menu" class="panel-menu" aria-labelledby="camp-heading">
+<dialog id="camp-menu" class="panel-menu" aria-label="Village" tabindex="-1">
   <header class="camp-head">
-    <h2 id="camp-heading">Village</h2>
     <div class="camp-tabs" role="tablist">
-      <button type="button" role="tab" data-view="land">Wilds</button>
       <button type="button" role="tab" data-view="village">Village</button>
+      <button type="button" role="tab" data-view="wilds">Wilds</button>
+      <button type="button" role="tab" data-view="people">Workers</button>
     </div>
     <div id="camp-stock"></div>
     <button type="button" id="camp-store" onclick="showStore()"></button>
-    <button type="button" id="camp-close" onclick="closeCamp()">Back</button>
+    <button type="button" id="camp-trade" onclick="showTrade()" hidden></button>
+    <button type="button" id="camp-close" onclick="closeCamp()"></button>
   </header>
   <div class="camp-table">
     <div class="camp-stage">
-      <div id="camp-regions"></div>
-      <div id="camp-board"><div id="camp-art"></div><div id="camp-spots"></div></div>
+      <div class="camp-bar"><div id="camp-regions"></div><div id="camp-find" role="group" aria-label="Find spots that bring"></div></div>
+      <div id="camp-board"><div id="camp-spots"></div></div>
+      <div id="camp-people" hidden></div>
+      <p id="camp-moving" hidden></p>
       <div id="camp-info" hidden></div>
-      <ul id="camp-news" role="status"></ul>
+      <div id="camp-news" role="status"></div>
     </div>
     <aside id="camp-crew" aria-label="Workers"></aside>
   </div>
@@ -493,6 +496,9 @@
 <script src="src/storage.js"></script>
 <script src="src/workshop.js"></script>
 <script src="src/village-art.js"></script>
+<script src="src/village-standins.js"></script>
+<script src="src/village-crew.js"></script>
+<script src="src/village-card.js"></script>
 <script src="src/village-board.js"></script>
 <script src="src/village-gems.js"></script>
 <script src="src/career.js"></script>

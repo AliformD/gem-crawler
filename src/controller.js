@@ -173,14 +173,14 @@ function pressPick(){
   }
   rememberSpot(now);
   if(now.tagName==='SELECT'){pickOption(now,1,true);return;}
-  const village=now.matches('#camp-spots [data-post],[data-choose]');
+  const village=now.matches('#camp-spots [data-post],#camp-crew [data-choose]');
   now.click();
   // A card or power that needs a place on the board leads there.
   if(baState.mode&&fightLayer(padLayer())){highlight(boardElement);return;}
   // In the village, picking a place or a worker leads to the Send button.
   if(village&&campBox.open&&!campPart('info').hidden){
     const card=campPart('info');
-    highlight(card.querySelector('.go:enabled,.learn:enabled')||card.querySelector('[data-close]'));
+    highlight(card.querySelector('.go:enabled,.learn:enabled')||card.querySelector('.hand-pick')||card.querySelector('[data-close]'));
   }
 }
 // What B would do right now, or nothing.
@@ -202,7 +202,10 @@ function backAction(layer=padLayer()){
 // Tabs on most screens. In a fight: the board, the hand and the powers.
 function padStops(layer){
   const targets=padTargets(layer);
-  if(!fightLayer(layer))return targets.filter(element=>element.matches('[role=tab]')&&!(element.matches('.camp-tabs [aria-selected=true]')&&campPart('regions').querySelector('[role=tab]')));
+  if(!fightLayer(layer)){
+    const tabs=targets.filter(element=>element.matches('[role=tab]')),areas=tabs.filter(element=>element.closest('#camp-regions'));
+    return areas.length?areas:tabs;
+  }
   return [boardElement,...['#hand','.right-col','.left-col'].map(area=>targets.find(element=>element.closest(area)&&element.id!=='log-box'))].filter(Boolean);
 }
 function switchStop(step){
@@ -252,7 +255,13 @@ function drawGuide(layer){
     if(!onBoard())show('board','Board');
     if(!now.closest('#hand')&&hand.length)show('cards','Cards');
     if(!now.closest('#bp-list'))show('powers','Powers');
-  }else if(padStops(layer).length>1)add(`${padButton('left')} ${padButton('right')}`,'Tabs');
+  }else if(padStops(layer).length>1)add(`${padButton('left')} ${padButton('right')}`,layer===campBox&&campView!=='people'?'Areas':'Tabs');
+  if(layer===campBox){
+    show('swap',campView==='village'?'Wilds':'Village');
+    if(campView!=='people')show('people','Workers');
+    show('storage','Storage');
+    if(!campPart('trade').hidden)show('trade','Trade');
+  }
   if(!openBoxes().length&&!fight){
     const atTitle=layer===titleScreen;
     if(canOpen('village'))show('village','Village');
