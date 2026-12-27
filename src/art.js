@@ -27,6 +27,8 @@ const ART={
   venom:'poison-bottle',hex:'evil-eyes',regrowth:'oak-leaf',thorn_coat:'cactus',mana_spring:'fountain',stone_skin:'rock-golem',
   ember_aura:'burning-embers',rain_dance:'heavy-rain',golden_hour:'sunrise',candle:'candle-light',domino:'domino-tiles',
   war_banner:'flying-flag',last_stand:'angel-wings',
+  red_rally:'drum',green_gift:'present',blue_insight:'light-bulb',golden_deal:'shaking-hands',violet_vision:'crystal-ball',
+  white_flurry:'snowing',chain_reaction:'crossed-chains',big_haul:'basket',
   // Cards from strong enemies
   ambush:'cloak-dagger',echo_screech:'bat',guardian_wall:'defensive-wall',bone_ward:'skull-shield',lizard_brew:'lizardman',deep_gulp:'angler-fish',
   rampage:'orc-head',witch_brew:'cauldron',colossus_fist:'fist',crimson_feast:'vampire-dracula',petrify:'medusa-head',

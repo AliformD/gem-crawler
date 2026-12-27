@@ -27,12 +27,12 @@ test('Forest Troll heals each turn unless a big red group burned it',async()=>{
   assert.equal(run('enemy.hp'),36);
 });
 test('Cave Rat steals gold, Goblin grows bolder and Vampire drinks',async()=>{
-  const {run}=combat("enemy.steals=6;enemy.bolder=.12;enemy.drinks=true;enemy.hp=50;player.gold=4;player.hp=100");
+  const {run}=combat("enemy.steals=6;enemy.bolder=.12;enemy.drinks=true;enemy.hp=50;enemy.turns=enemy.timer=2;player.gold=4;player.hp=100");
   await run('enemyTurn()');
   assert.equal(run('player.gold'),0);
   assert.equal(run('enemy.stolen'),4);
   assert.equal(run('enemy.atk'),12);
-  assert.equal(run('enemy.hp'),60);
+  assert.equal(run('enemy.hp'),55);
 });
 
 test('Blood Gems triple their share of the damage and take health, shield first',()=>{

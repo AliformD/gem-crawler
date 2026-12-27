@@ -9,8 +9,8 @@ async function sweep(...rows){
   const ctx=vm.createContext({...require('./no-homes.cjs'),classKey:'warlord',stonesBroken(){},isStone:()=>false,checkEnemyDead(){},enemy:{},
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     document:{getElementById:()=>({children:[]})},watchForStuck:noop,sleep:noop,
-    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,drawAfterGroup(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
-    showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,relics:[],bpCharges:{},playSound:noop,
+    comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,ownGems:()=>0,drawForColor(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},combo:0,comboTimer:null,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
+    showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,relics:[],bpCharges:{},playSound:noop,
     applyEffects:(_,groups,swept)=>{ctx.swept={...swept};},
     checkEggsAtBottom:noop,detonateBombClusters:noop,resolveBombs:cells=>{ctx.bombs=cells.length;},randGem:()=>'S',
     renderBoard:noop,transitioning:false

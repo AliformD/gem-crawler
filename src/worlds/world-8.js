@@ -74,7 +74,7 @@ function twinCells(r,c,size){
 addWorld(8,{
   name:'Silent Star',
   cave:'world-8',
-  strength:1.8,
+  strength:2.9,
   boss:{
     id:'hollow_star',name:'The Hollow Star',art:'🌑',type:'BOSS',maxHp:340,atk:43,turns:2,gold:150,xp:135,
     tip:`Opens a black hole that grows every turn and bursts at ${HOLE_BURST} squares. Match gems inside to shrink it. While it is closed, the star takes 50% more damage.`,
@@ -172,11 +172,11 @@ addWorld(8,{
      },
      status(){return this.turnsAlive%2?'Flips the board next turn':'Flips the board in 2 turns';}},
     {id:'scout_probe',name:'Scout Probe',art:'🛰️',maxHp:155,atk:46,turns:2,gold:11,xp:14,learned:0,
-     tip:'Studies you. Each card you play makes its next hit 15% harder.',
-     onCard(){this.learned=Math.min(8,this.learned+1);},
-     attack(damage){return damage*(1+.15*this.learned);},
+     tip:'Studies you. Each card you play makes its next hit 20% harder.',
+     onCard(){this.learned=Math.min(6,this.learned+1);},
+     attack(damage){return damage*(1+.2*this.learned);},
      onAttack(){this.learned=0;},
-     status(){return this.learned?`Next hit +${this.learned*15}%`:'';}}
+     status(){return this.learned?`Next hit +${this.learned*20}%`:'';}}
   ],
   strong:[
     {id:'star_strider',name:'Star Strider',art:'🛸',type:'Giant',maxHp:440,atk:78,turns:2,gold:30,xp:36,

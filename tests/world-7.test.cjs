@@ -101,11 +101,11 @@ test('the werewolf changes after each attack, so the number on screen is right',
   run('dealEnemyDmg(100);enemy.timer=1');
   assert.equal(run('enemy.hp'),900);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),935);
+  assert.equal(run('player.hp'),967);
   run('dealEnemyDmg(100);enemy.timer=1');
   assert.equal(run('enemy.hp'),770);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),800);
+  assert.equal(run('player.hp'),899);
 });
 
 test('the pumpkin goes off after three turns unless it is broken',()=>{
@@ -120,9 +120,10 @@ test('the pumpkin goes off after three turns unless it is broken',()=>{
 
 test('masks make the phantom stronger and lift when a gem beside them clears',async()=>{
   const run=fight('phantom');
-  run('enemy.timer=1;enemy.onTurn()');
-  assert.equal(run("markedWith('?').length"),0,'no masks right before an attack');
-  run('enemy.timer=2;enemy.onTurn()');
+  run("for(const row of board)row.forEach((tile,c)=>{if(typeof tile==='string'&&tile.charAt(1)==='?')row[c]=withoutMark(tile);})");
+  run('enemy.onAttack()');
+  assert.equal(run("markedWith('?').length"),3);
+  run('enemy.onAttack()');
   assert.equal(run("markedWith('?').length"),6);
   assert.equal(Math.round(run('enemy.attack(100)')),136);
   run("board=structuredClone(QUIET);board[1][2]+='?';board[9][9]+='?'");

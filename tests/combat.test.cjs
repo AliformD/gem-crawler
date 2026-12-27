@@ -21,13 +21,13 @@ test('Weaken lasts through the second enemy turn', async () => {
   }
 });
 
-test('Gold Armor requires payment and protects one hit', async () => {
-  const {run} = combat("classKey='merchant'; goldArmorAvail=true; player.gold=4; player.hp=100");
+test('Gold Armor requires payment and protects two hits', async () => {
+  const {run} = combat("classKey='merchant'; goldArmorAvail=2; player.gold=2; player.hp=100");
   await run('enemyTurn()');
-  assert.equal(run('player.gold'),4);
-  assert.equal(run('player.hp'),90);
+  assert.equal(run('player.gold'),2);
+  assert.equal(run('player.hp'),90);   // it attacks twice a turn, 5 each
   await run('player.gold=10; enemyTurn()');
-  assert.equal(run('player.gold'),5);
+  assert.equal(run('player.gold'),4);
   assert.equal(run('player.hp'),90);
   await run('enemyTurn()');
   assert.equal(run('player.hp'),80);
@@ -65,12 +65,12 @@ test('lethal egg escape removes the landing from cascade candidates and locks in
 
 test('Sentinel Thorn Armor and the relic each reflect on unblocked damage', async () => {
   const {run} = combat("classKey='sentinel'; skillsTaken.add('s_thorn')");
-  await run('enemyTurn()');
-  assert.equal(run('enemy.hp'),85);
+  await run('enemy.turns=enemy.timer=2;enemyTurn()');
+  assert.equal(run('enemy.hp'),92);
   await run("relics=[{id:'thorn'}]; enemyTurn()");
-  assert.equal(run('enemy.hp'),67);
+  assert.equal(run('enemy.hp'),82);
   await run('pShield=10; enemyTurn()');
-  assert.equal(run('enemy.hp'),57); // only the shield reflects
+  assert.equal(run('enemy.hp'),77); // only the shield reflects
 });
 
 test('Mana Barrier counts actual mana banked and carries the remainder across matches',()=>{
@@ -85,7 +85,7 @@ test('Mana Barrier counts actual mana banked and carries the remainder across ma
 test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{
   const {run}=combat("classKey='merchant'; skillsTaken.add('m_goldbonus')");
   assert.equal(run('applyYellowGems({Y:4},1); player.gold'),12);
-  assert.equal(run('enemy.timer'),2);
+  assert.equal(run('enemy.timer'),3);
 });
 
 test('Overload applies once when playing a card from full mana, even for a triple cast',async ()=>{
@@ -113,7 +113,7 @@ test('cards spend mana, never a move, and leave the combo alone',async()=>{
 
 const cards=(...ids)=>`[${ids.map(id=>`newCard('${id}')`)}]`;
 
-test('hits draw cards, and the used pile returns only when every card was used',async()=>{
+test('every enemy turn draws a card, and used cards return the moment the deck is empty',async()=>{
   const {run}=combat("player.mp=player.maxMp=90;player.hp=player.maxHp=200;enemy.hp=900");
   run(`classCards=${cards('heavy_strike','battle_guard')};deck=${cards('fireball','mend')};startFightCards()`);
   assert.equal(run('hand.length'),2);
@@ -122,15 +122,52 @@ test('hits draw cards, and the used pile returns only when every card was used',
   assert.equal(run('hand.length'),0);
   run('startPlayerTurn()');
   assert.equal(run('hand.length'),0);        // a new turn alone draws nothing
+  const piles=()=>run('hand.length+":"+drawPile.length+":"+discardPile.length');
   await run('enemyTurn()');
+  assert.equal(piles(),'1:1:2');
+  await run('enemyTurn()');                  // the last card of the deck brings the used ones back
+  assert.equal(piles(),'2:2:0');
+  assert.equal(run('hand.some(card=>drawPile.some(({id})=>id===card.id))'),false);
   await run('enemyTurn()');
-  assert.equal(run('hand.length'),2);
-  await run('enemyTurn()');                  // the deck is empty and two cards are unused
-  assert.equal(run('hand.length+":"+drawPile.length+":"+discardPile.length'),'2:0:2');
+  await run('enemyTurn()');                  // everything is in the hand, nothing to shuffle
+  assert.equal(piles(),'4:0:0');
   await run('playCard(hand[0])');
-  assert.equal(run('drawPile.length'),0);
-  await run('playCard(hand[0])');            // the last one brings all four back
-  assert.equal(run('hand.length+":"+drawPile.length+":"+discardPile.length'),'0:4:0');
+  await run('playCard(hand[0])');
+  await run('enemyTurn()');                  // two used cards are not enough
+  assert.equal(piles(),'2:0:2');
+  await run('playCard(hand[0])');            // the third one is
+  assert.equal(piles(),'1:3:0');
+});
+test('a miss, a block, a delay and a saved life all draw the card of the turn',async()=>{
+  for(const setup of ['pShield=99','enemy.turns=enemy.timer=2;delayEnemy()','player.hp=1;lasting.last_stand={value:1,turns:3,cards:[]}',"enemy.turns=enemy.timer=3",'attackMisses=()=>true']){
+    const {run}=combat("player.hp=player.maxHp=90;enemy.hp=900");
+    run(`hand=[];drawPile=${cards('mend','fireball','focus')};${setup}`);
+    await run('enemyTurn()');
+    assert.equal(run('hand.length'),1,setup);
+  }
+});
+test('a small deck with cards in play never waits for more used cards than it can spare',async()=>{
+  const {run}=combat("player.mp=player.maxMp=90;enemy.hp=900");
+  run(`hand=${cards('mend','focus')};drawPile=[];discardPile=${cards('daggers')};lasting.anchor={value:1,turns:0,cards:${cards('anchor')}}`);
+  await run('playCard(hand[1])');            // one card in play, one held, two used
+  assert.equal(run('hand.length+":"+drawPile.length+":"+discardPile.length'),'1:2:0');
+});
+test('a card that draws never draws itself back',async()=>{
+  const {run}=combat("player.mp=player.maxMp=90;enemy.hp=900");
+  run(`hand=${cards('quick_draw')};drawPile=${cards('mend')};discardPile=[]`);
+  await run('playCard(hand[0])');
+  assert.equal(run('hand.map(({id})=>id).join()'),'mend');
+});
+test('every foe attacks twice as often for half the damage',async()=>{
+  const {run}=combat("player.hp=player.maxHp=900;enemy.atk=20;enemy.hp=9999");
+  const hits=async(turns,rounds)=>{
+    run(`enemy.turns=enemy.timer=${turns};player.hp=900`);
+    for(let i=0;i<rounds;i++)await run('enemyTurn()');
+    return (900-run('player.hp'))/10;
+  };
+  assert.equal(await hits(1,6),12);          // twice the old pace, half the damage each
+  assert.equal(await hits(2,6),6);
+  assert.equal(await hits(3,6),4);
 });
 
 test('bosses, talents and a relic deal more cards',async()=>{
@@ -140,7 +177,7 @@ test('bosses, talents and a relic deal more cards',async()=>{
   run("skillsTaken.add('quick_hands');relics=[{id:'sleeve'}];startFightCards()");
   assert.equal(run('hand.length'),6);
   await run('hand=[];enemyTurn()');
-  assert.equal(run('hand.length'),2);
+  assert.equal(run('hand.length'),1);
   run("skillsTaken=new Set(['omen']);startFightCards();combo=4.75;addCombo(.25)");
   assert.equal(run('hand.length'),5);
 });
@@ -161,7 +198,7 @@ test('every card has four ranks and a clear type',()=>{
   assert.equal(run("Object.values(CARDS).filter(card=>card.hero==='warlord').length"),4);
 });
 
-test('lasting cards run out, and a delay counts once per attack',async()=>{
+test('lasting cards run out, and a delay counts once every two attacks',async()=>{
   const {run}=combat("player.mp=player.maxMp=60;player.hp=50;enemy.timer=2;enemy.turns=2");
   await run("cast('regrowth')");
   assert.equal(run('discardPile.length'),0);
@@ -173,8 +210,11 @@ test('lasting cards run out, and a delay counts once per attack',async()=>{
   assert.equal(run('drawPile.length'),1);    // it was the only card, so it became the deck
   await run("cast('time_slip')");
   await run("cast('time_slip')");
-  assert.equal(run('enemy.timer'),3);
-  await run('enemyTurn();enemyTurn();enemyTurn()');
+  assert.equal(run('enemy.timer'),4);
+  await run('enemyTurn()');
+  await run('enemyTurn()');
+  assert.equal(run('enemy.delayed'),1);
+  await run('enemyTurn()');
   assert.equal(run('enemy.delayed'),false);
 });
 

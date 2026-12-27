@@ -40,16 +40,17 @@ test('a hit that the shield stops costs no card, and every fight starts empty',a
 
 test('the Minotaur hits in full unless it took enough damage, then charges again',async()=>{
   const run=meet('minotaur');
+  run('enemy.turns=enemy.timer=2');
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),460);
-  run('dealEnemyDmg(39)');
+  assert.equal(run('player.hp'),480);
+  run('dealEnemyDmg(19)');
   assert.match(run('enemy.status()'),/deal 1 damage/);
   run('dealEnemyDmg(1)');
   assert.match(run('enemy.status()'),/Stumbling/);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),440);
+  assert.equal(run('player.hp'),470);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),400);
+  assert.equal(run('player.hp'),450);
 });
 
 test('their rare cards work and stay out of normal rewards',async()=>{

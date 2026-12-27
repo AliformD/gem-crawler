@@ -79,7 +79,7 @@ const GROW_LIMIT=8;         // turns the snowman keeps growing
 addWorld(5,{
   name:'Stillwind Peak',
   cave:'frost',
-  strength:2.6,
+  strength:4.2,
   covers:{ice:{held:true,tip:'<b>Frozen</b>This gem can\'t be moved. Clear a gem beside it to break the ice.',
     look:{color:'#bff0ff',thing:'❄️',gone:'hp',says:n=>`Freezes ${n>1?n+' gems':'a gem'}`}}},
 
@@ -134,9 +134,9 @@ addWorld(5,{
       onTurn(){freezeRandom(2,tile=>baseGem(tile)===classData.color);},
       onClear:thaw},
     {id:'snowy_owl',name:'Snowy Owl',art:'🦉',maxHp:130,atk:60,turns:2,gold:8,xp:9,
-      tip:'Every hit turns 4 gems white. Match 4 white gems to clear the whole row.',
+      tip:'Every hit turns 2 gems white. Match 4 white gems to clear the whole row.',
       onHit(){
-        const snowed=snowOn(4);
+        const snowed=snowOn(2);
         if(!snowed)return;
         renderBoard();
         addLog(`🦉 ${this.name} covers ${snowed} gems in snow.`,'warn');
@@ -191,9 +191,9 @@ addWorld(5,{
       hurt(damage){return damage<this.thick()?damage/2:damage;},
       status(){return `Hits under ${this.thick()} deal half`;}},
     {id:'winter_wolf',name:'Winter Wolf',art:'🐺',maxHp:340,atk:66,turns:2,gold:17,xp:21,card:'wolf_pack',loot:'tooth',
-      tip:'Every hit freezes 4 gems. It hits 6% harder for each frozen gem. Clear gems beside the ice to break it.',
+      tip:'Every hit freezes 2 gems. It hits 6% harder for each frozen gem. Clear gems beside the ice to break it.',
       attack(damage){return damage*(1+frozenSquares()*.06);},
-      onAttack(){freezeRandom(4);renderBoard();},
+      onAttack(){freezeRandom(2);renderBoard();},
       onClear:thaw,
       status(){const ice=frozenSquares();return ice?`Attack +${ice*6}%`:'';}},
     {id:'ice_golem',name:'Ice Golem',art:'🧊',maxHp:450,atk:64,turns:2,gold:20,xp:24,card:'frost_breath',loot:'idol',
@@ -215,8 +215,8 @@ addWorld(5,{
 
   cards:{
     bear_swipe:{from:'polar_bear',rarity:4,icon:'🐾',name:'Bear Swipe',cost:11,v:[17,22,27,34],kind:'attack',
-      text:v=>`Deal ${cardDamage(v)} damage, or ${cardDamage(Math.round(v*1.6))} if the enemy attacks next turn.`,
-      play:v=>deal(enemy.timer<=1?Math.round(v*1.6):v)},
+      text:v=>`Deal ${cardDamage(v)} damage, or ${cardDamage(Math.round(v*1.6))} on your last move before an attack.`,
+      play:v=>deal(movesUntilAttack()<=1?Math.round(v*1.6):v)},
     blubber:{from:'walrus',rarity:4,icon:'🦭',name:'Blubber',cost:12,v:[12,15,19,24],kind:'guard',
       text:v=>`Heal ${boosted(v)} health. Gain ${boosted(v)} shield.`,play:v=>{heal(v);guard(v);}},
     wolf_pack:{from:'winter_wolf',rarity:4,icon:'🐺',name:'Wolf Pack',cost:9,v:[13,17,21,26],kind:'attack',

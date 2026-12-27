@@ -30,7 +30,7 @@ const DRUID_SHAPES=[
   {name:'Elf',effect:'takes 40% more damage',hurt:1.4},
   {name:'Wolf',effect:'hits 40% harder',hit:1.4}
 ];
-// It changes on the turn after an attack, so the number on screen stays true.
+// It keeps a shape for two turns.
 const druidShape=turn=>DRUID_SHAPES[Math.floor((turn+1)/2)%3];
 
 // Every gem of one color becomes the other. Charged hero gems keep their color,
@@ -53,10 +53,10 @@ const FLOWER_TIP='<b>Flower</b>Clear this gem and the flower heals you.';
 addWorld(4,{
   name:'Elder Glen',
   cave:'sentinel',
-  strength:3.2,
+  strength:5.1,
   boss:{
     id:'briar_wyrm',name:'Briar Wyrm',art:'🐲',maxHp:335,atk:44,turns:2,gold:120,xp:105,
-    poisonPlayer:true,poisonAmt:2,
+    poisonPlayer:true,poisonAmt:1,
     tip:`Its vines spread and hold gems in place. Match a held gem to cut the vine and hurt the wyrm. At ${SQUEEZE_AT} vines it squeezes you every turn.`,
     onStart(){spreadVines(5);},
     onTurn(){
@@ -182,7 +182,7 @@ addWorld(4,{
      }},
     {id:'grove_druid',name:'Grove Druid',art:'🐻',type:'Shifter',maxHp:370,atk:68,turns:2,gold:22,xp:28,loot:'tonic',card:'wild_shape',
      tip:'Changes shape every 2 turns. The bear takes half damage, the elf takes 40% more and the wolf hits 40% harder.',
-     attack(damage){return damage*(druidShape(this.turnsAlive+this.timer).hit||1);},
+     attack(damage){return damage*(druidShape(this.turnsAlive+turnsToAttack()).hit||1);},
      hurt(damage){return damage*(druidShape(this.turnsAlive).hurt||1);},
      status(){
        const {name,effect}=druidShape(this.turnsAlive);
@@ -190,7 +190,7 @@ addWorld(4,{
        return `${name}: ${effect}. ${druidShape(this.turnsAlive+2).name} in ${soon?'1 turn':'2 turns'}`;
      }},
     {id:'star_weaver',name:'Star Weaver',art:'🌟',type:'Caster',maxHp:330,atk:66,turns:2,gold:22,xp:28,loot:'ink',card:'falling_star',
-     tip:'Lights up gems of one color every turn. Each lit gem you clear makes its next hit 8% stronger.',
+     tip:'Lights up gems of one color every turn. Each lit gem you clear makes its next hit 16% stronger.',
      onStart(){this.power=0;this.weave();},
      onTurn(){this.weave();},
      weave(){
@@ -200,12 +200,12 @@ addWorld(4,{
      },
      onClear({marks}){
        if(!marks['&'])return;
-       this.power=Math.min(10,this.power+marks['&']);
-       addLog(`🌟 The stars feed its next hit: +${this.power*8}%`,'warn');
+       this.power=Math.min(5,this.power+marks['&']);
+       addLog(`🌟 The stars feed its next hit: +${this.power*16}%`,'warn');
      },
-     attack(damage){return damage*(1+this.power*.08);},
+     attack(damage){return damage*(1+this.power*.16);},
      onAttack(){this.power=0;},
-     status(){return `Lit color: ${COLOR_NAMES[this.color]}. Next hit +${this.power*8}%`;}},
+     status(){return `Lit color: ${COLOR_NAMES[this.color]}. Next hit +${this.power*16}%`;}},
     {id:'dryad',name:'Dryad',art:'🌸',type:'Healer',maxHp:380,atk:66,turns:2,gold:22,xp:28,loot:'tonic',card:'spring_bloom',
      tip:'Opens flowers on the board. Clear the gem on a flower and it heals you. Leave it for 2 turns and it heals the dryad.',
      onStart(){growSquares('flower_1',2,6);},
