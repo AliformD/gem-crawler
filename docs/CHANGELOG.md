@@ -1,3 +1,11 @@
+# The big village update, joined
+
+- All parts below up to "A bigger village", plus the hero upgrades, now work together in one build.
+- Hero-only cards get their blueprint from that hero's home, one more card for each level. They show the hero's name and can only come along with that hero.
+- Every world is tougher, because the new upgrades, the village and made cards had brought the bosses 2 to 5 runs too early. Strengths went from 1.6, 1.75, 1.95, 1.95, 1.5, 1.34, 1.19, 0.93 to 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2, 1.8. Test heroes now beat boss 1 around run 6 and boss 2 around run 13.
+- The daily run lends more upgrade levels to match: 5, 10, 14, 22, 25, 35, 38 and 43 by world.
+- Blood Price has a shorter text, and card texts are a little smaller on the narrowest phones, so every card keeps its shape.
+
 # Saves that move between devices
 
 - Saves has "Move to another device" on every save. It makes a file, or text to copy and paste. On a phone the file opens the share sheet.

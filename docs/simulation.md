@@ -1,5 +1,22 @@
 # Seeded combat study
 
+## The big village update, joined
+
+Whole campaigns with the bigger village, homes, big gems and made cards together. Median run of the first win:
+
+| Bot, heroes, seeds | Strengths | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `smart`, 24, 0 to 3 | old | 5 | 8 | 13 | 18 | 23 | 28 | 33 | 38 |
+| `smart`, 24, 200 to 203 | now | 6 | 12 | 20 | 27 | 34 | 41 | 49 | 63 |
+| `smart`, 48, 100 to 107 | now | 6 | 13 | | | | | | |
+| `largest`, 36, 100 to 105 | now | 8 | 14 | | | | | | |
+
+"Now" is 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2 and 1.8. The goal is boss 1 on run 5 to 6 and boss 2 on run 13 to 14. The pace of the later bosses is our own choice. The bots still take much longer with the Arcanist and the Templar (boss 2 on run 15 to 23) than with the Warlord (9 to 11).
+
+Village only, 20 villages, 40 runs, a home for one hero included, shards per run: 71 at run 16, 88 at run 20, 249 at run 30 and 549 at run 40. A hero's own upgrade costs 120 for the first level, 1,200 for the tenth and 2,400 for the twentieth.
+
+Daily runs with 5, 10, 14, 20, 25, 35, 38 and 43 levels, policy `smart`, no village, seeds 301 to 308, 384 runs: 51% won, by world 65, 63, 58, 35, 54, 50, 44 and 42%. World 4 then went up to 22. With the levels from before, 21% of 96 runs were won.
+
 ## The bigger village
 
 `node tools/village-income.cjs 14 50` plays only the village: 14 villages, 14 steps per run, a bot that builds in a fixed order and picks the group with the best pay for its time. What came in per run, at full shard pay:

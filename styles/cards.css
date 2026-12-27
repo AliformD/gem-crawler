@@ -101,6 +101,7 @@
   #ov-grid:has(.game-card) .reward-card{width:min(186px,calc(50% - 8px))}
   .pile{width:32px;height:42px}.pile b{font-size:15px}.pile small{font-size:9.5px}
 }
+@media(max-width:370px){.deck-card .card-text{padding:5px 4px;font-size:.8rem}}
 
 /* A card at its best glows: its color was just cleared, or it is fully grown. */
 .hand-card.primed:not(.blocked){animation:card-primed 1.3s ease-in-out infinite alternate}

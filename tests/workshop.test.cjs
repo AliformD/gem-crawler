@@ -154,3 +154,11 @@ test('a building on the plot that is gone moves to a free one',()=>{
   run(`Object.assign(camp().built,{workshop:1,farm:1});Object.assign(camp().plots,{farm:'scriptorium',workshop:'workshop'})`);
   assert.equal(run('[camp().plots.workshop,camp().plots.farm,camp().plots.hall].join()'),'lodge,scriptorium,hall');
 });
+
+test('a hero home brings the blueprints of cards only that hero can take along',()=>{
+  const run=game();
+  run('rich();worker();Object.assign(camp().built,{workshop:2,home_sentinel:1})');
+  assert.equal(run(`[hasPlan('titan_slam'),hasPlan('great_heart'),hasPlan('blood_feast')].join()`),'true,false,false');
+  assert.match(run(`make('titan_slam')`),/Titan Slam/);
+  assert.equal(run(`[packable('sentinel').cards.length,packable('warlord').cards.length].join()`),'1,0');
+});

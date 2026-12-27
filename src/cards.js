@@ -76,7 +76,7 @@ const CARDS={
   war_cry:{hero:'warlord',icon:'📯',name:'War Cry',cost:6,v:[4,6,9,13],kind:'board',
     text:v=>`Turn ${v} random gems red.`,play:v=>paintGems('R',v)},
   blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[18,38,75,135],kind:'lasting',turns:0,
-    text:(v,card)=>`Lose ${BLOOD_COST} health. Deal ${cardDamage(v,card)} damage. Next red match heals half its damage, max ${bloodReturn(v)}.`,
+    text:(v,card)=>`Lose ${BLOOD_COST} health, deal ${cardDamage(v,card)}. Next red match heals half its damage, max ${bloodReturn(v)}.`,
     waiting:v=>['next red match',`Heals half its damage, up to ${bloodReturn(v)}.`],
     can:()=>player.hp>BLOOD_COST,why:'Not enough health',play:(v,card)=>{player.hp-=BLOOD_COST;deal(v,card);}},
   battle_trance:{hero:'warlord',was:'battle_guard',icon:'🔴',name:'Battle Trance',cost:5,v:[30,36,43,50],kind:'lasting',turns:1,calls:'R',

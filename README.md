@@ -86,6 +86,8 @@ python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_controller.py
 python tests/browser_village.py
+python tests/browser_gems.py
+node tests/browser_workshop.cjs
 python tests/browser_storage.py
 python tests/browser_upgrades.py
 python tests/browser_music.py
