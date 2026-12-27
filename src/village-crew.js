@@ -71,15 +71,19 @@ function peopleHtml(){
     <div class="people">${people.map(worker=>`<button type="button" class="person${worker.id===campWorker?' chosen':''}" data-choose="${worker.id}" data-mood="${workerMood(worker)}" aria-pressed="${worker.id===campWorker}">
       ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}${pips(rank)}</i>`).join('')}</span>${energyHtml(worker)}<small>${workerState(worker)}</small></span>${xpHtml(worker)}</button>`).join('')}</div>`;
 }
+const gainText=level=>{
+  const {share,energy,skills}=levelGains(level);
+  return [`+${Math.round(share*100)}% work`,energy&&`+${energy} energy`,skills&&'+1 skill'].filter(Boolean).join(', ');
+};
 function detailHtml(worker){
   if(!worker)return '';
   const post=postOf(worker.id),mood=workerMood(worker),known=skillList(worker),room=skillRoom(worker);
   const skills=known.map(([skill,rank])=>`<li>${art('sk_'+skill)}<span><strong>${SKILLS[skill].name}</strong><small>${RANK_NAMES[rank]} · +${Math.round(SKILL_SHARE[rank]*100)}% goods</small></span>${pips(rank)}</li>`).join('');
-  const empty=Array.from({length:Math.max(0,room-known.length)},()=>'<li class="empty"><i class="seat"></i><span>Free skill place</span></li>').join('');
+  const empty=Array.from({length:Math.max(0,room-known.length)},()=>'<li class="empty"><i class="seat"></i><span>Room for a skill</span></li>').join('');
   const beds=!post&&!worker.hurt&&worker.energy<maxEnergy(worker)&&inns().some(key=>freeBeds(key)>0);
   return `<button type="button" class="close" data-sheet aria-label="Close">×</button><div class="detail" data-mood="${mood}">
     <div class="detail-head">${faceBox(worker)}<div><h3>${worker.name}</h3><span class="mood" data-mood="${mood}">${MOODS[mood]}</span></div></div>
-    <dl><dt>Level ${worker.level}</dt><dd>${xpHtml(worker)}</dd><dt>Energy</dt><dd>${energyHtml(worker)}<b>${worker.energy} / ${maxEnergy(worker)}</b></dd></dl>
+    <dl><dt>Level ${worker.level}</dt><dd>${xpHtml(worker)}</dd><dt>Work</dt><dd><b>+${Math.round((worker.level-1)*LEVEL_SHARE*100)}%</b>${topLevel(worker)?'':`<small>Level ${worker.level+1}: ${gainText(worker.level+1)}</small>`}</dd><dt>Energy</dt><dd>${energyHtml(worker)}<b>${worker.energy} / ${maxEnergy(worker)}</b></dd></dl>
     ${post?`<p class="now"><b>${workerState(worker)}</b>${jobXp(post)&&!postRules(post).stay?` · +${jobXp(post)} XP`:''}</p>`:''}
     <h4>Skills <small>${known.length} / ${room}</small></h4><ul class="skill-list">${skills}${empty}</ul>
     ${worker.quirk?`<h4>${QUIRKS[worker.quirk].name}</h4><p>${QUIRKS[worker.quirk].desc}</p>`:''}

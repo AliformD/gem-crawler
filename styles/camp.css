@@ -57,21 +57,20 @@
 .area{position:relative;overflow:hidden}
 .area.none{display:none}
 .area-name{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:max-content;margin:8px 0 0 8px;padding:3px 16px;border-radius:9px;font:700 1.1rem Georgia,serif;color:#ffe9b8;background:#1c120ad9;border:1px solid #b98a4d}
+.area-name small{font:500 .82rem system-ui;color:#e6dcc4}.area-name .goods{width:22px;height:22px}.area-name span{display:flex}
 /* One painting has its trees along all four edges. The lower half is laid over the upper one from below. */
 .ground,.ground::after{position:absolute;inset:0;background-size:100% auto;background-repeat:no-repeat;background-color:#1a2210}
 .ground::after{content:'';top:45%;background-image:inherit;background-position:bottom;background-color:transparent;mask:linear-gradient(#0000,#000 90px)}
-.places{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px;padding:2px 30px 24px}
-.area:has(.place:nth-child(6):last-child) .places{grid-template-columns:repeat(3,minmax(0,1fr))}
-.place{position:relative;height:200px;display:grid;place-items:center}
-.place:nth-child(even){translate:0 12px}
+/* Only the places with something to do are shown. */
+.places{position:relative;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:0 6px;padding:2px 26px 24px}
+.places:not(:has(.place:not(.none)))::after{content:'Nothing to do here right now';padding:0 0 14px;font:600 .95rem system-ui;color:#e6dcc4;text-shadow:0 1px 3px #000}
+.place{position:relative;flex:0 1 250px;min-width:0;height:200px;display:grid;place-items:center}
 .place .paint{left:50%;top:-14px;width:min(100%,268px);aspect-ratio:34/30;translate:-50% 0}
-.place.none .paint{filter:saturate(.7) brightness(.72)}
-.finding .place.none{display:none}
+.place.none{display:none}
 /* What was searched for stands together, whatever area it is in. */
-#camp-spots.finding{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px 6px;padding:18px 12px;min-height:100%;align-content:start;background:#1a2210 url(village/ground-wide-land.webp) top/100% auto no-repeat}
+#camp-spots.finding{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px 6px;padding:18px 12px;min-height:100%;align-content:start;background:#1a2210 url(village/ground-wide-land.webp) top/cover no-repeat}
 #camp-board:has(.finding)>#camp-spots{height:max-content}
 .finding :is(.area,.places){display:contents}.finding :is(.ground,.area-name,.area.none){display:none}
-.finding .place{translate:none!important}
 .tags .where{background:#1c120aee;border-color:#b98a4d;color:#ffe9b8}
 @container(min-width:1560px){#camp-spots:not(.finding){grid-template-columns:1fr 1fr}}
 .lots{position:relative;aspect-ratio:1200/600;margin-top:-34px;--unit:calc(100cqw/1200)}
@@ -91,6 +90,7 @@
 .rarity{font-style:normal}
 .tags{display:flex;gap:4px;margin:-12px 0 -2px;z-index:1}
 .tags em{padding:0 8px;border-radius:8px;font:700 .72rem/1.55 system-ui;color:#fff;background:var(--deep);border:1px solid var(--rare)}
+.tags .gone{background:#7a2c22;border-color:#ffb8ac}
 .tags .new{color:#173016;background:#a5e59a;border-color:#e2ffd9}
 .spot>strong,.lot-label strong{padding:2px 9px;border-radius:7px;color:#3a2415;background:linear-gradient(#fbecc6,#e6c98f);border:1.5px solid #6d4727;box-shadow:0 2px 4px #0007;white-space:nowrap}
 .spot.fight .medal{overflow:visible;background:#3a1512}
@@ -114,7 +114,7 @@
 .seat{border:2px dashed #fff0c8;background:#1c120a99}.seat.extra{opacity:.6}
 .pawn{overflow:hidden;border:2px solid #ffe29e;background:#c9a26a;box-shadow:0 3px 6px #0008;touch-action:none;cursor:grab}
 .clock{display:flex;gap:3px;padding:3px 6px;border-radius:7px;background:#1c120ae0;border:1px solid #b98a4d}
-.clock i{width:min(13px,70px/6);height:7px;border-radius:3px;background:#5a4630}.clock i.done{background:#ffd98c}
+.clock i{width:13px;height:7px;border-radius:3px;background:#5a4630}.clock i.done{background:#ffd98c}
 #camp-menu .spot:is(:hover,:focus-visible){scale:1.05;z-index:3}
 .spot.good .medal{box-shadow:0 4px 0 #3a2415,0 0 0 4px #9df0a8,0 0 22px #9df0a8!important}
 .spot.picked .medal{box-shadow:0 4px 0 #3a2415,0 0 0 4px #ffe29e,0 0 22px #ffe29e!important}
@@ -183,6 +183,7 @@
 .team-table .art{width:14px;height:14px;vertical-align:-2px;color:#8a4b28}
 .team-table .chip{padding:0 6px;font-size:.84rem}
 .team-table .now{background:#fff6dfcc}
+#camp-menu #camp-info .move{display:flex;align-items:center;justify-content:center;gap:8px}
 /* Faces to send somebody with one press */
 .hands{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #camp-menu .hand-pick{display:grid;justify-items:center;gap:1px;width:64px;padding:5px 2px 3px;border-radius:10px;font:600 .74rem/1.25 system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d}
@@ -197,7 +198,7 @@
 #camp-menu .bed{display:grid;justify-items:center;gap:3px;min-height:104px;align-content:center;padding:7px 4px;border-radius:11px;font:600 .8rem system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d}
 #camp-menu .bed.empty{background:#e3c88d;border-style:dashed}.bed .worker-face{width:40px;height:40px;--mood:var(--rest)}
 .bed .seat{border-color:#8a6a3e;background:#fff6df88}
-.bed .energy i{width:8px}
+.bed .energy{width:84%;justify-content:center}
 #camp-news{position:absolute;left:14px;bottom:14px;z-index:5;width:min(440px,70%);padding:9px 38px 9px 14px;border-radius:12px;color:#ffe9b8;background:#0b1024f2;border:1px solid #a88a57;font:600 .88rem/1.45 system-ui;text-align:left}
 #camp-news:empty{display:none}
 #camp-news ul{margin:0;padding:0;list-style:none;max-height:7.4em;overflow:auto}
@@ -216,8 +217,8 @@
 .skill[data-rank="2"]{border-color:#e0b469;color:#ffe2a5}.skill[data-rank="3"]{border-color:#ffd24d;color:#2a1a10;background:#ffd24d}
 .skills i{display:grid;justify-items:center;font-style:normal;color:#b9c0dc;line-height:1}.skills i .art{width:17px;height:17px;fill:currentColor}
 .skills i[data-rank="2"]{color:#ffd98c}.skills i[data-rank="3"]{color:#ffb52e}
-.energy{display:flex;gap:2px}
-.energy i{width:11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
+.energy{display:flex;gap:2px;min-width:0}
+.energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
 .xp{position:relative;display:block;height:17px;border-radius:9px;overflow:hidden;background:#0009;border:1px solid #6b5a9a}
 .xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a77bf0,#6d43bd)}
 .xp b{position:relative;display:block;font:700 .72rem/15px system-ui;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
@@ -288,9 +289,8 @@
   #camp-regions,#camp-find{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#camp-regions button,#camp-find button{flex:none}
   #camp-menu .camp-bar button{padding:3px 9px;min-height:30px;font-size:.8rem}#camp-regions small{display:none}
   #camp-spots.finding{grid-template-columns:1fr 1fr;gap:4px;padding:10px 4px}
-  .places,.area:has(.place:nth-child(6):last-child) .places{grid-template-columns:1fr 1fr!important;gap:0;padding:2px 4px 14px}
-  .place{height:178px;scroll-margin:44px 0}.place.none{display:none}.place .paint{top:-4px;width:190px}
-  .place:nth-child(even){translate:none}
+  .places{gap:0;padding:2px 4px 14px}.area-name small{display:none}
+  .place{flex:0 0 50%;height:178px;scroll-margin:44px 0}.place .paint{top:-4px;width:190px}
   #camp-menu .spot{font-size:.84rem}.medal{width:56px}.seat,.pawn{width:28px}
   .area-name{font-size:.95rem;margin-top:6px}
   #camp-info,#camp-info.left{position:fixed;left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:66dvh;z-index:20}
@@ -308,10 +308,10 @@
   .crew-group>div{display:flex;gap:5px;padding:0}
   .worker{flex:none;width:62px;touch-action:pan-x}
   #camp-menu .worker-main{flex-direction:column;gap:4px;padding:5px 2px}.worker-main .skills,.worker-main small{display:none}
-  .worker-main .worker-text{justify-items:center;gap:2px}.worker-text strong{font-size:.76rem}.worker-main .energy{gap:1px}.worker-main .energy i{width:6px;height:5px}
-  .people-bar{gap:5px;padding:7px}.people-bar .mood{padding:0 7px;font-size:.74rem}.people-bar label:first-of-type{margin-left:0}
+  .worker-main .worker-text{justify-items:center;gap:2px}.worker-text strong{font-size:.76rem}.worker-main .energy{gap:1px}.worker-main .energy{width:50px;justify-content:center}.worker-main .energy i{height:5px}
+  .people-bar{gap:5px;padding:7px}.people-bar select{min-width:0;flex:1}.people-bar label{flex:1 1 45%}.people-bar .mood{padding:0 7px;font-size:.74rem}.people-bar label:first-of-type{margin-left:0}
   .people{grid-template-columns:1fr 1fr;gap:6px;padding:7px}#camp-menu .person{padding:7px;gap:6px 9px}.person .worker-face{width:44px;height:44px}
   [data-page=people] #camp-crew{display:none}
-  [data-page=people] #camp-crew.sheet{display:flex;position:fixed;left:6px;right:6px;bottom:6px;max-height:80dvh;padding:14px;z-index:20;border-color:#f0c36c}
+  [data-page=people] #camp-crew.sheet{display:flex;position:fixed;left:6px;right:6px;bottom:6px;max-height:80dvh;padding:14px;z-index:20;border-color:#f0c36c;background:#141936}
   #camp-menu #camp-crew.sheet .close{display:block;color:#ffe9b8}
 }
