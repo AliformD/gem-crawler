@@ -56,6 +56,12 @@
 #camp-spots{position:relative;display:grid;gap:3px;align-items:start}
 .area{position:relative;overflow:hidden}
 .area.none{display:none}
+/* A young village has one part, which fills the whole board. */
+#camp-spots:not(.finding):has(>.area:only-child){min-height:100%;align-items:stretch}
+#camp-spots:not(.finding)>.area:only-child{display:grid;grid-template-rows:auto 1fr}
+#camp-spots:not(.finding)>.area:only-child .places{align-content:space-evenly;width:min(100%,1120px);margin:0 auto}
+#camp-spots:not(.finding)>.area:only-child>.ground{background-size:cover;background-position:center}
+#camp-spots:not(.finding)>.area:only-child>.ground::after{display:none}
 .area-name{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:max-content;margin:8px 0 0 8px;padding:3px 16px;border-radius:9px;font:700 1.1rem Georgia,serif;color:#ffe9b8;background:#1c120ad9;border:1px solid #b98a4d}
 .area-name small{font:500 .82rem system-ui;color:#e6dcc4}.area-name .goods{width:22px;height:22px}.area-name span{display:flex}
 /* One painting has its trees along all four edges. The lower half is laid over the upper one from below. */

@@ -1,3 +1,10 @@
+# The village and fight update, joined
+
+- The new village screen and rules, trading, the painted market stall and the faster fights work together in one build.
+- The Merchant got too strong with the faster fights: enemies hardly ever got to act, and gold paid for every extra card. An enemy now waits for the Merchant once every 4 attacks, not 2. Missing mana costs 3 gold each, not 2. The first bought card of a fight costs 10 gold, not 6, and each one after it 6 more, not 3. Side Deal costs 8 mana and 6 gold and heals 10, 22, 40 or 66. Golden Streak adds at most 4, 6, 10 or 15.
+- A young village with one region fills the whole board, and the Market shows its trade button first.
+- The test village now trades, and the `planner` test bot works again in campaigns. New numbers are in `docs/simulation.md` and `docs/village.md`.
+
 # Painted market stall and hero icons
 
 - The trade screen has its own painted market: a trader for each neighbor, crates of goods, brass scales, hanging signs and a market square at dusk. Crates run empty with the stock.

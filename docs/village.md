@@ -49,7 +49,7 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 
 Great Hall 2 to 10 come at about run 5, 9, 15, 19, 26, 32, 39, 49 and 55. Workers are busy 91 to 96% of the time. A bot that never thinks about food still had none left on only a few steps in the first runs, and always recovered.
 
-Known limit: from about run 13 the bot has far more food than it needs, because it gathers food when it needs nothing else.
+The table is from a village without trade, and it piled up food from about run 13 (489 by run 13, 2,375 by run 30). A village that trades keeps 80 to 260 food from run 13 on: it sells the rest to neighbors and buys the wood or stone its next building is short of, about 420 wood and 220 stone per run at run 30. Great Hall 2 to 10 then come at about run 5, 9, 13, 17, 23, 29, 33, 40 and 45.
 
 Whole games, policy `smart`, median run of the first win (goal for boss 1 and 2: run 5 to 6 and 13 to 14):
 
