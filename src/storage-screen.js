@@ -10,7 +10,7 @@ let packing=null;   // {hero, left, pack, start} while a new run is being packed
 function thingLook({kind,key,thing}){
   if(kind==='shards')return {name:'Shards',desc:packing?`For the ${CLASSES[packing.hero].name}'s upgrades.`:'For hero upgrades.',face:stockArt('shards')};
   if(kind==='gold')return {name:'Gold',desc:'Spend it in shops.',face:stockArt('gold')};
-  if(kind==='gear')return {name:GEAR[key].name,desc:GEAR[key].text,face:key in CAMP_COLORS?stockArt(key):art(key)};
+  if(kind==='gear')return {name:GEAR[key].name,desc:GEAR[key].text,face:key in CAMP_COLORS||PAINTED.includes(key)?stockArt(key):art(key)};
   const item=ITEMS[thing];
   return {name:item.name,desc:item.desc(),face:itemArt(item)};
 }

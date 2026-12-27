@@ -6,15 +6,15 @@
 let campView='land',campWorker=null,campPick=null,campForget=null,campMoving=null;
 const campBox=document.getElementById('camp-menu');
 const campPart=id=>document.getElementById('camp-'+id);
-const goodName=key=>key in CAMP_COLORS?`${CAMP_COLORS[key]} gems`:(GOODS[key]||MATERIALS[key]).toLowerCase();
-const PAINTED=['gold','shards'];
-const stockArt=key=>key in CAMP_COLORS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
+const goodName=key=>key in GEMS?GEMS[key].name+'s':(GOODS[key]||MATERIALS[key]).toLowerCase();
+const PAINTED=['gold','shards','rainbow_setting'];
+const stockArt=key=>key in GEMS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
 const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
   `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'blueprint',ink:'ink',worker:'worker',loot:'loot'};
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
-const rewardChip=({kind,amount,color,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
-const rewardText=({kind,amount,color},foe)=>({card:foe&&RARE_CARDS[foe]&&!hasPlan(RARE_CARDS[foe])?`the blueprint of ${CARDS[RARE_CARDS[foe]].name}`:'a card blueprint',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',gems:`${amount} ${CAMP_COLORS[color]} gems`}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
+const rewardChip=({kind,amount,color,size,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?gemKey(color,size):REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
+const rewardText=({kind,amount,color,size},foe)=>({card:foe&&RARE_CARDS[foe]&&!hasPlan(RARE_CARDS[foe])?`the blueprint of ${CARDS[RARE_CARDS[foe]].name}`:'a card blueprint',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',rainbow:'a rainbow gem',gems:kind==='gems'&&gemText(amount,gemKey(color,size))}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
 const rowsText=steps=>{const rows=mapRows(steps);return rows===1?'1 row':rows+' rows';};
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
@@ -98,7 +98,7 @@ function planFacts(plan,rules){
 }
 function skillFacts(rules){
   const needs=Object.entries(rules.needs||{}).map(([skill,rank])=>`<span class="need">Needs ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
-  return `<p class="facts">${needs||(rules.skill?`<span>${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} helps</span>`:'')}${rules.need>1?`<span class="need">${art('worker')} At least ${rules.need}</span>`:''}</p>`;
+  return `<p class="facts">${rules.everyone?`<span class="need">Everyone needs ${art('sk_'+rules.everyone)} ${SKILLS[rules.everyone].name}</span>`:''}${needs||(rules.skill?`<span>${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} helps</span>`:'')}${rules.need>1?`<span class="need">${art('worker')} At least ${rules.need}</span>`:''}</p>`;
 }
 function spotInfo(post){
   const rules=postRules(post),worker=freeWorker(chosenWorker())?chosenWorker():null;
@@ -115,7 +115,7 @@ function orderHtml(id,worker){
   const plan=postPlan(post,worker?[worker]:[]);
   const text=item?item.desc():order.makes?`${order.makes[1]} ${goodName(order.makes[0])}`:order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(rewardText).join(', '));
   const problem=orderProblem(id)||(worker?placeProblem(worker,post):'');
-  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.color?stockArt(order.color):art(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({farm:'food',rest:'energy',care:'infirmary'}[id]))}</span>
+  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):art(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({farm:'food',rest:'energy',care:'infirmary'}[id]))}</span>
     <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${order.stay?'':planFacts(plan,rules)}${rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.())}</p></div>
     ${sendButton(worker,problem,`data-order="${id}"`,order.stay?'Send':'Start with')}</div>`;
 }
@@ -164,9 +164,10 @@ function lotInfo(id){
   }
   if(level&&!site){
     if(id==='yard')html+=trainingHtml(worker);
+    else if(id==='prospector')html+=gemTable()+gemOrders(worker);
     else html+=Object.keys(ORDERS).filter(order=>ORDERS[order].at===id&&!ORDERS[order].screen&&(ORDERS[order].level||1)<=level).map(order=>orderHtml(order,worker)).join('');
   }
-  if(level&&id==='prospector')html+=saleHtml(Object.keys(CAMP_COLORS));
+  if(level&&id==='prospector')html+=(site?gemTable():'')+saleHtml([gemColor]);
   if(level&&id==='market')html+=saleHtml(Object.keys(GOODS));
   if(level&&id==='workshop')html+='<button type="button" class="open-workshop" data-workshop>Open the workshop</button>';
   if(id!=='hall')html+=`<button type="button" class="move" data-move="${id}">Move this building</button>`;
@@ -178,7 +179,8 @@ let drawnBoard='';
 function renderCamp(){
   const place=camp(),name=boardShape(),layout=BOARD_LAYOUTS[name];
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
-  campPart('stock').innerHTML=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)].map(key=>
+  const shown=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS),...bigGems().filter(inStock)];
+  campPart('stock').innerHTML=shown.map(key=>
     `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
   const stored=thingsIn(store()).length;
   campPart('store').innerHTML=`${art('backpack')} Storage${stored?` <b>${stored}</b>`:''}`;

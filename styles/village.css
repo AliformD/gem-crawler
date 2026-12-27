@@ -28,7 +28,8 @@
 .paint-scriptorium-1{background-image:url(village/scriptorium-1.webp)}
 .paint-scriptorium-2{background-image:url(village/scriptorium-2.webp)}
 .paint-workshop-1{background-image:url(village/scriptorium-1.webp)}
-.paint-workshop-2,.paint-workshop-3{background-image:url(village/scriptorium-2.webp)}
+.paint-workshop-2{background-image:url(village/scriptorium-2.webp)}
+.paint-workshop-3{background-image:url(village/scriptorium-2.webp)}
 .paint-infirmary-1{background-image:url(village/infirmary-1.webp)}
 .paint-yard-1{background-image:url(village/yard-1.webp)}
 .paint-market-1{background-image:url(village/market-1.webp)}
@@ -111,6 +112,41 @@
 .worker{border-color:#4c5680;background:linear-gradient(110deg,#262d52,#141933)}
 .worker.chosen{border-color:#f0c36c;box-shadow:0 0 0 1px #f0c36c66,inset 0 0 18px #f0b04a22}
 #camp-news{border-color:#a88a57;background:#0b1024f2}
+
+/* Bigger gems, from a sheet of the same size: big ones and the rainbow gem above, giant ones and the setting below */
+.goods[data-goods=R2],.goods[data-goods=G2],.goods[data-goods=B2],.goods[data-goods=Y2],.goods[data-goods=P2],.goods[data-goods=rainbow],.goods[data-goods=R3],.goods[data-goods=G3],.goods[data-goods=B3],.goods[data-goods=Y3],.goods[data-goods=P3],.goods[data-goods=rainbow_setting]{background-image:url(village/big-gems.webp);filter:none}
+.goods[data-goods=R2]{background-position:0% 0%}
+.goods[data-goods=G2]{background-position:20% 0%}
+.goods[data-goods=B2]{background-position:40% 0%}
+.goods[data-goods=Y2]{background-position:60% 0%}
+.goods[data-goods=P2]{background-position:80% 0%}
+.goods[data-goods=rainbow]{background-position:100% 0%}
+.goods[data-goods=R3]{background-position:0% 100%}
+.goods[data-goods=G3]{background-position:20% 100%}
+.goods[data-goods=B3]{background-position:40% 100%}
+.goods[data-goods=Y3]{background-position:60% 100%}
+.goods[data-goods=P3]{background-position:80% 100%}
+.goods[data-goods=rainbow_setting]{background-position:100% 100%}
+
+/* The gem table at the Jeweler */
+.gem-table{margin-top:10px;padding:10px;border-radius:12px;background:#241727;border:1.5px solid #8a5a35;color:#fff3da}
+.gem-tabs{display:flex;gap:5px}
+#camp-menu .gem-tabs button{flex:1;display:grid;place-items:center;min-width:0;padding:4px 0;border-radius:9px;background:#ffffff0d;border:1.5px solid #ffffff1f}
+#camp-menu .gem-tabs button[aria-pressed=true]{background:#f0b04a33;border-color:#f0c36c}
+.gem-tabs .goods{width:30px;height:30px}
+.gem-owned{display:flex;justify-content:space-around;margin:10px 0 4px}
+.gem-owned span{display:grid;justify-items:center;font:700 1.15rem system-ui;line-height:1.15}
+.gem-owned .goods{width:48px;height:48px}
+.gem-owned small{font:600 .82rem system-ui;color:#d9c7e4}
+.gem-owned .none .goods{opacity:.45}
+.combine{display:flex;align-items:center;gap:7px;min-height:44px;padding-top:6px;margin-top:6px;border-top:1px solid #ffffff1f;font:600 .9rem system-ui}
+.combine>.goods{width:34px;height:34px;margin-right:auto}
+.combine-parts{display:flex;flex-wrap:wrap;gap:2px 6px}
+#camp-info .combine .price{color:#fff3da}#camp-info .combine .price.short{color:#ff9c90}
+.combine-to{font-style:normal;color:#f0c36c}
+.combine.locked{color:#cdbfdc}.combine.locked .goods{opacity:.6;margin:0}.combine.locked .art{width:16px;height:16px;vertical-align:-3px;fill:currentColor}
+#camp-menu .combine button{padding:9px 11px;border-radius:9px;font:700 .88rem system-ui;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22;white-space:nowrap}
+#camp-menu .combine button:disabled{color:#a99bb8;background:#ffffff12;border-color:#ffffff1f;opacity:1}
 
 @media(max-width:1180px) and (min-width:701px){
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;justify-content:space-around}#camp-close{margin-left:auto}

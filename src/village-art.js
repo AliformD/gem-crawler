@@ -41,7 +41,9 @@ const MOVING_PARTS={
   smithy:()=>partAt('smoke',44,-128)+partAt('forge',-46,0),
   infirmary:()=>partAt('smoke',30,-107)
 };
-const buildingArt=(id,level,x,y,layout,scale)=>pictureAt(level?`${id}-${level}`:'lot-1',BUILDING_BOX,x,y,layout,scale,level?MOVING_PARTS[id]?.(level):'');
+// The third Jeweler has no picture of its own yet.
+const PICTURE_LEVELS={prospector:2};
+const buildingArt=(id,level,x,y,layout,scale)=>pictureAt(level?`${id}-${Math.min(level,PICTURE_LEVELS[id]||level)}`:'lot-1',BUILDING_BOX,x,y,layout,scale,level?MOVING_PARTS[id]?.(level):'');
 const groundArt=(name,region,inside)=>`<div class="board-art ground-${name}-${region}">${inside}</div>`;
 
 // The village seen from the wilds, with every building that stands.

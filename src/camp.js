@@ -7,6 +7,16 @@
 // world. The village belongs to the save, not to the run. This file holds the rules.
 // The drawings are in village-art.js and the board itself is in village-board.js.
 const CAMP_COLORS={R:'red',G:'green',B:'blue',Y:'yellow',P:'purple'};
+// Gems of one color come in three sizes. A color letter alone is a small gem, R2 is
+// a big red one and R3 a giant one. What they are combined and spent on is in gems.js.
+const GEM_SIZES=[1,2,3];
+const gemKey=(color,size=1)=>size>1?color+size:color;
+const GEMS={};
+for(const size of GEM_SIZES)for(const [color,name] of Object.entries(CAMP_COLORS))
+  GEMS[gemKey(color,size)]={color,size,name:['','big ','giant '][size-1]+name+' gem'};
+GEMS.rainbow={size:4,name:'rainbow gem'};
+const gemText=(amount,key)=>`${amount} ${GEMS[key].name}${amount===1?'':'s'}`;
+const noGems=()=>Object.fromEntries(Object.keys(GEMS).map(key=>[key,0]));
 const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'};
 // What cards are made of. The Scriptorium makes it and only the Card Workshop uses it.
 const MATERIALS={paper:'Card paper',leaf:'Gold leaf',seal:'Rune seals'};
@@ -36,14 +46,16 @@ const START_ENERGY=3;
 // ── SPOTS ON THE LAND ────────────────────────────────
 // skill raises the yield. needs must be met by someone in the group.
 // need is the smallest group, seats the biggest. A steady place is always open;
-// the others come and go. A fight has a tier and can pay by chance.
+// the others come and go. A fight has a tier. `everyone` is a skill each worker needs,
+// an event is never found in its rare version, and `waits` is how long it can stay open.
+// pay: what, least, most, chance (0 when it is certain) and the size of gems.
 const JOB_TYPES={
   forest:{name:'Old Forest',land:'forest',skill:'wood',steady:true,rows:2,energy:1,risk:.03,seats:2,weight:16,pay:[['wood',4,6]]},
   berries:{name:'Berry Grove',land:'forest',skill:'farming',rows:1,energy:1,risk:.01,seats:1,weight:9,pay:[['food',2,3]]},
   hunt:{name:'Deer Trail',land:'forest',skill:'hunting',rows:2,energy:2,risk:.06,seats:2,weight:12,pay:[['hides',4,6],['food',2,3]]},
   quarry:{name:'Quarry',land:'hills',skill:'mining',steady:true,rows:2,energy:1,risk:.05,seats:2,weight:16,pay:[['stone',4,6]]},
   iron:{name:'Iron Seam',land:'hills',skill:'mining',rows:3,energy:2,risk:.06,seats:2,weight:10,pay:[['ore',5,7]]},
-  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.06,seats:2,weight:16,pay:[['gems',8,11]]},
+  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.06,seats:2,weight:16,pay:[['gems',8,11],['rainbow',1,1,.02]]},
   old_mine:{name:'Old Mine',land:'hills',skill:'mining',rows:4,energy:3,risk:.1,seats:3,need:2,food:2,weight:9,pay:[['shards',14,19]]},
   lake:{name:'Quiet Lake',land:'water',skill:'fishing',rows:2,energy:1,risk:.015,seats:2,weight:12,pay:[['food',7,10]]},
   wreck:{name:'Sunken Wreck',land:'water',skill:'fishing',needs:{fishing:1},rows:3,energy:2,risk:.075,seats:1,weight:6,pay:[['gold',26,36]]},
@@ -90,8 +102,9 @@ const BUILDINGS={
     {text:'2 beds. Guests recover 3 energy per row.',wood:12,stone:4},
     {text:'4 beds. Guests recover 4 energy per row.',wood:22,stone:12}]},
   prospector:{name:'Jeweler',levels:[
-    {text:'Set colored gems into your gear, or sell them.',wood:8,stone:5},
-    {text:'Cut colored gems into shards.',wood:16,stone:16}]},
+    {text:'Set gems into your gear, sell them, or combine them into big gems.',wood:8,stone:5},
+    {text:'Combine big gems into giant ones. Turn gems into shards and elixirs.',wood:16,stone:16},
+    {text:'Make rainbow gems. Trade giant and rainbow gems for treasures.',wood:40,stone:40,ore:12,R2:1,G2:1,B2:1,Y2:1,P2:1}]},
   smithy:{name:'Smithy',levels:[
     {text:'Forge armor from iron ore.',wood:10,stone:12},
     {text:'Forge with less ore.',wood:16,stone:20,ore:8}]},
@@ -116,7 +129,6 @@ const BUILD_ENERGY=2;
 const BOOST_LIMIT=2,GEAR_LIMIT=2;
 const BOOST_PRICE=8;             // times the level being bought
 const BOOST_TEXT={R:'damage',G:'health',B:'mana',Y:'gold',P:'XP'};
-const SHARD_PRICE=8,SHARDS_CUT=6;
 const SALE={gems:3,wood:2,stone:2,food:2,ore:3,hides:3};
 const TRAIN_COST={food:12,wood:10,stone:10};
 // Work inside a building. `at` is the building and `level` the level it needs.
@@ -137,8 +149,6 @@ const ORDERS={
 for(const color of Object.keys(CAMP_COLORS)){
   ORDERS['boost'+color]={at:'prospector',name:`Set ${CAMP_COLORS[color]} gems`,skill:'jewels',rows:1,energy:1,color,
     cost:()=>({[color]:boostPrice(color)}),gear:color};
-  ORDERS['cut'+color]={at:'prospector',level:2,name:`Cut ${CAMP_COLORS[color]} gems`,skill:'jewels',rows:1,energy:1,color,
-    cost:()=>({[color]:SHARD_PRICE}),pay:()=>[{kind:'shards',amount:SHARDS_CUT}]};
 }
 
 let campBoost={};     // the gear this run brought from the storage
@@ -147,14 +157,14 @@ let campNews=[];
 
 // ── THE VILLAGE ──────────────────────────────────────
 function freshCamp(){
-  const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:{R:0,G:0,B:0,Y:0,P:0},
+  const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:noGems(),
     built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:[...shuffle(LANDS),...shuffle(FAR_LANDS)],seed:Math.floor(Math.random()*1e6)};
   hire(place,{name:WORKER_NAMES[0],skills:{wood:1,farming:1},quirk:'tireless'});
   return place;
 }
 // The first version of the camp had one trait per worker and a plain job list.
 function updateCamp(old){
-  const place={...freshCamp(),workers:[],nextId:1,wood:old.wood+4,stone:old.stone,gems:old.gems,built:old.built};
+  const place={...freshCamp(),workers:[],nextId:1,wood:old.wood+4,stone:old.stone,gems:{...noGems(),...old.gems},built:old.built};
   const skill={wood:'wood',stone:'mining',gems:'jewels',gold:'charm',fast:'scouting',safe:'fighting'};
   for(const worker of old.workers){
     hire(place,{name:worker.name,skills:{[skill[worker.trait]]:Math.min(TOP_RANK,Math.ceil(worker.level/2))},level:worker.level});
@@ -171,6 +181,8 @@ function openCamp(){
   else if(profile.camp.v!==2)profile.camp=updateCamp(profile.camp);
   // Villages saved before the Far Wilds only know the near land.
   if(profile.camp.lands.length<BOARD_PLACES)profile.camp.lands.push(...shuffle(FAR_LANDS));
+  // Villages from before the big gems only know the small ones.
+  for(const key in GEMS)profile.camp.gems[key]??=0;
   // Villages from before the free plots keep every building where it stood.
   if(!profile.camp.plots)profile.camp.plots=Object.fromEntries([...Object.keys(profile.camp.built),...Object.keys(profile.camp.sites)].map(id=>[id,id]));
   for(const key in MATERIALS)profile.camp[key]??=0;
@@ -241,7 +253,7 @@ function postRules(post){
   const seats=post.order==='rest'?buildingLevel('lodge')*2:post.order==='farm'?buildingLevel('farm'):1;
   return {need:1,risk:0,...order,...order.about?.(post),seats};
 }
-const ONE_ONLY=['card','ink','worker','loot'];
+const ONE_ONLY=['card','ink','worker','loot','rainbow'];
 const bestRank=(crew,skill)=>Math.max(0,...crew.map(worker=>worker.skills[skill]||0));
 const meetsNeeds=(crew,needs={})=>Object.entries(needs).every(([skill,rank])=>bestRank(crew,skill)>=rank);
 
@@ -270,6 +282,7 @@ function placeProblem(worker,post){
   if(post.left)return 'Work has already started';
   if(post.crew.length>=rules.seats&&!post.crew.includes(worker.id))return 'No free place';
   if(post.order==='rest'&&worker.energy>=maxEnergy(worker))return `${worker.name} is not tired`;
+  if(rules.everyone&&!worker.skills[rules.everyone])return `${worker.name} needs ${SKILLS[rules.everyone].name.toLowerCase()}`;
   if(worker.energy<rules.energy)return `${worker.name} is too tired`;
   if(!post.crew.length&&!canPay(post.type?{food:rules.food||0}:{}))return 'Not enough food';
   // Someone without the skill may join only when a friend can still bring it.
@@ -316,7 +329,7 @@ const crewReady=post=>{
 };
 
 // ── WORK IN THE VILLAGE ──────────────────────────────
-const gearLimit=order=>order.gear in CAMP_COLORS?BOOST_LIMIT:GEAR_LIMIT;
+const gearLimit=order=>order.limit||(order.gear in CAMP_COLORS?BOOST_LIMIT:GEAR_LIMIT);
 // The storage never holds more gear than one run can use.
 function orderProblem(id,post={}){
   const order=ORDERS[id];
@@ -380,15 +393,16 @@ function finishBuilding(id){
 }
 
 // ── GOODS ────────────────────────────────────────────
-const inStock=key=>key in CAMP_COLORS?camp().gems[key]:camp()[key];
+const inStock=key=>key in GEMS?camp().gems[key]:camp()[key];
 const canPay=cost=>Object.entries(cost).every(([key,amount])=>inStock(key)>=amount);
 function addStock(key,amount){
-  if(key in CAMP_COLORS)camp().gems[key]+=amount;
+  if(key in GEMS)camp().gems[key]+=amount;
   else camp()[key]+=amount;
 }
 function pay(cost){
   for(const [key,amount] of Object.entries(cost))addStock(key,-amount);
 }
+// Only small gems can be sold.
 function sellStock(key,amount){
   const kind=key in CAMP_COLORS?'gems':key;
   if(!buildingLevel(kind==='gems'?'prospector':'market')||!amount||!canPay({[key]:amount}))return 0;
@@ -398,15 +412,25 @@ function sellStock(key,amount){
 }
 // Hands over what a job brought in and says what it was. Goods stay in the
 // village and the rest goes to the storage.
-function payOut({kind,amount,color},charm=0,foe=null,shardRate=runShardPay){
+function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=runShardPay){
   const place=camp();
   if(kind in GOODS){place[kind]+=amount;return `${amount} ${GOODS[kind].toLowerCase()}`;}
-  if(kind==='gems'){place.gems[color]+=amount;return `${amount} ${CAMP_COLORS[color]} gems`;}
+  if(kind==='gems'||kind==='rainbow'){
+    const key=kind==='gems'?gemKey(color,size):kind;
+    place.gems[key]+=amount;
+    return kind==='gems'?gemText(amount,key):'a rainbow gem';
+  }
   if(kind==='gold'){store().gold+=amount;return `${amount} gold`;}
   if(kind==='shards')return `${storeShards(amount*shardRate)} shards`;
   if(kind==='ink')return storeItem('ink');
   if(kind==='loot')return storeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
-  if(kind==='card')return findPlan(foe);
+  if(kind==='card'){
+    if(!rarities)return findPlan(foe);
+    // A gem trade at the Jeweler gives the card itself.
+    const [card]=randomCards(1,rarities);
+    if(rank)card.rank=rank;
+    return storeCard(card);
+  }
   if(place.workers.length>=workerRoom()){
     place.wood+=8;
     return '8 wood. A stranger wanted to join, but the Great Hall is full';
@@ -472,8 +496,8 @@ function finishPost(post,news){
     news.push(`${names} ${rules.tier?`won against ${foeOf(post)?.name||rules.name} and brought`:`${crew.length>1?'are':'is'} back with`} ${found.join(' and ')}.${lucky?' Lucky!':''}`);
   }
   // A skilled crafter wastes less.
-  if(post.paid&&!post.type&&!['build','train'].includes(post.order)&&Math.random()<.25*bestRank(crew,rules.skill)){
-    for(const [key,amount] of Object.entries(post.paid))addStock(key,Math.floor(amount/2));
+  if(post.paid&&!post.type&&!rules.pay&&!['build','train'].includes(post.order)&&Math.random()<.25*bestRank(crew,rules.skill)){
+    for(const [key,amount] of Object.entries(halfOf(post.paid)))addStock(key,amount);
     news.push('Half of the goods were left over.');
   }
   for(const worker of hurt){
@@ -550,12 +574,15 @@ function campStep(){
 }
 
 // ── THE LAND ─────────────────────────────────────────
-const rollPay=(type,times=1)=>JOB_TYPES[type].pay.map(([kind,low,high,chance])=>({kind,amount:Math.round(between(low,high)*times),
-  ...(chance?{chance}:{}),...(kind==='gems'?{color:pickOne(Object.keys(CAMP_COLORS))}:{})}));
+function rollPay(type,times=1){
+  let color;   // all gems of one place have the same color
+  return JOB_TYPES[type].pay.map(([kind,low,high,chance,size])=>({kind,amount:ONE_ONLY.includes(kind)?1:Math.round(between(low,high)*times),
+    ...(chance?{chance}:{}),...(kind==='gems'?{color:color??=pickOne(Object.keys(CAMP_COLORS)),...(size?{size}:{})}:{})}));
+}
 function newSpot(place,slot){
   const skills=new Set(place.workers.flatMap(worker=>Object.keys(worker.skills)));
   const moving=place.spots.filter(spot=>!spot.steady),taken=moving.map(spot=>spot.type);
-  const onePiece=job=>job.tier||job.pay.some(([kind])=>ONE_ONLY.includes(kind));
+  const onePiece=job=>job.tier||job.event||job.pay.some(([kind,,,chance])=>!chance&&ONE_ONLY.includes(kind));
   const pick=rare=>{
     const choices=Object.entries(JOB_TYPES)
       .filter(([id,job])=>foundOn(id,place.lands[slot])&&!taken.includes(id)&&(rare?!onePiece(job):!job.steady&&(job.need||1)<=place.workers.length))
@@ -567,7 +594,7 @@ function newSpot(place,slot){
   if(!type&&rare){rare=false;type=pick(false);}
   if(!type)return null;
   const foes=WILD_FOES[type]?.[place.lands[slot]];
-  return {key:'spot'+place.nextSpot++,type,slot,pay:rollPay(type,rare?RARE_PAY/(JOB_TYPES[type].need||1):1),stay:between(3,6),crew:[],left:0,
+  return {key:'spot'+place.nextSpot++,type,slot,pay:rollPay(type,rare?RARE_PAY/(JOB_TYPES[type].need||1):1),stay:between(...(JOB_TYPES[type].waits||[3,6])),crew:[],left:0,
     ...(rare?{rare}:{}),...(foes?{foe:pickOne(foes)}:{})};
 }
 // Wood, stone and food can always be gathered. While one group is away, the
@@ -631,12 +658,12 @@ function campArrive(){
 // ── WHAT THE RUN GETS ────────────────────────────────
 // A boost adds 1 per gem of its color, just like a permanent upgrade does.
 function applyBoosts(){
-  const upgrade=id=>runUpgrades()[id]||0;
+  const upgrade=id=>(runUpgrades()[id]||0)+(campBoost.rainbow_setting||0);
   metaAtk=upgrade('atk')+(campBoost.R||0);
   metaMana=upgrade('mana')+(campBoost.B||0);
   metaGold=upgrade('gold')+(campBoost.Y||0);
   metaXp=upgrade('xp')+(campBoost.P||0);
-  boostHeal=campBoost.G||0;
+  boostHeal=(campBoost.G||0)+(campBoost.rainbow_setting||0);
 }
 const boostPrice=color=>BOOST_PRICE*(storedGear(color)+1);
 const plateShield=()=>8*(campBoost.plate||0);

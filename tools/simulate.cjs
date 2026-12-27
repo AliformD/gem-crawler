@@ -521,7 +521,7 @@ async function play(seed, cls, o) {
       applySkill(k.id);
     }
   }
-  const campGems = () => Object.values(camp().gems).reduce((sum, count) => sum + count, 0);
+  const campGems = () => Object.entries(camp().gems).reduce((sum, [key, count]) => sum + count * GEM_WORTH[GEMS[key].size - 1], 0);
   const runs = [],
     boss = {};
   for (let run = 1; run <= (o.max || 1); run++) {
@@ -560,7 +560,7 @@ async function play(seed, cls, o) {
       const bySkill = (skill) => free().sort((x, y) => used(skill)(y) - used(skill)(x));
       // Tired workers rest. Everyone else gets the best thing that is open to them.
       const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
-      const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge'];
+      const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge', 'prospector'];
       const seen = {};
       for (const id of want) {
         seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
@@ -575,11 +575,15 @@ async function play(seed, cls, o) {
       order('coat');
       if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
       for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
-      for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
+      for (const c of 'RGBYP') {
+        while (place.gems[c] > 21 && combineGems(c + 2));
+        while (place.gems[c + 2] > 6 && combineGems(c + 3));
+        if (!order('grand' + c) && place.gems[c + 2] > 3) order(buildingLevel('prospector') > 1 && Math.random() < 0.3 ? 'elixir' + c : 'cut' + c);
+      }
       if (place.food < 6) order('farm');
-      const value = ({ kind, amount, chance = 1 }) =>
+      const value = ({ kind, amount, size = 1, chance = 1 }) =>
         chance *
-        ({ worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, gems: amount * 1.6, gold: amount * 0.35 }[kind] ??
+        (kind === 'gems' ? amount * GEM_WORTH[size - 1] * 1.6 : { worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, rainbow: 90, gold: amount * 0.35 }[kind] ??
           amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4));
       for (const w of free()) {
         const spots = place.spots
