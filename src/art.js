@@ -118,15 +118,20 @@ function art(id,fallback=''){
 const itemArt=item=>art(item.art||item.id,item.icon);
 
 // ── ICON_SHEETS ICONS ────────────────────────────────────
-// Three sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is
-// see-through and only looks right on something dark.
+// Sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is see-through
+// and only looks right on something dark. The last two come from
+// tools/village_new_sheets.py and look right anywhere.
 const ICON_SHEETS={
   effects:['frenzy','triple','reach','poison','drained','stuck','waiting','weak','strong','armored','cracked','charging',
     'countdown','healing','faded','angry','sack','watching','burning','frozen','rising','swarm','bomb_walk','powder_rain'],
   cards:['anchor','bone_ward','gem_heart','regrowth','thorn_coat','mana_spring','stone_skin','ember_aura','rain_dance','golden_hour','candle','domino',
     'war_banner','last_stand','brittle','red_moon','green_season','high_tide','gold_rush','violet_dusk','wild_wind','encore','puppet_strings','marked'],
   powers:['extend','recolor','smash','inject','delete','rage','blood','thorn','void','jewel','prism','storm',
-    'floor','level','gold','shards','score','kills','health','mana','xp','shield','attack','bag']
+    'floor','level','gold','shards','score','kills','health','mana','xp','shield','attack','bag'],
+  upgrades:['strength','learning','mana_well','vampirism','iron_hide','vitality','fortitude','spellpower','mana_shield','polish','gilded','wild_blood',
+    'dumb_luck','zeal','renewal','paper','leaf','seal','blueprint','cardcase','warm_hearth','hide_drum','village','vault'],
+  places:['forest','berries','hunt','quarry','iron','gem_vein','old_mine','lake','wreck','meadow','caravan_job','ruins',
+    'driftwood','pearls','giant_tree','granite','great_hunt','herbs','hives','shrine','library','hoard','great_vein','rainbow_cave']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){

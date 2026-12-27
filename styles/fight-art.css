@@ -7,6 +7,8 @@
 .painted[data-sheet=effects]{--sheet:url(fight/effects.webp)}
 .painted[data-sheet=cards]{--sheet:url(fight/cards.webp)}
 .painted[data-sheet=powers]{--sheet:url(fight/powers.webp)}
+.painted[data-sheet=upgrades]{--sheet:url(village/icons-upgrades.webp)}
+.painted[data-sheet=places]{--sheet:url(village/icons-places.webp)}
 
 /* ── Frames ── The corners keep their shape and the sides repeat. */
 #screen-game{--rim:16px}

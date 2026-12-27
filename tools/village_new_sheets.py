@@ -64,9 +64,9 @@ WORKSHOPS = {
     'pasture-1': 'Pasture, small: a round fenced meadow of short green grass with a little wooden shelter and a water trough',
     'pasture-2': 'Pasture, bigger: the same meadow with a longer fence, a small red brown barn and a stack of hay',
     'pasture-3': 'Pasture, biggest: the same meadow with a big red brown barn with white beams, a hay loft, two troughs and a second fenced part',
-    'spring-1': 'Crystal Spring, small: a little pool of glowing violet water between grey rocks, with a few tiny violet crystals',
-    'spring-2': 'Crystal Spring, bigger: the same pool with a carved stone rim, tall violet crystals and a thin waterfall from the rocks',
-    'spring-3': 'Crystal Spring, biggest: the same pool under a round roof on four white stone pillars, with huge violet crystals behind it',
+    'crystal_spring-1': 'Crystal Spring, small: a little pool of glowing violet water between grey rocks, with a few tiny violet crystals',
+    'crystal_spring-2': 'Crystal Spring, bigger: the same pool with a carved stone rim, tall violet crystals and a thin waterfall from the rocks',
+    'crystal_spring-3': 'Crystal Spring, biggest: the same pool under a round roof on four white stone pillars, with huge violet crystals behind it',
 }
 MORE = {
     'workshop-1': 'Card Workshop, small: a timber shed with a dark orange roof and one tall window, with a wooden card press visible inside and small blank cards drying on a line',
@@ -244,26 +244,73 @@ What is in each cell, from left to right, top to bottom:
 """
 
 
+def see_through(sheet):
+    """Like without_background(), but light that fades into the background stays a soft glow."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    cut = without_background(sheet)
+    rgb = np.asarray(sheet).astype(np.float32)
+    plain = np.median(rgb[:12].reshape(-1, 3), 0)
+    smooth = cv2.GaussianBlur(rgb, (0, 0), 1.2)
+    # From the empty part, walk on wherever the color changes slowly. Painted edges are sharp and stop it.
+    slope = np.hypot(*(np.abs(cv2.Sobel(smooth, cv2.CV_32F, x, 1 - x, ksize=3)).max(-1) / 8 for x in (0, 1)))
+    calm = ((slope < 5) & (smooth.max(-1) < 120) & (smooth.min(-1) >= plain.min() - 4) & (smooth[..., 2] > plain[2] - 5)).astype(np.uint8)
+    _, spots = cv2.connectedComponents(calm, connectivity=4)
+    outside = np.bincount(spots[(cut[..., 3] == 0) & (calm > 0)], minlength=spots.max() + 1) > 160
+    outside[0] = False
+    glow = outside[spots] & (cut[..., 3] > 0)
+    light = np.clip(rgb - plain, 0, None)
+    alpha = np.clip(light.max(-1) / 150, 0, 1)
+    color = np.clip(light / np.maximum(alpha, .02)[..., None], 0, 255)
+    cut[glow] = np.dstack([color, alpha * 255]).astype(np.uint8)[glow]
+    return Image.fromarray(cut)
+
+
+def things_on(cut, columns, rows):
+    """Every thing on the sheet with its floating parts, in reading order. Big ones may reach past their cell."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    paint = np.asarray(cut)
+    solid = cv2.dilate((paint[..., 3] > 60).astype(np.uint8), np.ones((5, 5), np.uint8))
+    _, spots, stats, middles = cv2.connectedComponentsWithStats(solid)
+    order = sorted(range(1, len(stats)), key=lambda n: -stats[n, cv2.CC_STAT_AREA])
+    big, small = order[:columns * rows], order[columns * rows:]
+    owner = {n: n for n in big}
+    for n in small:
+        if stats[n, cv2.CC_STAT_AREA] < 60:
+            continue   # a speck of the background
+        x, y, wide, high = stats[n, :4]
+
+        def away(other):
+            left, top, across, down = stats[other, :4]
+            return max(left - x - wide, x - left - across, 0) + max(top - y - high, y - top - down, 0)
+        owner[n] = min(big, key=lambda other: (away(other), np.hypot(*(middles[n] - middles[other]))))
+    big.sort(key=lambda n: stats[n, cv2.CC_STAT_TOP] + stats[n, cv2.CC_STAT_HEIGHT])
+    lines = [sorted(big[at:at + columns], key=lambda n: middles[n][0]) for at in range(0, len(big), columns)]
+    for thing in sum(lines, []):
+        alone = paint.copy()
+        alone[..., 3][~np.isin(spots, [n for n in owner if owner[n] == thing])] = 0
+        picture = Image.fromarray(alone)
+        yield picture.crop(picture.getbbox())
+
+
 def cut_scenes(name, file):
-    """All things of a sheet shrink by the same amount, so a big home stays bigger than a small one."""
+    """Puts every thing on the same floor in its own picture."""
     from PIL import Image
     _, _, things, columns, rows, shape = SCENES[name]
-    sheet_wide, sheet_high = SIZE[shape]
-    sheet = Image.open(file).convert('RGB').resize((sheet_wide, sheet_high), Image.LANCZOS)
-    cut = Image.fromarray(without_background(sheet))
-    wide, high = sheet_wide / columns, sheet_high / rows
-    found = {}
-    for number, thing in enumerate(things):
-        x, y = number % columns * wide, number // columns * high
-        cell = cut.crop([round(edge) for edge in (x, y, x + wide, y + high)])
-        found[thing] = cell.crop(cell.getchannel('A').point(lambda a: 255 * (a > 40)).getbbox())
-    scale = min(MOST_WIDE / max(piece.width for piece in found.values()), MOST_HIGH / max(piece.height for piece in found.values()))
+    cut = see_through(Image.open(file).convert('RGB').resize(SIZE[shape], Image.LANCZOS))
+    found = dict(zip(things, things_on(cut, columns, rows)))
+    fits = {thing: min(MOST_WIDE / piece.width, MOST_HIGH / piece.height, 1.02) for thing, piece in found.items()}
     for thing, piece in found.items():
-        piece = piece.resize((round(piece.width * scale), round(piece.height * scale)), Image.LANCZOS)
+        # All sizes of one building shrink alike, so it really grows.
+        grow = min(fit for other, fit in fits.items() if other[:-1] == thing[:-1])
+        piece = piece.resize((round(piece.width * grow), round(piece.height * grow)), Image.LANCZOS)
         picture = Image.new('RGBA', FRAME)
         picture.alpha_composite(piece, (round(CENTER - piece.width / 2), FLOOR - piece.height))
         picture.save(ART / f'{thing}.webp', quality=88, method=6)
-        print(thing, piece.size)
+        print(thing, piece.size, round(grow, 2))
 
 
 def icon_prompt(name):
@@ -304,18 +351,51 @@ def prompt(name):
     return (scene_prompt if name in SCENES else icon_prompt if name in ICONS else ground_prompt)(name)
 
 
+# Dark cloth and dark rock would get holes, so only these icons lose their dark halo.
+GLOWING = 'rainbow', 'shards', 'mana_well', 'spellpower', 'zeal', 'polish', 'shrine'
+
+
 def cut_icons(name, file):
-    from PIL import Image
+    """Every icon fills its place. Only small gems stay smaller, so that nobody takes them for big ones."""
+    from PIL import Image, ImageDraw
+    ids = list(ICONS[name][2])
     sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
-    without_navy(sheet).resize((ICON * 6, ICON * 4), Image.LANCZOS).save(ART / f'icons-{name}.webp', quality=86, method=6)
+    whole, soft = Image.fromarray(without_background(sheet)), see_through(sheet)
+    faces = {}
+    for number, face in enumerate(ids):
+        x, y = number % 6 * 256, number // 6 * 256
+        cut = soft if face in GLOWING or face in COLORS else whole
+        cell = cut.crop((x, y, x + 256, y + 256))
+        if face == 'rainbow_cave':   # the dark inside of the cave is not a hole
+            ImageDraw.Draw(cell).ellipse((90, 92, 168, 178), fill=(2, 4, 14, 255))
+            cell.alpha_composite(cut.crop((x, y, x + 256, y + 256)))
+        cell = cell.crop(cell.getchannel('A').point(lambda a: 255 * (a > 60)).getbbox())
+        grow = ICON * (.7 if face in COLORS else .97) / max(cell.size)
+        cell = cell.resize((round(cell.width * grow), round(cell.height * grow)), Image.LANCZOS)
+        faces[face] = Image.new('RGBA', (ICON, ICON))
+        faces[face].alpha_composite(cell, ((ICON - cell.width) // 2, (ICON - cell.height) // 2))
+    # The goods have two sheets of their own. Their order is the one in styles/village.css.
+    for sheet, order in ({'goods': [*'food wood stone ore hides gold'.split(), *COLORS, 'shards'],
+                          'big-gems': [*(c + '2' for c in COLORS), 'rainbow', *(c + '3' for c in COLORS), 'rainbow_setting']}
+                         if name == 'gems' else {f'icons-{name}': ids}).items():
+        picture = Image.new('RGBA', (ICON * 6, ICON * (len(order) // 6)))
+        for number, face in enumerate(order):
+            picture.alpha_composite(faces[face], (number % 6 * ICON, number // 6 * ICON))
+        picture.save(ART / f'{sheet}.webp', quality=88, method=6)
 
 
 def cut_ground(name, file):
-    """A computer shows the wide middle, a phone held upright the tall middle. Both keep the top and bottom edge."""
-    from PIL import Image, ImageOps
-    sheet = Image.open(file).convert('RGB')
-    for shape, size in (('wide', (1800, 1050)), ('tall', (1140, 1620))):
-        ImageOps.fit(sheet, size, Image.LANCZOS).save(ART / f'ground-{shape}-{name}.webp', quality=82, method=6)
+    """The wide board takes nearly everything. The tall one joins the left and right part, so it keeps all four edges."""
+    from PIL import Image
+    sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
+    sheet.resize((1536, 896), Image.LANCZOS, (0, 32, 1536, 992)).save(ART / f'ground-wide-{name}.webp', quality=82, method=6)
+    wide, soft = 720, 200
+    tall = sheet.crop((1536 - wide, 0, 1536, 1024))
+    fade = Image.new('L', (wide, 1024))
+    fade.paste(255, (0, 0, (wide - soft) // 2, 1024))
+    fade.paste(Image.linear_gradient('L').rotate(270).resize((soft, 1024)), ((wide - soft) // 2, 0))
+    tall.paste(sheet.crop((0, 0, wide, 1024)), (0, 0), fade)
+    tall.save(ART / f'ground-tall-{name}.webp', quality=82, method=6)
 
 
 def guide(file):

@@ -49,7 +49,7 @@ function pickHtml(){
   if(!shopPick)return '<p class="shop-empty">Pick a card.</p>';
   if(shopPick==='cardcase'){
     const now=cardSlots();
-    return `<h3>${art('cardcase')} Card Case</h3><p>You can bring ${now} card${now>1?'s':''} on a run.${caseDone()?'':` The next case holds ${now+1}.`}</p>
+    return `<h3>${painted('cardcase')} Card Case</h3><p>You can bring ${now} card${now>1?'s':''} on a run.${caseDone()?'':` The next case holds ${now+1}.`}</p>
       ${caseDone()?'':startHtml(caseWork(),'Start with')}`;
   }
   const id=shopPick,rank=madeRank(id),{name}=CARDS[id];
@@ -70,7 +70,7 @@ function renderWorkshop(){
   const site=camp().sites.workshop;
   menuElement('workshop-now').innerHTML=site?`${art('time')} ${site.crew.map(id=>workerById(id).name).join(' and ')}: <b>${postRules(site).name}</b>${site.left?`, ${rowsText(site.left)} left`:', starts with your next step on the map'}`:'';
   const list=shopCards(shopTab);
-  cards.innerHTML=`<button type="button" class="shop-case${shopPick==='cardcase'?' picked':''}${canMake('cardcase')?' ready':''}" data-pick="cardcase">${art('cardcase')}<span><strong>Card Case</strong><small>Cards you can bring on a run</small></span><b>${cardSlots()} / ${MOST_SLOTS}</b></button>
+  cards.innerHTML=`<button type="button" class="shop-case${shopPick==='cardcase'?' picked':''}${canMake('cardcase')?' ready':''}" data-pick="cardcase">${painted('cardcase')}<span><strong>Card Case</strong><small>Cards you can bring on a run</small></span><b>${cardSlots()} / ${MOST_SLOTS}</b></button>
     ${list.length?`<div class="shop-grid">${list.map(shopTile).join('')}</div>`:`<p class="shop-empty">${{plans:'You have made every card you have a blueprint for.',made:'No cards yet. Make one from a blueprint.',locked:'You have found every blueprint.'}[shopTab]}</p>`}`;
   cards.scrollTop=scrolled;
   menuElement('workshop-pick').innerHTML=pickHtml();

@@ -1,3 +1,11 @@
+# Painted art for the bigger village
+
+- Every new building and all six hero homes have their own painted pictures, three sizes for most. The Farm, the Jeweler, the Great Hall and the Smithy got a bigger look.
+- Eight painted grounds without roads, one for each part of the village and of the wilds.
+- Painted icons for the wild places, the shard upgrades, card materials, goods and all gem sizes.
+- The scaffold stands behind a building that is being improved, so the building stays in view.
+- The sheets were painted by the owner in ChatGPT. `tools/village_new_sheets.py` holds the words and cuts the sheets.
+
 # The big village update, joined
 
 - All parts below up to "A bigger village", plus the hero upgrades, now work together in one build.
