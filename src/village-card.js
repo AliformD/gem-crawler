@@ -184,6 +184,7 @@ function lotInfo(key){
   }
   if(level&&kind==='prospector')html+=gemColor==='rainbow'?'':saleHtml([gemColor]);
   if(level&&kind==='market')html+=saleHtml(Object.keys(GOODS));
+  if(level&&kind==='market')html+='<button type="button" class="open-trade" onclick="showTrade()">Trade with neighbors</button>';
   if(level&&kind==='workshop')html+='<button type="button" class="open-workshop" data-workshop>Open the workshop</button>';
   if(kind!=='hall')html+=`<button type="button" class="move" data-move="${key}">Move this building</button>`;
   return html;

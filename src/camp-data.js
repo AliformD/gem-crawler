@@ -221,8 +221,8 @@ const BUILDINGS={
     {text:'Teach a worker a skill, or let one forget a skill.',wood:60,stone:45},
     {text:'Training takes a third less time, and 3 workers can learn together.',food:120,wood:230,stone:190,ore:30,hall:4}]},
   market:{name:'Market',levels:[
-    {text:'Sell goods for gold. More workers look for a job in shops.',wood:40,stone:34},
-    {text:'Everything sells for half as much again.',wood:130,stone:120,hides:25,hall:4}]},
+    {text:'Sell goods and trade with neighbors. More workers look for a job in shops.',wood:40,stone:34},
+    {text:'Everything sells for half as much again, and neighbors give better prices.',wood:130,stone:120,hides:25,hall:4}]},
   watchtower:{name:'Watchtower',levels:[
     {text:'Places in the wilds wait 3 rows longer. One more is found.',wood:50,stone:60,hall:2},
     {text:'Places wait 6 rows longer. Three more are found.',wood:180,stone:220,ore:25,hall:4}]},

@@ -6,6 +6,16 @@
 - The inn shows its beds. A press on a free bed sends the most tired free worker, a press on a guest wakes them up.
 - Keys: W Village or Wilds, C Workers, S Storage, V leave. The controller has a button for each, and all of them can be changed.
 - `src/village-card.js` draws the card of the picked spot or building, `src/village-crew.js` the workers. `src/village-board.js` holds the page, clicks and dragging.
+
+# Trade with neighboring villages
+
+- The Market opens trade with Millbrook. Stonehollow, Fernwick, Saltmere and Emberfall follow at Great Hall 3, 5, 7 and 9.
+- Every neighbor has its own stock of goods and small gems. What they have plenty of is cheap, what they lack is dear, and every piece traded moves the price. Stocks drift, and now and then a village has far too much or too little of something for 6 to 10 steps.
+- The screen is a market stall: the trader and their crates above, your cart below, the deal on the scales between. A tap on a crate lays 1, 10 or 50 on the scales. The pictures are named at the top of `styles/trade.css`; some are stand-ins until `styles/trade/` is painted.
+- One deal can hold any mix of goods to give and to get. Gold fills the gap.
+- Buying costs about 1.25 times what a good is worth and selling brings about three quarters. Bargains come and go. Trading the same goods back always loses.
+- `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 4 gold per step with all five neighbors open, less than one worker. Stocks grow with the Great Hall as fast as building prices do.
+
 # Fair village work
 
 - Every place pays by one rule: a fair wage for each worker and row. More hands bring more each, rare places pay better, and only rare places give two goods. The Great Hunt is now rare. See `docs/village.md`.

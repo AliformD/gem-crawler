@@ -10,6 +10,8 @@
 let campBoost={};     // the gear this run brought from the storage
 let campRow=-1;       // the last map row that already moved time forward
 let campNews=[];
+// More that happens on every step of time. Other files add to it.
+const villageClocks=[];
 
 // ── THE VILLAGE ──────────────────────────────────────
 // What it holds:
@@ -615,6 +617,7 @@ function campStep(){
     else if(amount)place[kind]+=amount;
   }
   recover(place,working,news);
+  for(const tick of villageClocks)tick(place);
   // Free places move on in the end. One that was cleared makes room for another at once.
   const cleared=place.spots.filter(spot=>spot.leaving).map(spot=>spot.slot);
   place.spots=place.spots.filter(spot=>spot.crew.length||--spot.stay>0);
