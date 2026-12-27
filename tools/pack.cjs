@@ -38,6 +38,12 @@ function scriptTag(tag, src) {
   return '<script>\n' + js + '\n</script>';
 }
 
+// One file keeps its own icons. The app manifest and the .ico only work next to a server.
+function iconTag(tag, before, href) {
+  const bytes = fs.readFileSync(localFile(root, href));
+  return before + 'data:image/png;base64,' + bytes.toString('base64') + '">';
+}
+
 function build(output) {
   if (process.argv.length !== 3 || !/\.html$/i.test(output)) {
     throw Error('Usage: node tools/pack.cjs <new-output.html>');
@@ -47,8 +53,10 @@ function build(output) {
   }
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, styleTag)
+    .replace(/<link rel="(?:manifest|icon)" href="[^"]+"[^>]*>\n/g, '')
+    .replace(/(<link rel="(?:icon|apple-touch-icon)"[^>]* href=")([^"]+\.png)">/g, iconTag)
     .replace(/<script src="([^"]+)"><\/script>/g, scriptTag);
-  if (/<link\b|<script\b[^>]*\bsrc\s*=/i.test(html)) {
+  if (/<link\b(?![^>]* href="data:)|<script\b[^>]*\bsrc\s*=/i.test(html)) {
     throw Error('External resources still referenced in index.html');
   }
   // Exclusive creation also rejects symlinks and protects unrelated files.

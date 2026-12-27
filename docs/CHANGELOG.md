@@ -6,6 +6,13 @@
 - The scaffold stands behind a building that is being improved, so the building stays in view.
 - The sheets were painted by the owner in ChatGPT. `tools/village_new_sheets.py` holds the words and cuts the sheets.
 
+# A logo for the game
+
+- The logo is the dragon in front of a purple gem, put together from the painted art by `tools/logo.py`.
+- It shows in the browser tab, on the taskbar and on a phone's home screen. Chrome and Edge can install the game as an app with its own window.
+- `icons/cover.jpg` is a wide picture with the name for game launchers.
+- The single offline file carries the icon too.
+
 # The big village update, joined
 
 - All parts below up to "A bigger village", plus the hero upgrades, now work together in one build.

@@ -12,6 +12,12 @@ Keep the file in one location and use the same browser profile for repeat sessio
 
 From the repository root, run `python -m http.server 8765` and open http://localhost:8765. No build step required. Google Fonts are optional external styling.
 
+In Chrome or Edge, choose Install in the address bar to open the game in its own window with its own taskbar icon.
+
+## Logo
+
+`icons/logo.png` is the logo, `icons/cover.jpg` a wide picture for game launchers. The other sizes in `icons/` and `favicon.ico` are for the browser tab, the taskbar and phones, listed in `manifest.json`. `tools/logo.py` makes all of them.
+
 ## Development
 
 - `src/` contains classic JavaScript scripts loaded in order by index.html. Cards live in `cards.js`, saves in `state.js` and `saves.js`, choice screens in `screens.js`.
