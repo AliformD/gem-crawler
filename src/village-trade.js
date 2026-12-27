@@ -1,97 +1,123 @@
 'use strict';
 // ═══════════════════════════════════════════════════════
-//  TRADING ON SCREEN
+//  THE MARKET STALL ON SCREEN
 // ═══════════════════════════════════════════════════════
-// Pick a neighbor, set what to get and what to give, and look at the scales below.
+// The trader's crates stand on the stall and the player's own in the cart. A tap on a
+// crate lays some of it on the scales, a tap on the scales puts it back.
 const tradeMenu=menuElement('trade-menu');
 const TRADE_STEPS=[1,10,50];
-let tradeTown=null,tradeDeal={},tradeBy=10;
+const PILE=5;                    // the most pieces drawn in a crate
+let tradeTown=null,tradeDeal={},tradeBy=10,tradeThanks=false;
 
-const priceOf=(rate,key)=>Math.round(rate*WORTH[key]*10);
-const rateTone=(rate,selling)=>{const gain=selling?rate-1:1-rate;return gain>=GOOD_DEAL?'good':gain<-.4?'bad':'';};
-const stockWord=level=>level>=1.6?'Full barns':level>=1.2?'Plenty':level>.75?'Enough':level>.3?'Little':'Almost none';
+// Who stands behind the stall. face is a cell of faces.webp until every trader has a picture.
+const TRADERS={
+  millbrook:{name:'Hanne',face:3,hello:'Fresh from the fields. What do you need?'},
+  stonehollow:{name:'Borin',face:4,hello:'Good stone, honest weight.'},
+  fernwick:{name:'Sylva',face:5,hello:'The forest was kind this week.'},
+  saltmere:{name:'Old Brine',face:6,hello:'Come closer, the catch is in.'},
+  emberfall:{name:'Vulka',face:15,hello:'Mind the sparks. Everything here is hot.'}
+};
 const capital=text=>text[0].toUpperCase()+text.slice(1);
-const mostGive=key=>canSell(tradeTown,key);
-const mostGet=key=>canBuy(tradeTown,key);
-
-function townTab(id){
-  const {name,hall}=NEIGHBORS[id],news=isNeighborOpen(id)?bargains(id).length:0;
-  if(!isNeighborOpen(id))return `<button type="button" disabled>${art('lock')}<span><strong>${name}</strong><small>Great Hall ${ROMAN[hall]}</small></span></button>`;
-  return `<button type="button" role="tab" data-town="${id}" aria-selected="${id===tradeTown}"><i class="town-face town-${id}"></i><span><strong>${name}</strong>${news?`<small class="deal">${news} <span>good deal${news>1?'s':''}</span></small>`:''}</span></button>`;
-}
-// What is going on in this village right now.
-function townNews(id){
+const traderFace=id=>faceArt({name:'',look:TRADERS[id].face});
+// The trader talks about whatever matters most right now.
+function traderSays(id){
   const {rush}=tradeState().towns[id];
-  if(!rush)return NEIGHBORS[id].about+'.';
-  return rush.push>0?`${NEIGHBORS[id].name} has far more ${goodLabel(rush.key)} than it needs.`:`${NEIGHBORS[id].name} is running out of ${goodLabel(rush.key)}.`;
+  if(tradeThanks)return 'A pleasure doing business!';
+  if(rush)return rush.push>0?`Our barns are bursting with ${goodLabel(rush.key)}. Take some, please!`:`We are running out of ${goodLabel(rush.key)}. I pay well for it.`;
+  const cheap=TRADE_GOODS.find(key=>isCheap(id,key,GREAT_DEAL)),dear=TRADE_GOODS.find(key=>inStock(key)>=10&&paysWell(id,key,GREAT_DEAL));
+  return cheap?`I have a good price on ${goodLabel(cheap)} today.`:dear?`I could really use your ${goodLabel(dear)}.`:TRADERS[id].hello;
 }
-function goodRow(key){
-  const id=tradeTown,amount=tradeDeal[key]||0,level=stockLevel(id,key),name=goodLabel(key);
-  const buy=buyRate(id,key),sell=sellRate(id,key),empty=!mostGet(key),full=level>=MOST_STOCK-.01;
-  const price=(rate,selling,none)=>`<span class="rate ${none?'none':rateTone(rate,selling)}"><small>${selling?'They pay':'They ask'}</small>${none?'–':`${stockArt('gold')}${priceOf(rate,key)}`}</span>`;
-  return `<div class="trade-row${amount?' on':''}" data-good="${key}">
-    <span class="trade-good">${stockArt(key)}<span><strong>${capital(name)}</strong><small>You have ${inStock(key)}</small></span></span>
-    <span class="barn" title="${mostGet(key)} for sale"><u><i style="width:${level/MOST_STOCK*100}%"></i></u><small>${stockWord(level)}</small></span>
-    ${price(sell,true,full)}
-    <span class="trade-amount"><button type="button" data-less="${key}" ${amount>-mostGive(key)?'':'disabled'} aria-label="Sell ${name}">Sell</button>
-      <output>${amount?`<small>${amount>0?'Buying':'Selling'}</small>${Math.abs(amount)}`:'0'}</output>
-      <button type="button" data-more="${key}" ${amount<mostGet(key)?'':'disabled'} aria-label="Buy ${name}">Buy</button></span>
-    ${price(buy,false,empty)}</div>`;
+function townSign(id){
+  const {name,hall}=NEIGHBORS[id],open=isNeighborOpen(id),news=open?bargains(id).length:0;
+  return `<button type="button" class="town-sign" ${open?`role="tab" data-town="${id}" aria-selected="${id===tradeTown}"`:'disabled'}>
+    <i class="town-face town-${id}">${open?'':art('lock')}</i><span><strong>${name}</strong>${open?'':`<small>Great Hall ${ROMAN[hall]}</small>`}</span>
+    ${news?`<b class="news" aria-label="${news} good deal${news>1?'s':''}">${news}</b>`:''}</button>`;
 }
-function dealHtml(){
-  const {get,give,gold}=dealValue(tradeTown,tradeDeal),problem=dealProblem(tradeTown,tradeDeal);
-  const side=sign=>Object.entries(tradeDeal).filter(([,amount])=>amount*sign>0).map(([key,amount])=>`<span class="price">${stockArt(key)}${Math.abs(amount)}</span>`).join('');
-  const coins=sign=>gold*sign>0?`<span class="price">${stockArt('gold')}${Math.abs(gold)}</span>`:'';
-  const pan=(title,goods,worth)=>`<div class="pan"><h3>${title}</h3><p>${goods||'<span class="nothing">Nothing yet</span>'}</p>${worth?`<small>Worth ${worth} gold</small>`:''}</div>`;
+
+// ── CRATES ───────────────────────────────────────────
+// How many the next tap moves, and what it adds to the price. A tap against what is
+// already on the scales takes that back first.
+function nextStep(key,way){
+  const now=tradeDeal[key]||0,most=way>0?canBuy(tradeTown,key):canSell(tradeTown,key);
+  if(now*way<0)return {amount:Math.min(tradeBy,Math.abs(now)),undo:true};
+  const amount=Math.max(0,Math.min(tradeBy,most-Math.abs(now)));
+  const price=count=>loadPrice(tradeTown,key,count,way<0);
+  return {amount,gold:price(Math.abs(now)+amount)-price(Math.abs(now))};
+}
+function changeDeal(key,way){
+  const {amount}=nextStep(key,way);
+  tradeDeal[key]=(tradeDeal[key]||0)+amount*way;
+}
+function pileHtml(key,share){
+  const count=share>0?Math.max(1,Math.min(PILE,Math.round(share*PILE))):0;
+  return `<span class="crate-box" data-crate="${count?key:'empty'}" data-count="${count}">${`<i class="piece">${stockArt(key)}</i>`.repeat(count)}</span>`;
+}
+function crateHtml(key,way){
+  const step=nextStep(key,way),now=(tradeDeal[key]||0)*way,name=goodLabel(key),mine=way<0;
+  // What lies on the scales is no longer in the crate.
+  const left=(mine?inStock(key):canBuy(tradeTown,key))-Math.max(0,now);
+  const share=mine?left/(2*normalStock(key)):left/(MOST_STOCK*normalStock(key));
+  const rate=step.gold/step.amount/WORTH[key],good=mine?rate>=1+GOOD_DEAL:rate<=1-GOOD_DEAL;
+  const why=mine&&left<1?'None left':mine?'They have enough':'Sold out';
+  const tag=step.undo?`<small>Put back</small>`:step.amount?`${step.amount<tradeBy?`<small>${step.amount}×</small>`:''}${stockArt('gold')}${mine?Math.floor(step.gold):Math.ceil(step.gold)}`:`<small>${why}</small>`;
+  return `<button type="button" class="crate${now>0?' on':''}" data-${mine?'sell':'buy'}-good="${key}" ${step.amount?'':'disabled'} aria-label="${mine?'Sell':'Buy'} ${step.amount} ${name}">
+    ${pileHtml(key,share)}${good&&!step.undo?`<b class="ribbon">${mine?'Pays well':'Bargain'}</b>`:''}
+    <strong>${capital(GEMS[key]?CAMP_COLORS[key]:name)}</strong><span class="left">${left}</span><span class="tag">${tag}</span></button>`;
+}
+
+// ── THE SCALES ───────────────────────────────────────
+function tableHtml(){
+  const {gold}=dealValue(tradeTown,tradeDeal),problem=dealProblem(tradeTown,tradeDeal);
   const some=Object.values(tradeDeal).some(Boolean);
-  return `${pan('You give',side(-1)+coins(-1),give)}${pan('You get',side(1)+coins(1),get)}
-    <div class="deal-buttons"><button type="button" data-clear ${some?'':'disabled'}>Clear</button><button type="button" class="main" id="trade-go" ${problem?'disabled':''}>${problem||'Trade'}</button></div>`;
+  const pan=(title,way)=>{
+    const goods=Object.entries(tradeDeal).filter(([,amount])=>amount*way>0).map(([key,amount])=>
+      `<button type="button" data-back-good="${key}" aria-label="Put ${goodLabel(key)} back">${stockArt(key)}<b>${Math.abs(amount)}</b></button>`).join('');
+    const coins=gold*way>0?`<span class="coins">${stockArt('gold')}<b>${Math.abs(gold)}</b></span>`:'';
+    return `<div class="pan"><h4>${title}</h4><div>${goods}${coins}</div></div>`;
+  };
+  return `${pan('You give',-1)}<div class="deal-buttons"><button type="button" id="trade-go" ${problem?'disabled':''}>${some&&problem?problem:'Trade'}</button>
+    <button type="button" id="trade-clear" ${some?'':'disabled'}>Clear</button></div>${pan('You get',1)}`;
 }
 function renderTrade(){
-  const list=menuElement('trade-goods'),scrolled=list.scrollTop;
   menuElement('trade-gold').innerHTML=`${stockArt('gold')}<b>${Math.floor(store().gold)}</b>`;
-  menuElement('trade-towns').innerHTML=Object.keys(NEIGHBORS).map(townTab).join('');
-  menuElement('trade-news').textContent=townNews(tradeTown);
-  menuElement('trade-steps').innerHTML=`<span>Prices for 10</span><span>Amount</span>${TRADE_STEPS.map(step=>`<button type="button" data-step="${step}" aria-pressed="${step===tradeBy}">${step}</button>`).join('')}`;
-  list.innerHTML=TRADE_GOODS.map(goodRow).join('');
-  list.scrollTop=scrolled;
-  menuElement('trade-deal').innerHTML=dealHtml();
+  menuElement('trade-towns').innerHTML=Object.keys(NEIGHBORS).map(townSign).join('');
+  menuElement('trade-keeper').innerHTML=`<div class="trader trader-${tradeTown}">${traderFace(tradeTown)}</div><strong class="trader-name">${TRADERS[tradeTown].name}</strong><p class="speech" role="status">${traderSays(tradeTown)}</p>`;
+  menuElement('stall-name').textContent=NEIGHBORS[tradeTown].name;
+  menuElement('trade-stall').innerHTML=TRADE_GOODS.map(key=>crateHtml(key,1)).join('');
+  menuElement('trade-cart').innerHTML=TRADE_GOODS.map(key=>crateHtml(key,-1)).join('');
+  menuElement('trade-steps').innerHTML=`<span>Each tap</span>${TRADE_STEPS.map(step=>`<button type="button" data-step="${step}" aria-pressed="${step===tradeBy}">${step}</button>`).join('')}`;
+  menuElement('trade-table').innerHTML=tableHtml();
 }
 function showTrade(){
   const open=openNeighbors();
   if(!open.length)return;
   if(!open.includes(tradeTown))tradeTown=open[0];
   tradeDeal={};
+  tradeThanks=false;
   renderTrade();
   if(!tradeMenu.open)tradeMenu.showModal();
-}
-// Adds to a good and stops at what both sides have. Zero is always a stop, so
-// nobody jumps from giving to getting.
-function changeDeal(key,by){
-  const now=tradeDeal[key]||0;
-  let next=Math.min(mostGet(key),Math.max(-mostGive(key),now+by));
-  if(now*next<0)next=0;
-  tradeDeal[key]=next;
 }
 tradeMenu.onclick=event=>{
   const button=event.target.closest('button');
   if(!button||button.disabled)return;
-  const {town,less,more,step,clear}=button.dataset;
-  let sound='click';
-  if(town){tradeTown=town;tradeDeal={};menuElement('trade-goods').scrollTop=0;}
-  else if(step)tradeBy=Number(step);
-  else if(less)changeDeal(less,-tradeBy);
-  else if(more)changeDeal(more,tradeBy);
-  else if(clear!==undefined)tradeDeal={};
+  const {town,buyGood,sellGood,backGood,step}=button.dataset;
+  let sound='click',again;
+  tradeThanks=false;
+  if(town){tradeTown=town;tradeDeal={};again=`[data-town="${town}"]`;}
+  else if(step){tradeBy=Number(step);again=`[data-step="${step}"]`;}
+  else if(buyGood){changeDeal(buyGood,1);sound='guard';again=`[data-buy-good="${buyGood}"]`;}
+  else if(sellGood){changeDeal(sellGood,-1);sound='guard';again=`[data-sell-good="${sellGood}"]`;}
+  else if(backGood){changeDeal(backGood,tradeDeal[backGood]>0?-1:1);again=`[data-back-good="${backGood}"]`;}
+  else if(button.id==='trade-clear')tradeDeal={};
   else if(button.id==='trade-go'){
     if(!makeDeal(tradeTown,tradeDeal))return;
     tradeDeal={};
+    tradeThanks=true;
     sound='gold';
     campChanged();
   }else return;
   playSound(sound);
   renderTrade();
   // Everything is drawn again, so keyboard and controller players are put back.
-  const row=less||more,same=town?`[data-town="${town}"]`:step?`[data-step="${step}"]`:row?`[data-${less?'less':'more'}="${row}"]:enabled`:'[data-more]:enabled';
-  (tradeMenu.querySelector(same)||tradeMenu.querySelector(`[data-good="${row}"] button:enabled`))?.focus({preventScroll:true});
+  (again&&tradeMenu.querySelector(again+':enabled')||tradeMenu.querySelector('.crate:enabled'))?.focus({preventScroll:true});
 };

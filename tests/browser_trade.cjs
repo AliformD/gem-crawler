@@ -34,25 +34,29 @@ const setup=()=>{
     await page.click('.open-trade');
     assert.equal(await page.locator('[data-town]').count(),3,'two neighbors are still closed');
     await page.click('[data-town=stonehollow]');
-    assert.match(await page.textContent('#trade-news'),/far more stone/);
+    assert.match(await page.textContent('.speech'),/bursting with stone/);
     assert.ok(await page.isDisabled('#trade-go'));
-    await page.click('[data-more=stone]');
-    await page.click('[data-more=stone]');
-    await page.click('[data-less=wood]');
-    assert.equal(await page.evaluate('document.activeElement.dataset.less'),'wood','the focus stays on the button');
-    if(shots){await page.waitForTimeout(400);await page.screenshot({path:`${shots}/trade-${name}.png`});}
-    // Everything fits, and the big button can be pressed.
-    assert.ok(await page.evaluate('tradeMenu.scrollWidth<=tradeMenu.clientWidth+1&&tradeMenu.scrollHeight<=tradeMenu.clientHeight+1'),name);
-    assert.ok(await page.evaluate(`document.getElementById('trade-goods').clientHeight>=${height>700?250:110}`),name);
+    await page.click('[data-buy-good=stone]');
+    await page.click('[data-buy-good=stone]');
+    await page.click('[data-sell-good=wood]');
+    assert.equal(await page.evaluate('document.activeElement.dataset.sellGood'),'wood','the focus stays on the crate');
+    if(shots){await page.mouse.move(2,2);await page.waitForLoadState('networkidle');await page.waitForTimeout(500);await page.screenshot({path:`${shots}/trade-${name}.png`});}
+    // Nothing sticks out sideways, and the big button is in view.
+    assert.ok(await page.evaluate('tradeMenu.scrollWidth<=tradeMenu.clientWidth+1&&document.querySelector(".trade-scene").scrollWidth<=document.querySelector(".trade-scene").clientWidth+1'),name);
+    if(height>700)assert.ok(await page.evaluate('document.querySelector(".trade-scene").scrollHeight<=document.querySelector(".trade-scene").clientHeight+1'),name+' fits without scrolling');
+    assert.ok(await page.evaluate(`(()=>{const go=document.getElementById('trade-go'),box=go.getBoundingClientRect();return go.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));})()`),name);
     const gold=await page.evaluate(`dealValue('stonehollow',tradeDeal).gold`);
     await page.click('#trade-go');
     assert.equal(await page.evaluate('[inStock("stone"),inStock("wood"),store().gold].join()'),`140,110,${300+gold}`);
-    // Passing zero always stops there.
-    await page.click('[data-more=food]');
-    await page.click('[data-step="50"]');
-    await page.click('[data-less=food]');
+    // What lies on the scales can go back, by its own button or by the other crate.
+    await page.click('[data-buy-good=food]');
+    await page.click('[data-back-good=food]');
     assert.equal(await page.evaluate('tradeDeal.food'),0);
-    await page.click('#trade-menu .trade-head button');
+    await page.click('[data-buy-good=food]');
+    await page.click('[data-step="50"]');
+    await page.click('[data-sell-good=food]');
+    assert.equal(await page.evaluate('tradeDeal.food'),0);
+    await page.click('#trade-close');
     await page.reload();
     assert.equal(await page.evaluate('[inStock("stone"),store().gold].join()'),`140,${300+gold}`,'the trade is saved');
     assert.deepEqual(errors,[]);

@@ -396,14 +396,22 @@
 <dialog id="trade-menu" class="panel-menu" aria-labelledby="trade-heading">
   <header class="trade-head">
     <h2 id="trade-heading">Trade</h2>
+    <div id="trade-towns" role="tablist"></div>
     <div id="trade-gold"></div>
-    <button type="button" onclick="this.closest('dialog').close()">Back</button>
+    <button type="button" id="trade-close" onclick="this.closest('dialog').close()">Back</button>
   </header>
-  <div id="trade-towns" role="tablist"></div>
-  <p id="trade-news" role="status"></p>
-  <div id="trade-steps"></div>
-  <div id="trade-goods"></div>
-  <div id="trade-deal"></div>
+  <div class="trade-scene">
+    <div id="trade-keeper"></div>
+    <section class="stall" aria-labelledby="stall-name">
+      <h3 id="stall-name"></h3>
+      <div class="crates" id="trade-stall"></div>
+    </section>
+    <section id="trade-table" aria-label="The deal"></section>
+    <section class="cart" aria-labelledby="cart-name">
+      <div class="cart-head"><h3 id="cart-name">Your cart</h3><div id="trade-steps"></div></div>
+      <div class="crates" id="trade-cart"></div>
+    </section>
+  </div>
 </dialog>
 
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
