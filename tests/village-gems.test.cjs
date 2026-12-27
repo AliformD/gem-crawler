@@ -19,11 +19,11 @@ function fixture(){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.99;runShardPay=1;
-       camp().helper=true;camp().built.prospector=3;camp().food=99;
+       camp().helper=true;camp().built.prospector=3;camp().food=99;store().gold=99;
        const gems=(...list)=>list.map(key=>camp().gems[key]).join();
        const add=(jewels,name='Mora')=>Object.assign(hire(camp(),{name,skills:jewels?{jewels}:{}}),{energy:9}).id;
        const steps=count=>{const news=[];while(count--)news.push(...campStep());return news.join(' ');};
-       const put=type=>{const spot={key:type,type,slot:0,pay:rollPay(type),stay:9,crew:[],left:0};camp().spots=[spot];return spot;};`);
+       const put=type=>{const spot={key:type,type,slot:0,pay:spotPay(type),stay:9,crew:[],left:0};camp().spots=[spot];return spot;};`);
   return {run};
 }
 

@@ -19,7 +19,7 @@ const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'}
 // What one untrained worker brings home for one step of work in the wilds, in gold, and
 // what one piece of each thing is worth. Every place, building and price follows these.
 const WORK_GOLD=6;
-const GOOD_WORTH={food:3,wood:3,stone:3,hides:4,ore:6,gems:8,shards:12,gold:1};
+const GOOD_WORTH={food:3,wood:3,stone:3,hides:4,ore:6,gems:6,shards:10,gold:1};
 const perStep=kind=>WORK_GOLD/GOOD_WORTH[kind];
 // What cards are made of. The Scriptorium makes it and only the Card Workshop uses it.
 const MATERIALS={paper:'Card paper',leaf:'Gold leaf',seal:'Rune seals'};
@@ -160,15 +160,15 @@ const CLEAR_PRICE=[4,2];                     // and this much for every level of
 const BUILDINGS={
   hall:{name:'Great Hall',levels:[
     {text:'Room for 5 workers.'},
-    {text:'Room for 10 workers. The Far Wilds and the Hillside open.',wood:40,stone:30},
-    {text:'Room for 15 workers. The River Valley opens.',food:15,wood:90,stone:80,gold:10},
+    {text:'Room for 10 workers. The Far Wilds and the Hillside open.',wood:30,stone:25},
+    {text:'Room for 15 workers. The River Valley opens.',food:15,wood:80,stone:70,gold:10},
     {text:'Room for 20 workers. The High Peaks and the Old Square open.',food:30,wood:180,stone:160,hides:25,gold:25},
-    {text:'Room for 25 workers. The Lost Kingdom opens.',food:60,wood:320,stone:290,hides:50,ore:20,gold:50},
-    {text:'Room for 30 workers.',food:100,wood:520,stone:480,hides:90,ore:60,gold:90},
-    {text:'Room for 35 workers.',food:160,wood:800,stone:740,hides:150,ore:120,gold:150},
-    {text:'Room for 40 workers.',food:240,wood:1150,stone:1070,hides:230,ore:200,gold:230},
-    {text:'Room for 45 workers.',food:340,wood:1600,stone:1500,hides:330,ore:300,gold:330},
-    {text:'Room for 50 workers.',food:460,wood:2150,stone:2000,hides:450,ore:430,gold:450}]},
+    {text:'Room for 25 workers. The Lost Kingdom opens.',food:70,wood:320,stone:290,hides:50,ore:20,gold:60},
+    {text:'Room for 30 workers.',food:160,wood:520,stone:480,hides:90,ore:60,gold:120},
+    {text:'Room for 35 workers.',food:300,wood:780,stone:720,hides:150,ore:110,gold:220},
+    {text:'Room for 40 workers.',food:500,wood:1100,stone:1020,hides:230,ore:180,gold:360},
+    {text:'Room for 45 workers.',food:750,wood:1500,stone:1400,hides:330,ore:270,gold:540},
+    {text:'Room for 50 workers.',food:1100,wood:2000,stone:1850,hides:450,ore:400,gold:800}]},
   farm:{name:'Farm',levels:[
     {text:'Food grows here. A farmer brings in more.',wood:20},
     {text:'More food grows.',wood:45,stone:20},
@@ -235,7 +235,7 @@ const BUILDINGS={
     {text:'Many more shards form.',wood:1180,stone:1470,ore:380,hall:8}]}
 };
 // Gold for the later levels of a building. The hall and the homes have their own.
-const BUILD_GOLD=[0,0,6,15,35,70];
+const BUILD_GOLD=[0,0,6,20,60,140];
 for(const [id,{levels}] of Object.entries(BUILDINGS))if(id!=='hall')levels.forEach((level,index)=>{if(index)level.gold=BUILD_GOLD[index+1];});
 // Some buildings can stand in the village more than once. The Great Hall level for
 // each of them. The second farm has the key farm#2 in built, plots and sites.
