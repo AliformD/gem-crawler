@@ -225,8 +225,11 @@ function markArea(){
 campPart('board').addEventListener('scroll',()=>{
   if(performance.now()<areaFixed||campView==='people'||campFind)return;
   const {scrollTop,clientHeight,scrollHeight}=campPart('board'),parts=[...campPart('spots').children].filter(area=>!area.classList.contains('none'));
-  const inView=scrollTop+clientHeight>=scrollHeight-4?parts.at(-1):parts.findLast(area=>area.offsetTop<=scrollTop+clientHeight*.4);
-  if(!inView||campArea[campView]===inView.dataset.area)return;
+  const last=scrollTop>0&&scrollTop+clientHeight>=scrollHeight-4?parts.at(-1):parts.findLast(area=>area.offsetTop<=scrollTop+clientHeight*.4);
+  // Two areas can stand beside each other. The first one counts, unless both are in view already.
+  if(parts.find(area=>area.dataset.area===campArea[campView])?.offsetTop===last?.offsetTop)return;
+  const inView=parts.find(area=>area.offsetTop===last.offsetTop);
+  if(campArea[campView]===inView.dataset.area)return;
   campArea[campView]=inView.dataset.area;
   markArea();
 });

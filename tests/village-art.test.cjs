@@ -25,7 +25,7 @@ test('every picture on every board is in the stylesheet and on disk',()=>{
       plots:Object.fromEntries(ids.map((id,at)=>[id,id==='hall'?'hall':plots[(at*7+${level})%plots.length]]))};
     place.built.hall=5;
     if(new Set(Object.values(place.plots)).size!==ids.length)throw Error('two buildings on one plot');
-    return REGIONS.map(region=>landBoard(place,'${shape}',region)).join('')+DISTRICTS.map(district=>villageBoard(place,'${shape}',{hall:'build'},district)).join('');})()`));
+    return REGIONS.map(region=>landArea(place,'${shape}',region)).join('')+DISTRICTS.map(district=>villageArea(place,'${shape}',{hall:'build'},district)).join('');})()`));
   assert.ok(used.size>40);
   for(const name of used){
     const file=css.match(new RegExp(`\\.${name}\\{background-image:url\\((.+?)\\)`))?.[1];

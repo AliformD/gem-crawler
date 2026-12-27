@@ -52,8 +52,8 @@
 #camp-find b{font-size:.78rem}
 
 /* The areas stand under each other and scroll */
-#camp-board{position:relative;min-height:0;overflow:hidden auto;border-radius:14px;border:3px solid #6d4727;outline:1px solid #d2a566;background:#141b12;overscroll-behavior:contain;scrollbar-color:#a88a57 #1c1626;scrollbar-width:thin}
-#camp-spots{position:relative;display:grid;gap:3px;container-type:inline-size}
+#camp-board{container-type:inline-size;position:relative;min-height:0;overflow:hidden auto;border-radius:14px;border:3px solid #6d4727;outline:1px solid #d2a566;background:#141b12;overscroll-behavior:contain;scrollbar-color:#a88a57 #1c1626;scrollbar-width:thin}
+#camp-spots{position:relative;display:grid;gap:3px;align-items:start}
 .area{position:relative;overflow:hidden}
 .area.none{display:none}
 .area-name{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:max-content;margin:8px 0 0 8px;padding:3px 16px;border-radius:9px;font:700 1.1rem Georgia,serif;color:#ffe9b8;background:#1c120ad9;border:1px solid #b98a4d}
@@ -72,14 +72,12 @@
 #camp-board:has(.finding)>#camp-spots{height:max-content}
 .finding :is(.area,.places){display:contents}.finding :is(.ground,.area-name,.area.none){display:none}
 .tags .where{background:#1c120aee;border-color:#b98a4d;color:#ffe9b8}
-@container(min-width:1560px){#camp-spots:not(.finding){grid-template-columns:1fr 1fr}}
+@container(min-width:1560px){#camp-spots:not(.finding){grid-template-columns:1fr 1fr;align-items:stretch}#camp-spots:not(.finding)>.area:only-child{grid-column:1/-1}}
 .lots{position:relative;aspect-ratio:1200/600;margin-top:-34px;--unit:calc(100cqw/1200)}
 .lots[data-shape=tall]{aspect-ratio:760/1080;margin-top:-60px;--unit:calc(100cqw/620)}
 .lots>.token{position:absolute;inset:0}
-@media(min-width:701px){
-  /* Two parts of the village fit beside each other on a very wide screen. */
-  @container(min-width:1560px){.lots{--unit:calc(50cqw/1200)}}
-}
+/* Two areas fit beside each other on a very wide screen. */
+@container(min-width:1560px){.area:not(:only-child) .lots{--unit:calc(50cqw/1200)}}
 
 /* A spot: a picture, its name, what it brings and the places for workers. */
 #camp-menu .spot{position:relative;display:grid;justify-items:center;gap:3px;width:max-content;max-width:100%;padding:0;border:0;background:none;color:#fff3d8;font:700 .92rem Georgia,serif;cursor:pointer;transition:scale .15s}
@@ -292,6 +290,7 @@
   .places{gap:0;padding:2px 4px 14px}.area-name small{display:none}
   .place{flex:0 0 50%;height:178px;scroll-margin:44px 0}.place .paint{top:-4px;width:190px}
   #camp-menu .spot{font-size:.84rem}.medal{width:56px}.seat,.pawn{width:28px}
+  #camp-news ul{max-height:4.4em}
   .area-name{font-size:.95rem;margin-top:6px}
   #camp-info,#camp-info.left{position:fixed;left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:66dvh;z-index:20}
   #camp-news{left:6px;right:6px;bottom:6px;width:auto}

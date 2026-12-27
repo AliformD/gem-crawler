@@ -175,9 +175,10 @@ function lotInfo(key){
   else if(site)html+=siteHtml(site);
   if(level&&!site&&kind!=='lodge')html+=chooserHtml();
   if(level&&kind==='prospector')html+=gemTable();
-  if(levels[level]&&!building)html+=constructionHtml(key);
+  const improve=levels[level]&&!building?constructionHtml(key):'';
+  if(kind!=='yard'||site)html+=improve;
   if(level&&!site){
-    if(kind==='yard')html+=trainingHtml(key);
+    if(kind==='yard')html+=trainingHtml(key)+improve;
     if(kind==='prospector')html+=gemOrders(key);
     else html+=Object.keys(ORDERS).filter(order=>ORDERS[order].at===kind&&!['rest','train','forget'].includes(order)&&!ORDERS[order].screen&&(ORDERS[order].level||1)<=level).map(order=>orderHtml(order,key)).join('');
   }
