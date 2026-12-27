@@ -29,24 +29,29 @@ const board=`const put=(type,pay,extra={})=>{const spot={key:type,type,slot:0,pa
   const add=(skills={},more={})=>Object.assign(hire(camp(),{name:'Mora',skills}),more).id;
   const steps=count=>{const news=[];while(count--)news.push(...campStep());return news.join(' ');};`;
 
-test('a new village has one worker, a hall and eight places, with wood, stone and food among them',()=>{
+test('a new village has one worker, a hall and places to go, always with food among them',()=>{
   const {run}=fixture();
-  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),usedSlots(camp()).size].join()'),'1,hall,8');
-  assert.equal(run('spotCount(camp())'),8);
-  assert.ok(run('Object.values(BASICS).filter(types=>camp().spots.some(spot=>types.includes(spot.type))).length')>=2);
+  assert.equal(run('[camp().workers.length,Object.keys(camp().built).join(),spotCount(camp())].join()'),'1,hall,8');
+  assert.ok(run('usedSlots(camp()).size')>=5);
+  assert.ok(run('camp().spots.some(spot=>BASICS.food.includes(spot.type))'));
 });
 
-test('a worker costs energy, can be called back until time moves, and brings back more with skill',()=>{
+test('a job costs energy and food, both come back until time moves, and skill brings more',()=>{
   const {run}=fixture();
-  run(board+`put('forest',[{kind:'wood',amount:4}]);camp().wood=0`);
+  run(board+`put('forest',[{kind:'wood',amount:4}]);Object.assign(camp(),{wood:0,food:5});workerById(1).skills={wood:1}`);
   const energy=run('workerById(1).energy');
   assert.equal(run(`placeWorker(1,'forest')`),true);
-  assert.equal(run('workerById(1).energy'),energy-1);
-  assert.equal(run('takeBack(1)&&workerById(1).energy'),energy);
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),`${energy-1},4`);
+  assert.equal(run('takeBack(1)&&[workerById(1).energy,camp().food].join()'),`${energy},5`);
   run(`placeWorker(1,'forest');steps(1)`);
   assert.equal(run('takeBack(1)'),false,'a worker on the road stays on the road');
   assert.match(run('steps(2)'),/Pip is back with 5 wood/);
   assert.equal(run(`camp().spots.some(spot=>spot.key==='forest')`),false,'the spot is gone');
+  // Without food nobody can work, except to gather food. A long job takes two meals.
+  run(`camp().food=0;put('forest',[])`);
+  assert.equal(run('placeProblem(workerById(1),camp().spots[0])'),'Not enough food');
+  assert.equal(run(`['berries','hives','meadow'].every(type=>!placeProblem(workerById(1),put(type,[])))`),true);
+  assert.equal(run(`[postRules(put('forest',[])).food,postRules(put('iron',[])).food].join()`),'1,2');
 });
 
 test('a reload never moves time twice',()=>{
@@ -61,7 +66,7 @@ test('a spot can need a skill, a rank or a second pair of hands',()=>{
   assert.equal(run(`placeWorker(1,'den')`),false,'nobody can fight');
   run(`add({fighting:2})`);
   assert.equal(run(`placeWorker(1,'den')`),true,'a fighter can still join');
-  assert.equal(run('camp().food'),17,'the trip takes food along');
+  assert.equal(run('camp().food'),18,'two meals for a long trip');
   run('steps(1)');
   assert.equal(run(`postByKey('den').left`),0,'one worker waits for help');
   run(`placeWorker(2,'den');steps(1)`);
@@ -84,16 +89,44 @@ test('shards from village work follow the runs in which the work was done',()=>{
   assert.equal(run('store().shards'),gain);
 });
 
-test('tired workers eat to recover, and rest faster at the inn',()=>{
+test('an idle tired worker eats to recover, and is slower without food',()=>{
   const {run}=fixture();
   run(board+`camp().food=1;workerById(1).energy=0;put('forest',[]);steps(1)`);
-  assert.equal(run('[workerById(1).energy,camp().food].join()'),'2,0');
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'1,0');
+  run('steps(4)');
+  assert.equal(run('workerById(1).energy'),3,'one for every two steps');
+  run('camp().food=9;workerById(1).energy=maxEnergy(workerById(1));steps(3)');
+  assert.equal(run('camp().food'),9,'a rested worker eats nothing');
+});
+
+test('the inn takes anyone while a bed is free, costs no food, and guests can leave early',()=>{
+  const {run}=fixture();
+  run(board+`camp().built.lodge=1;camp().plots.lodge='lodge';put('forest',[]);const ids=[1,add(),add(),add()];for(const id of ids)workerById(id).energy=0;camp().food=0`);
+  assert.equal(run(`startWork('lodge','rest',1)`),true);
   run('steps(1)');
-  assert.equal(run('workerById(1).energy'),3,'slower without food');
-  run(`camp().built.lodge=1;workerById(1).energy=0;startWork('lodge','rest',1);steps(1)`);
-  assert.equal(run('workerById(1).energy'),2);
-  run('camp().food=9;steps(2)');
+  assert.equal(run(`startWork('lodge','rest',ids[1])&&placeWorker(ids[2],'lodge')`),true,'others come while the first one sleeps');
+  assert.equal(run(`placeProblem(workerById(ids[3]),postByKey('lodge'))`),'No free bed');
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'2,0');
+  assert.equal(run('takeBack(ids[1])&&placeWorker(ids[3],"lodge")'),true,'a bed is free again');
+  run('steps(3)');
   assert.equal(run('postOf(1)===undefined&&workerById(1).energy===maxEnergy(workerById(1))'),true,'a rested guest leaves');
+  assert.equal(run('[1,2,3,4,5].map(level=>{camp().built.lodge=level;return bedCount();}).join()'),'3,5,7,9,11');
+  assert.equal(run(`BUILDINGS.lodge.levels.every(({text},i)=>{camp().built.lodge=i+1;return text.startsWith(bedCount()+' beds')&&text.includes('recover '+REST_ENERGY[i+1]+' energy');})`),true);
+  // More beds can be built while guests sleep.
+  run(`camp().built.lodge=1;Object.assign(camp(),{wood:99,stone:99,hides:99,food:9});store().gold=99;const b=add();workerById(1).energy=1;startWork('lodge','rest',1);startBuilding('lodge',b)`);
+  assert.equal(run(`[!!buildSite('lodge'),camp().sites.lodge.crew.length>0].join()`),'true,true');
+});
+
+test('a village without food, energy or an inn always gets going again',()=>{
+  const {run}=fixture();
+  assert.equal(run(board+`(()=>{let seed=11;Math.random=()=>(seed=(seed*48271)%2147483647)/2147483647;
+    delete profile.camp;camp().helper=true;const w=workerById(1);w.quirk=null;w.skills={};w.energy=0;camp().food=0;
+    let most=0;
+    for(let i=0;i<40;i++){
+      if(freeW(w))for(const spot of camp().spots)if(BASICS.food.includes(spot.type)&&placeWorker(1,spot.key))break;
+      campStep();most=Math.max(most,camp().food);}
+    return most;
+    function freeW(w){return !w.hurt&&!postOf(w.id);}})()`)>=10,true);
 });
 
 test('a hurt worker brings back half, cannot work and heals sooner with a healer',()=>{
@@ -108,20 +141,53 @@ test('a hurt worker brings back half, cannot work and heals sooner with a healer
 
 test('a building needs goods and a builder, and refunds both before work starts',()=>{
   const {run}=fixture();
-  run(board+`camp().wood=60;camp().stone=60`);
+  run(board+`Object.assign(camp(),{wood:60,stone:60,food:9})`);
+  const {wood,stone}=JSON.parse(run(`JSON.stringify(buildPrice('hall'))`));
   assert.equal(run(`startBuilding('hall',1)`),true);
-  assert.equal(run('[camp().wood,camp().stone].join()'),'10,20');
+  assert.equal(run('[camp().wood,camp().stone,camp().food].join()'),`${60-wood},${60-stone},8`);
   run('takeBack(1)');
-  assert.equal(run('[camp().wood,camp().stone,camp().sites.hall===undefined].join()'),'60,60,true');
+  assert.equal(run(`[camp().wood,camp().stone,camp().food,buildSite('hall')===undefined].join()`),'60,60,9,true');
   run(`startBuilding('hall',1);steps(3)`);
-  assert.equal(run('[workerRoom(),spotCount(camp()),freePlots().length].join()'),'6,20,19');
+  assert.equal(run('[workerRoom(),spotCount(camp()),plotsInReach().length].join()'),'10,14,20');
   run(`resetRun('warlord')`);
   assert.equal(run(`buildingLevel('hall')`),2,'the village outlives the run');
 });
 
+test('gold is part of the price of later levels',()=>{
+  const {run}=fixture();
+  run(board+`Object.assign(camp(),{wood:99,stone:99,food:9});camp().built.farm=1;camp().plots.farm='farm'`);
+  assert.equal(run(`buildProblem('farm')`),'Not enough goods');
+  run(`store().gold=10;startBuilding('farm',1)`);
+  assert.equal(run('store().gold'),4);
+  assert.equal(run('takeBack(1)&&store().gold'),10);
+});
+
+test('the hall grows to level 10 with 5 more workers each time, and has a name for all of them',()=>{
+  const {run}=fixture();
+  assert.equal(run('BUILDINGS.hall.levels.length'),10);
+  assert.equal(run('BUILDINGS.hall.levels.every(({text},i)=>{camp().built.hall=i+1;return text.startsWith(`Room for ${workerRoom()} workers`)&&workerRoom()===5*(i+1);})'),true);
+  assert.equal(run('BUILDINGS.hall.levels.slice(1).every((level,i)=>["wood","stone"].every(key=>level[key]>(BUILDINGS.hall.levels[i][key]||0)))'),true);
+  run('while(camp().workers.length<workerRoom())hire(camp(),newWorker())');
+  assert.equal(run('new Set(camp().workers.map(worker=>worker.name)).size'),50);
+  assert.equal(run('Object.keys(BUILDINGS).every(kind=>BUILDINGS[kind].levels.length<=BUILD_ROWS.length-1)'),true);
+});
+
+test('a worker at the Great Hall finds somebody new, while there is room',()=>{
+  const {run}=fixture();
+  run(board+`camp().food=11`);
+  assert.equal(run(`startWork('hall','recruit',1)`),false,'the food must also feed the one who goes');
+  run('camp().food=30');
+  assert.equal(run(`startWork('hall','recruit',1)`),true);
+  assert.equal(run('camp().food'),18);
+  assert.match(run('steps(4)'),/who wants to join/);
+  assert.equal(run('camp().workers.length'),2);
+  run('add();add();add();camp().food=99;workerById(1).energy=5');
+  assert.equal(run(`orderProblem('recruit')`),'The Great Hall is full');
+});
+
 test('gear is paid for once, waits in the storage and has a limit',()=>{
   const {run}=fixture();
-  run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=9;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
+  run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=9;camp().food=99;store().gold=99;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
   assert.equal(run(`make('prospector','boostR')`),true);
   assert.equal(run('[metaAtk,storedGear("R"),camp().gems.R].join()'),'0,1,22');
   run(`make('prospector','boostR')`);
@@ -133,13 +199,40 @@ test('gear is paid for once, waits in the storage and has a limit',()=>{
   assert.equal(run('[metaAtk,plateShield()].join()'),'0,0');
 });
 
-test('training teaches a skill slowly, and a fourth skill replaces one',()=>{
+test('a level gives room for skills, and a skill can be forgotten for a price',()=>{
   const {run}=fixture();
-  run(board+`camp().built.yard=1;Object.assign(camp(),{food:50,wood:50,stone:50});workerById(1).skills={wood:1,farming:1,charm:1}`);
-  assert.equal(run(`startTraining(1,'healing')`),false,'something has to go');
-  assert.equal(run(`startTraining(1,'healing','charm')`),true);
+  run(board+`camp().built.yard=1;Object.assign(camp(),{food:90,wood:90,stone:90});store().gold=50;const w=workerById(1);w.skills={wood:1}`);
+  assert.equal(run('[1,2,3,5,7,10].map(level=>skillRoom({level})).join()'),'1,1,2,3,4,4');
+  assert.equal(run(`startTraining(1,'healing')`),false,'no room at level 1');
+  assert.match(run(`skillProblem(w,'healing')`),/at level 3/);
+  run('w.level=3');
+  assert.equal(run(`startTraining(1,'healing')`),true);
   run('steps(6)');
-  assert.equal(run('Object.keys(workerById(1).skills).join()'),'wood,farming,healing');
+  assert.equal(run('Object.keys(w.skills).join()+w.done'),'wood,healing0','training teaches a skill and gives no experience');
+  run('w.energy=5;const gold=store().gold');
+  assert.equal(run(`forgetSkill(1,'wood')`),true);
+  assert.equal(run('gold-store().gold===FORGET_COST.gold'),true);
+  run('steps(2)');
+  assert.equal(run('Object.keys(w.skills).join()'),'healing');
+  // A better yard teaches three together, all the same skill.
+  run(`camp().built.yard=2;w.energy=5;const a=add();startTraining(1,'mining')`);
+  assert.equal(run(`[startTraining(a,'fishing'),startTraining(a,'mining'),postByKey('yard').crew.length].join()`),'false,true,2');
+});
+
+test('levels take many jobs, the wilds teach most, and each level makes a worker better',()=>{
+  const {run}=fixture();
+  run(board);
+  const xp=type=>run(`jobXp(put('${type}',[]))`);
+  assert.ok(xp('forest')>run(`jobXp({key:'farm',at:'farm',order:'farm',crew:[],left:0})`));
+  assert.ok(xp('granite')>xp('forest')&&xp('den')>xp('foe')&&xp('foe')>xp('berries'));
+  assert.equal(run(`['train','forget','rest','care'].map(order=>jobXp({key:'yard',at:'yard',order,crew:[],left:0})).join()`),'0,0,0,0');
+  assert.ok(run('xpNeeded(workerById(1))')>=6*xp('forest'));
+  run(`workerById(1).done=xpNeeded(workerById(1))-1;put('forest',[]);const before=handWorth(workerById(1));placeWorker(1,'forest')`);
+  assert.match(run('steps(3)'),/Pip is now level 2/);
+  assert.equal(run('workerById(1).done'),2,'what is left over counts');
+  assert.ok(run('handWorth(workerById(1))-before')>.09);
+  run('workerById(1).level=10');
+  assert.equal(run('xpNeeded(workerById(1))'),0);
 });
 
 test('workers can be dismissed, but never the last one or one at work',()=>{
@@ -151,14 +244,12 @@ test('workers can be dismissed, but never the last one or one at work',()=>{
   assert.equal(run('dismissWorker(2)&&camp().workers.length'),1);
 });
 
-test('a new run brings new land but keeps the places where someone works',()=>{
+test('a new run keeps the land and the places on it, and everyone is rested a little',()=>{
   const {run}=fixture();
   run(board+`const spot=put('forest',[{kind:'wood',amount:4}],{slot:0});camp().lands=REGIONS.flatMap(region=>region.lands);placeWorker(1,'forest');steps(1)`);
   const lands=run('camp().lands.slice().sort().join()');
-  run('workerById(1).energy=0;campNewRun()');
-  assert.equal(run(`postByKey('forest').crew.length+camp().lands[0]`),'1forest');
-  assert.equal(run('camp().lands.slice().sort().join()'),lands,'the same kinds of land, in new places');
-  assert.equal(run('REGIONS.every(({lands,from})=>camp().lands.slice(from,from+lands.length).sort().join()===lands.slice().sort().join())'),true);
+  run(`put('quarry',[],{slot:2});workerById(1).energy=0;campNewRun()`);
+  assert.equal(run('camp().spots.length+camp().lands.slice().sort().join()'),1+lands);
   assert.equal(run('workerById(1).energy'),3);
 });
 
@@ -166,7 +257,7 @@ test('a camp from the first version moves over',()=>{
   const {run}=fixture();
   run(`profile.camp={workers:[{name:'Pip',trait:'stone',level:3,done:1,hurt:0,job:{type:'forest',kind:'wood',amount:6,left:1}},{name:'Bram',trait:'fast',level:1,done:0,hurt:2,job:null}],
     wood:5,stone:7,gems:{R:3,G:0,B:0,Y:0,P:0},built:{hall:2,prospector:1},jobs:[]}`);
-  assert.equal(run('[camp().wood,camp().stone,camp().gems.R,camp().built.hall].join()'),'15,7,3,2');
+  assert.equal(run('[camp().wood,camp().stone,camp().gems.R,camp().built.hall].join()'),'15,7,3,3');
   assert.equal(run('camp().workers.map(worker=>worker.name+JSON.stringify(worker.skills)+worker.hurt).join()'),'Pip{"mining":2}0,Bram{"scouting":1}2');
 });
 
@@ -188,21 +279,42 @@ test('the first finished job brings one second worker, and only once',()=>{
   assert.equal(run('camp().workers.length'),1);
 });
 
-test('a group brings more, is back sooner and is safer than the same people apart',()=>{
+test('every friend makes the others better, in the same time and with less danger',()=>{
   const {run}=fixture();
-  run(board+`const id=add({wood:1}),third=add();const plan=ids=>postPlan(put('forest',[{kind:'wood',amount:10}]),ids.map(workerById))`);
-  assert.equal(run('[plan([1]).gains[0].amount,plan([1]).rows].join()'),'13,3');
-  assert.equal(run('[plan([1,id]).gains[0].amount,plan([1,id]).rows,plan([1,id]).team].join()'),'26,2,true');
-  assert.equal(run('[plan([1,id,third]).gains[0].amount,plan([1,id,third]).rows,plan([1,id,third]).team].join()'),'35,1,false');
-  assert.ok(run('plan([1,id]).risk<plan([1]).risk'));
-  // Each kind of gathering: two people together never do worse for their time than two alone.
-  const worse=run(`Object.keys(JOB_TYPES).filter(type=>!JOB_TYPES[type].tier&&(JOB_TYPES[type].need||1)<2&&JOB_TYPES[type].seats>1).filter(type=>{
-    const spot=put(type,[{kind:'wood',amount:10}]),one=postPlan(spot,[workerById(third)]),two=postPlan(spot,[workerById(third),workerById(third)]);
-    return two.gains[0].amount/two.rows<=2*one.gains[0].amount/one.rows;}).join()`);
-  assert.equal(worse,'');
+  run(board+`const ids=[add(),add(),add()];const plan=(crew,type='forest')=>postPlan(put(type,[{kind:'wood',amount:10}]),crew.map(workerById))`);
+  assert.equal(run('[1,2,3].map(size=>plan(ids.slice(0,size)).gains[0].amount).join()'),'10,23,39');
+  assert.equal(run('[1,2,3].map(size=>plan(ids.slice(0,size)).rows).join()'),'3,3,3');
+  assert.equal(run('[1,2,3].map(size=>plan(ids.slice(0,size)).team).join()'),'0,15,30');
+  assert.ok(run('plan(ids).risk<plan([ids[0]]).risk'));
+  // The pay of a place for a pair is meant for the pair.
+  assert.equal(run(`plan(ids.slice(0,2),'giant_tree').gains[0].amount`),10);
 });
 
-test('a rare place waits for three workers and pays much more',()=>{
+test('places pay a fair wage: rare ones, big groups and asked skills more, two goods only for a group',()=>{
+  const {run}=fixture();
+  run(board+`camp().built.hall=5;const rate=type=>{const job={need:1,...JOB_TYPES[type]};
+    return spotPay(type).reduce((sum,{kind,amount})=>sum+amount*GOOD_WORTH[kind]/(REGIONS[0].best.includes(kind)?BEST_PAY:1),0)/job.need/job.rows;}`);
+  const plain=JSON.parse(run(`JSON.stringify(Object.entries(JOB_TYPES).filter(([,job])=>job.goods&&!job.pay&&!job.tier).map(([id,job])=>[id,rate(id),job.rarity||0,job.need||1,Object.keys(job.goods).length,!!job.needs]))`));
+  assert.ok(plain.length>12);
+  for(const [id,wage,rarity,need,goods,needs] of plain){
+    const fair=6*(1+.15*(need-1))*[1,1.15,1.45][rarity]*(needs?1.25:1);
+    assert.ok(Math.abs(wage/fair-1)<.3,`${id} pays ${wage.toFixed(1)}, fair is ${fair.toFixed(1)}`);
+    if(goods>1)assert.ok(need>=3&&rarity>=2,id+' gives two goods too easily');
+  }
+  assert.equal(run(`Object.values(JOB_TYPES).filter(job=>!job.tier&&!job.rarity&&job.seats>2).map(job=>job.name).join()`),'Iron Seam,Gem Vein');
+  // A rich place has two goods and needs three.
+  assert.equal(run(`const rich=makeSpot('forest',0,{rich:true});[rich.pay.map(({kind})=>kind).join('+'),postRules(rich).need,spotRarity(rich),postRules(rich).name].join()`),'wood+hides,3,2,Rich Old Forest');
+});
+
+test('every region is good for something, and far ones hurt more',()=>{
+  const {run}=fixture();
+  run(board);
+  const pay=(type,region)=>run(`spotPay('${type}',{region:REGIONS[${region}]})[0].amount`);
+  assert.ok(pay('quarry',3)>pay('quarry',4)&&pay('meadow',2)>pay('meadow',3)&&pay('shrine',4)>pay('shrine',1));
+  assert.equal(run('REGIONS.every((region,i)=>!i||region.danger>REGIONS[i-1].danger&&region.pay>REGIONS[i-1].pay)'),true);
+});
+
+test('a rich place waits for three workers',()=>{
   const {run}=fixture();
   run(board+`const a=add(),b=add();put('berries',[{kind:'food',amount:9}],{rare:true});camp().food=0;placeWorker(1,'berries');placeWorker(a,'berries');steps(1)`);
   assert.equal(run(`postByKey('berries').left`),0);
@@ -210,32 +322,61 @@ test('a rare place waits for three workers and pays much more',()=>{
   assert.match(run('Math.random=()=>.99;steps(2)'),/back with \d+ food/);
 });
 
-test('each Great Hall opens more of the land, also in an older village',()=>{
+test('each Great Hall opens more of the land',()=>{
   const {run}=fixture();
-  run(board+`add();add();camp().lands=REGIONS.slice(0,2).flatMap(region=>region.lands);camp()`);
-  assert.equal(run('camp().lands.length'),36);
-  assert.equal(run('[1,2,3,4,5].map(hall=>{camp().built.hall=hall;return spotCount(camp());}).join()'),'8,20,28,36,36');
-  run('camp()');
-  assert.equal(run('REGIONS.every(region=>camp().spots.some(spot=>regionAt(spot.slot)===region))'),true);
+  run(board);
+  assert.equal(run('[1,2,3,4,5,10].map(hall=>{camp().built.hall=hall;return spotCount(camp());}).join()'),'8,14,22,28,36,36');
   assert.equal(run('BOARD_PLACES'),36);
+  assert.equal(run('REGIONS.every(region=>regionHall(region)===region.hall)'),true);
 });
 
-test('wild places come and go, but two basic goods are always within reach',()=>{
+test('an old village keeps all it had open, its buildings, its workers and the groups on the road',()=>{
+  const {run}=fixture();
+  const old=JSON.parse(run(board+`(()=>{add({mining:2});add();const place=camp();
+    Object.assign(place,{v:2,built:{hall:3,farm:2,lodge:1,yard:1},plots:{hall:'hall',farm:'square-farm',lodge:'lodge',yard:'hillside-yard'},food:0,known:28,
+      sites:{farm:{key:'farm',order:'build',level:3,crew:[2],left:2,rows:3,plan:{gains:[],rows:3,risk:0},paid:{wood:1}},lodge:{key:'lodge',order:'rest',crew:[3],left:0}}});
+    delete place.cleared;
+    place.spots=[{key:'a',type:'forest',slot:20,pay:[],stay:3,crew:[1],left:1,rows:3,plan:{gains:[{kind:'wood',amount:7}],rows:3,risk:0}},{key:'b',type:'quarry',slot:2,pay:[],stay:3,crew:[],left:0}];
+    place.wood=0;return JSON.stringify(place);})()`));
+  run(`profile.camp=${JSON.stringify(old)}`);
+  assert.equal(run('[camp().v,camp().built.hall,camp().built.farm,workerRoom(),spotCount(camp())].join()'),'3,4,2,20,28');
+  assert.equal(run(`['square-farm','lodge','hillside-yard'].every(plot=>openPlots().includes(plot))`),true);
+  assert.equal(run(`[buildSite('farm').at,camp().sites.farm===undefined,camp().sites.lodge.crew.join()].join()`),'farm,true,3');
+  assert.ok(run('camp().food')>=6);
+  assert.equal(run('postByKey("b")'),undefined);
+  assert.match(run('steps(1)'),/back with 7 wood/);
+  assert.match(run('steps(1)'),/finished the Farm/);
+  assert.equal(run(`[camp().built.farm,camp().plots.farm].join()`),'3,square-farm');
+  run('profile.camp=JSON.parse(JSON.stringify(profile.camp));camp()');
+  assert.equal(run('camp().built.hall'),4,'only once');
+});
+
+test('places wait most of a run or longer, their number follows the crew, and there is always food',()=>{
   const {run}=fixture();
   const seen=JSON.parse(run(board+`(()=>{
     let seed=5;Math.random=()=>(seed=(seed*48271)%2147483647)/2147483647;
     delete profile.camp;camp().helper=true;
-    const without={wood:0,stone:0,food:0};let fewest=3,open=0;
-    for(let i=0;i<400;i++){
-      campStep();
-      const ready=Object.keys(BASICS).filter(kind=>camp().spots.some(spot=>BASICS[kind].includes(spot.type)&&!spot.rare));
-      fewest=Math.min(fewest,ready.length);open+=camp().spots.length;
-      for(const kind in without)without[kind]+=!ready.includes(kind);
-    }
-    return JSON.stringify({without,fewest,open:open/400});})()`));
-  assert.equal(seen.fewest,2);
-  for(const kind in seen.without)assert.ok(seen.without[kind]>10,kind+' is sometimes missing');
-  assert.ok(seen.open>4.5&&seen.open<7.5,'some places are empty: '+seen.open);
+    const measure=()=>{let noFood=0,noBasic=0,open=0,short=99;for(let i=0;i<300;i++){campStep();
+      const ready=kind=>camp().spots.some(spot=>BASICS[kind].includes(spot.type)&&!spot.rare);
+      noFood+=!ready('food');noBasic+=!ready('wood')&&!ready('stone');open+=camp().spots.length/300;short=Math.min(short,...camp().spots.map(spot=>spot.most));}
+      return {noFood,noBasic,open,short};};
+    const small=measure();camp().built.hall=8;while(camp().workers.length<40)add();
+    return JSON.stringify({small,big:measure()});})()`));
+  for(const {noFood,noBasic,short} of Object.values(seen))assert.deepEqual([noFood,noBasic,short>=12],[0,0,true]);
+  assert.ok(seen.small.open<6&&seen.big.open>17,JSON.stringify(seen));
+});
+
+test('gold clears a place, and another one shows up there on the next step',()=>{
+  const {run}=fixture();
+  run(board+`put('quarry',[]);camp().lands[0]='hills';store().gold=5`);
+  assert.equal(run(`clearSpot('quarry')`),false,'too expensive');
+  run('store().gold=10');
+  assert.equal(run(`clearSpot('quarry')`),true);
+  assert.equal(run(`[store().gold,clearSpot('quarry'),placeWorker(1,'quarry')].join()`),'4,false,false');
+  run('steps(1)');
+  assert.equal(run(`[postByKey('quarry')===undefined,camp().spots.some(spot=>spot.slot===0)].join()`),'true,true');
+  run(`put('quarry',[],{crew:[1]});store().gold=50`);
+  assert.equal(run(`clearSpot('quarry')`),false,'somebody works there');
 });
 
 test('no two places share a slot, and a region never shows the same place twice',()=>{
@@ -249,18 +390,31 @@ test('no two places share a slot, and a region never shows the same place twice'
     return 'fine';})()`),'fine');
 });
 
-test('fights are now and then, mostly with regular enemies',()=>{
+test('fights are now and then, and a small village only meets regular enemies',()=>{
   const {run}=fixture();
-  const seen=JSON.parse(run(board+`(()=>{let seed=3;Math.random=()=>(seed=(seed*48271)%2147483647)/2147483647;
-    camp().built.hall=5;const tiers=[0,0,0,0,0],known=new Set();let most=0;
-    for(let i=0;i<1500;i++){campStep();most=Math.max(most,camp().spots.filter(spot=>JOB_TYPES[spot.type].tier).length);
+  const count=hall=>JSON.parse(run(`(()=>{let seed=3;Math.random=()=>(seed=(seed*48271)%2147483647)/2147483647;
+    delete profile.camp;camp().helper=true;camp().built.hall=${hall};while(camp().workers.length<workerRoom())add();const tiers=[0,0,0,0,0],known=new Set();let most=0;
+    for(let i=0;i<3000;i++){campStep();most=Math.max(most,camp().spots.filter(spot=>JOB_TYPES[spot.type].tier).length);
       for(const spot of camp().spots)if(!known.has(spot.key)){known.add(spot.key);tiers[JOB_TYPES[spot.type].tier||0]++;}}
     return JSON.stringify({tiers,most});})()`));
-  const fights=seen.tiers.slice(1).reduce((a,b)=>a+b),share=tier=>seen.tiers[tier]/fights;
-  assert.ok(Math.abs(share(1)-.55)<.06&&Math.abs(share(2)-.3)<.06&&share(3)<share(2)&&share(4)<share(3),seen.tiers.join());
-  assert.ok(fights/(fights+seen.tiers[0])<.12);
-  assert.ok(seen.most<=3);
+  run(board);
+  const early=count(1),middle=count(4),late=count(7);
+  assert.ok(early.tiers[1]>0&&!early.tiers[2]&&!early.tiers[3]&&!early.tiers[4],early.tiers.join());
+  assert.ok(middle.tiers[2]>0&&!middle.tiers[3]&&!middle.tiers[4],middle.tiers.join());
+  const [,one,two,three,four]=late.tiers;
+  assert.ok(one>three&&two>three&&three>four&&four>0,late.tiers.join());
+  assert.ok((one+two+three+four)/late.tiers.reduce((a,b)=>a+b)<.15);
+  assert.ok(late.most<=3);
   assert.equal(run(`Object.values(WILD_FOES).every(lands=>['forest','hills','water','plains','ruins'].every(land=>lands[land].every(foeById)))`),true);
+});
+
+test('an enemy in the wilds can leave its own card until its blueprint is known',()=>{
+  const {run}=fixture();
+  run(board+`camp().lands[0]='forest';pickWeighted=list=>list[0][0];const kinds=()=>newFight(camp(),0).pay.filter(({kind})=>kind==='card').map(({chance})=>chance).join();
+    WILD_FOES.foe.forest=['goblin']`);
+  assert.equal(run('kinds()'),'0.05');
+  run(`madeCards().plans.push('ambush')`);
+  assert.equal(run('kinds()'),'');
 });
 
 test('fishing needs a fisher, and some work needs a skill from everyone',()=>{
@@ -273,14 +427,7 @@ test('fishing needs a fisher, and some work needs a skill from everyone',()=>{
   assert.equal(run(`placeProblem(workerById(1),put('lake',[]))`),'Everyone needs fishing');
 });
 
-test('an older village keeps its workers on the road and loses its always open places',()=>{
-  const {run}=fixture();
-  run(board+`const near=REGIONS[0].lands;camp().built.hall=3;profile.camp.lands=near.slice();delete profile.camp.known;
-    profile.camp.spots=near.map((land,slot)=>({key:'old'+slot,type:['forest','hunt','quarry','iron','lake','meadow','caravan_job','ruins'][slot],slot,pay:[{kind:'wood',amount:4}],stay:5,crew:slot?[]:[1],left:slot?0:2,...(slot%5?{}:{steady:true,stay:undefined})}));camp()`);
-  assert.equal(run('postOf(1).key'),'old0');
-  assert.equal(run('camp().spots.some(spot=>spot.steady||!(spot.stay>0))'),false);
-  assert.ok(run('camp().spots.length')>20);
-});
+
 
 test('fights need a fighter, hurt far more often than gathering, and teach more',()=>{
   const {run}=fixture();
@@ -290,7 +437,7 @@ test('fights need a fighter, hurt far more often than gathering, and teach more'
   assert.equal(run(`placeWorker(1,put('foe',[],{foe:'slime'}).key)`),true,'a fighter may still join');
   run(`takeBack(1);put('foe',[{kind:'gold',amount:6},{kind:'loot',amount:1,chance:.1}],{foe:'slime'});placeWorker(f,'foe');Math.random=()=>.99`);
   assert.match(run('steps(2)'),/^Mora won against Green Slime and brought \d+ gold\.$/,'nothing rare on a bad roll');
-  assert.equal(run('workerById(f).done'),2);
+  assert.equal(run('workerById(f).done'),4);
 });
 
 test('a fight where everyone gets hurt pays nothing',()=>{
@@ -314,17 +461,17 @@ test('an old world needs more rows for each step of village time',()=>{
   const {run}=fixture();
   run(board+`const rows=count=>{while(count--){currentNodeId=(currentNodeId??-1)+1;campArrive();}};
     const visit=(best,number)=>{gcMeta.bestWorld=best;world=number;currentNodeId=null;campRow=-1;};
-    const send=()=>{put('forest',[{kind:'wood',amount:4}]);workerById(1).energy=5;placeWorker(1,'forest');camp().wood=0;};`);
+    const send=()=>{put('forest',[{kind:'wood',amount:4}]);workerById(1).energy=5;placeWorker(1,'forest');camp().wood=0;camp().food=9;};`);
   run('visit(0,1);send();rows(3)');
-  assert.equal(run('camp().wood'),5,'the first world is not slower');
+  assert.equal(run('camp().wood'),4,'the first world is not slower');
   run('visit(2,3);send();rows(3)');
-  assert.equal(run('camp().wood'),5,'the newest world is not slower');
+  assert.equal(run('camp().wood'),4,'the newest world is not slower');
   run('visit(2,1);send()');
   assert.equal(run('mapRows(3)'),9);
   run('rows(8)');
   assert.equal(run('[camp().wood,mapRows(1)].join()'),'0,1');
   run('rows(1)');
-  assert.equal(run('camp().wood'),5);
+  assert.equal(run('camp().wood'),4);
 });
 
 test('rows left over from an old world count in the next run, but give no free steps',()=>{
@@ -336,33 +483,66 @@ test('rows left over from an old world count in the next run, but give no free s
   assert.equal(run(`[postByKey('forest').left,camp().passed].join()`),'2,0');
 });
 
-test('buildings make a little of their good without a worker, and the land pays more',()=>{
+test('buildings make a little of their good without a worker, and a keeper adds to it',()=>{
   const {run}=fixture();
   run(board+`Object.assign(camp(),{food:0,wood:0,stone:0,hides:0});workerById(1).skills={};put('forest',[]);runShardPay=1;store().shards=0`);
-  run(`Object.assign(camp().built,{farm:1,sawmill:2,stoneyard:3,pasture:1,crystal_spring:2});steps(3)`);
-  assert.equal(run('[camp().food,camp().wood,camp().stone,camp().hides,store().shards].join()'),'3,6,9,3,6');
-  // Every level makes at least as much as the one before, and a trip into the wild beats work at home.
+  run(`Object.assign(camp().built,{farm:1,sawmill:2,stoneyard:3,pasture:1,crystal_spring:2,'farm#2':1});steps(3)`);
+  assert.equal(run('[camp().food,camp().wood,camp().stone,camp().hides,store().shards].join()'),'6,6,9,3,6','two farms');
   assert.equal(run(`Object.entries(GROWS).every(([id,{amounts}])=>amounts.length===BUILDINGS[id].levels.length+1&&amounts.every((amount,i)=>!i||amount>amounts[i-1]))`),true);
-  const rate=run(`const worker=workerById(1),at=(post,amount)=>amount/postPlan(post,[worker]).rows;
-    const home=postPlan({key:'farm',order:'farm',crew:[]},[worker]);const meadow=JOB_TYPES.meadow;
-    ({home:home.gains[0].amount/home.rows,wild:(meadow.pay[0][1]+meadow.pay[0][2])/2/meadow.rows})`);
-  assert.ok(rate.wild>1.5*rate.home);
+  // A keeper works until called back, without energy, for a meal in every shift.
+  run(`camp().wood=0;camp().food=20;const energy=workerById(1).energy`);
+  assert.equal(run(`startWork('sawmill','saw',1)`),true);
+  run('steps(6)');
+  assert.equal(run('camp().wood'),12+7,'1.2 more on each step at level 2');
+  assert.equal(run('camp().food'),20+12-2);
+  assert.equal(run('[workerById(1).energy===energy,workerById(1).done,takeBack(1)].join()'),'true,2,true');
+  // Without food a keeper stops, but not on a farm.
+  run(`delete camp().built.farm;delete camp().built['farm#2'];camp().food=0;startWork('sawmill','saw',1);steps(3);camp().wood=0;steps(3)`);
+  assert.equal(run('camp().wood'),6,'only what grows by itself');
+  run(`takeBack(1);camp().built.farm=1;startWork('farm','farm',1);steps(6)`);
+  assert.equal(run('camp().food'),12);
+  // The wilds pay twice as much as a new building.
+  assert.equal(run(`perStep('food')/ORDERS.farm.pay({at:'farm'})[0].amount`),2);
 });
 
 test('a bigger group finishes a building sooner, and some steps need a bigger hall',()=>{
   const {run}=fixture();
-  run(board+`const b=add({building:2});Object.assign(camp(),{wood:900,stone:900,ore:90,hides:90,food:90});camp().built.farm=2`);
+  run(board+`const b=add({building:2});Object.assign(camp(),{wood:900,stone:900,ore:90,hides:90,food:90});store().gold=900;camp().built.farm=2`);
   assert.equal(run(`buildProblem('farm')`),'Needs Great Hall II');
   assert.equal(run(`startBuilding('farm',1)`),false);
   assert.equal(run(`buildPrice('farm').hall`),undefined);
   run(`camp().built.hall=3`);
-  const rows=ids=>run(`postPlan({key:'hall',order:'build',level:4,crew:[]},[${ids}].map(workerById)).rows`);
+  const rows=ids=>run(`postPlan({key:'build:hall',at:'hall',order:'build',level:4,crew:[]},[${ids}].map(workerById)).rows`);
   assert.ok(rows('1')>rows('b')&&rows('b')>rows('1,b'));
+});
+
+test('a bigger hall allows a second farm, with its own plot, level and farmer',()=>{
+  const {run}=fixture();
+  run(board+`const b=add();Object.assign(camp(),{wood:900,stone:900,food:90});store().gold=900;camp().built.farm=1;camp().plots.farm='farm'`);
+  assert.equal(run(`nextCopy('farm')`),null);
+  assert.equal(run(`[buildProblem('farm#2'),startBuilding('farm#2',1),startBuilding('market#2',1)].join()`),'Needs Great Hall III,false,false');
+  run('camp().built.hall=3');
+  assert.equal(run(`nextCopy('farm')`),'farm#2');
+  assert.equal(run(`startBuilding('farm#2',1)`),true);
+  run('steps(3)');
+  assert.equal(run(`[buildingLevel('farm#2'),buildingLevel('farm'),nextCopy('farm'),nextCopy('market')].join()`),'1,1,,market');
+  assert.equal(run(`startWork('farm','farm',1)&&startWork('farm#2','farm',b)`),true);
+  assert.equal(run(`[camp().sites.farm.crew.join(),camp().sites['farm#2'].crew.join()].join()`),`1,${run('b')}`);
+  assert.equal(run(`Object.keys(COPIES).every(kind=>['crystal_spring','workshop','scriptorium','prospector'].indexOf(kind)<0)`),true);
+});
+
+test('a plot costs a little gold, more each time, and only where the hall reaches',()=>{
+  const {run}=fixture();
+  run(board+'store().gold=11');
+  assert.equal(run(`[plotOpen('farm'),plotOpen('market'),openPlot('hillside-farm'),openPlot('farm')].join()`),'true,false,false,false');
+  assert.equal(run(`startBuilding('market',1,'market')`),false);
+  assert.equal(run(`[openPlot('market'),store().gold,plotPrice(),openPlot('yard'),openPlot('smithy'),store().gold].join()`),'true,7,6,true,false,1');
+  assert.equal(run(`freePlots().includes('yard')`),true);
 });
 
 test('buildings go where the player wants and can trade places',()=>{
   const {run}=fixture();
-  run(board+`add();Object.assign(camp(),{wood:190,stone:190});for(const w of camp().workers)w.energy=9`);
+  run(board+`add();Object.assign(camp(),{wood:190,stone:190,food:90});for(const plot of LOTS)if(!plotOpen(plot))camp().cleared.push(plot);for(const w of camp().workers)w.energy=9`);
   assert.equal(run(`startBuilding('market',1,'farm')`),true);
   assert.equal(run(`[buildingOn('farm'),freePlots().includes('farm'),freePlots().includes('market')].join()`),'market,false,true');
   assert.equal(run(`startBuilding('farm',2,'farm')`),false,'the plot is taken');
@@ -381,6 +561,6 @@ test('buildings go where the player wants and can trade places',()=>{
 
 test('an older village keeps its buildings where they stood',()=>{
   const {run}=fixture();
-  run(board+`Object.assign(camp(),{wood:190,stone:190});camp().built.yard=1;camp().built.farm=2;startBuilding('smithy',1);delete camp().plots;profile.camp=JSON.parse(JSON.stringify(profile.camp))`);
+  run(board+`Object.assign(camp(),{wood:190,stone:190});camp().built.yard=1;camp().built.farm=2;camp().sites.smithy={key:'smithy',order:'build',level:1,crew:[1],left:0,paid:{}};profile.camp.v=2;delete profile.camp.plots;profile.camp=JSON.parse(JSON.stringify(profile.camp))`);
   assert.equal(run('Object.entries(camp().plots).map(pair=>pair.join(":")).sort().join()'),'farm:farm,hall:hall,smithy:smithy,yard:yard');
 });

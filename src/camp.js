@@ -22,7 +22,7 @@ const villageClocks=[];
 //   spots      places on the land, see makeSpot
 //   workers    see hire
 function freshCamp(){
-  const place={v:3,food:6,wood:4,stone:2,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:noGems(),
+  const place={v:3,food:8,wood:10,stone:8,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:noGems(),
     built:{hall:1},plots:{hall:'hall'},cleared:[...FREE_PLOTS],workers:[],nextId:1,nextSpot:1,spots:[],sites:{},
     lands:REGIONS.flatMap(region=>shuffle(region.lands)),seed:Math.floor(Math.random()*1e6)};
   hire(place,{name:WORKER_NAMES[0],skills:{farming:1},quirk:'tireless'});

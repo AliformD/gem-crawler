@@ -16,7 +16,7 @@ c.spots = [
   {key: 'c', type: 'lake', slot: 4, pay: [{kind: 'food', amount: 5}], stay: 9, crew: [], left: 0},
   {key: 'd', type: 'quarry', slot: 2, pay: [{kind: 'stone', amount: 5}], stay: 9, crew: [], left: 0},
 ];
-c.known = spotCount(c); c.wood = 32; c.stone = 9; c.food = 9;
+c.known = spotCount(c); c.wood = 32; c.stone = 9; c.food = 30; store().gold = 60; workerById(1).skills = {wood: 1};
 showMapScreen();'''
 
 
@@ -80,14 +80,15 @@ with sync_playwright() as pw:
         drag(page, worker(1), spot('b'))
         assert crew(page, 'b') == []
 
-        # A bigger group brings more and is back sooner.
+        # A bigger group brings more in the same time.
         one, two = page.evaluate("[[1], [1, 2]].map(ids => postPlan(postByKey('a'), ids.map(workerById)))")
-        assert two['rows'] < one['rows'] and two['gains'][0]['amount'] > one['gains'][0]['amount'] * 1.7
+        assert two['rows'] == one['rows'] and two['gains'][0]['amount'] > one['gains'][0]['amount'] * 1.7
 
         # A fight shows the enemy, its danger and the chance of a reward.
         page.evaluate("camp().spots = camp().spots.filter(s => s.key !== 'c' && s.slot !== 4); camp().spots.push({key: 'c', type: 'rare_foe', foe: 'fish', slot: 4, pay: [{kind: 'gold', amount: 18}, {kind: 'loot', amount: 1, chance: .5}], stay: 2, crew: [], left: 0}); workerById(2).skills.fighting = 1; renderCamp()")
         assert spot('c').locator('.foe-face').count() == 1 and spot('c').locator('.soon').count() == 1
-        assert '55%' in spot('c').locator('.danger').inner_text()
+        risk = page.evaluate("Math.round(postPlan(postByKey('c'), []).risk * 100)")
+        assert risk > 30 and f'{risk}%' in spot('c').locator('.danger').inner_text()
 
         # Tapping works too.
         page.locator('[data-choose="2"]').click()
@@ -97,10 +98,15 @@ with sync_playwright() as pw:
 
         # Raise a building by dropping a worker on its lot.
         page.locator('.camp-tabs [data-view="village"]').click()
+        # The plot has to be bought first.
+        spot('plot:market').click()
+        page.locator('#camp-info [data-clear="market"]').click()
+        assert page.evaluate("plotOpen('market') && store().gold") == 56
+        page.evaluate('campPick = null; renderCamp()')
         drag(page, worker(1), spot('plot:market'))
         shot(page, width, 'build')
         page.locator('#camp-info [data-build="farm"]').click()
-        assert page.evaluate("camp().sites.farm.order") == 'build'
+        assert page.evaluate("camp().sites['build:farm'].order") == 'build'
         assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
 
         # A hero home shows its talents, and a click picks one of a pair.
@@ -128,11 +134,11 @@ with sync_playwright() as pw:
         assert page.evaluate("buildingLevel('farm')") == 1
         page.locator('#camp-info [data-close]').click()
         page.evaluate('''window.kept = JSON.stringify(profile.camp);
-          Object.assign(camp(), {wood: 80, stone: 50, hides: 10}); camp().built.lodge = 1; camp().plots.lodge = 'yard';
+          Object.assign(camp(), {wood: 80, stone: 50, hides: 10, food: 9}); camp().built.lodge = 1; camp().plots.lodge = 'yard'; camp().cleared.push('yard');
           camp().spots = camp().spots.filter(s => !s.crew.includes(2)); workerById(2).energy = 7; workerById(2).hurt = 0; startBuilding('lodge', 2); campStep(); renderCamp()''')
         site_card('lodge', *page.evaluate('BUILDINGS.lodge.levels.slice(0, 2).map(level => level.text)'), '2 rows left', 'Improve', 'Paid')
         page.locator('#camp-info [data-close]').click()
-        page.evaluate('profile.camp = JSON.parse(kept); renderCamp()')
+        page.evaluate("profile.camp = JSON.parse(kept); camp().cleared.push('yard'); renderCamp()")
         assert page.locator('#camp-news').inner_text()
         assert spot('farm').locator('.chip').inner_text().strip() == '+1'
 
@@ -157,7 +163,7 @@ with sync_playwright() as pw:
 
         # A bigger hall opens more of the land and of the village, each with its own tab.
         assert page.locator('#camp-regions button').count() == 0
-        page.evaluate("window.kept = JSON.stringify(profile.camp); camp().built.hall = 3; camp(); renderCamp()")
+        page.evaluate("window.kept = JSON.stringify(profile.camp); camp().built.hall = 4; camp().cleared.push('hillside-market'); camp(); renderCamp()")
         assert page.locator('#camp-regions [role=tab]').count() == 3
         move()
         page.locator('#camp-regions [data-view=hillside]').click()

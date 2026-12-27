@@ -62,7 +62,7 @@ function crateHtml(key,way){
   const tag=step.undo?`<small>Put back</small>`:step.amount?`${step.amount<tradeBy?`<small>${step.amount}×</small>`:''}${stockArt('gold')}${mine?Math.floor(step.gold):Math.ceil(step.gold)}`:`<small>${why}</small>`;
   return `<button type="button" class="crate${now>0?' on':''}" data-${mine?'sell':'buy'}-good="${key}" ${step.amount?'':'disabled'} aria-label="${mine?'Sell':'Buy'} ${step.amount} ${name}">
     ${pileHtml(key,share)}${good&&!step.undo?`<b class="ribbon">${mine?'Pays well':'Bargain'}</b>`:''}
-    <strong>${capital(GEMS[key]?CAMP_COLORS[key]:name)}</strong><span class="left">${left}</span><span class="tag">${tag}</span></button>`;
+    <strong>${capital(key==='ore'?'ore':CAMP_COLORS[key]||name)}</strong><span class="left">${left}</span><span class="tag">${tag}</span></button>`;
 }
 
 // ── THE SCALES ───────────────────────────────────────
@@ -70,10 +70,11 @@ function tableHtml(){
   const {gold}=dealValue(tradeTown,tradeDeal),problem=dealProblem(tradeTown,tradeDeal);
   const some=Object.values(tradeDeal).some(Boolean);
   const pan=(title,way)=>{
-    const goods=Object.entries(tradeDeal).filter(([,amount])=>amount*way>0).map(([key,amount])=>
+    const here=Object.entries(tradeDeal).filter(([,amount])=>amount*way>0),many=here.length>3;
+    const goods=here.map(([key,amount])=>
       `<button type="button" data-back-good="${key}" aria-label="Put ${goodLabel(key)} back">${stockArt(key)}<b>${Math.abs(amount)}</b></button>`).join('');
     const coins=gold*way>0?`<span class="coins">${stockArt('gold')}<b>${Math.abs(gold)}</b></span>`:'';
-    return `<div class="pan"><h4>${title}</h4><div>${goods}${coins}</div></div>`;
+    return `<div class="pan${many?' many':''}"><h4>${title}</h4><div>${goods}${coins}</div></div>`;
   };
   return `${pan('You give',-1)}<div class="deal-buttons"><button type="button" id="trade-go" ${problem?'disabled':''}>${some&&problem?problem:'Trade'}</button>
     <button type="button" id="trade-clear" ${some?'':'disabled'}>Clear</button></div>${pan('You get',1)}`;
