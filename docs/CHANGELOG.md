@@ -4,7 +4,7 @@
 - Every neighbor has its own stock of goods and small gems. What they have plenty of is cheap, what they lack is dear, and every piece traded moves the price. Stocks drift, and now and then a village has far too much or too little of something for 6 to 10 steps.
 - One deal can hold any mix of goods to give and to get. Gold fills the gap.
 - Buying costs about 1.25 times what a good is worth and selling brings about three quarters. Bargains come and go. Trading the same goods back always loses.
-- `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 1 gold per step with all five neighbors open.
+- `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 4 gold per step with all five neighbors open, less than one worker. Stocks grow with the Great Hall as fast as building prices do.
 
 # Painted art for the bigger village
 

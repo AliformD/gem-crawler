@@ -11,7 +11,7 @@ const camp=read('src/camp.js');
 const names=eval(camp.match(/const WORKER_NAMES=(\[.*?\])/)[1]);
 const vm=require('node:vm');
 const game=vm.createContext({matchMedia:()=>({matches:false}),shuffle:list=>list,profile:{},ITEMS:{},document:{getElementById:()=>({addEventListener(){}})}});
-for(const file of ['camp','village-art'])vm.runInContext(read(`src/${file}.js`),game);
+for(const file of ['camp-data','camp','village-art'])vm.runInContext(read(`src/${file}.js`),game);
 const run=code=>vm.runInContext(code,game);
 const face=worker=>run(`faceArt(${JSON.stringify(worker)})`);
 

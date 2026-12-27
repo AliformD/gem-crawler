@@ -8,8 +8,8 @@
 // price against the player, and time slowly brings the stock back.
 
 // What one of each good is worth in gold when nothing special is going on.
-const WORTH={food:3,wood:3,stone:3,hides:4,ore:6,...Object.fromEntries(Object.keys(CAMP_COLORS).map(color=>[color,8]))};
-const TRADE_GOODS=Object.keys(WORTH);
+const TRADE_GOODS=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS)];
+const WORTH=Object.fromEntries(TRADE_GOODS.map(key=>[key,GOOD_WORTH[key in GEMS?'gems':key]]));
 const PLENTY=1.35,SHORT=.6;      // where the stock settles for what they have much or little of
 // hall is the Great Hall level that opens the way to a neighbor.
 const NEIGHBORS={
@@ -29,8 +29,10 @@ const GOOD_DEAL=.05,GREAT_DEAL=.15;   // this much better than usual is good, or
 
 const isNeighborOpen=id=>buildingLevel('market')>0&&buildingLevel('hall')>=NEIGHBORS[id].hall;
 const openNeighbors=()=>Object.keys(NEIGHBORS).filter(isNeighborOpen);
-// The normal amount of a good. Neighbors grow along with the Great Hall.
-const normalStock=key=>Math.round((60+30*buildingLevel('hall'))/WORTH[key]);
+// The normal amount of a good, in gold. It grows with the Great Hall about as fast as
+// building prices do.
+const STOCK_GOLD=60,STOCK_MORE=12;
+const normalStock=key=>Math.round((STOCK_GOLD+STOCK_MORE*buildingLevel('hall')**2)/WORTH[key]);
 const limitStock=level=>Math.min(MOST_STOCK,Math.max(0,level));
 const restLevel=(id,key)=>NEIGHBORS[id].plenty.includes(key)?PLENTY:NEIGHBORS[id].short.includes(key)?SHORT:1;
 

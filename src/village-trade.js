@@ -16,7 +16,7 @@ const mostGet=key=>canBuy(tradeTown,key);
 
 function townTab(id){
   const {name,hall}=NEIGHBORS[id],news=isNeighborOpen(id)?bargains(id).length:0;
-  if(!isNeighborOpen(id))return `<button type="button" disabled>${art('lock')}<span><strong>${name}</strong><small>Great Hall ${hall}</small></span></button>`;
+  if(!isNeighborOpen(id))return `<button type="button" disabled>${art('lock')}<span><strong>${name}</strong><small>Great Hall ${ROMAN[hall]}</small></span></button>`;
   return `<button type="button" role="tab" data-town="${id}" aria-selected="${id===tradeTown}"><i class="town-face town-${id}"></i><span><strong>${name}</strong>${news?`<small class="deal">${news} <span>good deal${news>1?'s':''}</span></small>`:''}</span></button>`;
 }
 // What is going on in this village right now.

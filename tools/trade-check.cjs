@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const files = ['seed', 'daily', 'data', 'upgrades', 'state', 'map', 'cards', 'gem-effects', 'matching', 'bag', 'worlds', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => 'worlds/world-' + n), 'camp', 'gems', 'storage', 'workshop', 'trade', 'career', 'saves', 'run'];
+const files = ['seed', 'daily', 'data', 'upgrades', 'state', 'map', 'cards', 'gem-effects', 'matching', 'bag', 'worlds', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => 'worlds/world-' + n), 'camp-data', 'camp', 'gems', 'storage', 'workshop', 'trade', 'career', 'saves', 'run'];
 const noop = () => {};
 const element = () => ({ style: {}, dataset: {}, classList: { contains: () => false }, addEventListener: noop, append: noop });
 const context = vm.createContext({ ...require('../tests/no-homes.cjs'), ART: {}, structuredClone, document: { getElementById: element, createElement: element }, localStorage: { getItem: () => null, setItem: noop },

@@ -55,11 +55,12 @@ const MOVING_PARTS={
 const PICTURES={hall:5,farm:3,lodge:2,prospector:3,smithy:2,tannery:1,scriptorium:2,infirmary:1,yard:1,market:1,
   sawmill:3,stoneyard:3,pasture:3,watchtower:2,stables:2,crystal_spring:3,workshop:3,
   home_warlord:3,home_sentinel:3,home_arcanist:3,home_merchant:3,home_wildcard:3,home_templar:3};
-const buildingLook=(id,level)=>Math.min(level,PICTURES[id]||1);
+// The Great Hall changes on every second level.
+const buildingLook=(kind,level)=>Math.min(kind==='hall'?Math.ceil(level/2):level,PICTURES[kind]||1);
 function buildingArt(id,level,x,y,layout,scale){
   if(!level)return pictureAt('lot-1',BUILDING_BOX,x,y,layout,scale);
-  const look=buildingLook(id,level);
-  return pictureAt(`${id}-${look}`,BUILDING_BOX,x,y,layout,scale,MOVING_PARTS[id]?.(look)||'');
+  const kind=kindOf(id),look=buildingLook(kind,level);
+  return pictureAt(`${kind}-${look}`,BUILDING_BOX,x,y,layout,scale,MOVING_PARTS[kind]?.(look)||'');
 }
 const groundArt=(name,region,inside)=>`<div class="board-art"><div class="ground ground-${name}-${region}"></div>${inside}</div>`;
 
@@ -92,9 +93,9 @@ function villageBoard(place,name,working,district){
 }
 
 // ── FACES ────────────────────────────────────────────
-// One painted face for every name, in the order of WORKER_NAMES, 5 cells across.
+// The first names have a painted face each, in the order of WORKER_NAMES, 5 cells across.
 const FACE_COLUMNS=5,FACE_ROWS=4;
 function faceArt(worker){
-  const known=WORKER_NAMES.indexOf(worker.name),cell=known<0?worker.look%WORKER_NAMES.length:known;
+  const known=WORKER_NAMES.indexOf(worker.name),cell=known<0?worker.look%FACES:known%FACES;
   return `<span class="face-art${worker.hurt?' hurt':''}" aria-hidden="true" style="background-position:${cell%FACE_COLUMNS/(FACE_COLUMNS-1)*100}% ${Math.floor(cell/FACE_COLUMNS)/(FACE_ROWS-1)*100}%"></span>`;
 }
