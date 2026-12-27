@@ -14,7 +14,7 @@ const ITEMS={
   hpot:{name:'Health Potion',sale:12,cost:22,where:'any',desc:()=>'Heal 40 health.',can:missingHealth,use:()=>talentHeal(40)},
   spark_dust:{name:'Spark Dust',sale:5,cost:10,where:'fight',desc:()=>`Add ${sparkAmount()} to your combo. Grows at levels 6 and 12.`,use:()=>addCombo(sparkAmount())},
   storm_vial:{name:'Storm Vial',sale:12,cost:24,where:'fight',desc:()=>'Add 1.5 to your combo.',use:()=>addCombo(1.5)},
-  smoke:{name:'Smoke Bomb',sale:10,cost:20,where:'fight',desc:()=>'The enemy waits 1 more turn. Once per attack.',can:()=>!enemy.delayed,why:'Already delayed',use:()=>delayEnemy()},
+  smoke:{name:'Smoke Bomb',sale:10,cost:20,where:'fight',desc:()=>`The enemy waits 1 more turn. Once every ${delayRest()} attacks.`,can:()=>!enemy.delayed,why:'Already delayed',use:()=>delayEnemy()},
   tooth:{name:'Cave Tooth',sale:9,desc:()=>'Worth 9 gold in a shop.'},
   idol:{name:'Old Idol',sale:20,desc:()=>'Worth 20 gold in a shop.'},
   goblet:{name:'Jeweled Goblet',sale:36,desc:()=>'Worth 36 gold in a shop.'},

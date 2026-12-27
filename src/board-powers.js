@@ -11,10 +11,15 @@ function setPowerTarget(mode){
   baState={mode,extSrc:null};
 }
 
+function powerUsed(){
+  count('powers');
+  newColorDraw();
+}
+
 // Entering target mode is free. Spend the charge only on a valid choice.
 function commitPowerTarget(){
   bpCharges[baState.mode]=0;
-  count('powers');
+  powerUsed();
   setPowerTarget(null);
 }
 
@@ -38,7 +43,7 @@ function activateBP(id){
     const thresh=BP_DATA.rage.threshold;
     if((bpCharges.rage||0)<thresh)return;
     setPowerTarget(null);renderBoard();
-    count('powers');
+    powerUsed();
     bpCharges.rage=0;frenzyReady=true;
     cardEffect('rage',{});playSound('attack');
     addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
@@ -48,7 +53,7 @@ function activateBP(id){
   if(id==='delete'){
     if(deletePurgeAvail<=0)return;
     setPowerTarget(null);
-    count('powers');
+    powerUsed();
     deletePurgeAvail--;
     let total={R:0,B:0,G:0,Y:0,P:0,N:0};
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const gem=baseGem(board[r][c]);if(total[gem]!==undefined)total[gem]++;}
@@ -70,7 +75,7 @@ function activateBP(id){
     const cells=looseGems(gem=>!isCharged(gem)&&(wild||isPlain(gem)&&baseGem(gem)===color)).slice(0,HERO_GEMS[classKey].count);
     if(!cells.length){addLog('There are no gems of your color to charge.');return;}
     setPowerTarget(null);
-    count('powers');
+    powerUsed();
     bpCharges[id]=0;
     for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color.toLowerCase());
     cardEffect('paint',{cells,color});playSound('spell');

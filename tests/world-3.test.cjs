@@ -105,13 +105,13 @@ test('Piranhas bite weaker when hurt and the shark harder when you are',async()=
   let run=fight('piranhas');
   run('enemy.hp=500');
   await strike(run);
-  assert.equal(run('player.hp'),930);
+  assert.equal(run('player.hp'),965);
   run=fight('reef_shark');
   await strike(run);
-  assert.equal(run('player.hp'),900);
+  assert.equal(run('player.hp'),950);
   run('player.hp=400');
   await strike(run);
-  assert.equal(run('player.hp'),260);
+  assert.equal(run('player.hp'),330);
 });
 
 test('ink covers a block of gems and washes off with a clear',async()=>{
@@ -123,21 +123,20 @@ test('ink covers a block of gems and washes off with a clear',async()=>{
 });
 test('charged squares strengthen the eel until they are cleared',async()=>{
   const run=fight('storm_eel');
-  run('enemy.timer=2');
-  await run('enemyTurn()');
+  run('enemy.chargeRow()');
   assert.equal(cover(run,'sea_spark'),12);
   run("clearPieces(Object.keys(squares).slice(0,2).map(key=>key.split(',').map(Number)))");
-  await run('enemyTurn()');
-  assert.equal(run('player.hp'),870);
-  assert.equal(cover(run,'sea_spark'),0);
+  await strike(run);
+  assert.equal(run('player.hp'),935);
+  assert.equal(cover(run,'sea_spark'),12,'the next row is charged at once');
 });
-test('Mantis Shrimp breaks half the shield just before its punch',async()=>{
+test('Mantis Shrimp breaks a third of the shield just before its punch',async()=>{
   const run=fight('mantis_shrimp');
   run('pShield=40');
   await run('enemyTurn()');
   assert.equal(run('pShield'),40);
   await strike(run);
-  assert.equal(run('player.hp'),920);
+  assert.equal(run('player.hp'),1000-(50-26));
 });
 test('Siren turns gems blue without making matches, then heals for the blue ones',async()=>{
   const run=fight('siren');

@@ -16,11 +16,15 @@ const ACTIONS=[
   {id:'village',name:'Village',where:'menus',pad:2,key:'v',run:()=>openShortcut('village')},
   {id:'upgrades',name:'Upgrades (title screen)',where:'menus',pad:6,key:'u',run:()=>openShortcut('upgrades')},
   {id:'code',name:'Run code',where:'menus',pad:7,key:'r',run:()=>openShortcut('code')},
+  {id:'swap',name:'Village or Wilds',where:'camp',pad:7,key:'w',run:()=>inCamp(()=>openPage('swap'))},
+  {id:'people',name:'Workers',where:'camp',pad:6,key:'c',run:()=>inCamp(()=>openPage(campView==='people'?'back':'people'))},
+  {id:'storage',name:'Storage',where:'camp',pad:10,key:'s',run:()=>inCamp(showStore,storeMenu)},
+  {id:'trade',name:'Trade',where:'camp',pad:11,key:'t',run:()=>{if(!campPart('trade').hidden)inCamp(showTrade,menuElement('trade-menu'));}},
   {id:'board',name:'Go to the board',where:'fight',pad:6,key:'1',run:()=>jumpTo('board')},
   {id:'cards',name:'Go to your cards',where:'fight',pad:2,key:'2',run:()=>jumpTo('cards')},
   {id:'powers',name:'Go to the board powers',where:'fight',pad:7,key:'3',run:()=>jumpTo('powers')}
 ];
-const GROUPS={always:'Everywhere',menus:'Menus and map',fight:'In a fight'};
+const GROUPS={always:'Everywhere',menus:'Menus and map',camp:'In the village',fight:'In a fight'};
 const BUTTONS_KEY='gc_buttons';
 const LAST_BUTTON=11;                       // after these come the D-pad and the brand button
 const FIXED_KEYS=['Enter',' ','Tab','Escape','Shift','Control','Alt','AltGraph','Meta','CapsLock','Dead','Process','Unidentified'];
@@ -54,10 +58,19 @@ function bind(id,kind,value){
   bindings[id][kind]=value;
   saveButtons();
 }
+// The village has actions of its own, also while a window it opened stands over it.
+const campOnTop=()=>campBox.open&&!packing&&openBoxes().every(box=>['camp-menu','store-menu','trade-menu'].includes(box.id));
 function actionFor(kind,value){
-  const place=fightLayer(padLayer())?'fight':'menus';
-  return ACTIONS.find(({id,where})=>bindings[id][kind]===value&&(where==='always'||where===place));
+  const places=fightLayer(padLayer())?['fight','always']:campOnTop()?['camp','always','menus']:['always','menus'];
+  return places.map(place=>ACTIONS.find(({id,where})=>bindings[id][kind]===value&&where===place)).find(Boolean);
 }
+// Closes what stands over the village first. The key that opened a window closes it.
+function inCamp(show,window){
+  const above=openBoxes().filter(box=>box!==campBox);
+  for(const box of above)box.close();
+  if(!above.includes(window))show();
+}
+const keyHint=id=>`<kbd class="key-hint">${escapeText(bindings[id].key.toUpperCase())}</kbd>`;
 
 // ── SHORTCUTS ────────────────────────────────────────
 const shortcutBox={village:'camp-menu',upgrades:'meta-overlay',settings:'game-menu',code:'code-menu'};
@@ -112,6 +125,7 @@ document.addEventListener('keydown',event=>{
   if(event.repeat||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey)return;
   if(event.target.matches?.('textarea,input:not([type=range],[type=checkbox])'))return;
   const action=actionFor('key',keyName(event));
+  if(!action&&campOnTop()&&!openBoxes().some(box=>box!==campBox)&&/^[1-9]$/.test(event.key))openAreaNumber(Number(event.key));
   if(!action)return;
   event.preventDefault();   // so the key is not typed into the screen it opens
   action.run();

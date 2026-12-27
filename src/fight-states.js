@@ -34,7 +34,7 @@ function heroHabit(){
       left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
   if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
-    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once per attack. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
+    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${delayRest()} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
@@ -57,7 +57,7 @@ function heroStates(){
   const list=[heroHabit()];
   if(playerPoison>0)list.push({id:'poison',art:'poison',name:'Poisoned',badge:playerPoison,left:`-${playerPoison} health a turn`,tone:'bad',loud:true,
     tip:`You lose ${playerPoison} health after every enemy turn.`});
-  if(vengeful&&homeHas('ch_avenge'))list.push({id:'avenge',art:'ch_avenge',name:'Avenger',badge:'×2',left:'next blue match',tone:'good',loud:true,tip:'Your next blue group deals double damage.'});
+  if(vengeful&&homeHas('ch_avenge'))list.push({id:'avenge',art:'ch_avenge',name:'Avenger',badge:'+50%',left:'next blue match',tone:'good',loud:true,tip:'Your next blue group deals 50% more damage.'});
   if(manaDrainTurns>0)list.push({id:'drained',art:'drained',name:'No Mana',badge:manaDrainTurns,left:turnsText(manaDrainTurns),tone:'bad',loud:true,
     tip:'Blue gems give you no mana.'});
   for(const item of activeElixirs())
@@ -98,15 +98,15 @@ function foeStates(){
     list.push({id:'heals',art:'healing',name:`Heals in ${turnsText(turns)}`,left:'Match 4 to stop it',tone:'foe',loud:true,
       tip:'A group of 4 or more starts the count again.'});
   }
-  if(enemy.berserkTriggered)list.push({id:'berserk',art:'angry',name:'Berserk',badge:`+${enemy.berserkBonus}`,left:`+${enemy.berserkBonus} attack`,tone:'foe',
+  if(enemy.berserkTriggered)list.push({id:'berserk',art:'angry',name:'Berserk',badge:`+${attackPart(enemy.berserkBonus)}`,left:`+${attackPart(enemy.berserkBonus)} attack`,tone:'foe',
     tip:'It hits harder and more often for the rest of the fight.'});
   const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
   if(venom)list.push({id:'poison',art:'poison',name:'Poisoned',badge:venom,left:`-${venom} health a turn`,tone:'good',
     tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
   if(enemy.weakenTurns>0)list.push({id:'weak',art:'weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
     tip:'The enemy hits 40% weaker.'});
-  if(enemy.delayed)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
-    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once per attack.`});
+  if(enemy.delayed&&enemy.restDue===delayRest())list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
+    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once every ${delayRest()} attacks.`});
   if(lasting.marked)list.push(cardState('marked'));
   return list;
 }

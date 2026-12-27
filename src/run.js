@@ -17,7 +17,7 @@ function resetRun(cls){
   skillPoints=0;pendingSkillTiers=[];
   bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);
-  deletePurgeAvail=1;goldArmorAvail=false;baState={mode:null,extSrc:null};
+  deletePurgeAvail=1;goldArmorAvail=0;baState={mode:null,extSrc:null};
   colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
   heroesFound=[];

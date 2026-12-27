@@ -10,7 +10,7 @@ const css=read('styles/village.css');
 const camp=read('src/camp-data.js');
 const names=eval(camp.match(/const WORKER_NAMES=(\[.*?\])/s)[1]);
 const vm=require('node:vm');
-const game=vm.createContext({matchMedia:()=>({matches:false}),shuffle:list=>list,profile:{},ITEMS:{},document:{getElementById:()=>({addEventListener(){}})}});
+const game=vm.createContext({stockArt:key=>key,matchMedia:()=>({matches:false}),shuffle:list=>list,profile:{},ITEMS:{},document:{getElementById:()=>({addEventListener(){}})}});
 for(const file of ['camp-data','camp','village-art'])vm.runInContext(read(`src/${file}.js`),game);
 const run=code=>vm.runInContext(code,game);
 const face=worker=>run(`faceArt(${JSON.stringify(worker)})`);
@@ -25,7 +25,7 @@ test('every picture on every board is in the stylesheet and on disk',()=>{
       plots:Object.fromEntries(ids.map((id,at)=>[id,id==='hall'?'hall':plots[(at*7+${level})%plots.length]]))};
     place.built.hall=10;
     if(new Set(Object.values(place.plots)).size!==ids.length)throw Error('two buildings on one plot');
-    return REGIONS.map(region=>landBoard(place,'${shape}',region)).join('')+DISTRICTS.map(district=>villageBoard(place,'${shape}',{hall:'build'},district)).join('');})()`));
+    return REGIONS.map(region=>landArea(place,'${shape}',region)).join('')+DISTRICTS.map(district=>villageArea(place,'${shape}',{hall:'build'},district)).join('');})()`));
   assert.ok(used.size>40);
   for(const name of used){
     const file=css.match(new RegExp(`\\.${name}\\{background-image:url\\((.+?)\\)`))?.[1];

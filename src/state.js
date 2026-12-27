@@ -35,7 +35,7 @@ let bpCharges=freshCharges();
 let bpUnlocked=new Set(['delete']); // delete always available (1/fight)
 let deletePurgeAvail=1;
 let baState={mode:null,extSrc:null};
-let goldArmorAvail=false;     // merchant skill
+let goldArmorAvail=0;         // hits the merchant's Gold Armor still blocks
 let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
 let pendingConsumables={};   // purchases awaiting the next combat node
 let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
@@ -272,3 +272,25 @@ let currentMapDepth=0;
 // this global is kept only for legacy references — do not add new uses of it)
 let colossusNoHitTurns=0;     // turns since last 4+ match hit
 
+// ── HOW OFTEN FOES ATTACK ────────────────────────────
+// `turns` and `atk` in the world files are the old pace. In a fight every foe attacks
+// PACE times as often, and one attack does 1/PACE of the damage. `enemy.atk` stays
+// the full number, because the other things a foe does are measured by it.
+const PACE=2;
+// Attacks until an enemy can be made to wait again. The Merchant has so many ways to
+// do that, that theirs count half as often.
+const MERCHANT_REST=2;
+const delayRest=()=>PACE*(classKey==='merchant'?MERCHANT_REST:1);
+const attackPart=damage=>Math.round(damage/PACE);
+// enemy.timer goes down by PACE every enemy turn. The foe attacks at 0 or lower.
+const turnsToAttack=()=>Math.max(0,Math.ceil(enemy.timer/PACE));
+// How often a foe attacks, for the map: "every turn", "2 of 3 turns", "twice a turn".
+function attackRate(turns){
+  if(turns===PACE)return 'every turn';
+  return turns<PACE?'twice a turn':`${PACE} of ${turns} turns`;
+}
+// For tricks that would be too much on every attack. True on every second one.
+function secondHit(foe){
+  foe.hitsLanded=(foe.hitsLanded||0)+1;
+  return foe.hitsLanded%2===0;
+}

@@ -13,7 +13,7 @@ const purpleGems=()=>board.flat().filter(gem=>baseGem(gem)==='P').length;
 addWorld(7,{
   name:'Moonlit Manor',
   cave:'world-7',
-  strength:2.2,
+  strength:3.4,
   boss:{
     id:'vampire',name:'Vampire Lord',art:'🧛',maxHp:265,atk:55,turns:2,gold:135,xp:125,
     tip:'Heals for half the damage he deals. If he falls while a coffin stands, he rises from it. Break the coffins by clearing gems beside them.',
@@ -113,6 +113,7 @@ addWorld(7,{
      onTurn(){
        if(!drawPile.length||this.buried.length>=6)return;
        this.buried.push(drawPile.pop());
+       if(!drawPile.length)refillDeck(1);
        addLog(`⚰️ ${this.name} buries ${CARDS[this.buried.at(-1).id].name}.`,'warn');
      },
      attack(damage){return damage*(1+.08*this.buried.length);},
@@ -168,10 +169,11 @@ addWorld(7,{
      status(){return tilesOf('manor_pumpkin').length?`Pumpkin goes off in ${this.fuse} turn${this.fuse>1?'s':''}`:'';}},
     {id:'phantom',name:'Masked Phantom',art:'🎭',type:'Caster',maxHp:340,atk:64,turns:2,gold:29,xp:35,loot:'ink',card:'final_act',
      tip:'Hides gems behind masks and hits 6% harder for each one. Clear gems beside a mask to lift it.',
-     // Only between attacks, so the number shown for the next attack is right.
-     onTurn(){
-       if(this.timer<=1)return;
-       const cells=markGems('?',Math.min(6,14-markedWith('?').length));
+     // Only after an attack, so the number shown for the next attack is right.
+     onStart(){this.hideGems();},
+     onAttack(){this.hideGems();},
+     hideGems(){
+       const cells=markGems('?',Math.min(3,14-markedWith('?').length));
        if(cells.length)addLog(`🎭 ${this.name} masks ${cells.length} gems.`,'warn');
      },
      attack(damage){return damage*(1+MASK_POWER*markedWith('?').length);},
@@ -221,7 +223,7 @@ addWorld(7,{
     final_act:{from:'phantom',rarity:4,icon:'🎭',name:'Final Act',cost:[11,9,11,9],v:[2,2,3,3],kind:'trick',
       text:v=>`The enemy hits 40% weaker for ${v} turns. Draw 2 cards.`,play:v=>{weakenEnemy(v);drawCards(2);}},
     mirror_image:{from:'haunted_mirror',rarity:4,icon:'🪞',name:'Mirror Image',cost:11,v:[25,32,40,50],kind:'guard',
-      text:v=>`Gain shield equal to the enemy's attack, up to ${boosted(v)}.`,play:v=>talentShield(Math.min(boosted(v),enemy.atk))}
+      text:v=>`Gain shield worth 2 attacks of the enemy, up to ${boosted(v)}.`,play:v=>talentShield(Math.min(boosted(v),enemy.atk))}
   },
   icons:{night_swarm:'moon-bats',coffin_rest:'coffin',storm_heart:'lightning-tree',moon_howl:'wolf-howl',grave_lantern:'pumpkin-lantern',
     final_act:'drama-masks',mirror_image:'mirror-mirror'},

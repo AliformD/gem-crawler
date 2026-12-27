@@ -47,7 +47,9 @@ test('there is a limit to the burning gems on the board',async()=>{
   assert.equal(run('burningGems().length'),run('BURN_LIMIT'));
 });
 test('Lava Crab grows its shell back, but never past full',async()=>{
-  const run=fight('lava_crab','{timer:1,eShield:10}');
+  const run=fight('lava_crab','{turns:2,timer:2,eShield:10}');
+  await run('enemyTurn()');
+  assert.equal(run('enemy.eShield'),23);
   await run('enemyTurn()');
   assert.equal(run('enemy.eShield'),25);
 });
@@ -97,11 +99,11 @@ test('Flame Genie burns mana, not health',async()=>{
   assert.equal(run('player.mp+":"+player.hp'),'8:100');
 });
 test('Forge Giant hits harder every second time, unless a group of 5 stops it',async()=>{
-  const run=fight('forge_giant','{turns:1,timer:1}');
+  const run=fight('forge_giant','{turns:2,timer:2}');
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),90);
+  assert.equal(run('player.hp'),95);
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),73);
+  assert.equal(run('player.hp'),86);
   await run('enemyTurn()');
   assert.equal(run('enemy.heavy'),true);
   run('enemy.onClear({groups:[{cells:[1,2,3,4]}]})');

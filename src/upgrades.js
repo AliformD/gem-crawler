@@ -16,7 +16,7 @@ const SHARED_UPGRADES=[
 ];
 const UNIQUE_PRICE={cost:120,grow:120};
 const TOUGHER_BODY=8;          // health that comes with every level of any upgrade
-const LEECH=1,VITALITY=60,FORT_MAX=25,FORT_START=15,CARD_POWER=.2,SHIELD_BACK=.2,MANA_BLOCK=12,BLOCK_PER_MANA=4,
+const LEECH=1,VITALITY=60,FORT_MAX=25,FORT_START=15,CARD_POWER=.2,SHIELD_BACK=.2,MANA_BLOCK=6,BLOCK_PER_MANA=4,
   SHINE_MORE=.02,GILDED_MAX=10,WILD_MORE=.005,RENEWAL=5;
 const whole=share=>`${Math.round(share*100)}%`;
 const hideShare=n=>1-.98*.95**n;     // of all damage. The Warlord always has the first 2%.

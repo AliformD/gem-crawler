@@ -1,11 +1,6 @@
 /* The painted village. Every picture is cut from a painted sheet by tools/village_sheets.py or tools/village_new_sheets.py. */
-.board-art{position:absolute;inset:0;overflow:hidden}
-.board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
-.lands{position:absolute;inset:0}
 .lot.empty{opacity:.85}
-#camp-board:is([data-region=far],[data-region=peaks]) .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
-.ground{position:absolute;inset:0;background-size:100% 100%}
 .ground-wide-land{background-image:url(village/ground-wide-land.webp)}
 .ground-wide-far{background-image:url(village/ground-wide-far.webp)}
 .ground-wide-river{background-image:url(village/ground-wide-river.webp)}
@@ -104,7 +99,7 @@
 @keyframes smoke{0%{transform:scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(70%,-190%) scale(2.6);opacity:0}}
 .paint .forge{width:34%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ff8a2a88,#ff5a1030 40%,#0000 68%);mix-blend-mode:screen;animation:forge 1.7s ease-in-out infinite alternate}
 @keyframes forge{30%{opacity:.65}55%{opacity:.95}75%{opacity:.6}}
-.reduce-motion .board-art *,.reduce-motion .board-art ::before{animation:none!important}
+.reduce-motion #camp-spots .paint *,.reduce-motion #camp-spots .paint ::before{animation:none!important}
 
 /* Workers' faces */
 .face-art{display:block;width:100%;height:100%;background:url(village/faces.webp) 0 0/500% 400%}
@@ -128,51 +123,8 @@
 .sale .goods{width:26px;height:26px;margin:-3px 0}
 .order-art :is(.goods,.painted){width:44px;height:44px}
 /* Painted icons of places and materials */
-.medal .painted{width:max(38px,calc(var(--unit)*64));height:max(38px,calc(var(--unit)*64));filter:drop-shadow(0 2px 2px #0009)}
+.medal .painted{width:82%;height:82%;filter:drop-shadow(0 2px 2px #0009)}
 :is(.chip,.price) .painted{width:1.65em;height:1.65em;margin:-.25em 0 -.25em -.2em;flex:none}
-#camp-info h3 .painted{width:44px;height:44px;flex:none}
-
-/* The parts of the land and of the village */
-#camp-regions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:8px}
-#camp-regions:empty{display:none}
-#camp-menu #camp-regions button{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:15px;font:700 .84rem system-ui;color:#c3cdee;background:#0f1530e8;border:1px solid #4c5680}
-#camp-menu #camp-regions button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:#3a2c55}
-#camp-menu #camp-regions button:disabled{opacity:.75;color:#98a2c8}
-#camp-regions b{min-width:18px;padding:0 5px;border-radius:9px;font-size:.76rem;line-height:18px;text-align:center;color:#1d1530;background:#ffd98c}
-#camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:13px;height:13px}
-
-/* The screen around the board */
-#camp-menu{
-  background:linear-gradient(#070a1c66,#070a1c22 22%,#070a1c22 80%,#070a1c66),url(village/backdrop.webp) center top/cover;
-  border:1px solid #a88a57;box-shadow:0 18px 60px #000c;
-}
-.camp-head{flex-wrap:nowrap;padding:7px 10px 7px 18px;border:1px solid #6d5f7e;border-radius:16px;background:linear-gradient(#161c3af2,#0b1024f2);box-shadow:0 8px 24px #0008,inset 0 1px 0 #ffffff14}
-#camp-menu h2{color:#ffe2a5}
-.camp-tabs{gap:8px}
-#camp-menu .camp-tabs button{
-  display:flex;align-items:center;gap:8px;padding:4px 15px 4px 6px;border-radius:12px;border:1px solid #4c5680;color:#c3cdee;white-space:nowrap;
-  background:linear-gradient(#232b52,#141a36);box-shadow:inset 0 1px 0 #ffffff14;transition:color .15s,border-color .15s,box-shadow .15s;
-}
-#camp-menu .camp-tabs button[hidden]{display:none}
-.camp-tabs button::before{content:'';width:38px;height:38px;border-radius:9px;border:1px solid #0008;background:#1c2a24 center/cover}
-.camp-tabs [data-view=land]::before{background-image:url(village/forest-1.webp);background-color:#33452a;background-size:112%;background-position:45% 45%;filter:brightness(1.35)}
-.camp-tabs [data-view=village]::before{background-image:url(village/hall-3.webp);background-color:#33452a;background-size:125%;background-position:50% 62%}
-#camp-menu .camp-tabs button:hover{color:#fff1d0;border-color:#a88a57}
-#camp-menu .camp-tabs button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:linear-gradient(#4b3a5e,#2a2145);box-shadow:0 0 14px #f0b04a55,inset 0 0 12px #f0b04a33}
-.camp-tabs button[aria-selected=true]::before{border-color:#f0c36c}
-#camp-stock{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:2px;padding:0;border:0;background:none;font:700 1rem system-ui;color:#fff}
-#camp-stock span{gap:3px;padding:3px 7px 3px 3px;border-radius:9px}
-#camp-stock span:nth-child(6){margin-left:7px;position:relative}
-#camp-stock span:nth-child(6)::before{content:'';position:absolute;left:-5px;top:6px;bottom:6px;width:1px;background:#6d5f7e}
-#camp-stock .goods{width:32px;height:32px}
-/* Bigger gems take a second line, so everything gets smaller. */
-#camp-stock:has(span:nth-child(11)) .goods{width:25px;height:25px}
-#camp-stock b{min-width:1ch;text-shadow:0 1px 2px #000}
-#camp-stock .none b{color:#8d97bd}#camp-stock .none .goods{opacity:.55}
-#camp-crew{border-color:#4c5680;background:#10152bdb;box-shadow:0 8px 20px #0007}
-.worker{border-color:#4c5680;background:linear-gradient(110deg,#262d52,#141933)}
-.worker.chosen{border-color:#f0c36c;box-shadow:0 0 0 1px #f0c36c66,inset 0 0 18px #f0b04a22}
-#camp-news{border-color:#a88a57;background:#0b1024f2}
 
 /* Bigger gems, from a sheet of the same size: big ones and the rainbow gem above, giant ones and the setting below */
 .goods[data-goods=R2],.goods[data-goods=G2],.goods[data-goods=B2],.goods[data-goods=Y2],.goods[data-goods=P2],.goods[data-goods=rainbow],.goods[data-goods=R3],.goods[data-goods=G3],.goods[data-goods=B3],.goods[data-goods=Y3],.goods[data-goods=P3],.goods[data-goods=rainbow_setting]{background-image:url(village/big-gems.webp);filter:none}
@@ -210,24 +162,6 @@
 .combine.locked{color:#cdbfdc}.combine.locked .goods{opacity:.6;margin:0}.combine.locked .art{width:16px;height:16px;vertical-align:-3px;fill:currentColor}
 #camp-menu .combine button{padding:9px 11px;border-radius:9px;font:700 .88rem system-ui;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22;white-space:nowrap}
 #camp-menu .combine button:disabled{color:#a99bb8;background:#ffffff12;border-color:#ffffff1f;opacity:1}
-
-@media(max-width:1180px) and (min-width:701px){
-  .camp-head{flex-wrap:wrap}#camp-stock{order:3;flex:1 0 100%;justify-content:space-around}#camp-close{margin-left:auto}
-}
-@media(max-width:700px){
-  #camp-regions{gap:4px;padding-bottom:5px}#camp-menu #camp-regions button{padding:3px 8px;font-size:.74rem}#camp-regions small{display:none}
-  #camp-menu{border:0;background-position:center,52% top;background-size:auto,auto 100%}
-  .camp-head{flex-wrap:wrap;padding:7px}
-  .camp-tabs{gap:5px;min-width:0}#camp-menu #camp-close{padding:8px 10px;font-size:.84rem}
-  #camp-menu .camp-tabs button{justify-content:center;gap:5px;padding:4px 3px;min-width:0;font-size:.8rem}
-  .camp-tabs button::before{width:24px;height:24px;flex:none}
-  #camp-stock{flex:1 0 100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;padding:0;font-size:.82rem}
-  #camp-stock span{flex-direction:column;gap:0;padding:0}
-  #camp-stock span:nth-child(6){margin-left:0}
-  #camp-stock b{font-size:.76rem;letter-spacing:-.02em}
-  #camp-stock .goods,#camp-stock:has(span:nth-child(11)) .goods{width:27px;height:27px}
-}
-@media(max-width:380px){.camp-tabs button::before{width:18px;height:22px}#camp-menu .camp-tabs button{gap:4px;font-size:.76rem}}
 
 /* ── Hero homes ── */
 .home{display:grid;gap:8px;margin:8px 0}

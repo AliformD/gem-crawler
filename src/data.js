@@ -119,7 +119,7 @@ const SKILL_TREES={
     {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',desc:'Raise maximum shield by 40.'},
     {id:'s_briar',icon:'🌿',name:'Briar',desc:'Green gems deal 6 damage each, not 3.'},
   ],[
-    {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:'Reflect 15 damage on hits that reach HP.'},
+    {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:'Reflect 8 damage on hits that reach HP.'},
     {id:'s_desperation',icon:'❤️',name:'Desperation',desc:'Double green healing below 30% HP.'},
     {id:'s_fortress',icon:'🏰',name:'Fortress',desc:'Each green group grants 6 shield before healing.'},
   ],[
@@ -137,7 +137,7 @@ const SKILL_TREES={
     {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Cards that cost mana also give 3 XP.'},
   ],[
     {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
-    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Purple gems deal 8 damage each before the combo bonus, not 5.5.'},
+    {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Purple gems deal 9 damage each before the combo bonus, not 6.5.'},
     {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 10 extra damage before the combo bonus.'},
   ]),
   merchant:talentTree('merchant',[
@@ -149,7 +149,7 @@ const SKILL_TREES={
     {id:'m_purge2',icon:'💥',name:'Double Purge',desc:'Color Purge removes the two most common colors.'},
     {id:'m_credit',icon:'💧',name:'Store Credit',desc:'Each yellow group restores 4 mana.'},
   ],[
-    {id:'m_goldarmor',icon:'🥇',name:'Gold Armor',desc:'Once per fight, automatically spend 5 gold to block a hit.'},
+    {id:'m_goldarmor',icon:'🥇',name:'Gold Armor',desc:'Twice per fight, automatically spend 3 gold to block a hit.'},
     {id:'m_treasure',icon:'💎',name:'Treasure Hunter',desc:'Yellow groups of 5+ give 15 extra gold.'},
     {id:'m_interest',icon:'🏦',name:'Compound Interest',desc:'Yellow groups deal 1 damage per 4 gold held, up to 40.'},
   ]),
@@ -185,7 +185,7 @@ const SKILL_TREES={
 const RELIC_POOL=[
   {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
   {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
-  {id:'thorn',   art:'thorn_relic',icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 3 dmg back'},
+  {id:'thorn',   art:'thorn_relic',icon:'🌹',name:'Thorn Armor',  cost:32,desc:'When hit, reflect 2 dmg back'},
   {id:'greed',   icon:'💰',name:'Gold Rush',    cost:18,desc:'✨ gems give triple base gold'},
   {id:'wisdom',  icon:'📚',name:'Wisdom',       cost:22,desc:'🔮 gems give +40% XP'},
   {id:'cascade', icon:'🌊',name:'Cascade',      cost:44,desc:'4+ attack matches deal +50% bonus dmg'},

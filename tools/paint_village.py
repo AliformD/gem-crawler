@@ -8,7 +8,6 @@ The game's buildings and lands now come from painted sheets, see village_sheets.
 Naming one here replaces it with the old 3D look.
 """
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -724,15 +723,13 @@ def ruins(m, kind):
 LANDS = {'forest': forest, 'hills': hills, 'water': lake, 'plains': plains, 'ruins': ruins}
 LAND_BOX = (-170, -190, 170, 110)
 # ── THE GROUND ────────────────────────────────────────
-def layouts():
-    """The board layouts, straight from the game."""
-    code = (ROOT / 'src' / 'village-art.js').read_text()
-    return json.loads(subprocess.run(['node', '-e', code + ';console.log(JSON.stringify(BOARD_LAYOUTS))'], check=True, capture_output=True, text=True).stdout)
+# Where the roads of the first grounds led. The game has painted grounds without roads now.
+LAYOUTS = json.loads('''{"wide":{"w":1200,"h":700,"village":[600,372],"zoom":0.5,"land":[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452]],"far":[[230,190],[600,140],[970,190],[230,520],[970,520],[600,580]],"lots":{"hall":[600,300],"scriptorium":[340,210],"lodge":[880,226],"market":[606,470],"farm":[196,372],"prospector":[1040,350],"smithy":[940,520],"tannery":[330,566],"infirmary":[410,400],"yard":[694,604]}},"tall":{"w":760,"h":1080,"village":[380,548],"zoom":0.5,"land":[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940]],"far":[[190,220],[570,220],[190,560],[570,560],[190,880],[570,880]],"lots":{"hall":[380,320],"scriptorium":[160,250],"lodge":[606,290],"market":[380,520],"farm":[160,480],"prospector":[612,510],"smithy":[606,752],"tannery":[160,720],"infirmary":[384,690],"yard":[380,950]}}}''')
 
 
 def ground(name, region):
     """The land under a board: grass, roads, the village square and a dark wood around the edge."""
-    layout = layouts()[name]
+    layout = LAYOUTS[name]
     wide, tall = layout['w'] / 10, layout['h'] / 10
     here = lambda spot: (spot[0] / 10, -spot[1] / 10 / DEPTH)
     if region == 'village':

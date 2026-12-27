@@ -1,3 +1,12 @@
+# One big village screen
+
+- The village fills the whole window and has three pages: Village, Wilds and Workers. All regions stand under each other, side by side on wide screens. The area buttons and the keys 1 to 9 jump to one.
+- Every spot shows its pay, rarity, time left, room for workers and needed skill. Press it for XP, danger and what 1, 2 or 3 workers would bring. The row of goods shows only the spots that pay one of them.
+- Workers have a colored border: green free, yellow low energy, red tired, brown working, blue resting. The Workers page shows level, XP, skills and energy, and can sort and filter.
+- The inn shows its beds. A press on a free bed sends the most tired free worker, a press on a guest wakes them up.
+- Keys: W Village or Wilds, C Workers, S Storage, V leave. The controller has a button for each, and all of them can be changed.
+- `src/village-card.js` draws the card of the picked spot or building, `src/village-crew.js` the workers. `src/village-board.js` holds the page, clicks and dragging.
+
 # Trade with neighboring villages
 
 - The Market opens trade with Millbrook. Stonehollow, Fernwick, Saltmere and Emberfall follow at Great Hall 3, 5, 7 and 9.
@@ -35,6 +44,17 @@
 - Every world is tougher, because the new upgrades, the village and made cards had brought the bosses 2 to 5 runs too early. Strengths went from 1.6, 1.75, 1.95, 1.95, 1.5, 1.34, 1.19, 0.93 to 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2, 1.8. Test heroes now beat boss 1 around run 6 and boss 2 around run 13.
 - The daily run lends more upgrade levels to match: 5, 10, 14, 22, 25, 35, 38 and 43 by world.
 - Blood Price has a shorter text, and card texts are a little smaller on the narrowest phones, so every card keeps its shape.
+
+# Faster fights and more cards
+
+- Enemies attack about twice as often, each time for half the damage. "×2" beside the damage means two attacks in the next enemy turn.
+- Tricks that come with an attack are halved too, or come with every second attack. Shields against hits, thorns, delays and curses count the new attacks, so they are worth about the same as before.
+- You draw a card every enemy turn, also when the attack misses, is blocked or is delayed.
+- Clearing 4 gems of the hero's own color draws a card, once for each move, card or power. For the Wildcard that is a group of 4 or more with a wild gem in it.
+- The used pile is shuffled into the deck the moment the deck is empty. Before, the shuffle could take the place of a draw. Cards in hand stay out. When nearly all cards are in hand, the shuffle waits for 3 used cards.
+- Eight new cards for any hero: Red Rally, Green Gift, Blue Insight, Golden Deal, Violet Vision, White Flurry, Chain Reaction and Big Haul. They draw 2 to 4 cards after the right move.
+- Purple gems deal 6.5 damage for the Arcanist, up from 5.5, and 9 with Mana Burn.
+- Every world is tougher, because the extra cards made heroes stronger. See [the simulation notes](simulation.md).
 
 # Saves that move between devices
 

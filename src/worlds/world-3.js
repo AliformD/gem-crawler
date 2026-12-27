@@ -39,7 +39,7 @@
   addWorld(3,{
     name:'Sunken Vault',
     cave:'templar',
-    strength:2.95,
+    strength:4.6,
     boss:{
       id:'tide_queen',name:'Tide Queen',art:'🔱',
       maxHp:320,atk:38,turns:2,gold:96,xp:85,shield:65,tide:0,
@@ -117,20 +117,20 @@
       {id:'giant_clam',name:'Giant Clam',art:'🦪',type:'Armored',maxHp:195,atk:52,turns:3,gold:8,xp:8,open:0,
        tip:'Takes half damage while shut. Each yellow gem you clear opens it a little. It snaps shut when it attacks.',
        hurt(damage){return damage*(.5+this.open*.1);},
-       onClear({tally}){this.open=Math.min(8,this.open+(tally.Y||0));},
+       onClear({tally}){this.open=Math.min(8,this.open+2*(tally.Y||0));},
        onAttack(){this.open=0;},
        status(){return `Takes ${50+this.open*10}% damage`;}},
       {id:'swordfish',name:'Swordfish',art:'🗡️',maxHp:140,atk:68,turns:3,gold:5,xp:7,
        tip:'Waits for a slow turn. Without a group of 4 or more it attacks one turn sooner.',
        onClear({groups}){if(groups.some(({cells})=>cells.length>=4))this.held=true;},
        onTurn(){
-         if(!this.held&&this.timer>1){
-           this.timer--;
+         if(!this.held&&this.timer>PACE){
+           this.timer-=PACE;
            addLog(`🗡️ ${this.name} darts closer!`,'warn');
          }
          this.held=false;
        },
-       status(){return this.held||this.timer<=1?'':this.timer===2?'⚠️ Clear a group of 4 or it attacks this turn':'Clear a group of 4 to keep it back';}}
+       status(){return this.held||this.timer<=PACE?'':this.timer<=2*PACE?'⚠️ Clear a group of 4 or it attacks this turn':'Clear a group of 4 to keep it back';}}
     ],
     strong:[
       {id:'fish',name:'Mana Fish',art:'🐟',type:'Drainer',maxHp:300,atk:68,turns:2,gold:11,xp:14,
@@ -145,19 +145,22 @@
        }},
       {id:'storm_eel',name:'Storm Eel',art:'⚡',type:'Caster',maxHp:340,atk:62,turns:2,gold:17,xp:20,card:'eel_shock',
        tip:'Charges a row before it strikes. Every charged square you clear makes the strike weaker.',
-       onTurn(){
-         if(this.timer<2||coveredBy('sea_spark'))return;
+       onStart(){this.chargeRow();},
+       chargeRow(){
          coverSquares('sea_spark',rowCells(Math.floor(chance()*ROWS)));
          addLog('⚡ Storm Eel charges a row!','warn');
        },
        attack(damage){return damage*(1+coveredBy('sea_spark')*LIVE_SQUARE);},
-       onAttack(){uncover('sea_spark');},
+       onAttack(){
+         uncover('sea_spark');
+         this.chargeRow();
+       },
        status(){const live=coveredBy('sea_spark');return live?`Charged squares: ${live}`:'';}},
       {id:'mantis_shrimp',name:'Mantis Shrimp',art:'🦐',maxHp:430,atk:88,turns:3,gold:18,xp:22,card:'shell_breaker',
-       tip:'Its punch breaks half of your shield before it lands.',
+       tip:'Its punch breaks a third of your shield before it lands.',
        onTurn(){
-         if(this.timer>1||!pShield)return;
-         const broken=Math.ceil(pShield/2);
+         if(this.timer>PACE||!pShield)return;
+         const broken=Math.ceil(pShield/3);
          pShield-=broken;
          addLog(`🦐 Mantis Shrimp breaks ${broken} of your shield!`,'warn');
        }},

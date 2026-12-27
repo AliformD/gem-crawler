@@ -262,11 +262,11 @@ async function play(seed, cls, o) {
               shield += plate;
               total += plate * 0.6;
               total += n;
-              if (line.length >= 4 && !enemy.delayed) total += enemy.atk * 0.4;
+              if (line.length >= 4 && !enemy.delayed) total += attackPart(enemy.atk) * 0.7;
             }
           } else if (color === 'P') {
             total += n * 1.5;
-            if (cls === 'arcanist') hit = n * (pow('a_manaburn') ? 8 : 5.5) * grow;
+            if (cls === 'arcanist') hit = n * (pow('a_manaburn') ? 9 : 6.5) * grow;
           } else if (breaksRow({ color, cells: line })) total += 14 * mult;
           if (!closed) dealt += hit;
         }
@@ -429,7 +429,7 @@ async function play(seed, cls, o) {
       miss = player.maxHp - player.hp,
       low = player.hp < player.maxHp * 0.55;
     const closed = enemy.mageShield && !enemy.mageShieldOpen,
-      due = enemy.timer <= 1;
+      due = turnsToAttack() <= 1;
     let x = 0;
     if (i.kind === 'attack') {
       if (closed) return 0;
@@ -451,7 +451,7 @@ async function play(seed, cls, o) {
       if (card.id === 'finisher' && x < 40) return 0;
     } else if (i.kind === 'heal')
       x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
-    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
+    else if (i.kind === 'guard') x = due && pShield < enemy.atk * 0.75 ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
         {
@@ -462,12 +462,12 @@ async function play(seed, cls, o) {
           blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v, card) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
           mana_spring: v * 3, gem_heart: v * 6, warm_hearth: 9 * v, hide_drum: v * 3,
           stone_skin: v,
-          hex: due ? enemy.atk * 0.4 * v : 0,
-          radiance: due ? enemy.atk * 0.4 * v : 0,
+          hex: attackPart(enemy.atk) * 0.4 * v,
+          radiance: attackPart(enemy.atk) * 0.4 * v,
           thorn_coat: v * 2,
           anchor: combo >= 2 ? 15 : 0,
           domino: 25,
-          last_stand: player.hp < enemy.atk * 1.2 ? 90 : 0,
+          last_stand: player.hp < enemy.atk * 0.8 ? 90 : 0,
           golden_hour: 10,
           candle: 10,
           encore: 15, puppet_strings: due ? enemy.atk * v / 60 : 0, marked: v, brittle: v * 3,
@@ -487,11 +487,12 @@ async function play(seed, cls, o) {
     else
       x =
         {
-          time_slip: due ? enemy.atk * 0.5 * v : 0,
-          bribe: due ? enemy.atk * 0.5 * v - 6 : 0,
+          time_slip: due ? attackPart(enemy.atk) * v : 0,
+          bribe: due ? attackPart(enemy.atk) * v - 6 : 0,
           double_down: combo >= 2 ? 14 * v : 0,
           focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
-          quick_draw: 14,
+          quick_draw: 14, red_rally: 14 + v, green_gift: 14 + Math.min(miss, v), blue_insight: 14 + v, golden_deal: 15, violet_vision: 15, white_flurry: 14 + v / 2,
+          chain_reaction: 7 * v, big_haul: 7 * v,
           haste: 20 * v,
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
           tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
@@ -550,8 +551,8 @@ async function play(seed, cls, o) {
     }
     const pack = freshStore();
     const things = packable(cls);
-    const worth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
-    if (!o.bring) things.cards.sort((x, y) => worth(y) - worth(x));
+    const cardWorth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
+    if (!o.bring) things.cards.sort((x, y) => cardWorth(y) - cardWorth(x));
     packAll(things, pack);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
@@ -684,7 +685,7 @@ async function play(seed, cls, o) {
             const it = ITEMS[id];
             if (!it.use || it.color || (it.can && !it.can())) continue;
             if (it.where === 'any' && player.hp > player.maxHp * 0.65) continue;
-            if (it.where === 'fight' && (id === 'smoke' ? enemy.timer > 1 : combo < 2)) continue;
+            if (it.where === 'fight' && (id === 'smoke' ? turnsToAttack() > 1 : combo < 2)) continue;
             dropItem(id);
             it.use();
           }
