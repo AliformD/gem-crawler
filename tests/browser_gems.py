@@ -11,7 +11,7 @@ Object.assign(c.built, {prospector: 2, hall: 5});
 c.plots.prospector = 'prospector';
 for (const name of ['Mora', 'Bram', 'Tilly', 'Osk']) hire(c, {name, skills: {jewels: 2}}).energy = 9;
 Object.assign(c.gems, {R: 27, B: 3, R2: 4, G2: 1, Y3: 1});
-c.food = 40; c.lands = [...LANDS, ...FAR_LANDS];
+c.food = 40; c.lands = REGIONS.flatMap(region => region.lands); c.known = spotCount(c);
 const spot = (type, slot, pay) => ({key: type, type, slot, pay, stay: 9, crew: [], left: 0});
 c.spots = [spot('great_vein', 3, [{kind: 'gems', color: 'B', size: 3, amount: 3}, {kind: 'gems', color: 'B', size: 2, amount: 4}, {kind: 'rainbow', amount: 1, chance: .1}]),
   spot('rainbow_cave', 9, [{kind: 'rainbow', amount: 1}, {kind: 'gems', color: 'P', size: 2, amount: 7}])];
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         assert page.evaluate('camp().sites.prospector.order') == 'grandR'
         assert gems('R3') == '0'
         page.evaluate('campStep(); renderCamp()')
-        assert page.evaluate('store().shards') >= 30
+        assert page.evaluate('store().shards') >= 25
 
         # The top level makes rainbow gems.
         page.evaluate("camp().built.prospector = 3; for (const c of 'RGBYP') camp().gems[c + 3] = 1; for (const w of camp().workers) w.energy = 9; renderCamp()")

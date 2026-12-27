@@ -15,12 +15,13 @@
 
 - At the Jeweler, 5 small gems make a big one, 5 big ones make a giant one, and one giant gem of every color makes a rainbow gem. It is instant and needs no worker. Level 1 makes big gems, level 2 giant ones and the new level 3 rainbow ones.
 - The Jeweler shows one color at a time, with everything that color can become.
-- Shards now come from bigger gems: 2 big gems give 8, a giant one gives 30. That is 0.8 and 1.2 for each small gem, where cutting small gems gave 0.75.
+- Shards now come from bigger gems: 2 big gems give 8, a giant one gives 25, whoever does the cutting. A skilled jeweler used to get twice as many from small gems.
 - A big gem becomes the elixir of its color. A giant gem buys a random rare card. A rainbow gem buys a random rare card at rank 3, or a Rainbow Setting: +1 for every color in one run.
 - Two rare places in the hills. The Giant Gem Vein takes 4 or 5 workers who all know Jewelcraft. The Rainbow Cave takes 5, one of them skilled. A normal Gem Vein has a 2% chance of a rainbow gem.
 - A skilled crafter who saves half of a single big gem gets smaller gems back. Cutting gems into shards no longer saves any.
 - Rules are in `src/gems.js`, the screen in `src/village-gems.js`. The pictures in `styles/village/big-gems.webp` are stand-ins.
 - Bots, 24 heroes with 22 runs each: shards per run went from 98 / 128 / 146 to 91 / 141 / 150 (runs 1 to 8, 9 to 15, 16 to 22). Boss 1 falls at run 4 to 5 before and after, boss 2 around run 8 before and 10 after.
+- Bots, 12 villages: a full village makes about 500 shards per run (runs 30 to 40), roughly half of it from gems. The Giant Gem Vein shows up about once per run, the Rainbow Cave once in four. The bots never had enough jewelers to work in either.
 
 # A bigger village
 

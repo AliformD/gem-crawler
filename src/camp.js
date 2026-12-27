@@ -376,7 +376,7 @@ function postPlan(post,crew){
   // Friends watch each other's backs.
   const company=Math.max(.4,1-.3*Math.max(0,crew.length-1));
   const safer=(1-.2*bestRank(crew,'fighting'))*[1,.75,.6][buildingLevel('infirmary')]*company;
-  const gains=(post.pay||rules.pay?.()||[]).map(gain=>({...gain,amount:ONE_ONLY.includes(gain.kind)?1:Math.round(gain.amount*share),
+  const gains=(post.pay||rules.pay?.()||[]).map(gain=>({...gain,amount:ONE_ONLY.includes(gain.kind)?1:rules.flat?gain.amount:Math.round(gain.amount*share),
     ...(gain.chance?{chance:Math.min(1,gain.chance*share)}:{})}));
   return {gains,team,rows:Math.max(1,Math.round((rules.rows||1)/speed)-saved),risk:(rules.risk||0)*safer};
 }
@@ -388,7 +388,7 @@ function placeProblem(worker,post){
   if(post.left)return 'Work has already started';
   if(post.crew.length>=rules.seats&&!post.crew.includes(worker.id))return 'No free place';
   if(post.order==='rest'&&worker.energy>=maxEnergy(worker))return `${worker.name} is not tired`;
-  if(rules.everyone&&!worker.skills[rules.everyone])return `${worker.name} needs ${SKILLS[rules.everyone].name.toLowerCase()}`;
+  if(rules.everyone&&!worker.skills[rules.everyone])return `Everyone needs ${SKILLS[rules.everyone].name.toLowerCase()}`;
   if(worker.energy<rules.energy)return `${worker.name} is too tired`;
   if(!post.crew.length&&!canPay(post.type?{food:rules.food||0}:{}))return 'Not enough food';
   // Someone without the skill may join only when a friend can still bring it.
