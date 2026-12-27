@@ -54,7 +54,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. A farm grows some food without a worker.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
 - 41 achievements each unlock a card (`src/earned-cards.js`). It can then turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).

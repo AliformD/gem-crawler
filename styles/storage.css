@@ -47,11 +47,6 @@
 }
 /* The Storage button needs room in the bar above the village. */
 @media(min-width:701px) and (max-width:1440px){#camp-menu h2{display:none}}
-@media(min-width:701px) and (max-width:1600px){
-  .camp-head:has([data-view=far]:not([hidden])){flex-wrap:wrap}
-  .camp-head:has([data-view=far]:not([hidden])) #camp-stock{order:3;width:100%;margin:0;justify-content:space-around}
-  .camp-head:has([data-view=far]:not([hidden])) #camp-store{margin-left:auto}
-}
 @media(min-width:701px) and (max-width:1280px){
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;margin:0;justify-content:space-around}
 }

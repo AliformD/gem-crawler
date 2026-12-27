@@ -110,7 +110,7 @@ const ACHIEVEMENTS=[
     {id:'jobs100',art:'worker',name:'Busy Village',desc:'Finish 100 village jobs.',...statGoal('jobs',100)},
     {id:'crew6',art:'hall',name:'Full House',desc:'Have 6 workers.',...statGoal('bestCrew',6)},
     {id:'camp6',art:'camp',name:'Home At Last',desc:'Have 6 different buildings.',...statGoal('bestCamp',6)},
-    {id:'camp10',art:'village',name:'Boom Town',desc:'Have all 10 buildings.',...statGoal('bestCamp',10)},
+    {id:'camp10',art:'village',name:'Boom Town',desc:'Have 10 buildings.',...statGoal('bestCamp',10)},
     ...Array.from({length:LAST_WORLD},(_,i)=>({id:'world'+(i+1),art:'boss',name:`World ${i+1} Cleared`,
       desc:`Beat the boss of World ${i+1}.`,goal:1,now:(stats,save)=>Math.min(1,heroesPast(save,i+1))})),
     {id:'bosses25',art:'boss',name:'Boss Rush',desc:'Beat 25 bosses.',...statGoal('bossWins',25)},

@@ -1,3 +1,16 @@
+# A bigger village
+
+- The land has 5 regions with 36 places: Homelands, Far Wilds, River Valley, High Peaks and Lost Kingdom. The Great Hall opens 8, 20, 28 and then 36 of them. About 7 in 10 have something to do at one time. Regions further out pay up to half as much again and have more rare places.
+- 11 new kinds of places, among them the Giant Tree, Granite Cliff and Great Hunt for 3 to 5 workers. Several more places pay shards.
+- Every worker adds a full share of their own, and each extra pair of hands also saves time. Two workers together always do more than the same two apart.
+- Fights are about 6% of new places, never more than 3 at once. 55% are regular enemies, 30% strong, 11% rare and 4% epic.
+- The Quiet Lake needs a fisher.
+- Wood, stone and food in the wild come and go. At least two of the three can always be found somewhere.
+- New buildings: Lumber Yard, Stonecutter, Pasture, Watchtower, Stables and Crystal Spring. The first three and the Farm have 5 levels and make a little on every step without a worker. The Crystal Spring makes shards.
+- Buildings cost much more, and later levels need a bigger Great Hall. Up to 4 builders can share the work. Room for 3, 6, 9, 12 and 16 workers.
+- The village has two more parts, the Hillside and the Old Square, for 29 free plots in all.
+- Villages from older saves keep everything they have. The places that were always open now move on.
+
 # Hero card ranks worth the ink
 
 - The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.
