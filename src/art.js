@@ -30,7 +30,9 @@ const ART={
   // Cards from strong enemies
   ambush:'cloak-dagger',echo_screech:'bat',guardian_wall:'defensive-wall',bone_ward:'skull-shield',lizard_brew:'lizardman',deep_gulp:'angler-fish',
   rampage:'orc-head',witch_brew:'cauldron',colossus_fist:'fist',crimson_feast:'vampire-dracula',petrify:'medusa-head',
-  // Cards from the camp
+  // Cards from the Card Workshop
+  harvest_feast:'hot-meal',warm_hearth:'fireplace',hide_drum:'drum',field_surgery:'sewing-needle',sparring:'boxing-glove',trade_route:'trade',
+  call_to_arms:'rally-the-troops',rune_blade:'rune-sword',gem_cutter:'crystal-bars',second_draft:'pencil',collectors_pride:'laurel-crown',
   masterwork:'sword-hilt',gem_heart:'gem-chain',war_council:'round-table',
   // Cards from achievements
   bomb_walk:'sparky-bomb',light_fuse:'time-bomb',turntable:'clockwise-rotation',stir:'whirlwind',dust_devil:'tornado',magnet_pull:'magnet-blast',
@@ -44,6 +46,21 @@ const ART={
   // Cards from bosses
   dragon_breath:'dragon-breath',golden_scales:'scale-mail',crashing_tide:'wave-strike',coral_armor:'coral',
   stone_throne:'throne-king',kings_wrath:'sharp-crown',wyrm_fang:'bestial-fangs',bramble_cage:'thorny-tentacle',
+  // Cards for one hero
+  titan_slam:'giant',great_heart:'heart-inside',shield_crush:'shield-impact',blood_feast:'jeweled-chalice',mind_burst:'brainstorm',
+  polishing_cloth:'gems',wild_harvest:'scythe',holy_burst:'sunbeams',
+  // A hero's own shard upgrades
+  vampirism:'vampire-cape',iron_hide:'layered-armor',vitality:'shining-heart',fortitude:'surrounded-shield',spellpower:'wizard-staff',mana_shield:'energy-shield',
+  polish:'floating-crystal',gilded:'shoulder-armor',wild_blood:'star-prominences',dumb_luck:'horseshoe',zeal:'shining-sword',renewal:'healing-shield',
+  // Hero homes and their talents
+  home_warlord:'barracks-tent',home_sentinel:'guarded-tower',home_arcanist:'white-tower',home_merchant:'warehouse',home_wildcard:'house',home_templar:'church',
+  wl_ready:'enrage',wl_thirst:'blood',wl_scars:'scar-wound',wl_finish:'guillotine',wl_grit:'mighty-force',
+  bs_wall:'spiked-wall',bs_quarry:'war-pick',bs_roots:'oak',bs_titan:'rock-golem',bs_spikes:'spiked-shield',
+  st_dawn:'polar-star',st_free:'star-formation',st_sight:'crystal-eye',st_fire:'falling-star',st_warp:'clock-tower',
+  th_purse:'shiny-purse',th_rebate:'price-tag',th_interest:'profit',th_blade:'broadsword',th_guard:'guards',
+  hc_ace:'card-ace-spades',hc_hand:'card-pickup',hc_warm:'flame',hc_fury:'vortex',hc_net:'fishing-net',
+  ch_prayer:'prayer',ch_fire:'fire-shrine',ch_armor:'templar-shield',ch_avenge:'winged-sword',ch_angel:'angel-outfit',
+  transmute:'crystalize',
   // Board powers
   extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',
@@ -77,10 +94,13 @@ const ART={
   // Camp
   chest:'open-treasure-chest',footprints:'footprint',pray:'prayer',tablet:'stone-tablet',backpack:'backpack',map:'treasure-map',hand:'hand',leave:'walking-boot',page:'scroll-unfurled',burn:'burning-book',tea:'teapot',master:'monk-face',shrine:'candle-holder',statue:'totem-head',
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
-  scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',
+  scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',workshop:'card-pick',
+  paper:'papers',leaf:'gold-bar',seal:'wax-seal',blueprint:'pencil-ruler',study:'pencil-ruler',cardcase:'briefcase',
+  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',
   wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
-  forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',lake:'circling-fish',
-  wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',den:'monster-grasp',
+  forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',great_vein:'minerals',rainbow_cave:'crystal-shrine',old_mine:'mine-wagon',lake:'circling-fish',
+  wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',
+  driftwood:'log',pearls:'oyster-pearl',giant_tree:'pine-tree',granite:'mountains',great_hunt:'bison',herbs:'herbs-bundle',hives:'tree-beehive',library:'book-pile',hoard:'chest',den:'monster-grasp',
   plate:'breastplate',coat:'leather-armor',loot:'open-treasure-chest',worker:'farmer',
   // Skills
   sk_wood:'wood-axe',sk_farming:'wheat',sk_fishing:'fishing-pole',sk_hunting:'bow-arrow',sk_mining:'mining',sk_building:'hammer-nails',sk_smithing:'anvil',

@@ -13,7 +13,7 @@ function resetRun(cls){
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
   frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleReady=false;
   goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
-  pShield=0;maxShield=cls==='sentinel'?100:60;relics=[];skillsTaken=new Set();lasting={};lastClear={};cardGrowth={};
+  pShield=0;relics=[];skillsTaken=new Set();lasting={};lastClear={};cardGrowth={};
   skillPoints=0;pendingSkillTiers=[];
   bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);
@@ -27,7 +27,8 @@ function resetRun(cls){
   gcMeta=loadMeta(cls);
   campBoost={};campRow=-1;campNews=[];
   applyBoosts();
-  metaLvlHp=(runUpgrades().lvlhp||0);
+  maxShield=startShieldLimit(cls);
+  angelUsed=false;
   setupDeck();
 }
 
@@ -43,8 +44,8 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day='',pack=null){
   runSeed=seed;
   daily=day;
   resetRun(cls);
-  const hp=classData.hp+(runUpgrades().hp||0)*5;
-  player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:0};
+  const hp=startHealth(cls,runUpgrades());
+  player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:homeValue('th_purse')};
   if(pack&&!day)unpack(pack);
   runStartShards=gcMeta.shards;   // brought shards were not earned in this run
   runStartXP=gcMeta.lifetimeXP;

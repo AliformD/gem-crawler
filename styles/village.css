@@ -1,16 +1,27 @@
 /* The painted village. The ground is made by tools/paint_village.py, the rest is cut by tools/village_sheets.py. */
-.board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
+.board-art{position:absolute;inset:0;overflow:hidden}
 .board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
 .lands{position:absolute;inset:0}
 .lot.empty{opacity:.85}
-#camp-board[data-region=far] .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+#camp-board:is([data-region=far],[data-region=peaks]) .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+.ground{position:absolute;inset:0;background-size:100% 100%}
 .ground-wide-land{background-image:url(village/ground-wide-land.webp)}
 .ground-wide-far{background-image:url(village/ground-wide-far.webp)}
+.ground-wide-river{background-image:url(village/ground-wide-land.webp);scale:-1 1}
+.ground-wide-peaks{background-image:url(village/ground-wide-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
+.ground-wide-lost{background-image:url(village/ground-wide-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
 .ground-wide-village{background-image:url(village/ground-wide-village.webp)}
+.ground-wide-hillside{background-image:url(village/ground-wide-village.webp);scale:-1 1}
+.ground-wide-square{background-image:url(village/ground-wide-village.webp);filter:saturate(.75) sepia(.18)}
 .ground-tall-land{background-image:url(village/ground-tall-land.webp)}
 .ground-tall-far{background-image:url(village/ground-tall-far.webp)}
+.ground-tall-river{background-image:url(village/ground-tall-land.webp);scale:-1 1}
+.ground-tall-peaks{background-image:url(village/ground-tall-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
+.ground-tall-lost{background-image:url(village/ground-tall-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
 .ground-tall-village{background-image:url(village/ground-tall-village.webp)}
+.ground-tall-hillside{background-image:url(village/ground-tall-village.webp);scale:-1 1}
+.ground-tall-square{background-image:url(village/ground-tall-village.webp);filter:saturate(.75) sepia(.18)}
 .paint-hall-1{background-image:url(village/hall-1.webp)}
 .paint-hall-2{background-image:url(village/hall-2.webp)}
 .paint-hall-3{background-image:url(village/hall-3.webp)}
@@ -78,6 +89,15 @@
 .sale .goods{width:26px;height:26px;margin:-3px 0}
 .order-art .goods{width:44px;height:44px}
 
+/* The parts of the land and of the village */
+#camp-regions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:8px}
+#camp-regions:empty{display:none}
+#camp-menu #camp-regions button{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:15px;font:700 .84rem system-ui;color:#c3cdee;background:#0f1530e8;border:1px solid #4c5680}
+#camp-menu #camp-regions button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:#3a2c55}
+#camp-menu #camp-regions button:disabled{opacity:.75;color:#98a2c8}
+#camp-regions b{min-width:18px;padding:0 5px;border-radius:9px;font-size:.76rem;line-height:18px;text-align:center;color:#1d1530;background:#ffd98c}
+#camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:13px;height:13px}
+
 /* The screen around the board */
 #camp-menu{
   background:linear-gradient(#070a1c66,#070a1c22 22%,#070a1c22 80%,#070a1c66),url(village/backdrop.webp) center top/cover;
@@ -93,16 +113,17 @@
 #camp-menu .camp-tabs button[hidden]{display:none}
 .camp-tabs button::before{content:'';width:38px;height:38px;border-radius:9px;border:1px solid #0008;background:#1c2a24 center/cover}
 .camp-tabs [data-view=land]::before{background-image:url(village/forest-1.webp);background-color:#33452a;background-size:112%;background-position:45% 45%;filter:brightness(1.35)}
-.camp-tabs [data-view=far]::before{background-image:url(village/ruins-1.webp);background-color:#274048;background-size:210%;background-position:78% 38%}
 .camp-tabs [data-view=village]::before{background-image:url(village/hall-3.webp);background-color:#33452a;background-size:125%;background-position:50% 62%}
 #camp-menu .camp-tabs button:hover{color:#fff1d0;border-color:#a88a57}
 #camp-menu .camp-tabs button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:linear-gradient(#4b3a5e,#2a2145);box-shadow:0 0 14px #f0b04a55,inset 0 0 12px #f0b04a33}
 .camp-tabs button[aria-selected=true]::before{border-color:#f0c36c}
-#camp-stock{flex-wrap:nowrap;gap:2px;padding:0;border:0;background:none;font:700 1rem system-ui;color:#fff}
+#camp-stock{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:2px;padding:0;border:0;background:none;font:700 1rem system-ui;color:#fff}
 #camp-stock span{gap:3px;padding:3px 7px 3px 3px;border-radius:9px}
 #camp-stock span:nth-child(6){margin-left:7px;position:relative}
 #camp-stock span:nth-child(6)::before{content:'';position:absolute;left:-5px;top:6px;bottom:6px;width:1px;background:#6d5f7e}
 #camp-stock .goods{width:32px;height:32px}
+/* Bigger gems take a second line, so everything gets smaller. */
+#camp-stock:has(span:nth-child(11)) .goods{width:25px;height:25px}
 #camp-stock b{min-width:1ch;text-shadow:0 1px 2px #000}
 #camp-stock .none b{color:#8d97bd}#camp-stock .none .goods{opacity:.55}
 #camp-crew{border-color:#4c5680;background:#10152bdb;box-shadow:0 8px 20px #0007}
@@ -110,19 +131,76 @@
 .worker.chosen{border-color:#f0c36c;box-shadow:0 0 0 1px #f0c36c66,inset 0 0 18px #f0b04a22}
 #camp-news{border-color:#a88a57;background:#0b1024f2}
 
+/* Bigger gems, from a sheet of the same size: big ones and the rainbow gem above, giant ones and the setting below */
+.goods[data-goods=R2],.goods[data-goods=G2],.goods[data-goods=B2],.goods[data-goods=Y2],.goods[data-goods=P2],.goods[data-goods=rainbow],.goods[data-goods=R3],.goods[data-goods=G3],.goods[data-goods=B3],.goods[data-goods=Y3],.goods[data-goods=P3],.goods[data-goods=rainbow_setting]{background-image:url(village/big-gems.webp);filter:none}
+.goods[data-goods=R2]{background-position:0% 0%}
+.goods[data-goods=G2]{background-position:20% 0%}
+.goods[data-goods=B2]{background-position:40% 0%}
+.goods[data-goods=Y2]{background-position:60% 0%}
+.goods[data-goods=P2]{background-position:80% 0%}
+.goods[data-goods=rainbow]{background-position:100% 0%}
+.goods[data-goods=R3]{background-position:0% 100%}
+.goods[data-goods=G3]{background-position:20% 100%}
+.goods[data-goods=B3]{background-position:40% 100%}
+.goods[data-goods=Y3]{background-position:60% 100%}
+.goods[data-goods=P3]{background-position:80% 100%}
+.goods[data-goods=rainbow_setting]{background-position:100% 100%}
+
+#camp-info .gain{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+
+/* The gem table at the Jeweler */
+.gem-table{margin-top:10px;padding:10px;border-radius:12px;background:#241727;border:1.5px solid #8a5a35;color:#fff3da}
+.gem-tabs{display:flex;gap:5px}
+#camp-menu .gem-tabs button{flex:1;display:grid;place-items:center;min-width:0;padding:4px 0;border-radius:9px;background:#ffffff0d;border:1.5px solid #ffffff1f}
+#camp-menu .gem-tabs button[aria-pressed=true]{background:#f0b04a33;border-color:#f0c36c}
+.gem-tabs .goods{width:30px;height:30px}
+.gem-owned{display:flex;justify-content:space-around;margin:10px 0 4px}
+.gem-owned span{display:grid;justify-items:center;font:700 1.15rem system-ui;line-height:1.15}
+.gem-owned .goods{width:48px;height:48px}
+.gem-owned small{font:600 .82rem system-ui;color:#d9c7e4}
+.gem-owned .none .goods{opacity:.45}
+.combine{display:flex;align-items:center;gap:7px;min-height:44px;padding-top:6px;margin-top:6px;border-top:1px solid #ffffff1f;font:600 .9rem system-ui}
+.combine>.goods{width:34px;height:34px;margin-right:auto}
+.combine-parts{display:flex;flex-wrap:wrap;gap:2px 6px}
+#camp-info .combine .price{color:#fff3da}#camp-info .combine .price.short{color:#ff9c90}
+.combine-to{font-style:normal;color:#f0c36c}
+.combine.locked{color:#cdbfdc}.combine.locked .goods{opacity:.6;margin:0}.combine.locked .art{width:16px;height:16px;vertical-align:-3px;fill:currentColor}
+#camp-menu .combine button{padding:9px 11px;border-radius:9px;font:700 .88rem system-ui;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22;white-space:nowrap}
+#camp-menu .combine button:disabled{color:#a99bb8;background:#ffffff12;border-color:#ffffff1f;opacity:1}
+
 @media(max-width:1180px) and (min-width:701px){
-  .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;justify-content:space-around}#camp-close{margin-left:auto}
+  .camp-head{flex-wrap:wrap}#camp-stock{order:3;flex:1 0 100%;justify-content:space-around}#camp-close{margin-left:auto}
 }
 @media(max-width:700px){
+  #camp-regions{gap:4px;padding-bottom:5px}#camp-menu #camp-regions button{padding:3px 8px;font-size:.74rem}#camp-regions small{display:none}
   #camp-menu{border:0;background-position:center,52% top;background-size:auto,auto 100%}
   .camp-head{flex-wrap:wrap;padding:7px}
   .camp-tabs{gap:5px;min-width:0}#camp-menu #camp-close{padding:8px 10px;font-size:.84rem}
   #camp-menu .camp-tabs button{justify-content:center;gap:5px;padding:4px 3px;min-width:0;font-size:.8rem}
   .camp-tabs button::before{width:24px;height:24px;flex:none}
-  .camp-tabs:not(:has([hidden])) button::before{display:none}   /* three tabs only fit without pictures */
-  #camp-stock{display:grid;grid-template-columns:repeat(10,1fr);gap:0;padding:0;font-size:.82rem}
+  #camp-stock{flex:1 0 100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;padding:0;font-size:.82rem}
   #camp-stock span{flex-direction:column;gap:0;padding:0}
   #camp-stock span:nth-child(6){margin-left:0}
-  #camp-stock .goods{width:27px;height:27px}
+  #camp-stock b{font-size:.76rem;letter-spacing:-.02em}
+  #camp-stock .goods,#camp-stock:has(span:nth-child(11)) .goods{width:27px;height:27px}
 }
 @media(max-width:380px){.camp-tabs button::before{width:18px;height:22px}#camp-menu .camp-tabs button{gap:4px;font-size:.76rem}}
+
+/* ── Hero homes ── */
+.home{display:grid;gap:8px;margin:8px 0}
+.home-tier{display:grid;gap:6px}
+.home-tier h4{font:600 .85rem system-ui;color:#6d4727;display:flex;align-items:center;gap:6px}
+.home-tier h4:empty{display:none}
+.home-tier h4 .art{width:15px;height:15px;fill:currentColor}
+.home-talent{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #4c5680;border-radius:10px;background:#10152c;color:#e2e6fa;font:inherit;text-align:left}
+.home-talent .art{width:32px;height:32px;fill:#b9c0dc}
+.home-talent strong{display:block;color:#ffe7bd}
+.home-talent small{display:block;font-size:.88rem;line-height:1.35;color:#d3dbf5}
+button.home-talent{cursor:pointer}
+button.home-talent:hover{border-color:#ffe29e}
+.home-talent.on{border-color:#e8b64a;background:linear-gradient(#3a2d14,#1d1a24);box-shadow:inset 0 0 0 1px #e8b64a66}
+.home-talent.on .art{fill:#ffdf9a}
+.closed .home-talent{background:#4a4238;border-color:#6b5f4f}
+.closed .home-talent strong{color:#e0d3b8}
+.closed .home-talent small{color:#d2c8b6}
+.closed .home-talent .art{fill:#b7ab97}

@@ -9,13 +9,13 @@ function fixture(){
   const noop=()=>{};
   const element=()=>({style:{display:'none'},dataset:{},classList:{contains:()=>true},append:noop,appendChild:noop});
   const elements={};
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     document:{getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},shuffle:items=>items.slice(),
     addLog:noop,campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,playSound:noop,toast:noop,announceHero:noop,art:()=>'',itemArt:()=>'',updateUI:noop,updateComboBadge:noop
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','gem-effects','bag','career','saves','rewards','stops','run'])
+  for(const file of ['seed','daily','data','upgrades','state','map','cards','gem-effects','bag','career','saves','rewards','stops','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};enemy={hp:100,maxHp:100,name:'Rat'};`);
@@ -70,10 +70,27 @@ test('strong enemies always drop an item, and their own rare card now and then',
 
 test('hero cards keep their rank for the next run, other cards do not',()=>{
   const run=fixture();
-  run(`bag=['ink','ink','ink','ink'];deck.push(newCard('mend'));raiseRank(deck[0]);raiseRank(classCards[0]);raiseRank(classCards[0]);`);
+  run(`bag=Array(6).fill('ink');deck.push(newCard('mend'));bag.length=1;addInk(deck[0]);bag=Array(5).fill('ink');addInk(classCards[0]);addInk(classCards[0]);`);
   assert.equal(run('[deck[0].rank,classCards[0].rank,bag.length].join()'),'2,3,0');
   run('setupDeck()');
   assert.equal(run('[deck.length,classCards[0].rank,classCards[1].rank].join()'),'0,3,1');
+});
+
+test('ranks of a hero card take 1, 4 and 10 ink, paid over as many runs as it takes',()=>{
+  const run=fixture();
+  const pay=ink=>run(`bag=Array(${ink}).fill('ink');addInk(classCards[0])`);
+  const state=()=>run('[classCards[0].rank,classCards[0].ink,bag.length].join()');
+  assert.equal(pay(3),true);
+  assert.equal(state(),'2,0,2');          // only what the rank needs
+  assert.equal(pay(3),false);
+  assert.equal(state(),'2,3,0');
+  run('setupDeck()');                     // the next run
+  assert.equal(state(),'2,3,0');
+  assert.equal(pay(1),true);
+  assert.equal(pay(10),true);
+  assert.equal(state(),'4,0,0');
+  run('setupDeck()');
+  assert.equal(state(),'4,0,0');
 });
 
 test('a shop has five different offers with one on sale',()=>{

@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 function hintOn(rows){
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
     document:{addEventListener(){}},gameDelay(){},cancelStep(){}
   });

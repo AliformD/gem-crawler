@@ -18,10 +18,10 @@ function gemTip(tile){
   const color=baseGem(tile);
   const each=(amount,what)=>`${amount} ${what} per gem`;
   const text={
-    R:['Attack',each((skillsTaken.has('w_dmg1')?8:6)+metaAtk,'damage')],
+    R:['Attack',each((skillsTaken.has('w_dmg1')?8:6)+metaAtk+titanDamage(),'damage')+(perk('vampirism')?`, ${perk('vampirism')*LEECH} health`:'')],
     G:['Heal',each((skillsTaken.has('s_regen1')?9:6)+boostHeal,'health')],
-    B:['Mana',each((classData.manaRate||1)*3+metaMana,'mana')+'. Mana pays for cards'],
-    Y:['Gold',each(1+metaGold+(skillsTaken.has('m_goldbonus')?2:0),'gold')],
+    B:['Mana',each((classData.manaRate||1)*3+metaMana,'mana')+(classKey==='templar'?`, ${(skillsTaken.has('t_blueatkbonus')?8:5.5)+perk('zeal')} damage`:'')+'. Mana pays for cards'],
+    Y:['Gold',each(1+metaGold+(skillsTaken.has('m_goldbonus')?2:0),'gold')+(classKey==='merchant'?`, ${MERCHANT_HIT+goldenEdge()} damage`:'')+(perk('gilded')?`, ${perk('gilded')} shield`:'')],
     P:['Experience',each(2+metaXp,'XP')+'. Levels give health, mana and talents'],
     N:['White','4 or more clear the whole row and set off bombs. Stone stops it'],
     W:['Wild','Counts as any color, even two at once'],

@@ -6,14 +6,14 @@ const path = require('node:path');
 
 function game(raw=null){
   const noop=()=>{};
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value}},
     document:{getElementById:()=>({style:{}})},
     addLog:noop,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
     updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);
-  for(const name of ['seed','daily','data','state','progression','rewards']){
+  for(const name of ['seed','daily','data','upgrades','state','progression','rewards']){
     run(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'));
   }
   run(`player={level:1,xp:103,xpNext:20,maxHp:100,hp:100,maxMp:10,gold:0};

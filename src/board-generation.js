@@ -51,10 +51,10 @@ const SHINY_RATE=.02;
 // Colored and wild gems can be shiny. Stones, bombs and shard gems can't.
 function randGem(){
   const gem=rollGem();
-  return !'SKD'.includes(gem)&&gemChance()<SHINY_RATE?gem+SHINE:gem;
+  return !'SKD'.includes(gem)&&gemChance()<SHINY_RATE+perk('polish')*SHINE_MORE?gem+SHINE:gem;
 }
 function rollGem(){
-  const wr=classData?classData.wildRate:.05;
+  const wr=(classData?classData.wildRate:.05)+perk('wild_blood')*WILD_MORE;
   const boost=(skillsTaken.has('wc_wildrate')?1.5:1)*(classData?.color==='W'?1+HERO_COLOR_BOOST:1);
   // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.
   // Dragon special-case keeps it low; Stone Shaper gets +10%.

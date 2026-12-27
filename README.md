@@ -35,7 +35,8 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Press Escape or Pause to inspect your build, change settings or end the run.
 - Settings on the title screen has a dev mode with its own save. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
-- Three save slots hold separate games. The title screen can load, copy or erase them.
+- Each hero has four shared upgrades and two of their own (`upgrades.js`). Every level also adds 8 health. Each hero has a home in the village with talents (`hero-homes.js`), and cards only that hero finds (`hero-stat-cards.js`).
+- Three save slots hold separate games. The title screen can load, copy or erase them. Move to another device turns a save into a file or text, and Load a save file reads either one (`src/save-files.js`). Keep new save data in `profile`, so it moves along.
 - The Warlord is open from the start. Reach row 10 for the Sentinel, the boss for the Arcanist and beat the boss for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard.
 - Every run has a code in the pause menu and on the end screen. Enter it under Run code to play the same run. Each repeat pays half the shards of the one before. Daily run is one shared run per day.
 - Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
@@ -54,10 +55,11 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. A farm grows some food without a worker.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
-- 41 achievements each unlock a card (`src/earned-cards.js`). It can then turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
+- The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.
+- 41 achievements each give the blueprint of a card (`src/earned-cards.js`). Once made, it can also turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - Each boss drops its own cards (`src/boss-cards.js`). A card with `boss: 'dragon'` stays closed until the boss with that id drops it.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.
@@ -79,10 +81,13 @@ python tests/browser_foe_effects.py
 python tests/browser_hud.py
 python tests/browser_run.py
 python tests/browser_saves.py
+python tests/browser_save_files.py
 python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_controller.py
 python tests/browser_village.py
+python tests/browser_gems.py
+node tests/browser_workshop.cjs
 python tests/browser_storage.py
 python tests/browser_upgrades.py
 python tests/browser_music.py

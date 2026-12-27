@@ -65,7 +65,7 @@ function showDevMenu(){
   const title=document.createElement('h3');
   title.textContent=`${CLASSES[devHero].name} upgrades`;
   list.append(title);
-  for(const upgrade of META_UPGRADES){
+  for(const upgrade of upgradesFor(devHero)){
     const row=document.createElement('div');
     row.className='dev-step';
     const level=hero.upg[upgrade.id]||0;
@@ -126,7 +126,7 @@ const DEV_ACTIONS=[
   ['🃏 All achievement cards (deck)',()=>{deck.push(...Object.keys(EARNED_CARDS).map(id=>newCard(id)));}],
   ['🃏 All boss cards (deck)',()=>{deck.push(...Object.values(CARDS).filter(card=>card.boss).map(({id})=>newCard(id)));}],
   ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
-  ['⛺ Village supplies',()=>{const place=camp();for(const good in GOODS)place[good]+=40;for(const color in place.gems)place.gems[color]+=20;}],
+  ['⛺ Village supplies',()=>{const place=camp();for(const good in GOODS)place[good]+=40;for(const key in GEMS)place.gems[key]+=[20,6,3,1][GEMS[key].size-1];for(const key in MATERIALS)place[key]+=10;}],
   ['👷 New worker',()=>{hire(camp(),newWorker(1));}],
   ['⏩ Village time',()=>{campNews=campStep();}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],

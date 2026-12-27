@@ -57,3 +57,40 @@ test('gold pays for missing mana and buys cards, for the Merchant only',async()=
   other("player.mp=3;player.gold=99;hand=[newCard('mend')];drawPile=[newCard('focus')];buyCard()");
   assert.equal(other('cardBlocked(hand[0])+hand.length'),'Not enough mana1');
 });
+
+test('Shield Bash adds the whole shield, and each rank hits harder and gains more from the combo',async()=>{
+  const run=game('sentinel');
+  const hit=async(rank,combo)=>{
+    run(`enemy.hp=enemy.maxHp;pShield=30;player.mp=30;movesLeft=3;resolving=false;combo=${combo};hand=[newCard('shield_bash',${rank})]`);
+    await run('playCard(hand[0])');
+    return run('totals().damage');
+  };
+  assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[40,70,130,220]);
+  assert.deepEqual([await hit(1,4),await hit(4,4)],[10*1.6+30,448]);
+});
+
+test('every hero card gets better with every rank, and says so',()=>{
+  const run=game();
+  const same=run(`Object.values(CARDS).filter(card=>card.hero).flatMap(({id})=>[2,3,4].filter(rank=>{
+    const look=n=>{const card=newCard(id,n);return cardText(card)+cardCost(card)+'/'+cardTurns(card);};
+    return look(rank)===look(rank-1);
+  }).map(rank=>id+rank)).join()`);
+  assert.equal(same,'');
+});
+
+test('a delay of 2 turns moves the attack by 2 and works once per attack',async()=>{
+  const run=game('arcanist');
+  run("enemy.timer=2;player.mp=60;movesLeft=3;hand=[newCard('time_slip',4),newCard('time_slip',4)];drawPile=[newCard('mend')]");
+  await run('playCard(hand[0])');
+  assert.equal(run('enemy.timer'),4);
+  await run('playCard(hand[0])');
+  assert.equal(run('enemy.timer+":"+hand.length'),'4:1');
+});
+
+test('Frost Ward also weakens the enemy from rank 3',()=>{
+  const run=game('arcanist');
+  for(const [rank,turns] of [[2,0],[3,2],[4,3]]){
+    run(`enemy.weakenTurns=0;CARDS.frost_ward.play(42,newCard('frost_ward',${rank}))`);
+    assert.equal(run('enemy.weakenTurns'),turns);
+  }
+});

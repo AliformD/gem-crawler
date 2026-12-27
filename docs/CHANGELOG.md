@@ -1,3 +1,82 @@
+# The big village update, joined
+
+- All parts below up to "A bigger village", plus the hero upgrades, now work together in one build.
+- Hero-only cards get their blueprint from that hero's home, one more card for each level. They show the hero's name and can only come along with that hero.
+- Every world is tougher, because the new upgrades, the village and made cards had brought the bosses 2 to 5 runs too early. Strengths went from 1.6, 1.75, 1.95, 1.95, 1.5, 1.34, 1.19, 0.93 to 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2, 1.8. Test heroes now beat boss 1 around run 6 and boss 2 around run 13.
+- The daily run lends more upgrade levels to match: 5, 10, 14, 22, 25, 35, 38 and 43 by world.
+- Blood Price has a shorter text, and card texts are a little smaller on the narrowest phones, so every card keeps its shape.
+
+# Saves that move between devices
+
+- Saves has "Move to another device" on every save. It makes a file, or text to copy and paste. On a phone the file opens the share sheet.
+- "Load a save file" shows what is in the file and asks which slot it goes in. A slot that is in use shows both saves before it is replaced.
+- The replaced save is kept under `gc_before_load` and can be brought back. The two then trade places, so nothing played since is lost.
+- A file holds the whole profile of one slot. Anything new kept in `profile` is included without changing `src/save-files.js`. Settings and buttons stay on the device.
+- The file has no save key names in it, so it works between any two copies of the game.
+
+# Cards from blueprints
+
+- New building, the Card Workshop. It makes cards from blueprints. A made card stays for good, and a copy can come along on every run.
+- A run starts with 1 made card in the deck. A bigger Card Case, made in the workshop, brings that to 2, 3 and 4.
+- The Scriptorium makes card paper, gold leaf and rune seals, which every card needs together with gems. Rarer cards take more of them, and big or giant gems.
+- Workshop level 1 makes bronze cards, level 2 silver ones and rank 2, level 3 gold and violet ones and rank 3.
+- An achievement now gives a blueprint. Its card joins shops and rewards once it was made. Cards an older save already had open stay open.
+- Ruins, rare enemies and dens in the wilds bring blueprints (was a card for one run). Taking a rare card in a run also gives its blueprint, and so does a card a boss drops. The Scriptorium can draw a random one from level 2.
+- 11 new cards only the workshop makes. Most village buildings bring the blueprint of one. Masterwork Blade, Gem Heart and War Council are now made here too.
+- Prices follow the income of the bigger village. In a village played by bots the first card comes on run 7 and 12 are made by run 30.
+- The goods at the top of the village take a second line when there are many, so Storage, Back and the workers stay in view.
+- Cards in the storage of an older save moved to the collection, so they no longer get used up. A card that was being made is finished.
+
+# Bigger village gems
+
+- At the Jeweler, 5 small gems make a big one, 5 big ones make a giant one, and one giant gem of every color makes a rainbow gem. It is instant and needs no worker. Level 1 makes big gems, level 2 giant ones and the new level 3 rainbow ones.
+- The Jeweler shows one color at a time, with everything that color can become.
+- Shards now come from bigger gems: 2 big gems give 8, a giant one gives 25, whoever does the cutting. A skilled jeweler used to get twice as many from small gems.
+- A big gem becomes the elixir of its color. A giant gem buys a random rare card. A rainbow gem buys a random rare card at rank 3, or a Rainbow Setting: +1 for every color in one run.
+- Two rare places in the hills. The Giant Gem Vein takes 4 or 5 workers who all know Jewelcraft. The Rainbow Cave takes 5, one of them skilled. A normal Gem Vein has a 2% chance of a rainbow gem.
+- A skilled crafter who saves half of a single big gem gets smaller gems back. Cutting gems into shards no longer saves any.
+- Rules are in `src/gems.js`, the screen in `src/village-gems.js`. The pictures in `styles/village/big-gems.webp` are stand-ins.
+- Bots, 24 heroes with 22 runs each: shards per run went from 98 / 128 / 146 to 91 / 141 / 150 (runs 1 to 8, 9 to 15, 16 to 22). Boss 1 falls at run 4 to 5 before and after, boss 2 around run 8 before and 10 after.
+- Bots, 12 villages: a full village makes about 500 shards per run (runs 30 to 40), roughly half of it from gems. The Giant Gem Vein shows up about once per run, the Rainbow Cave once in four. The bots never had enough jewelers to work in either.
+
+# A bigger village
+
+- The land has 5 regions with 36 places: Homelands, Far Wilds, River Valley, High Peaks and Lost Kingdom. The Great Hall opens 8, 20, 28 and then 36 of them. About 7 in 10 have something to do at one time. Regions further out pay up to half as much again and have more rare places.
+- 11 new kinds of places, among them the Giant Tree, Granite Cliff and Great Hunt for 3 to 5 workers. Several more places pay shards.
+- Every worker adds a full share of their own, and each extra pair of hands also saves time. Two workers together always do more than the same two apart.
+- Fights are about 6% of new places, never more than 3 at once. 55% are regular enemies, 30% strong, 11% rare and 4% epic.
+- The Quiet Lake needs a fisher.
+- Wood, stone and food in the wild come and go. At least two of the three can always be found somewhere.
+- New buildings: Lumber Yard, Stonecutter, Pasture, Watchtower, Stables and Crystal Spring. The first three and the Farm have 5 levels and make a little on every step without a worker. The Crystal Spring makes shards.
+- Buildings cost much more, and later levels need a bigger Great Hall. Up to 4 builders can share the work. Room for 3, 6, 9, 12 and 16 workers.
+- The village has two more parts, the Hillside and the Old Square, for 29 free plots in all.
+- Villages from older saves keep everything they have. The places that were always open now move on.
+
+# Upgrades and a home for every hero
+
+- Shard upgrades are now different for each hero. Strength, Insight, Attunement and Fortune stay for everyone, with the same prices.
+- Warlord: Vampirism heals for every red gem. Iron Hide takes a share off all damage and starts at 2%.
+- Sentinel: Vitality gives 60 starting health. Fortitude raises the maximum shield by 25, starts fights with 15 more and makes blocked hits hurt the enemy more.
+- Arcanist: Spellpower makes cards and purple gems 20% stronger. Mana Shield blocks hits with mana.
+- Merchant: Polish brings more shiny gems. Gilded Armor turns yellow gems into shield.
+- Wildcard: Wild Blood brings more wild gems. Dumb Luck makes attacks miss.
+- Templar: Zeal adds damage to blue gems. Renewal heals after every enemy turn.
+- The two own upgrades cost 120 shards, and 120 more for each level. Every level of any upgrade also adds 8 health.
+- Older saves: Vitality and Fortitude are paid back in full, to the hero who bought them. The other four keep their levels.
+- Six homes in the village, one for each hero: War Lodge, Bastion, Star Tower, Trading House, House of Cards and Chapel of Light. Each has 3 levels and 5 talents. The first talent grows. At levels 2 and 3 you pick one of two, and can change it.
+- The Chapel of Light can turn 12 blue gems into a rare item.
+- 8 new cards that only one hero can find, such as Titan Slam, which hits for a share of your maximum health.
+- Daily runs give everyone the same levels of the new upgrades. Homes don't count there.
+
+# Hero card ranks worth the ink
+
+- The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.
+- Every rank is a big step. Attacks go from about 13 to 40, 90 and 170 damage. Healing and shields about double each time.
+- Each combo point makes a hero card 15%, 20%, 25% or 30% stronger, by rank (was always 15%). Other cards stay at 15%.
+- Shield Bash deals 10, 40, 100 or 190 damage plus your whole shield. The limit is gone.
+- Cards without damage grow too: more gems recolored or turned wild, longer delays, cheaper costs. Frost Ward also weakens the enemy from rank 3, and Shuffle Up turns gems wild from rank 2.
+- Other cards still take 1 ink for each rank.
+
 # Sentinel, Wildcard and Merchant
 
 - Sentinel: every stone broken hurts the enemy and heals the Sentinel, however it breaks. It is 4 damage and 2 health in the top row and 12 times that at the bottom. In the dragon's fight the Sentinel gets more stones.

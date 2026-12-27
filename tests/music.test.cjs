@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
 test('every song the game asks for is loaded and holds a whole loop',()=>{
-  const context=vm.createContext({document:{}});
+  const context=vm.createContext({...require('./no-homes.cjs'),document:{}});
   vm.runInContext(read('src/music.js'),context);
   const songs=fs.readdirSync(path.join(root,'music'));
   const page=read('index.html');

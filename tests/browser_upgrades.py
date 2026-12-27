@@ -13,7 +13,7 @@ PAD = re.search(r'PAD = """(.*?)"""', (Path(__file__).parent / 'browser_controll
 BUTTONS = dict(a=0, b=1, lb=4, rb=5, up=12, down=13, left=14, right=15)
 FILL = """()=>{
     profile.unlocked=['warlord','sentinel','arcanist'];profile.legacy=0;profile.run=null;
-    profile.heroes={warlord:{shards:212,upg:{hp:3,atk:2,xp:1},bestWorld:1,lifetimeXP:640},sentinel:{shards:20,upg:{},bestWorld:0,lifetimeXP:0}};
+    profile.heroes={warlord:{shards:212,upg:{atk:2,xp:1,gold:1},bestWorld:1,lifetimeXP:640},sentinel:{shards:20,upg:{},bestWorld:0,lifetimeXP:0}};
     gcMeta=loadMeta();Object.assign(store(),{shards:46.5});saveMeta();showMetaScreen('warlord');
 }"""
 # Nothing sticks out sideways, and no text or button covers another.
@@ -37,7 +37,7 @@ FITS = """()=>{
 STATES = {
     'usual': '',
     'new player': "profile.heroes={};store().shards=0;profile.unlocked=['warlord'];gcMeta=loadMeta()",
-    'everything at once': "profile.legacy=12345;profile.unlocked=Object.keys(CLASSES);Object.assign(loadMeta('warlord'),{shards:123456,lifetimeXP:98765,bestWorld:8,upg:Object.fromEntries(META_UPGRADES.map(u=>[u.id,123]))});store().shards=9999;storageAvailable=false",
+    'everything at once': "profile.legacy=12345;profile.unlocked=Object.keys(CLASSES);Object.assign(loadMeta('warlord'),{shards:123456,lifetimeXP:98765,bestWorld:8,refund:4321,upg:Object.fromEntries(upgradesFor('warlord').map(u=>[u.id,123]))});store().shards=9999;storageAvailable=false",
     'run in progress': "profile.run={}",
 }
 
@@ -63,20 +63,22 @@ def check(browser, width, height, mobile):
     # Buying takes the price, adds one level and keeps the focus on the same gem.
     page.evaluate(FILL)
     press = lambda selector: page.locator(selector).tap() if mobile else page.locator(selector).click()
-    vitality = page.locator('[data-upgrade=hp]')
-    expect(vitality).to_contain_text('Now +15')
-    press('[data-upgrade=hp]')
-    assert page.evaluate("[loadMeta('warlord').shards,loadMeta('warlord').upg.hp].join()") == '125,4'
-    expect(vitality).to_contain_text('Now +20')
-    expect(vitality).to_be_focused()
-    expect(page.locator('#meta-shards-disp')).to_have_text('125')
-    press('[data-upgrade=hp]')
-    expect(vitality).to_be_disabled()
+    strength = page.locator('[data-upgrade=atk]')
+    expect(strength).to_contain_text('Now +2 damage')
+    press('[data-upgrade=atk]')
+    assert page.evaluate("[loadMeta('warlord').shards,loadMeta('warlord').upg.atk].join()") == '122,3'
+    expect(strength).to_contain_text('Now +3 damage')
+    expect(strength).to_be_focused()
+    expect(page.locator('#meta-shards-disp')).to_have_text('122')
+    press('[data-upgrade=atk]')
+    expect(strength).to_be_disabled()
     # Another hero has another purse. A locked hero can't be picked.
     press('.up-tab[data-hero=sentinel]')
     expect(page.locator('#meta-shards-disp')).to_have_text('20')
     expect(page.locator('.hero-upgrade:enabled')).to_have_count(0)
     expect(page.locator('.up-tab[data-hero=merchant]')).to_be_disabled()
+    # Every hero has two upgrades that no other hero has.
+    assert page.locator('.hero-upgrade.own').evaluate_all('list=>list.map(e=>e.dataset.upgrade).join()') == 'vitality,fortitude'
     press('[data-do=send]')
     expect(page.locator('#meta-shards-disp')).to_have_text('66')
     # A refund asks first.
@@ -135,10 +137,10 @@ def check_controller(browser):
     assert page.evaluate('upgradesOverlay.dataset.hero') == 'sentinel'
     press('lb')
     assert page.evaluate('upgradesOverlay.dataset.hero') == 'warlord'
-    page.evaluate("highlight(document.querySelector('[data-upgrade=hp]'))")
+    page.evaluate("highlight(document.querySelector('[data-upgrade=atk]'))")
     press('a')
-    assert page.evaluate("loadMeta('warlord').upg.hp") == 4
-    expect(page.locator('[data-upgrade=hp]')).to_be_focused()
+    assert page.evaluate("loadMeta('warlord').upg.atk") == 3
+    expect(page.locator('[data-upgrade=atk]')).to_be_focused()
     if SHOTS:
         page.wait_for_timeout(700)
         page.screenshot(path=f'{SHOTS}/upgrades-controller.png')

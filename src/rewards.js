@@ -35,6 +35,7 @@ function enemyDefeated(){
   if(node&&!enemy.isBoss)node.loot=collectLoot(rollLoot(enemy,elite));
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
+  afterWinPerks();
   if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
   score+=enemy.maxHp*20;
   if(node?.type==='boss'){
@@ -106,7 +107,10 @@ function showRewardScreen(){
       node.rewardClaimed=true;
       player.gold-=item.cost||0;
       item.grant();
-      if(item.rare)count('rareCards');
+      if(item.rare){
+        count('rareCards');
+        if(learnPlan(node.loot.card))addLog(`📜 You got the blueprint of ${CARDS[node.loot.card].name}.`,'xp');
+      }
       playSound('gold');
       updateUI();
       if(pendingSkillTiers.length)showNextSkillTier();
@@ -184,7 +188,7 @@ function runSummary({shards,xp,stats,heroes,medals,drop}){
     <div class="run-heroes">${heroes.map(key=>`<div data-c="${CLASSES[key].color}"><span class="hero-face">${art(key)}</span><strong>${CLASSES[key].name}</strong></div>`).join('')}</div></section>`:'';
   const dropPart=drop?`<section class="run-drop"><h3>${foeById(CARDS[drop.id].boss).name} dropped a new card</h3>
     <span class="deck-card" data-kind="${CARDS[drop.id].kind}" data-frame="${cardFrame(CARDS[drop.id])}">${cardFace(drop)}</span>
-    <p>You can now find it in shops, rewards and packs.</p></section>`:'';
+    <p>You can now find it in shops, rewards and packs, and make it in the Card Workshop.</p></section>`:'';
   const medalPart=medals.length?`<section><h3>${medals.length>1?`${medals.length} achievements`:'Achievement'}</h3>
     <div class="run-medals" id="run-medals" data-count="${medals.length}">${medals.map(item=>
       `<div tabindex="-1"><span>${itemArt(item)}</span><p><strong>${item.name}</strong>${item.desc} ${prizeNote([item])}</p></div>`).join('')}</div>

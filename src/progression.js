@@ -6,7 +6,7 @@ function checkLevelUp(){
     player.level++;
     // A linear XP curve keeps late talents within reach across multiple worlds.
     player.xpNext+=10;
-    const hpGain=(player.level<=4 ? 15 : 6)+metaLvlHp*2;
+    const hpGain=player.level<=4 ? 15 : 6;
     player.maxHp+=hpGain;
     player.hp=Math.min(player.maxHp,player.hp+hpGain);
     player.maxMp+=5;

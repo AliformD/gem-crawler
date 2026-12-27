@@ -383,6 +383,7 @@ function travelToNode(id){
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();
     const before=foeShow('photo');
+    startFightPerks();
     enemy.onStart?.();startFightCards();renderAll();buildBPList();
     foeShow('changes',before,{delay:300});
     const label=node.type==='boss'?'👑 BOSS FIGHT':node.type==='elite'?'⚠️ Elite Fight':'⚔️ Fight begins!';
@@ -486,6 +487,7 @@ function shopStock(){
     const offer=SHOP_OFFERS[kind]();
     if(offer&&!stock.some(item=>item.card&&item.card.id===offer.card?.id))stock.push(offer);
   }
+  if(homeHas('th_rebate'))for(const item of stock)item.cost=Math.ceil(item.cost*(1-REBATE));
   // One thing is on sale each visit.
   const deal=pickOne(stock.filter(item=>item.id!=='hire'));
   deal.cost=Math.ceil(deal.cost*(1-SALE_CUT));

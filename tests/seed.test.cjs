@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 // Files that only draw or play sound are left out. The real rules all run.
-const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|storage-screen|\/effects|clear-effects/;
+const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|storage-screen|workshop-screen|\/effects|clear-effects/;
 const rules=[...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file));
 
 // `noise` starts the true random numbers, so every game here has other ones.
@@ -16,7 +16,7 @@ function game(noise){
   const element=()=>({style:{setProperty:noop},dataset:{},children:[],classList:{add:noop,remove:noop,toggle:noop},
     appendChild:noop,append:noop,prepend:noop,remove:noop,replaceChildren:noop,setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null});
   const parts={};
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     document:{getElementById:id=>parts[id]??=element(),createElement:element,body:element(),querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,Date
   });
@@ -199,7 +199,7 @@ test('the rules never use Math.random directly',()=>{
 });
 
 test('looking at a foe never uses up the luck of a run',()=>{
-  const run=game();
+  const run=game(7);
   const spent=JSON.parse(run(`(()=>{
     startGame('warlord',1,'7KQ3XC');
     const lucky=[];

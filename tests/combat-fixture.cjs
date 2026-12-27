@@ -6,7 +6,7 @@ const path = require('node:path');
 function combat(setup) {
   const noop = () => {};
   const timers = [];
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({...require('./no-homes.cjs'),
     localStorage: {getItem: () => null}, document: {getElementById: () => null},
     stuckTimer: null, clearTimeout, setTimeout: fn => timers.push(fn.name),
     sleep: noop, watchForStuck: noop, addLog:noop,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String, updateUI: noop, setTurn: noop,
@@ -16,7 +16,7 @@ function combat(setup) {
     shuffle: items => [...items], pickOne: items => items[0]
   });
   const run = code => vm.runInContext(code, ctx);
-  for (const file of ['seed','daily','matching','state','gem-effects','enemy-turn','cards']) {
+  for (const file of ['seed','daily','matching','upgrades','state','gem-effects','enemy-turn','cards']) {
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'), 'utf8'));
   }
   run(`

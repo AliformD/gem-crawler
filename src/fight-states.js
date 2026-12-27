@@ -40,7 +40,7 @@ function heroHabit(){
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
       tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield. A stone you break deals ${STONE_HIT} damage and heals ${STONE_HEAL} for each row it is down: ${STONE_HIT*ROWS} and ${STONE_HEAL*ROWS} on the last row.`};
   }
-  const hit=skillsTaken.has('t_blueatkbonus')?8:5.5;
+  const hit=(skillsTaken.has('t_blueatkbonus')?8:5.5)+perk('zeal');
   return {id:'smite',art:'mana',name:'Holy Light',badge:hit,tone:'calm',left:`Blue gems: ${hit} damage`,tip:`Each blue gem deals ${hit} damage.`};
 }
 
@@ -57,6 +57,7 @@ function heroStates(){
   const list=[heroHabit()];
   if(playerPoison>0)list.push({id:'poison',art:'poison',name:'Poisoned',badge:playerPoison,left:`-${playerPoison} health a turn`,tone:'bad',loud:true,
     tip:`You lose ${playerPoison} health after every enemy turn.`});
+  if(vengeful&&homeHas('ch_avenge'))list.push({id:'avenge',art:'ch_avenge',name:'Avenger',badge:'×2',left:'next blue match',tone:'good',loud:true,tip:'Your next blue group deals double damage.'});
   if(manaDrainTurns>0)list.push({id:'drained',art:'drained',name:'No Mana',badge:manaDrainTurns,left:turnsText(manaDrainTurns),tone:'bad',loud:true,
     tip:'Blue gems give you no mana.'});
   for(const item of activeElixirs())
@@ -104,8 +105,8 @@ function foeStates(){
     tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
   if(enemy.weakenTurns>0)list.push({id:'weak',art:'weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
     tip:'The enemy hits 40% weaker.'});
-  if(enemy.delayed)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:'+1',left:'1 extra turn',tone:'good',
-    tip:'Its next attack comes 1 turn later. Once per attack.'});
+  if(enemy.delayed)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
+    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once per attack.`});
   if(lasting.marked)list.push(cardState('marked'));
   return list;
 }

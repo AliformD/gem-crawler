@@ -8,7 +8,8 @@ from playwright.sync_api import sync_playwright, expect
 
 SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 FILL = '''profile.store = {shards: 46.5, gold: 130, items: ['tonic','tonic','ink','smoke','storm_vial','goblet',...Array(7).fill('herb')],
-  cards: [newCard('masterwork', 2), newCard('war_council'), newCard('ambush'), newCard('fireball', 2)], gear: ['R','R','coat','plate']}; saveMeta()'''
+  cards: [], gear: ['R','R','coat','plate']};
+  Object.assign(madeCards(), {slots: 2, cards: {masterwork: 2, war_council: 1, ambush: 1, fireball: 2}}); saveMeta()'''
 
 
 def shot(page, name):

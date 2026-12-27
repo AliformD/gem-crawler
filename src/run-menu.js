@@ -110,9 +110,9 @@ menuElement('code-form').onsubmit=async event=>{
 function showDaily(){
   const plan=dailyPlan();
   const boss=bossForWorld(plan.world);
-  const levels=dailyUpgrades(plan.world);
+  const levels=dailyUpgrades(plan.world,plan.hero);
   const record=profile.daily?.day===plan.day?profile.daily:null;
-  const upgrades=META_UPGRADES.map(item=>`<li>${itemArt(item)} ${item.name} <b>${levels[item.id]}</b></li>`).join('');
+  const upgrades=upgradesFor(plan.hero).map(item=>`<li>${itemArt(item)} ${item.name} <b>${levels[item.id]}</b></li>`).join('');
   menuElement('daily-body').innerHTML=`<p class="daily-day">${dayName(plan.day)}</p>
     <div class="daily-match" data-c="${CLASSES[plan.hero].color}">
       <div><span class="hero-face">${art(plan.hero)}</span><strong>${CLASSES[plan.hero].name}</strong></div>
