@@ -8,7 +8,7 @@
 const GEMS_EACH=5;                    // how many of one size make the next
 const GEM_WORTH=[1,5,25,125];         // in small gems, by size
 const COMBINE_LEVEL=[0,1,2,3];        // the Jeweler's level for each size made
-const BIG_SHARDS=8,GIANT_SHARDS=30;
+const BIG_SHARDS=8,GIANT_SHARDS=25;
 const TOP_CARD_RANK=3;
 
 const bigGems=()=>Object.keys(GEMS).filter(key=>GEMS[key].size>1);
@@ -54,11 +54,11 @@ Object.assign(JOB_TYPES,{
 for(const [color,name] of Object.entries(CAMP_COLORS)){
   const big=gemKey(color,2),giant=gemKey(color,3);
   const [elixir]=Object.entries(ELIXIRS).find(([,[,letter]])=>letter===color);
-  const work={at:'prospector',skill:'jewels',energy:1,color};
-  ORDERS['cut'+color]={...work,level:2,rows:1,face:big,name:`Cut big ${name} gems`,cost:()=>({[big]:2}),pay:()=>[{kind:'shards',amount:BIG_SHARDS}]};
-  ORDERS['grand'+color]={...work,level:2,rows:1,face:giant,name:`Cut a giant ${name} gem`,cost:()=>({[giant]:1}),pay:()=>[{kind:'shards',amount:GIANT_SHARDS}]};
-  ORDERS['elixir'+color]={...work,level:2,rows:1,color:undefined,for:color,name:ITEMS[elixir].name,cost:()=>({[big]:1}),item:elixir};
-  ORDERS['trade'+color]={...work,level:3,rows:2,face:giant,name:'Trade for a rare card',text:'A random rare card.',
+  const work={at:'prospector',energy:1,color},trade={...work,flat:true};   // a trade pays the same whoever does it
+  ORDERS['cut'+color]={...trade,level:2,rows:1,face:big,name:`Cut big ${name} gems`,cost:()=>({[big]:2}),pay:()=>[{kind:'shards',amount:BIG_SHARDS}]};
+  ORDERS['grand'+color]={...trade,level:2,rows:1,face:giant,name:`Cut a giant ${name} gem`,cost:()=>({[giant]:1}),pay:()=>[{kind:'shards',amount:GIANT_SHARDS}]};
+  ORDERS['elixir'+color]={...work,skill:'jewels',level:2,rows:1,color:undefined,for:color,name:ITEMS[elixir].name,cost:()=>({[big]:1}),item:elixir};
+  ORDERS['trade'+color]={...trade,level:3,rows:2,face:giant,name:'Trade for a rare card',text:'A random rare card.',
     cost:()=>({[giant]:1}),pay:()=>[{kind:'card',amount:1,rarities:[3]}]};
 }
 Object.assign(ORDERS,{

@@ -1,0 +1,57 @@
+'use strict';
+// Plays only the village, 14 rows for each run, and prints what it earns.
+// Usage: node tools/village-income.cjs [villages] [runs]
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { WANT, villageBot } = require('./village-bot.cjs');
+
+const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|earned-cards|camp|gems|storage|career|saves|run)\.js/;
+const files = [...fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').matchAll(/src="src\/([\w/-]+)\.js/g)].map(([, file]) => file).filter((file) => wanted.test(`src/${file}.js`));
+const source = files.map((file) => fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8')).join('\n');
+const noop = () => {};
+const element = () => ({ style: {}, dataset: {}, classList: { contains: () => false }, addEventListener: noop, append: noop });
+
+function play(runs) {
+  const context = vm.createContext({ ART: {}, structuredClone, document: { getElementById: element, createElement: element }, localStorage: { getItem: () => null, setItem: noop },
+    toasts: [], addLog: noop, logLines: [], playSound: noop, toast: noop, announceHero: noop, art: () => '', itemArt: () => '', lastingNote: () => '' });
+  const run = (code) => vm.runInContext(code, context);
+  context.shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+  run(source);
+  run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();player={hp:50,maxHp:100,gold:0,level:1};profile.run={shardsSince:0};runShardPay=1;mapData={nodes:[]};
+    var bot=${villageBot};var want=${JSON.stringify(WANT)};var earned={},kinds={},shown={},waiting=[];
+    const track=(name,old)=>function(...all){const [first]=all;earned[first.kind]=(earned[first.kind]||0)+first.amount;return old(...all);};
+    payOut=track('payOut',payOut);
+    const oldMake=makeSpot;var foes={};`);
+  const rows = [];
+  for (let i = 0; i < runs; i++)
+    rows.push(JSON.parse(run(`(()=>{earned={};let open=0;if(${i})campNewRun();
+      for(let row=0;row<14;row++){const known=new Set(camp().spots.map(s=>s.key));bot(want,'R');open+=camp().spots.filter(s=>!s.left).length;campStep();
+        for(const id of Object.keys(GROWS))earned[GROWS[id].kind]=(earned[GROWS[id].kind]||0)+growsNow(id);
+        for(const s of camp().spots)if(!known.has(s.key)){const tier=JOB_TYPES[s.type].tier||0;foes[tier]=(foes[tier]||0)+1;}}
+      store().gear=[];store().items=[];
+      return JSON.stringify({earned,open:open/14,hall:buildingLevel('hall'),workers:camp().workers.length,food:camp().food,built:Object.values(camp().built).reduce((a,b)=>a+b),energy:camp().workers.reduce((a,w)=>a+w.energy,0)/camp().workers.length});})()`)));
+  return { rows, foes: JSON.parse(run('JSON.stringify(foes)')) };
+}
+
+if (require.main === module) {
+  const villages = Number(process.argv[2] || 40), runs = Number(process.argv[3] || 60);
+  const all = Array.from({ length: villages }, () => play(runs));
+  const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  const show = (value) => value.toFixed(0).padStart(6);
+  console.log('   run  hall crew steps  open  food  wood stone   ore hides  gems  gold shards larder');
+  for (const at of [0, 1, 2, 3, 5, 7, 9, 12, 15, 19, 24, 29, 39, 49, 59].filter((n) => n < runs)) {
+    const now = all.map(({ rows }) => rows[at]);
+    console.log(show(at + 1), mean(now.map((r) => r.hall)).toFixed(1).padStart(5), show(mean(now.map((r) => r.workers))).slice(2), show(mean(now.map((r) => r.built))).slice(1), show(mean(now.map((r) => r.open))).slice(1),
+      ...['food', 'wood', 'stone', 'ore', 'hides', 'gems', 'gold', 'shards'].map((kind) => show(mean(now.map((r) => r.earned[kind] || 0))).slice(1)), show(mean(now.map((r) => r.food))));
+  }
+  for (const level of [2, 3, 4, 5]) {
+    const when = all.map(({ rows }) => rows.findIndex((r) => r.hall >= level) + 1 || Infinity).sort((a, b) => a - b);
+    console.log(`Great Hall ${level}: run ${when[villages >> 1]}`);
+  }
+  const foes = {};
+  for (const one of all) for (const [tier, count] of Object.entries(one.foes)) foes[tier] = (foes[tier] || 0) + count;
+  const fights = foes[1] + foes[2] + foes[3] + foes[4];
+  console.log('Fights among new places:', ((fights / (fights + foes[0])) * 100).toFixed(1) + '%', 'by strength:', [1, 2, 3, 4].map((tier) => ((foes[tier] / fights) * 100).toFixed(0) + '%').join(' '));
+}
+module.exports = play;

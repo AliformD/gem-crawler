@@ -57,13 +57,13 @@ test('an older village keeps its small gems and learns the new ones',()=>{
   assert.equal(run(`gems('R','B','P','R2','G3','rainbow')`),'4,7,1,0,0,0');
 });
 
-test('combined gems are worth more shards than small ones',()=>{
+test('combined gems are worth more shards, whoever cuts them',()=>{
   const {run}=fixture();
   assert.ok(run('GIANT_SHARDS/GEM_WORTH[2]>BIG_SHARDS/(2*GEM_WORTH[1])'));
   run(`const id=add(0);camp().gems.B2=2;camp().gems.B3=1;startWork('prospector','cutB',id);steps(1)`);
   assert.equal(run('store().shards'),8);
-  run(`workerById(id).energy=5;startWork('prospector','grandB',id);steps(1)`);
-  assert.equal(run('store().shards'),38);
+  run(`workerById(id).energy=5;workerById(id).skills.jewels=3;startWork('prospector','grandB',id);steps(1)`);
+  assert.equal(run('store().shards'),33);
   assert.equal(run(`gems('B2','B3')`),'0,0');
 });
 
@@ -95,7 +95,7 @@ test('a giant vein takes four jewelers and pays in big and giant gems of one col
   run(`const vein=put('great_vein'),crew=['Mora','Bram','Tilly'].map(name=>add(1,name)),novice=add(0,'Osk')`);
   assert.equal(run('new Set(vein.pay.filter(gain=>gain.color).map(gain=>gain.color)).size'),1);
   assert.equal(run(`placeWorker(novice,'great_vein')`),false);
-  assert.match(run(`placeProblem(workerById(novice),vein)`),/Osk needs jewelcraft/);
+  assert.match(run(`placeProblem(workerById(novice),vein)`),/Everyone needs jewelcraft/);
   run(`for(const id of crew)placeWorker(id,'great_vein');steps(1)`);
   assert.equal(run('vein.left'),0,'three wait for a fourth');
   run(`workerById(novice).skills.jewels=1;workerById(novice).energy=9;placeWorker(novice,'great_vein')`);

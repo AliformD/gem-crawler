@@ -17,6 +17,7 @@ const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src=
   .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
+const { WANT, villageBot } = require('./village-bot.cjs');
 async function play(seed, cls, o) {
   let st = (seed * 7919 + 13 + cls.length * 104729 + cls.charCodeAt(1) * 31) >>> 0;
   Math.random = () => {
@@ -554,50 +555,7 @@ async function play(seed, cls, o) {
         campRow = mapData.nodes[currentNodeId].layer;
         passRow();
       }
-      const place = camp();
-      const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
-      const used = (skill) => (w) => w.skills[skill] || 0;
-      const bySkill = (skill) => free().sort((x, y) => used(skill)(y) - used(skill)(x));
-      // Tired workers rest. Everyone else gets the best thing that is open to them.
-      const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
-      const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge', 'prospector'];
-      const seen = {};
-      for (const id of want) {
-        seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
-        if (buildingLevel(id) >= seen[id]) continue;
-        if (!place.sites[id]) bySkill('building').some((w) => startBuilding(id, w.id));
-        break;
-      }
-      const color = classData.color === 'W' ? 'R' : classData.color;
-      order('boost' + color);
-      order('boostR');
-      order('plate');
-      order('coat');
-      if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
-      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
-      for (const c of 'RGBYP') {
-        while (place.gems[c] > 21 && combineGems(c + 2));
-        while (place.gems[c + 2] > 6 && combineGems(c + 3));
-        if (!order('grand' + c) && place.gems[c + 2] > 3) order(buildingLevel('prospector') > 1 && Math.random() < 0.3 ? 'elixir' + c : 'cut' + c);
-      }
-      if (place.food < 6) order('farm');
-      const value = ({ kind, amount, size = 1, chance = 1 }) =>
-        chance *
-        (kind === 'gems' ? amount * GEM_WORTH[size - 1] * 1.6 : { worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, rainbow: 90, gold: amount * 0.35 }[kind] ??
-          amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4));
-      for (const w of free()) {
-        const spots = place.spots
-          .filter((p) => !p.left && !placeProblem(w, p))
-          .map((p) => {
-            const plan = postPlan(p, [...p.crew.map(workerById), w]);
-            const rules = postRules(p);
-            if (rules.need > p.crew.length + 1 && free().length < rules.need - p.crew.length) return [0, p];
-            return [(plan.gains.reduce((sum, g) => sum + value(g), 0) * (1 - plan.risk)) / (plan.rows + rules.energy), p];
-          })
-          .sort((x, y) => y[0] - x[0]);
-        if (spots.length && spots[0][0] > 0) placeWorker(w.id, spots[0][1].key);
-        else if (w.energy < 3) startWork('lodge', 'rest', w.id);
-      }
+      villageBot(WANT, classData.color === 'W' ? 'R' : classData.color);
     };
     runCamp();
     if (o.bossOnly) node = mapData.nodes.at(-1);
@@ -787,6 +745,8 @@ async function play(seed, cls, o) {
       win,
       earned: hero.shards - sh0,
       campGems: campGems() - gems0,
+      hall: buildingLevel('hall'),
+      stored: Math.floor(store().shards),
       lvl: player.level,
       gold: goldIn,
       acts,
@@ -835,7 +795,7 @@ module.exports = async (seed, cls, o) => {
     if (!s.includes(a)) throw Error('patch ' + a);
     s = s.replace(a, b);
   }
-  return vm.runInNewContext(`(async(seed,cls,o)=>{${s}\nreturn (${play})(seed,cls,o);})`, ctxOf())(
+  return vm.runInNewContext(`(async(seed,cls,o)=>{${s}\n${villageBot}\nconst WANT=${JSON.stringify(WANT)};\nreturn (${play})(seed,cls,o);})`, ctxOf())(
     seed,
     cls,
     o,

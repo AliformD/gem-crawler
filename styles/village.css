@@ -1,16 +1,27 @@
 /* The painted village. The ground is made by tools/paint_village.py, the rest is cut by tools/village_sheets.py. */
-.board-art{position:absolute;inset:0;overflow:hidden;background-size:100% 100%}
+.board-art{position:absolute;inset:0;overflow:hidden}
 .board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
 .lands{position:absolute;inset:0}
 .lot.empty{opacity:.85}
-#camp-board[data-region=far] .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+#camp-board:is([data-region=far],[data-region=peaks]) .lands{filter:saturate(.72) hue-rotate(12deg) brightness(.9)}
+.ground{position:absolute;inset:0;background-size:100% 100%}
 .ground-wide-land{background-image:url(village/ground-wide-land.webp)}
 .ground-wide-far{background-image:url(village/ground-wide-far.webp)}
+.ground-wide-river{background-image:url(village/ground-wide-land.webp);scale:-1 1}
+.ground-wide-peaks{background-image:url(village/ground-wide-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
+.ground-wide-lost{background-image:url(village/ground-wide-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
 .ground-wide-village{background-image:url(village/ground-wide-village.webp)}
+.ground-wide-hillside{background-image:url(village/ground-wide-village.webp);scale:-1 1}
+.ground-wide-square{background-image:url(village/ground-wide-village.webp);filter:saturate(.75) sepia(.18)}
 .ground-tall-land{background-image:url(village/ground-tall-land.webp)}
 .ground-tall-far{background-image:url(village/ground-tall-far.webp)}
+.ground-tall-river{background-image:url(village/ground-tall-land.webp);scale:-1 1}
+.ground-tall-peaks{background-image:url(village/ground-tall-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
+.ground-tall-lost{background-image:url(village/ground-tall-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
 .ground-tall-village{background-image:url(village/ground-tall-village.webp)}
+.ground-tall-hillside{background-image:url(village/ground-tall-village.webp);scale:-1 1}
+.ground-tall-square{background-image:url(village/ground-tall-village.webp);filter:saturate(.75) sepia(.18)}
 .paint-hall-1{background-image:url(village/hall-1.webp)}
 .paint-hall-2{background-image:url(village/hall-2.webp)}
 .paint-hall-3{background-image:url(village/hall-3.webp)}
@@ -78,6 +89,15 @@
 .sale .goods{width:26px;height:26px;margin:-3px 0}
 .order-art .goods{width:44px;height:44px}
 
+/* The parts of the land and of the village */
+#camp-regions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:8px}
+#camp-regions:empty{display:none}
+#camp-menu #camp-regions button{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:15px;font:700 .84rem system-ui;color:#c3cdee;background:#0f1530e8;border:1px solid #4c5680}
+#camp-menu #camp-regions button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:#3a2c55}
+#camp-menu #camp-regions button:disabled{opacity:.75;color:#98a2c8}
+#camp-regions b{min-width:18px;padding:0 5px;border-radius:9px;font-size:.76rem;line-height:18px;text-align:center;color:#1d1530;background:#ffd98c}
+#camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:13px;height:13px}
+
 /* The screen around the board */
 #camp-menu{
   background:linear-gradient(#070a1c66,#070a1c22 22%,#070a1c22 80%,#070a1c66),url(village/backdrop.webp) center top/cover;
@@ -93,7 +113,6 @@
 #camp-menu .camp-tabs button[hidden]{display:none}
 .camp-tabs button::before{content:'';width:38px;height:38px;border-radius:9px;border:1px solid #0008;background:#1c2a24 center/cover}
 .camp-tabs [data-view=land]::before{background-image:url(village/forest-1.webp);background-color:#33452a;background-size:112%;background-position:45% 45%;filter:brightness(1.35)}
-.camp-tabs [data-view=far]::before{background-image:url(village/ruins-1.webp);background-color:#274048;background-size:210%;background-position:78% 38%}
 .camp-tabs [data-view=village]::before{background-image:url(village/hall-3.webp);background-color:#33452a;background-size:125%;background-position:50% 62%}
 #camp-menu .camp-tabs button:hover{color:#fff1d0;border-color:#a88a57}
 #camp-menu .camp-tabs button[aria-selected=true]{color:#ffe9b8;border-color:#f0c36c;background:linear-gradient(#4b3a5e,#2a2145);box-shadow:0 0 14px #f0b04a55,inset 0 0 12px #f0b04a33}
@@ -151,12 +170,12 @@
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;justify-content:space-around}#camp-close{margin-left:auto}
 }
 @media(max-width:700px){
+  #camp-regions{gap:4px;padding-bottom:5px}#camp-menu #camp-regions button{padding:3px 8px;font-size:.74rem}#camp-regions small{display:none}
   #camp-menu{border:0;background-position:center,52% top;background-size:auto,auto 100%}
   .camp-head{flex-wrap:wrap;padding:7px}
   .camp-tabs{gap:5px;min-width:0}#camp-menu #camp-close{padding:8px 10px;font-size:.84rem}
   #camp-menu .camp-tabs button{justify-content:center;gap:5px;padding:4px 3px;min-width:0;font-size:.8rem}
   .camp-tabs button::before{width:24px;height:24px;flex:none}
-  .camp-tabs:not(:has([hidden])) button::before{display:none}   /* three tabs only fit without pictures */
   #camp-stock{display:grid;grid-template-columns:repeat(10,1fr);gap:0;padding:0;font-size:.82rem}
   #camp-stock span{flex-direction:column;gap:0;padding:0}
   #camp-stock span:nth-child(6){margin-left:0}

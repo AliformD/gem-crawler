@@ -9,14 +9,14 @@ URL = 'http://127.0.0.1:8765/'
 SETUP = '''startGame('warlord');
 const c = camp();
 hire(c, {name: 'Mora', skills: {scouting: 2}});
-c.lands = LANDS.slice();
+c.lands = REGIONS.flatMap(region => region.lands);
 c.spots = [
   {key: 'a', type: 'forest', slot: 0, pay: [{kind: 'wood', amount: 4}], stay: 9, crew: [], left: 0},
   {key: 'b', type: 'vault', slot: 7, pay: [{kind: 'ink', amount: 1}], stay: 9, crew: [], left: 0},
   {key: 'c', type: 'lake', slot: 4, pay: [{kind: 'food', amount: 5}], stay: 9, crew: [], left: 0},
   {key: 'd', type: 'quarry', slot: 2, pay: [{kind: 'stone', amount: 5}], stay: 9, crew: [], left: 0},
 ];
-c.wood = 20; c.stone = 9; c.food = 9;
+c.known = spotCount(c); c.wood = 32; c.stone = 9; c.food = 9;
 showMapScreen();'''
 
 
@@ -80,16 +80,14 @@ with sync_playwright() as pw:
         drag(page, worker(1), spot('b'))
         assert crew(page, 'b') == []
 
-        # The wood spot stays open while a group is out gathering.
-        page.evaluate("placeWorker(1, camp().spots.find(s => s.steady && s.type === 'quarry').key); campStep(); renderCamp()")
-        quarry = page.locator('#camp-spots [data-post]', has=page.locator('.out'))
-        assert quarry.count() == 1 and quarry.locator('.seat').count() == 2
-        page.evaluate("campStep(); workerById(1).energy = 7; workerById(1).hurt = 0; renderCamp()")
+        # A bigger group brings more and is back sooner.
+        one, two = page.evaluate("[[1], [1, 2]].map(ids => postPlan(postByKey('a'), ids.map(workerById)))")
+        assert two['rows'] < one['rows'] and two['gains'][0]['amount'] > one['gains'][0]['amount'] * 1.7
 
         # A fight shows the enemy, its danger and the chance of a reward.
         page.evaluate("camp().spots = camp().spots.filter(s => s.key !== 'c' && s.slot !== 4); camp().spots.push({key: 'c', type: 'rare_foe', foe: 'fish', slot: 4, pay: [{kind: 'gold', amount: 18}, {kind: 'loot', amount: 1, chance: .5}], stay: 2, crew: [], left: 0}); workerById(2).skills.fighting = 1; renderCamp()")
         assert spot('c').locator('.foe-face').count() == 1 and spot('c').locator('.soon').count() == 1
-        assert '50%' in spot('c').locator('.danger').inner_text()
+        assert '55%' in spot('c').locator('.danger').inner_text()
 
         # Tapping works too.
         page.locator('[data-choose="2"]').click()
@@ -104,8 +102,30 @@ with sync_playwright() as pw:
         page.locator('#camp-info [data-build="farm"]').click()
         assert page.evaluate("camp().sites.farm.order") == 'build'
         assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
-        page.evaluate('campNews = [...campStep(), ...campStep()]; renderCamp()')
+
+        # The plan stays readable while the work goes on, for a new building and a better one.
+        def site_card(key, *parts):
+            if not page.locator('#camp-info .now').count():
+                spot(key).click()
+            text = page.locator('#camp-info').inner_text()
+            for part in ('Under construction', 'Mora' if key == 'lodge' else page.evaluate('workerById(1).name'), *parts):
+                assert part in text, (part, text)
+            assert page.locator('#camp-info .price.short').count() == 0
+            shot(page, width, f'under-construction-{key}')
+        page.evaluate("camp().wood = 0; renderCamp()")
+        farm = page.evaluate('BUILDINGS.farm.levels[0].text')
+        site_card('farm', farm, '2 rows left', 'Paid')
+        page.evaluate('campNews = campStep(); renderCamp()')
+        site_card('farm', farm, '1 row left', 'Paid')
+        page.evaluate('campNews = campStep(); renderCamp()')
         assert page.evaluate("buildingLevel('farm')") == 1
+        page.locator('#camp-info [data-close]').click()
+        page.evaluate('''window.kept = JSON.stringify(profile.camp);
+          Object.assign(camp(), {wood: 80, stone: 50, hides: 10}); camp().built.lodge = 1; camp().plots.lodge = 'yard';
+          camp().spots = camp().spots.filter(s => !s.crew.includes(2)); workerById(2).energy = 7; workerById(2).hurt = 0; startBuilding('lodge', 2); campStep(); renderCamp()''')
+        site_card('lodge', *page.evaluate('BUILDINGS.lodge.levels.slice(0, 2).map(level => level.text)'), '2 rows left', 'Improve', 'Paid')
+        page.locator('#camp-info [data-close]').click()
+        page.evaluate('profile.camp = JSON.parse(kept); renderCamp()')
         assert page.locator('#camp-news').inner_text()
         assert spot('farm').locator('.chip').inner_text().strip() == '+1'
 
@@ -127,6 +147,23 @@ with sync_playwright() as pw:
         move()
         page.keyboard.press('Escape')
         assert page.evaluate('campMoving') is None and page.locator('#camp-menu').is_visible()
+
+        # A bigger hall opens more of the land and of the village, each with its own tab.
+        assert page.locator('#camp-regions button').count() == 0
+        page.evaluate("window.kept = JSON.stringify(profile.camp); camp().built.hall = 3; camp(); renderCamp()")
+        assert page.locator('#camp-regions [role=tab]').count() == 3
+        move()
+        page.locator('#camp-regions [data-view=hillside]').click()
+        spot('plot:hillside-market').click()
+        assert page.evaluate('camp().plots.farm') == 'hillside-market' and spot('farm').is_visible()
+        shot(page, width, 'hillside')
+        page.locator('.camp-tabs [data-view=land]').click()
+        assert page.locator('#camp-regions [role=tab]').count() == 4 and page.locator('#camp-regions button:disabled').count() == 1
+        page.locator('#camp-regions [data-view=peaks]').click()
+        assert page.locator('#camp-spots .spot').count() == page.evaluate("camp().spots.filter(s => regionAt(s.slot).id === 'peaks').length")
+        shot(page, width, 'peaks')
+        page.evaluate("profile.camp = JSON.parse(kept); renderCamp()")
+        assert page.evaluate('campView') == 'land'
 
         # What was set up survives a reload.
         page.evaluate('saveRun()')
