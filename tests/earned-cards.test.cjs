@@ -165,7 +165,7 @@ test('a color that was just cleared makes its card better, until the next move',
   assert.equal(run("justCleared('R')||justCleared('G')"),false);
   assert.equal(run("justCleared('N')"),true);
   await run("playCard(deal1('snap_freeze'))");
-  assert.equal(run('enemy.delayed'),true);
+  assert.equal(run('enemy.delayed'),1);
 });
 
 test('held cards grow each turn, stop at four, and start over once played',async()=>{

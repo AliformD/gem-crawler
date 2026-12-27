@@ -1,3 +1,12 @@
+# Hero card ranks worth the ink
+
+- The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.
+- Every rank is a big step. Attacks go from about 13 to 40, 90 and 170 damage. Healing and shields about double each time.
+- Each combo point makes a hero card 15%, 20%, 25% or 30% stronger, by rank (was always 15%). Other cards stay at 15%.
+- Shield Bash deals 10, 40, 100 or 190 damage plus your whole shield. The limit is gone.
+- Cards without damage grow too: more gems recolored or turned wild, longer delays, cheaper costs. Frost Ward also weakens the enemy from rank 3, and Shuffle Up turns gems wild from rank 2.
+- Other cards still take 1 ink for each rank.
+
 # Sentinel, Wildcard and Merchant
 
 - Sentinel: every stone broken hurts the enemy and heals the Sentinel, however it breaks. It is 4 damage and 2 health in the top row and 12 times that at the bottom. In the dragon's fight the Sentinel gets more stones.

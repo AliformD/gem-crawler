@@ -5,6 +5,8 @@
 //   combo rules of the hero, and also uses "tricks". It is slower, and closest to a person who knows the hero.
 //   "tricks":true lets the bot use Recolor, Inject and Extended Swap, and value each hero's own color. Older tables in docs/simulation.md did not.
 //   "audit":true adds where damage, health and shield came from in every fight.
+//   "ranks":3 starts the hero's own four cards at that rank. "byCard":true splits the audit by card.
+//   "heroInk":true spends Arcane Ink on the hero's own cards first.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -73,6 +75,7 @@ async function play(seed, cls, o) {
   if (o.earned) profile.career = { stats: {}, done: allAchievements().map((item) => item.id) };
   const hero = loadMeta(cls);
   Object.assign(hero.upg, o.upg || {});
+  if (o.ranks) hero.ranks = Object.fromEntries(Object.keys(CARDS).filter((id) => CARDS[id].hero === cls).map((id) => [id, o.ranks]));
   if (o.world) hero.bestWorld = o.best ?? o.world - 1;
   const smart = o.policy !== 'largest';
   const planner = o.policy === 'planner';
@@ -119,7 +122,7 @@ async function play(seed, cls, o) {
     };
     const play1 = playCard;
     playCard = async (...args) => {
-      source = 'cards';
+      source = o.byCard ? args[0].id : 'cards';
       await play1(...args);
       source = 'other';
     };
@@ -420,9 +423,8 @@ async function play(seed, cls, o) {
       const d =
         {
           daggers: 2 * v,
-          shield_bash: Math.min(v, 10 + pShield),
-          lucky_shot: (v + 5) / 2,
-          smite: v + 4,
+          lucky_shot: (v + luckyLow(v)) / 2,
+          smite: v + byRank(card, SMITE_HEAL),
         }[card.id] ?? v;
       if (CARDS[card.id].earn) {
         // The text always shows what an attack would deal right now.
@@ -431,19 +433,19 @@ async function play(seed, cls, o) {
       } else x =
         card.id === 'finisher'
           ? finisherDamage(v)
-          : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0));
+          : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0), card) + (card.id === 'shield_bash' ? pShield : 0);
       if (x >= enemy.hp + enemy.eShield) return 99;
       if (card.id === 'finisher' && x < 40) return 0;
     } else if (i.kind === 'heal')
-      x = card.id === 'purify' ? 5 : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v)) * (low ? 1.5 : 0.7);
-    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? boosted(v) * 1.15 : 0;
+      x = card.id === 'purify' ? 5 : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
+    else if (i.kind === 'guard') x = due && pShield < enemy.atk ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
         {
           regrowth: Math.min(miss, v * 4),
           battle_trance: v * 0.8,
           // Worth most right before a big red match.
-          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
+          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v, card) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
           mana_spring: v * 3,
           stone_skin: v,
           hex: due ? enemy.atk * 0.4 * v : 0,
@@ -464,15 +466,15 @@ async function play(seed, cls, o) {
       x = CARDS[card.id].aim
         ? { lodestone: 9 * (v + 1), magnet_pull: 18, turntable: 24, stir: 12, dust_devil: 12, light_fuse: 12 + v }[card.id]
         : /shuffle/.test(card.id)
-        ? 0
+        ? 7 * v
         : /pickaxe|living_stone/.test(card.id)
           ? 8
           : v * (/^wild/.test(card.id) ? 7 : 4);
     else
       x =
         {
-          time_slip: due ? enemy.atk * 0.5 : 0,
-          bribe: due ? enemy.atk * 0.5 - 6 : 0,
+          time_slip: due ? enemy.atk * 0.5 * v : 0,
+          bribe: due ? enemy.atk * 0.5 * v - 6 : 0,
           double_down: combo >= 2 ? 14 * v : 0,
           focus: 9,
           quick_draw: 14,
@@ -482,9 +484,9 @@ async function play(seed, cls, o) {
         }[card.id] || 0;
     if (card.id === 'golden_streak') {
       const before = comboBonus();
-      combo += streak(v);
+      combo += streak(v, card);
       x = (comboBonus() - before) * (30 + 4 * metaAtk);
-      combo -= streak(v);
+      combo -= streak(v, card);
     }
     return x / (cost + 2) - ((i.gold || 0) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
   }
@@ -618,9 +620,12 @@ async function play(seed, cls, o) {
         if (k === 2) {
           {
             const up = [...classCards, ...deck]
-              .filter((x) => x.rank < MAX_RANK && inkPrice(x) <= holding('ink'))
-              .sort((x, y) => inkPrice(x) - inkPrice(y) || !!CARDS[y.id].hero - !!CARDS[x.id].hero);
-            if (up.length) raiseRank(up[0]);
+              .filter((x) => x.rank < MAX_RANK)
+              .sort((x, y) => (o.heroInk ? !!CARDS[y.id].hero - !!CARDS[x.id].hero : 0) || inkLeft(x) - inkLeft(y) || !!CARDS[y.id].hero - !!CARDS[x.id].hero);
+            while (up.length && holding('ink')) {
+              if (addInk(up[0])) break;
+              up.shift();
+            }
           }
         } else {
           player.gold -= c[k].cost || 0;
@@ -785,6 +790,7 @@ async function play(seed, cls, o) {
       maxCombo,
       tal: [...skillsTaken],
       cards: deck.length,
+      ranks: classCards.map((card) => card.rank).join(''),
       relics: relics.length,
       hp: Math.round((player.hp / player.maxHp) * 100),
       fights: o.fights ? fights : undefined,

@@ -1,5 +1,23 @@
 # Seeded combat study
 
+## Hero card ranks
+
+All four hero cards at one rank, policy `planner`, 40 runs for each number at new ranks 3 and 4 and 20 at the others. Each can be off by 10 to 20 points. "Old 4" is rank 4 before the change. Damage is what the hero's own damage cards dealt in one boss fight, out of the boss's full health.
+
+World 3, 3,000 shards, boss health 7,733:
+
+| Hero | Damage at rank 1 | Old 4 | New 2 | New 3 | New 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Warlord | 78 | 174 | 397 | 597 | 1,129 |
+| Sentinel | 72 | 75 | 424 | 841 | 1,785 |
+| Arcanist | 145 | 332 | 287 | 464 | 986 |
+| Wildcard | 70 | 75 | 319 | 810 | 1,014 |
+| Templar | 101 | 173 | 315 | 578 | 1,266 |
+
+The Merchant has no damage card. Runs won over all six heroes went from 69% at rank 1 to 81%, 84% and 91% at ranks 2, 3 and 4 (80% at the old rank 4). The Warlord at rank 4 was measured with Blood Price at 160 in half of the runs, and it is 135 now (rank 3: 85, now 75).
+
+Whole campaigns, 24 heroes, policy `smart` with `"heroInk":true`: half had beaten boss 1 by run 3 (4 before), boss 2 by run 7 (8) and boss 3 by run 12 (13). After 30 runs a hero had bought 7.2 of the 12 ranks (8.0 before). No bot had a rank 4 card by then, because these bots spread their ink. 15 ink takes one card to rank 4.
+
 ## Sentinel, Wildcard and Merchant, with a bot that plans
 
 The older bots played these three heroes badly. The policy `planner` plays each move out on a copy of the board with the hero's real rules before it chooses. Numbers from it do not compare with the older tables below. "Now" is with the changes to the three heroes.
