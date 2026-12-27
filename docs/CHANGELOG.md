@@ -1,3 +1,16 @@
+# Fair village work
+
+- Every place pays by one rule: a fair wage for each worker and row. More hands bring more each, rare places pay better, and only rare places give two goods. The Great Hunt is now rare. See `docs/village.md`.
+- Places wait 12 to 20 rows and stay between runs. Their number follows the size of the crew. Gold clears one that is not wanted.
+- Every region is good for something. The Homelands are the safest and best for food.
+- Jobs cost food for each worker, except gathering food. The Hearth Inn has open beds, 3 at first and 2 more per level up to 11, and guests eat nothing. Work inside a building goes on while it is improved.
+- Workers can stay at a farm, yard or pasture and add to what it makes.
+- Levels go to 10, take many more jobs and add 10% each. The wilds teach much more than the village. Skills need levels: one more at levels 3, 5 and 7. The Training Yard can make a worker forget one.
+- The Great Hall goes to level 10, with 5 more workers each time. Bigger halls allow a second or third farm, and a second Lumber Yard, Stonecutter, Pasture and Hearth Inn. A worker at the hall can look for a new one.
+- Plots, later building levels, gear and cards cost gold.
+- A small village only meets regular enemies. An enemy in the wilds can leave the blueprint of its own card.
+- Old villages open: the hall moves up so that no land closes, and groups on the road come home.
+
 # Painted art for the bigger village
 
 - Every new building and all six hero homes have their own painted pictures, three sizes for most. The Farm, the Jeweler, the Great Hall and the Smithy got a bigger look.
