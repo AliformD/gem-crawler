@@ -1,3 +1,11 @@
+# Trade with neighboring villages
+
+- The Market opens trade with Millbrook. Stonehollow, Fernwick, Saltmere and Emberfall follow at Great Hall 3, 5, 7 and 9.
+- Every neighbor has its own stock of goods and small gems. What they have plenty of is cheap, what they lack is dear, and every piece traded moves the price. Stocks drift, and now and then a village has far too much or too little of something for 6 to 10 steps.
+- One deal can hold any mix of goods to give and to get. Gold fills the gap.
+- Buying costs about 1.25 times what a good is worth and selling brings about three quarters. Bargains come and go. Trading the same goods back always loses.
+- `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 1 gold per step with all five neighbors open.
+
 # Painted art for the bigger village
 
 - Every new building and all six hero homes have their own painted pictures, three sizes for most. The Farm, the Jeweler, the Great Hall and the Smithy got a bigger look.
