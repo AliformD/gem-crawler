@@ -2,12 +2,13 @@
 // ═══════════════════════════════════════════════════════
 //  SHARD UPGRADES ON SCREEN
 // ═══════════════════════════════════════════════════════
-// The hero stands in the middle with three upgrade gems on each side. What the
-// upgrades do and cost lives in state.js.
+// The hero stands in the middle with three upgrade gems on each side. The top one on
+// each side is the hero's own. What the upgrades do and cost lives in upgrades.js.
 const upgradesOverlay=document.getElementById('meta-overlay');
 const HERO_RANKS=[[3000,'Master'],[1000,'Veteran'],[300,'Adept'],[0,'Novice']];
 // Where each gem stands in styles/upgrade-gems.webp.
-const UPGRADE_STONES={hp:0,atk:1,xp:2,gold:3,mana:4,lvlhp:5};
+const UPGRADE_STONES={atk:1,xp:2,gold:3,mana:4};
+const HERO_STONES={R:1,G:0,B:4,Y:3,P:2,W:5};
 
 function heroTabHtml(id,chosen){
   const open=isHeroUnlocked(id),{name,color}=CLASSES[id];
@@ -23,12 +24,14 @@ function heroPanelHtml(key,hero){
   const from=HERO_RANKS[rank][0];
   const full=next?(hero.lifetimeXP-from)/(next[0]-from)*100:100;
   const waiting=Math.floor(store().shards);
-  const spent=upgradeSpend(hero);
+  const spent=upgradeSpend(key,hero);
   return `<div class="up-face" data-cave="${key}">${art(key)}</div>
     <h2>${name}</h2>
     <p class="up-rank"><b>${HERO_RANKS[rank][1]}</b>${hero.bestWorld?` · World ${hero.bestWorld} cleared`:''}</p>
     <div class="up-xp"><i style="width:${full}%"></i><span>${xp}${next?` / ${next[0]}`:''} career XP</span></div>
     <p class="up-purse">${art('shards')}<strong id="meta-shards-disp">${hero.shards}</strong><span>shards</span></p>
+    ${hero.refund?`<p class="up-refund">Vitality and Fortitude have changed. You got ${hero.refund} shards back.</p>`:''}
+    <p class="up-health">Each level also adds <b>${TOUGHER_BODY} health</b></p>
     <div class="up-actions">
       ${waiting?`<button type="button" class="hero-claim" data-do="send" ${profile.run?'disabled':''}>${profile.run
         ?`${art('lock')} ${waiting} shards in storage. Locked until your run ends`:`Send ${waiting} shards from storage`}</button>`:''}
@@ -38,14 +41,16 @@ function heroPanelHtml(key,hero){
     </div>`;
 }
 
-function upgradeHtml(upgrade,hero){
+function upgradeHtml(upgrade,hero,key){
   const level=hero.upg[upgrade.id]||0;
   const cost=upgradeCost(upgrade,level);
-  const total=upgrade.desc.replace(/\d+.*/,amount=>parseInt(amount)*level);
-  return `<button type="button" class="hero-upgrade${level?' lit':''}" data-upgrade="${upgrade.id}" ${hero.shards<cost?'disabled':''}
+  const stone=UPGRADE_STONES[upgrade.id]??HERO_STONES[CLASSES[key].color];
+  // Some start with a little before the first level.
+  const now=level||upgrade.base?`Now ${upgrade.total(level)}`:'';
+  return `<button type="button" class="hero-upgrade${level?' lit':''}${upgrade.unique?' own':''}" data-upgrade="${upgrade.id}" ${hero.shards<cost?'disabled':''}
     aria-label="${upgrade.name}, level ${level}. ${upgrade.desc}. Costs ${cost} shards">
-    <span class="up-gem" style="--stone:${UPGRADE_STONES[upgrade.id]}"><i>${itemArt(upgrade)}</i><b>${level}</b></span>
-    <span class="up-text"><strong>${upgrade.name}</strong><span>${upgrade.desc}</span>${level?`<small>Now ${total}</small>`:''}</span>
+    <span class="up-gem" style="--stone:${stone}"><i>${itemArt(upgrade)}</i><b>${level}</b></span>
+    <span class="up-text"><strong>${upgrade.name}</strong><span>${upgrade.desc}</span><small>${now?now+' → ':'Next: '}<b>${upgrade.total(level+1)}</b></small></span>
     <span class="up-price">${art('shards')}${cost}</span></button>`;
 }
 
@@ -57,7 +62,7 @@ function showMetaScreen(key=classKey){
   upgradesOverlay.dataset.cave=key;
   upgradesOverlay.dataset.c=CLASSES[key].color;
   document.getElementById('up-heroes').innerHTML=Object.keys(CLASSES).map(id=>heroTabHtml(id,key)).join('');
-  grid.innerHTML=`<section class="up-hero">${heroPanelHtml(key,hero)}</section>${META_UPGRADES.map(item=>upgradeHtml(item,hero)).join('')}`;
+  grid.innerHTML=`<section class="up-hero">${heroPanelHtml(key,hero)}</section>${upgradesFor(key).map(item=>upgradeHtml(item,hero,key)).join('')}`;
   grid.scrollTop=wasOpen?scrolled:0;
   updateClassCards();
   upgradesOverlay.style.display='flex';
@@ -77,7 +82,7 @@ const UPGRADE_ACTIONS={
   },
   async reset(key){
     const {name}=CLASSES[key];
-    if(!await ask(`Reset all ${name} upgrades and refund ${upgradeSpend(loadMeta(key))} shards to ${name}?`,'Reset'))return false;
+    if(!await ask(`Reset all ${name} upgrades and refund ${upgradeSpend(key,loadMeta(key))} shards to ${name}?`,'Reset'))return false;
     refundUpgrades(key);
   }
 };

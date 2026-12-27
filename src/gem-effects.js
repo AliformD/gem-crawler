@@ -33,7 +33,7 @@ const STONE_HIT=4,STONE_HEAL=2;   // for each row
 const isStone=([r,c])=>board[r]?.[c]==='S';
 function stonesBroken(stones){
   if(classKey!=='sentinel'||!stones.length)return;
-  const depth=stones.reduce((sum,[r])=>sum+r+1,0);
+  const depth=stones.reduce((sum,[r])=>sum+r+1,0)*(homeHas('bs_quarry')?1+QUARRY:1);
   const damage=boosted(depth*STONE_HIT),healing=boosted(depth*STONE_HEAL);
   const spare=Math.max(0,player.hp+healing-player.maxHp);
   dealEnemyDmg(damage);
@@ -83,7 +83,7 @@ function applyRedGems(tally, dmgMult){
   const gems=worthOf(tally,'R');
   dmgMult*=gemBoost('R');
   if(tally.R>=4 && relics.some(r=>r.id==='cascade'))dmgMult*=1.5;
-  let dmg = gems * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk);
+  let dmg = gems * ((skillsTaken.has('w_dmg1') ? 8 : 6) + metaAtk + titanDamage());
   if(relics.some(r=>r.id==='power')) dmg += gems * 2;
   dmg += gems * (lasting.war_banner?.value||0);
   if(skillsTaken.has('duelist')&&tally.R===3)dmg+=12;
@@ -94,11 +94,15 @@ function applyRedGems(tally, dmgMult){
     const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
     frenzyCount++;
     if(frenzyCount % threshold === 0){ frenzyReady = true; addLog('😤 Frenzy charged!','sys'); }
-    if(frenzyReady){ dmg *= 3; frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
+    if(frenzyReady){ dmg *= 3*(1+homeValue('wl_ready')/100); frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
     if(skillsTaken.has('w_berserker') && player.hp / player.maxHp < 0.4) dmg = Math.floor(dmg * 1.5);
   }
   if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 1.5;
+  if(homeHas('wl_finish')&&enemy.hp<enemy.maxHp*FINAL_BLOW.below)dmg*=1+FINAL_BLOW.more;
   dmg = Math.round(dmg * dmgMult);
+  const drink=gems*(perk('vampirism')*LEECH+(lasting.blood_feast?.value||0));
+  if(drink){talentHeal(drink);addLog(`🧛 ${tally.R} red gems → +${drink} HP`,'heal');}
+  if(homeHas('wl_thirst')&&tally.R>=5)talentHeal(Math.round(player.maxHp*THIRST));
   if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
   if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)talentHeal(10);
   const before=enemy.hp+enemy.eShield;
@@ -133,7 +137,8 @@ function applyBlueGems(tally, dmgMult=1){
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = Math.round((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) * gems * dmgMult);
+    const bd = Math.round(((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) + perk('zeal')) * gems * dmgMult * avenge());
+    if(homeHas('ch_armor')&&tally.B>=4)talentShield(SHINING);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
   if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(8); addLog('🌩️ Thunderstrike! +8 dmg','atk'); }
@@ -141,15 +146,16 @@ function applyBlueGems(tally, dmgMult=1){
   score += manaGain * 5;
 }
 
-function applyGreenGems(tally){
+function applyGreenGems(tally, mult=1){
   if(!tally.G) return;
   const gems=worthOf(tally,'G');
   if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*gems*gemBoost('G'));
+  if(homeHas('ch_fire'))dealEnemyDmg(Math.round(HOLY_FIRE*gems*mult*gemBoost('G')));
   if(skillsTaken.has('s_fortress'))talentShield(6);
   let heal = gems * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   if(classKey === 'sentinel'){
-    const overflow = Math.max(0, player.hp + heal - player.maxHp);
+    const overflow = Math.round(Math.max(0, player.hp + heal - player.maxHp) * (homeHas('bs_roots') ? 1+DEEP_ROOTS : 1));
     if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
   }
   const before=player.hp;
@@ -169,7 +175,7 @@ function applyYellowGems(tally, mult){
     + (skillsTaken.has('m_goldbonus') ? gems * 2 : 0)
     + gems * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
-    dealEnemyDmg(Math.round(gems * MERCHANT_HIT * mult * gemBoost('Y')));
+    dealEnemyDmg(Math.round(gems * (MERCHANT_HIT + goldenEdge()) * mult * gemBoost('Y')));
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
@@ -181,6 +187,7 @@ function applyYellowGems(tally, mult){
       if(newD > 0){ goldDelays += newD; if(delayEnemy())addLog('💰 Bribery! The enemy waits 1 more turn.','gold'); }
     }
   }
+  if(perk('gilded'))talentShield(gems*perk('gilded'));
   gold *= gemBoost('Y');
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
   if(tally.Y>=4&&skillsTaken.has('mint'))gold+=5;
@@ -200,9 +207,10 @@ function applyPurpleGems(tally, dmgMult){
   dmgMult*=gemBoost('P');
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
+  if(tally.P>=5&&homeHas('st_sight'))drawCards(1);
   if(skillsTaken.has('a_flux'))talentMana(4);
   if(classKey === 'arcanist'){
-    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * dmgMult);
+    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * cardPower() * dmgMult);
     dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
   }
   player.xp += xp;
@@ -226,6 +234,7 @@ function applyWhiteGems(tally, rowBreak){
 function applyWildGems(tally){
   if(!tally.W) return;
   if(skillsTaken.has('wc_fortune'))player.gold+=2*tally.W;
+  if(homeHas('hc_fury'))dealEnemyDmg(Math.round(WILD_FURY*tally.W*comboBonus()));
   if(skillsTaken.has('wc_bluff'))talentShield(3*tally.W);
   if(skillsTaken.has('wc_jackpot')&&tally.W>=2)dealEnemyDmg(35);
   if(relics.some(r=>r.id==='volatile')){ dealEnemyDmg(tally.W * 7); addLog(`💥 Volatile: ${tally.W * 7} dmg`,'atk'); }

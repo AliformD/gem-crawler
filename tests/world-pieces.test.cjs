@@ -16,7 +16,7 @@ function fight(foe='{}'){
   const noop=()=>{};
   const element=()=>({style:{setProperty:noop},dataset:{},children:[],classList:{add:noop,remove:noop,toggle:noop},appendChild:noop,append:noop,
     remove:noop,setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null});
-  const context=vm.createContext({QUIET,log:[],
+  const context=vm.createContext({...require('./no-homes.cjs'),QUIET,log:[],
     document:{getElementById:element,createElement:element,body:element(),addEventListener:noop,querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,Date});
   const run=code=>vm.runInContext(code,context);

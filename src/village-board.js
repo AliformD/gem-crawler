@@ -69,7 +69,7 @@ function spotHtml(post,layout){
 }
 // An empty plot is picked as "plot:" and its name.
 const pickedPlot=()=>campPick?.startsWith('plot:')?campPick.slice(5):null;
-const unplaced=()=>Object.keys(BUILDINGS).filter(id=>!camp().plots[id]);
+const unplaced=()=>Object.keys(BUILDINGS).filter(id=>!camp().plots[id]&&(!BUILDINGS[id].hero||isHeroUnlocked(BUILDINGS[id].hero)));
 const canBuild=id=>buildPrice(id)&&!buildProblem(id);
 const growsChip=id=>`<span class="chip">${stockArt(GROWS[id].kind)}+${growsNow(id)}</span>`;
 function plotHtml(plot,layout){
@@ -156,6 +156,7 @@ function lotInfo(id){
   const worker=freeWorker(chosenWorker())?chosenWorker():null;
   let html=`<h3>${art(id)} ${name}</h3>${level?`<p>${levels[level-1].text}</p>`:''}`;
   if(growsNow(id))html+=`<p class="pay">${growsChip(id)} ${goodName(GROWS[id].kind)} every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}</p>`;
+  if(BUILDINGS[id].hero)html+=homeHtml(id);
   if(site){
     const rules=postRules(site),building=site.order==='build',names=site.crew.map(crewId=>workerById(crewId).name).join(' and ');
     const plan=site.plan||postPlan(site,site.crew.map(workerById));
@@ -256,7 +257,7 @@ campBox.onclick=event=>{
   const button=event.target.closest('button');
   if(!button||button.disabled)return;
   hideTip();
-  const {view,choose,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay}=button.dataset;
+  const {view,choose,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay,talent}=button.dataset;
   const worker=chosenWorker();
   let done=true,sound='guard';
   if(view){campView=view;campPick=null;if(!DISTRICTS.some(({id})=>id===view))campMoving=null;campNews=[];sound='click';}
@@ -272,6 +273,7 @@ campBox.onclick=event=>{
     campMoving=null;
   }
   else if(post){campPick=campPick===post?null:post;sound='click';}
+  else if(talent)done=pickHomeTalent(talent);
   else if(back){done=takeBack(Number(back));sound='click';}
   else if(dismiss){
     const leaving=workerById(Number(dismiss));

@@ -32,7 +32,7 @@ const CARD_SALE=[0,7,11,16,30];
 // Attacks, healing and shields all grow with the combo you are holding.
 const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]:CARD_BOOST;
 function cardBoost(card){
-  return 1+comboShare(card)*(Math.min(combo,LONG_COMBO)+Math.max(0,combo-LONG_COMBO)/10);
+  return (1+comboShare(card)*(Math.min(combo,LONG_COMBO)+Math.max(0,combo-LONG_COMBO)/10))*cardPower();
 }
 const boosted=(amount,card)=>Math.round(amount*cardBoost(card));
 const cardDamage=(amount,card)=>Math.round(amount*cardBoost(card)*(6+metaAtk)/6);   // Strength helps cards too
@@ -265,7 +265,7 @@ const isCardOpen=card=>!card.earn&&!card.boss
   ||!daily&&(everythingOpen()||(card.boss?wasDropped(card):careerDone().includes(card.earn)));
 const deckPool=()=>Object.keys(CARDS).filter(id=>{
   const card=CARDS[id];
-  return !card.hero&&!card.from&&!card.craft&&isCardOpen(card);
+  return !card.hero&&!card.from&&!card.craft&&(!card.only||card.only===classKey)&&isCardOpen(card);
 });
 
 let deck=[],classCards=[];              // owned for the whole run
@@ -282,6 +282,7 @@ function cardTurns(card){
 }
 function cardCost(card){
   const {cost:costs,cheaper}=CARDS[card.id];
+  if(isFreeCard())return 0;
   let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
   if(cheaper)cost=Math.max(1,cost-cheaper(card));
   return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-2):cost;
@@ -304,7 +305,7 @@ function comboGrew(before){
 }
 // The Anchor card saves a combo that is about to end.
 function comboSaved(){
-  if(!lasting.anchor)return false;
+  if(!lasting.anchor)return netCatches();
   if(--lasting.anchor.value<=0)retireCard('anchor');
   addLog(`⚓ Anchor keeps your combo at ${combo}.`,'combo');
   return true;
@@ -390,7 +391,7 @@ function startFightCards(){
   cardsPlayedThisTurn=0;
   cardsBought=0;
   groupDrawUsed=false;
-  drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)
+  drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)+(homeHas('hc_hand')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
 }
 // Used cards only come back once the hand and the deck are both empty.
@@ -438,6 +439,8 @@ function startPlayerTurn(){
     else{manaFullTurns=0;tripleReady=false;}
     if(manaFullTurns>=3)tripleReady=true;
   }
+  if(perk('renewal'))talentHeal(perk('renewal')*RENEWAL);
+  warpTime();
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
   if(lasting.mana_spring)talentMana(lasting.mana_spring.value);
   if(lasting.bone_ward)talentShield(lasting.bone_ward.value);
@@ -546,6 +549,7 @@ async function playCard(card,target){
   hand.splice(index,1);
   startAction();
   count('cards');
+  fightCards++;
   enemy.onCard?.(card);
   const used=newCard(card.id,card.rank);
   if(info.kind!=='lasting')discardPile.push(used);
@@ -565,6 +569,7 @@ async function playCard(card,target){
     cardEffect(info.kind,{card:info});
     if(info.kind==='lasting')keepInPlay(used,value);
     await info.play?.(value,card,target);
+    if(info.kind==='attack'&&homeHas('st_fire'))dealEnemyDmg(starfire());
     if(transitioning||enemy.hp<=0)break;
   }
   if(!transitioning)resolving=false;

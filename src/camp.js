@@ -469,7 +469,7 @@ const buildPrice=id=>{
 function finishBuilding(id){
   camp().built[id]=buildingLevel(id)+1;
   count('built');
-  best('bestCamp',Object.keys(camp().built).length);
+  best('bestCamp',Object.keys(camp().built).filter(key=>!BUILDINGS[key].hero).length);
   openPlaces(camp());
 }
 
@@ -735,11 +735,11 @@ function campArrive(){
 // ── WHAT THE RUN GETS ────────────────────────────────
 // A boost adds 1 per gem of its color, just like a permanent upgrade does.
 function applyBoosts(){
-  const upgrade=id=>runUpgrades()[id]||0;
-  metaAtk=upgrade('atk')+(campBoost.R||0);
-  metaMana=upgrade('mana')+(campBoost.B||0);
-  metaGold=upgrade('gold')+(campBoost.Y||0);
-  metaXp=upgrade('xp')+(campBoost.P||0);
+  perks={...runUpgrades()};
+  metaAtk=perk('atk')+(campBoost.R||0);
+  metaMana=perk('mana')+(campBoost.B||0);
+  metaGold=perk('gold')+(campBoost.Y||0);
+  metaXp=perk('xp')+(campBoost.P||0);
   boostHeal=campBoost.G||0;
 }
 const boostPrice=color=>BOOST_PRICE*(storedGear(color)+1);

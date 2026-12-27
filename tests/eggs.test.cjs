@@ -7,7 +7,7 @@ const path=require('node:path');
 function dragonFight(movesLeft,hp){
   const noop=()=>{};
   const pending=[];
-  const ctx=vm.createContext({stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
+  const ctx=vm.createContext({...require('./no-homes.cjs'),stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
     ROWS:3,COLS:3,board:[['R','R','B'],['G','Y','R'],Array.from({length:3},()=>({special:'egg'}))],
     lasting:{},lastClear:{},player:{hp},enemy:{id:'dragon',atk:1},movesLeft,classKey:'warlord',
     transitioning:false,resolving:false,selected:null,baState:{mode:null},

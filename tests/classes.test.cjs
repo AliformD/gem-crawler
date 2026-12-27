@@ -6,7 +6,7 @@ const path=require('node:path');
 
 function game(storage=new Map()){
   const noop=()=>{};
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({...require('./no-homes.cjs'),
     localStorage:{
       removeItem:key=>storage.delete(key),
       getItem:key=>storage.get(key)??null,
@@ -17,7 +17,7 @@ function game(storage=new Map()){
   });
   const run=code=>vm.runInContext(code,ctx);
   run('let world=1');
-  for(const file of ['seed','daily','data','state','run']){
+  for(const file of ['seed','daily','data','upgrades','state','run']){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   }
   return run;
@@ -31,10 +31,10 @@ test('legacy points can be assigned once and exact purchase costs refunded to on
   assert.equal(run('profile.legacy'),total);
   run("unlockHero('sentinel'); claimLegacy('sentinel'); claimLegacy('warlord')");
   assert.equal(run("loadMeta('warlord').shards"),0);
-  run("spendShards('sentinel','hp'); spendShards('sentinel','hp')");
-  assert.equal(run("loadMeta('sentinel').shards"),total-35-52);
+  run("spendShards('sentinel','atk'); spendShards('sentinel','atk')");
+  assert.equal(run("loadMeta('sentinel').shards"),total-45-67);
   run("startGame('sentinel')");
-  assert.equal(run('player.maxHp'),run('CLASSES.sentinel.hp')+10);
+  assert.equal(run('player.maxHp'),run('CLASSES.sentinel.hp+2*TOUGHER_BODY'));
   run("startGame('warlord')");
   assert.equal(run('player.maxHp'),run('CLASSES.warlord.hp'));
   const reload=game(storage);

@@ -10,14 +10,14 @@ function game(saved={}){
   const noop=()=>{};
   const element=()=>({style:{},dataset:{},classList:{contains:()=>false,add:noop,remove:noop},addEventListener:noop,append:noop});
   const elements={};
-  const context=vm.createContext({ART:{},
+  const context=vm.createContext({...require('./no-homes.cjs'),ART:{},
     document:{getElementById:id=>elements[id]??=element(),createElement:element},structuredClone,
     localStorage:{getItem:key=>saved[key]??null,setItem:(key,value)=>{saved[key]=value;}},
     shuffle:items=>items.slice(),pickOne:items=>items[0],addLog:noop,logLines:[],playSound:noop,toast:noop,announceHero:noop,
     art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','aim','boss-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run','enemies'])
+  for(const file of ['seed','daily','data','upgrades','state','map','cards','aim','boss-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run','enemies'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('renderMap=()=>{};showRelics=()=>{}');
   return run;

@@ -92,6 +92,13 @@
 #meta-overlay>button{flex:none;padding:10px 38px;border:1px solid #857255;border-radius:10px;background:linear-gradient(#293554,#171e38);color:#f5e8bf;font-weight:600}
 #meta-overlay>button:hover{border-color:#f3ce83}
 
+/* The hero's own two */
+.own .up-gem{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--tone) 70%,#0000)) drop-shadow(0 6px 7px #000b)}
+.own .up-gem::before{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--tone) 60%,#ffe9a8) 28%,#5a3809 54%,#ffe9a8 76%,var(--tone))}
+.own .up-text strong{color:color-mix(in srgb,var(--tone) 45%,#fff)}
+.up-health{margin:2px 0 0;color:#cfc6e8;font-size:.9rem;text-align:center}.up-health b{color:#ffb3b3}
+.up-refund{max-width:270px;padding:7px 12px;border:1px solid #3f8f6b;border-radius:10px;background:#0b2018e8;color:#b9f5d6;font-size:.9rem}
+
 @media(min-width:901px){
   /* On the left the gems face the hero too. */
   #meta-overlay .hero-upgrade:nth-of-type(odd){--side:270deg;grid-template-columns:1fr 128px;text-align:right;border-radius:14px 70px 70px 14px}
@@ -116,6 +123,8 @@
   .up-purse span{display:none}
   .up-actions{grid-column:1/4;margin-top:5px;display:flex;flex-wrap:wrap}
   #meta-overlay .hero-claim{flex:1 1 170px;width:auto;padding:8px;font-size:.88rem}#meta-overlay .hero-refund{padding:8px 7px;margin-left:auto;font-size:.78rem}
+  .up-health{grid-column:1/4;margin-top:4px}
+  .up-refund{grid-column:1/4;max-width:none;width:100%}
   .up-actions:empty{display:none}
   #meta-overlay .hero-upgrade{align-self:stretch;flex:none;grid-template:auto/70px 1fr auto;gap:12px;padding:6px 12px 9px 8px;border-radius:40px 14px 14px 40px;background:#0a0d20d9}
   .up-gem{grid-row:1;width:70px;height:70px}.up-gem i{inset:4px}.up-gem i .art{width:32px;height:32px}

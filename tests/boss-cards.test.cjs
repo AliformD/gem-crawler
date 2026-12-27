@@ -6,14 +6,14 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-const FILES=['seed','daily','data','map','state','cards','aim','earned-cards','boss-cards','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8',
+const FILES=['seed','daily','data','map','upgrades','state','cards','aim','earned-cards','boss-cards','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8',
   'career','saves','rewards','run','enemies',
   'board-generation','board-input','bombs','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 function game(raw=null){
   const noop=()=>{};
   const element=()=>({style:{},dataset:{},classList:{add:noop,remove:noop,toggle:noop},children:[],append:noop,prepend:noop,appendChild:noop,remove:noop});
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     document:{getElementById:element,createElement:element,querySelectorAll:()=>[],body:element()},
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value;}},setTimeout:noop,clearTimeout:noop,structuredClone,console,ART:{}
   });

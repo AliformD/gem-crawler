@@ -16,7 +16,7 @@ function game(noise){
   const element=()=>({style:{setProperty:noop},dataset:{},children:[],classList:{add:noop,remove:noop,toggle:noop},
     appendChild:noop,append:noop,prepend:noop,remove:noop,replaceChildren:noop,setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null});
   const parts={};
-  const context=vm.createContext({
+  const context=vm.createContext({...require('./no-homes.cjs'),
     document:{getElementById:id=>parts[id]??=element(),createElement:element,body:element(),querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,Date
   });

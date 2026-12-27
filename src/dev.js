@@ -65,7 +65,7 @@ function showDevMenu(){
   const title=document.createElement('h3');
   title.textContent=`${CLASSES[devHero].name} upgrades`;
   list.append(title);
-  for(const upgrade of META_UPGRADES){
+  for(const upgrade of upgradesFor(devHero)){
     const row=document.createElement('div');
     row.className='dev-step';
     const level=hero.upg[upgrade.id]||0;

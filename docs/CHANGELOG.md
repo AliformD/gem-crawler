@@ -11,6 +11,22 @@
 - The village has two more parts, the Hillside and the Old Square, for 29 free plots in all.
 - Villages from older saves keep everything they have. The places that were always open now move on.
 
+# Upgrades and a home for every hero
+
+- Shard upgrades are now different for each hero. Strength, Insight, Attunement and Fortune stay for everyone, with the same prices.
+- Warlord: Vampirism heals for every red gem. Iron Hide takes a share off all damage and starts at 2%.
+- Sentinel: Vitality gives 60 starting health. Fortitude raises the maximum shield by 25, starts fights with 15 more and makes blocked hits hurt the enemy more.
+- Arcanist: Spellpower makes cards and purple gems 20% stronger. Mana Shield blocks hits with mana.
+- Merchant: Polish brings more shiny gems. Gilded Armor turns yellow gems into shield.
+- Wildcard: Wild Blood brings more wild gems. Dumb Luck makes attacks miss.
+- Templar: Zeal adds damage to blue gems. Renewal heals after every enemy turn.
+- The two own upgrades cost 120 shards, and 120 more for each level. Every level of any upgrade also adds 8 health.
+- Older saves: Vitality and Fortitude are paid back in full, to the hero who bought them. The other four keep their levels.
+- Six homes in the village, one for each hero: War Lodge, Bastion, Star Tower, Trading House, House of Cards and Chapel of Light. Each has 3 levels and 5 talents. The first talent grows. At levels 2 and 3 you pick one of two, and can change it.
+- The Chapel of Light can turn 12 blue gems into a rare item.
+- 8 new cards that only one hero can find, such as Titan Slam, which hits for a share of your maximum health.
+- Daily runs give everyone the same levels of the new upgrades. Homes don't count there.
+
 # Hero card ranks worth the ink
 
 - The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.

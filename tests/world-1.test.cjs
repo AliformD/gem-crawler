@@ -11,7 +11,7 @@ function meet(id){
   run('var FAVORITE_LOOT={},RARE_CARDS={},ART={};');
   for(const file of ['worlds','worlds/world-1'])run(readFileSync(join(__dirname,'../src',file+'.js'),'utf8'));
   run(`enemy={...foeById('${id}'),hp:200,maxHp:200,atk:40,turns:1,timer:1,turnsAlive:0,weakenTurns:0};
-    player.hp=player.maxHp=500;pShield=0;hand=[];drawPile=[];discardPile=[];enemy.onStart();`);
+    lessDamage=Math.round;player.hp=player.maxHp=500;pShield=0;hand=[];drawPile=[];discardPile=[];enemy.onStart();`);
   return run;
 }
 

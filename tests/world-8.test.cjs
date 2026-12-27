@@ -15,14 +15,14 @@ function fight(id){
   const noop=()=>{};
   const element=()=>({style:{setProperty:noop},dataset:{},children:[],classList:{add:noop,remove:noop,toggle:noop},appendChild:noop,append:noop,
     remove:noop,setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null});
-  const context=vm.createContext({QUIET,
+  const context=vm.createContext({...require('./no-homes.cjs'),QUIET,
     document:{getElementById:element,createElement:element,body:element(),addEventListener:noop,querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,Date});
   const run=code=>vm.runInContext(code,context);
   for(const file of rules)run(read(file));
   run(`renderAll=renderBoard=renderMap=renderHand=buildBPList=updateUI=updateBPUI=updateShardUI=flashPlayerHit=showShape=floatTxt=watchForStuck=updateComboBadge=
       playSound=cardEffect=restartHint=playClearEffects=matchEffect=shakeGem=checkAchievements=addLog=()=>{};
-    setTurn=()=>{};gameDelay=()=>{};sleep=async()=>{};randGem=()=>'S';
+    setTurn=()=>{};gameDelay=()=>{};sleep=async()=>{};lessDamage=Math.round;randGem=()=>'S';
     startGame('warlord',8);board=structuredClone(QUIET);
     spawnEnemy('basic',0,'${id}');Object.assign(enemy,{hp:1000,maxHp:1000,atk:100,timer:99});
     player.hp=player.maxHp=500;player.mp=player.maxMp=40;pShield=0;movesLeft=3;resolving=transitioning=false;
