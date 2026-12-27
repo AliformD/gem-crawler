@@ -5,7 +5,7 @@
     python tools/village_new_sheets.py guide out.png           # the clearing to attach for the grounds
     python tools/village_new_sheets.py cut homes-1 sheet.png   # cuts a painted sheet into the game
 
-Pictures to attach: the painted buildings for homes and buildings, styles/enemies.webp for the icons
+Pictures to attach: the painted buildings for homes, buildings and towns, styles/enemies.webp for the icons
 (the finished upgrades sheet for hero-1 and hero-2), the painted lands and the guide for the grounds.
 Buildings need no shape sheet: cutting finds each
 thing in its cell. Needs pillow, numpy and opencv-python-headless.
@@ -273,6 +273,57 @@ GROUNDS = {
 }
 
 
+# The villages to trade with (styles/trade.css). The last picture is a spare one for the trade screen.
+TOWNS = {
+    'millbrook': 'Millbrook, main color GOLD: a big windmill with four white sails in the middle, golden wheat fields all around it, two small farm houses and a little blue mill stream',
+    'stonehollow': 'Stonehollow, main color LIGHT GREY: square grey stone houses on the steps of a deep quarry, with one tall wooden crane that lifts a stone block',
+    'fernwick': 'Fernwick, main color DARK GREEN: three brown log cabins between very tall, dark fir trees, with animal hides drying on wooden frames',
+    'saltmere': 'Saltmere, main color BRIGHT BLUE: wooden fishing huts on stilts over blue sea, a pier, two small boats and hanging nets',
+    'emberfall': 'Emberfall, main color GLOWING ORANGE: black stone forges with tall glowing chimneys, below a dark volcano with orange lava running down',
+    'caravan': 'No village here: two covered trade wagons with white cloth roofs on a road over green hills, loaded with barrels, cloth and crates',
+}
+
+
+def towns_prompt():
+    return f"""Create one new image: a sheet of 6 small square paintings for my dark fantasy gem game. Five show a neighbor village that the player trades with, and the last one shows a trade caravan.
+
+I attached the finished buildings of my own village. They show HOW to paint. The new pictures must look like the same artist painted them on the same day. Do not copy or repeat any of these buildings.
+
+Match the attached picture:
+{PAINT}
+- The same camera: we look down at an angle, from a small height.
+- Rich, deep colors and warm yellow light in the windows.
+- Warm main light from the upper left.
+
+These pictures are shown very small in the game, about as big as a fingernail, so this matters most:
+- Each picture is a whole tiny village with its land around it, but it has only one big, bold main thing that you see at a glance.
+- Each picture has its own strong main color, as said in the list. Somebody who sees only blurry dots of color must still tell the six apart.
+- Few, big shapes. No tiny details.
+- Bright enough to stand out on a dark brown button.
+
+Layout:
+- One landscape, 3:2 image, as large and sharp as you can make it.
+- An even grid of 3 columns and 2 rows, 6 square pictures of exactly the same size.
+- Fill the grid from left to right, top to bottom, in the order of the list.
+- Every picture is painted all the way to the edges of its square: land, water or sky in every corner, no empty background.
+- Keep the main thing in the middle of its square.
+- One thin, straight, plain black line between the pictures. No other frames and no round corners.
+- No people, no animals, no text, no names, no letters, no numbers.
+
+What is in each square, from left to right, top to bottom:
+{numbered(TOWNS.values())}
+"""
+
+
+def cut_towns(file):
+    """Six squares. A small edge goes away with the black lines."""
+    from PIL import Image
+    sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
+    for number, town in enumerate(TOWNS):
+        x, y = number % 3 * 512, number // 3 * 512
+        sheet.resize((256, 256), Image.LANCZOS, (x + 16, y + 16, x + 496, y + 496)).save(ART / f'town-{town}.webp', quality=86, method=6)
+
+
 def scene_prompt(name):
     _, what, things, columns, rows, shape = SCENES[name]
     return f"""Create one new image: a sheet of {what}, for the village in my dark fantasy gem game.
@@ -412,6 +463,8 @@ The game puts many bright pictures on the open ground, so this matters most:
 
 
 def prompt(name):
+    if name == 'towns':
+        return towns_prompt()
     return (scene_prompt if name in SCENES else icon_prompt if name in ICONS else ground_prompt)(name)
 
 
@@ -487,7 +540,7 @@ def guide(file):
 
 
 if __name__ == '__main__':
-    everything = {**SCENES, **ICONS, **GROUNDS}
+    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), **GROUNDS}
     task, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ('', [])
     if task == 'list':
         print('\n'.join(f'{name}: {sheet[0]}' for name, sheet in everything.items()))
@@ -495,6 +548,8 @@ if __name__ == '__main__':
         print(prompt(rest[0]))
     elif task == 'guide' and len(rest) == 1:
         guide(rest[0])
+    elif task == 'cut' and len(rest) == 2 and rest[0] == 'towns':
+        cut_towns(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] in everything:
         (cut_scenes if rest[0] in SCENES else cut_icons if rest[0] in ICONS else cut_ground)(*rest)
     else:
