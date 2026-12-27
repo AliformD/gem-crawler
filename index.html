@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
+<link rel="stylesheet" href="styles/workshop.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/world-1.css">
@@ -344,7 +345,6 @@
     <h2 id="camp-heading">Village</h2>
     <div class="camp-tabs" role="tablist">
       <button type="button" role="tab" data-view="land">Wilds</button>
-      <button type="button" role="tab" data-view="far" hidden>Far Wilds</button>
       <button type="button" role="tab" data-view="village">Village</button>
     </div>
     <div id="camp-stock"></div>
@@ -353,6 +353,7 @@
   </header>
   <div class="camp-table">
     <div class="camp-stage">
+      <div id="camp-regions"></div>
       <div id="camp-board"><div id="camp-art"></div><div id="camp-spots"></div></div>
       <div id="camp-info" hidden></div>
       <ul id="camp-news" role="status"></ul>
@@ -373,6 +374,24 @@
   </div>
 </dialog>
 
+<dialog id="workshop-menu" class="panel-menu" aria-labelledby="workshop-heading">
+  <header class="shop-head">
+    <h2 id="workshop-heading">Card Workshop</h2>
+    <div id="workshop-stock"></div>
+  </header>
+  <p id="workshop-now" role="status"></p>
+  <div class="tab-row" role="tablist">
+    <button type="button" role="tab" data-made="plans">Blueprints</button>
+    <button type="button" role="tab" data-made="made">My cards</button>
+    <button type="button" role="tab" data-made="locked">Not found</button>
+  </div>
+  <div class="workshop-body">
+    <div id="workshop-cards"></div>
+    <aside id="workshop-pick"></aside>
+  </div>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
   <h2 id="career-heading">Career</h2>
   <div class="tab-row" role="tablist">
@@ -387,7 +406,14 @@
 <dialog id="saves-menu" class="panel-menu" aria-labelledby="saves-heading">
   <h2 id="saves-heading">Save Slots</h2>
   <div id="save-list"></div>
+  <button type="button" id="load-file" onclick="showImport()">Load a save file</button>
   <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
+<dialog id="move-menu" class="panel-menu" aria-labelledby="move-heading">
+  <h2 id="move-heading"></h2>
+  <div id="move-body"></div>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
 <dialog id="daily-menu" class="panel-menu" aria-labelledby="daily-heading">
@@ -441,11 +467,14 @@
 <script src="src/data.js"></script>
 <script src="src/matching.js"></script>
 <script src="src/map.js"></script>
+<script src="src/upgrades.js"></script>
 <script src="src/state.js"></script>
 <script src="src/cards.js"></script>
 <script src="src/aim.js"></script>
 <script src="src/earned-cards.js"></script>
 <script src="src/boss-cards.js"></script>
+<script src="src/made-cards.js"></script>
+<script src="src/hero-stat-cards.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
@@ -459,9 +488,13 @@
 <script src="src/worlds/world-7.js"></script>
 <script src="src/worlds/world-8.js"></script>
 <script src="src/camp.js"></script>
+<script src="src/gems.js"></script>
+<script src="src/hero-homes.js"></script>
 <script src="src/storage.js"></script>
+<script src="src/workshop.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-board.js"></script>
+<script src="src/village-gems.js"></script>
 <script src="src/career.js"></script>
 <script src="src/saves.js"></script>
 <script src="src/daily.js"></script>
@@ -491,7 +524,9 @@
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
 <script src="src/run-menu.js"></script>
+<script src="src/save-files.js"></script>
 <script src="src/storage-screen.js"></script>
+<script src="src/workshop-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>

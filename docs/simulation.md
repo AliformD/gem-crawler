@@ -1,5 +1,63 @@
 # Seeded combat study
 
+## The big village update, joined
+
+Whole campaigns with the bigger village, homes, big gems and made cards together. Median run of the first win:
+
+| Bot, heroes, seeds | Strengths | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `smart`, 24, 0 to 3 | old | 5 | 8 | 13 | 18 | 23 | 28 | 33 | 38 |
+| `smart`, 24, 200 to 203 | now | 6 | 12 | 20 | 27 | 34 | 41 | 49 | 63 |
+| `smart`, 48, 100 to 107 | now | 6 | 13 | | | | | | |
+| `largest`, 36, 100 to 105 | now | 8 | 14 | | | | | | |
+
+"Now" is 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2 and 1.8. The goal is boss 1 on run 5 to 6 and boss 2 on run 13 to 14. The pace of the later bosses is our own choice. The bots still take much longer with the Arcanist and the Templar (boss 2 on run 15 to 23) than with the Warlord (9 to 11).
+
+Village only, 20 villages, 40 runs, a home for one hero included, shards per run: 71 at run 16, 88 at run 20, 249 at run 30 and 549 at run 40. A hero's own upgrade costs 120 for the first level, 1,200 for the tenth and 2,400 for the twentieth.
+
+Daily runs with 5, 10, 14, 20, 25, 35, 38 and 43 levels, policy `smart`, no village, seeds 301 to 308, 384 runs: 51% won, by world 65, 63, 58, 35, 54, 50, 44 and 42%. World 4 then went up to 22. With the levels from before, 21% of 96 runs were won.
+
+## The bigger village
+
+`node tools/village-income.cjs 14 50` plays only the village: 14 villages, 14 steps per run, a bot that builds in a fixed order and picks the group with the best pay for its time. What came in per run, at full shard pay:
+
+| Run | Great Hall | Workers | Open places | Food | Wood | Stone | Ore | Hides | Colored gems | Shards |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1.0 | 2 | 6 | 12 | 25 | 27 | 2 | 3 | 3 | 0 |
+| 4 | 2.0 | 3 | 14 | 18 | 85 | 55 | 5 | 2 | 2 | 0 |
+| 8 | 3.0 | 7 | 23 | 32 | 204 | 204 | 6 | 21 | 21 | 3 |
+| 13 | 3.7 | 10 | 28 | 60 | 339 | 302 | 53 | 31 | 82 | 79 |
+| 20 | 4.5 | 13 | 33 | 71 | 493 | 578 | 93 | 45 | 179 | 186 |
+| 30 | 5.0 | 16 | 34 | 109 | 429 | 486 | 59 | 97 | 374 | 385 |
+
+The bot has built everything by about run 30. Shards at that point include cut gems. The bot sends people for the good it needs next, so a player who wants more hides or ore gets more of them. The first tuning paid 1,100 shards per run at the end, which was far more than a run itself.
+
+Whole campaigns, 48 heroes, policy `smart`, seeds 71 to 78: half had beaten boss 1 by run 4 before and after. Boss 2 fell on run 10.2 on average before and 9.0 after, and 11.1 with no village at all. The village bot is also cleverer than the old one, so part of that is the bot. Shard prices are due to change in the same update.
+
+## Hero upgrades and homes
+
+Policy `planner`, no homes, 32 runs for each number, so each can be off by about 15 points. "Old" is 60 runs with the six upgrades every hero used to have. The Sentinel, Arcanist and Merchant were changed after a first round, so their row is 40 runs with nearly the final numbers (Mana Shield 10, now 12).
+
+| Runs won, % | Warlord | Sentinel | Arcanist | Merchant | Wildcard | Templar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 5, 3,500 shards, old | 40 | 20 | 40 | 35 | 35 | 25 |
+| World 5, 3,500 shards, new | 47 | 48 | 55 | 48 | 28 | 31 |
+| World 7, 7,000 shards, old | 18 | 15 | 15 | 20 | 23 | 10 |
+| World 7, 7,000 shards, new | 31 | 30 | 8 | 28 | 22 | 22 |
+
+A home at level 3 (30 runs a hero, before the last changes) brought World 5 to 67, 53, 47, 67, 67 and 37.
+
+Whole campaigns with the bigger village and homes, seeds 71 to 78, 48 heroes each, before the last small changes. Mean run of the first win, then the median:
+
+| Bot | Boss 1 before | Boss 1 now | Boss 2 before | Boss 2 now |
+| --- | ---: | ---: | ---: | ---: |
+| `smart` | 4.6 (4) | 4.7 (5) | 10.2 (10) | 9.7 (9) |
+| `largest` | 5.7 (6) | 6.1 (6) | 11.3 (10) | 10.7 (9) |
+
+The goal is boss 2 around run 13 to 14. Prices are not what decides this: three times the price growth moved boss 2 by only 1 to 2 runs. The strength of World 2 is the better place to change it, once every part of the update is joined.
+
+Daily levels, policy `smart`, no village, seeds 201 to 208, 384 runs: 50% won, from 40% in World 7 to 60% in World 1. With the old levels it was 76%. The bot plays the Arcanist (16%) and Templar (25%) badly in these runs.
+
 ## Hero card ranks
 
 All four hero cards at one rank, policy `planner`, 40 runs for each number at new ranks 3 and 4 and 20 at the others. Each can be off by 10 to 20 points. "Old 4" is rank 4 before the change. Damage is what the hero's own damage cards dealt in one boss fight, out of the boss's full health.
@@ -397,3 +455,21 @@ The color boost alone did not stop the board from drying up. The stones were a l
 Bots also played 1,080 single runs per version in each of the first two worlds, with a few upgrades and none bought between runs. World 1 wins went from 4.2% to 7.0% and the average run ended 0.65 rows later. World 2 wins went from 0.6% to 1.2%. A 20% boost gave nearly the same result as 15%.
 
 Whole campaigns, 72 heroes per version, kept their pace: half had beaten boss 1 by run 7 both before and after, and the middle half took 5 to 10 runs both times.
+
+## Cards brought from the Card Workshop
+
+Bots played whole campaigns, 36 heroes per row, always bringing the same cards. The numbers are the run on which half of the heroes had beaten each boss.
+
+| Brought every run | Boss 1 | Boss 2 | Boss 3 |
+|---|---|---|---|
+| Nothing | 4 | 9 | 15 |
+| Fireball, rank 1 | 4 | 10 | 15 |
+| Lightning, rank 3 | 4 | 10 | 14.5 |
+| 2 attacks, rank 2 | 4.5 | 10.5 | 16 |
+| 4 attacks, rank 3 | 4 | 11 | 17.5 |
+
+Brought cards do not speed bots up. They play every attack they draw, so four extra ones push out their hero cards and use up the mana. A person who builds around the cards will gain more than this shows.
+
+The table is from before the bigger village. With that village doing the work, 48 heroes owned no made card by run 5, 1.5 by run 8, 3 by run 12 and 4 by run 16, out of more than 130. Bosses fell on runs 4, 10 and 17.
+
+`node tools/village-income.cjs` plays only the village and also shows the cards. In 20 villages the first card came on run 7 and 12 were made by run 30. A run could bring 2 cards from run 11, 3 from run 20 and 4 from run 25.

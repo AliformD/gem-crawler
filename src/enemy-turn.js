@@ -12,6 +12,7 @@ function schedulePlayerDeath(){
     updateUI();
     return;
   }
+  if(angelSaves())return;
   transitioning=true;
   resolving=false;
   clearTimeout(stuckTimer);
@@ -118,6 +119,8 @@ async function enemyTurn(){
       addLog(turned?`🎎 The strings pull! ${enemy.name} hits itself for ${dmg}.`:'🎎 The strings snap.','shape');
       if(turned){dealEnemyDmg(dmg);floatTxt('PUPPET!','#e3b5ff');dmg=0;}
     }
+    if(!turned&&attackMisses()){turned=true;dmg=0;}
+    if(!turned)dmg=firstHit(lessDamage(dmg));
     // Poison Lizard: apply player poison
     if(!turned&&(enemy.id==='lizard'||enemy.poisonPlayer)){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
@@ -130,22 +133,25 @@ async function enemyTurn(){
     }
     // Gold armor
     if(!turned&&goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
       if(classKey==='sentinel'){
-        const sd=skillsTaken.has('s_shieldburst')?absorbed*2:absorbed;
+        const sd=Math.round((skillsTaken.has('s_shieldburst')?absorbed*2:absorbed)*(1+perk('fortitude')*SHIELD_BACK));
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
       pShield-=absorbed;dmg-=absorbed;count('blocked',absorbed);
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
+    dmg-=manaBlocks(dmg);
     const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
     if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
       player.hp=Math.max(0,player.hp-dmg);
       count('hurt',dmg);
+      vengeful=true;
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
       flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
@@ -175,10 +181,11 @@ async function enemyTurn(){
   }
   // player poison tick
   if(playerPoison>0){
-    player.hp=Math.max(0,player.hp-playerPoison);
-    count('hurt',playerPoison);
-    playerTookDmg+=playerPoison; // poison also breaks the no-hit streak
-    addLog(`🤢 Poison: -${playerPoison} HP`,'atk');
+    const sting=lessDamage(playerPoison);
+    player.hp=Math.max(0,player.hp-sting);
+    count('hurt',sting);
+    playerTookDmg+=sting; // poison also breaks the no-hit streak
+    addLog(`🤢 Poison: -${sting} HP`,'atk');
     if(relics.some(r=>r.id==='poison_res'))playerPoison=Math.max(0,playerPoison-1);
     if(player.hp<=0){schedulePlayerDeath();return;}
   }
@@ -254,7 +261,7 @@ function checkEggsAtBottom(moved){
       board[ROWS-1][c]=null;
       moved?.delete(`${ROWS-1},${c}`);
       player.mp=Math.floor(player.mp/2);
-      const dmg=enemy?enemy.atk:10;
+      const dmg=lessDamage(enemy?enemy.atk:10);
       player.hp=Math.max(0,player.hp-dmg);
       flashPlayerHit(dmg);
       addLog(`💥 Egg reached the bottom! Dragon strikes! -${dmg} HP, mana halved!`,'atk');
@@ -301,7 +308,7 @@ function checkEggClusters(){
   if(clusters>0){
     foeShow('drain',calling,'hp','#ffd24a','The eggs call the dragon');
     // Eggs stay until they are cracked, so each group bites for half a hit.
-    const dmg=Math.round(enemy.atk*clusters/2);
+    const dmg=lessDamage(enemy.atk*clusters/2);
     player.hp=Math.max(0,player.hp-dmg);
     flashPlayerHit(dmg);
     addLog(`🐉 The egg cluster calls the dragon! -${dmg} HP!`,'atk');

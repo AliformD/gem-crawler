@@ -18,7 +18,7 @@ ONE_SWAP = """() => {
 
 
 def openings(browser):
-    """Every hero opens a fight with their own cards, one power and a legal board."""
+    """Every hero opens a fight with their own cards, their powers and a legal board."""
     page = browser.new_page()
     page.route("https://**", lambda route: route.abort())
     page.goto(BASE)
@@ -33,7 +33,8 @@ def openings(browser):
                 hasOwnPicture(enemy) ? `foes/${enemy.id}.webp` : 'enemies.webp')};
     })""")
     page.close()
-    assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=1, moves=3, legal=True, face=True)] * 6, states
+    # The Merchant, fourth in the list, starts with two powers.
+    assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=powers, moves=3, legal=True, face=True) for powers in (1, 1, 1, 2, 1, 1)], states
 
 
 def smoke(browser, width, height, mobile):

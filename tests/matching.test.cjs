@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const engine=fs.readFileSync(path.join(__dirname,'../src/matching.js'),'utf8');
-function run(expression){const ctx=vm.createContext({});vm.runInContext("const ROWS=5,COLS=5; let board=Array.from({length:ROWS},()=>Array(COLS).fill('S'));",ctx);vm.runInContext(engine,ctx);return JSON.parse(vm.runInContext("JSON.stringify("+expression+")",ctx));}
+function run(expression){const ctx=vm.createContext({...require('./no-homes.cjs'),});vm.runInContext("const ROWS=5,COLS=5; let board=Array.from({length:ROWS},()=>Array(COLS).fill('S'));",ctx);vm.runInContext(engine,ctx);return JSON.parse(vm.runInContext("JSON.stringify("+expression+")",ctx));}
 test('horizontal match',()=>assert.deepEqual(run("(()=>{board[1]=['S','R','R','R','S'];return findMatches()})()"),[[1,1],[1,2],[1,3]]));
 
 const lines=(rows,call)=>run(`(()=>{const rows=${JSON.stringify(rows)};

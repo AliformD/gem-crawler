@@ -2,7 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  CARDS EARNED WITH ACHIEVEMENTS
 // ═══════════════════════════════════════════════════════
-// These join the shops, rewards and packs once their achievement is done.
+// An achievement gives the blueprint. The card is then made in the Card Workshop, and
+// from that moment it also joins the shops, rewards and packs.
 // `earn` is the achievement's id. The other fields are the same as in cards.js,
 // plus a few that make a card worth waiting for:
 //   after:'R'   better right after red gems were cleared

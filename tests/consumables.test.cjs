@@ -7,7 +7,7 @@ const path = require('node:path');
 function game() {
   const noop = () => {};
   const cards = [];
-  const context = vm.createContext({
+  const context = vm.createContext({...require('./no-homes.cjs'),
     stuckTimer: null, clearTimeout, localStorage: {getItem: () => null},
     document: {
       getElementById: () => ({
@@ -24,7 +24,7 @@ function game() {
     offerCard: item => ({item}), randomCards: () => [], unlearned: () => [], deck: [], setTurn: noop, playSound: noop, checkLevelUp: noop, foeShow: noop
   });
   const run = code => vm.runInContext(code, context);
-  for (const file of ['seed','daily','data','state','map','rewards','run','gem-effects']) {
+  for (const file of ['seed','daily','data','upgrades','state','map','rewards','run','gem-effects']) {
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'), 'utf8'));
   }
   run(`

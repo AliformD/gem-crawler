@@ -150,7 +150,7 @@ def verify_run(browser, seed, outcome):
     if outcome == 'victory':
         # A new hero is not meant to win this fast, so start with some upgrades.
         page.add_init_script("""if (!localStorage.gc_classes_v1) localStorage.gc_classes_v1 = JSON.stringify(
-            {legacy:0, heroes:{warlord:{shards:0, bestWorld:0, lifetimeXP:0, upg:{hp:400, atk:60, lvlhp:20}}}});""")
+            {legacy:0, heroes:{warlord:{shards:0, bestWorld:0, lifetimeXP:0, upg:{atk:60, vampirism:60, xp:150}}}});""")
     if len(sys.argv) > 1:
         page.context.set_offline(True)
         url = 'https://gem-crawler.invalid/play'

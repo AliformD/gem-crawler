@@ -196,7 +196,8 @@ function updateUI(){
   document.getElementById('e-tip').textContent=foeTip(e);
   const tc=e.timer<=1?'#ff4444':e.timer<=2?'#f5a742':'#e87070';
   const _atk=e.attack?Math.round(e.attack(e.atk)):e.atk;
-  const _prev=e.weakenTurns>0?Math.floor(_atk*0.6):_atk;
+  const _hit=lessDamage(e.weakenTurns>0?Math.floor(_atk*0.6):_atk);
+  const _prev=homeHas('wl_scars')&&!scarred?Math.ceil(_hit/2):_hit;
   document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}</span> in <span style="color:${tc};font-weight:700">${countMoves(movesUntilAttack())}</span>`;
   renderTurnTrack(_prev);
   setBar('e-hp-bar','e-hp-v',e.hp,e.maxHp);

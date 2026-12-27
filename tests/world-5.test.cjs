@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|audio|music|village-|storage-screen|\/effects|clear-effects/;
+const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|audio|music|village-|storage-screen|workshop-screen|\/effects|clear-effects/;
 const rules=[...read('index.html').matchAll(/<script src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file));
 
 // A quiet board: no line of three, and none one swap away unless a test makes it.
@@ -16,14 +16,14 @@ function fight(foe='{}'){
   const noop=()=>{};
   const element=()=>({style:{setProperty:noop},dataset:{},children:[],classList:{add:noop,remove:noop,toggle:noop},appendChild:noop,append:noop,
     remove:noop,setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null});
-  const context=vm.createContext({QUIET,log:[],
+  const context=vm.createContext({...require('./no-homes.cjs'),QUIET,log:[],
     document:{getElementById:element,createElement:element,body:element(),addEventListener:noop,querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,clearTimeout:noop,structuredClone,console,Date});
   const run=code=>vm.runInContext(code,context);
   for(const file of rules)run(read(file));
   run(`renderAll=renderBoard=renderMap=renderHand=buildBPList=updateUI=updateBPUI=updateShardUI=flashPlayerHit=showShape=floatTxt=watchForStuck=updateComboBadge=
       playSound=cardEffect=restartHint=playClearEffects=matchEffect=shakeGem=checkAchievements=addLog=()=>{};
-    setTurn=()=>{};gameDelay=()=>{};sleep=async()=>{};randGem=()=>'S';
+    setTurn=()=>{};gameDelay=()=>{};sleep=async()=>{};lessDamage=Math.round;randGem=()=>'S';
     startGame('warlord',1);spawnEnemy('basic',0,'slime');
     Object.assign(enemy,{hp:900,maxHp:900,atk:10,timer:9,feedsOn:''},${foe});
     player.hp=player.maxHp=100;pShield=0;squares={};movesLeft=3;resolving=transitioning=false;

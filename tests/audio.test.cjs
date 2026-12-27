@@ -34,7 +34,7 @@ function synth() {
       return node;
     }
   }
-  const game = vm.createContext({window: {AudioContext}});
+  const game = vm.createContext({...require('./no-homes.cjs'),window: {AudioContext}});
   vm.runInContext(source, game);
   return {game, voices, gains};
 }
@@ -87,7 +87,7 @@ test('Mute suppresses new sounds and the slider controls ringing voices too', ()
 });
 
 test('Missing Web Audio support leaves gameplay available', () => {
-  const game = vm.createContext({window:{}});
+  const game = vm.createContext({...require('./no-homes.cjs'),window:{}});
   vm.runInContext(source, game);
   assert.doesNotThrow(() => game.playSound('match', 1, [{color:'B'}]));
 });

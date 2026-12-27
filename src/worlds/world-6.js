@@ -43,7 +43,7 @@ function stampFootprint(){
 addWorld(6,{
   name:'Thunder Valley',
   cave:'world-6',
-  strength:1.34,
+  strength:2.4,
   marks:{'!':{id:'spit',icon:'💧',tip:'<b>Venom</b>Poisons you if it is still here when the enemy attacks.',
     look:{color:'#9dff2e',enter:'splash',thing:'<i class="foe-blob"></i>',gone:'hp',says:'Spits venom'}}},
   icons:{crushing_jaws:'dinosaur-rex',thunder_step:'footprint'},

@@ -26,7 +26,7 @@ function cardFace(card){
   const info=CARDS[card.id];
   return `${cardTop(card)}${rankStars(card)}
     <span class="card-text"><span>${cardText(card)}${lastingNote(card)}</span></span>
-    <span class="card-kind">${info.hero?CLASSES[info.hero].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
+    <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
 const HAND_HELP='Cards cost mana. Draw on each enemy attack and your first group of 4 each turn.';

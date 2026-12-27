@@ -110,7 +110,7 @@ const ACHIEVEMENTS=[
     {id:'jobs100',art:'worker',name:'Busy Village',desc:'Finish 100 village jobs.',...statGoal('jobs',100)},
     {id:'crew6',art:'hall',name:'Full House',desc:'Have 6 workers.',...statGoal('bestCrew',6)},
     {id:'camp6',art:'camp',name:'Home At Last',desc:'Have 6 different buildings.',...statGoal('bestCamp',6)},
-    {id:'camp10',art:'village',name:'Boom Town',desc:'Have all 10 buildings.',...statGoal('bestCamp',10)},
+    {id:'camp10',art:'village',name:'Boom Town',desc:'Have 10 different buildings.',...statGoal('bestCamp',10)},
     ...Array.from({length:LAST_WORLD},(_,i)=>({id:'world'+(i+1),art:'boss',name:`World ${i+1} Cleared`,
       desc:`Beat the boss of World ${i+1}.`,goal:1,now:(stats,save)=>Math.min(1,heroesPast(save,i+1))})),
     {id:'bosses25',art:'boss',name:'Boss Rush',desc:'Beat 25 bosses.',...statGoal('bossWins',25)},
@@ -146,9 +146,10 @@ function checkHalfway(stats){
 const prizeCards=item=>Object.values(CARDS).filter(card=>card.earn===item.id);
 const prizeNote=items=>{
   const names=items.flatMap(prizeCards).map(card=>card.name);
-  return names.length?`New card${names.length>1?'s':''}: ${names.join(', ')}.`:'';
+  return names.length?`New blueprint${names.length>1?'s':''}: ${names.join(', ')}.`:'';
 };
 function checkAchievements(){
+  madeCards();   // an older save keeps the cards it had before this moment
   const stats=careerStats();
   const done=careerDone();
   const earned=allAchievements().filter(item=>!done.includes(item.id)&&item.now(stats,profile)>=item.goal);
@@ -197,7 +198,7 @@ function achievementsHtml(save){
     `<h3>${group}</h3><div class="build-grid">${list.map(item=>{
       const have=done.includes(item.id);
       const now=Math.min(item.goal,item.now(stats,save));
-      return `<div class="build-card medal${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('deck')} Unlocks ${card.name}</p>`).join('')}
+      return `<div class="build-card medal${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('blueprint')} Blueprint: ${card.name}</p>`).join('')}
         ${have?'<small>Earned</small>':`<div class="medal-bar"><i style="width:${now/item.goal*100}%"></i></div><small>${number(now)} / ${number(item.goal)}</small>`}</div></div>`;
     }).join('')}</div>`).join('');
 }

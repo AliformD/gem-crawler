@@ -7,6 +7,8 @@
 //   "audit":true adds where damage, health and shield came from in every fight.
 //   "ranks":3 starts the hero's own four cards at that rank. "byCard":true splits the audit by card.
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
+//   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
+//   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -14,9 +16,10 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen|workshop-screen/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
+const { wantWithHome, villageBot } = require('./village-bot.cjs');
 async function play(seed, cls, o) {
   let st = (seed * 7919 + 13 + cls.length * 104729 + cls.charCodeAt(1) * 31) >>> 0;
   Math.random = () => {
@@ -76,6 +79,10 @@ async function play(seed, cls, o) {
   const hero = loadMeta(cls);
   Object.assign(hero.upg, o.upg || {});
   if (o.ranks) hero.ranks = Object.fromEntries(Object.keys(CARDS).filter((id) => CARDS[id].hero === cls).map((id) => [id, o.ranks]));
+  if (o.home) {
+    camp().built['home_' + cls] = o.home;
+    camp().homes = { [cls]: Object.fromEntries((o.picks || HOMES[cls].talents.filter((t) => t.tier > 1 && !(HOMES[cls].talents.find((x) => x.tier === t.tier) !== t)).map((t) => t.id)).map((id) => [HOME_TALENTS[id].tier, id])) };
+  }
   if (o.world) hero.bestWorld = o.best ?? o.world - 1;
   const smart = o.policy !== 'largest';
   const planner = o.policy === 'planner';
@@ -221,7 +228,10 @@ async function play(seed, cls, o) {
           let hit = 0;
           if (closed && color === enemy.mageShieldColor) total += n * 9;
           if (color === 'R') {
-            hit = n * (6 + metaAtk + (pow('w_dmg1') ? 2 : 0)) * grow;
+            hit = n * (6 + metaAtk + titanDamage() + (pow('w_dmg1') ? 2 : 0)) * grow;
+            const drink = Math.min(player.maxHp - hp, n * perk('vampirism') * LEECH);
+            hp += drink;
+            total += drink * care;
             if (cls === 'warlord') {
               if (++reds % (pow('w_frenzy2') ? 3 : 4) === 0) ready = true;
               if (ready) hit *= 3;
@@ -233,7 +243,7 @@ async function play(seed, cls, o) {
             const got = Math.min(player.maxMp - mana, n * (3 * classData.manaRate + metaMana));
             mana += got;
             total += got * 0.9;
-            if (cls === 'templar') hit = n * (pow('t_blueatkbonus') ? 8 : 5.5) * grow;
+            if (cls === 'templar') hit = n * ((pow('t_blueatkbonus') ? 8 : 5.5) + perk('zeal')) * grow;
           } else if (color === 'G') {
             const healed = n * ((pow('s_regen1') ? 9 : 6) + boostHeal), got = Math.min(player.maxHp - hp, healed);
             hp += got;
@@ -247,7 +257,10 @@ async function play(seed, cls, o) {
           } else if (color === 'Y') {
             total += n;
             if (cls === 'merchant') {
-              hit = n * MERCHANT_HIT * grow;
+              hit = n * (MERCHANT_HIT + goldenEdge()) * grow;
+              const plate = Math.min(maxShield - shield, n * perk('gilded'));
+              shield += plate;
+              total += plate * 0.6;
               total += n;
               if (line.length >= 4 && !enemy.delayed) total += enemy.atk * 0.4;
             }
@@ -426,7 +439,7 @@ async function play(seed, cls, o) {
           lucky_shot: (v + luckyLow(v)) / 2,
           smite: v + byRank(card, SMITE_HEAL),
         }[card.id] ?? v;
-      if (CARDS[card.id].earn) {
+      if (CARDS[card.id].earn || CARDS[card.id].craft || CARDS[card.id].only) {
         // The text always shows what an attack would deal right now.
         const all = [...cardText(card).matchAll(/Now: (\d+)|(\d+) damage/g)].map((m) => +(m[1] || m[2]));
         x = card.id === 'follow_up' && justCleared('R') ? cardDamage(2 * v) : (cardText(card).match(/Now: (\d+)/) ? +cardText(card).match(/Now: (\d+)/)[1] : all[0]);
@@ -437,16 +450,17 @@ async function play(seed, cls, o) {
       if (x >= enemy.hp + enemy.eShield) return 99;
       if (card.id === 'finisher' && x < 40) return 0;
     } else if (i.kind === 'heal')
-      x = card.id === 'purify' ? 5 : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
+      x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
     else if (i.kind === 'guard') x = due && pShield < enemy.atk ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
         {
           regrowth: Math.min(miss, v * 4),
           battle_trance: v * 0.8,
+          blood_feast: Math.min(miss, v * 10) * 0.7,
           // Worth most right before a big red match.
           blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v, card) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
-          mana_spring: v * 3,
+          mana_spring: v * 3, gem_heart: v * 6, warm_hearth: 9 * v, hide_drum: v * 3,
           stone_skin: v,
           hex: due ? enemy.atk * 0.4 * v : 0,
           radiance: due ? enemy.atk * 0.4 * v : 0,
@@ -476,7 +490,7 @@ async function play(seed, cls, o) {
           time_slip: due ? enemy.atk * 0.5 * v : 0,
           bribe: due ? enemy.atk * 0.5 * v - 6 : 0,
           double_down: combo >= 2 ? 14 * v : 0,
-          focus: 9,
+          focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
           quick_draw: 14,
           haste: 20 * v,
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
@@ -521,15 +535,24 @@ async function play(seed, cls, o) {
       applySkill(k.id);
     }
   }
-  const campGems = () => Object.values(camp().gems).reduce((sum, count) => sum + count, 0);
+  const campGems = () => Object.entries(camp().gems).reduce((sum, [key, count]) => sum + count * GEM_WORTH[GEMS[key].size - 1], 0);
   const runs = [],
     boss = {};
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards,
       gems0 = campGems();
     // The bot takes everything from the storage that fits.
+    if (o.bring) {
+      // Try fixed cards from the collection, without the village work for them.
+      madeCards().slots = o.bring.length;
+      madeCards().cards = Object.fromEntries(o.bring);
+      madeCards().last = o.bring.map(([id]) => id);
+    }
     const pack = freshStore();
-    packAll(structuredClone(store()), pack);
+    const things = packable(cls);
+    const worth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
+    if (!o.bring) things.cards.sort((x, y) => worth(y) - worth(x));
+    packAll(things, pack);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
     let maxCombo = 0,
@@ -554,48 +577,10 @@ async function play(seed, cls, o) {
         campRow = mapData.nodes[currentNodeId].layer;
         passRow();
       }
-      const place = camp();
-      const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
-      const used = (skill) => (w) => w.skills[skill] || 0;
-      const bySkill = (skill) => free().sort((x, y) => used(skill)(y) - used(skill)(x));
-      // Tired workers rest. Everyone else gets the best thing that is open to them.
-      const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
-      const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge'];
-      const seen = {};
-      for (const id of want) {
-        seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
-        if (buildingLevel(id) >= seen[id]) continue;
-        if (!place.sites[id]) bySkill('building').some((w) => startBuilding(id, w.id));
-        break;
-      }
-      const color = classData.color === 'W' ? 'R' : classData.color;
-      order('boost' + color);
-      order('boostR');
-      order('plate');
-      order('coat');
-      if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
-      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
-      for (const c of 'RGBYP') if (place.gems[c] > 26) order('cut' + c);
-      if (place.food < 6) order('farm');
-      const value = ({ kind, amount, chance = 1 }) =>
-        chance *
-        ({ worker: 24, card: 14, ink: 12, loot: 14, shards: amount * 1.6, gems: amount * 1.6, gold: amount * 0.35 }[kind] ??
-          amount * (kind === 'food' ? (place.food < 8 ? 2 : 0.4) : place[kind] < 20 ? 1.5 : 0.4));
-      for (const w of free()) {
-        const spots = place.spots
-          .filter((p) => !p.left && !placeProblem(w, p))
-          .map((p) => {
-            const plan = postPlan(p, [...p.crew.map(workerById), w]);
-            const rules = postRules(p);
-            if (rules.need > p.crew.length + 1 && free().length < rules.need - p.crew.length) return [0, p];
-            return [(plan.gains.reduce((sum, g) => sum + value(g), 0) * (1 - plan.risk)) / (plan.rows + rules.energy), p];
-          })
-          .sort((x, y) => y[0] - x[0]);
-        if (spots.length && spots[0][0] > 0) placeWorker(w.id, spots[0][1].key);
-        else if (w.energy < 3) startWork('lodge', 'rest', w.id);
-      }
+      villageBot(want, classData.color === 'W' ? 'R' : classData.color, o.craft !== false);
     };
     runCamp();
+    for (const talent of HOMES[cls].talents) if (talent.tier > 1 && !homePicks(cls)[talent.tier]) pickHomeTalent(talent.id);
     if (o.bossOnly) node = mapData.nodes.at(-1);
     while (node) {
       last = node;
@@ -783,6 +768,8 @@ async function play(seed, cls, o) {
       win,
       earned: hero.shards - sh0,
       campGems: campGems() - gems0,
+      hall: buildingLevel('hall'),
+      stored: Math.floor(store().shards),
       lvl: player.level,
       gold: goldIn,
       acts,
@@ -790,6 +777,7 @@ async function play(seed, cls, o) {
       maxCombo,
       tal: [...skillsTaken],
       cards: deck.length,
+      made: { ...villageBot.made, kinds: Object.keys(madeCards().cards).length, slots: cardSlots(), shop: buildingLevel('workshop'), known: makeable().filter((card) => hasPlan(card.id)).length },
       ranks: classCards.map((card) => card.rank).join(''),
       relics: relics.length,
       hp: Math.round((player.hp / player.maxHp) * 100),
@@ -798,9 +786,9 @@ async function play(seed, cls, o) {
     });
     if (o.mode === 'campaign')
       for (;;) {
-        const u = META_UPGRADES.map((u) => [
+        const u = upgradesFor(cls).map((u) => [
           upgradeCost(u, hero.upg[u.id] || 0) /
-            { atk: 1.6, hp: 1.5, lvlhp: 1.1, mana: 0.9, xp: 0.8, gold: 0.5 }[u.id],
+            ({ atk: 1.6, mana: 0.9, xp: 0.8, gold: 0.5 }[u.id] || 5),
           u,
         ]).sort((x, y) => x[0] - y[0])[0][1];
         const c = upgradeCost(u, hero.upg[u.id] || 0);
@@ -831,7 +819,7 @@ module.exports = async (seed, cls, o) => {
     if (!s.includes(a)) throw Error('patch ' + a);
     s = s.replace(a, b);
   }
-  return vm.runInNewContext(`(async(seed,cls,o)=>{${s}\nreturn (${play})(seed,cls,o);})`, ctxOf())(
+  return vm.runInNewContext(`(async(seed,cls,o)=>{${s}\n${villageBot}\nconst want=${JSON.stringify(wantWithHome(cls))};\nreturn (${play})(seed,cls,o);})`, ctxOf())(
     seed,
     cls,
     o,
