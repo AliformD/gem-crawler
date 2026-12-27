@@ -35,7 +35,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Press Escape or Pause to inspect your build, change settings or end the run.
 - Settings on the title screen has a dev mode with its own save. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
-- Three save slots hold separate games. The title screen can load, copy or erase them.
+- Three save slots hold separate games. The title screen can load, copy or erase them. Move to another device turns a save into a file or text, and Load a save file reads either one (`src/save-files.js`). Keep new save data in `profile`, so it moves along.
 - The Warlord is open from the start. Reach row 10 for the Sentinel, the boss for the Arcanist and beat the boss for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard.
 - Every run has a code in the pause menu and on the end screen. Enter it under Run code to play the same run. Each repeat pays half the shards of the one before. Daily run is one shared run per day.
 - Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
@@ -80,6 +80,7 @@ python tests/browser_foe_effects.py
 python tests/browser_hud.py
 python tests/browser_run.py
 python tests/browser_saves.py
+python tests/browser_save_files.py
 python tests/browser_summary.py
 python tests/browser_cards.py
 python tests/browser_controller.py
