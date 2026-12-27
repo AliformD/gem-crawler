@@ -96,6 +96,7 @@ workshopMenu.onclick=event=>{
   else if(button.id==='workshop-go'){
     if(!startCardWork(workFor(shopPick),shopWorker))return;
     sound='guard';
+    shopWorker=null;
     campChanged();
   }else return;
   playSound(sound);
