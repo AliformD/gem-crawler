@@ -1,5 +1,26 @@
 # Seeded combat study
 
+## Sentinel, Wildcard and Merchant, with a bot that plans
+
+The older bots played these three heroes badly. The policy `planner` plays each move out on a copy of the board with the hero's real rules before it chooses. Numbers from it do not compare with the older tables below. "Now" is with the changes to the three heroes.
+
+Runs won, rank 1 cards, single runs, 80 for each number (40 in the middle row, so those are rougher). Each number can be off by about 10 points, or 15 in the middle row.
+
+| | Warlord | Arcanist | Templar | Sentinel | Wildcard | Merchant |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 1, no shards, before | 54% | 48% | 55% | 19% | 28% | 20% |
+| World 1, no shards, now | | | | 26% | 34% | 51% |
+| World 1, 1,500 shards, before | 98% | 95% | 85% | 70% | 100% | 80% |
+| World 3, 3,000 shards, before | 64% | 70% | 60% | 66% | 73% | 58% |
+| World 3, 3,000 shards, now | | | | 68% | 76% | 61% |
+
+With 3,000 shards the heroes were already close. The gap is at the start.
+
+- Merchant: more yellow, Golden Streak and spending gold won 20% with the old yellow damage, the same as before. With 3 damage that grows with the combo they won 51%. Yellow 5% more often in the relative sense, not 5 points, won 43%.
+- Golden Streak was played about 0.8 times a fight. The cap and the slower growth after a combo of 9 keep it from running away.
+- Gold spent in fights did not empty the shop: in 60 runs, Merchants at the boss had 1.25 relics (was 1.22) and 5.3 deck cards (was 5.2). The bot keeps 60 gold back until the boss, so a player who spends it all will have less.
+- Sentinel: 6 damage and 3 health for each row won 26% and 31% with the extra stones, but 80% in World 3, so it stays at 4 and 2.
+
 ## The six heroes side by side, and the Warlord's cards
 
 Earlier bots never used Recolor, Inject or Extended Swap and hardly valued purple for the Arcanist, which hid how strong those heroes are. `"tricks":true` fixes both, and `"audit":true` writes down where damage and health came from. All numbers here use it, rank 1 cards, both policies, single runs.

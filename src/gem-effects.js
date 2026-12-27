@@ -27,6 +27,23 @@ function talentHeal(amount){
   countHeal(before);
 }
 
+// The Sentinel hurts the enemy and heals with every stone that breaks. The lower
+// the stone lies, the more it does: the top row counts as 1, the bottom row as 12.
+const STONE_HIT=4,STONE_HEAL=2;   // for each row
+const isStone=([r,c])=>board[r]?.[c]==='S';
+function stonesBroken(stones){
+  if(classKey!=='sentinel'||!stones.length)return;
+  const depth=stones.reduce((sum,[r])=>sum+r+1,0);
+  const damage=boosted(depth*STONE_HIT),healing=boosted(depth*STONE_HEAL);
+  const spare=Math.max(0,player.hp+healing-player.maxHp);
+  dealEnemyDmg(damage);
+  talentHeal(healing);
+  talentShield(spare);
+  addLog(`🪨 ${stones.length>1?stones.length+' stones':'Stone'} broken: ${damage} dmg, +${healing} HP`,'heal');
+  floatTxt(`🪨 ${damage} damage, +${healing} HP`,'#6fe08a');
+  updateUI();
+}
+
 // Colors made stronger by an elixir. A boost waits until something clears, then
 // covers that match and everything that falls after it.
 const BOOST_POWER=2;
@@ -144,6 +161,7 @@ function applyGreenGems(tally){
   score += heal * 8;
 }
 
+const MERCHANT_HIT=3;   // damage of each yellow gem, before the combo bonus
 function applyYellowGems(tally, mult){
   if(!tally.Y) return;
   const gems=worthOf(tally,'Y');
@@ -151,7 +169,7 @@ function applyYellowGems(tally, mult){
     + (skillsTaken.has('m_goldbonus') ? gems * 2 : 0)
     + gems * (metaGold + (lasting.golden_hour?.value||0));
   if(classKey === 'merchant'){
-    dealEnemyDmg(gems * 2 * gemBoost('Y'));
+    dealEnemyDmg(Math.round(gems * MERCHANT_HIT * mult * gemBoost('Y')));
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;

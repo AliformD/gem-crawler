@@ -16,7 +16,7 @@ const ART={
   heavy_strike:'sword-smithing',war_cry:'hunting-horn',blood_price:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
   shield_bash:'shield-bash',raise_shield:'checked-shield',living_stone:'stone-sphere',second_wind:'heart-wings',
   arcane_bolt:'bolt-spell-cast',mana_weave:'spider-web',frost_ward:'ice-shield',time_slip:'hourglass',
-  coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',side_deal:'standing-potion',
+  golden_streak:'profit',coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',side_deal:'standing-potion',
   wild_touch:'vortex',shuffle_up:'cycle',lucky_shot:'archery-target',double_down:'rolling-dices',
   smite:'hammer-drop',holy_water:'holy-water',blessing:'prayer',radiance:'sun-radiations',
   // Deck cards

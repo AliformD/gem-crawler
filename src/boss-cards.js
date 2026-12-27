@@ -24,8 +24,10 @@ const DROPPED_CARDS={
     play:async(v,card,{r,c,choice})=>{
       // Shard gems do not burn.
       const cells=lineCells(r,c,v,choice).filter(([y,x])=>typeof board[y][x]==='string'&&board[y][x]!=='D');
+      const stones=cells.filter(isStone);
       for(const [y,x] of cells)board[y][x]=null;
       cardEffect('smash',{cells});
+      stonesBroken(stones);
       deal(v);
       if(enemy.hp>0)await settleAfterPower();
     }},

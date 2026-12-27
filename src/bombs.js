@@ -75,6 +75,7 @@ async function resolveBombs(initialPositions){
   if(toBlast.size===0)return;
   const el=document.getElementById('board');
   let blastCount=0;
+  const stones=[...toBlast].map(key=>key.split(',').map(Number)).filter(isStone);
   clearPieces([...toBlast].map(key=>key.split(',').map(Number)).filter(([r,c])=>board[r][c]!==null));
   for(const key of toBlast){
     const[r,c]=key.split(',').map(Number);
@@ -88,6 +89,8 @@ async function resolveBombs(initialPositions){
   playSound('bomb');
   addLog(`💣 BOOM! ${blastCount} cells blasted!`,'shape');
   floatTxt('BOOM!','#ff6600');
+  stonesBroken(stones);
+  checkEnemyDead();
   await sleep(420);
 }
 

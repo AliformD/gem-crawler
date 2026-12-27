@@ -43,7 +43,7 @@ const STONE_LIMIT=10;
 function plainGem(){
   const colors=['R','B','G','Y','P'];
   const heroColor=colors.includes(classData?.color)?classData.color:null;
-  const roll=gemChance()*(colors.length+(heroColor?HERO_COLOR_BOOST:0));
+  const roll=gemChance()*(colors.length+(heroColor?classData.colorBoost??HERO_COLOR_BOOST:0));
   return colors[Math.floor(roll)]??heroColor;
 }
 const CALL_LIMIT=50;   // percent, however many copies are in play
@@ -61,7 +61,7 @@ function rollGem(){
   const _stoneBase=1/50, _stoneMax=1/20;
   const _t=Math.min((playerHitsThisFight||0)/8,1); // reaches max after 8 hits
   const _stoneRate=
-    (enemy&&enemy.id==='dragon')?0.01:
+    (enemy&&enemy.id==='dragon')?(classKey==='sentinel'?.025:.01):   // the Sentinel needs stones to break
     (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:
     (_stoneBase+(_stoneMax-_stoneBase)*_t);
   const _stones=board.flat().filter(gem=>gem==='S').length;

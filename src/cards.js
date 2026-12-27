@@ -54,6 +54,8 @@ async function breakStones(count,into=null){
   const chosen=shuffle(cells).slice(0,count);
   for(const [r,c] of chosen)board[r][c]=into;
   cardEffect('smash',{cells:chosen});
+  stonesBroken(chosen);
+  if(enemy.hp<=0)return;   // the card's own check ends the fight
   await settleAfterPower();
 }
 
@@ -90,8 +92,9 @@ const CARDS={
   time_slip:{hero:'arcanist',icon:'⏳',name:'Time Slip',cost:[24,21,18,15],v:[1,1,1,1],kind:'trick',
     text:()=>'The enemy waits 1 more turn. Once per attack.',can:()=>!enemy.delayed,why:'Already delayed',play:()=>delayEnemy()},
   // ── Merchant ──
-  coin_toss:{hero:'merchant',icon:'🪙',name:'Coin Toss',cost:6,v:[13,17,21,26],kind:'attack',gold:4,
-    text:v=>`Pay 4 gold. Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
+  golden_streak:{hero:'merchant',was:'coin_toss',icon:'💰',name:'Golden Streak',cost:7,v:[6,8,10,12],kind:'trick',
+    text:v=>`Only right after you clear yellow gems. Add 1 combo for each of them, up to ${v}. Now: ${streak(v)}.`,glows:true,
+    can:()=>justCleared('Y'),why:'Clear yellow gems first',play:v=>addCombo(streak(v))},
   bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[14,12,10,8],v:[1,1,1,1],kind:'trick',gold:8,
     text:()=>'Pay 8 gold. The enemy waits 1 more turn. Once per attack.',can:()=>!enemy.delayed,why:'Already delayed',play:()=>delayEnemy()},
   appraise:{hero:'merchant',icon:'🔍',name:'Appraise',cost:6,v:[4,5,6,7],kind:'board',
@@ -142,6 +145,8 @@ const CARDS={
     text:v=>`Cure poison and mana drain. Draw ${v} card${v>1?'s':''}.`,play:v=>{playerPoison=0;manaDrainTurns=0;drawCards(v);}},
   anchor:{rarity:1,icon:'⚓',name:'Anchor',cost:6,v:[1,2,3,4],kind:'lasting',turns:0,
     text:v=>`${v===1?'The next move':`The next ${v} moves`} that would end your combo can't.`},
+  coin_toss:{rarity:1,icon:'🪙',name:'Coin Toss',cost:6,v:[13,17,21,26],kind:'attack',gold:4,
+    text:v=>`Pay 4 gold. Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   battle_guard:{rarity:2,icon:'🛡️',name:'Battle Guard',cost:10,v:[20,26,32,40],kind:'guard',
     text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
   quick_draw:{rarity:2,icon:'🃏',name:'Quick Draw',cost:3,v:[2,2,3,3],kind:'trick',
@@ -151,8 +156,10 @@ const CARDS={
       const r=1+Math.floor(chance()*(ROWS-2)),c=1+Math.floor(chance()*(COLS-2));
       const cells=[];
       for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(typeof board[y][x]==='string')cells.push([y,x]);
+      const stones=cells.filter(isStone);
       for(const [y,x] of cells)board[y][x]=null;
       cardEffect('smash',{cells});
+      stonesBroken(stones);
       deal(v);
       if(enemy.hp>0)await settleAfterPower();
     }},
@@ -288,6 +295,7 @@ function comboSaved(){
 
 // ── CARDS THAT ARE WORTH WAITING FOR ─────────────────
 const justCleared=color=>lastClear[color]>0;
+const streak=v=>Math.min(v,lastClear.Y||0);
 // Everything a move sets off counts as "just cleared" until the next move.
 function noteCleared(tally){
   for(const [color,amount] of Object.entries(tally))lastClear[color]=(lastClear[color]||0)+amount;
@@ -354,6 +362,7 @@ function startFightCards(){
   clearGemBoosts();
   lastClear={};
   cardsPlayedThisTurn=0;
+  cardsBought=0;
   groupDrawUsed=false;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
@@ -414,11 +423,36 @@ function startPlayerTurn(){
   enemy.onYourTurn?.();
 }
 
+// ── THE MERCHANT'S GOLD ──────────────────────────────
+// Gold pays for the mana that is missing, and buys cards out of the deck.
+const GOLD_PER_MANA=2;
+const CARD_FEE=6,FEE_GROWS=3;   // each card bought in a fight makes the next one cost more
+let cardsBought=0;
+const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.mp)*GOLD_PER_MANA:0;
+const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
+function buyBlocked(){
+  if(hand.length>=handLimit())return 'Your hand is full';
+  if(!drawPile.length&&(hand.length||!discardPile.length))return 'Your deck is empty';
+  return player.gold<cardFee()?'Not enough gold':'';
+}
+function buyCard(){
+  if(classKey!=='merchant'||resolving||transitioning||movesLeft<=0)return;
+  const reason=buyBlocked();
+  if(reason){addLog(reason+'.');return;}
+  player.gold-=cardFee();
+  cardsBought++;
+  drawCards(1);
+  playSound('gold');
+  addLog('🪙 You buy a card from your deck.','gold');
+  updateUI();
+}
+
 // The reason a card can't be played right now, or an empty string.
 function cardBlocked(card){
   const info=CARDS[card.id];
-  if(player.mp<cardCost(card))return 'Not enough mana';
-  if(info.gold&&player.gold<info.gold)return 'Not enough gold';
+  if(player.mp<cardCost(card)&&classKey!=='merchant')return 'Not enough mana';
+  const gold=(info.gold||0)+goldForMana(card);
+  if(player.gold<gold)return goldForMana(card)?`Needs ${gold} gold or more mana`:'Not enough gold';
   if(info.can&&!info.can())return info.why;
   return '';
 }
@@ -496,7 +530,8 @@ async function playCard(card,target){
     if(i&&i<paid&&(player.mp<cost||player.gold<(info.gold||0)))continue;
     if(i&&info.can&&!info.can())break;
     if(price)applyCastTalents(price);
-    player.mp-=price;
+    if(price)player.gold-=goldForMana(card);
+    player.mp=Math.max(0,player.mp-price);
     if(i<paid)player.gold-=info.gold||0;
     cardsPlayedThisTurn++;
     addLog(`${info.icon} ${info.name}: ${info.text(value,card)}`,info.kind==='attack'?'atk':info.kind==='heal'?'heal':'shape');
