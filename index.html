@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
 <link rel="stylesheet" href="styles/workshop.css">
+<link rel="stylesheet" href="styles/trade.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/world-1.css">
@@ -392,6 +393,19 @@
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
+<dialog id="trade-menu" class="panel-menu" aria-labelledby="trade-heading">
+  <header class="trade-head">
+    <h2 id="trade-heading">Trade</h2>
+    <div id="trade-gold"></div>
+    <button type="button" onclick="this.closest('dialog').close()">Back</button>
+  </header>
+  <div id="trade-towns" role="tablist"></div>
+  <p id="trade-news" role="status"></p>
+  <div id="trade-steps"></div>
+  <div id="trade-goods"></div>
+  <div id="trade-deal"></div>
+</dialog>
+
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
   <h2 id="career-heading">Career</h2>
   <div class="tab-row" role="tablist">
@@ -492,6 +506,7 @@
 <script src="src/hero-homes.js"></script>
 <script src="src/storage.js"></script>
 <script src="src/workshop.js"></script>
+<script src="src/trade.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-board.js"></script>
 <script src="src/village-gems.js"></script>
@@ -527,6 +542,7 @@
 <script src="src/save-files.js"></script>
 <script src="src/storage-screen.js"></script>
 <script src="src/workshop-screen.js"></script>
+<script src="src/village-trade.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>

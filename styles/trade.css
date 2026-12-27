@@ -1,0 +1,64 @@
+/* ── Trading with the neighbors ── */
+#trade-menu{width:min(1080px,97vw);height:min(860px,96dvh);background:linear-gradient(#2b1c10,#150d07);border:2px solid #b98a4d}
+#trade-menu[open]{display:flex;flex-direction:column;gap:9px}
+.trade-head{display:flex;align-items:center;gap:18px}.trade-head button{margin:0;padding:8px 18px}
+#trade-menu h2{margin:0}
+#trade-gold{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 1.2rem system-ui;color:#ffe9c4}
+#trade-towns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#trade-towns button{display:flex;align-items:center;gap:9px;min-width:0;min-height:58px;margin:0;padding:5px 9px;text-align:left;color:#ffe9c4;background:linear-gradient(100deg,#4a3420,#291b11);border:1.5px solid #80633c;border-radius:12px}
+#trade-towns [aria-selected=true]{border-color:#ffe29e;box-shadow:0 0 0 2px #ffe29e66;background:linear-gradient(100deg,#6b4a28,#3b2716)}
+#trade-towns button>span{display:grid;min-width:0}#trade-towns strong{font:700 1rem Georgia,serif;overflow:hidden;text-overflow:ellipsis}
+#trade-towns small{font:600 .8rem system-ui;color:#e2d3b4}#trade-towns .deal{color:#9df0a8}
+#trade-towns .art{flex:none;width:22px;height:22px}
+.town-face{flex:none;width:48px;height:48px;border-radius:9px;border:1.5px solid #b98a4d;background:#51683c center 70%/150% no-repeat}
+/* Stand-ins until every village has its own picture. */
+.town-millbrook{background-image:url(village/farm-3.webp)}
+.town-stonehollow{background-color:#6d6a66;background-image:url(village/stoneyard-3.webp)}
+.town-fernwick{background-color:#33513a;background-image:url(village/pasture-3.webp)}
+.town-saltmere{background-color:#3f6f86;background-image:url(village/water-1.webp)}
+.town-emberfall{background-color:#6b3324;background-image:url(village/smithy-2.webp)}
+#trade-menu #trade-news{margin:0;font-size:1rem;color:#ffe9b8}
+#trade-steps{display:flex;align-items:center;gap:7px;font:600 .88rem system-ui;color:#e2d3b4}
+#trade-steps span:nth-child(2){margin-left:auto}
+#trade-steps button{min-width:46px;margin:0;padding:6px 8px}
+#trade-steps [aria-pressed=true]{border-color:#ffe29e;color:#241727;background:linear-gradient(#f5d99d,#d5a55e)}
+#trade-goods{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:5px;padding:2px}
+.trade-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(90px,1fr) 78px 218px 78px;align-items:center;gap:6px 14px;padding:5px 10px;border-radius:11px;color:#3a2415;background:linear-gradient(#fdf1d3,#ecd4a0);border:1.5px solid #6d4727;font:600 .98rem system-ui}
+.trade-row.on{border-color:#ffe29e;box-shadow:0 0 0 2px #f0c36c}
+.trade-row small{font:500 .8rem system-ui;color:#5b412a}
+.trade-good{display:flex;align-items:center;gap:9px;min-width:0}.trade-good span{display:grid}.trade-good strong{font:700 1.02rem Georgia,serif}
+.trade-row .goods{flex:none;width:30px;height:30px}.rate .goods{width:20px;height:20px;margin-right:3px}
+.barn{display:grid;gap:2px}.barn u{display:block;height:8px;border-radius:4px;overflow:hidden;background:#c9ac75;box-shadow:0 0 0 1px #6d472766}
+.barn i{display:block;height:100%;background:#8a5a2b}
+.rate{display:grid;grid-template-columns:auto 1fr;align-items:center;font-weight:700}.rate small{grid-column:1/-1}
+.rate.good{color:#2c6b1f}.rate.bad{color:#a02c1c}.rate.none{color:#7d674a}
+.trade-amount{display:grid;grid-template-columns:66px 1fr 66px;align-items:center;gap:6px;text-align:center}
+#trade-menu .trade-amount button{min-height:42px;margin:0;padding:0;font:700 1rem Georgia,serif;color:#fff6e0;background:linear-gradient(#7a5530,#543719);border:1.5px solid #3b2716;border-radius:9px}
+.trade-amount output{display:grid;font:800 1.08rem system-ui}
+#trade-deal{display:grid;grid-template-columns:1fr 1fr 220px;gap:10px}
+.pan{padding:7px 12px;border-radius:12px;background:#0006;border:1px solid #8a6a3e;color:#ffe9c4}
+#trade-menu .pan h3{margin:0;text-align:left}#trade-menu .pan p{display:flex;flex-wrap:wrap;gap:4px 12px;min-height:28px;margin:3px 0;color:#ffe9c4;font:700 1rem system-ui}
+.pan small{color:#e2d3b4}.pan .nothing{font-weight:500;color:#c9b58f}.pan .price{display:flex;align-items:center;gap:4px}
+.deal-buttons{display:grid;gap:7px}.deal-buttons button{margin:0}
+#camp-menu #camp-info .open-trade{width:100%;margin-top:10px;padding:10px;border-radius:10px;font:700 1rem Georgia,serif;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22}
+@media(max-width:700px){
+  #trade-menu{width:100vw;height:100dvh;padding:9px 8px}
+  #trade-menu[open]{gap:7px}
+  #trade-towns{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #trade-towns button{flex-direction:column;justify-content:center;gap:2px;padding:5px 1px;text-align:center}
+  #trade-towns strong{font-size:.68rem;letter-spacing:-.02em}#trade-towns small{font-size:.68rem}
+  .town-face{width:36px;height:36px}
+  .trade-row{grid-template-columns:58px minmax(0,1fr) 58px;padding:6px 9px;gap:4px 8px}
+  .trade-good{grid-column:1/3}
+  .barn{grid-column:3;width:76px;margin-left:-18px}
+  .trade-amount{grid-template-columns:58px 1fr 58px;gap:3px}
+  .trade-good span{display:flex;align-items:baseline;gap:8px}
+  .trade-row .trade-good .goods{width:24px;height:24px}
+  #trade-menu #trade-news{font-size:.88rem}
+  #trade-towns .deal span{display:none}#trade-towns .deal{position:absolute;right:3px;top:3px;min-width:18px;padding:1px 4px;border-radius:9px;color:#17320f;background:#9df0a8}
+  #trade-towns button{position:relative}
+  .rate{font-size:.95rem}
+  #trade-deal{grid-template-columns:1fr 1fr;gap:6px}
+  .pan{padding:5px 9px}
+  .deal-buttons{grid-column:1/-1;grid-template-columns:90px 1fr}
+}
