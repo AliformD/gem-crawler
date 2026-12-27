@@ -14,6 +14,17 @@
 - The daily run lends more upgrade levels to match: 5, 10, 14, 22, 25, 35, 38 and 43 by world.
 - Blood Price has a shorter text, and card texts are a little smaller on the narrowest phones, so every card keeps its shape.
 
+# Faster fights and more cards
+
+- Enemies attack about twice as often, each time for half the damage. "×2" beside the damage means two attacks in the next enemy turn.
+- Tricks that come with an attack are halved too, or come with every second attack. Shields against hits, thorns, delays and curses count the new attacks, so they are worth about the same as before.
+- You draw a card every enemy turn, also when the attack misses, is blocked or is delayed.
+- Clearing 4 gems of the hero's own color draws a card, once for each move, card or power. For the Wildcard that is a group of 4 or more with a wild gem in it.
+- The used pile is shuffled into the deck the moment the deck is empty. Before, the shuffle could take the place of a draw. Cards in hand stay out. When nearly all cards are in hand, the shuffle waits for 3 used cards.
+- Eight new cards for any hero: Red Rally, Green Gift, Blue Insight, Golden Deal, Violet Vision, White Flurry, Chain Reaction and Big Haul. They draw 2 to 4 cards after the right move.
+- Purple gems deal 6.5 damage for the Arcanist, up from 5.5, and 9 with Mana Burn.
+- Every world is tougher, because the extra cards made heroes stronger. See [the simulation notes](simulation.md).
+
 # Saves that move between devices
 
 - Saves has "Move to another device" on every save. It makes a file, or text to copy and paste. On a phone the file opens the share sheet.

@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { wantWithHome, villageBot } = require('./village-bot.cjs');
 
-const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|earned-cards|camp|made-cards|hero-stat-cards|upgrades|gems|hero-homes|workshop|storage|career|saves|run)\.js/;
+const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|draw-cards|earned-cards|camp|made-cards|hero-stat-cards|upgrades|gems|hero-homes|workshop|storage|career|saves|run)\.js/;
 const files = [...fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').matchAll(/src="src\/([\w/-]+)\.js/g)].map(([, file]) => file).filter((file) => wanted.test(`src/${file}.js`));
 const source = files.map((file) => fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8')).join('\n');
 const noop = () => {};

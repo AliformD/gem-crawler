@@ -29,7 +29,7 @@ function cardFace(card){
     <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
-const handHelp=()=>`Cards cost mana. You draw one every enemy turn, and when you clear ${ownGoal()}.`;
+const handHelp=()=>`Cards cost mana. You draw one every enemy turn, and for ${ownGoal()}.`;
 let previewedCard=null;   // tapped once on a touch screen, waiting for a second tap
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');

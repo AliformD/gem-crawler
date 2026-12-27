@@ -42,7 +42,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
 - Campsites let you rest, train or upgrade a card. Mystery squares offer a small choice with some risk, but can never end a run.
 - Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Strong enemies offer a card instead. Shops sell cards, relics, supplies and one board power, and buy cards you do not want. Board powers stay hidden until learned.
-- Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.
+- Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck: one every enemy turn, and one for clearing 4 gems of the hero's color. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.
 
 ### Combat feedback
 
