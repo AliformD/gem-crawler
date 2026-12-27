@@ -97,14 +97,14 @@ function planFacts(plan,rules){
   return `<p class="facts"><span title="Rows">${art('time')} ${rowsText(plan.rows)}</span><span title="Energy">${art('energy')} ${rules.energy}</span>${plan.risk>=.005?`<span title="Chance to get hurt">${art('hurt')} ${Math.round(plan.risk*100)}%</span>`:''}${rules.food?`<span title="Food for the trip">${art('food')} ${rules.food}</span>`:''}</p>`;
 }
 function skillFacts(rules){
-  const needs=Object.entries(rules.needs||{}).map(([skill,rank])=>`<span class="need">Needs ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
+  const needs=Object.entries(rules.needs||{}).filter(([skill,rank])=>skill!==rules.everyone||rank>1).map(([skill,rank])=>`<span class="need">${rules.everyone?'One needs':'Needs'} ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
   return `<p class="facts">${rules.everyone?`<span class="need">Everyone needs ${art('sk_'+rules.everyone)} ${SKILLS[rules.everyone].name}</span>`:''}${needs||(rules.skill?`<span>${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} helps</span>`:'')}${rules.need>1?`<span class="need">${art('worker')} At least ${rules.need}</span>`:''}</p>`;
 }
 function spotInfo(post){
   const rules=postRules(post),worker=freeWorker(chosenWorker())?chosenWorker():null;
   const crew=post.crew.map(workerById);
   const plan=post.plan||postPlan(post,worker&&!placeProblem(worker,post)?[...crew,worker]:crew);
-  return `<h3>${spotArt(post)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`${rewardChip(gain)} ${rewardText(gain,post.foe)}`).join(' ')}</p>
+  return `<h3>${spotArt(post)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain,post.foe)}</span>`).join(' ')}</p>
     ${planFacts(plan,rules)}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${plan.team?`<p class="facts"><span class="team">${art('worker')} Team bonus</span></p>`:''}${skillFacts(rules)}
     ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:(post.steady||post.crew.length?'':`<p class="facts"><span>${art('time')} Gone in ${rowsText(post.stay)}</span></p>`)+sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
 }
@@ -155,6 +155,7 @@ function lotInfo(id){
     html+=`<p class="now"><b>${rules.name}</b> · ${names}${site.left?` · ${rowsText(site.left)} left`:''}</p>`;
     if(!site.left&&site.crew.length<rules.seats)html+=sendButton(worker,worker&&placeProblem(worker,site),`data-send="${id}"`,'Add');
   }
+  if(level&&id==='prospector')html+=gemTable();
   const next=levels[level];
   if(next&&!site){
     const price=buildPrice(id),post={key:id,order:'build',level:level+1,crew:[],left:0};
@@ -164,10 +165,10 @@ function lotInfo(id){
   }
   if(level&&!site){
     if(id==='yard')html+=trainingHtml(worker);
-    else if(id==='prospector')html+=gemTable()+gemOrders(worker);
+    else if(id==='prospector')html+=gemOrders(worker);
     else html+=Object.keys(ORDERS).filter(order=>ORDERS[order].at===id&&!ORDERS[order].screen&&(ORDERS[order].level||1)<=level).map(order=>orderHtml(order,worker)).join('');
   }
-  if(level&&id==='prospector')html+=(site?gemTable():'')+saleHtml([gemColor]);
+  if(level&&id==='prospector')html+=gemColor==='rainbow'?'':saleHtml([gemColor]);
   if(level&&id==='market')html+=saleHtml(Object.keys(GOODS));
   if(level&&id==='workshop')html+='<button type="button" class="open-workshop" data-workshop>Open the workshop</button>';
   if(id!=='hall')html+=`<button type="button" class="move" data-move="${id}">Move this building</button>`;
