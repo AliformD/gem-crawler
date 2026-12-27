@@ -5,8 +5,9 @@
     python tools/village_new_sheets.py guide out.png           # the clearing to attach for the grounds
     python tools/village_new_sheets.py cut homes-1 sheet.png   # cuts a painted sheet into the game
 
-Pictures to attach: the painted buildings for homes and buildings, styles/enemies.webp for the icons,
-the painted lands and the guide for the grounds. Buildings need no shape sheet: cutting finds each
+Pictures to attach: the painted buildings for homes and buildings, styles/enemies.webp for the icons
+(the finished upgrades sheet for hero-1 and hero-2), the painted lands and the guide for the grounds.
+Buildings need no shape sheet: cutting finds each
 thing in its cell. Needs pillow, numpy and opencv-python-headless.
 """
 import sys
@@ -156,6 +157,61 @@ UPGRADES = {
     'vault': 'a heavy round iron vault door with a wheel in the middle',
 }
 
+# The home talents (src/hero-homes.js) and the cards from the homes and the Card Workshop.
+# Polishing Cloth can use the picture of the upgrade `polish`.
+HERO_1 = {
+    'wl_ready': 'the face of an angry war chief with red war paint, shouting',
+    'wl_thirst': 'one huge, shining drop of red blood',
+    'wl_scars': 'a cracked leather shoulder with three long, pale old scars across it',
+    'wl_finish': 'a heavy executioner axe with a wide red edge, blade down',
+    'wl_grit': 'a clenched set of strong teeth biting on a leather strap',
+    'bs_wall': 'a short, thick castle wall with green vines growing through the stones',
+    'bs_quarry': 'a grey boulder bursting apart, with green light in the cracks',
+    'bs_roots': 'a small tree stump with very long, thick, twisted roots below it',
+    'bs_titan': 'the head of a giant made of mossy stone, with glowing green eyes',
+    'bs_spikes': 'a round green iron shield covered in long sharp spikes',
+    'st_dawn': 'one bright golden star rising over a thin violet cloud',
+    'st_free': 'four small stars in a diamond shape: three dark violet ones and one shining gold one',
+    'st_sight': 'one big open eye with a violet iris and a golden rim',
+    'st_fire': 'a comet of purple fire falling down with a long tail',
+    'st_warp': 'an old brass hourglass with glowing violet sand',
+    'titan_slam': 'a giant stone fist smashing straight down into cracked ground',
+    'great_heart': 'two green glass hearts, a big one with a small one in front, with golden rims',
+    'shield_crush': 'a green shield breaking into big sharp pieces',
+    'blood_feast': 'a golden cup, full to the edge with dark red blood that spills over',
+    'mind_burst': 'a human brain with violet lightning shooting out of it',
+    'harvest_feast': 'a black iron pot of hot vegetable stew with a wooden spoon',
+    'field_surgery': 'a curved steel needle with red thread and a roll of white bandage',
+    'sparring': 'one old red leather boxing glove',
+    'trade_route': 'a wooden hand cart loaded with colorful cloth and barrels',
+}
+HERO_2 = {
+    'th_purse': 'a fat leather purse, tied at the top, with gold coins falling out',
+    'th_rebate': 'a blank paper price tag on a string, cut in half by scissors',
+    'th_interest': 'three stacks of gold coins growing like stairs, from low to high',
+    'th_blade': 'a straight sword made completely of shining gold',
+    'th_guard': 'a steel guard helmet with a yellow feather in front of two crossed spears',
+    'hc_ace': 'a colorful sleeve with one playing card sliding out. The card shows only one big star, no letters and no numbers',
+    'hc_hand': 'a hand holding five playing cards spread like a fan. The cards show only plain colored diamonds, no letters and no numbers',
+    'hc_warm': 'three small flames in a row, orange, green and blue, each bigger than the last',
+    'hc_fury': 'a wild tornado in all colors of the rainbow',
+    'hc_net': 'a round rope net, stretched on a ring, catching a falling red juggling ball',
+    'ch_prayer': 'two hands folded in prayer with soft golden light behind them',
+    'ch_fire': 'a white and gold flame burning in a silver bowl',
+    'ch_armor': 'a polished silver chest plate with a big blue gem in the middle',
+    'ch_avenge': 'a silver sword with two white wings on its handle and blue sparks',
+    'ch_angel': 'two big spread white angel wings under a golden ring of light',
+    'wild_harvest': 'a farm scythe with a long curved blade that shines in all colors of the rainbow',
+    'holy_burst': 'an exploding ball of white light with thick golden rays',
+    'call_to_arms': 'a big curved war horn with golden bands and a red cord',
+    'rune_blade': 'a wide dark steel sword with glowing cyan runes along the blade',
+    'gem_cutter': 'a small steel chisel splitting a blue gem in two clean halves',
+    'second_draft': 'a white feather pen writing a curved line on a torn page',
+    'collectors_pride': 'a golden trophy cup with two handles and a violet gem on the front',
+    'masterwork': 'a perfect silver dagger with a golden handle, lying on a red velvet cushion',
+    'war_council': 'a round wooden table with a map and three small flags stuck in it',
+}
+
 # name: (title, what it is, things, columns, rows, shape of the image)
 SCENES = {
     'homes-1': ('Homes: Warlord, Sentinel, Arcanist', '9 homes for three heroes', homes('home_warlord', 'home_sentinel', 'home_arcanist'), 3, 3, 'square, 1:1'),
@@ -197,7 +253,12 @@ ICONS = {
     'gems': ('Gems and goods', '24 gem and treasure icons', GEMS, GEMS_RULES),
     'upgrades': ('Upgrades and card making', '24 icons of powers and tools', UPGRADES, ICON_RULES),
     'places': ('Wild places', '24 icons of wild places', PLACES, ICON_RULES),
+    'hero-1': ('Warlord, Sentinel and Arcanist', '24 icons of hero powers and cards', HERO_1, ICON_RULES),
+    'hero-2': ('Merchant, Wildcard and Templar', '24 icons of hero powers and cards', HERO_2, ICON_RULES),
 }
+# These sheets go along with the finished `upgrades` sheet instead of the monsters.
+LIKE_ICONS = 'hero-1', 'hero-2'
+FINISHED = """I attached 24 finished icons of my game. They show HOW to paint. The new icons will stand right beside them, so they must look like the same artist painted them on the same day. Do not put any of these 24 things in the new image again."""
 
 # id: (title, what the ground looks like, what grows or stands along the edge)
 GROUNDS = {
@@ -316,8 +377,11 @@ def cut_scenes(name, file):
 def icon_prompt(name):
     _, what, things, rules = ICONS[name]
     listed = numbered(text[0].upper() + text[1:] + '.' for text in things.values())
-    return (START.format(what=what, pictures=ONE) + f'\n{LOOK}\n\n{rules}\n\n{ICON_LAYOUT}\n\n'
-            f'What is in each cell, from left to right, top to bottom:\n{listed}\n')
+    words = (START.format(what=what, pictures=FINISHED if name in LIKE_ICONS else ONE) + f'\n{LOOK}\n\n{rules}\n\n{ICON_LAYOUT}\n\n'
+             f'What is in each cell, from left to right, top to bottom:\n{listed}\n')
+    if name in LIKE_ICONS:
+        words = words.replace('like the monster portraits', 'like the attached icons').replace('like the monster picture', 'like in the attached picture')
+    return words
 
 
 def ground_prompt(name):
