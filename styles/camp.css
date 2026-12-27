@@ -215,7 +215,7 @@
 .skill[data-rank="2"]{border-color:#e0b469;color:#ffe2a5}.skill[data-rank="3"]{border-color:#ffd24d;color:#2a1a10;background:#ffd24d}
 .skills i{display:grid;justify-items:center;font-style:normal;color:#b9c0dc;line-height:1}.skills i .art{width:17px;height:17px;fill:currentColor}
 .skills i[data-rank="2"]{color:#ffd98c}.skills i[data-rank="3"]{color:#ffb52e}
-.energy{display:flex;gap:2px;min-width:0}
+.energy{display:flex;gap:2px;min-width:0}dd>.energy{flex:1;max-width:120px}
 .energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
 .xp{position:relative;display:block;height:17px;border-radius:9px;overflow:hidden;background:#0009;border:1px solid #6b5a9a}
 .xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a77bf0,#6d43bd)}

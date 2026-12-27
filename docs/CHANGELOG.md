@@ -1,3 +1,12 @@
+# One big village screen
+
+- The village fills the whole window and has three pages: Village, Wilds and Workers. All regions stand under each other, side by side on wide screens. The area buttons and the keys 1 to 9 jump to one.
+- Every spot shows its pay, rarity, time left, room for workers and needed skill. Press it for XP, danger and what 1, 2 or 3 workers would bring. The row of goods shows only the spots that pay one of them.
+- Workers have a colored border: green free, yellow low energy, red tired, brown working, blue resting. The Workers page shows level, XP, skills and energy, and can sort and filter.
+- The inn shows its beds. A press on a free bed sends the most tired free worker, a press on a guest wakes them up.
+- Keys: W Village or Wilds, C Workers, S Storage, V leave. The controller has a button for each, and all of them can be changed.
+- `src/village-card.js` draws the card of the picked spot or building, `src/village-crew.js` the workers. `src/village-board.js` holds the page, clicks and dragging.
+
 # Painted art for the bigger village
 
 - Every new building and all six hero homes have their own painted pictures, three sizes for most. The Farm, the Jeweler, the Great Hall and the Smithy got a bigger look.
