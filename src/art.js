@@ -81,9 +81,11 @@ const ART={
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
   scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',workshop:'card-pick',
   paper:'papers',leaf:'gold-bar',seal:'wax-seal',blueprint:'pencil-ruler',study:'pencil-ruler',cardcase:'briefcase',
+  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',
   wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
   forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',great_vein:'minerals',rainbow_cave:'crystal-shrine',old_mine:'mine-wagon',lake:'circling-fish',
-  wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',den:'monster-grasp',
+  wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',
+  driftwood:'log',pearls:'oyster-pearl',giant_tree:'pine-tree',granite:'mountains',great_hunt:'bison',herbs:'herbs-bundle',hives:'tree-beehive',library:'book-pile',hoard:'chest',den:'monster-grasp',
   plate:'breastplate',coat:'leather-armor',loot:'open-treasure-chest',worker:'farmer',
   // Skills
   sk_wood:'wood-axe',sk_farming:'wheat',sk_fishing:'fishing-pole',sk_hunting:'bow-arrow',sk_mining:'mining',sk_building:'hammer-nails',sk_smithing:'anvil',

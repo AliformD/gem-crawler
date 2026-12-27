@@ -1,5 +1,22 @@
 # Seeded combat study
 
+## The bigger village
+
+`node tools/village-income.cjs 14 50` plays only the village: 14 villages, 14 steps per run, a bot that builds in a fixed order and picks the group with the best pay for its time. What came in per run, at full shard pay:
+
+| Run | Great Hall | Workers | Open places | Food | Wood | Stone | Ore | Hides | Colored gems | Shards |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1.0 | 2 | 6 | 12 | 25 | 27 | 2 | 3 | 3 | 0 |
+| 4 | 2.0 | 3 | 14 | 18 | 85 | 55 | 5 | 2 | 2 | 0 |
+| 8 | 3.0 | 7 | 23 | 32 | 204 | 204 | 6 | 21 | 21 | 3 |
+| 13 | 3.7 | 10 | 28 | 60 | 339 | 302 | 53 | 31 | 82 | 79 |
+| 20 | 4.5 | 13 | 33 | 71 | 493 | 578 | 93 | 45 | 179 | 186 |
+| 30 | 5.0 | 16 | 34 | 109 | 429 | 486 | 59 | 97 | 374 | 385 |
+
+The bot has built everything by about run 30. Shards at that point include cut gems. The bot sends people for the good it needs next, so a player who wants more hides or ore gets more of them. The first tuning paid 1,100 shards per run at the end, which was far more than a run itself.
+
+Whole campaigns, 48 heroes, policy `smart`, seeds 71 to 78: half had beaten boss 1 by run 4 before and after. Boss 2 fell on run 10.2 on average before and 9.0 after, and 11.1 with no village at all. The village bot is also cleverer than the old one, so part of that is the bot. Shard prices are due to change in the same update.
+
 ## Hero card ranks
 
 All four hero cards at one rank, policy `planner`, 40 runs for each number at new ranks 3 and 4 and 20 at the others. Each can be off by 10 to 20 points. "Old 4" is rank 4 before the change. Damage is what the hero's own damage cards dealt in one boss fight, out of the boss's full health.
@@ -412,4 +429,6 @@ Bots played whole campaigns, 36 heroes per row, always bringing the same cards. 
 
 Brought cards do not speed bots up. They play every attack they draw, so four extra ones push out their hero cards and use up the mana. A person who builds around the cards will gain more than this shows.
 
-With the village doing the work, 48 heroes owned 1 made card by run 5, 2 by run 8, 5 by run 16 and 8 by run 30, out of more than 130. The second card slot came around run 14. Bosses fell on runs 4, 9.5 and 15.
+The table is from before the bigger village. With that village doing the work, 48 heroes owned no made card by run 5, 1.5 by run 8, 3 by run 12 and 4 by run 16, out of more than 130. Bosses fell on runs 4, 10 and 17.
+
+`node tools/village-income.cjs` plays only the village and also shows the cards. In 20 villages the first card came on run 7 and 12 were made by run 30. A run could bring 2 cards from run 11, 3 from run 20 and 4 from run 25.

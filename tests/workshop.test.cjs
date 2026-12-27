@@ -148,3 +148,9 @@ test('the workshop cards do what they say',async()=>{
   await run(`play('call_to_arms')`);
   assert.equal(run('900-enemy.hp'),3*run('camp().workers.length'));
 });
+
+test('a building on the plot that is gone moves to a free one',()=>{
+  const run=game();
+  run(`Object.assign(camp().built,{workshop:1,farm:1});Object.assign(camp().plots,{farm:'scriptorium',workshop:'workshop'})`);
+  assert.equal(run('[camp().plots.workshop,camp().plots.farm,camp().plots.hall].join()'),'lodge,scriptorium,hall');
+});

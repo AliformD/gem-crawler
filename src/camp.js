@@ -45,87 +45,175 @@ const HURT_ROWS=4;
 const START_ENERGY=3;
 
 // ── SPOTS ON THE LAND ────────────────────────────────
-// skill raises the yield. needs must be met by someone in the group.
-// need is the smallest group, seats the biggest. A steady place is always open;
-// the others come and go. A fight has a tier. `everyone` is a skill each worker needs,
-// an event is never found in its rare version, and `waits` is how long it can stay open.
-// pay: what, least, most, chance (0 when it is certain) and the size of gems.
+// need is the smallest group, seats the biggest. rows and pay are for the
+// smallest group: every extra pair of hands brings its own share and saves time.
+// skill raises the yield. needs must be met by someone in the group, everyone by
+// each worker. pay is what, least, most, chance (0 when it is certain) and the size of gems.
+// An event never gets a rare version. waits is how many steps a place
+// waits for workers. A fight has a tier and can pay by chance.
 const JOB_TYPES={
-  forest:{name:'Old Forest',land:'forest',skill:'wood',steady:true,rows:2,energy:1,risk:.03,seats:2,weight:16,pay:[['wood',4,6]]},
-  berries:{name:'Berry Grove',land:'forest',skill:'farming',rows:1,energy:1,risk:.01,seats:1,weight:9,pay:[['food',2,3]]},
-  hunt:{name:'Deer Trail',land:'forest',skill:'hunting',rows:2,energy:2,risk:.06,seats:2,weight:12,pay:[['hides',4,6],['food',2,3]]},
-  quarry:{name:'Quarry',land:'hills',skill:'mining',steady:true,rows:2,energy:1,risk:.05,seats:2,weight:16,pay:[['stone',4,6]]},
-  iron:{name:'Iron Seam',land:'hills',skill:'mining',rows:3,energy:2,risk:.06,seats:2,weight:10,pay:[['ore',5,7]]},
-  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.06,seats:2,weight:16,pay:[['gems',8,11],['rainbow',1,1,.02]]},
-  old_mine:{name:'Old Mine',land:'hills',skill:'mining',rows:4,energy:3,risk:.1,seats:3,need:2,food:2,weight:9,pay:[['shards',14,19]]},
-  lake:{name:'Quiet Lake',land:'water',skill:'fishing',rows:2,energy:1,risk:.015,seats:2,weight:12,pay:[['food',7,10]]},
-  wreck:{name:'Sunken Wreck',land:'water',skill:'fishing',needs:{fishing:1},rows:3,energy:2,risk:.075,seats:1,weight:6,pay:[['gold',26,36]]},
-  meadow:{name:'Wild Wheat',land:'plains',skill:'farming',steady:true,rows:2,energy:1,risk:.015,seats:2,weight:12,pay:[['food',4,5]]},
-  caravan_job:{name:'Trade Caravan',land:'plains',skill:'charm',rows:3,energy:1,risk:.04,seats:1,weight:11,pay:[['gold',18,26]]},
+  forest:{name:'Old Forest',land:'forest',skill:'wood',rows:3,energy:1,risk:.03,seats:4,weight:16,pay:[['wood',5,7]]},
+  berries:{name:'Berry Grove',land:'forest',skill:'farming',rows:2,energy:1,risk:.01,seats:2,weight:10,pay:[['food',3,4]]},
+  hives:{name:'Wild Beehives',land:'forest',skill:'farming',rows:2,energy:1,risk:.08,seats:2,weight:7,pay:[['food',4,6]]},
+  hunt:{name:'Deer Trail',land:'forest',skill:'hunting',rows:3,energy:2,risk:.06,seats:3,weight:12,pay:[['hides',5,7],['food',2,3]]},
+  giant_tree:{name:'Giant Tree',land:'forest',skill:'wood',rows:5,energy:2,risk:.07,seats:5,need:3,weight:8,pay:[['wood',28,36]]},
+  quarry:{name:'Quarry',land:'hills',skill:'mining',rows:3,energy:1,risk:.05,seats:4,weight:16,pay:[['stone',5,7]]},
+  granite:{name:'Granite Cliff',land:'hills',skill:'mining',rows:5,energy:2,risk:.08,seats:5,need:3,weight:8,pay:[['stone',28,36]]},
+  iron:{name:'Iron Seam',land:'hills',skill:'mining',rows:4,energy:2,risk:.06,seats:3,weight:10,pay:[['ore',6,8]]},
+  gem_vein:{name:'Gem Vein',land:'hills',skill:'jewels',rows:3,energy:2,risk:.06,seats:4,weight:14,pay:[['gems',6,8],['rainbow',1,1,.02]]},
+  old_mine:{name:'Old Mine',land:'hills',skill:'mining',rows:5,energy:3,risk:.1,seats:4,need:2,food:2,weight:8,pay:[['shards',5,7]]},
+  lake:{name:'Quiet Lake',land:'water',skill:'fishing',needs:{fishing:1},rows:3,energy:1,risk:.015,seats:3,weight:12,pay:[['food',9,13]]},
+  driftwood:{name:'Driftwood Shore',land:'water',skill:'wood',rows:2,energy:1,risk:.02,seats:2,weight:14,pay:[['wood',3,4],['stone',2,3]]},
+  pearls:{name:'Pearl Bed',land:'water',skill:'fishing',needs:{fishing:1},rows:4,energy:2,risk:.05,seats:3,weight:7,pay:[['shards',2,3]]},
+  wreck:{name:'Sunken Wreck',land:'water',skill:'fishing',needs:{fishing:1},rows:4,energy:2,risk:.075,seats:2,weight:6,pay:[['gold',18,26]]},
+  meadow:{name:'Wild Wheat',land:'plains',skill:'farming',rows:3,energy:1,risk:.015,seats:3,weight:13,pay:[['food',5,7]]},
+  herbs:{name:'Herb Meadow',land:'plains',skill:'healing',rows:2,energy:1,risk:.01,seats:1,weight:4,pay:[['herb',1,1]]},
+  great_hunt:{name:'Great Hunt',land:'plains',skill:'hunting',rows:5,energy:3,risk:.12,seats:5,need:3,weight:8,pay:[['hides',22,28],['food',10,14]]},
+  caravan_job:{name:'Trade Caravan',land:'plains',skill:'charm',rows:3,energy:1,risk:.04,seats:2,weight:10,pay:[['gold',12,18]]},
   village:{name:'Lonely Village',land:'plains',skill:'charm',rows:4,energy:2,food:3,risk:.025,seats:1,weight:6,pay:[['worker',1,1]]},
-  ruins:{name:'Ancient Ruins',land:'ruins',skill:'scouting',needs:{scouting:1},rows:4,energy:3,food:2,risk:.1,seats:2,weight:10,pay:[['card',1,1]]},
-  vault:{name:'Sealed Vault',land:'ruins',skill:'smithing',needs:{smithing:1},rows:4,energy:3,food:2,risk:.1,seats:2,weight:8,pay:[['ink',1,1]]},
-  foe:{name:'Enemy',tier:1,skill:'fighting',needs:{fighting:1},rows:2,energy:2,risk:.35,seats:2,weight:12,pay:[['gold',5,9],['loot',1,1,.1]]},
-  bandits:{name:'Bandit Camp',tier:2,land:'ruins',skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:2,risk:.5,seats:3,need:2,weight:7,pay:[['gold',30,42],['ore',2,3]]},
-  rare_foe:{name:'Rare Enemy',tier:2,skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:1,risk:.5,seats:3,weight:5,pay:[['gold',14,22],['loot',1,1,.5],['card',1,1,.06]]},
-  den:{name:'Monster Den',tier:3,skill:'fighting',needs:{fighting:2},rows:4,energy:4,food:3,risk:.7,seats:3,need:2,weight:4,pay:[['shards',10,14],['loot',1,1],['card',1,1,.2]]}
+  ruins:{name:'Ancient Ruins',land:'ruins',skill:'scouting',needs:{scouting:1},rows:4,energy:3,food:2,risk:.1,seats:3,weight:10,pay:[['card',1,1]]},
+  hoard:{name:'Buried Hoard',land:'ruins',skill:'scouting',needs:{scouting:1},rows:4,energy:2,risk:.08,seats:3,weight:8,pay:[['gold',16,22]]},
+  shrine:{name:'Moonlit Shrine',land:'ruins',skill:'scribing',rows:4,energy:2,risk:.04,seats:3,weight:9,pay:[['shards',2,3]]},
+  library:{name:'Lost Library',land:'ruins',skill:'scribing',needs:{scribing:1},rows:5,energy:3,food:2,risk:.06,seats:3,weight:5,pay:[['ink',1,1]]},
+  vault:{name:'Sealed Vault',land:'ruins',skill:'smithing',needs:{smithing:1},rows:4,energy:3,food:2,risk:.1,seats:3,weight:6,pay:[['ink',1,1]]},
+  foe:{name:'Enemy',tier:1,skill:'fighting',needs:{fighting:1},rows:2,energy:2,risk:.35,seats:3,pay:[['gold',5,9],['loot',1,1,.1]]},
+  strong_foe:{name:'Strong Enemy',tier:2,skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:1,risk:.45,seats:3,pay:[['gold',12,18],['loot',1,1,.25]]},
+  bandits:{name:'Bandit Camp',tier:2,skill:'fighting',needs:{fighting:1},rows:3,energy:3,food:2,risk:.5,seats:4,need:2,pay:[['gold',26,38],['ore',3,5]]},
+  rare_foe:{name:'Rare Enemy',tier:3,skill:'fighting',needs:{fighting:1},rows:4,energy:3,food:2,risk:.55,seats:4,pay:[['gold',16,26],['loot',1,1,.55],['card',1,1,.08]]},
+  den:{name:'Monster Den',tier:4,skill:'fighting',needs:{fighting:2},rows:5,energy:4,food:3,risk:.7,seats:5,need:2,pay:[['shards',10,14],['loot',1,1],['card',1,1,.3]]}
 };
-// Who can be found where. Stronger fights teach a worker more.
+// How often each strength shows up when there is a fight, and who it can be.
+const FIGHTS=[['foe',55],['strong_foe',22],['bandits',8],['rare_foe',11],['den',4]];
 const WILD_FOES={
-  foe:{forest:['slime','forest_troll'],plains:['slime','cave_rat'],ruins:['skel_war','cave_rat']},
-  rare_foe:{forest:['goblin','orc'],hills:['bat','lizard'],water:['fish'],plains:['goblin','orc'],ruins:['guardian','mage','witch']},
-  den:{hills:['colossus'],ruins:['vampire','petrifier']}
+  foe:{forest:['slime','forest_troll','puffcap'],hills:['kobold','cave_spider'],water:['shore_crab','pufferfish'],plains:['slime','cave_rat'],ruins:['skel_war','cave_rat','zombie']},
+  strong_foe:{forest:['goblin','orc'],hills:['bat','lizard'],water:['fish','piranhas'],plains:['goblin','gnoll'],ruins:['guardian','mimic']},
+  rare_foe:{forest:['witch','walking_oak'],hills:['ice_golem','bat'],water:['siren','storm_eel'],plains:['orc','winter_wolf'],ruins:['mage','witch','guardian']},
+  den:{forest:['werewolf'],hills:['colossus','mammoth'],water:['reef_shark'],plains:['minotaur'],ruins:['vampire','petrifier']}
 };
-const FIGHT_LESSONS=[0,2,3,4];
-const STEADY_JOBS=Object.keys(JOB_TYPES).filter(id=>JOB_TYPES[id].steady);
-const foundOn=(id,land)=>WILD_FOES[id]?!!WILD_FOES[id][land]:JOB_TYPES[id].land===land;
+const FIGHT_CHANCE=.1;           // for each place that opens
+const fightLimit=place=>1+Math.floor(spotCount(place)/14);
+const FIGHT_LESSONS=[0,2,3,4,5];
+const FOE_TITLES=['','','Strong ','Rare ','Epic '];
 const foeOf=post=>post.foe&&foeById(post.foe);
-const LANDS=['forest','forest','hills','hills','water','plains','plains','ruins'];
-// The Far Wilds open when the Great Hall grows. Their places follow the near ones.
-const FAR_LANDS=['forest','hills','water','plains','ruins','ruins'];
-const BOARD_PLACES=LANDS.length+FAR_LANDS.length;
+// The land around the village. The first region is open from the start and a
+// bigger Great Hall opens the next ones. Places further out pay more.
+// places names the layout in village-art.js, turned around when mirror is set.
+const REGIONS=[
+  {id:'land',name:'Homelands',places:'land',pay:1,rare:.08,lands:['forest','forest','hills','hills','water','plains','plains','ruins']},
+  {id:'far',name:'Far Wilds',places:'far',pay:1.1,rare:.12,lands:['forest','hills','water','plains','ruins','ruins']},
+  {id:'river',name:'River Valley',places:'land',mirror:true,pay:1.2,rare:.15,lands:['water','water','water','forest','forest','plains','plains','hills']},
+  {id:'peaks',name:'High Peaks',places:'far',mirror:true,pay:1.35,rare:.18,lands:['hills','hills','hills','forest','water','ruins']},
+  {id:'lost',name:'Lost Kingdom',places:'land',pay:1.5,rare:.22,lands:['ruins','ruins','ruins','forest','hills','hills','water','plains']}
+];
+let regionStart=0;
+for(const region of REGIONS){region.from=regionStart;regionStart+=region.lands.length;}
+const BOARD_PLACES=regionStart;
+const regionAt=slot=>REGIONS.findLast(region=>slot>=region.from);
+const slotsOf=region=>region.lands.map((land,index)=>region.from+index);
+// How many places can be in use for each level of the Great Hall. Not all of them
+// have something to do at the same time.
+const OPEN_PLACES=[0,8,20,28,36,36];
+const OPEN_SHARE=.7,REFILL=.45;
 // A rare place takes three workers and pays a bit more than three common ones.
-const RARE_SEATS=3,RARE_PAY=3.5,RARE_CHANCE=.12,FAR_RARE_CHANCE=.3;
+const RARE_SEATS=3,RARE_PAY=3.5;
+// These need no special skill. At least two of the three goods can always be gathered somewhere.
+const BASICS={wood:['forest','driftwood'],stone:['quarry'],food:['meadow','berries','hives']};
 
 // ── BUILDINGS ────────────────────────────────────────
-// One entry per level. The hall is there from the start.
+// One entry per level. The hall is there from the start. `hall` is the Great Hall
+// level a step needs, everything else but the text is its price.
 const BUILDINGS={
   hall:{name:'Great Hall',levels:[
     {text:'Room for 3 workers.'},
-    {text:'Room for 5 workers. More places appear on the land.',wood:12,stone:8},
-    {text:'Room for 8 workers. More places appear on the land.',wood:26,stone:24},
-    {text:'Room for 10 workers. The Far Wilds open.',wood:40,stone:36,ore:8},
-    {text:'Room for 12 workers. The Far Wilds grow.',wood:60,stone:50,ore:20}]},
+    {text:'Room for 6 workers. The Far Wilds, the River Valley and the Hillside open.',wood:50,stone:40},
+    {text:'Room for 9 workers. The High Peaks and the Old Square open.',food:40,wood:160,stone:140,hides:20},
+    {text:'Room for 12 workers. The Lost Kingdom opens.',food:120,wood:500,stone:440,ore:70,hides:60},
+    {text:'Room for 16 workers. More places have something to do.',food:350,wood:1500,stone:1350,ore:240,hides:180}]},
   farm:{name:'Farm',levels:[
-    {text:'Food grows here, even without a farmer.',wood:8},
-    {text:'More food grows. Room for a second farmer, and bigger harvests.',wood:16,stone:8}]},
+    {text:'Food grows here, even without a farmer.',wood:20},
+    {text:'More food grows. Room for a second farmer.',wood:45,stone:20},
+    {text:'More food grows. Room for a third farmer.',wood:100,stone:70,hall:2},
+    {text:'More food grows.',wood:210,stone:160,ore:15,hall:3},
+    {text:'Much more food grows.',wood:840,stone:670,ore:110,hall:4}]},
+  sawmill:{name:'Lumber Yard',levels:[
+    {text:'Makes wood, even without a worker.',wood:15,stone:20},
+    {text:'Makes more wood. Room for a second worker.',wood:35,stone:40},
+    {text:'Makes more wood. Room for a third worker.',wood:80,stone:100,hall:2},
+    {text:'Makes more wood.',wood:170,stone:210,ore:20,hall:3},
+    {text:'Makes much more wood.',wood:700,stone:840,ore:130,hall:4}]},
+  stoneyard:{name:'Stonecutter',levels:[
+    {text:'Makes stone, even without a worker.',wood:25,stone:10},
+    {text:'Makes more stone. Room for a second worker.',wood:50,stone:25},
+    {text:'Makes more stone. Room for a third worker.',wood:110,stone:70,hall:2},
+    {text:'Makes more stone.',wood:230,stone:150,ore:20,hall:3},
+    {text:'Makes much more stone.',wood:900,stone:630,ore:130,hall:4}]},
+  pasture:{name:'Pasture',levels:[
+    {text:'Makes hides, even without a worker.',wood:35,stone:15},
+    {text:'Makes more hides. Room for a second worker.',wood:70,stone:40,hall:2},
+    {text:'Makes more hides. Room for a third worker.',wood:140,stone:90,hall:2},
+    {text:'Makes more hides.',wood:260,stone:190,ore:15,hall:3},
+    {text:'Makes much more hides.',wood:950,stone:730,ore:110,hall:4}]},
   lodge:{name:'Hearth Inn',levels:[
-    {text:'2 beds. Guests recover 3 energy per row.',wood:12,stone:4},
-    {text:'4 beds. Guests recover 4 energy per row.',wood:22,stone:12}]},
+    {text:'2 beds. Guests recover 3 energy per row.',wood:30,stone:12},
+    {text:'4 beds. Guests recover 4 energy per row.',wood:80,stone:50,hides:10},
+    {text:'6 beds. Guests recover 5 energy per row.',food:80,wood:260,stone:180,hides:50,hall:3}]},
   prospector:{name:'Jeweler',levels:[
-    {text:'Set gems into your gear, sell them, or combine them into big gems.',wood:8,stone:5},
-    {text:'Combine big gems into giant ones. Turn gems into shards and elixirs.',wood:16,stone:16},
-    {text:'Make rainbow gems. Trade giant and rainbow gems for treasures.',wood:40,stone:40,ore:12,R2:1,G2:1,B2:1,Y2:1,P2:1}]},
+    {text:'Set gems into your gear, sell them, or combine them into big gems.',wood:22,stone:18},
+    {text:'Combine big gems into giant ones. Turn gems into shards and elixirs.',wood:60,stone:65},
+    {text:'Make rainbow gems. Trade giant and rainbow gems for treasures.',wood:260,stone:280,ore:40,R2:1,G2:1,B2:1,Y2:1,P2:1,hall:3}]},
   smithy:{name:'Smithy',levels:[
-    {text:'Forge armor from iron ore.',wood:10,stone:12},
-    {text:'Forge with less ore.',wood:16,stone:20,ore:8}]},
-  tannery:{name:'Tannery',levels:[{text:'Turn hides into coats and useful bits.',wood:12,stone:6}]},
+    {text:'Forge armor from iron ore.',wood:30,stone:38},
+    {text:'Forge with less ore.',wood:80,stone:110,ore:25,hall:2}]},
+  tannery:{name:'Tannery',levels:[{text:'Turn hides into coats and useful bits.',wood:38,stone:20}]},
   scriptorium:{name:'Scriptorium',levels:[
-    {text:'Make card paper and gold leaf, and brew Arcane Ink.',wood:10,stone:12},
-    {text:'Make rune seals and draw new blueprints.',wood:20,stone:22}]},
+    {text:'Make card paper and gold leaf, and brew Arcane Ink.',wood:34,stone:40},
+    {text:'Make rune seals and draw new blueprints.',wood:100,stone:120,hides:15,hall:2}]},
   workshop:{name:'Card Workshop',levels:[
-    {text:'Make bronze cards from blueprints. They are yours for good.',wood:24,stone:18},
-    {text:'Make silver cards, and raise made cards to rank 2.',wood:36,stone:32,ore:10},
-    {text:'Make gold and violet cards, and raise made cards to rank 3.',wood:60,stone:55,ore:24}]},
+    {text:'Make bronze cards from blueprints. They are yours for good.',wood:60,stone:50},
+    {text:'Make silver cards, and raise made cards to rank 2.',wood:170,stone:150,hides:25,hall:2},
+    {text:'Make gold and violet cards, and raise made cards to rank 3.',wood:420,stone:380,ore:60,hides:60,hall:3}]},
   infirmary:{name:'Healer\'s House',levels:[
-    {text:'Workers get hurt less often and heal twice as fast. A healer speeds it up more.',wood:10,stone:8}]},
-  yard:{name:'Training Yard',levels:[{text:'Teach a worker a new skill. It takes a lot of time and food.',wood:18,stone:14}]},
-  market:{name:'Market',levels:[{text:'Sell goods for gold. More workers look for a job in shops.',wood:12,stone:10}]}
+    {text:'Workers get hurt less often and heal twice as fast. A healer speeds it up more.',wood:34,stone:26},
+    {text:'Workers get hurt even less and heal three times as fast.',wood:120,stone:110,hides:20,hall:3}]},
+  yard:{name:'Training Yard',levels:[
+    {text:'Teach a worker a new skill. It takes a lot of time and food.',wood:60,stone:45},
+    {text:'Training takes a third less time.',food:120,wood:230,stone:190,ore:30,hall:3}]},
+  market:{name:'Market',levels:[
+    {text:'Sell goods for gold. More workers look for a job in shops.',wood:40,stone:34},
+    {text:'Everything sells for half as much again.',wood:130,stone:120,hides:25,hall:3}]},
+  watchtower:{name:'Watchtower',levels:[
+    {text:'Places on the land wait 1 row longer, and new ones are found sooner.',wood:50,stone:60,hall:2},
+    {text:'Places wait 2 rows longer, and new ones are found much sooner.',wood:180,stone:220,ore:25,hall:3}]},
+  stables:{name:'Stables',levels:[
+    {text:'Trips of 3 rows or more take 1 row less.',wood:90,stone:60,hides:15,hall:2},
+    {text:'Hard trips cost 1 energy less.',wood:260,stone:180,hides:50,hall:3}]},
+  crystal_spring:{name:'Crystal Spring',levels:[
+    {text:'Shards form here, even without a worker.',wood:290,stone:380,ore:60,hall:3},
+    {text:'More shards form.',wood:630,stone:800,ore:170,hall:4},
+    {text:'Many more shards form.',wood:1180,stone:1470,ore:380,hall:5}]}
 };
-// Every plot is named after the building that stood there before players could
-// choose, and the ground pictures lead a road to each. The hall never moves.
-const PLOTS=Object.keys(BUILDINGS);
-const FARM_GROWS=[0,1,2];        // food per step without any worker
+// Any building can stand on any plot. The first plots are named after the building
+// that stood there before players could choose. The hall never moves.
+const LOTS=['hall','scriptorium','lodge','market','farm','prospector','smithy','tannery','infirmary','yard'];
+// Parts of the village, with the Great Hall level that opens them. The other two
+// have the same lots as the first, with their own names.
+const DISTRICTS=[
+  {id:'village',name:'Village Green',hall:1,plots:LOTS},
+  {id:'hillside',name:'Hillside',hall:2,plots:LOTS.map(lot=>'hillside-'+lot)},
+  {id:'square',name:'Old Square',hall:3,plots:LOTS.map(lot=>'square-'+lot)}
+];
+const districtOf=plot=>DISTRICTS.find(district=>district.plots.includes(plot));
+const openPlots=()=>DISTRICTS.filter(district=>district.hall<=buildingLevel('hall')).flatMap(district=>district.plots);
+// What a building makes on every step, without any worker, for each level.
+const GROWS={
+  farm:{kind:'food',amounts:[0,1,2,3,4,6]},
+  sawmill:{kind:'wood',amounts:[0,1,2,3,4,6]},
+  stoneyard:{kind:'stone',amounts:[0,1,2,3,4,6]},
+  pasture:{kind:'hides',amounts:[0,1,2,3,4,5]},
+  crystal_spring:{kind:'shards',amounts:[0,1,2,4]}
+};
+const growsNow=id=>GROWS[id]?.amounts[buildingLevel(id)]||0;
+const BUILD_ROWS=[0,2,3,5,7,10],BUILD_SEATS=4;
 const BUILD_ENERGY=2;
 const BOOST_LIMIT=2,GEAR_LIMIT=2;
 const BOOST_PRICE=8;             // times the level being bought
@@ -134,19 +222,24 @@ const SALE={gems:3,wood:2,stone:2,food:2,ore:3,hides:3};
 const TRAIN_COST={food:12,wood:10,stone:10};
 // Work inside a building. `at` is the building and `level` the level it needs.
 const ORDERS={
-  farm:{at:'farm',name:'Work the fields',skill:'farming',rows:2,energy:1,pay:()=>[{kind:'food',amount:6+2*buildingLevel('farm')}]},
+  farm:{at:'farm',name:'Work the fields',skill:'farming',rows:3,energy:1,crew:true},
+  saw:{at:'sawmill',name:'Saw timber',skill:'wood',rows:3,energy:1,crew:true},
+  hew:{at:'stoneyard',name:'Cut stone',skill:'mining',rows:3,energy:1,crew:true},
+  herd:{at:'pasture',name:'Tend the herd',skill:'hunting',rows:3,energy:1,crew:true},
   rest:{at:'lodge',name:'Rest at the inn',stay:true,energy:0},
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
   tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
   plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:buildingLevel('smithy')>1?3:5,wood:2}),gear:'plate'},
   coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:5}),gear:'coat'},
   smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:3}),item:'smoke'},
-  paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:3,wood:3}),makes:['paper',2]},
-  leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:4,Y:5}),makes:['leaf',2]},
-  seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:6}),makes:['seal',1]},
+  paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
+  leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
+  seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
   ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:2,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
   train:{at:'yard',name:'Training',rows:6,energy:4,cost:()=>TRAIN_COST}
 };
+// Working where goods grow is always possible, but pays less than the land does.
+for(const order of Object.values(ORDERS))if(order.crew)order.pay=()=>[{kind:GROWS[order.at].kind,amount:2+buildingLevel(order.at)}];
 for(const color of Object.keys(CAMP_COLORS)){
   ORDERS['boost'+color]={at:'prospector',name:`Set ${CAMP_COLORS[color]} gems`,skill:'jewels',rows:1,energy:1,color,
     cost:()=>({[color]:boostPrice(color)}),gear:color};
@@ -159,7 +252,7 @@ let campNews=[];
 // ── THE VILLAGE ──────────────────────────────────────
 function freshCamp(){
   const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:noGems(),
-    built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:[...shuffle(LANDS),...shuffle(FAR_LANDS)],seed:Math.floor(Math.random()*1e6)};
+    built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:REGIONS.flatMap(region=>shuffle(region.lands)),seed:Math.floor(Math.random()*1e6)};
   hire(place,{name:WORKER_NAMES[0],skills:{wood:1,farming:1},quirk:'tireless'});
   return place;
 }
@@ -180,15 +273,18 @@ function camp(){return freely(openCamp);}
 function openCamp(){
   if(!profile.camp)profile.camp=freshCamp();
   else if(profile.camp.v!==2)profile.camp=updateCamp(profile.camp);
-  // Villages saved before the Far Wilds only know the near land.
-  if(profile.camp.lands.length<BOARD_PLACES)profile.camp.lands.push(...shuffle(FAR_LANDS));
-  // Villages from before the big gems only know the small ones.
-  for(const key in GEMS)profile.camp.gems[key]??=0;
+  // Older villages know fewer regions.
+  for(const region of REGIONS)if(profile.camp.lands.length<=region.from)profile.camp.lands.push(...shuffle(region.lands));
   // Villages from before the free plots keep every building where it stood.
   if(!profile.camp.plots)profile.camp.plots=Object.fromEntries([...Object.keys(profile.camp.built),...Object.keys(profile.camp.sites)].map(id=>[id,id]));
+  // Villages from before the big gems and the card materials do not know them.
+  for(const key in GEMS)profile.camp.gems[key]??=0;
   for(const key in MATERIALS)profile.camp[key]??=0;
   finishOldCards(profile.camp);
-  fillSpots(profile.camp);
+  // The first Card Workshop had a plot of its own, which is gone.
+  const plots=profile.camp.plots,moved=Object.keys(plots).find(id=>!districtOf(plots[id]));
+  if(moved)plots[moved]=DISTRICTS.flatMap(district=>district.plots).find(plot=>!Object.values(plots).includes(plot));
+  openPlaces(profile.camp);
   return profile.camp;
 }
 // Before the Card Workshop three buildings made one card each. Work that was under way
@@ -200,8 +296,8 @@ function finishOldCards(place){
   }
 }
 const buildingLevel=id=>profile.camp?.built[id]||0;
-const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
-const spotCount=place=>[0,5,7,8,12,14][place.built.hall];
+const workerRoom=()=>[0,3,6,9,12,16][buildingLevel('hall')];
+const spotCount=place=>OPEN_PLACES[place.built.hall];
 const campRunning=()=>!!mapData&&!!profile.run&&!daily;
 const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 
@@ -246,34 +342,43 @@ const postByKey=key=>allPosts(profile.camp).find(post=>post.key===key);
 function postRules(post){
   if(post.type){
     const job={need:1,...JOB_TYPES[post.type]},foe=foeOf(post);
-    if(foe)return {...job,name:['','','Rare ','Epic '][job.tier]+foe.name};
-    return post.rare?{...job,name:'Rare '+job.name,need:RARE_SEATS,seats:RARE_SEATS}:job;
+    if(buildingLevel('stables')>1&&job.energy>1)job.energy--;
+    if(foe)return {...job,name:FOE_TITLES[job.tier]+foe.name};
+    return post.rare?{...job,name:'Rare '+job.name,need:Math.max(RARE_SEATS,job.need),seats:5}:job;
   }
-  if(post.order==='build')return {name:`Build: ${BUILDINGS[post.key].name}`,skill:'building',rows:1+post.level,energy:BUILD_ENERGY,seats:2,need:1,risk:0};
+  if(post.order==='build')return {name:`Build: ${BUILDINGS[post.key].name}`,skill:'building',rows:BUILD_ROWS[post.level],energy:BUILD_ENERGY,seats:BUILD_SEATS,need:1,risk:0};
   const order=ORDERS[post.order];
-  const seats=post.order==='rest'?buildingLevel('lodge')*2:post.order==='farm'?buildingLevel('farm'):1;
-  return {need:1,risk:0,...order,...order.about?.(post),seats};
+  const seats=post.order==='rest'?buildingLevel('lodge')*2:order.crew?Math.min(3,buildingLevel(order.at)):1;
+  const rows=post.order==='train'&&buildingLevel('yard')>1?order.rows-2:order.rows;
+  return {need:1,risk:0,...order,rows,...order.about?.(post),seats};
 }
-const ONE_ONLY=['card','ink','worker','loot','rainbow'];
+const ONE_ONLY=['card','ink','worker','loot','herb','rainbow'];
 const bestRank=(crew,skill)=>Math.max(0,...crew.map(worker=>worker.skills[skill]||0));
 const meetsNeeds=(crew,needs={})=>Object.entries(needs).every(([skill,rank])=>bestRank(crew,skill)>=rank);
 
-// What this group would do at this post.
+// What one worker adds, where 1 is somebody new to the work.
+const handWorth=(worker,skill)=>1+SKILL_SHARE[worker.skills[skill]||0]+(worker.level-1)*.05;
+const HELP_SPEED=.75,TEAM_PAY=.05,BUILDER_SPEED=.25;
+// What this group would do at this post. Everyone brings back a share of their own
+// and every pair of hands above the smallest group saves time, so a group that
+// stays together gets more done than the same people apart.
 function postPlan(post,crew){
   const rules=postRules(post);
-  const rank=bestRank(crew,rules.skill);
-  const levels=crew.reduce((sum,worker)=>sum+worker.level-1,0)/(crew.length||1);
-  const wild=!!post.type,gathering=wild||post.order==='farm';
-  // Everyone knowing the work pays extra, more for each pair of hands.
-  const team=gathering&&crew.length>1&&crew.every(worker=>worker.skills[rules.skill])?.2*(crew.length-1):0;
-  const share=1+SKILL_SHARE[rank]+.2*Math.max(0,crew.length-rules.need)+team+levels*.05;
-  const faster=wild?(crew.some(worker=>worker.skills.scouting)?1:0)+(post.type==='village'?rank:0):post.order==='build'?rank+Math.max(0,crew.length-1):0;
+  const wild=!!post.type,building=post.order==='build';
+  const extra=Math.max(0,crew.length-rules.need);
+  const hands=crew.map(worker=>handWorth(worker,rules.skill));
+  // Seats that still have to be filled count as somebody new.
+  while(hands.length<rules.need)hands.push(1);
+  const team=(wild||rules.crew)&&crew.length>1&&crew.every(worker=>worker.skills[rules.skill]);
+  const share=hands.reduce((sum,hand)=>sum+hand,0)/rules.need*(team?1+TEAM_PAY*(crew.length-1):1);
+  const speed=1+HELP_SPEED*extra+(building?BUILDER_SPEED*crew.reduce((sum,worker)=>sum+(worker.skills.building||0),0):0);
+  const saved=wild?(crew.some(worker=>worker.skills.scouting)?1:0)+(buildingLevel('stables')&&rules.rows>2?1:0)+(post.type==='village'?bestRank(crew,'charm'):0):0;
   // Friends watch each other's backs.
   const company=Math.max(.4,1-.3*Math.max(0,crew.length-1));
-  const safer=(1-.2*bestRank(crew,'fighting'))*(buildingLevel('infirmary')?.75:1)*company;
+  const safer=(1-.2*bestRank(crew,'fighting'))*[1,.75,.6][buildingLevel('infirmary')]*company;
   const gains=(post.pay||rules.pay?.()||[]).map(gain=>({...gain,amount:ONE_ONLY.includes(gain.kind)?1:Math.round(gain.amount*share),
     ...(gain.chance?{chance:Math.min(1,gain.chance*share)}:{})}));
-  return {gains,team:team>0,rows:Math.max(1,(rules.rows||1)-faster),risk:(rules.risk||0)*safer};
+  return {gains,team,rows:Math.max(1,Math.round((rules.rows||1)/speed)-saved),risk:(rules.risk||0)*safer};
 }
 // Why this worker can't go there, or an empty string.
 function placeProblem(worker,post){
@@ -358,9 +463,17 @@ function startWork(at,orderId,workerId,extra={}){
 // ── PLOTS ────────────────────────────────────────────
 // A building takes its plot when the work on it begins.
 const buildingOn=plot=>Object.keys(camp().plots).find(id=>camp().plots[id]===plot);
-const freePlots=()=>PLOTS.filter(plot=>!buildingOn(plot));
-function startBuilding(at,workerId,plot=camp().plots[at]||(buildingOn(at)?freePlots()[0]:at)){
-  if(!buildPrice(at)||![undefined,at].includes(buildingOn(plot)))return false;
+const freePlots=()=>openPlots().filter(plot=>!buildingOn(plot));
+const homePlot=id=>LOTS.includes(id)&&!buildingOn(id)?id:freePlots()[0];
+// Why the next step of a building can't begin yet, or an empty string.
+function buildProblem(id){
+  const next=BUILDINGS[id].levels[buildingLevel(id)];
+  if(next?.hall>buildingLevel('hall'))return `Needs Great Hall ${ROMAN[next.hall]}`;
+  return canPay(buildPrice(id))?'':'Not enough goods';
+}
+const ROMAN=['','I','II','III','IV','V'];
+function startBuilding(at,workerId,plot=camp().plots[at]||homePlot(at)){
+  if(!buildPrice(at)||buildProblem(at)||!openPlots().includes(plot)||![undefined,at].includes(buildingOn(plot)))return false;
   if(!startWork(at,'build',workerId,{level:buildingLevel(at)+1}))return false;
   camp().plots[at]??=plot;
   return true;
@@ -368,7 +481,7 @@ function startBuilding(at,workerId,plot=camp().plots[at]||(buildingOn(at)?freePl
 // Two buildings trade places when the plot is taken.
 function moveBuilding(id,plot){
   const {plots}=camp(),other=buildingOn(plot);
-  if(!plots[id]||!PLOTS.includes(plot)||[id,plot,other].includes('hall')||other===id)return false;
+  if(!plots[id]||!openPlots().includes(plot)||[id,plot,other].includes('hall')||other===id)return false;
   if(other)plots[other]=plots[id];
   plots[id]=plot;
   return true;
@@ -383,14 +496,14 @@ function startTraining(workerId,skill,forget=null){
 const buildPrice=id=>{
   const next=BUILDINGS[id].levels[buildingLevel(id)];
   if(!next)return null;
-  const {text,...price}=next;
+  const {text,hall,...price}=next;
   return price;
 };
 function finishBuilding(id){
   camp().built[id]=buildingLevel(id)+1;
   count('built');
   best('bestCamp',Object.keys(camp().built).length);
-  fillSpots(camp());
+  openPlaces(camp());
 }
 
 // ── GOODS ────────────────────────────────────────────
@@ -408,9 +521,11 @@ function sellStock(key,amount){
   const kind=key in CAMP_COLORS?'gems':key;
   if(!buildingLevel(kind==='gems'?'prospector':'market')||!amount||!canPay({[key]:amount}))return 0;
   pay({[key]:amount});
-  store().gold+=amount*SALE[kind];
-  return amount*SALE[kind];
+  const gold=saleValue(key,amount);
+  store().gold+=gold;
+  return gold;
 }
+const saleValue=(key,amount)=>Math.floor(amount*SALE[key in CAMP_COLORS?'gems':key]*(buildingLevel('market')>1?1.5:1));
 // Hands over what a job brought in and says what it was. Goods stay in the
 // village and the rest goes to the storage.
 function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=runShardPay){
@@ -423,7 +538,7 @@ function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRat
   }
   if(kind==='gold'){store().gold+=amount;return `${amount} gold`;}
   if(kind==='shards')return `${storeShards(amount*shardRate)} shards`;
-  if(kind==='ink')return storeItem('ink');
+  if(kind==='ink'||kind==='herb')return storeItem(kind);
   if(kind==='loot')return storeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
   if(kind==='card'){
     if(!rarities)return findPlan(foe);
@@ -531,7 +646,7 @@ function recover(place,working,news){
   for(const worker of place.workers){
     if(working.has(worker.id))continue;
     if(worker.hurt){
-      const speed=(1+(buildingLevel('infirmary')?1:0)+carer)*(worker.quirk==='hardy'?2:1);
+      const speed=(1+buildingLevel('infirmary')+carer)*(worker.quirk==='hardy'?2:1);
       worker.hurt=Math.max(0,worker.hurt-speed);
       if(!worker.hurt)news.push(`${worker.name} is healthy again.`);
       continue;
@@ -566,11 +681,15 @@ function campStep(){
     post.worth=(post.worth??(post.rows-post.left)*runShardPay)+runShardPay;
     if(--post.left<=0)finishPost(post,news);
   }
-  place.food+=FARM_GROWS[buildingLevel('farm')];
+  for(const id of Object.keys(GROWS)){
+    const {kind}=GROWS[id],amount=growsNow(id);
+    if(kind==='shards'&&amount)storeShards(amount*runShardPay);
+    else if(amount)place[kind]+=amount;
+  }
   recover(place,working,news);
   // Free spots move on after a while, so the best rewards come and go.
-  place.spots=place.spots.filter(spot=>spot.steady||spot.crew.length||--spot.stay>0);
-  fillSpots(place);
+  place.spots=place.spots.filter(spot=>spot.crew.length||--spot.stay>0);
+  fillSpots(place,Math.min(.95,REFILL+(place.built.hall>4?.2:0)+.12*buildingLevel('watchtower')));
   return news;
 }
 
@@ -580,68 +699,75 @@ function rollPay(type,times=1){
   return JOB_TYPES[type].pay.map(([kind,low,high,chance,size])=>({kind,amount:ONE_ONLY.includes(kind)?1:Math.round(between(low,high)*times),
     ...(chance?{chance}:{}),...(kind==='gems'?{color:color??=pickOne(Object.keys(CAMP_COLORS)),...(size?{size}:{})}:{})}));
 }
+// How well a place fits the village. One that nobody can do shows up less often.
+const spotWeight=(job,skills)=>job.weight*(!job.needs||Object.keys(job.needs).some(skill=>skills.has(skill))?1:.4);
+const makeSpot=(type,slot,times,extra={})=>({key:'spot'+profile.camp.nextSpot++,type,slot,pay:rollPay(type,times),
+  stay:between(...(JOB_TYPES[type].waits||[3,6]))+buildingLevel('watchtower'),crew:[],left:0,...extra});
 function newSpot(place,slot){
-  const skills=new Set(place.workers.flatMap(worker=>Object.keys(worker.skills)));
-  const moving=place.spots.filter(spot=>!spot.steady),taken=moving.map(spot=>spot.type);
-  const onePiece=job=>job.tier||job.event||job.pay.some(([kind,,,chance])=>!chance&&ONE_ONLY.includes(kind));
-  const pick=rare=>{
-    const choices=Object.entries(JOB_TYPES)
-      .filter(([id,job])=>foundOn(id,place.lands[slot])&&!taken.includes(id)&&(rare?!onePiece(job):!job.steady&&(job.need||1)<=place.workers.length))
-      .map(([id,job])=>[id,job.weight*(!job.needs||Object.keys(job.needs).some(skill=>skills.has(skill))?1:.4)]);
-    return choices.length?pickWeighted(choices):null;
-  };
-  let rare=place.workers.length>=RARE_SEATS&&!moving.some(spot=>spot.rare)&&Math.random()<(slot<LANDS.length?RARE_CHANCE:FAR_RARE_CHANCE);
-  let type=pick(rare);
-  if(!type&&rare){rare=false;type=pick(false);}
-  if(!type)return null;
-  const foes=WILD_FOES[type]?.[place.lands[slot]];
-  return {key:'spot'+place.nextSpot++,type,slot,pay:rollPay(type,rare?RARE_PAY/(JOB_TYPES[type].need||1):1),stay:between(...(JOB_TYPES[type].waits||[3,6])),crew:[],left:0,
-    ...(rare?{rare}:{}),...(foes?{foe:pickOne(foes)}:{})};
-}
-// Wood, stone and food can always be gathered. While one group is away, the
-// next one can already leave from the same place.
-function fillSteady(place){
-  for(const type of STEADY_JOBS){
-    const own=place.spots.filter(spot=>spot.type===type&&spot.steady);
-    if(own.some(spot=>!spot.left))continue;
-    const slots=[...LANDS.keys()].filter(slot=>place.lands[slot]===JOB_TYPES[type].land);
-    const at=slot=>place.spots.filter(spot=>spot.slot===slot);
-    // Older villages can have something else standing there.
-    const slot=own[0]?.slot??slots.find(slot=>!at(slot).length)??slots.find(slot=>!at(slot).some(spot=>spot.crew.length||spot.steady));
-    if(slot===undefined)continue;
-    place.spots=place.spots.filter(spot=>spot.slot!==slot||spot.steady);
-    place.spots.push({key:'spot'+place.nextSpot++,type,slot,pay:rollPay(type),steady:true,crew:[],left:0});
+  const region=regionAt(slot),land=place.lands[slot];
+  if(place.spots.filter(spot=>JOB_TYPES[spot.type].tier).length<fightLimit(place)&&Math.random()<FIGHT_CHANCE){
+    const type=pickWeighted(FIGHTS);
+    return makeSpot(type,slot,region.pay,type==='bandits'?{}:{foe:pickOne(WILD_FOES[type][land])});
   }
+  const skills=new Set(place.workers.flatMap(worker=>Object.keys(worker.skills)));
+  // One region never shows the same place twice.
+  const taken=place.spots.filter(spot=>regionAt(spot.slot)===region).map(spot=>spot.type);
+  const known=Object.entries(JOB_TYPES).filter(([id,job])=>job.land===land&&!taken.includes(id)&&(job.need||1)<=workerRoom());
+  const weigh=jobs=>jobs.map(([id,job])=>[id,spotWeight(job,skills)]);
+  const better=known.filter(([,job])=>!job.event&&!job.pay.some(([kind,,,chance])=>!chance&&ONE_ONLY.includes(kind)));
+  const rare=better.length&&place.workers.length>=RARE_SEATS&&!place.spots.some(spot=>spot.rare&&regionAt(spot.slot)===region)&&Math.random()<region.rare;
+  if(!known.length)return null;
+  const type=pickWeighted(weigh(rare?better:known));
+  return makeSpot(type,slot,region.pay*(rare?RARE_PAY/(JOB_TYPES[type].need||1):1),rare?{rare}:{});
 }
 const usedSlots=place=>new Set(place.spots.map(spot=>spot.slot));
-function fillSpots(place){
-  fillSteady(place);
-  for(;;){
-    const used=usedSlots(place);
-    if(used.size>=spotCount(place))return;
-    const open=shuffle([...Array(Math.max(LANDS.length,spotCount(place))).keys()].filter(slot=>!used.has(slot)));
-    let spot=null;
-    for(const slot of open)if(spot=newSpot(place,slot))break;
-    if(!spot)return;
-    place.spots.push(spot);
+// Gives each empty place from this slot on a chance to have something to do.
+function fillSpots(place,odds,from=0){
+  const used=usedSlots(place);
+  for(let slot=from;slot<spotCount(place);slot++){
+    const spot=!used.has(slot)&&Math.random()<odds&&newSpot(place,slot);
+    if(spot)place.spots.push(spot);
   }
+  fillBasics(place);
+}
+// Keeps two of wood, stone and food within reach of any worker.
+function fillBasics(place){
+  const open=kind=>place.spots.some(spot=>!spot.left&&!spot.rare&&BASICS[kind].includes(spot.type));
+  const missing=shuffle(Object.keys(BASICS).filter(kind=>!open(kind)));
+  while(missing.length>1){
+    const [type]=BASICS[missing.pop()],near=slotsOf(REGIONS[0]).filter(slot=>place.lands[slot]===JOB_TYPES[type].land);
+    const at=slot=>place.spots.find(spot=>spot.slot===slot);
+    const slot=near.find(slot=>!at(slot))??near.find(slot=>!at(slot).crew.length);
+    if(slot===undefined)continue;
+    place.spots=place.spots.filter(spot=>spot.slot!==slot);
+    place.spots.push(makeSpot(type,slot,1));
+  }
+}
+// Places that were never open before get their first look.
+function openPlaces(place){
+  const known=place.known||0;
+  if(known>=spotCount(place))return;
+  // Places of older villages could be open for good, and more than one group could share one.
+  for(const spot of place.spots)if(spot.steady){delete spot.steady;spot.stay=between(3,6);}
+  place.known=spotCount(place);
+  fillSpots(place,OPEN_SHARE,known);
 }
 // A new run finds new land. Places where someone works stay as they are.
 function campNewRun(){
   const place=camp();
   place.spots=place.spots.filter(spot=>spot.crew.length);
   const kept=new Set(place.spots.map(spot=>spot.slot));
-  // Near and far land are shuffled separately.
-  const shuffled=(lands,from)=>{
-    const rest=lands.slice();
-    for(const slot of kept)if(slot>=from&&slot<from+lands.length)rest.splice(rest.indexOf(place.lands[slot]),1);
+  // Every region keeps its own lands.
+  place.lands=REGIONS.flatMap(({lands,from})=>{
+    const rest=place.lands.slice(from,from+lands.length);
+    const now=rest.slice();
+    for(const slot of kept)if(slot>=from&&slot<from+lands.length)rest.splice(rest.indexOf(now[slot-from]),1);
     const next=shuffle(rest);
-    return lands.map((land,index)=>kept.has(from+index)?place.lands[from+index]:next.pop());
-  };
-  place.lands=[...shuffled(LANDS,0),...shuffled(FAR_LANDS,LANDS.length)];
+    return lands.map((land,index)=>kept.has(from+index)?now[index]:next.pop());
+  });
   place.seed=Math.floor(Math.random()*1e6);
   for(const worker of place.workers)if(!worker.hurt)worker.energy=Math.max(worker.energy,START_ENERGY);
-  fillSpots(place);
+  fillSpots(place,OPEN_SHARE);
 }
 // Called whenever the map opens. A reload never moves time twice.
 function campArrive(){

@@ -9,12 +9,12 @@ const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key in GEMS?GEMS[key].name+'s':(GOODS[key]||MATERIALS[key]).toLowerCase();
 const PAINTED=['gold','shards','rainbow_setting'];
 const stockArt=key=>key in GEMS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
-const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
-  `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
-const REWARD_ART={gold:'gold',shards:'shards',card:'blueprint',ink:'ink',worker:'worker',loot:'loot'};
+const priceTag=(cost,paid)=>Object.entries(cost||{}).map(([key,amount])=>
+  `<span class="price${paid||inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
+const REWARD_ART={gold:'gold',shards:'shards',card:'blueprint',ink:'ink',worker:'worker',loot:'loot',herb:'herb'};
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
 const rewardChip=({kind,amount,color,size,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?gemKey(color,size):REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
-const rewardText=({kind,amount,color,size},foe)=>({card:foe&&RARE_CARDS[foe]&&!hasPlan(RARE_CARDS[foe])?`the blueprint of ${CARDS[RARE_CARDS[foe]].name}`:'a card blueprint',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',rainbow:'a rainbow gem',gems:kind==='gems'&&gemText(amount,gemKey(color,size))}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
+const rewardText=({kind,amount,color,size},foe)=>({card:foe&&RARE_CARDS[foe]&&!hasPlan(RARE_CARDS[foe])?`the blueprint of ${CARDS[RARE_CARDS[foe]].name}`:'a card blueprint',ink:'Arcane Ink',worker:'a new worker',loot:'a rare item',herb:'a Healing Herb',rainbow:'a rainbow gem',gems:kind==='gems'&&gemText(amount,gemKey(color,size))}[kind]||`${amount} ${GOODS[kind]?.toLowerCase()||kind}`);
 const rowsText=steps=>{const rows=mapRows(steps);return rows===1?'1 row':rows+' rows';};
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
@@ -49,44 +49,42 @@ function seatsHtml(post,rules){
     const worker=post.crew[i]!==undefined&&workerById(post.crew[i]);
     return worker?pawn(worker):`<i class="seat${i<rules.need?'':' extra'}"></i>`;}).join('')}</span>`;
 }
-// Groups that are out working for a place that stays open.
-const awayHtml=posts=>posts.map(post=>`<span class="out" title="${post.crew.map(id=>workerById(id).name).join(' and ')}">${post.crew.map(id=>`<span class="face">${faceArt(workerById(id))}</span>`).join('')}${clockHtml(post)}</span>`).join('');
 const spotArt=post=>post.foe?foeFace(foeOf(post)):art(post.type);
 const clockHtml=post=>post.left?`<span class="clock">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:'';
 const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 const LEAVES_SOON=2;
-function spotHtml(post,layout,out=[]){
-  const rules=postRules(post),[x,y]=layout.places[post.slot];
+function spotHtml(post,layout){
+  const rules=postRules(post),[x,y]=placeAt(post.slot,layout);
   const lock=rules.needs&&!post.left?`<span class="lock">${Object.entries(rules.needs).map(([skill,rank])=>art('sk_'+skill)+pips(rank,rank)).join('')}</span>`:'';
   // The reward grows with the workers standing here.
   const {gains}=post.plan||postPlan(post,post.crew.map(workerById));
   const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
   const {risk}=post.plan||postPlan(post,post.crew.map(workerById));
   const danger=rules.tier&&!post.left?`<span class="chip danger">${art('hurt')}${Math.round(risk*100)}%</span>`:'';
-  const soon=!post.steady&&!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${mapRows(post.stay)}</span>`:'';
+  const soon=!post.crew.length&&post.stay<=LEAVES_SOON?`<span class="soon">${art('time')}${mapRows(post.stay)}</span>`:'';
   return `<button type="button" class="spot${post.rare?' rare':''}${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-land="${camp().lands[post.slot]}"${rules.tier?` data-tier="${rules.tier}"`:''} style="${spotAt(x,y,layout)}" aria-label="${rules.name}">
     <span class="medal">${spotArt(post)}${lock}${soon}${danger}</span><strong>${rules.name}</strong>
-    <span class="chips">${chips}</span>${out.length?`<span class="crews">${seatsHtml(post,rules)}<span class="outs">${awayHtml(out)}</span></span>`:seatsHtml(post,rules)}${clockHtml(post)}</button>`;
+    <span class="chips">${chips}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
 }
 // An empty plot is picked as "plot:" and its name.
 const pickedPlot=()=>campPick?.startsWith('plot:')?campPick.slice(5):null;
 const unplaced=()=>Object.keys(BUILDINGS).filter(id=>!camp().plots[id]);
-const farmGrows=()=>`<span class="chip">${stockArt('food')}+${FARM_GROWS[buildingLevel('farm')]}</span>`;
+const canBuild=id=>buildPrice(id)&&!buildProblem(id);
+const growsChip=id=>`<span class="chip">${stockArt(GROWS[id].kind)}+${growsNow(id)}</span>`;
 function plotHtml(plot,layout){
-  const [x,y]=layout.lots[plot],id=buildingOn(plot),target=campMoving&&id!==campMoving&&plot!=='hall';
+  const [x,y]=lotAt(plot,layout),id=buildingOn(plot),target=campMoving&&id!==campMoving&&plot!=='hall';
   if(id)return lotHtml(id,x,y,layout,target);
-  const key='plot:'+plot,ready=unplaced().some(other=>canPay(buildPrice(other)));
+  const key='plot:'+plot,ready=unplaced().some(canBuild);
   return `<button type="button" class="lot-label empty${target?' target':''}${campPick===key?' picked':''}${ready&&!campMoving?' ready':''}" data-post="${key}" style="${spotAt(x,y+16,layout)}">
     <strong>${campMoving?'Move here':'Build'}</strong></button>`;
 }
 function lotHtml(id,x,y,layout,target){
   const site=camp().sites[id],level=buildingLevel(id);
-  const next=buildPrice(id);
   const rules=site&&postRules(site);
-  return `<button type="button" class="lot-label${level?'':' empty'}${target?' target':''}${campMoving===id||campPick===id?' picked':''}${!campMoving&&!site&&next&&canPay(next)?' ready':''}" data-post="${id}" style="${spotAt(x,y+16,layout)}" aria-label="${BUILDINGS[id].name}">
-    <strong>${BUILDINGS[id].name}${level>1?` <em>${'I'.repeat(level)}</em>`:''}</strong>
-    ${id==='farm'&&level?farmGrows():''}${site?seatsHtml(site,rules)+clockHtml(site):''}</button>`;
+  return `<button type="button" class="lot-label${level?'':' empty'}${target?' target':''}${campMoving===id||campPick===id?' picked':''}${!campMoving&&!site&&canBuild(id)?' ready':''}" data-post="${id}" style="${spotAt(x,y+16,layout)}" aria-label="${BUILDINGS[id].name}">
+    <strong>${BUILDINGS[id].name}${level>1?` <em>${ROMAN[level]}</em>`:''}</strong>
+    ${growsNow(id)?growsChip(id):''}${site?seatsHtml(site,rules)+clockHtml(site):''}</button>`;
 }
 
 // ── THE CARD FOR WHAT IS PICKED ──────────────────────
@@ -106,7 +104,7 @@ function spotInfo(post){
   const plan=post.plan||postPlan(post,worker&&!placeProblem(worker,post)?[...crew,worker]:crew);
   return `<h3>${spotArt(post)} ${rules.name}</h3><p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain,post.foe)}</span>`).join(' ')}</p>
     ${planFacts(plan,rules)}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${plan.team?`<p class="facts"><span class="team">${art('worker')} Team bonus</span></p>`:''}${skillFacts(rules)}
-    ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:(post.steady||post.crew.length?'':`<p class="facts"><span>${art('time')} Gone in ${rowsText(post.stay)}</span></p>`)+sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
+    ${post.left?`<p>${crew.map(({name})=>name).join(' and ')} will be back in ${rowsText(post.left)}.</p>`:(post.crew.length?'':`<p class="facts"><span>${art('time')} Gone in ${rowsText(post.stay)}</span></p>`)+sendButton(worker,worker&&placeProblem(worker,post),`data-send="${post.key}"`,'Send')}`;
 }
 function orderHtml(id,worker){
   const order=ORDERS[id],rules=postRules({order:id,key:order.at,crew:[]});
@@ -115,7 +113,7 @@ function orderHtml(id,worker){
   const plan=postPlan(post,worker?[worker]:[]);
   const text=item?item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(rewardText).join(', '));
   const problem=orderProblem(id)||(worker?placeProblem(worker,post):'');
-  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):art(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({farm:'food',rest:'energy',care:'infirmary'}[id]))}</span>
+  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):art(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({rest:'energy',care:'infirmary'}[id]||GROWS[order.at]?.kind))}</span>
     <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${order.stay?'':planFacts(plan,rules)}${rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.())}</p></div>
     ${sendButton(worker,problem,`data-order="${id}"`,order.stay?'Send':'Start with')}</div>`;
 }
@@ -125,14 +123,14 @@ function trainingHtml(worker){
   if(!worker.skills[campForget])campForget=known.at(-1)?.[0];
   const problem=orderProblem('train')||placeProblem(worker,{key:'yard',order:'train',crew:[],left:0});
   const pick=skill=>`<button type="button" class="learn" data-train="${skill}" ${problem||(worker.skills[skill]||0)>=TOP_RANK?'disabled':''}>${art('sk_'+skill)}<span>${SKILLS[skill].name}</span>${pips(Math.min(TOP_RANK,(worker.skills[skill]||0)+1))}</button>`;
-  return `<p class="facts"><span>${art('time')} ${rowsText(ORDERS.train.rows)}</span><span>${art('energy')} ${ORDERS.train.energy}</span>${priceTag(TRAIN_COST)}</p>
+  return `<p class="facts"><span>${art('time')} ${rowsText(postRules({key:'yard',order:'train'}).rows)}</span><span>${art('energy')} ${ORDERS.train.energy}</span>${priceTag(TRAIN_COST)}</p>
     ${problem?`<p class="need">${problem}</p>`:''}
     ${full?`<label class="forget">${worker.name} forgets <select data-forget>${known.map(([skill])=>`<option value="${skill}"${skill===campForget?' selected':''}>${SKILLS[skill].name}</option>`).join('')}</select> when learning something new</label>`:''}
     <div class="learn-grid">${Object.keys(SKILLS).map(pick).join('')}</div>`;
 }
 function saleHtml(keys){
   return `<div class="sale">${keys.map(key=>{
-    const gold=inStock(key)*SALE[key in CAMP_COLORS?'gems':key];
+    const gold=saleValue(key,inStock(key));
     return `<button type="button" data-sell="${key}" ${gold?'':'disabled'}>${stockArt(key)} Sell ${inStock(key)} <span>${stockArt('gold')} ${gold}</span></button>`;}).join('')}</div>`;
 }
 // Everything that can still be built, for the plot that was picked.
@@ -140,28 +138,35 @@ function plotInfo(plot){
   const worker=freeWorker(chosenWorker())?chosenWorker():null;
   const post=id=>({key:id,order:'build',level:1,crew:[],left:0});
   const [any]=unplaced(),rules=postRules(post(any));
-  return `<h3>${art('sk_building')} Build here</h3>${planFacts(postPlan(post(any),worker?[worker]:[]),rules)}${skillFacts(rules)}`+unplaced().map(id=>{
-    const price=buildPrice(id),problem=!canPay(price)?'Not enough goods':worker&&placeProblem(worker,post(id));
-    return `<div class="order plan"><i class="plan-art paint-${id}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
+  return `<h3>${art('sk_building')} Build here</h3>${planFacts(postPlan(post(any),worker?[worker]:[]),rules)}${skillFacts(rules)}`+unplaced().sort((one,other)=>!!buildProblem(one)-!!buildProblem(other)).map(id=>{
+    const price=buildPrice(id),problem=buildProblem(id)||(worker&&placeProblem(worker,post(id)));
+    return `<div class="order plan"><i class="plan-art paint-${buildingLook(id,1).from}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
       ${sendButton(worker,problem,`data-build="${id}" data-plot="${plot}"`,'Start with')}</div>`;}).join('');
+}
+// The next level of a building, before the work starts and while it goes on.
+function constructionHtml(post,plan,price,paid,button=''){
+  const rules=postRules(post);
+  return `<div class="order build"><span class="order-art">${art('sk_building')}</span><div><strong>${post.level>1?'Improve':'Build'}</strong><p>${BUILDINGS[post.key].levels[post.level-1].text}</p>${planFacts(plan,rules)}${skillFacts(rules)}<p class="facts">${paid?'Paid ':''}${priceTag(price,paid)}</p></div>
+      ${button}</div>`;
 }
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
   const worker=freeWorker(chosenWorker())?chosenWorker():null;
   let html=`<h3>${art(id)} ${name}</h3>${level?`<p>${levels[level-1].text}</p>`:''}`;
-  if(id==='farm'&&level)html+=`<p class="pay">${farmGrows()} food every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}</p>`;
+  if(growsNow(id))html+=`<p class="pay">${growsChip(id)} ${goodName(GROWS[id].kind)} every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}</p>`;
   if(site){
-    const rules=postRules(site),crew=site.crew.map(workerById),names=crew.map(({name})=>name).join(' and ');
-    html+=`<p class="now"><b>${rules.name}</b> · ${names}${site.left?` · ${rowsText(site.left)} left`:''}</p>`;
+    const rules=postRules(site),building=site.order==='build',names=site.crew.map(crewId=>workerById(crewId).name).join(' and ');
+    const plan=site.plan||postPlan(site,site.crew.map(workerById));
+    if(building)html+=constructionHtml(site,plan,site.paid||buildPrice(id),true);
+    html+=`<p class="now"><b>${building?'Under construction':rules.name}</b> · ${names}${site.left||building?` · ${rowsText(site.left||plan.rows)} left`:''}</p>`;
     if(!site.left&&site.crew.length<rules.seats)html+=sendButton(worker,worker&&placeProblem(worker,site),`data-send="${id}"`,'Add');
   }
   if(level&&id==='prospector')html+=gemTable();
   const next=levels[level];
   if(next&&!site){
     const price=buildPrice(id),post={key:id,order:'build',level:level+1,crew:[],left:0};
-    const problem=!canPay(price)?'Not enough goods':worker&&placeProblem(worker,post);
-    html+=`<div class="order build"><span class="order-art">${art('sk_building')}</span><div><strong>${level?'Improve':'Build'}</strong><p>${next.text}</p>${planFacts(postPlan(post,worker?[worker]:[]),postRules(post))}${skillFacts(postRules(post))}<p class="facts">${priceTag(price)}</p></div>
-      ${sendButton(worker,problem,`data-build="${id}"`,'Start with')}</div>`;
+    const problem=buildProblem(id)||(worker&&placeProblem(worker,post));
+    html+=constructionHtml(post,postPlan(post,worker?[worker]:[]),price,false,sendButton(worker,problem,`data-build="${id}"`,'Start with'));
   }
   if(level&&!site){
     if(id==='yard')html+=trainingHtml(worker);
@@ -177,6 +182,21 @@ function lotInfo(id){
 
 // ── DRAWING THE SCREEN ───────────────────────────────
 let drawnBoard='';
+const openViews=()=>[...REGIONS.filter(region=>region.from<spotCount(camp())),...DISTRICTS.filter(({hall})=>hall<=buildingLevel('hall'))];
+// Buttons for the parts of the land or the village. The number says where something is free.
+function regionTabs(parts){
+  const open=openViews(),place=camp();
+  if(parts===DISTRICTS&&open.filter(part=>parts.includes(part)).length<2)return '';
+  return parts.map(part=>{
+    const {id,name,plots}=part;
+    if(!open.includes(part)){
+      const level=plots?part.hall:OPEN_PLACES.findIndex(places=>places>part.from);
+      return `<button type="button" disabled>${art('lock')} ${name} <small>Great Hall ${ROMAN[level]}</small></button>`;
+    }
+    const free=plots?0:place.spots.filter(spot=>regionAt(spot.slot)===part&&!spot.crew.length).length;
+    return `<button type="button" role="tab" data-view="${id}" aria-selected="${id===campView}">${name}${free?` <b>${free}</b>`:''}</button>`;
+  }).join('');
+}
 function renderCamp(){
   const place=camp(),name=boardShape(),layout=BOARD_LAYOUTS[name];
   if(!chosenWorker())campWorker=place.workers.find(freeWorker)?.id??null;
@@ -185,10 +205,11 @@ function renderCamp(){
     `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
   const stored=thingsIn(store()).length;
   campPart('store').innerHTML=`${art('backpack')} Storage${stored?` <b>${stored}</b>`:''}`;
-  const farOpen=buildingLevel('hall')>3,wild=campView!=='village',far=campView==='far';
-  campBox.querySelector('[role=tab][data-view=far]').hidden=!farOpen;
-  const here=place.spots.filter(spot=>(spot.slot>=LANDS.length)===far);
-  for(const button of campBox.querySelectorAll('[data-view]'))button.setAttribute('aria-selected',String(button.dataset.view===campView));
+  if(!openViews().some(({id})=>id===campView))campView='land';
+  const region=REGIONS.find(({id})=>id===campView),district=DISTRICTS.find(({id})=>id===campView);
+  const here=region?place.spots.filter(spot=>regionAt(spot.slot)===region):[];
+  for(const button of campBox.querySelectorAll('.camp-tabs [data-view]'))button.setAttribute('aria-selected',String((button.dataset.view==='village')===!!district));
+  campPart('regions').innerHTML=regionTabs(region?REGIONS:DISTRICTS);
   const working=Object.fromEntries(Object.values(place.sites).map(site=>[site.key,site.order]));
   // The painting only changes with the land or the buildings.
   const board=campPart('board'),look=JSON.stringify([campView,name,place.seed,place.lands,place.built,place.plots,working]);
@@ -196,18 +217,18 @@ function renderCamp(){
     drawnBoard=look;
     board.dataset.shape=name;
     board.dataset.region=campView;
-    campPart('art').innerHTML=wild?landBoard(place,name,far):villageBoard(place,name,working);
+    campPart('art').innerHTML=region?landBoard(place,name,region):villageBoard(place,name,working,district);
   }
   const [vx,vy]=layout.village;
-  campPart('spots').innerHTML=wild
-    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.filter(post=>!post.steady||!post.left).map(post=>spotHtml(post,layout,post.steady?here.filter(other=>other.steady&&other.left&&other.slot===post.slot):[])).join('')
-    :PLOTS.map(plot=>plotHtml(plot,layout)).join('')+(campMoving?`<p class="moving">Where should the ${BUILDINGS[campMoving].name} go? <button type="button" data-stay>Cancel</button></p>`:'');
-  const post=wild?here.find(spot=>spot.key===campPick):null;
+  campPart('spots').innerHTML=region
+    ?`<button type="button" class="to-village" data-view="village" style="${spotAt(vx,vy,layout)}" aria-label="Open the village"><strong>Village</strong></button>`+here.map(post=>spotHtml(post,layout)).join('')
+    :district.plots.map(plot=>plotHtml(plot,layout)).join('')+(campMoving?`<p class="moving">Where should the ${BUILDINGS[campMoving].name} go? <button type="button" data-stay>Cancel</button></p>`:'');
+  const post=here.find(spot=>spot.key===campPick);
   const plot=pickedPlot();
-  const info=post?spotInfo(post):campView!=='village'||campMoving?'':plot?plotInfo(plot):BUILDINGS[campPick]?lotInfo(campPick):'';
+  const info=post?spotInfo(post):region||campMoving?'':plot?plotInfo(plot):BUILDINGS[campPick]?lotInfo(campPick):'';
   campPart('info').hidden=!info;
   // Keep the card away from what it describes.
-  const [pickX]=post?layout.places[post.slot]:layout.lots[plot||place.plots[campPick]]||[0];
+  const pickPlot=plot||place.plots[campPick],[pickX]=post?placeAt(post.slot,layout):pickPlot?lotAt(pickPlot,layout):[0];
   campPart('info').classList.toggle('left',pickX>layout.w/2);
   campPart('info').innerHTML=info&&`<button type="button" class="close" data-close aria-label="Close">×</button>${info}`;
   campPart('crew').innerHTML=`<h3>Workers <small>${place.workers.length} / ${workerRoom()}</small></h3><div class="crew-list">${place.workers.map(workerCard).join('')}</div>`;
@@ -241,7 +262,7 @@ campBox.onclick=event=>{
   if(workshop!==undefined){playSound('click');showWorkshop();return;}
   const worker=chosenWorker();
   let done=true,sound='guard';
-  if(view){campView=view;campPick=campMoving=null;campNews=[];sound='click';}
+  if(view){campView=view;campPick=null;if(!DISTRICTS.some(({id})=>id===view))campMoving=null;campNews=[];sound='click';}
   else if(choose){campWorker=campWorker===Number(choose)&&!campPick?null:Number(choose);sound='click';}
   else if(close!==undefined){campPick=null;sound='click';}
   else if(move){campMoving=move;campPick=null;campNews=[];sound='click';}
@@ -291,7 +312,7 @@ function dropWorker(id,target){
   campWorker=id;
   campPick=key;
   if(pickedPlot())return false;
-  const simple={farm:'farm',lodge:'rest'}[key];
+  const simple=key==='lodge'?'rest':GROWS[key]&&Object.keys(ORDERS).find(id=>ORDERS[id].at===key);
   if(!buildingLevel(key))return startBuilding(key,id);
   return simple?startWork(key,simple,id):false;
 }

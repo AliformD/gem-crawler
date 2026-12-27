@@ -14,15 +14,25 @@ function seededRandom(seed){
 }
 
 // ── BOARDS ───────────────────────────────────────────
-// Two layouts, because a phone held upright needs a tall board.
+// Two layouts, because a phone held upright needs a tall board. land and far hold
+// the places of a region, lots the plots of a district.
 const BOARD_LAYOUTS={
-  wide:{w:1200,h:700,village:[600,372],zoom:.5,places:[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452],
-    [230,190],[600,140],[970,190],[230,520],[970,520],[600,580]],
-    lots:{hall:[600,300],scriptorium:[340,210],lodge:[880,226],market:[606,470],farm:[196,372],prospector:[1040,350],smithy:[940,520],tannery:[330,566],infirmary:[410,400],yard:[694,604],workshop:[800,392]}},
-  tall:{w:760,h:1080,village:[380,548],zoom:.5,places:[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940],
-    [190,220],[570,220],[190,560],[570,560],[190,880],[570,880]],
-    lots:{hall:[380,320],scriptorium:[160,250],lodge:[606,290],market:[380,520],farm:[160,480],prospector:[612,510],smithy:[606,752],tannery:[160,720],infirmary:[384,690],yard:[380,950],workshop:[560,900]}}
+  wide:{w:1200,h:700,village:[600,372],zoom:.5,land:[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452]],
+    far:[[230,190],[600,140],[970,190],[230,520],[970,520],[600,580]],
+    lots:{hall:[600,300],scriptorium:[340,210],lodge:[880,226],market:[606,470],farm:[196,372],prospector:[1040,350],smithy:[940,520],tannery:[330,566],infirmary:[410,400],yard:[694,604]}},
+  tall:{w:760,h:1080,village:[380,548],zoom:.5,land:[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940]],
+    far:[[190,220],[570,220],[190,560],[570,560],[190,880],[570,880]],
+    lots:{hall:[380,320],scriptorium:[160,250],lodge:[606,290],market:[380,520],farm:[160,480],prospector:[612,510],smithy:[606,752],tannery:[160,720],infirmary:[384,690],yard:[380,950]}}
 };
+// Where a place or a plot is on the board. Some boards use a layout turned around.
+function placeAt(slot,layout){
+  const region=regionAt(slot),[x,y]=layout[region.places][slot-region.from];
+  return [region.mirror?layout.w-x:x,y];
+}
+function lotAt(plot,layout){
+  const [district,lot]=plot.includes('-')?plot.split('-'):['village',plot],[x,y]=layout.lots[lot];
+  return [district==='hillside'?layout.w-x:x,y];
+}
 const boardShape=()=>matchMedia('(max-width:700px)').matches?'tall':'wide';
 
 // ── PLACING PICTURES ─────────────────────────────────
@@ -41,36 +51,45 @@ const MOVING_PARTS={
   smithy:()=>partAt('smoke',44,-128)+partAt('forge',-46,0),
   infirmary:()=>partAt('smoke',30,-107)
 };
-// The third Jeweler has no picture of its own yet.
-const PICTURE_LEVELS={prospector:2};
-const buildingArt=(id,level,x,y,layout,scale)=>pictureAt(level?`${id}-${Math.min(level,PICTURE_LEVELS[id]||level)}`:'lot-1',BUILDING_BOX,x,y,layout,scale,level?MOVING_PARTS[id]?.(level):'');
-const groundArt=(name,region,inside)=>`<div class="board-art ground-${name}-${region}">${inside}</div>`;
+// How many pictures a building has. Levels above that keep the last one. A name
+// instead of a number borrows the pictures of another building.
+const PICTURES={hall:5,farm:2,lodge:2,prospector:2,smithy:2,tannery:1,scriptorium:2,infirmary:1,yard:1,market:1,
+  sawmill:'yard',stoneyard:'smithy',pasture:'farm',watchtower:'scriptorium',stables:'tannery',crystal_spring:'prospector',workshop:'scriptorium',
+  home_warlord:'lodge',home_sentinel:'lodge',home_arcanist:'lodge',home_merchant:'lodge',home_wildcard:'lodge',home_templar:'lodge'};
+function buildingLook(id,level){
+  const from=typeof PICTURES[id]==='string'?PICTURES[id]:id;
+  return {from,look:Math.min(level,PICTURES[from]||1)};
+}
+function buildingArt(id,level,x,y,layout,scale){
+  if(!level)return pictureAt('lot-1',BUILDING_BOX,x,y,layout,scale);
+  const {from,look}=buildingLook(id,level);
+  return pictureAt(`${from}-${look}`,BUILDING_BOX,x,y,layout,scale,MOVING_PARTS[from]?.(look)||'');
+}
+const groundArt=(name,region,inside)=>`<div class="board-art"><div class="ground ground-${name}-${region}"></div>${inside}</div>`;
 
 // The village seen from the wilds, with every building that stands.
 function villageMini(place,layout){
   const [vx,vy]=layout.village,zoom=layout.zoom;
-  const plots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150],workshop:[100,60]};
-  return Object.keys(place.built).map(id=>[id,plots[place.plots[id]]]).sort((a,b)=>a[1][1]-b[1][1])
+  const plots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150]};
+  return Object.keys(place.built).map(id=>[id,plots[place.plots[id]]]).filter(([,at])=>at).sort((a,b)=>a[1][1]-b[1][1])
     .map(([id,[x,y]])=>buildingArt(id,place.built[id],vx+x*zoom,vy+22+y*zoom,layout,zoom)).join('');
 }
-// The near land holds the first places of a layout, the Far Wilds the rest.
-const regionSlots=far=>[...Array(BOARD_PLACES).keys()].filter(slot=>(slot>=LANDS.length)===far);
-function landBoard(place,name,far=false){
+function landBoard(place,name,region){
   const layout=BOARD_LAYOUTS[name],seen={};
-  const lands=regionSlots(far).map(slot=>{
+  const lands=slotsOf(region).filter(slot=>slot<spotCount(place)).map(slot=>{
     // Two of the same land on one board never look the same.
     const land=place.lands[slot],turn=seen[land]=(seen[land]??place.seed)+1;
-    const [x,y]=layout.places[slot];
+    const [x,y]=placeAt(slot,layout);
     return {x,y,look:`${land}-${turn%2+1}`};
   }).sort((a,b)=>a.y-b.y).map(({x,y,look})=>pictureAt(look,LAND_BOX,x,y,layout)).join('');
-  return groundArt(name,far?'far':'land',`<div class="lands">${lands}</div>${villageMini(place,layout)}`);
+  return groundArt(name,region.id,`<div class="lands">${lands}</div>${villageMini(place,layout)}`);
 }
-function villageBoard(place,name,working){
+function villageBoard(place,name,working,district){
   const layout=BOARD_LAYOUTS[name];
-  const lots=Object.entries(layout.lots).sort((a,b)=>a[1][1]-b[1][1]).map(([plot,[x,y]])=>{
+  const lots=district.plots.map(plot=>[plot,...lotAt(plot,layout)]).sort((a,b)=>a[2]-b[2]).map(([plot,x,y])=>{
     const id=Object.keys(place.plots).find(key=>place.plots[key]===plot),level=place.built[id]||0;
     return `<div class="lot${level?'':' empty'}">${buildingArt(id,level,x,y,layout,1.08)}${working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x,y,layout,1.08):''}</div>`;}).join('');
-  return groundArt(name,'village',lots);
+  return groundArt(name,district.id,lots);
 }
 
 // ── FACES ────────────────────────────────────────────

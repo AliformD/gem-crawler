@@ -7,6 +7,8 @@
 - An achievement now gives a blueprint. Its card joins shops and rewards once it was made. Cards an older save already had open stay open.
 - Ruins, rare enemies and dens in the wilds bring blueprints (was a card for one run). Taking a rare card in a run also gives its blueprint, and so does a card a boss drops. The Scriptorium can draw a random one from level 2.
 - 11 new cards only the workshop makes. Most village buildings bring the blueprint of one. Masterwork Blade, Gem Heart and War Council are now made here too.
+- Prices follow the income of the bigger village. In a village played by bots the first card comes on run 7 and 12 are made by run 30.
+- The goods at the top of the village take a second line when there are many, so Storage, Back and the workers stay in view.
 - Cards in the storage of an older save moved to the collection, so they no longer get used up. A card that was being made is finished.
 
 # Bigger village gems
@@ -19,6 +21,19 @@
 - A skilled crafter who saves half of a single big gem gets smaller gems back. Cutting gems into shards no longer saves any.
 - Rules are in `src/gems.js`, the screen in `src/village-gems.js`. The pictures in `styles/village/big-gems.webp` are stand-ins.
 - Bots, 24 heroes with 22 runs each: shards per run went from 98 / 128 / 146 to 91 / 141 / 150 (runs 1 to 8, 9 to 15, 16 to 22). Boss 1 falls at run 4 to 5 before and after, boss 2 around run 8 before and 10 after.
+
+# A bigger village
+
+- The land has 5 regions with 36 places: Homelands, Far Wilds, River Valley, High Peaks and Lost Kingdom. The Great Hall opens 8, 20, 28 and then 36 of them. About 7 in 10 have something to do at one time. Regions further out pay up to half as much again and have more rare places.
+- 11 new kinds of places, among them the Giant Tree, Granite Cliff and Great Hunt for 3 to 5 workers. Several more places pay shards.
+- Every worker adds a full share of their own, and each extra pair of hands also saves time. Two workers together always do more than the same two apart.
+- Fights are about 6% of new places, never more than 3 at once. 55% are regular enemies, 30% strong, 11% rare and 4% epic.
+- The Quiet Lake needs a fisher.
+- Wood, stone and food in the wild come and go. At least two of the three can always be found somewhere.
+- New buildings: Lumber Yard, Stonecutter, Pasture, Watchtower, Stables and Crystal Spring. The first three and the Farm have 5 levels and make a little on every step without a worker. The Crystal Spring makes shards.
+- Buildings cost much more, and later levels need a bigger Great Hall. Up to 4 builders can share the work. Room for 3, 6, 9, 12 and 16 workers.
+- The village has two more parts, the Hillside and the Old Square, for 29 free plots in all.
+- Villages from older saves keep everything they have. The places that were always open now move on.
 
 # Hero card ranks worth the ink
 

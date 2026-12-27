@@ -80,10 +80,10 @@ function storeCard({id,rank}){
 // ── RECIPES ──────────────────────────────────────────
 // By rarity: bronze, silver, gold, violet. Colored gems follow the kind of card.
 const RECIPES=[null,
-  {level:1,rows:2,paper:2,small:5},
-  {level:2,rows:3,paper:3,leaf:1,big:2},
-  {level:3,rows:4,paper:4,leaf:2,seal:1,big:4},
-  {level:3,rows:4,paper:4,leaf:3,seal:1,giant:1}
+  {level:1,rows:2,paper:3,small:10},
+  {level:2,rows:3,paper:5,leaf:2,big:3},
+  {level:3,rows:4,paper:7,leaf:4,seal:1,big:8},
+  {level:3,rows:4,paper:8,leaf:5,seal:2,giant:2}
 ];
 const RANK_COST=[0,1,2,3];   // how many times the recipe each rank takes
 const SIZE_KEY={small:'',big:'2',giant:'3'};
@@ -96,9 +96,9 @@ function cardRecipe(id,rank=madeRank(id)+1){
 const recipeLevel=(id,rank)=>Math.max(RECIPES[CARDS[id].rarity].level,rank);
 // Each case holds one more card.
 const CASES=[null,null,
-  {level:1,cost:{hides:14,wood:20,leaf:3}},
-  {level:2,cost:{hides:24,leaf:8,seal:3,G3:1}},
-  {level:3,cost:{hides:40,leaf:16,seal:8,rainbow:1}}
+  {level:1,cost:{hides:25,wood:80,leaf:3}},
+  {level:2,cost:{hides:60,wood:200,leaf:8,seal:3,G3:1}},
+  {level:3,cost:{hides:120,wood:400,leaf:16,seal:8,rainbow:1}}
 ];
 
 // ── WORK ─────────────────────────────────────────────

@@ -202,7 +202,7 @@ function backAction(layer=padLayer()){
 // Tabs on most screens. In a fight: the board, the hand and the powers.
 function padStops(layer){
   const targets=padTargets(layer);
-  if(!fightLayer(layer))return targets.filter(element=>element.matches('[role=tab]'));
+  if(!fightLayer(layer))return targets.filter(element=>element.matches('[role=tab]')&&!(element.matches('.camp-tabs [aria-selected=true]')&&campPart('regions').querySelector('[role=tab]')));
   return [boardElement,...['#hand','.right-col','.left-col'].map(area=>targets.find(element=>element.closest(area)&&element.id!=='log-box'))].filter(Boolean);
 }
 function switchStop(step){
