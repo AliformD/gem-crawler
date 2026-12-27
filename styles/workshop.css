@@ -38,6 +38,7 @@
 .shop-workers .worker-face{width:38px;height:38px}.shop-workers span:last-child{display:grid}
 .shop-workers small{font:500 .82rem system-ui;color:#5b412a}.shop-workers .blocked{opacity:.65}
 #workshop-menu .go{width:100%;padding:10px;border-radius:10px;font:700 1rem Georgia,serif;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22}
+#workshop-pick .go{position:sticky;bottom:-4px}
 #workshop-menu .go:disabled{color:#5b4a34;background:#d8c190;border-color:#b99c66;opacity:1}
 #camp-menu #camp-info .open-workshop{width:100%;margin-top:10px;padding:10px;border-radius:10px;font:700 1rem Georgia,serif;color:#fff6e0;background:linear-gradient(#5c8f45,#3f6d31);border:1.5px solid #2c4a22}
 /* The plain drawings of materials next to the painted goods. */
@@ -47,5 +48,9 @@
   #workshop-stock{margin:0;gap:3px 10px;font-size:.86rem}
   .workshop-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
   .shop-grid{grid-template-columns:1fr 1fr;gap:18px 12px;padding:12px 4px}
-  #workshop-pick{max-height:44dvh;padding:10px 12px}
+  #workshop-stock .none,#workshop-pick.empty{display:none}
+  #workshop-pick{max-height:42dvh;padding:10px 12px}
+  .shop-workers{grid-template-columns:1fr 1fr}
+  #workshop-menu .tab-row button{padding:8px 4px;font-size:.86rem}
+  #workshop-menu h2{font-size:1.3rem}
 }

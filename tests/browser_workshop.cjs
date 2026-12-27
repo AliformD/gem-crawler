@@ -1,0 +1,87 @@
+'use strict';
+// Make a card, a better rank and a bigger case in the Card Workshop, then bring cards
+// on a run. Run against the README server: node tests/browser_workshop.cjs [folder for pictures]
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const shots=process.argv[2];
+const setup=()=>{
+  const place=camp();
+  Object.assign(place.built,{hall:4,scriptorium:2,workshop:2,smithy:1});
+  for(const id in place.built)place.plots[id]??=id;
+  for(const good in GOODS)place[good]=60;
+  Object.assign(place,{paper:20,leaf:12,seal:4});
+  for(const key in place.gems)place.gems[key]=GEMS[key].size===1?30:5;
+  hire(place,{name:'Mora',skills:{scribing:2}});
+  hire(place,{name:'Bram',skills:{leather:1}});
+  profile.career={stats:{},done:['wins1','combo5']};
+  profile.made.plans=['hex','haste','war_banner'];
+  Object.assign(profile.made.cards,{mend:1,fireball:2,masterwork:1});
+  saveMeta();
+  showCamp();
+  campView='village';
+  renderCamp();
+};
+(async()=>{
+  const browser=await chromium.launch();
+  await Promise.all([['computer',1366,768,false],['phone',390,844,true]].map(async([name,width,height,phone])=>{
+    const page=await (await browser.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,deviceScaleFactor:shots?2:1,reducedMotion:'reduce'})).newPage();
+    page.setDefaultTimeout(8000);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(String(error)));
+    await page.route('https://**',route=>route.abort());
+    await page.goto('http://127.0.0.1:8765/');
+    const shot=async part=>{if(shots){await page.waitForTimeout(400);await page.screenshot({path:`${shots}/${part}-${name}.png`});}};
+    // The big button must be in view and not covered by anything.
+    const inView=selector=>page.evaluate(selector=>{
+      const button=document.querySelector(selector),box=button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+    },selector);
+    const pass=()=>page.evaluate(()=>{for(let i=0;i<6;i++)campStep();for(const worker of camp().workers){worker.energy=5;worker.hurt=0;}renderCamp();renderWorkshop();});
+    await page.evaluate(setup);
+    await page.evaluate(()=>{campPick='workshop';renderCamp();});
+    await page.click('.open-workshop');
+    // An achievement card is among the blueprints, a missing one tells how to get it.
+    await page.click('[data-pick=drawn_bow]');
+    assert.ok(await inView('#workshop-go'),name);
+    await shot('blueprints');
+    await page.click('#workshop-go');
+    assert.match(await page.textContent('#workshop-now'),/Make Drawn Bow/);
+    assert.ok(await page.isDisabled('#workshop-go'));
+    await pass();
+    await page.click('[data-made=made]');
+    await page.click('[data-pick=drawn_bow]');
+    assert.match(await page.textContent('#workshop-pick'),/Rank 2/);
+    await page.click('#workshop-go');
+    await pass();
+    await page.click('[data-pick=cardcase]');
+    assert.ok(await inView('#workshop-go'),name);
+    await page.click('#workshop-go');
+    await pass();
+    await shot('my-cards');
+    assert.equal(await page.evaluate('[madeRank("drawn_bow"),cardSlots()].join()'),'2,2');
+    await page.click('[data-made=locked]');
+    await page.click('[data-pick=stir]');
+    assert.match(await page.textContent('#workshop-pick'),/Card Player: Play 100 cards/);
+    assert.ok(await page.evaluate('workshopMenu.scrollWidth<=workshopMenu.clientWidth+1'));
+    await page.click('#workshop-menu > button');
+    await page.click('#camp-close');
+    // Two cards fit, a third does not.
+    await page.locator('.cc[data-c=R]').first().click();
+    const pick=key=>page.click(`[data-shelf=left] .thing[data-key="${key}"]`);
+    await pick('drawn_bow 2');
+    await pick('fireball 2');
+    assert.ok(await page.isDisabled('[data-shelf=left] .thing[data-key="mend 1"]'));
+    await shot('packing');
+    await page.click('#pack-start');
+    assert.equal(await page.evaluate('deck.map(card=>card.id+card.rank).join()'),'drawn_bow2,fireball2');
+    // After a reload both sides still have them, and next time they are packed already.
+    await page.reload();
+    assert.equal(await page.evaluate('[profile.run.deck.length,madeRank("fireball")].join()'),'2,2');
+    await page.evaluate('forgetRun()');
+    await page.locator('.cc[data-c=R]').first().click();
+    assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),2);
+    assert.deepEqual(errors,[]);
+    console.log(name,'ok');
+  }));
+  await browser.close();
+})().catch(error=>{console.error(error);process.exit(1);});

@@ -71,8 +71,8 @@ test('gems turn into elixirs, rare cards and the rainbow setting',()=>{
   const {run}=fixture();
   run(`const id=add(2);Object.assign(camp().gems,{G2:1,G3:1,rainbow:2});const make=order=>{workerById(id).energy=9;const ok=startWork('prospector',order,id);steps(3);return ok;};`);
   assert.equal(run(`make('elixirG')&&store().items.join()`),'emerald_elixir');
-  assert.equal(run(`make('tradeG')&&CARDS[store().cards[0].id].rarity`),3);
-  assert.equal(run(`make('rainbow_card')&&[CARDS[store().cards[1].id].rarity,store().cards[1].rank].join()`),'3,3');
+  assert.equal(run(`make('tradeG')&&madeList().map(card=>CARDS[card.id].rarity).join()`),'3');
+  assert.equal(run(`make('rainbow_card')&&madeList().some(card=>card.rank===3)`),true);
   assert.equal(run(`make('rainbow_setting')`),true);
   run('camp().gems.rainbow=1');
   assert.equal(run(`make('rainbow_setting')`),false,'one at a time');

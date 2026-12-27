@@ -80,7 +80,7 @@ function storeCard({id,rank}){
 // ── RECIPES ──────────────────────────────────────────
 // By rarity: bronze, silver, gold, violet. Colored gems follow the kind of card.
 const RECIPES=[null,
-  {level:1,rows:2,paper:2,small:6},
+  {level:1,rows:2,paper:2,small:5},
   {level:2,rows:3,paper:3,leaf:1,big:2},
   {level:3,rows:4,paper:4,leaf:2,seal:1,big:4},
   {level:3,rows:4,paper:4,leaf:3,seal:1,giant:1}

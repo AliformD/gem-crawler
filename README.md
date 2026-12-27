@@ -57,7 +57,8 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. A farm grows some food without a worker.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
-- 41 achievements each unlock a card (`src/earned-cards.js`). It can then turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
+- The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.
+- 41 achievements each give the blueprint of a card (`src/earned-cards.js`). Once made, it can also turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - Each boss drops its own cards (`src/boss-cards.js`). A card with `boss: 'dragon'` stays closed until the boss with that id drops it.
 - After 45 seconds without input, a good move flashes.
 - Settings has separate volumes for music, battle and menus, three graphics levels, screen shake, reduce motion and move hints. Dev mode adds a button that saves the battle log as a text file.

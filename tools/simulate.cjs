@@ -7,6 +7,7 @@
 //   "audit":true adds where damage, health and shield came from in every fight.
 //   "ranks":3 starts the hero's own four cards at that rank. "byCard":true splits the audit by card.
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
+//   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -426,7 +427,7 @@ async function play(seed, cls, o) {
           lucky_shot: (v + luckyLow(v)) / 2,
           smite: v + byRank(card, SMITE_HEAL),
         }[card.id] ?? v;
-      if (CARDS[card.id].earn) {
+      if (CARDS[card.id].earn || CARDS[card.id].craft) {
         // The text always shows what an attack would deal right now.
         const all = [...cardText(card).matchAll(/Now: (\d+)|(\d+) damage/g)].map((m) => +(m[1] || m[2]));
         x = card.id === 'follow_up' && justCleared('R') ? cardDamage(2 * v) : (cardText(card).match(/Now: (\d+)/) ? +cardText(card).match(/Now: (\d+)/)[1] : all[0]);
@@ -446,7 +447,7 @@ async function play(seed, cls, o) {
           battle_trance: v * 0.8,
           // Worth most right before a big red match.
           blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v, card) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
-          mana_spring: v * 3,
+          mana_spring: v * 3, gem_heart: v * 6, warm_hearth: 9 * v, hide_drum: v * 3,
           stone_skin: v,
           hex: due ? enemy.atk * 0.4 * v : 0,
           radiance: due ? enemy.atk * 0.4 * v : 0,
@@ -476,7 +477,7 @@ async function play(seed, cls, o) {
           time_slip: due ? enemy.atk * 0.5 * v : 0,
           bribe: due ? enemy.atk * 0.5 * v - 6 : 0,
           double_down: combo >= 2 ? 14 * v : 0,
-          focus: 9,
+          focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
           quick_draw: 14,
           haste: 20 * v,
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
@@ -522,14 +523,24 @@ async function play(seed, cls, o) {
     }
   }
   const campGems = () => Object.entries(camp().gems).reduce((sum, [key, count]) => sum + count * GEM_WORTH[GEMS[key].size - 1], 0);
+  const madeCount = {};
   const runs = [],
     boss = {};
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards,
       gems0 = campGems();
     // The bot takes everything from the storage that fits.
+    if (o.bring) {
+      // Try fixed cards from the collection, without the village work for them.
+      madeCards().slots = o.bring.length;
+      madeCards().cards = Object.fromEntries(o.bring);
+      madeCards().last = o.bring.map(([id]) => id);
+    }
     const pack = freshStore();
-    packAll(structuredClone(store()), pack);
+    const things = packable(cls);
+    const worth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
+    if (!o.bring) things.cards.sort((x, y) => worth(y) - worth(x));
+    packAll(things, pack);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
     let maxCombo = 0,
@@ -561,6 +572,7 @@ async function play(seed, cls, o) {
       // Tired workers rest. Everyone else gets the best thing that is open to them.
       const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
       const want = ['farm', 'prospector', 'hall', 'lodge', 'scriptorium', 'smithy', 'tannery', 'hall', 'infirmary', 'prospector', 'scriptorium', 'market', 'farm', 'smithy', 'lodge', 'prospector'];
+      if (o.craft !== false) want.splice(6, 0, 'workshop', 'workshop'), want.splice(12, 0, 'workshop');
       const seen = {};
       for (const id of want) {
         seen[id] = (seen[id] ?? (id === 'hall' ? 1 : 0)) + 1;
@@ -569,12 +581,42 @@ async function play(seed, cls, o) {
         break;
       }
       const color = classData.color === 'W' ? 'R' : classData.color;
+      // The Card Workshop works on the best card it has a blueprint for, or on the next
+      // Card Case. The Scriptorium makes whatever is missing for it.
+      if (o.craft !== false && buildingLevel('workshop') && !place.sites.workshop) {
+        const works = makeable().filter((card) => hasPlan(card.id) && madeRank(card.id) < VILLAGE_RANK && !(card.only && card.only !== cls)).map((card) => cardWork(card.id))
+          .filter((work) => recipeLevel(work.card, work.rank) <= buildingLevel('workshop'));
+        const owned = Object.keys(madeCards().cards).length;
+        if (cardSlots() < MOST_SLOTS && owned >= cardSlots() + 1 && CASES[cardSlots() + 1].level <= buildingLevel('workshop')) works.push(caseWork());
+        const value = (work) => (work.order === 'cardcase' ? 60 : { attack: 30, lasting: 12, trick: 12 }[CARDS[work.card].kind] || 5) + (work.card ? (owned < 4 ? -8 : 4) * CARDS[work.card].rarity - (work.rank > 1 && owned < 4 ? 20 : 0) : 0);
+        // Gems come in one color at a time, so a card whose gems are there goes first.
+        const hasGems = (work) => Object.entries(ORDERS[work.order].cost(work)).every(([key, amount]) => !(key in GEMS) || GEM_SIZES.reduce((sum, size) => sum + (GEMS[key].size >= size && GEMS[key].color ? inStock(gemKey(GEMS[key].color, size)) * GEM_WORTH[size - 1] : 0), 0) >= amount * GEM_WORTH[GEMS[key].size - 1]);
+        const work = works.sort((x, y) => hasGems(y) - hasGems(x) || value(y) - value(x))[0];
+        if (work) {
+          const cost = ORDERS[work.order].cost(work);
+          for (const [key, amount] of Object.entries(cost)) {
+            if (key in GEMS) for (let size = 2; size <= GEMS[key].size; size++) {
+              const goal = (GEMS[key].size > size ? GEMS_EACH : 1) * amount, step = gemKey(GEMS[key].color, size);
+              while (GEMS[key].color && inStock(step) < goal && combineGems(step)) madeCount.combined = (madeCount.combined || 0) + 1;
+            }
+            if (key in MATERIALS && inStock(key) < amount) {
+              if (key === 'seal') for (const gem of ['B2', 'P2']) if (!inStock(gem)) combineGems(gem);
+              order(key);
+            }
+          }
+          if (canPay(cost) && bySkill('scribing').some((w) => startCardWork(work, w.id))) {
+            const name = work.card ? 'cards' : 'cases';
+            madeCount[name] = (madeCount[name] || 0) + 1;
+          }
+        }
+        if (inStock('paper') > 5 && inStock('leaf') > 3) order('study');
+      }
       order('boost' + color);
       order('boostR');
       order('plate');
       order('coat');
-      if (holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
-      for (const id of ['gem_heart', 'masterwork', 'war_council']) if (!store().cards.some((c) => c.id === id)) order(id);
+      const saving = place.sites.scriptorium || (o.craft !== false && buildingLevel('workshop') && Object.keys(madeCards().cards).length < 12);
+      if (!saving && holding('ink') + store().items.filter((id) => id === 'ink').length < 6) order('ink');
       for (const c of 'RGBYP') {
         while (place.gems[c] > 21 && combineGems(c + 2));
         while (place.gems[c + 2] > 6 && combineGems(c + 3));
@@ -794,6 +836,7 @@ async function play(seed, cls, o) {
       maxCombo,
       tal: [...skillsTaken],
       cards: deck.length,
+      made: { ...madeCount, kinds: Object.keys(madeCards().cards).length, slots: cardSlots(), shop: buildingLevel('workshop'), known: makeable().filter((card) => hasPlan(card.id)).length },
       ranks: classCards.map((card) => card.rank).join(''),
       relics: relics.length,
       hp: Math.round((player.hp / player.maxHp) * 100),

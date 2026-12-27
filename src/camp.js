@@ -20,6 +20,7 @@ const noGems=()=>Object.fromEntries(Object.keys(GEMS).map(key=>[key,0]));
 const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'};
 // What cards are made of. The Scriptorium makes it and only the Card Workshop uses it.
 const MATERIALS={paper:'Card paper',leaf:'Gold leaf',seal:'Rune seals'};
+const materialText=(amount,key)=>`${amount} ${key==='seal'&&amount===1?'rune seal':MATERIALS[key].toLowerCase()}`;
 const SKILLS={
   wood:{name:'Woodcutting'},farming:{name:'Farming'},fishing:{name:'Fishing'},hunting:{name:'Hunting'},
   mining:{name:'Mining'},building:{name:'Building'},smithing:{name:'Smithing'},leather:{name:'Leatherwork'},
@@ -477,7 +478,7 @@ function finishPost(post,news){
   }else if(rules.makes){
     const [kind,amount]=rules.makes;
     addStock(kind,amount);
-    news.push(`${names} made ${amount} ${MATERIALS[kind].toLowerCase()}.`);
+    news.push(`${names} made ${materialText(amount,kind)}.`);
   }else if(rules.item){
     news.push(`${names} made ${storeItem(rules.item)}.`);
   }else if(rules.tier&&hurt.length===crew.length){

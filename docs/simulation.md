@@ -397,3 +397,19 @@ The color boost alone did not stop the board from drying up. The stones were a l
 Bots also played 1,080 single runs per version in each of the first two worlds, with a few upgrades and none bought between runs. World 1 wins went from 4.2% to 7.0% and the average run ended 0.65 rows later. World 2 wins went from 0.6% to 1.2%. A 20% boost gave nearly the same result as 15%.
 
 Whole campaigns, 72 heroes per version, kept their pace: half had beaten boss 1 by run 7 both before and after, and the middle half took 5 to 10 runs both times.
+
+## Cards brought from the Card Workshop
+
+Bots played whole campaigns, 36 heroes per row, always bringing the same cards. The numbers are the run on which half of the heroes had beaten each boss.
+
+| Brought every run | Boss 1 | Boss 2 | Boss 3 |
+|---|---|---|---|
+| Nothing | 4 | 9 | 15 |
+| Fireball, rank 1 | 4 | 10 | 15 |
+| Lightning, rank 3 | 4 | 10 | 14.5 |
+| 2 attacks, rank 2 | 4.5 | 10.5 | 16 |
+| 4 attacks, rank 3 | 4 | 11 | 17.5 |
+
+Brought cards do not speed bots up. They play every attack they draw, so four extra ones push out their hero cards and use up the mana. A person who builds around the cards will gain more than this shows.
+
+With the village doing the work, 48 heroes owned 1 made card by run 5, 2 by run 8, 5 by run 16 and 8 by run 30, out of more than 130. The second card slot came around run 14. Bosses fell on runs 4, 9.5 and 15.

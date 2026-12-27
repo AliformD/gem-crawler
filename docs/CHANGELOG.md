@@ -1,3 +1,14 @@
+# Cards from blueprints
+
+- New building, the Card Workshop. It makes cards from blueprints. A made card stays for good, and a copy can come along on every run.
+- A run starts with 1 made card in the deck. A bigger Card Case, made in the workshop, brings that to 2, 3 and 4.
+- The Scriptorium makes card paper, gold leaf and rune seals, which every card needs together with gems. Rarer cards take more of them, and big or giant gems.
+- Workshop level 1 makes bronze cards, level 2 silver ones and rank 2, level 3 gold and violet ones and rank 3.
+- An achievement now gives a blueprint. Its card joins shops and rewards once it was made. Cards an older save already had open stay open.
+- Ruins, rare enemies and dens in the wilds bring blueprints (was a card for one run). Taking a rare card in a run also gives its blueprint, and so does a card a boss drops. The Scriptorium can draw a random one from level 2.
+- 11 new cards only the workshop makes. Most village buildings bring the blueprint of one. Masterwork Blade, Gem Heart and War Council are now made here too.
+- Cards in the storage of an older save moved to the collection, so they no longer get used up. A card that was being made is finished.
+
 # Hero card ranks worth the ink
 
 - The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.
