@@ -470,6 +470,39 @@ def prompt(name):
 
 # Dark cloth and dark rock would get holes, so only these icons lose their dark halo.
 GLOWING = 'rainbow', 'shards', 'mana_well', 'spellpower', 'zeal', 'polish', 'shrine'
+# These shine so strongly that their light itself becomes see-through.
+SHINING = ('st_dawn', 'st_free', 'st_fire', 'mind_burst', 'th_blade', 'hc_warm', 'hc_fury', 'ch_prayer', 'ch_fire',
+           'ch_avenge', 'ch_angel', 'holy_burst', 'rune_blade', 'harvest_feast')
+# Dark insides that are paint and not a gap to look through.
+FILLED = 'wl_ready', 'wl_scars', 'wl_grit', 'bs_titan', 'st_sight', 'sparring', 'hc_ace', 'ch_armor', 'harvest_feast'
+
+
+def as_light(sheet):
+    """The darker the paint, the more see-through. Only the solid parts stay as they are."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    rgb = np.asarray(sheet).astype(np.float32)
+    plain = np.median(rgb[:12].reshape(-1, 3), 0)
+    light = np.clip(rgb - plain, 0, None).max(-1)
+    grey = (rgb.min(-1) > 38).astype(np.uint8)   # stone, steel and feathers, never a pure color
+    solid = cv2.GaussianBlur(cv2.morphologyEx(grey, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1.2)
+    alpha = np.maximum(np.clip((light - 6) / 110, 0, 1), solid * (light > 6))
+    color = (rgb - (1 - alpha[..., None]) * plain) / np.maximum(alpha, .05)[..., None]
+    return Image.fromarray(np.dstack([color.clip(0, 255), alpha * 255]).astype(np.uint8))
+
+
+def filled(cell, painted):
+    """Closes the holes of one icon with the paint that was there."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    cut = np.asarray(cell).copy()
+    solid = cv2.morphologyEx(np.pad((cut[..., 3] > 60).astype(np.uint8), 16), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    _, spots = cv2.connectedComponents(1 - solid, connectivity=4)
+    hole = (spots != spots[0, 0])[16:-16, 16:-16] & (cut[..., 3] < 250)
+    cut[hole] = np.dstack([np.asarray(painted), np.full(cut.shape[:2], 255, np.uint8)])[hole]
+    return Image.fromarray(cut)
 
 
 def cut_icons(name, file):
@@ -477,12 +510,14 @@ def cut_icons(name, file):
     from PIL import Image, ImageDraw
     ids = list(ICONS[name][2])
     sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
-    whole, soft = Image.fromarray(without_background(sheet)), see_through(sheet)
+    whole, soft, light = Image.fromarray(without_background(sheet)), see_through(sheet), as_light(sheet)
     faces = {}
     for number, face in enumerate(ids):
         x, y = number % 6 * 256, number // 6 * 256
-        cut = soft if face in GLOWING or face in COLORS else whole
+        cut = light if face in SHINING else soft if face in GLOWING or face in COLORS else whole
         cell = cut.crop((x, y, x + 256, y + 256))
+        if face in FILLED:
+            cell = filled(cell, sheet.crop((x, y, x + 256, y + 256)))
         if face == 'rainbow_cave':   # the dark inside of the cave is not a hole
             ImageDraw.Draw(cell).ellipse((90, 92, 168, 178), fill=(2, 4, 14, 255))
             cell.alpha_composite(cut.crop((x, y, x + 256, y + 256)))
