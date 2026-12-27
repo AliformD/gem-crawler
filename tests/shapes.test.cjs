@@ -8,7 +8,7 @@ async function wave(rows, relics=[], talents=[]){
   const noop=()=>{};
   const ctx=vm.createContext({...require('./no-homes.cjs'),
     ROWS:rows.length,COLS:rows[0].length,board:rows.map(row=>[...row]),
-    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,PACE:2,ownGems:()=>0,drawForColor(){},lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
+    LONG_COMBO:9,comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,PACE:2,delayRest:()=>4,ownGems:()=>0,drawForColor(){},lasting:{},enemy:{hp:500,colossusNoHitTurns:3},gcMeta:{shards:0},earnShards:n=>{ctx.gcMeta.shards+=n;return n;},classKey:'merchant',
     player:{gold:0},metaGold:0,metaAtk:0,goldBank:0,goldDelays:0,consumableBonuses:{},
     spellChainBonus:false,combo:0,comboTimer:null,score:0,bpCharges:{},skillsTaken:new Set(['m_treasure','w_critmass',...talents]),
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},

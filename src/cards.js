@@ -44,7 +44,7 @@ const heal=(amount,card)=>talentHeal(boosted(amount,card));
 const guard=(amount,card)=>talentShield(boosted(amount,card));
 const byRank=(card,list)=>list[card.rank-1];   // a second number that grows with the rank
 const cardsText=count=>count>1?`${count} cards`:'a card';
-const waitText=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}. Once every ${PACE} attacks.`;
+const waitText=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}. Once every ${delayRest()} attacks.`;
 
 function looseGems(filter=()=>true){
   const places=[];
@@ -106,15 +106,15 @@ const CARDS={
   time_slip:{hero:'arcanist',icon:'⏳',name:'Time Slip',cost:[24,16,16,8],v:[1,1,2,2],kind:'trick',
     text:waitText,can:()=>!enemy.delayed,why:'Already delayed',play:v=>delayEnemy(v)},
   // ── Merchant ──
-  golden_streak:{hero:'merchant',was:'coin_toss',icon:'💰',name:'Golden Streak',cost:7,v:[6,9,14,20],kind:'trick',
+  golden_streak:{hero:'merchant',was:'coin_toss',icon:'💰',name:'Golden Streak',cost:7,v:[4,6,10,15],kind:'trick',
     text:(v,card)=>`After clearing yellow gems: add ${byRank(card,STREAK_COMBO)} combo for each, up to ${v}. Now: ${streak(v,card)}.`,glows:true,
     can:()=>justCleared('Y'),why:'Clear yellow gems first',play:(v,card)=>addCombo(streak(v,card))},
   bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[14,8,8,3],v:[1,1,2,2],kind:'trick',gold:8,
     text:v=>`Pay 8 gold. ${waitText(v)}`,can:()=>!enemy.delayed,why:'Already delayed',play:v=>delayEnemy(v)},
   appraise:{hero:'merchant',icon:'🔍',name:'Appraise',cost:6,v:[4,6,9,13],kind:'board',
     text:v=>`Turn ${v} random gems yellow.`,play:v=>paintGems('Y',v)},
-  side_deal:{hero:'merchant',icon:'🧴',name:'Side Deal',cost:6,v:[14,30,54,90],kind:'heal',gold:4,
-    text:(v,card)=>`Pay 4 gold. Heal ${boosted(v,card)} health.`,play:(v,card)=>heal(v,card)},
+  side_deal:{hero:'merchant',icon:'🧴',name:'Side Deal',cost:8,v:[10,22,40,66],kind:'heal',gold:6,
+    text:(v,card)=>`Pay 6 gold. Heal ${boosted(v,card)} health.`,play:(v,card)=>heal(v,card)},
   // ── Wildcard ──
   wild_touch:{hero:'wildcard',icon:'🌀',name:'Wild Touch',cost:8,v:[2,3,5,8],kind:'board',
     text:v=>`Turn ${v} random gems wild.`,play:v=>paintGems('W',v)},
@@ -482,8 +482,8 @@ function startPlayerTurn(){
 
 // ── THE MERCHANT'S GOLD ──────────────────────────────
 // Gold pays for the mana that is missing, and buys cards out of the deck.
-const GOLD_PER_MANA=2;
-const CARD_FEE=6,FEE_GROWS=3;   // each card bought in a fight makes the next one cost more
+const GOLD_PER_MANA=3;
+const CARD_FEE=10,FEE_GROWS=6;   // each card bought in a fight makes the next one cost more
 let cardsBought=0;
 const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.mp)*GOLD_PER_MANA:0;
 const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;

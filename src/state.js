@@ -277,6 +277,10 @@ let colossusNoHitTurns=0;     // turns since last 4+ match hit
 // PACE times as often, and one attack does 1/PACE of the damage. `enemy.atk` stays
 // the full number, because the other things a foe does are measured by it.
 const PACE=2;
+// Attacks until an enemy can be made to wait again. The Merchant has so many ways to
+// do that, that theirs count half as often.
+const MERCHANT_REST=2;
+const delayRest=()=>PACE*(classKey==='merchant'?MERCHANT_REST:1);
 const attackPart=damage=>Math.round(damage/PACE);
 // enemy.timer goes down by PACE every enemy turn. The foe attacks at 0 or lower.
 const turnsToAttack=()=>Math.max(0,Math.ceil(enemy.timer/PACE));

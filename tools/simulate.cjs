@@ -551,8 +551,8 @@ async function play(seed, cls, o) {
     }
     const pack = freshStore();
     const things = packable(cls);
-    const worth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
-    if (!o.bring) things.cards.sort((x, y) => worth(y) - worth(x));
+    const cardWorth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
+    if (!o.bring) things.cards.sort((x, y) => cardWorth(y) - cardWorth(x));
     packAll(things, pack);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };

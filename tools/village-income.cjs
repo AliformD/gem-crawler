@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { wantWithHome, villageBot } = require('./village-bot.cjs');
 
-const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|draw-cards|earned-cards|camp-data|camp|made-cards|hero-stat-cards|upgrades|gems|hero-homes|workshop|storage|career|saves|run)\.js/;
+const wanted = /src\/(seed|daily|data|state|map|cards|gem-effects|matching|bag|worlds|worlds\/world-\d|aim|boss-cards|draw-cards|earned-cards|camp-data|camp|made-cards|hero-stat-cards|upgrades|gems|hero-homes|workshop|storage|trade|career|saves|run)\.js/;
 const files = [...fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').matchAll(/src="src\/([\w/-]+)\.js/g)].map(([, file]) => file).filter((file) => wanted.test(`src/${file}.js`));
 const source = files.map((file) => fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8')).join('\n');
 const noop = () => {};
@@ -35,7 +35,7 @@ function play(runs) {
         campStep();
         for(const s of camp().spots)if(!known.has(s.key)){const tier=JOB_TYPES[s.type].tier||0;foes[tier]=(foes[tier]||0)+1;}}
       store().gear=[];store().items=[];
-      return JSON.stringify({earned,open:open/14,busy,tired,hungry,team:team/(crews||1),level:camp().workers.reduce((a,w)=>a+w.level,0)/camp().workers.length,plots:camp().cleared.length,hall:buildingLevel('hall'),workers:camp().workers.length,food:camp().food,cards:Object.keys(madeCards().cards).length,ranks:Object.values(madeCards().cards).reduce((a,b)=>a+b,0),slots:cardSlots(),shop:buildingLevel('workshop'),built:Object.values(camp().built).reduce((a,b)=>a+b),energy:camp().workers.reduce((a,w)=>a+w.energy,0)/camp().workers.length});})()`)));
+      const traded=bot.traded;bot.traded=undefined;return JSON.stringify({traded,earned,open:open/14,busy,tired,hungry,team:team/(crews||1),level:camp().workers.reduce((a,w)=>a+w.level,0)/camp().workers.length,plots:camp().cleared.length,hall:buildingLevel('hall'),workers:camp().workers.length,food:camp().food,cards:Object.keys(madeCards().cards).length,ranks:Object.values(madeCards().cards).reduce((a,b)=>a+b,0),slots:cardSlots(),shop:buildingLevel('workshop'),built:Object.values(camp().built).reduce((a,b)=>a+b),energy:camp().workers.reduce((a,w)=>a+w.energy,0)/camp().workers.length});})()`)));
   return { rows, foes: JSON.parse(run('JSON.stringify(foes)')) };
 }
 
@@ -51,6 +51,9 @@ if (require.main === module) {
       ...['food', 'wood', 'stone', 'ore', 'hides', 'gems', 'gold', 'shards'].map((kind) => show(mean(now.map((r) => r.earned[kind] || 0))).slice(1)), show(mean(now.map((r) => r.food))),
       ...['cards', 'slots', 'busy', 'tired', 'hungry', 'team', 'level'].map((name) => mean(now.map((r) => r[name])).toFixed(name === 'busy' || name === 'tired' || name === 'hungry' ? 2 : 1).padStart(5)));
   }
+  console.log('Traded per run (sold / bought):');
+  for (const at of [7, 12, 19, 29, 39, 59].filter((n) => n < runs))
+    console.log(show(at + 1), ['food', 'wood', 'stone', 'ore', 'hides'].map((kind) => `${kind} ${['sold', 'bought'].map((way) => mean(all.map(({ rows }) => rows[at].traded?.[way][kind] || 0)).toFixed(0)).join(' / ')}`).join('   '));
   for (const level of [2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     const when = all.map(({ rows }) => rows.findIndex((r) => r.hall >= level) + 1 || Infinity).sort((a, b) => a - b);
     console.log(`Great Hall ${level}: run ${when[villages >> 1]}`);

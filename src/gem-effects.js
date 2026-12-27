@@ -14,11 +14,11 @@ function talentShield(amount){
 }
 
 const GOLD_ARMOR=3;   // gold for each hit it blocks
-// Only one delay counts for every PACE attacks, or an enemy would never get to act.
+// Only one delay counts for every few attacks, or an enemy would never get to act.
 function delayEnemy(turns=1){
   if(enemy.delayed)return false;
   enemy.delayed=turns;
-  enemy.restDue=PACE;   // attacks until it can be delayed again
+  enemy.restDue=delayRest();   // attacks until it can be delayed again
   enemy.timer+=turns*PACE;
   return true;
 }

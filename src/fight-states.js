@@ -34,7 +34,7 @@ function heroHabit(){
       left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
   if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
-    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${PACE} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
+    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${delayRest()} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
@@ -105,8 +105,8 @@ function foeStates(){
     tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
   if(enemy.weakenTurns>0)list.push({id:'weak',art:'weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
     tip:'The enemy hits 40% weaker.'});
-  if(enemy.delayed&&enemy.restDue===PACE)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
-    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once every ${PACE} attacks.`});
+  if(enemy.delayed&&enemy.restDue===delayRest())list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
+    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once every ${delayRest()} attacks.`});
   if(lasting.marked)list.push(cardState('marked'));
   return list;
 }

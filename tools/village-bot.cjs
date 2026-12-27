@@ -4,9 +4,9 @@
 const STAGES = [
   'farm sawmill stoneyard lodge farm hall',
   'sawmill stoneyard prospector scriptorium pasture lodge hall',
-  'farm farm#2 workshop pasture farm#2 sawmill stoneyard smithy infirmary hall',
+  'farm farm#2 market workshop pasture farm#2 sawmill stoneyard smithy infirmary hall',
   'farm#2 sawmill#2 stoneyard#2 tannery watchtower stables lodge workshop prospector pasture hall',
-  'lodge#2 market scriptorium sawmill#2 stoneyard#2 sawmill stoneyard farm farm#2 crystal_spring lodge#2 pasture#2 infirmary hall',
+  'lodge#2 scriptorium sawmill#2 stoneyard#2 sawmill stoneyard farm farm#2 crystal_spring lodge#2 pasture#2 infirmary hall',
   'farm#3 farm#3 farm#3 sawmill#2 stoneyard#2 prospector workshop pasture pasture#2 lodge smithy hall',
   'watchtower stables lodge#2 sawmill#2 stoneyard#2 farm#3 crystal_spring market yard hall',
   'farm farm#2 farm#3 sawmill stoneyard lodge lodge#2 hall',
@@ -53,6 +53,26 @@ function villageBot(want, color, craft = true) {
     if (crew.length && startBuilding(id, crew[0].id))
       for (const w of crew.slice(1, 1 + Math.min(buildingLevel(id), Math.floor(place.workers.length / 4)))) placeWorker(w.id, 'build:' + id);
     break;
+  }
+  // Trade: sell what is far more than needed and buy what the next building is short of.
+  const pantry = 6 + 4 * place.workers.length;
+  if (typeof openNeighbors === 'function' && openNeighbors().length) {
+    const traded = (villageBot.traded ||= { sold: {}, bought: {} });
+    const keep = (key) => (key === 'food' ? pantry + (price.food || 0) : (price[key] || 0) + 40 + 25 * buildingLevel('hall'));
+    const deal = (key, amount, better, list) => {
+      const id = openNeighbors().sort((x, y) => better(x, y, key))[0];
+      while (amount >= 1 && !makeDeal(id, { [key]: list === 'sold' ? -amount : amount })) amount >>= 1;
+      if (amount >= 1) traded[list][key] = (traded[list][key] || 0) + amount;
+    };
+    for (const key of Object.keys(GOODS)) {
+      const spare = Math.floor(inStock(key) - keep(key));
+      if (spare >= 10) deal(key, spare, (x, y, k) => sellRate(y, k) - sellRate(x, k), 'sold');
+    }
+    for (const key of Object.keys(GOODS)) {
+      const short = Math.ceil((price[key] || 0) - inStock(key));
+      const spareGold = store().gold - (price.gold || 0);
+      if (short > 0 && spareGold > 10) deal(key, Math.min(short, Math.floor(spareGold / GOOD_WORTH[key] / 1.4)), (x, y, k) => buyRate(x, k) - buyRate(y, k), 'bought');
+    }
   }
   if (place.food > ORDERS.recruit.cost().food + place.workers.length * 1.5) order('recruit');
   // The Card Workshop works on the best card it has a blueprint for, or on the next
@@ -102,7 +122,7 @@ function villageBot(want, color, craft = true) {
   const value = ({ kind, amount, size = 1, chance = 1 }) =>
     chance *
     ({ worker: place.workers.length < workerRoom() ? 24 : 4, card: 14, ink: 12, loot: 14, herb: 3, shards: amount * 3, gems: amount * GEM_WORTH[size - 1] * 2.2, rainbow: 90, gold: amount * (store().gold < (price.gold || 0) + 15 ? 0.6 : 0.1) }[kind] ??
-      ((amount * GOOD_WORTH[kind]) / 3) * (kind === 'food' ? (place.food < 4 + 1.3 * place.workers.length ? 2 : 0.2) : place[kind] < (price[kind] || 12) ? 1.5 : 0.3));
+      ((amount * GOOD_WORTH[kind]) / 3) * (kind === 'food' ? (place.food < 4 + 1.3 * place.workers.length ? 2 : place.food < pantry ? 0.2 : 0.02) : place[kind] < (price[kind] || 12) ? 1.5 : 0.3));
   // Send the group that brings most for the time and energy it takes, then look again.
   for (;;) {
     let best = null;
