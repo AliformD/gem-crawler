@@ -289,6 +289,7 @@ function renderMapSides(region){
     <h3>Relics</h3><div class="kit-row">${owned.join('')||'<small>None yet</small>'}</div>
     <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
+  document.getElementById('map-binder').innerHTML=`${art('page')} Card Binder`;
   renderBag(document.getElementById('map-bag'));
   const idle=camp().workers.filter(freeWorker).length;
   document.getElementById('map-camp').hidden=!!daily;
@@ -515,10 +516,11 @@ function showShopScreen(news=''){
     };
     grid.appendChild(card);
   }
+  const loose=deck.filter(card=>!card.mine).length;
   const sell=document.createElement('button');
   sell.className='pause-button';
-  sell.innerHTML=`${art('deck')} Sell a card (${deck.length} in your deck)`;
-  sell.disabled=!deck.length;
+  sell.innerHTML=`${art('deck')} Sell a card (${loose} in your deck)`;
+  sell.disabled=!loose;
   sell.onclick=()=>showDeckScreen('sell',()=>showShopScreen());
   const items=document.createElement('button');
   items.className='pause-button';

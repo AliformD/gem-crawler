@@ -12,18 +12,18 @@ const rankDone=id=>madeRank(id)>=VILLAGE_RANK;
 const canMake=pick=>(pick==='cardcase'?!caseDone():!rankDone(pick))&&!orderProblem(workFor(pick).order,workFor(pick));
 // What can be made comes first, then what costs least.
 function shopCards(tab){
-  const list=makeable().filter(({id})=>tab==='made'?madeRank(id):!madeRank(id)&&hasPlan(id)===(tab==='plans'));
-  return list.map(card=>[tab!=='locked'&&canMake(card.id),card])
+  const list=makeable().filter(({id})=>tab==='made'?madeRank(id):!madeRank(id)&&hasPlan(id));
+  return list.map(card=>[canMake(card.id),card])
     .sort((a,b)=>b[0]-a[0]||a[1].rarity-b[1].rarity||a[1].name.localeCompare(b[1].name)).map(([,card])=>card);
 }
 const materialTags=()=>[...Object.keys(MATERIALS),...Object.keys(camp().gems)].map(key=>
   `<span class="${inStock(key)?'':'none'}" data-tip="${goodName(key)[0].toUpperCase()+goodName(key).slice(1)}">${stockArt(key)}<b>${inStock(key)}</b></span>`).join('');
 
 function shopTile({id}){
-  const card=newCard(id,madeRank(id)||1),known=hasPlan(id);
-  return `<button type="button" class="shop-tile${known?'':' closed'}${shopPick===id?' picked':''}${known&&canMake(id)?' ready':''}" data-pick="${id}" aria-label="${CARDS[id].name}">
+  const card=newCard(id,madeRank(id)||1);
+  return `<button type="button" class="shop-tile${shopPick===id?' picked':''}${canMake(id)?' ready':''}" data-pick="${id}" aria-label="${CARDS[id].name}">
     <span class="deck-card" data-kind="${CARDS[id].kind}" data-frame="${cardFrame(CARDS[id])}">${cardFace(card)}</span>
-    ${known?madeRank(id)>=VILLAGE_RANK?'<small>Best rank</small>':`<span class="shop-price">${priceTag(cardRecipe(id))}</span>`:`<small>${art('lock')} ${planHint(id)}</small>`}</button>`;
+    ${madeRank(id)>=VILLAGE_RANK?'<small>Best rank</small>':`<span class="shop-price">${priceTag(cardRecipe(id))}</span>`}</button>`;
 }
 function workerPicker(work){
   // Whoever is best at it stands first.
@@ -53,7 +53,6 @@ function pickHtml(){
       ${caseDone()?'':startHtml(caseWork(),'Start with')}`;
   }
   const id=shopPick,rank=madeRank(id),{name}=CARDS[id];
-  if(!hasPlan(id))return `<h3>${name}</h3><p>${cardText(newCard(id))}</p><p class="need">${art('lock')} ${planHint(id)}</p>`;
   const next=newCard(id,Math.min(VILLAGE_RANK,rank+1));
   return `<h3>${name}</h3>${rank?`<p><b>Rank ${rank}</b> ${cardText(newCard(id,rank))} <small>(${cardCost(newCard(id,rank))} mana)</small></p>`:''}
     ${rankDone(id)?'<p>This card has the best rank the village can make.</p>'
@@ -63,7 +62,7 @@ function renderWorkshop(){
   const cards=menuElement('workshop-cards'),scrolled=cards.scrollTop;
   menuElement('workshop-stock').innerHTML=materialTags();
   for(const tab of workshopMenu.querySelectorAll('[data-made]')){
-    const names={plans:'Blueprints',made:'My cards',locked:'Not found'};
+    const names={plans:'Blueprints',made:'My cards'};
     tab.setAttribute('aria-selected',String(tab.dataset.made===shopTab));
     tab.textContent=`${names[tab.dataset.made]} (${shopCards(tab.dataset.made).length})`;
   }
@@ -71,16 +70,18 @@ function renderWorkshop(){
   menuElement('workshop-now').innerHTML=site?`${art('time')} ${site.crew.map(id=>workerById(id).name).join(' and ')}: <b>${postRules(site).name}</b>${site.left?`, ${rowsText(site.left)} left`:', starts with your next step on the map'}`:'';
   const list=shopCards(shopTab);
   cards.innerHTML=`<button type="button" class="shop-case${shopPick==='cardcase'?' picked':''}${canMake('cardcase')?' ready':''}" data-pick="cardcase">${painted('cardcase')}<span><strong>Card Case</strong><small>Cards you can bring on a run</small></span><b>${cardSlots()} / ${MOST_SLOTS}</b></button>
-    ${list.length?`<div class="shop-grid">${list.map(shopTile).join('')}</div>`:`<p class="shop-empty">${{plans:'You have made every card you have a blueprint for.',made:'No cards yet. Make one from a blueprint.',locked:'You have found every blueprint.'}[shopTab]}</p>`}`;
+    ${list.length?`<div class="shop-grid">${list.map(shopTile).join('')}</div>`:`<p class="shop-empty">${{plans:'You have made every card you have a blueprint for.',made:'No cards yet. Make one from a blueprint.'}[shopTab]}</p>`}`;
   cards.scrollTop=scrolled;
   menuElement('workshop-pick').innerHTML=pickHtml();
   menuElement('workshop-pick').classList.toggle('empty',!shopPick);
 }
-function showWorkshop(){
-  shopTab=shopCards('plans').length?'plans':'made';
-  shopPick=null;
+// `pick` is a card id, when the player came from that card in the binder.
+function showWorkshop(pick=null){
+  shopTab=pick&&madeRank(pick)||!shopCards('plans').length?'made':'plans';
+  shopPick=pick;
   renderWorkshop();
   if(!workshopMenu.open)workshopMenu.showModal();
+  if(pick)workshopMenu.querySelector('.picked')?.scrollIntoView({block:'nearest'});
 }
 workshopMenu.onclick=event=>{
   const button=event.target.closest('button');

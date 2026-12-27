@@ -100,7 +100,7 @@ function unpack(pack){
   gcMeta.shards+=mine.shards;
   player.gold+=mine.gold;
   bag.push(...mine.items);
-  deck.push(...mine.cards);
+  deck.push(...mine.cards.map(card=>({...card,mine:true,ink:madeCards().ink?.[card.id]||0})));
   madeCards().last=mine.cards.map(({id})=>id);
   for(const id of mine.gear){
     campBoost[id]=(campBoost[id]||0)+1;

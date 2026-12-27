@@ -198,29 +198,9 @@ function achievementsHtml(save){
     `<h3>${group}</h3><div class="build-grid">${list.map(item=>{
       const have=done.includes(item.id);
       const now=Math.min(item.goal,item.now(stats,save));
-      return `<div class="build-card medal${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('blueprint')} Blueprint: ${card.name}</p>`).join('')}
+      return `<div class="build-card medal${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>have?`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('blueprint')} Blueprint: ${card.name}</p>`:`<p class="medal-prize">${art('blueprint')} Blueprint of a new card</p>`).join('')}
         ${have?'<small>Earned</small>':`<div class="medal-bar"><i style="width:${now/item.goal*100}%"></i></div><small>${number(now)} / ${number(item.goal)}</small>`}</div></div>`;
     }).join('')}</div>`).join('');
-}
-// Every card that an achievement or a boss opens. Closed ones can be read too.
-function showEarnedCards(place,save){
-  const done=careerDone(save);
-  const cards=Object.values(CARDS).filter(card=>card.earn||card.boss);
-  const isOpen=card=>card.boss?wasDropped(card,save):done.includes(card.earn);
-  place.innerHTML=`<p class="medal-count">${cards.filter(isOpen).length} of ${cards.length} unlocked</p>`;
-  const grid=document.createElement('div');
-  grid.className='card-shelf';
-  for(const info of [...cards.filter(isOpen),...cards.filter(card=>!isOpen(card))]){
-    const medal=allAchievements().find(item=>item.id===info.earn);
-    const [name,goal]=medal?[medal.name,medal.desc]:[foeById(info.boss).name,`Dropped by ${foeById(info.boss).name}`];
-    const card=newCard(info.id);
-    const tile=document.createElement('div');
-    tile.className=isOpen(info)?'':'closed';
-    dressCard(tile,card);
-    tile.innerHTML=`<span class="deck-card">${cardFace(card)}</span><p>${isOpen(info)?name:`${art('lock')} ${goal}`}</p>`;
-    grid.append(tile);
-  }
-  place.append(grid);
 }
 function showCareer(save=profile,title='Career'){
   const dialog=document.getElementById('career-menu');
@@ -228,8 +208,7 @@ function showCareer(save=profile,title='Career'){
   const show=name=>{
     for(const button of dialog.querySelectorAll('[data-career]'))button.setAttribute('aria-selected',String(button.dataset.career===name));
     const body=document.getElementById('career-body');
-    if(name==='cards')showEarnedCards(body,save);
-    else body.innerHTML=name==='stats'?statsHtml(save):achievementsHtml(save);
+    body.innerHTML=name==='stats'?statsHtml(save):achievementsHtml(save);
     dialog.scrollTop=0;
   };
   for(const button of dialog.querySelectorAll('[data-career]'))button.onclick=()=>show(button.dataset.career);

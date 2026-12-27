@@ -16,6 +16,7 @@ const ACTIONS=[
   {id:'village',name:'Village',where:'menus',pad:2,key:'v',run:()=>openShortcut('village')},
   {id:'upgrades',name:'Upgrades (title screen)',where:'menus',pad:6,key:'u',run:()=>openShortcut('upgrades')},
   {id:'code',name:'Run code',where:'menus',pad:7,key:'r',run:()=>openShortcut('code')},
+  {id:'binder',name:'Card Binder',where:'menus',pad:11,key:'b',run:()=>openShortcut('binder')},
   {id:'swap',name:'Village or Wilds',where:'camp',pad:7,key:'w',run:()=>inCamp(()=>openPage('swap'))},
   {id:'people',name:'Workers',where:'camp',pad:6,key:'c',run:()=>inCamp(()=>openPage(campView==='people'?'back':'people'))},
   {id:'storage',name:'Storage',where:'camp',pad:10,key:'s',run:()=>inCamp(showStore,storeMenu)},
@@ -73,8 +74,8 @@ function inCamp(show,window){
 const keyHint=id=>`<kbd class="key-hint">${escapeText(bindings[id].key.toUpperCase())}</kbd>`;
 
 // ── SHORTCUTS ────────────────────────────────────────
-const shortcutBox={village:'camp-menu',upgrades:'meta-overlay',settings:'game-menu',code:'code-menu'};
-const LEAVABLE=['camp-menu','meta-overlay','game-menu','code-menu','career-menu','saves-menu','daily-menu'];
+const shortcutBox={village:'camp-menu',upgrades:'meta-overlay',settings:'game-menu',code:'code-menu',binder:'binder-menu'};
+const LEAVABLE=['camp-menu','meta-overlay','game-menu','code-menu','career-menu','saves-menu','daily-menu','binder-menu'];
 const isActive=id=>menuElement(id).classList.contains('active');
 function openBoxes(){
   const meta=menuElement('meta-overlay');
@@ -84,7 +85,7 @@ function canOpen(id){
   if(id==='settings')return true;
   const atTitle=isActive('screen-title'),free=menuElement('overlay').style.display!=='flex';
   if(id==='code')return !atTitle||free;   // during a run the menu shows its code
-  return free&&(atTitle||id==='village'&&isActive('screen-map'));
+  return free&&(atTitle||(id==='village'||id==='binder')&&isActive('screen-map'));
 }
 // Opens a screen from anywhere, or closes it when it is already open.
 function openShortcut(id){
@@ -104,7 +105,7 @@ function openShortcut(id){
     if(box.id===target)return;
   }
   if(inMenu){openGameMenu();showMenuTab(tab);}
-  else ({village:showCamp,upgrades:showMetaScreen,code:showCodeMenu})[id]();
+  else ({village:showCamp,upgrades:showMetaScreen,code:showCodeMenu,binder:showBinder})[id]();
 }
 function jumpTo(area){
   const targets=padTargets(padLayer());

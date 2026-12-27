@@ -16,7 +16,6 @@
 #workshop-menu .shop-tile{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:0;border:0;background:none;color:#ffe9c4}
 #workshop-menu .shop-tile:hover{filter:brightness(1.1)}
 .shop-tile small{font:500 .84rem/1.35 system-ui;color:#e2d3b4}.shop-tile small .art{width:14px;height:14px;vertical-align:-2px}
-.shop-tile.closed .deck-card{filter:grayscale(.8) brightness(.62)}
 .shop-tile.ready .deck-card{box-shadow:0 0 0 2.5px #9df0a8,0 0 16px #9df0a899}
 .shop-tile.picked .deck-card,.shop-tile:focus-visible .deck-card{box-shadow:0 0 0 3px #ffe29e,0 0 20px #ffe29e99}
 #workshop-menu .shop-tile:focus-visible{outline:none}

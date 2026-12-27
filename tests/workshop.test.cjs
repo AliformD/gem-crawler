@@ -162,3 +162,49 @@ test('a hero home brings the blueprints of cards only that hero can take along',
   assert.match(run(`make('titan_slam')`),/Titan Slam/);
   assert.equal(run(`[packable('sentinel').cards.length,packable('warlord').cards.length].join()`),'1,0');
 });
+
+test('ink makes a brought card better for good, and a found card only for the run',()=>{
+  const saved={},run=game(saved);
+  run(`camp();profile.made.cards={fireball:1};startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()});deck.push(newCard('fireball'),newCard('mend'))`);
+  assert.equal(run('deck.map(inkPrice).join()'),'1,1,1');
+  run(`bag=Array(3).fill('ink');deck.forEach(addInk)`);
+  assert.equal(run(`[deck.map(card=>card.rank).join(''),madeRank('fireball'),madeRank('mend')].join()`),'222,2,0');
+  // The next ranks take 2 and 4, and ink that is not enough waits in the card.
+  run(`bag=['ink'];addInk(deck[0])`);
+  assert.equal(run(`[deck[0].rank,madeCards().ink.fireball,inkLeft(deck[0])].join()`),'2,1,1');
+  run('saveRun();forgetRun()');
+  const later=game(saved);
+  later(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()})`);
+  assert.equal(later('[deck.length,deck[0].rank,inkLeft(deck[0])].join()'),'1,2,1');
+  later(`bag=Array(9).fill('ink');addInk(deck[0]);addInk(deck[0])`);
+  assert.equal(later(`[madeRank('fireball'),bag.length].join()`),'4,4');
+});
+
+test('the workshop and ink work on the same card without losing anything',()=>{
+  const run=game();
+  run(`rich();worker();camp().built.workshop=3;profile.made.cards={fireball:1};startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()})`);
+  run(`make('fireball')`);
+  assert.equal(run(`[madeRank('fireball'),deck[0].rank].join()`),'2,2','the copy on the run too');
+  // Ink is faster than the worker: the materials come back, and only once.
+  run('Math.random=()=>0');
+  const paper=run('camp().paper');
+  run(`camp().workers.find(({name})=>name==='Mora').energy=9;startCardWork(cardWork('fireball'),camp().workers.find(({name})=>name==='Mora').id)`);
+  assert.ok(run('camp().paper')<paper);
+  run(`bag=Array(2).fill('ink');addInk(deck[0])`);
+  assert.match(run('steps(9)'),/kept the materials/);
+  assert.equal(run(`[madeRank('fireball'),camp().paper].join()`),`3,${paper}`);
+});
+
+test('the binder knows which cards the player has met',()=>{
+  const run=game();
+  run('camp()');
+  assert.equal(run(`['heavy_strike','shield_bash','mend','hex','stir','ambush'].filter(isMet).join()`),'heavy_strike');
+  run(`startGame('warlord',1,'7KQ3XC');deck.push(newCard('mend'));saveRun();offerCard({card:newCard('hex')})`);
+  assert.equal(run(`['mend','hex','haste'].filter(isMet).join()`),'mend,hex');
+  run(`profile.career={stats:{},done:['cards100']};learnPlan('haste')`);
+  assert.equal(run(`['haste','stir','avalanche'].filter(isMet).join()`),'haste,stir');
+  run('delete profile.made.seen;delete profile.made.ink');
+  assert.equal(run(`[isMet('mend'),isMet('haste')].join()`),'false,true','a save from before the binder');
+  // Every card has exactly one place in it.
+  assert.equal(run(`Object.values(CARDS).filter(card=>PLACES_OF_CARDS.filter(([,,,fits])=>fits(card)).length!==1).length`),0);
+});
