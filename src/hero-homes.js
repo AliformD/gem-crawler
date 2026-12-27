@@ -8,7 +8,7 @@
 // the player picks one of the two.
 //
 // Prices of the levels. `hall` is the Great Hall level it needs.
-const HOME_COSTS=[{hall:2,wood:120,stone:100,hides:15},{hall:3,wood:320,stone:280,ore:40,hides:40},{hall:4,wood:750,stone:700,ore:130,hides:100}];
+const HOME_COSTS=[{hall:2,wood:120,stone:100,hides:15,gold:10},{hall:4,wood:320,stone:280,ore:40,hides:40,gold:30},{hall:6,wood:750,stone:700,ore:130,hides:100,gold:70}];
 
 const GRIT=.15,THIRST=.05,FINAL_BLOW={below:.3,more:.5};
 const QUARRY=.5,DEEP_ROOTS=.5,TITAN_HEALTH=50,SPIKES=1/3;
