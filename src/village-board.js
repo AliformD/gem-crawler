@@ -9,8 +9,8 @@ const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key in CAMP_COLORS?`${CAMP_COLORS[key]} gems`:GOODS[key].toLowerCase();
 const PAINTED=['gold','shards'];
 const stockArt=key=>key in CAMP_COLORS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
-const priceTag=cost=>Object.entries(cost||{}).map(([key,amount])=>
-  `<span class="price${inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
+const priceTag=(cost,paid)=>Object.entries(cost||{}).map(([key,amount])=>
+  `<span class="price${paid||inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'deck',ink:'ink',worker:'worker',loot:'loot'};
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
 const rewardChip=({kind,amount,color,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?color:REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
@@ -146,22 +146,29 @@ function plotInfo(plot){
     return `<div class="order plan"><i class="plan-art paint-${id}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
       ${sendButton(worker,problem,`data-build="${id}" data-plot="${plot}"`,'Start with')}</div>`;}).join('');
 }
+// The next level of a building, before the work starts and while it goes on.
+function constructionHtml(post,plan,price,paid,button=''){
+  const rules=postRules(post);
+  return `<div class="order build"><span class="order-art">${art('sk_building')}</span><div><strong>${post.level>1?'Improve':'Build'}</strong><p>${BUILDINGS[post.key].levels[post.level-1].text}</p>${planFacts(plan,rules)}${skillFacts(rules)}<p class="facts">${paid?'Paid ':''}${priceTag(price,paid)}</p></div>
+      ${button}</div>`;
+}
 function lotInfo(id){
   const {name,levels}=BUILDINGS[id],level=buildingLevel(id),site=camp().sites[id];
   const worker=freeWorker(chosenWorker())?chosenWorker():null;
   let html=`<h3>${art(id)} ${name}</h3>${level?`<p>${levels[level-1].text}</p>`:''}`;
   if(id==='farm'&&level)html+=`<p class="pay">${farmGrows()} food every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}</p>`;
   if(site){
-    const rules=postRules(site),crew=site.crew.map(workerById),names=crew.map(({name})=>name).join(' and ');
-    html+=`<p class="now"><b>${rules.name}</b> · ${names}${site.left?` · ${rowsText(site.left)} left`:''}</p>`;
+    const rules=postRules(site),building=site.order==='build',names=site.crew.map(crewId=>workerById(crewId).name).join(' and ');
+    const plan=site.plan||postPlan(site,site.crew.map(workerById));
+    if(building)html+=constructionHtml(site,plan,site.paid||buildPrice(id),true);
+    html+=`<p class="now"><b>${building?'Under construction':rules.name}</b> · ${names}${site.left||building?` · ${rowsText(site.left||plan.rows)} left`:''}</p>`;
     if(!site.left&&site.crew.length<rules.seats)html+=sendButton(worker,worker&&placeProblem(worker,site),`data-send="${id}"`,'Add');
   }
   const next=levels[level];
   if(next&&!site){
     const price=buildPrice(id),post={key:id,order:'build',level:level+1,crew:[],left:0};
     const problem=!canPay(price)?'Not enough goods':worker&&placeProblem(worker,post);
-    html+=`<div class="order build"><span class="order-art">${art('sk_building')}</span><div><strong>${level?'Improve':'Build'}</strong><p>${next.text}</p>${planFacts(postPlan(post,worker?[worker]:[]),postRules(post))}${skillFacts(postRules(post))}<p class="facts">${priceTag(price)}</p></div>
-      ${sendButton(worker,problem,`data-build="${id}"`,'Start with')}</div>`;
+    html+=constructionHtml(post,postPlan(post,worker?[worker]:[]),price,false,sendButton(worker,problem,`data-build="${id}"`,'Start with'));
   }
   if(level&&!site){
     if(id==='yard')html+=trainingHtml(worker);

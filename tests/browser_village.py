@@ -104,8 +104,30 @@ with sync_playwright() as pw:
         page.locator('#camp-info [data-build="farm"]').click()
         assert page.evaluate("camp().sites.farm.order") == 'build'
         assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
-        page.evaluate('campNews = [...campStep(), ...campStep()]; renderCamp()')
+
+        # The plan stays readable while the work goes on, for a new building and a better one.
+        def site_card(key, *parts):
+            if not page.locator('#camp-info .now').count():
+                spot(key).click()
+            text = page.locator('#camp-info').inner_text()
+            for part in ('Under construction', 'Mora' if key == 'lodge' else page.evaluate('workerById(1).name'), *parts):
+                assert part in text, (part, text)
+            assert page.locator('#camp-info .price.short').count() == 0
+            shot(page, width, f'under-construction-{key}')
+        page.evaluate("camp().wood = 0; renderCamp()")
+        farm = page.evaluate('BUILDINGS.farm.levels[0].text')
+        site_card('farm', farm, '2 rows left', 'Paid')
+        page.evaluate('campNews = campStep(); renderCamp()')
+        site_card('farm', farm, '1 row left', 'Paid')
+        page.evaluate('campNews = campStep(); renderCamp()')
         assert page.evaluate("buildingLevel('farm')") == 1
+        page.locator('#camp-info [data-close]').click()
+        page.evaluate('''window.kept = JSON.stringify(profile.camp);
+          Object.assign(camp(), {wood: 22, stone: 12}); camp().built.lodge = 1; camp().plots.lodge = 'yard';
+          workerById(2).energy = 7; workerById(2).hurt = 0; startBuilding('lodge', 2); campStep(); renderCamp()''')
+        site_card('lodge', *page.evaluate('BUILDINGS.lodge.levels.map(level => level.text)'), '2 rows left', 'Improve', 'Paid')
+        page.locator('#camp-info [data-close]').click()
+        page.evaluate('profile.camp = JSON.parse(kept); renderCamp()')
         assert page.locator('#camp-news').inner_text()
         assert spot('farm').locator('.chip').inner_text().strip() == '+1'
 
