@@ -49,7 +49,7 @@ function upgradeHtml(upgrade,hero,key){
   const now=level||upgrade.base?`Now ${upgrade.total(level)}`:'';
   return `<button type="button" class="hero-upgrade${level?' lit':''}${upgrade.unique?' own':''}" data-upgrade="${upgrade.id}" ${hero.shards<cost?'disabled':''}
     aria-label="${upgrade.name}, level ${level}. ${upgrade.desc}. Costs ${cost} shards">
-    <span class="up-gem" style="--stone:${stone}"><i>${itemArt(upgrade)}</i><b>${level}</b></span>
+    <span class="up-gem" style="--stone:${stone}"><i>${painted(upgrade.face||upgrade.id,upgrade.icon)}</i><b>${level}</b></span>
     <span class="up-text"><strong>${upgrade.name}</strong><span>${upgrade.desc}</span><small>${now?now+' → ':'Next: '}<b>${upgrade.total(level+1)}</b></small></span>
     <span class="up-price">${art('shards')}${cost}</span></button>`;
 }

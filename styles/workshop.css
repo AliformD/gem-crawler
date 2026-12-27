@@ -5,6 +5,7 @@
 #workshop-menu h2{margin:0}
 #workshop-stock{display:flex;flex-wrap:wrap;gap:4px 13px;margin-left:auto;font:700 .95rem system-ui;color:#ffe9c4}
 #workshop-stock span{display:flex;align-items:center;gap:4px}
+#workshop-stock .painted{width:27px;height:27px}
 #workshop-stock .art{width:22px;height:22px;color:#f0cd96}#workshop-stock .none{opacity:.5}
 #workshop-now{margin:0;padding:7px 12px;border-radius:10px;color:#ffe9b8;background:#0006;border:1px solid #8a6a3e}
 #workshop-now:empty{display:none}
@@ -21,13 +22,13 @@
 #workshop-menu .shop-tile:focus-visible{outline:none}
 .shop-price{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;font:600 .9rem system-ui}
 #workshop-menu .shop-case{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left;color:#ffe9c4;background:linear-gradient(100deg,#4a3420,#291b11);border:1.5px solid #80633c;border-radius:12px}
-.shop-case .art{width:34px;height:34px;color:#f0cd96}.shop-case span{display:grid;flex:1}.shop-case small{font:500 .86rem system-ui;color:#e2d3b4}
+.shop-case .painted{width:44px;height:44px;margin:-4px 0}.shop-case span{display:grid;flex:1}.shop-case small{font:500 .86rem system-ui;color:#e2d3b4}
 .shop-case>b{font:700 1.2rem Georgia,serif}
 #workshop-menu .shop-case.ready{border-color:#9df0a8}#workshop-menu .shop-case.picked{border-color:#ffe29e;box-shadow:0 0 0 2px #ffe29e66}
 .shop-empty{margin:24px 8px;text-align:center;color:#e2d3b4}
 #workshop-pick{min-height:0;overflow:auto;padding:14px 16px;border-radius:14px;text-align:left;color:#3a2415;background:linear-gradient(#fdf1d3,#ecd4a0);border:2px solid #6d4727;font:500 .95rem/1.42 system-ui}
 #workshop-pick h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:700 1.25rem Georgia,serif;color:#4a2411;text-align:left}
-#workshop-pick h3 .art{width:28px;height:28px}
+#workshop-pick h3 .painted{width:40px;height:40px}
 #workshop-pick p{margin:6px 0;color:inherit;font-size:inherit;text-align:left}
 #workshop-pick .shop-empty{margin:24px 8px;text-align:center}
 #workshop-pick .price{color:#3a2415}#workshop-pick .price .art{color:#8a4b28}#workshop-pick :is(.price.short,.need){color:#b3261e}

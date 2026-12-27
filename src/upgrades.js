@@ -5,12 +5,13 @@
 // Six upgrades per hero: four that every hero has, and two of their own.
 //   cost, grow   the price of the first level, and how much each next one adds
 //   desc         what a level gives
+//   face         its painted icon, when that is not its id
 //   total        what this many levels give together
 // The effects are the functions below. They are called from the fight code.
 const SHARED_UPGRADES=[
-  {id:'atk',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,grow:22.5,total:n=>`+${n} damage`},
-  {id:'xp',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,grow:15,total:n=>`+${n} XP`},
-  {id:'mana',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,grow:17.5,total:n=>`+${n} mana`},
+  {id:'atk',face:'strength',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,grow:22.5,total:n=>`+${n} damage`},
+  {id:'xp',face:'learning',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,grow:15,total:n=>`+${n} XP`},
+  {id:'mana',face:'mana_well',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,grow:17.5,total:n=>`+${n} mana`},
   {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,grow:15,total:n=>`+${n} gold`}
 ];
 const UNIQUE_PRICE={cost:120,grow:120};

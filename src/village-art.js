@@ -2,8 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  VILLAGE: DRAWINGS
 // ═══════════════════════════════════════════════════════
-// Buildings, lands and faces are cut by tools/village_sheets.py, the ground is
-// painted by tools/paint_village.py. They live in styles/village. The code here only decides what stands where.
+// Every picture is cut by tools/village_sheets.py or tools/village_new_sheets.py and
+// lives in styles/village. The code here only decides what stands where.
 function seededRandom(seed){
   let state=seed||1;
   return ()=>{
@@ -46,24 +46,20 @@ function pictureAt(name,[left,top,width,height],x,y,layout,scale=1,inside=''){
 // Smoke, fire and the mill's sails move, so they are laid over the painting.
 const partAt=(kind,x,y)=>`<b class="${kind}" style="left:${across(x-BUILDING_BOX[0],BUILDING_BOX[2])};top:${across(y-BUILDING_BOX[1],BUILDING_BOX[3])}"></b>`;
 const MOVING_PARTS={
-  farm:level=>level>1?partAt('sails',-54,-62):'',
+  farm:level=>level>2?partAt('sails',-48,-102):level>1?partAt('sails',-54,-62):'',
   lodge:level=>level>1?partAt('smoke',66,-134):partAt('smoke',34,-104),
-  smithy:()=>partAt('smoke',44,-128)+partAt('forge',-46,0),
+  smithy:level=>level>1?partAt('smoke',-34,-132)+partAt('smoke',14,-138)+partAt('forge',-62,-12):partAt('smoke',44,-128)+partAt('forge',-46,0),
   infirmary:()=>partAt('smoke',30,-107)
 };
-// How many pictures a building has. Levels above that keep the last one. A name
-// instead of a number borrows the pictures of another building.
-const PICTURES={hall:5,farm:2,lodge:2,prospector:2,smithy:2,tannery:1,scriptorium:2,infirmary:1,yard:1,market:1,
-  sawmill:'yard',stoneyard:'smithy',pasture:'farm',watchtower:'scriptorium',stables:'tannery',crystal_spring:'prospector',workshop:'scriptorium',
-  home_warlord:'lodge',home_sentinel:'lodge',home_arcanist:'lodge',home_merchant:'lodge',home_wildcard:'lodge',home_templar:'lodge'};
-function buildingLook(id,level){
-  const from=typeof PICTURES[id]==='string'?PICTURES[id]:id;
-  return {from,look:Math.min(level,PICTURES[from]||1)};
-}
+// How many pictures a building has. Levels above that keep the last one.
+const PICTURES={hall:5,farm:3,lodge:2,prospector:3,smithy:2,tannery:1,scriptorium:2,infirmary:1,yard:1,market:1,
+  sawmill:3,stoneyard:3,pasture:3,watchtower:2,stables:2,crystal_spring:3,workshop:3,
+  home_warlord:3,home_sentinel:3,home_arcanist:3,home_merchant:3,home_wildcard:3,home_templar:3};
+const buildingLook=(id,level)=>Math.min(level,PICTURES[id]||1);
 function buildingArt(id,level,x,y,layout,scale){
   if(!level)return pictureAt('lot-1',BUILDING_BOX,x,y,layout,scale);
-  const {from,look}=buildingLook(id,level);
-  return pictureAt(`${from}-${look}`,BUILDING_BOX,x,y,layout,scale,MOVING_PARTS[from]?.(look)||'');
+  const look=buildingLook(id,level);
+  return pictureAt(`${id}-${look}`,BUILDING_BOX,x,y,layout,scale,MOVING_PARTS[id]?.(look)||'');
 }
 const groundArt=(name,region,inside)=>`<div class="board-art"><div class="ground ground-${name}-${region}"></div>${inside}</div>`;
 
@@ -88,7 +84,10 @@ function villageBoard(place,name,working,district){
   const layout=BOARD_LAYOUTS[name];
   const lots=district.plots.map(plot=>[plot,...lotAt(plot,layout)]).sort((a,b)=>a[2]-b[2]).map(([plot,x,y])=>{
     const id=Object.keys(place.plots).find(key=>place.plots[key]===plot),level=place.built[id]||0;
-    return `<div class="lot${level?'':' empty'}">${buildingArt(id,level,x,y,layout,1.08)}${working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x,y,layout,1.08):''}</div>`;}).join('');
+    const building=buildingArt(id,level,x,y,layout,1.08);
+    // A new building gets its scaffold on the plot, a growing one behind it, so it stays in view.
+    const scaffold=working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x+(level?18:0),y-(level?34:0),layout,1.08):'';
+    return `<div class="lot${level?'':' empty'}">${level?scaffold+building:building+scaffold}</div>`;}).join('');
   return groundArt(name,district.id,lots);
 }
 

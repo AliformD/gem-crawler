@@ -58,3 +58,19 @@ test('every name has its own face, and a hurt worker looks different',()=>{
   for(const name of names)assert.notEqual(face({name}),face({name,hurt:2}));
   assert.ok(faces.includes(face({name:'Somebody',look:999999})));
 });
+
+test('every wild place and every shard upgrade has a painted icon, each in one sheet only',()=>{
+  const drawings=vm.createContext({});
+  vm.runInContext(read('src/art.js')+read('src/upgrades.js'),drawings);
+  const ask=code=>JSON.parse(vm.runInContext(`JSON.stringify(${code})`,drawings));
+  const sheets=ask('ICON_SHEETS'),all=Object.values(sheets).flat();
+  assert.equal(new Set(all).size,all.length);
+  for(const list of Object.values(sheets))assert.equal(list.length,24);
+  const places=JSON.parse(run('JSON.stringify(Object.keys(JOB_TYPES).filter(id=>!JOB_TYPES[id].tier))'));
+  const upgrades=ask('[...SHARED_UPGRADES,...Object.values(UNIQUE_UPGRADES).flat()].map(item=>item.face||item.id)');
+  for(const id of [...places,...upgrades,'paper','leaf','seal','blueprint','cardcase'])assert.ok(all.includes(id),id);
+  for(const sheet of Object.keys(sheets)){
+    const file=read('styles/fight-art.css').match(new RegExp(`data-sheet=${sheet}\\]\\{--sheet:url\\((.+?)\\)`))?.[1];
+    assert.ok(file&&fs.existsSync(path.join(root,'styles',file)),sheet);
+  }
+});

@@ -8,7 +8,7 @@ const campBox=document.getElementById('camp-menu');
 const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key in GEMS?GEMS[key].name+'s':(GOODS[key]||MATERIALS[key]).toLowerCase();
 const PAINTED=['gold','shards','rainbow_setting'];
-const stockArt=key=>key in GEMS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:art(key);
+const stockArt=key=>key in GEMS||key in GOODS||PAINTED.includes(key)?`<i class="goods" data-goods="${key}"></i>`:painted(key);
 const priceTag=(cost,paid)=>Object.entries(cost||{}).map(([key,amount])=>
   `<span class="price${paid||inStock(key)>=amount?'':' short'}" title="${goodName(key)}">${stockArt(key)}${amount}</span>`).join('');
 const REWARD_ART={gold:'gold',shards:'shards',card:'blueprint',ink:'ink',worker:'worker',loot:'loot',herb:'herb'};
@@ -49,7 +49,7 @@ function seatsHtml(post,rules){
     const worker=post.crew[i]!==undefined&&workerById(post.crew[i]);
     return worker?pawn(worker):`<i class="seat${i<rules.need?'':' extra'}"></i>`;}).join('')}</span>`;
 }
-const spotArt=post=>post.foe?foeFace(foeOf(post)):art(post.type);
+const spotArt=post=>post.foe?foeFace(foeOf(post)):painted(post.type);
 const clockHtml=post=>post.left?`<span class="clock">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:'';
 const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
@@ -114,7 +114,7 @@ function orderHtml(id,worker){
   const plan=postPlan(post,worker?[worker]:[]);
   const text=item?item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(rewardText).join(', '));
   const problem=orderProblem(id)||(worker?placeProblem(worker,post):'');
-  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):art(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({rest:'energy',care:'infirmary'}[id]||GROWS[order.at]?.kind))}</span>
+  return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):stockArt(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({rest:'energy',care:'infirmary'}[id]||GROWS[order.at]?.kind))}</span>
     <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${order.stay?'':planFacts(plan,rules)}${rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.())}</p></div>
     ${sendButton(worker,problem,`data-order="${id}"`,order.stay?'Send':'Start with')}</div>`;
 }
@@ -141,7 +141,7 @@ function plotInfo(plot){
   const [any]=unplaced(),rules=postRules(post(any));
   return `<h3>${art('sk_building')} Build here</h3>${planFacts(postPlan(post(any),worker?[worker]:[]),rules)}${skillFacts(rules)}`+unplaced().sort((one,other)=>!!buildProblem(one)-!!buildProblem(other)).map(id=>{
     const price=buildPrice(id),problem=buildProblem(id)||(worker&&placeProblem(worker,post(id)));
-    return `<div class="order plan"><i class="plan-art paint-${buildingLook(id,1).from}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
+    return `<div class="order plan"><i class="plan-art paint-${id}-1"></i><div><strong>${BUILDINGS[id].name}</strong><p>${BUILDINGS[id].levels[0].text}</p><p class="facts">${priceTag(price)}</p></div>
       ${sendButton(worker,problem,`data-build="${id}" data-plot="${plot}"`,'Start with')}</div>`;}).join('');
 }
 // The next level of a building, before the work starts and while it goes on.

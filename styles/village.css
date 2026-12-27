@@ -1,4 +1,4 @@
-/* The painted village. The ground is made by tools/paint_village.py, the rest is cut by tools/village_sheets.py. */
+/* The painted village. Every picture is cut from a painted sheet by tools/village_sheets.py or tools/village_new_sheets.py. */
 .board-art{position:absolute;inset:0;overflow:hidden}
 .board-art::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0a071499 100%);pointer-events:none}
 .paint{position:absolute;background-size:100% 100%}
@@ -8,20 +8,20 @@
 .ground{position:absolute;inset:0;background-size:100% 100%}
 .ground-wide-land{background-image:url(village/ground-wide-land.webp)}
 .ground-wide-far{background-image:url(village/ground-wide-far.webp)}
-.ground-wide-river{background-image:url(village/ground-wide-land.webp);scale:-1 1}
-.ground-wide-peaks{background-image:url(village/ground-wide-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
-.ground-wide-lost{background-image:url(village/ground-wide-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
+.ground-wide-river{background-image:url(village/ground-wide-river.webp)}
+.ground-wide-peaks{background-image:url(village/ground-wide-peaks.webp)}
+.ground-wide-lost{background-image:url(village/ground-wide-lost.webp)}
 .ground-wide-village{background-image:url(village/ground-wide-village.webp)}
-.ground-wide-hillside{background-image:url(village/ground-wide-village.webp);scale:-1 1}
-.ground-wide-square{background-image:url(village/ground-wide-village.webp);filter:saturate(.75) sepia(.18)}
+.ground-wide-hillside{background-image:url(village/ground-wide-hillside.webp)}
+.ground-wide-square{background-image:url(village/ground-wide-square.webp)}
 .ground-tall-land{background-image:url(village/ground-tall-land.webp)}
 .ground-tall-far{background-image:url(village/ground-tall-far.webp)}
-.ground-tall-river{background-image:url(village/ground-tall-land.webp);scale:-1 1}
-.ground-tall-peaks{background-image:url(village/ground-tall-far.webp);scale:-1 1;filter:saturate(.55) brightness(1.12)}
-.ground-tall-lost{background-image:url(village/ground-tall-land.webp);filter:hue-rotate(60deg) saturate(.7) brightness(.8)}
+.ground-tall-river{background-image:url(village/ground-tall-river.webp)}
+.ground-tall-peaks{background-image:url(village/ground-tall-peaks.webp)}
+.ground-tall-lost{background-image:url(village/ground-tall-lost.webp)}
 .ground-tall-village{background-image:url(village/ground-tall-village.webp)}
-.ground-tall-hillside{background-image:url(village/ground-tall-village.webp);scale:-1 1}
-.ground-tall-square{background-image:url(village/ground-tall-village.webp);filter:saturate(.75) sepia(.18)}
+.ground-tall-hillside{background-image:url(village/ground-tall-hillside.webp)}
+.ground-tall-square{background-image:url(village/ground-tall-square.webp)}
 .paint-hall-1{background-image:url(village/hall-1.webp)}
 .paint-hall-2{background-image:url(village/hall-2.webp)}
 .paint-hall-3{background-image:url(village/hall-3.webp)}
@@ -41,6 +41,45 @@
 .paint-infirmary-1{background-image:url(village/infirmary-1.webp)}
 .paint-yard-1{background-image:url(village/yard-1.webp)}
 .paint-market-1{background-image:url(village/market-1.webp)}
+.paint-home_warlord-1{background-image:url(village/home_warlord-1.webp)}
+.paint-home_warlord-2{background-image:url(village/home_warlord-2.webp)}
+.paint-home_warlord-3{background-image:url(village/home_warlord-3.webp)}
+.paint-home_sentinel-1{background-image:url(village/home_sentinel-1.webp)}
+.paint-home_sentinel-2{background-image:url(village/home_sentinel-2.webp)}
+.paint-home_sentinel-3{background-image:url(village/home_sentinel-3.webp)}
+.paint-home_arcanist-1{background-image:url(village/home_arcanist-1.webp)}
+.paint-home_arcanist-2{background-image:url(village/home_arcanist-2.webp)}
+.paint-home_arcanist-3{background-image:url(village/home_arcanist-3.webp)}
+.paint-home_merchant-1{background-image:url(village/home_merchant-1.webp)}
+.paint-home_merchant-2{background-image:url(village/home_merchant-2.webp)}
+.paint-home_merchant-3{background-image:url(village/home_merchant-3.webp)}
+.paint-home_wildcard-1{background-image:url(village/home_wildcard-1.webp)}
+.paint-home_wildcard-2{background-image:url(village/home_wildcard-2.webp)}
+.paint-home_wildcard-3{background-image:url(village/home_wildcard-3.webp)}
+.paint-home_templar-1{background-image:url(village/home_templar-1.webp)}
+.paint-home_templar-2{background-image:url(village/home_templar-2.webp)}
+.paint-home_templar-3{background-image:url(village/home_templar-3.webp)}
+.paint-sawmill-1{background-image:url(village/sawmill-1.webp)}
+.paint-sawmill-2{background-image:url(village/sawmill-2.webp)}
+.paint-sawmill-3{background-image:url(village/sawmill-3.webp)}
+.paint-stoneyard-1{background-image:url(village/stoneyard-1.webp)}
+.paint-stoneyard-2{background-image:url(village/stoneyard-2.webp)}
+.paint-stoneyard-3{background-image:url(village/stoneyard-3.webp)}
+.paint-pasture-1{background-image:url(village/pasture-1.webp)}
+.paint-pasture-2{background-image:url(village/pasture-2.webp)}
+.paint-pasture-3{background-image:url(village/pasture-3.webp)}
+.paint-crystal_spring-1{background-image:url(village/crystal_spring-1.webp)}
+.paint-crystal_spring-2{background-image:url(village/crystal_spring-2.webp)}
+.paint-crystal_spring-3{background-image:url(village/crystal_spring-3.webp)}
+.paint-workshop-1{background-image:url(village/workshop-1.webp)}
+.paint-workshop-2{background-image:url(village/workshop-2.webp)}
+.paint-workshop-3{background-image:url(village/workshop-3.webp)}
+.paint-farm-3{background-image:url(village/farm-3.webp)}
+.paint-prospector-3{background-image:url(village/prospector-3.webp)}
+.paint-watchtower-1{background-image:url(village/watchtower-1.webp)}
+.paint-watchtower-2{background-image:url(village/watchtower-2.webp)}
+.paint-stables-1{background-image:url(village/stables-1.webp)}
+.paint-stables-2{background-image:url(village/stables-2.webp)}
 .paint-lot-1{background-image:url(village/lot-1.webp)}
 .paint-scaffold-1{background-image:url(village/scaffold-1.webp)}
 .paint-forest-1{background-image:url(village/forest-1.webp)}
@@ -72,7 +111,7 @@
 .face-art.hurt{box-shadow:inset 0 0 14px 5px #c0202c;filter:saturate(.55)}
 
 /* Goods, from one sheet of 6 by 2 */
-.goods{display:inline-block;flex:none;width:1.5em;height:1.5em;vertical-align:-.4em;background:url(village/goods.webp) 0 0/600% 200%;filter:brightness(1.18)}
+.goods{display:inline-block;flex:none;width:1.5em;height:1.5em;vertical-align:-.4em;background:url(village/goods.webp) 0 0/600% 200%}
 .goods[data-goods=food]{background-position:0% 0%}
 .goods[data-goods=wood]{background-position:20% 0%}
 .goods[data-goods=stone]{background-position:40% 0%}
@@ -87,7 +126,11 @@
 .goods[data-goods=shards]{background-position:100% 100%}
 .chip .goods,.price .goods{width:1.65em;height:1.65em;margin:-.25em 0 -.25em -.2em}
 .sale .goods{width:26px;height:26px;margin:-3px 0}
-.order-art .goods{width:44px;height:44px}
+.order-art :is(.goods,.painted){width:44px;height:44px}
+/* Painted icons of places and materials */
+.medal .painted{width:max(38px,calc(var(--unit)*64));height:max(38px,calc(var(--unit)*64));filter:drop-shadow(0 2px 2px #0009)}
+:is(.chip,.price) .painted{width:1.65em;height:1.65em;margin:-.25em 0 -.25em -.2em;flex:none}
+#camp-info h3 .painted{width:44px;height:44px;flex:none}
 
 /* The parts of the land and of the village */
 #camp-regions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:8px}
