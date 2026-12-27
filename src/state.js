@@ -104,8 +104,12 @@ function upgradeSpend(wallet,price='cost'){
   },0);
 }
 
+// Cards made in the village: `cards` holds the rank of each one, `plans` the blueprints
+// that were found, `slots` how many can come along on a run and `last` the ones that
+// came last. `open` lists achievement cards that older saves already met in shops.
+const freshMade=()=>({cards:{},plans:[],slots:1,last:[],open:[]});
 function freshProfile(){
-  return {heroes:{},legacy:0,unlocked:['warlord'],run:null};
+  return {heroes:{},legacy:0,unlocked:['warlord'],run:null,made:freshMade()};
 }
 function profileKey(){
   return devMode?DEV_KEY:SLOT_KEYS[activeSlot];

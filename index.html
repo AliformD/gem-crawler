@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/camp.css">
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
+<link rel="stylesheet" href="styles/workshop.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/world-1.css">
@@ -373,6 +374,24 @@
   </div>
 </dialog>
 
+<dialog id="workshop-menu" class="panel-menu" aria-labelledby="workshop-heading">
+  <header class="shop-head">
+    <h2 id="workshop-heading">Card Workshop</h2>
+    <div id="workshop-stock"></div>
+  </header>
+  <p id="workshop-now" role="status"></p>
+  <div class="tab-row" role="tablist">
+    <button type="button" role="tab" data-made="plans">Blueprints</button>
+    <button type="button" role="tab" data-made="made">My cards</button>
+    <button type="button" role="tab" data-made="locked">Not found</button>
+  </div>
+  <div class="workshop-body">
+    <div id="workshop-cards"></div>
+    <aside id="workshop-pick"></aside>
+  </div>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
   <h2 id="career-heading">Career</h2>
   <div class="tab-row" role="tablist">
@@ -446,6 +465,7 @@
 <script src="src/aim.js"></script>
 <script src="src/earned-cards.js"></script>
 <script src="src/boss-cards.js"></script>
+<script src="src/made-cards.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
@@ -460,6 +480,7 @@
 <script src="src/worlds/world-8.js"></script>
 <script src="src/camp.js"></script>
 <script src="src/storage.js"></script>
+<script src="src/workshop.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-board.js"></script>
 <script src="src/career.js"></script>
@@ -492,6 +513,7 @@
 <script src="src/menu.js"></script>
 <script src="src/run-menu.js"></script>
 <script src="src/storage-screen.js"></script>
+<script src="src/workshop-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>

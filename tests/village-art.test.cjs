@@ -17,7 +17,7 @@ const game=new Function('WORKER_NAMES','LANDS','BOARD_PLACES','matchMedia',read(
 test('every picture on every board is in the stylesheet and on disk',()=>{
   const used=new Set();
   const collect=html=>{for(const [,name] of html.matchAll(/((?:paint|ground)-[\w-]+)/g))used.add(name);};
-  assert.equal(Object.keys(levels).length,10);
+  assert.equal(Object.keys(levels).length,11);
   for(const shape of ['wide','tall'])for(let level=0;level<=5;level++){
     const built=Object.fromEntries(Object.entries(levels).map(([id,most])=>[id,Math.min(level,most)]));
     // The other buildings stand on each other's plots.

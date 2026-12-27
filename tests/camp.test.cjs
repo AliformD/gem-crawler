@@ -15,7 +15,7 @@ function fixture(){
     addLog:noop,logLines:[],playSound:noop,toast:(icon,title,text)=>context.toasts.push(text),announceHero:noop,art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run'])
+  for(const file of ['seed','daily','data','state','map','cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','workshop','career','saves','run'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;
@@ -263,7 +263,7 @@ test('a fight where everyone gets hurt pays nothing',()=>{
 
 test('a beaten rare enemy can drop its own card',()=>{
   const {run}=fixture();
-  assert.equal(run(`payOut({kind:'card',amount:1},0,foeById('goblin'));store().cards[0].id`),'ambush');
+  assert.equal(run(`payOut({kind:'card',amount:1},0,foeById('goblin'));[hasPlan('ambush'),madeRank('ambush')].join()`),'true,0');
 });
 
 test('a village without a fighter finds one next',()=>{
@@ -322,7 +322,7 @@ test('buildings go where the player wants and can trade places',()=>{
   assert.equal(run(`startBuilding('farm',2,'farm')`),false,'the plot is taken');
   assert.equal(run(`startBuilding('farm',2,'hall')`),false);
   run('takeBack(1)');
-  assert.equal(run(`[camp().plots.market===undefined,camp().wood,freePlots().length].join()`),'true,90,9','calling the builder back frees the plot');
+  assert.equal(run(`[camp().plots.market===undefined,camp().wood,freePlots().length].join()`),'true,90,10','calling the builder back frees the plot');
   run(`startBuilding('market',1,'farm');steps(2);workerById(1).energy=9;startBuilding('farm',1)`);
   assert.equal(run(`[buildingLevel('market'),camp().plots.market].join()`),'1,farm');
   const farm=run('camp().plots.farm');

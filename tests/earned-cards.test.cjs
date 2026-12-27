@@ -49,12 +49,15 @@ test('every earned card names a real achievement, and no achievement gives two',
     &&[1,2,3,4].every(rank=>cardText(newCard(card.id,rank)).length>10&&cardCost(newCard(card.id,rank))>=0))`));
 });
 
-test('a closed card never turns up until its achievement is done',()=>{
+test('an achievement card never turns up until it was made',()=>{
   const run=fixture();
   assert.equal(run('deckPool().some(id=>CARDS[id].earn)'),false);
   run('profile.career={stats:{},done:["wins1"]}');
+  assert.equal(run('deckPool().some(id=>CARDS[id].earn)'),false,'the achievement only gives the blueprint');
+  run('profile.made.cards.drawn_bow=1');
   assert.equal(run('deckPool().filter(id=>CARDS[id].earn).join()'),'drawn_bow');
-  run('profile.career.done=allAchievements().map(item=>item.id)');
+  // A save from before the Card Workshop keeps what it had.
+  run('delete profile.made;profile.career.done=allAchievements().map(item=>item.id)');
   assert.equal(run('deckPool().filter(id=>CARDS[id].earn).length'),run('Object.keys(EARNED_CARDS).length'));
 });
 

@@ -9,12 +9,13 @@
 // The storage and the pack have the same shape:
 //   shards, gold   numbers. Shards can hold a part of one, from work that pays less.
 //   items          ids from ITEMS, just like the bag
-//   cards          {id,rank}, just like the deck
+//   cards          {id,rank}, just like the deck. Only the pack has them: made cards
+//                  stay in the collection (see workshop.js) and a copy comes along
 //   gear           ids from GEAR, or the color of a gem boost
 const freshStore=()=>({shards:0,gold:0,items:[],cards:[],gear:[]});
 // Older saves have no storage yet.
 const store=()=>profile.store??=freshStore();
-const PACK_GOLD=100,PACK_CARDS=3;   // the most one run can bring. Items have to fit in the bag.
+const PACK_GOLD=100;   // the most one run can bring. Items have to fit in the bag.
 const GEAR={plate:ORDERS.plate,coat:ORDERS.coat};
 for(const [color,name] of Object.entries(CAMP_COLORS))
   GEAR[color]={name:`${name[0].toUpperCase()+name.slice(1)} Gem Setting`,text:`+1 ${BOOST_TEXT[color]} for every ${name} gem you clear.`};
@@ -31,10 +32,6 @@ function storeShards(amount){
 function storeItem(id){
   store().items.push(id);
   return ITEMS[id].name;
-}
-function storeCard(card){
-  store().cards.push(card);
-  return CARDS[card.id].name;
 }
 const storedGear=id=>store().gear.filter(other=>other===id).length;
 
@@ -55,7 +52,7 @@ const sameThing=(kind,key)=>thing=>(kind==='cards'?`${thing.id} ${thing.rank}`:t
 function packRoom(pack,kind){
   if(kind==='gold')return PACK_GOLD-pack.gold;
   if(kind==='items')return BAG_SIZE-pack.items.length;
-  if(kind==='cards')return PACK_CARDS-pack.cards.length;
+  if(kind==='cards')return cardSlots()-pack.cards.length;
   return Infinity;
 }
 // Moves gold or shards all at once and everything else one by one.
@@ -84,6 +81,9 @@ function thingsIn(box){
   }
   return list;
 }
+// The storage and the collection together: all that could come along.
+// Some cards are only for one hero (`only`).
+const packable=hero=>({...structuredClone(store()),cards:madeList().filter(({id})=>!hero||!CARDS[id].only||CARDS[id].only===hero)});
 const isEmpty=box=>!thingsIn(box).length;
 function packAll(from,pack){
   for(const {kind,key,amount} of thingsIn(from))
@@ -92,15 +92,16 @@ function packAll(from,pack){
 
 // Hands the pack to the run that just started. Whatever is not in the storage is left out.
 function unpack(pack){
-  const mine=freshStore();
+  const mine=freshStore(),{cards}=packable(classKey);
   for(const {kind,key,amount} of thingsIn(pack)){
     if(kind==='shards'||kind==='gold')moveThing(store(),mine,kind,key,Math.min(amount,packRoom(mine,kind)));
-    else for(let i=0;i<amount;i++)moveThing(store(),mine,kind,key,packRoom(mine,kind));
+    else for(let i=0;i<amount;i++)moveThing(kind==='cards'?{cards}:store(),mine,kind,key,packRoom(mine,kind));
   }
   gcMeta.shards+=mine.shards;
   player.gold+=mine.gold;
   bag.push(...mine.items);
   deck.push(...mine.cards);
+  madeCards().last=mine.cards.map(({id})=>id);
   for(const id of mine.gear){
     campBoost[id]=(campBoost[id]||0)+1;
     if(id==='coat'){player.maxHp+=10;player.hp+=10;}

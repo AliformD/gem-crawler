@@ -217,11 +217,12 @@ const CARDS={
     text:v=>`The enemy waits 1 more turn. Deal ${cardDamage(v)} damage.`,can:()=>!enemy.delayed,why:'Already delayed',play:v=>{delayEnemy();deal(v);}},
 
   // ── Cards that are only made in the Card Workshop ──
-  masterwork:{craft:true,rarity:3,icon:'🗡️',name:'Masterwork Blade',cost:11,v:[8,10,12,15],kind:'attack',
+  // More of them are in made-cards.js. `plan` is the building that brings the blueprint, and its level.
+  masterwork:{craft:true,plan:['smithy',1],rarity:3,icon:'🗡️',name:'Masterwork Blade',cost:11,v:[8,10,12,15],kind:'attack',
     text:v=>`Deal ${cardDamage(v)} damage for this card and each other card in your hand.`,play:v=>deal(v*(hand.length+1))},
-  gem_heart:{craft:true,rarity:3,icon:'💖',name:'Gem Heart',cost:9,v:[4,5,6,8],kind:'lasting',turns:4,
+  gem_heart:{craft:true,plan:['prospector',1],rarity:3,icon:'💖',name:'Gem Heart',cost:9,v:[4,5,6,8],kind:'lasting',turns:4,
     text:v=>`Every clear of 4 or more heals ${v} health and gives ${v} mana.`},
-  war_council:{craft:true,rarity:3,icon:'🏛️',name:'War Council',cost:3,v:[6,8,10,13],kind:'trick',
+  war_council:{craft:true,plan:['scriptorium',1],rarity:3,icon:'🏛️',name:'War Council',cost:3,v:[6,8,10,13],kind:'trick',
     text:v=>`Draw 2 cards. Gain ${v} mana.`,play:v=>{drawCards(2);talentMana(v);}},
 
   // ── Lasting cards anyone can find ──
@@ -258,11 +259,23 @@ const luckyLow=v=>Math.max(5,Math.round(v/3));   // the least Lucky Shot can dea
 const wardChill=card=>byRank(card,[0,0,2,3]);     // turns the enemy hits weaker after Frost Ward
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*(6+metaAtk)/6);
-// Cards from an achievement or a boss wait until they are earned. Everything that hands out
-// random cards asks this one function which cards can appear. The daily run
-// leaves them out, so it is the same for everyone.
+// The cards made in the village, kept for good. A save from before the Card Workshop
+// had cards in its storage and could already find every achievement card it had earned.
+function madeCards(){
+  if(!profile.made){
+    const old=profile.store?.cards??[];
+    profile.made={...freshMade(),open:Object.keys(CARDS).filter(id=>careerDone().includes(CARDS[id].earn))};
+    if(profile.store)profile.store.cards=[];
+    old.forEach(card=>storeCard(card));
+  }
+  return profile.made;
+}
+// Achievement cards have to be made once, and boss cards have to drop, before they turn
+// up anywhere else. Everything that hands out random cards asks this one function which
+// cards can appear. The daily run leaves them out, so it is the same for everyone.
+const wasMade=id=>id in madeCards().cards||madeCards().open.includes(id);
 const isCardOpen=card=>!card.earn&&!card.boss
-  ||!daily&&(everythingOpen()||(card.boss?wasDropped(card):careerDone().includes(card.earn)));
+  ||!daily&&(everythingOpen()||(card.boss?wasDropped(card):wasMade(card.id)));
 const deckPool=()=>Object.keys(CARDS).filter(id=>{
   const card=CARDS[id];
   return !card.hero&&!card.from&&!card.craft&&isCardOpen(card);
@@ -441,6 +454,7 @@ function startPlayerTurn(){
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
   if(lasting.mana_spring)talentMana(lasting.mana_spring.value);
   if(lasting.bone_ward)talentShield(lasting.bone_ward.value);
+  if(lasting.warm_hearth)drawCards(1);
   for(const card of hand)card.held=(card.held||0)+1;
   for(const [id,card] of Object.entries(lasting)){
     card.ready=true;   // Bomb Runner waits for this
@@ -563,6 +577,7 @@ async function playCard(card,target){
     addLog(`${info.icon} ${info.name}: ${info.text(value,card)}`,info.kind==='attack'?'atk':info.kind==='heal'?'heal':'shape');
     playSound(info.kind==='board'||info.kind==='trick'?'spell':info.kind);
     cardEffect(info.kind,{card:info});
+    if(lasting.hide_drum)talentShield(lasting.hide_drum.value);
     if(info.kind==='lasting')keepInPlay(used,value);
     await info.play?.(value,card,target);
     if(transitioning||enemy.hp<=0)break;

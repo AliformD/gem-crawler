@@ -30,7 +30,9 @@ const ART={
   // Cards from strong enemies
   ambush:'cloak-dagger',echo_screech:'bat',guardian_wall:'defensive-wall',bone_ward:'skull-shield',lizard_brew:'lizardman',deep_gulp:'angler-fish',
   rampage:'orc-head',witch_brew:'cauldron',colossus_fist:'fist',crimson_feast:'vampire-dracula',petrify:'medusa-head',
-  // Cards from the camp
+  // Cards from the Card Workshop
+  harvest_feast:'hot-meal',warm_hearth:'fireplace',hide_drum:'drum',field_surgery:'sewing-needle',sparring:'boxing-glove',trade_route:'trade',
+  call_to_arms:'rally-the-troops',rune_blade:'rune-sword',gem_cutter:'crystal-bars',second_draft:'pencil',collectors_pride:'laurel-crown',
   masterwork:'sword-hilt',gem_heart:'gem-chain',war_council:'round-table',
   // Cards from achievements
   bomb_walk:'sparky-bomb',light_fuse:'time-bomb',turntable:'clockwise-rotation',stir:'whirlwind',dust_devil:'tornado',magnet_pull:'magnet-blast',
@@ -77,7 +79,8 @@ const ART={
   // Camp
   chest:'open-treasure-chest',footprints:'footprint',pray:'prayer',tablet:'stone-tablet',backpack:'backpack',map:'treasure-map',hand:'hand',leave:'walking-boot',page:'scroll-unfurled',burn:'burning-book',tea:'teapot',master:'monk-face',shrine:'candle-holder',statue:'totem-head',
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
-  scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',
+  scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',workshop:'card-pick',
+  paper:'papers',leaf:'gold-bar',seal:'wax-seal',blueprint:'pencil-ruler',study:'pencil-ruler',cardcase:'briefcase',
   wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
   forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',old_mine:'mine-wagon',lake:'circling-fish',
   wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',den:'monster-grasp',

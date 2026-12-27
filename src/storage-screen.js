@@ -32,13 +32,13 @@ function shelfHtml(title,box,from,empty){
     ${things.length?part(things.filter(({kind})=>kind!=='cards'),'things')+part(things.filter(({kind})=>kind==='cards'),'cards'):`<p class="shelf-empty">${empty}</p>`}</section>`;
 }
 function limitsHtml(pack){
-  const limits=[['items','Items',pack.items.length,BAG_SIZE],['cards','Cards',pack.cards.length,PACK_CARDS],['gold','Gold',pack.gold,PACK_GOLD]];
+  const limits=[['items','Items',pack.items.length,BAG_SIZE],['cards','Cards',pack.cards.length,cardSlots()],['gold','Gold',pack.gold,PACK_GOLD]];
   return limits.map(([,name,now,most])=>`<span class="${now>=most?'full':''}">${name} <b>${now} / ${most}</b></span>`).join('');
 }
 function renderStore(){
   storeMenu.classList.toggle('packing',!!packing);
   menuElement('store-heading').textContent=packing?'Pack for your run':'Storage';
-  menuElement('store-note').textContent=packing?'Items, cards, gear and gold last for this run only.':
+  menuElement('store-note').textContent=packing?'Items, gear and gold last for this run only. Your cards come back.':
     profile.run?'🔒 Locked until your run ends':'';
   menuElement('pack-limits').innerHTML=packing?limitsHtml(packing.pack):'';
   // Drawing the shelves again must not scroll them back to the top.
@@ -46,7 +46,7 @@ function renderStore(){
   const scrolled=shelves().map(shelf=>shelf.scrollTop);
   body.innerHTML=packing
     ?shelfHtml('In storage',packing.left,'left','Nothing left.')+shelfHtml('Coming with you',packing.pack,'pack','Pick things from your storage.')
-    :shelfHtml('In storage',store(),'left','Nothing yet. Send your workers out.');
+    :shelfHtml('In storage',packable(),'left','Nothing yet. Send your workers out.');
   shelves().forEach((shelf,index)=>{shelf.scrollTop=scrolled[index]||0;});
   for(const id of ['pack-all','pack-start'])menuElement(id).hidden=!packing;
   if(packing)menuElement('pack-start').textContent=isEmpty(packing.pack)?'Start with nothing':'Start run';
@@ -61,8 +61,11 @@ function showStore(){
 // `ready` runs first, to close the screen the player came from.
 function packRun(hero,number,seed,ready=()=>{}){
   const start=pack=>{ready();startGame(hero,number,seed,'',pack);};
-  if(isEmpty(store())){start();return;}
-  packing={hero,left:structuredClone(store()),pack:freshStore(),start};
+  if(isEmpty(packable(hero))){start();return;}
+  packing={hero,left:packable(hero),pack:freshStore(),start};
+  // The cards from last time are ready to go again.
+  for(const {id,rank} of packing.left.cards.filter(card=>madeCards().last.includes(card.id)))
+    moveThing(packing.left,packing.pack,'cards',`${id} ${rank}`,packRoom(packing.pack,'cards'));
   renderStore();
   storeMenu.showModal();
 }

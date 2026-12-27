@@ -8,6 +8,8 @@
 // The drawings are in village-art.js and the board itself is in village-board.js.
 const CAMP_COLORS={R:'red',G:'green',B:'blue',Y:'yellow',P:'purple'};
 const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'};
+// What cards are made of. The Scriptorium makes it and only the Card Workshop uses it.
+const MATERIALS={paper:'Card paper',leaf:'Gold leaf',seal:'Rune seals'};
 const SKILLS={
   wood:{name:'Woodcutting'},farming:{name:'Farming'},fishing:{name:'Fishing'},hunting:{name:'Hunting'},
   mining:{name:'Mining'},building:{name:'Building'},smithing:{name:'Smithing'},leather:{name:'Leatherwork'},
@@ -91,12 +93,16 @@ const BUILDINGS={
     {text:'Set colored gems into your gear, or sell them.',wood:8,stone:5},
     {text:'Cut colored gems into shards.',wood:16,stone:16}]},
   smithy:{name:'Smithy',levels:[
-    {text:'Forge armor and blades from iron ore.',wood:10,stone:12},
-    {text:'Cards forged here start at rank 2.',wood:16,stone:20,ore:8}]},
+    {text:'Forge armor from iron ore.',wood:10,stone:12},
+    {text:'Forge with less ore.',wood:16,stone:20,ore:8}]},
   tannery:{name:'Tannery',levels:[{text:'Turn hides into coats and useful bits.',wood:12,stone:6}]},
   scriptorium:{name:'Scriptorium',levels:[
-    {text:'Write cards and brew Arcane Ink.',wood:10,stone:12},
-    {text:'Cards written here start at rank 2.',wood:20,stone:22}]},
+    {text:'Make card paper and gold leaf, and brew Arcane Ink.',wood:10,stone:12},
+    {text:'Make rune seals and draw new blueprints.',wood:20,stone:22}]},
+  workshop:{name:'Card Workshop',levels:[
+    {text:'Make bronze cards from blueprints. They are yours for good.',wood:24,stone:18},
+    {text:'Make silver cards, and raise made cards to rank 2.',wood:36,stone:32,ore:10},
+    {text:'Make gold and violet cards, and raise made cards to rank 3.',wood:60,stone:55,ore:24}]},
   infirmary:{name:'Healer\'s House',levels:[
     {text:'Workers get hurt less often and heal twice as fast. A healer speeds it up more.',wood:10,stone:8}]},
   yard:{name:'Training Yard',levels:[{text:'Teach a worker a new skill. It takes a lot of time and food.',wood:18,stone:14}]},
@@ -119,12 +125,12 @@ const ORDERS={
   rest:{at:'lodge',name:'Rest at the inn',stay:true,energy:0},
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
   tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
-  plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:5,wood:2}),gear:'plate'},
-  masterwork:{at:'smithy',skill:'smithing',needs:{smithing:1},rows:3,energy:2,cost:()=>({R:8,ore:4}),card:'masterwork'},
+  plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:buildingLevel('smithy')>1?3:5,wood:2}),gear:'plate'},
   coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:5}),gear:'coat'},
   smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:3}),item:'smoke'},
-  gem_heart:{at:'prospector',skill:'jewels',needs:{jewels:1},rows:3,energy:2,cost:()=>({G:7,B:7}),card:'gem_heart'},
-  war_council:{at:'scriptorium',skill:'scribing',needs:{scribing:1},rows:3,energy:2,cost:()=>({P:7,Y:7}),card:'war_council'},
+  paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:3,wood:3}),makes:['paper',2]},
+  leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:4,Y:5}),makes:['leaf',2]},
+  seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:6}),makes:['seal',1]},
   ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:2,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
   train:{at:'yard',name:'Training',rows:6,energy:4,cost:()=>TRAIN_COST}
 };
@@ -141,7 +147,7 @@ let campNews=[];
 
 // ── THE VILLAGE ──────────────────────────────────────
 function freshCamp(){
-  const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,gems:{R:0,G:0,B:0,Y:0,P:0},
+  const place={v:2,food:4,wood:4,stone:2,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:{R:0,G:0,B:0,Y:0,P:0},
     built:{hall:1},workers:[],nextId:1,nextSpot:1,spots:[],sites:{},lands:[...shuffle(LANDS),...shuffle(FAR_LANDS)],seed:Math.floor(Math.random()*1e6)};
   hire(place,{name:WORKER_NAMES[0],skills:{wood:1,farming:1},quirk:'tireless'});
   return place;
@@ -167,8 +173,18 @@ function openCamp(){
   if(profile.camp.lands.length<BOARD_PLACES)profile.camp.lands.push(...shuffle(FAR_LANDS));
   // Villages from before the free plots keep every building where it stood.
   if(!profile.camp.plots)profile.camp.plots=Object.fromEntries([...Object.keys(profile.camp.built),...Object.keys(profile.camp.sites)].map(id=>[id,id]));
+  for(const key in MATERIALS)profile.camp[key]??=0;
+  finishOldCards(profile.camp);
   fillSpots(profile.camp);
   return profile.camp;
+}
+// Before the Card Workshop three buildings made one card each. Work that was under way
+// in an older save is done at once.
+function finishOldCards(place){
+  for(const site of Object.values(place.sites))if(['masterwork','gem_heart','war_council'].includes(site.order)){
+    delete place.sites[site.key];
+    storeCard(newCard(site.order));
+  }
 }
 const buildingLevel=id=>profile.camp?.built[id]||0;
 const workerRoom=()=>[0,3,5,8,10,12][buildingLevel('hall')];
@@ -223,7 +239,7 @@ function postRules(post){
   if(post.order==='build')return {name:`Build: ${BUILDINGS[post.key].name}`,skill:'building',rows:1+post.level,energy:BUILD_ENERGY,seats:2,need:1,risk:0};
   const order=ORDERS[post.order];
   const seats=post.order==='rest'?buildingLevel('lodge')*2:post.order==='farm'?buildingLevel('farm'):1;
-  return {need:1,risk:0,...order,name:order.name||CARDS[order.card].name,seats};
+  return {need:1,risk:0,...order,...order.about?.(post),seats};
 }
 const ONE_ONLY=['card','ink','worker','loot'];
 const bestRank=(crew,skill)=>Math.max(0,...crew.map(worker=>worker.skills[skill]||0));
@@ -302,11 +318,13 @@ const crewReady=post=>{
 // ── WORK IN THE VILLAGE ──────────────────────────────
 const gearLimit=order=>order.gear in CAMP_COLORS?BOOST_LIMIT:GEAR_LIMIT;
 // The storage never holds more gear than one run can use.
-function orderProblem(id){
+function orderProblem(id,post={}){
   const order=ORDERS[id];
   if(buildingLevel(order.at)<(order.level||1))return 'Improve this building first';
   if(order.gear&&storedGear(order.gear)>=gearLimit(order))return `You already have ${gearLimit(order)}`;
-  if(order.cost&&!canPay(order.cost()))return 'Not enough goods';
+  const reason=order.problem?.(post);
+  if(reason)return reason;
+  if(order.cost&&!canPay(order.cost(post)))return 'Not enough goods';
   return '';
 }
 function startWork(at,orderId,workerId,extra={}){
@@ -314,9 +332,9 @@ function startWork(at,orderId,workerId,extra={}){
   const site=place.sites[at];
   if(site)return site.order===orderId&&placeWorker(workerId,at);
   const post={key:at,order:orderId,crew:[],left:0,...extra};
-  if(orderId!=='build'&&(ORDERS[orderId]?.at!==at||orderProblem(orderId)))return false;
+  if(orderId!=='build'&&(ORDERS[orderId]?.at!==at||orderProblem(orderId,post)))return false;
   if(!worker||placeProblem(worker,post))return false;
-  const cost=orderId==='build'?buildPrice(at):ORDERS[orderId].cost?.();
+  const cost=orderId==='build'?buildPrice(at):ORDERS[orderId].cost?.(post);
   if(cost&&!canPay(cost))return false;
   takeBack(workerId);
   if(cost){pay(cost);post.paid=cost;}
@@ -388,10 +406,7 @@ function payOut({kind,amount,color},charm=0,foe=null,shardRate=runShardPay){
   if(kind==='shards')return `${storeShards(amount*shardRate)} shards`;
   if(kind==='ink')return storeItem('ink');
   if(kind==='loot')return storeItem(foe?rollLoot(foe,true).item:pickWeighted(STRONG_LOOT));
-  if(kind==='card'){
-    const card=RARE_CARDS[foe?.id]?newCard(RARE_CARDS[foe.id]):randomCards(1,[2,2,3])[0];
-    return `the card ${storeCard(card)}`;
-  }
+  if(kind==='card')return findPlan(foe);
   if(place.workers.length>=workerRoom()){
     place.wood+=8;
     return '8 wood. A stranger wanted to join, but the Great Hall is full';
@@ -433,8 +448,14 @@ function finishPost(post,news){
   }else if(rules.gear){
     store().gear.push(rules.gear);
     news.push(`${names} finished: ${rules.name}.`);
-  }else if(rules.card||rules.item){
-    news.push(`${names} made ${rules.card?storeCard(newCard(rules.card,buildingLevel(rules.at))):storeItem(rules.item)}.`);
+  }else if(rules.finish){
+    news.push(`${names} ${rules.finish(post)}.`);
+  }else if(rules.makes){
+    const [kind,amount]=rules.makes;
+    addStock(kind,amount);
+    news.push(`${names} made ${amount} ${MATERIALS[kind].toLowerCase()}.`);
+  }else if(rules.item){
+    news.push(`${names} made ${storeItem(rules.item)}.`);
   }else if(rules.tier&&hurt.length===crew.length){
     // Nobody was left standing to carry anything home.
     news.push(`${names} lost the fight: ${rules.name}.`);
@@ -467,7 +488,7 @@ function finishPost(post,news){
       news.push(`${friend.name} saw your village and wants to stay.`);
     }
   }
-  if(!['build','train'].includes(post.order))count(rules.card||rules.item||rules.gear?'crafted':'jobs');
+  if(!['build','train'].includes(post.order))count(rules.finish||rules.makes||rules.item||rules.gear?'crafted':'jobs');
   for(const worker of crew)learn(worker,rules.skill,news,FIGHT_LESSONS[rules.tier||0]||1);
 }
 function learn(worker,skill,news,lessons=1){

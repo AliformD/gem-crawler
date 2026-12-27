@@ -88,13 +88,6 @@
 /* Next to real cards, everything else is a shorter panel. */
 #ov-grid:has(.game-card){align-items:flex-start;gap:20px 18px}
 #ov-grid:has(.game-card):has(.reward-card:not(.game-card)){align-items:center}
-/* A card being made in the village. */
-.order .order-art.deck-card{
-  --edge:4px;height:auto;border-radius:8px;font-size:1.6rem;
-  background:radial-gradient(circle,#05060fb0,#05060f30 72%) content-box,var(--card-scenes) var(--scene-at) 50%/600% 100% content-box,
-    linear-gradient(135deg,var(--shine),var(--metal) 40%,var(--shade) 60%,var(--metal)) padding-box;
-}
-.order-art.deck-card .art{margin:auto}
 #ov-grid .still{cursor:default}
 @media(max-width:700px){
   .hand-area{padding:12px 6px 6px}

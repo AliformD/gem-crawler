@@ -17,12 +17,12 @@ function game(saved={}){
     art:()=>'',itemArt:()=>'',lastingNote:()=>''
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','state','map','cards','aim','boss-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','career','saves','run','enemies'])
+  for(const file of ['seed','daily','data','state','map','cards','aim','boss-cards','made-cards','gem-effects','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8','camp','storage','workshop','career','saves','run','enemies'])
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('renderMap=()=>{};showRelics=()=>{}');
   return run;
 }
-const FULL=`profile.store={shards:30,gold:150,items:['tonic','ink','tonic'],cards:[{id:'masterwork',rank:2}],gear:['R','coat','plate']};`;
+const FULL=`profile.store={shards:30,gold:150,items:['tonic','ink','tonic'],cards:[],gear:['R','coat','plate']};profile.made.cards={masterwork:2};`;
 const inRun='[player.gold,bag.join(" "),deck.map(card=>card.id+card.rank).join(" "),metaAtk,plateShield(),gcMeta.shards].join()';
 
 test('village rewards wait in the storage and leave the hero and the run alone',()=>{
@@ -31,7 +31,7 @@ test('village rewards wait in the storage and leave the hero and the run alone',
   const before=run(inRun);
   run(`const ink=payOut({kind:'ink',amount:1});payOut({kind:'loot',amount:1});payOut({kind:'gold',amount:20});payOut({kind:'shards',amount:9},0,null,.5);payOut({kind:'card',amount:1})`);
   assert.equal(run(inRun),before);
-  assert.equal(run('[store().shards,store().gold,store().items.length,store().cards.length,ink].join()'),'4.5,20,2,1,Arcane Ink');
+  assert.equal(run('[store().shards,store().gold,store().items.length,madeCards().plans.length,ink].join()'),'4.5,20,2,1,Arcane Ink');
   assert.equal(run('runStats.shards'),4,'only whole shards count');
   run(`payOut({kind:'shards',amount:1},0,null,.5)`);
   assert.equal(run('[store().shards,runStats.shards].join()'),'5,5','halves add up');
@@ -57,9 +57,9 @@ test('a new run without a pack brings nothing, and so does a daily run',()=>{
 
 test('a run can bring only so much, and never what is not there',()=>{
   const run=game();
-  run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:Array.from({length:5},()=>newCard('masterwork',1))};
-    const left=structuredClone(store()),pack=freshStore();packAll(left,pack)`);
-  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,10,3');
+  run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:[]};profile.made.cards={masterwork:1,gem_heart:1,fireball:2};
+    const left=packable(),pack=freshStore();packAll(left,pack)`);
+  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,10,1');
   assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,4,2');
   assert.equal(run(`moveThing(left,pack,'items','herb',packRoom(pack,'items'))`),false);
   assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),9);
@@ -110,6 +110,6 @@ test('sold goods turn into gold in the storage',()=>{
 
 test('things that are the same are shown together',()=>{
   const run=game();
-  run(FULL+`store().cards.push({id:'masterwork',rank:1},{id:'masterwork',rank:2})`);
-  assert.equal(run(`thingsIn(store()).map(({key,amount})=>key+':'+amount).join()`),'shards:30,gold:150,tonic:2,ink:1,R:1,coat:1,plate:1,masterwork 2:2,masterwork 1:1');
+  run(FULL);
+  assert.equal(run(`thingsIn(packable()).map(({key,amount})=>key+':'+amount).join()`),'shards:30,gold:150,tonic:2,ink:1,R:1,coat:1,plate:1,masterwork 2:1');
 });

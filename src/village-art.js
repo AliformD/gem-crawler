@@ -18,10 +18,10 @@ function seededRandom(seed){
 const BOARD_LAYOUTS={
   wide:{w:1200,h:700,village:[600,372],zoom:.5,places:[[196,170],[470,132],[760,138],[1016,196],[1036,470],[768,598],[420,602],[164,452],
     [230,190],[600,140],[970,190],[230,520],[970,520],[600,580]],
-    lots:{hall:[600,300],scriptorium:[340,210],lodge:[880,226],market:[606,470],farm:[196,372],prospector:[1040,350],smithy:[940,520],tannery:[330,566],infirmary:[410,400],yard:[694,604]}},
+    lots:{hall:[600,300],scriptorium:[340,210],lodge:[880,226],market:[606,470],farm:[196,372],prospector:[1040,350],smithy:[940,520],tannery:[330,566],infirmary:[410,400],yard:[694,604],workshop:[800,392]}},
   tall:{w:760,h:1080,village:[380,548],zoom:.5,places:[[170,180],[566,160],[142,410],[620,400],[128,690],[630,680],[210,930],[560,940],
     [190,220],[570,220],[190,560],[570,560],[190,880],[570,880]],
-    lots:{hall:[380,320],scriptorium:[160,250],lodge:[606,290],market:[380,520],farm:[160,480],prospector:[612,510],smithy:[606,752],tannery:[160,720],infirmary:[384,690],yard:[380,950]}}
+    lots:{hall:[380,320],scriptorium:[160,250],lodge:[606,290],market:[380,520],farm:[160,480],prospector:[612,510],smithy:[606,752],tannery:[160,720],infirmary:[384,690],yard:[380,950],workshop:[560,900]}}
 };
 const boardShape=()=>matchMedia('(max-width:700px)').matches?'tall':'wide';
 
@@ -47,7 +47,7 @@ const groundArt=(name,region,inside)=>`<div class="board-art ground-${name}-${re
 // The village seen from the wilds, with every building that stands.
 function villageMini(place,layout){
   const [vx,vy]=layout.village,zoom=layout.zoom;
-  const plots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150]};
+  const plots={hall:[0,0],scriptorium:[-150,-80],lodge:[150,-74],farm:[-220,40],prospector:[216,36],infirmary:[-120,90],market:[8,112],smithy:[140,120],tannery:[-210,150],yard:[40,-150],workshop:[100,60]};
   return Object.keys(place.built).map(id=>[id,plots[place.plots[id]]]).sort((a,b)=>a[1][1]-b[1][1])
     .map(([id,[x,y]])=>buildingArt(id,place.built[id],vx+x*zoom,vy+22+y*zoom,layout,zoom)).join('');
 }
