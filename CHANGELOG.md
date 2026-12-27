@@ -6,6 +6,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- A tutorial on the title screen: matches, combos, special gems, fighting, the map and the village.
 - Trade with five neighboring villages at the Market. Prices move with what each village has.
 - Eight new cards for any hero that draw more cards after the right move.
 - Painted icons for all hero home talents.

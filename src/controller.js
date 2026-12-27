@@ -38,6 +38,7 @@ function padTargets(layer){
     if(element.disabled||element.id==='vol-slider'||!isShown(element))return false;
     if(element.tabIndex<0&&!element.matches('.map-node,.still'))return false;
     if(element.parentElement.closest('.cc,button'))return false;
+    if(inTutorial&&element!==boardElement&&!tutorialAllows(element))return false;
     if(!info||!element.closest('#camp-spots'))return true;
     const box=element.getBoundingClientRect();   // the open card covers some places
     return box.right<info.left||box.left>info.right||box.bottom<info.top||box.top>info.bottom;
@@ -234,7 +235,11 @@ function pressMenu(){
   if(gameMenu.open)closeGameMenu();
   else if(!document.querySelector('dialog[open]'))openGameMenu();
 }
-function pressPad(button){actionFor('pad',button)?.run();}
+function pressPad(button){
+  const action=actionFor('pad',button);
+  if(!action||inTutorial&&pressInTutorial(action.id))return;
+  action.run();
+}
 
 // ── THE BUTTON GUIDE ─────────────────────────────────
 const guide=document.createElement('div');

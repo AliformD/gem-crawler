@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="styles/trade.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
+<link rel="stylesheet" href="styles/tutorial.css">
 <link rel="stylesheet" href="styles/world-1.css">
 <link rel="stylesheet" href="styles/world-2.css">
 <link rel="stylesheet" href="styles/world-3.css">
@@ -59,6 +60,7 @@
   <div class="game-sub">— choose your path —</div>
   <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
   <div class="run-options">
+    <button type="button" class="pause-button" id="open-tutorial" onclick="showTutorialMenu()">Tutorial</button>
     <button type="button" class="pause-button" onclick="showDaily()">Daily run</button>
     <button type="button" class="pause-button" onclick="showCodeMenu()">Run code</button>
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
@@ -483,6 +485,12 @@
   </form>
 </dialog>
 
+<dialog id="tutorial-menu" class="panel-menu" aria-labelledby="tutorial-heading">
+  <h2 id="tutorial-heading">Tutorial</h2>
+  <div id="tutorial-list"></div>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
 <dialog id="dev-menu" class="panel-menu" aria-labelledby="dev-heading">
   <h2 id="dev-heading">Dev Tools</h2>
   <p>This is a separate test save. Your real saves are never changed.</p>
@@ -566,6 +574,9 @@
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>
+<script src="src/tutorial-boards.js"></script>
+<script src="src/tutorial.js"></script>
+<script src="src/tutorial-lessons.js"></script>
 <script src="music/title.js"></script>
 <script src="music/map.js"></script>
 <script src="music/fight.js"></script>

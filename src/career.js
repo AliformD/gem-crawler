@@ -149,6 +149,7 @@ const prizeNote=items=>{
   return names.length?`New blueprint${names.length>1?'s':''}: ${names.join(', ')}.`:'';
 };
 function checkAchievements(){
+  if(inTutorial)return;
   madeCards();   // an older save keeps the cards it had before this moment
   const stats=careerStats();
   const done=careerDone();
