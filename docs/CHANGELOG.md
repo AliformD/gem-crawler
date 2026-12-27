@@ -1,3 +1,11 @@
+# Saves that move between devices
+
+- Saves has "Move to another device" on every save. It makes a file, or text to copy and paste. On a phone the file opens the share sheet.
+- "Load a save file" shows what is in the file and asks which slot it goes in. A slot that is in use shows both saves before it is replaced.
+- The replaced save is kept under `gc_before_load` and can be brought back. The two then trade places, so nothing played since is lost.
+- A file holds the whole profile of one slot. Anything new kept in `profile` is included without changing `src/save-files.js`. Settings and buttons stay on the device.
+- The file has no save key names in it, so it works between any two copies of the game.
+
 # Hero card ranks worth the ink
 
 - The next rank of a hero's own card takes 1, 4 and then 10 Arcane Ink (was 1, 2 and 3). Ink can be put in bit by bit at any campsite. It stays in the card for later runs, and only a finished rank uses up the campsite. Ranks already earned stay.

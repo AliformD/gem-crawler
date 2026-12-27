@@ -58,7 +58,7 @@ def check(browser, width, mobile):
     page.locator('#open-saves').click()
     expect(page.locator('.save-slot').first).to_contain_text('Run in progress')
     page.locator('.save-slot').nth(1).get_by_role('button', name='Start new').click()
-    page.locator('#saves-menu > button').click()
+    page.locator('#saves-menu > button').last.click()
     expect(page.locator('#open-saves')).to_have_text('💾 Save 2')
     expect(page.locator('#continue-run')).to_be_hidden()
     page.reload()
@@ -77,7 +77,7 @@ def check(browser, width, mobile):
     erase.click()
     page.locator('#ask-yes').click()
     expect(page.locator('.save-slot').nth(1)).to_contain_text('Empty')
-    page.locator('#saves-menu > button').click()
+    page.locator('#saves-menu > button').last.click()
     expect(page.locator('#continue-run')).to_be_visible()
     real = page.evaluate('localStorage.gc_classes_v1')
 

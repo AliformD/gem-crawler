@@ -387,7 +387,14 @@
 <dialog id="saves-menu" class="panel-menu" aria-labelledby="saves-heading">
   <h2 id="saves-heading">Save Slots</h2>
   <div id="save-list"></div>
+  <button type="button" id="load-file" onclick="showImport()">Load a save file</button>
   <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
+<dialog id="move-menu" class="panel-menu" aria-labelledby="move-heading">
+  <h2 id="move-heading"></h2>
+  <div id="move-body"></div>
+  <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
 <dialog id="daily-menu" class="panel-menu" aria-labelledby="daily-heading">
@@ -491,6 +498,7 @@
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
 <script src="src/run-menu.js"></script>
+<script src="src/save-files.js"></script>
 <script src="src/storage-screen.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>

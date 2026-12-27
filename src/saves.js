@@ -77,7 +77,7 @@ function describeSave(save){
   const heroes=save.unlocked.length;
   const best=Math.max(0,...Object.values(save.heroes).map(hero=>hero.bestWorld));
   const shards=Object.values(save.heroes).reduce((sum,hero)=>sum+hero.shards,0);
-  return `${heroes} hero${heroes===1?'':'es'} · ${best?`World ${best} cleared`:'World 1 not cleared yet'} · 💎 ${shards}`;
+  return `${heroes} hero${heroes===1?'':'es'} · ${best?`World ${best} cleared`:'World 1 not cleared yet'} · 💎\u00a0${shards}`;
 }
 
 function showSaves(){
@@ -103,6 +103,7 @@ function showSaves(){
     };
     if(!current&&!broken)add(save?'Load':'Start new',()=>openProfile(slot,false),'main');
     if(save)add('Career',()=>showCareer(current?profile:save,`Save ${slot+1} career`));
+    if(save)add('Move to another device',()=>showExport(slot,current?profile:save));
     if(!current&&!broken)add('Copy my game here',async()=>{
       if(save&&!await ask(`Replace Save ${slot+1} with a copy of the game you are playing?`,'Replace'))return;
       remember(key,JSON.stringify(profile));
@@ -115,5 +116,18 @@ function showSaves(){
     row.append(buttons);
     list.append(row);
   });
+  const replaced=replacedSave();
+  if(replaced){
+    const row=document.createElement('section');
+    row.className='save-slot replaced';
+    row.innerHTML=`<h3>Before the last load</h3><p>${describeSave(replaced.save)}</p>
+      ${replaced.save.run?`<p class="save-run">Run in progress: ${describeRun(replaced.save.run)}</p>`:''}<div></div>`;
+    row.lastElementChild.append(moveButton(`Bring back to Save ${replaced.slot+1}`,async()=>{
+      await bringBack();
+      updateClassCards();
+      showSaves();
+    }));
+    list.append(row);
+  }
   if(!dialog.open)dialog.showModal();
 }
