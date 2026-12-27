@@ -160,7 +160,7 @@ const EARNED_CARDS={
 
   // ── Tricks on the enemy and on the deck ──
   puppet_strings:{earn:'strong75',rarity:3,icon:'🎎',name:'Puppet Strings',cost:10,v:[35,50,65,80],kind:'lasting',turns:0,
-    text:v=>`${Math.min(100,v)}% chance that the next attack hits the enemy, not you.`},
+    text:v=>`${Math.min(100,v)}% chance for each of the next ${PACE} attacks to hit the enemy, not you.`},
   marked:{earn:'bosses25',rarity:3,icon:'🎯',name:'Marked Target',cost:9,v:[20,25,32,40],kind:'lasting',turns:2,
     text:v=>`The enemy takes ${v}% more damage.`},
   fester:{earn:'world4',rarity:2,icon:'🤢',name:'Fester',cost:9,v:[1,2,3,4],kind:'trick',

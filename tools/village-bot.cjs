@@ -1,15 +1,24 @@
 'use strict';
 // One turn of the village bot, for tools/simulate.cjs and tools/village-income.cjs.
 // Its source runs inside the game, so it only uses names from src/.
-const WANT = ['sawmill', 'stoneyard', 'farm', 'hall', 'prospector', 'lodge', 'farm', 'sawmill', 'stoneyard', 'pasture', 'scriptorium', 'workshop', 'hall',
-  'smithy', 'tannery', 'watchtower', 'workshop', 'sawmill', 'stoneyard', 'infirmary', 'stables', 'prospector', 'pasture', 'farm', 'hall', 'lodge', 'prospector', 'workshop', 'crystal_spring',
-  'market', 'yard', 'sawmill', 'stoneyard', 'farm', 'scriptorium', 'smithy', 'watchtower', 'pasture', 'crystal_spring', 'hall', 'stables', 'sawmill', 'stoneyard',
-  'farm', 'crystal_spring', 'infirmary', 'pasture', 'lodge', 'market', 'yard', 'pasture'];
+const STAGES = [
+  'farm sawmill stoneyard lodge farm hall',
+  'sawmill stoneyard prospector scriptorium pasture lodge hall',
+  'farm farm#2 market workshop pasture farm#2 sawmill stoneyard smithy infirmary hall',
+  'farm#2 sawmill#2 stoneyard#2 tannery watchtower stables lodge workshop prospector pasture hall',
+  'lodge#2 scriptorium sawmill#2 stoneyard#2 sawmill stoneyard farm farm#2 crystal_spring lodge#2 pasture#2 infirmary hall',
+  'farm#3 farm#3 farm#3 sawmill#2 stoneyard#2 prospector workshop pasture pasture#2 lodge smithy hall',
+  'watchtower stables lodge#2 sawmill#2 stoneyard#2 farm#3 crystal_spring market yard hall',
+  'farm farm#2 farm#3 sawmill stoneyard lodge lodge#2 hall',
+  'sawmill#2 stoneyard#2 pasture pasture#2 crystal_spring yard hall',
+  'pasture#2 lodge#2',
+];
+const WANT = STAGES.join(' ').split(' ');
 // The same order with the home of the hero in it, once per level.
 function wantWithHome(hero) {
-  const list = [...WANT];
-  for (const at of [39, 26, 9]) list.splice(at, 0, 'home_' + hero);
-  return list;
+  const stages = STAGES.map((stage) => stage.split(' '));
+  for (const at of [2, 4, 6]) stages[at].splice(-1, 0, 'home_' + hero);
+  return stages.flat();
 }
 // With craft it also makes cards. villageBot.made counts what it made.
 function villageBot(want, color, craft = true) {
@@ -18,23 +27,54 @@ function villageBot(want, color, craft = true) {
   const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
   const bySkill = (skill) => free().sort((x, y) => (y.skills[skill] || 0) - (x.skills[skill] || 0));
   const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
+  // Keepers can go somewhere better.
+  for (const site of Object.values(place.sites)) if (ORDERS[site.order]?.crew) for (const id of [...site.crew]) takeBack(id);
   // Build in a fixed order and save for the next step. The hall goes ahead when it can.
   const seen = { hall: 1 };
   let price = {};
   for (const id of want) {
     if (id === 'workshop' && !craft) continue;
     seen[id] = (seen[id] || 0) + 1;
-    if (buildingLevel(id) >= seen[id] || place.sites[id]) continue;
+    if (buildingLevel(id) >= seen[id] || buildSite(id)) continue;
     price = buildPrice(id);
+    if (!place.plots[id] && !freePlots().length) {
+      const plot = plotsInReach().find((plot) => !plotOpen(plot));
+      if (!plot) continue;
+      if (!openPlot(plot)) {
+        price = { ...price, gold: (price.gold || 0) + plotPrice() };
+        break;
+      }
+    }
     if (buildProblem(id)) {
       if (canPay(price)) continue;
       break;
     }
     const crew = bySkill('building').filter((w) => w.energy >= BUILD_ENERGY);
     if (crew.length && startBuilding(id, crew[0].id))
-      for (const w of crew.slice(1, 1 + Math.min(buildingLevel(id), Math.floor(place.workers.length / 4)))) placeWorker(w.id, id);
+      for (const w of crew.slice(1, 1 + Math.min(buildingLevel(id), Math.floor(place.workers.length / 4)))) placeWorker(w.id, 'build:' + id);
     break;
   }
+  // Trade: sell what is far more than needed and buy what the next building is short of.
+  const pantry = 6 + 4 * place.workers.length;
+  if (typeof openNeighbors === 'function' && openNeighbors().length) {
+    const traded = (villageBot.traded ||= { sold: {}, bought: {} });
+    const keep = (key) => (key === 'food' ? pantry + (price.food || 0) : (price[key] || 0) + 40 + 25 * buildingLevel('hall'));
+    const deal = (key, amount, better, list) => {
+      const id = openNeighbors().sort((x, y) => better(x, y, key))[0];
+      while (amount >= 1 && !makeDeal(id, { [key]: list === 'sold' ? -amount : amount })) amount >>= 1;
+      if (amount >= 1) traded[list][key] = (traded[list][key] || 0) + amount;
+    };
+    for (const key of Object.keys(GOODS)) {
+      const spare = Math.floor(inStock(key) - keep(key));
+      if (spare >= 10) deal(key, spare, (x, y, k) => sellRate(y, k) - sellRate(x, k), 'sold');
+    }
+    for (const key of Object.keys(GOODS)) {
+      const short = Math.ceil((price[key] || 0) - inStock(key));
+      const spareGold = store().gold - (price.gold || 0);
+      if (short > 0 && spareGold > 10) deal(key, Math.min(short, Math.floor(spareGold / GOOD_WORTH[key] / 1.4)), (x, y, k) => buyRate(x, k) - buyRate(y, k), 'bought');
+    }
+  }
+  if (place.food > ORDERS.recruit.cost().food + place.workers.length * 1.5) order('recruit');
   // The Card Workshop works on the best card it has a blueprint for, or on the next
   // Card Case. The Scriptorium makes whatever is missing for it.
   if (craft && buildingLevel('workshop') && !place.sites.workshop) {
@@ -81,14 +121,14 @@ function villageBot(want, color, craft = true) {
   }
   const value = ({ kind, amount, size = 1, chance = 1 }) =>
     chance *
-    ({ worker: place.workers.length < workerRoom() ? 24 : 4, card: 14, ink: 12, loot: 14, herb: 3, shards: amount * 1.6, gems: amount * GEM_WORTH[size - 1] * 1.2, rainbow: 90, gold: amount * 0.3 }[kind] ??
-      amount * (kind === 'food' ? (place.food < 4 + 2 * place.workers.length ? 2 : 0.2) : place[kind] < (price[kind] || 12) ? 1.5 : 0.3));
+    ({ worker: place.workers.length < workerRoom() ? 24 : 4, card: 14, ink: 12, loot: 14, herb: 3, shards: amount * 3, gems: amount * GEM_WORTH[size - 1] * 2.2, rainbow: 90, gold: amount * (store().gold < (price.gold || 0) + 15 ? 0.6 : 0.1) }[kind] ??
+      ((amount * GOOD_WORTH[kind]) / 3) * (kind === 'food' ? (place.food < 4 + 1.3 * place.workers.length ? 2 : place.food < pantry ? 0.2 : 0.02) : place[kind] < (price[kind] || 12) ? 1.5 : 0.3));
   // Send the group that brings most for the time and energy it takes, then look again.
   for (;;) {
     let best = null;
     const works = Object.keys(ORDERS)
-      .filter((id) => ORDERS[id].crew && buildingLevel(ORDERS[id].at) && !place.sites[ORDERS[id].at])
-      .map((id) => ({ key: ORDERS[id].at, order: id, crew: [], left: 0 }));
+      .filter((id) => ORDERS[id].crew)
+      .flatMap((id) => copyKeys(ORDERS[id].at).filter((key) => buildingLevel(key) && !place.sites[key]).map((key) => ({ key, at: key, order: id, crew: [], left: 0 })));
     for (const post of [...place.spots.filter((p) => !p.left && !p.crew.length), ...works]) {
       const rules = postRules(post);
       const crew = [];
@@ -99,7 +139,7 @@ function villageBot(want, color, craft = true) {
         crew.push(w);
         if (crew.length < rules.need || !meetsNeeds(crew, rules.needs)) continue;
         const plan = postPlan(post, crew);
-        const gain = plan.gains.reduce((sum, g) => sum + value(g), 0) - (rules.food || 0);
+        const gain = plan.gains.reduce((sum, g) => sum + value(g), 0) - rules.food * crew.length * 0.7;
         const rate = (gain * (1 - plan.risk * 0.8)) / (crew.length * (plan.rows + rules.energy * 0.7));
         if (!best || rate > best.rate) best = { rate, post, crew: crew.map((other) => other.id) };
       }
@@ -109,6 +149,6 @@ function villageBot(want, color, craft = true) {
     if (post.order) startWork(post.key, post.order, crew.shift());
     if (!crew.map((id) => placeWorker(id, post.key)).every(Boolean)) break;
   }
-  for (const w of free()) if (w.energy < 3) startWork('lodge', 'rest', w.id);
+  for (const w of free().sort((x, y) => x.energy - y.energy)) if (w.energy < 4) copyKeys('lodge').some((key) => startWork(key, 'rest', w.id));
 }
 module.exports = { WANT, wantWithHome, villageBot };

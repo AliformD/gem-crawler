@@ -11,7 +11,7 @@ Object.assign(c.built, {prospector: 2, hall: 5});
 c.plots.prospector = 'prospector';
 for (const name of ['Mora', 'Bram', 'Tilly', 'Osk']) hire(c, {name, skills: {jewels: 2}}).energy = 9;
 Object.assign(c.gems, {R: 27, B: 3, R2: 4, G2: 1, Y3: 1});
-c.food = 40; c.lands = REGIONS.flatMap(region => region.lands); c.known = spotCount(c);
+c.food = 40; store().gold = 900; c.lands = REGIONS.flatMap(region => region.lands); c.known = spotCount(c);
 const spot = (type, slot, pay) => ({key: type, type, slot, pay, stay: 9, crew: [], left: 0});
 c.spots = [spot('great_vein', 3, [{kind: 'gems', color: 'B', size: 3, amount: 3}, {kind: 'gems', color: 'B', size: 2, amount: 4}, {kind: 'rainbow', amount: 1, chance: .1}]),
   spot('rainbow_cave', 9, [{kind: 'rainbow', amount: 1}, {kind: 'gems', color: 'P', size: 2, amount: 7}])];

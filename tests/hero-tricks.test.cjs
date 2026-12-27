@@ -41,18 +41,18 @@ test('Golden Streak adds the yellow gems of the whole last move, up to its limit
   assert.equal(run('combo'),5);
   run('noteCleared({Y:30})');
   await run('playCard(hand[0])');
-  assert.equal(run('combo'),11);
+  assert.equal(run('combo'),9);
 });
 
 test('gold pays for missing mana and buys cards, for the Merchant only',async()=>{
   const run=game('merchant');
   run("player.mp=3;player.gold=9;movesLeft=3;hand=[newCard('mend')];drawPile=[newCard('focus'),newCard('focus')]");
-  assert.equal(run('cardBlocked(hand[0])'),'Needs 10 gold or more mana');
-  run('player.gold=30');
+  assert.equal(run('cardBlocked(hand[0])'),'Needs 15 gold or more mana');
+  run('player.gold=46');
   await run('playCard(hand[0])');
-  assert.equal(run('player.mp+":"+player.gold'),'0:20');
+  assert.equal(run('player.mp+":"+player.gold'),'0:31');
   run('buyCard();buyCard();buyCard()');
-  assert.equal(run('hand.length+":"+player.gold'),'2:5');   // 6, then 9 gold
+  assert.equal(run('hand.length+":"+player.gold'),'2:5');   // 10, then 16 gold
   const other=game('templar');
   other("player.mp=3;player.gold=99;hand=[newCard('mend')];drawPile=[newCard('focus')];buyCard()");
   assert.equal(other('cardBlocked(hand[0])+hand.length'),'Not enough mana1');
@@ -78,13 +78,13 @@ test('every hero card gets better with every rank, and says so',()=>{
   assert.equal(same,'');
 });
 
-test('a delay of 2 turns moves the attack by 2 and works once per attack',async()=>{
+test('a delay of 2 turns moves the attack by 2 and works once every two attacks',async()=>{
   const run=game('arcanist');
   run("enemy.timer=2;player.mp=60;movesLeft=3;hand=[newCard('time_slip',4),newCard('time_slip',4)];drawPile=[newCard('mend')]");
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.timer'),4);
+  assert.equal(run('enemy.timer'),6);
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.timer+":"+hand.length'),'4:1');
+  assert.equal(run('enemy.timer+":"+hand.length'),'6:1');
 });
 
 test('Frost Ward also weakens the enemy from rank 3',()=>{

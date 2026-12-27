@@ -44,15 +44,19 @@ const clear=(color,count,cells='[]')=>`enemy.onClear({tally:{${color}:${count}},
 const strike='Math.round(enemy.attack(enemy.atk))';
 const LINE=`board[0]=['Y','R','R','G','B','P','Y','R','B','G','P','Y'];board[1][0]='R';board[1][1]='Y';`;
 
-test('a spider bite costs one move on the next turn only, and a blocked bite costs none',async()=>{
+test('every second spider bite costs one move on the next turn only, and a blocked bite costs none',async()=>{
   const run=await meet('cave_spider',1);
-  await run('enemy.timer=1;enemyTurn()');
+  run('player.hp=player.maxHp=900;enemy.turns=enemy.timer=2');
+  await run('enemyTurn()');
+  run('startPlayerTurn()');
+  assert.equal(run('movesLeft'),3);
+  await run('enemyTurn()');
   run('startPlayerTurn()');
   assert.equal(run('movesLeft'),2);
   await run('enemyTurn()');
   run('startPlayerTurn()');
   assert.equal(run('movesLeft'),3);
-  await run('pShield=999;enemy.timer=1;enemyTurn()');
+  await run('pShield=999;enemyTurn()');
   run('startPlayerTurn()');
   assert.equal(run('movesLeft'),3);
 });
@@ -103,7 +107,7 @@ test('a hot coal blows up on the last row, and two clears put it out',async()=>{
 test('blue gems cool the toad until it attacks',async()=>{
   const run=await meet('steam_toad',2);
   run(clear('B',5));
-  assert.equal(run(strike),80);
+  assert.equal(run(strike),60);
   run(clear('B',50));
   assert.equal(run(strike),40);
   assert.equal(run(`enemy.onAttack();${strike}`),100);
@@ -124,18 +128,25 @@ test('the anchor holds one column until three of its gems are cleared',async()=>
 test('yellow gems open the clam and its attack shuts it',async()=>{
   const run=await meet('giant_clam',3);
   assert.equal(run('dealEnemyDmg(100);enemy.hp'),950);
-  assert.equal(run(`${clear('Y',5)};dealEnemyDmg(100);enemy.hp`),850);
-  assert.equal(run('enemy.onAttack();dealEnemyDmg(100);enemy.hp'),800);
+  assert.equal(run(`${clear('Y',5)};dealEnemyDmg(100);enemy.hp`),820);
+  assert.equal(run('enemy.onAttack();dealEnemyDmg(100);enemy.hp'),770);
 });
 
-test('the swordfish comes a turn sooner without a group of four',async()=>{
+test('the swordfish attacks more often without a group of four',async()=>{
   const run=await meet('swordfish',3);
-  await run('enemy.timer=3;enemyTurn()');
-  assert.equal(run('enemy.timer'),1);
-  run('enemy.timer=3');
-  run(clear('R',4));
-  await run('enemyTurn()');
-  assert.equal(run('enemy.timer'),2);
+  const attacks=async big=>{
+    let count=0;
+    run('enemy.timer=enemy.turns;player.hp=player.maxHp=9999');
+    for(let turn=0;turn<6;turn++){
+      const before=run('player.hp');
+      if(big)run(clear('R',4));
+      await run('enemyTurn()');
+      if(run('player.hp')<before)count++;
+    }
+    return count;
+  };
+  assert.equal(await attacks(true),4);
+  assert.equal(await attacks(false),6);
 });
 
 test('the pixie trades two whole colors every second turn and makes no match',async()=>{
@@ -180,17 +191,17 @@ test('lemmings push columns down without making a match or losing a gem',async()
 
 test('a fully blocked charge dazes the ox until its next attack',async()=>{
   const run=await meet('musk_ox',5);
-  await run('pShield=100;enemy.timer=1;enemyTurn()');
+  await run('pShield=50;enemy.timer=2;enemyTurn()');
   assert.equal(run('dealEnemyDmg(100);enemy.hp'),850);
-  await run('enemy.timer=1;enemyTurn()');
+  await run('enemy.timer=2;enemyTurn()');
   assert.equal(run('dealEnemyDmg(100);enemy.hp'),750);
 });
 
-test('each cleared group scares some nippers away until they bite',async()=>{
+test('each cleared group scares some nippers away until your next turn',async()=>{
   const run=await meet('nippers',6);
   run(`${clear('R',3)};${clear('B',3)}`);
   assert.equal(run(strike),80);
-  assert.equal(run(`enemy.onAttack();${strike}`),100);
+  assert.equal(run(`enemy.onYourTurn();${strike}`),100);
 });
 
 test('breaking the nest makes its mother angry for good, and she builds another',async()=>{
@@ -249,7 +260,7 @@ test('the probe learns from every card played until it attacks',async()=>{
   run("player.mp=player.maxMp=99;hand=[newCard('daggers'),newCard('daggers')];movesLeft=3");
   await run('playCard(hand[0])');
   await run('playCard(hand[0])');
-  assert.equal(run(strike),130);
+  assert.equal(run(strike),140);
   assert.equal(run(`enemy.onAttack();${strike}`),100);
 });
 

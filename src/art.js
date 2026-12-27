@@ -27,6 +27,8 @@ const ART={
   venom:'poison-bottle',hex:'evil-eyes',regrowth:'oak-leaf',thorn_coat:'cactus',mana_spring:'fountain',stone_skin:'rock-golem',
   ember_aura:'burning-embers',rain_dance:'heavy-rain',golden_hour:'sunrise',candle:'candle-light',domino:'domino-tiles',
   war_banner:'flying-flag',last_stand:'angel-wings',
+  red_rally:'drum',green_gift:'present',blue_insight:'light-bulb',golden_deal:'shaking-hands',violet_vision:'crystal-ball',
+  white_flurry:'snowing',chain_reaction:'crossed-chains',big_haul:'basket',
   // Cards from strong enemies
   ambush:'cloak-dagger',echo_screech:'bat',guardian_wall:'defensive-wall',bone_ward:'skull-shield',lizard_brew:'lizardman',deep_gulp:'angler-fish',
   rampage:'orc-head',witch_brew:'cauldron',colossus_fist:'fist',crimson_feast:'vampire-dracula',petrify:'medusa-head',
@@ -115,11 +117,11 @@ function art(id,fallback=''){
   return shape?`<svg class="art" viewBox="0 0 512 512" aria-hidden="true"><path d="${shape}"/></svg>`:fallback;
 }
 // Shop items, relics and rewards carry their own id, and `art` when two share one.
-const itemArt=item=>art(item.art||item.id,item.icon);
+const itemArt=item=>painted(item.art||item.id,item.icon);
 
 // ── ICON_SHEETS ICONS ────────────────────────────────────
 // Sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is see-through
-// and only looks right on something dark. The last two come from
+// and only looks right on something dark. The last four come from
 // tools/village_new_sheets.py and look right anywhere.
 const ICON_SHEETS={
   effects:['frenzy','triple','reach','poison','drained','stuck','waiting','weak','strong','armored','cracked','charging',
@@ -131,7 +133,11 @@ const ICON_SHEETS={
   upgrades:['strength','learning','mana_well','vampirism','iron_hide','vitality','fortitude','spellpower','mana_shield','polish','gilded','wild_blood',
     'dumb_luck','zeal','renewal','paper','leaf','seal','blueprint','cardcase','warm_hearth','hide_drum','village','vault'],
   places:['forest','berries','hunt','quarry','iron','gem_vein','old_mine','lake','wreck','meadow','caravan_job','ruins',
-    'driftwood','pearls','giant_tree','granite','great_hunt','herbs','hives','shrine','library','hoard','great_vein','rainbow_cave']
+    'driftwood','pearls','giant_tree','granite','great_hunt','herbs','hives','shrine','library','hoard','great_vein','rainbow_cave'],
+  'hero-1':['wl_ready','wl_thirst','wl_scars','wl_finish','wl_grit','bs_wall','bs_quarry','bs_roots','bs_titan','bs_spikes','st_dawn','st_free',
+    'st_sight','st_fire','st_warp','titan_slam','great_heart','shield_crush','blood_feast','mind_burst','harvest_feast','field_surgery','sparring','trade_route'],
+  'hero-2':['th_purse','th_rebate','th_interest','th_blade','th_guard','hc_ace','hc_hand','hc_warm','hc_fury','hc_net','ch_prayer','ch_fire',
+    'ch_armor','ch_avenge','ch_angel','wild_harvest','holy_burst','call_to_arms','rune_blade','gem_cutter','second_draft','collectors_pride','masterwork','war_council']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){

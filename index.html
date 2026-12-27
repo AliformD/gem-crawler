@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
 <link rel="stylesheet" href="styles/workshop.css">
+<link rel="stylesheet" href="styles/trade.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/world-1.css">
@@ -345,23 +346,26 @@
   </div>
 </dialog>
 
-<dialog id="camp-menu" class="panel-menu" aria-labelledby="camp-heading">
+<dialog id="camp-menu" class="panel-menu" aria-label="Village" tabindex="-1">
   <header class="camp-head">
-    <h2 id="camp-heading">Village</h2>
     <div class="camp-tabs" role="tablist">
-      <button type="button" role="tab" data-view="land">Wilds</button>
       <button type="button" role="tab" data-view="village">Village</button>
+      <button type="button" role="tab" data-view="wilds">Wilds</button>
+      <button type="button" role="tab" data-view="people">Workers</button>
     </div>
     <div id="camp-stock"></div>
     <button type="button" id="camp-store" onclick="showStore()"></button>
-    <button type="button" id="camp-close" onclick="closeCamp()">Back</button>
+    <button type="button" id="camp-trade" onclick="showTrade()" hidden></button>
+    <button type="button" id="camp-close" onclick="closeCamp()"></button>
   </header>
   <div class="camp-table">
     <div class="camp-stage">
-      <div id="camp-regions"></div>
-      <div id="camp-board"><div id="camp-art"></div><div id="camp-spots"></div></div>
+      <div class="camp-bar"><div id="camp-regions"></div><div id="camp-find" role="group" aria-label="Find spots that bring"></div></div>
+      <div id="camp-board"><div id="camp-spots"></div></div>
+      <div id="camp-people" hidden></div>
+      <p id="camp-moving" hidden></p>
       <div id="camp-info" hidden></div>
-      <ul id="camp-news" role="status"></ul>
+      <div id="camp-news" role="status"></div>
     </div>
     <aside id="camp-crew" aria-label="Workers"></aside>
   </div>
@@ -395,6 +399,27 @@
     <aside id="workshop-pick"></aside>
   </div>
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="trade-menu" class="panel-menu" aria-labelledby="trade-heading">
+  <header class="trade-head">
+    <h2 id="trade-heading">Trade</h2>
+    <div id="trade-towns" role="tablist"></div>
+    <div id="trade-gold"></div>
+    <button type="button" id="trade-close" onclick="this.closest('dialog').close()">Back</button>
+  </header>
+  <div class="trade-scene">
+    <div id="trade-keeper"></div>
+    <section class="stall" aria-labelledby="stall-name">
+      <h3 id="stall-name"></h3>
+      <div class="crates" id="trade-stall"></div>
+    </section>
+    <section id="trade-table" aria-label="The deal"></section>
+    <section class="cart" aria-labelledby="cart-name">
+      <div class="cart-head"><h3 id="cart-name">Your cart</h3><div id="trade-steps"></div></div>
+      <div class="crates" id="trade-cart"></div>
+    </section>
+  </div>
 </dialog>
 
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
@@ -476,6 +501,7 @@
 <script src="src/state.js"></script>
 <script src="src/cards.js"></script>
 <script src="src/aim.js"></script>
+<script src="src/draw-cards.js"></script>
 <script src="src/earned-cards.js"></script>
 <script src="src/boss-cards.js"></script>
 <script src="src/made-cards.js"></script>
@@ -492,12 +518,16 @@
 <script src="src/worlds/world-6.js"></script>
 <script src="src/worlds/world-7.js"></script>
 <script src="src/worlds/world-8.js"></script>
+<script src="src/camp-data.js"></script>
 <script src="src/camp.js"></script>
 <script src="src/gems.js"></script>
 <script src="src/hero-homes.js"></script>
 <script src="src/storage.js"></script>
 <script src="src/workshop.js"></script>
+<script src="src/trade.js"></script>
 <script src="src/village-art.js"></script>
+<script src="src/village-crew.js"></script>
+<script src="src/village-card.js"></script>
 <script src="src/village-board.js"></script>
 <script src="src/village-gems.js"></script>
 <script src="src/career.js"></script>
@@ -532,6 +562,7 @@
 <script src="src/save-files.js"></script>
 <script src="src/storage-screen.js"></script>
 <script src="src/workshop-screen.js"></script>
+<script src="src/village-trade.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>

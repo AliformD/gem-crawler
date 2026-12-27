@@ -86,7 +86,7 @@ function applySkill(id){
   if(id==='t_mpbig')player.maxMp+=20;
   if(id==='a_mpbonus')player.maxMp+=15;
   if(id==='s_shieldmax')maxShield+=40;
-  if(id==='m_goldarmor')goldArmorAvail=true;
+  if(id==='m_goldarmor')goldArmorAvail=PACE;
   if(id==='sanctum')maxShield+=40;
   if(id==='resolve'){
     player.maxHp+=45;

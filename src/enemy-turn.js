@@ -50,7 +50,7 @@ async function enemyTurn(){
   const before=foeShow('photo');
   // Dragon: lay eggs
   if(enemy.id==='dragon'&&enemy.turnsAlive%enemy.eggTimer===0){
-    layEggs(Math.min(5,1+(enemy.eggBonus||0)));
+    layEggs(Math.min(5,1+Math.floor(enemy.eggBonus||0)));
   }
   // Bat: column corruption
   if(enemy.id==='bat'&&enemy.turnsAlive%3===0){
@@ -104,19 +104,22 @@ async function enemyTurn(){
   // attack
   // playerTookDmg tracks net HP damage this turn for the Sentinel 'Unbreakable' passive
   let playerTookDmg = 0;
-  enemy.timer--;
-  if(enemy.timer<=0){
+  enemy.timer-=PACE;
+  while(enemy.timer<=0){   // a very fast foe attacks twice in one turn
     const beforeHit=foeShow('photo');
     let dmg=enemy.atk;
-    if(enemy.attack)dmg=Math.round(enemy.attack(dmg));
+    if(enemy.attack)dmg=enemy.attack(dmg);
+    dmg=attackPart(dmg);
     if(weakened)dmg=Math.floor(dmg*0.6);
     if(lasting.stone_skin)dmg=Math.floor(dmg*Math.max(.2,1-lasting.stone_skin.value/100));
-    // Puppet Strings may turn the whole attack around. One try either way.
+    // Puppet Strings may turn the whole attack around. It works for the next PACE attacks.
     let turned=false;
     if(lasting.puppet_strings){
-      turned=chance()*100<lasting.puppet_strings.value;
-      retireCard('puppet_strings');
-      addLog(turned?`🎎 The strings pull! ${enemy.name} hits itself for ${dmg}.`:'🎎 The strings snap.','shape');
+      const strings=lasting.puppet_strings;
+      turned=chance()*100<strings.value;
+      strings.pulls=(strings.pulls||0)+1;
+      if(strings.pulls>=PACE)retireCard('puppet_strings');
+      addLog(turned?`🎎 The strings pull! ${enemy.name} hits itself for ${dmg}.`:'🎎 The strings slip.','shape');
       if(turned){dealEnemyDmg(dmg);floatTxt('PUPPET!','#e3b5ff');dmg=0;}
     }
     if(!turned&&attackMisses()){turned=true;dmg=0;}
@@ -126,13 +129,13 @@ async function enemyTurn(){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
       addLog(`🦎 ${enemy.name} poisons you! +${enemy.poisonAmt} stacks (${playerPoison} total)`,'warn');
     }
-    // Mana Fish: drain mana
-    if(!turned&&(enemy.id==='fish'||enemy.manaDrain)){
+    // Mana Fish: drain mana with every second hit
+    if(!turned&&(enemy.id==='fish'||enemy.manaDrain)&&secondHit(enemy)){
       player.mp=Math.floor(player.mp/2);manaDrainTurns=enemy.drainTurns;
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(!turned&&goldArmorAvail&&classKey==='merchant'&&player.gold>=5){goldArmorAvail=false;player.gold-=5;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;player.gold-=GOLD_ARMOR;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
     // pShield absorb
     if(pShield>0){
@@ -145,7 +148,7 @@ async function enemyTurn(){
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     dmg-=manaBlocks(dmg);
-    const thorns=(skillsTaken.has('s_thorn')?15:0)+(relics.some(r=>r.id==='thorn')?3:0);
+    const thorns=(skillsTaken.has('s_thorn')?8:0)+(relics.some(r=>r.id==='thorn')?2:0);
     if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
@@ -167,18 +170,19 @@ async function enemyTurn(){
       }
       if(enemy.bolder){
         enemy.atk=Math.ceil(enemy.atk*(1+enemy.bolder));
-        addLog(`👹 ${enemy.name} gets bolder. Attack is now ${enemy.atk}.`,'warn');
+        addLog(`👹 ${enemy.name} gets bolder and hits harder.`,'warn');
       }
       enemy.onHit?.(dmg);
-      if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1);
+      if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1/PACE);
     } else if(!turned){addLog(`🛡️ Hit fully blocked!`,'sys');}
     if(!turned)enemy.onAttack?.(dmg);
-    enemy.timer=enemy.turns;
-    enemy.delayed=false;
-    if(player.hp<=0){schedulePlayerDeath();return;}
-    drawAfterHit();
+    enemy.timer+=enemy.turns;
+    if(enemy.delayed&&--enemy.restDue<=0)enemy.delayed=false;
+    if(player.hp<=0){schedulePlayerDeath();if(!transitioning)drawForTurn();return;}
     await showFoeWork(beforeHit);
+    if(enemy.hp<=0)break;   // its own hit came back at it
   }
+  drawForTurn();
   // player poison tick
   if(playerPoison>0){
     const sting=lessDamage(playerPoison);

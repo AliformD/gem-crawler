@@ -59,7 +59,7 @@ function rollGem(){
   // Stone rate: starts at 1/50 (2%), scales to 1/20 (5%) as enemy hits the player.
   // Dragon special-case keeps it low; Stone Shaper gets +10%.
   const _stoneBase=1/50, _stoneMax=1/20;
-  const _t=Math.min((playerHitsThisFight||0)/8,1); // reaches max after 8 hits
+  const _t=Math.min((playerHitsThisFight||0)/16,1); // reaches max after 16 hits
   const _stoneRate=
     (enemy&&enemy.id==='dragon')?(classKey==='sentinel'?.025:.01):   // the Sentinel needs stones to break
     (enemy&&enemy.petrify)?(_stoneBase+(_stoneMax-_stoneBase)*_t)*1.1:

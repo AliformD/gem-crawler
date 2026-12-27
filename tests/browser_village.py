@@ -1,4 +1,4 @@
-"""Exercise the village board with a real mouse and a real finger."""
+"""Exercise the village screen with a real mouse, a real finger and the keyboard."""
 from shutil import which
 from sys import argv
 
@@ -10,22 +10,20 @@ SETUP = '''startGame('warlord');
 const c = camp();
 hire(c, {name: 'Mora', skills: {scouting: 2}});
 c.lands = REGIONS.flatMap(region => region.lands);
-c.spots = [
-  {key: 'a', type: 'forest', slot: 0, pay: [{kind: 'wood', amount: 4}], stay: 9, crew: [], left: 0},
-  {key: 'b', type: 'vault', slot: 7, pay: [{kind: 'ink', amount: 1}], stay: 9, crew: [], left: 0},
-  {key: 'c', type: 'lake', slot: 4, pay: [{kind: 'food', amount: 5}], stay: 9, crew: [], left: 0},
-  {key: 'd', type: 'quarry', slot: 2, pay: [{kind: 'stone', amount: 5}], stay: 9, crew: [], left: 0},
-];
-c.known = spotCount(c); c.wood = 32; c.stone = 9; c.food = 9;
+window.spot = (key, type, slot, kind, amount, more) => ({key: 'spot' + key, type, slot, pay: [{kind, amount}], stay: 9, most: 9, crew: [], left: 0, ...more});
+c.nextSpot = 90; c.seen = 90;
+c.spots = [spot(1, 'forest', 0, 'wood', 4), spot(2, 'vault', 7, 'ink', 1), spot(3, 'meadow', 5, 'food', 5), spot(4, 'quarry', 2, 'stone', 5)];
+c.known = spotCount(c); c.wood = 32; c.stone = 9; c.food = 20; store().gold = 50;
+c.cleared = ['market', 'farm', 'yard'];
 showMapScreen();'''
 
 
 def drag(page, source, target):
     a, b = source.bounding_box(), target.bounding_box()
-    page.mouse.move(a['x'] + a['width'] / 2, a['y'] + 24)
+    page.mouse.move(a['x'] + a['width'] / 2, a['y'] + min(24, a['height'] / 2))
     page.mouse.down()
-    page.mouse.move(a['x'] + 40, a['y'] + 60, steps=4)
-    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 24, steps=6)
+    page.mouse.move(a['x'] + 40, a['y'] + 40, steps=4)
+    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + min(24, b['height'] / 2), steps=6)
     page.mouse.up()
     page.wait_for_timeout(60)
 
@@ -53,132 +51,212 @@ with sync_playwright() as pw:
         page.locator('#map-camp').click()
         worker = lambda number: page.locator(f'.worker[data-worker="{number}"]')
         spot = lambda key: page.locator(f'#camp-spots [data-post="{key}"]')
+        info = page.locator('#camp-info')
+        close = lambda: page.locator('#camp-info [data-close]').click()
+        draw = lambda code='': page.evaluate(code + ';renderCamp()')
+
+        # The screen fills the window.
+        box = page.locator('#camp-menu').bounding_box()
+        assert (box['width'], box['height']) == (width, height), box
 
         # Drag a worker out, move them to another spot, and bring them home.
         energy = page.evaluate('workerById(1).energy')
-        drag(page, worker(1), spot('a'))
-        assert crew(page, 'a') == [1]
+        drag(page, worker(1), spot('spot1'))
+        assert crew(page, 'spot1') == [1]
         assert page.evaluate('workerById(1).energy') == energy - 1
-        drag(page, spot('a').locator('.pawn'), spot('d'))
-        assert crew(page, 'a') == [] and crew(page, 'd') == [1]
-        drag(page, spot('d').locator('.pawn'), page.locator('#camp-crew'))
-        assert crew(page, 'd') == [] and page.evaluate('workerById(1).energy') == energy
-
-        # The board shows what the workers standing there will really bring.
-        reward = lambda: spot('a').locator('.chip').inner_text().strip()
-        assert reward() == '4'
-        drag(page, worker(1), spot('a'))
-        if not touch:     # on a phone the second worker is off the side of the screen
-            drag(page, worker(2), spot('a'))
-        raised = page.evaluate("postPlan(postByKey('a'), postByKey('a').crew.map(workerById)).gains[0].amount")
-        assert raised > 4 and reward() == str(raised) and spot('a').locator('.chip.raised').count() == 1
-        while spot('a').locator('.pawn').count():
-            drag(page, spot('a').locator('.pawn').first, page.locator('#camp-crew'))
-        assert reward() == '4'
+        drag(page, spot('spot1').locator('.pawn'), spot('spot4'))
+        assert crew(page, 'spot1') == [] and crew(page, 'spot4') == [1]
+        drag(page, spot('spot4').locator('.pawn'), page.locator('#camp-crew'))
+        assert crew(page, 'spot4') == [] and page.evaluate('workerById(1).energy') == energy
 
         # A spot that needs a skill turns the wrong worker away.
-        drag(page, worker(1), spot('b'))
-        assert crew(page, 'b') == []
+        drag(page, worker(1), spot('spot2'))
+        assert crew(page, 'spot2') == []
 
-        # A bigger group brings more and is back sooner.
-        one, two = page.evaluate("[[1], [1, 2]].map(ids => postPlan(postByKey('a'), ids.map(workerById)))")
-        assert two['rows'] < one['rows'] and two['gains'][0]['amount'] > one['gains'][0]['amount'] * 1.7
-
-        # A fight shows the enemy, its danger and the chance of a reward.
-        page.evaluate("camp().spots = camp().spots.filter(s => s.key !== 'c' && s.slot !== 4); camp().spots.push({key: 'c', type: 'rare_foe', foe: 'fish', slot: 4, pay: [{kind: 'gold', amount: 18}, {kind: 'loot', amount: 1, chance: .5}], stay: 2, crew: [], left: 0}); workerById(2).skills.fighting = 1; renderCamp()")
-        assert spot('c').locator('.foe-face').count() == 1 and spot('c').locator('.soon').count() == 1
-        assert '55%' in spot('c').locator('.danger').inner_text()
-
-        # Tapping works too.
-        page.locator('[data-choose="2"]').click()
-        spot('c').click()
+        # Two presses send the best worker. The card stays while there is room, and the board shows the new pay.
+        spot('spot3').click()
+        assert page.locator('#camp-info .go').inner_text() == 'Send Pip'
+        assert page.locator('.team-table tr').count() == 2
+        assert 'Common' in info.inner_text() and 'Gone in 9 rows' in info.inner_text() and 'XP' in info.inner_text()
+        shot(page, width, 'spot')
         page.locator('#camp-info .go').click()
-        assert crew(page, 'c') == [2]
+        assert crew(page, 'spot3') == [1] and page.locator('#camp-info .go').inner_text() == 'Add Mora'
+        page.locator('#camp-info .go').click()
+        assert crew(page, 'spot3') == [1, 2] and info.is_hidden()
+        both = page.evaluate("postPlan(postByKey('spot3'), postByKey('spot3').crew.map(workerById)).gains[0].amount")
+        assert both > 10 and spot('spot3').locator('.chip.raised').inner_text().strip() == str(both)
+        spot('spot3').click()
+        page.locator('#camp-info [data-back]').first.click()
+        page.locator('#camp-info [data-back]').first.click()
+        assert crew(page, 'spot3') == []
+        close()
 
-        # Raise a building by dropping a worker on its lot.
+        # The worker the player chose goes first. The border shows how everyone is.
+        page.locator('[data-choose="2"]').click()
+        spot('spot1').click()
+        assert page.locator('#camp-info .go').inner_text() == 'Send Mora'
+        close()
+        page.locator('.worker[data-worker="2"] [data-choose]').click()
+        draw('workerById(2).energy = 0')
+        assert worker(2).get_attribute('data-mood') == 'tired' and worker(1).get_attribute('data-mood') == 'free'
+        draw('workerById(2).energy = 5')
+
+        # A fight shows the enemy, its danger and the chance of a reward. Rarity has its own mark.
+        draw("camp().spots.push(spot(5, 'rare_foe', 4, 'gold', 18, {foe: 'fish', stay: 2})); workerById(2).skills.fighting = 1")
+        assert spot('spot5').locator('.foe-face').count() == 1 and spot('spot5').locator('.stays.soon').count() == 1
+        assert '%' in spot('spot5').locator('.danger').inner_text() and spot('spot5').locator('.rarity').inner_text() == 'Rare'
+
+        # Looking for one thing hides the rest.
+        page.locator('[data-find="stone"]').click()
+        assert page.locator('#camp-spots .spot').count() == 1 and spot('spot4').is_visible()
+        shot(page, width, 'find')
+        page.locator('[data-find=""]').click()
+        assert page.locator('#camp-spots .spot').count() == 5
+
+        # Clearing a spot costs gold.
+        gold, price = page.evaluate('[store().gold, clearPrice()]')
+        spot('spot4').click()
+        page.locator('#camp-info [data-clear]').click()
+        assert page.evaluate("[store().gold, postByKey('spot4').leaving].join()") == f'{gold - price},true'
+        close()
+
+        # Open a plot with gold, then raise a building by dropping a worker on a free one.
         page.locator('.camp-tabs [data-view="village"]').click()
+        spot('plot:smithy').click()
+        page.locator('#camp-info [data-open]').click()
+        assert page.evaluate("plotOpen('smithy')") and page.locator('#camp-info [data-build]').count() > 3
+        close()
         drag(page, worker(1), spot('plot:market'))
         shot(page, width, 'build')
         page.locator('#camp-info [data-build="farm"]').click()
-        assert page.evaluate("camp().sites.farm.order") == 'build'
-        assert page.evaluate('[camp().wood, camp().plots.farm].join()') == '12,market'
+        assert page.evaluate("buildSite('farm').crew.join() + camp().plots.farm") == '1market'
 
         # A hero home shows its talents, and a click picks one of a pair.
-        page.evaluate("camp().built.home_sentinel = 2; camp().plots.home_sentinel = 'yard'; campPick = 'home_sentinel'; renderCamp()")
+        draw("camp().built.home_sentinel = 2; camp().plots.home_sentinel = 'yard'; campPick = 'home_sentinel'")
         assert page.locator('#camp-info [data-talent]').count() == 2
         page.locator('#camp-info [data-talent="%s"]' % page.evaluate("HOMES.sentinel.talents.find(t => t.tier === 2).id")).click()
         assert page.evaluate("camp().homes.sentinel[2] === HOMES.sentinel.talents.find(t => t.tier === 2).id && !homeWaits('sentinel')")
-        page.evaluate("delete camp().built.home_sentinel; delete camp().plots.home_sentinel; campPick = 'farm'; renderCamp()")
+        draw("delete camp().built.home_sentinel; delete camp().plots.home_sentinel; campPick = null")
 
-        # The plan stays readable while the work goes on, for a new building and a better one.
-        def site_card(key, *parts):
-            if not page.locator('#camp-info .now').count():
-                spot(key).click()
-            text = page.locator('#camp-info').inner_text()
-            for part in ('Under construction', 'Mora' if key == 'lodge' else page.evaluate('workerById(1).name'), *parts):
-                assert part in text, (part, text)
-            assert page.locator('#camp-info .price.short').count() == 0
-            shot(page, width, f'under-construction-{key}')
-        page.evaluate("camp().wood = 0; renderCamp()")
-        farm = page.evaluate('BUILDINGS.farm.levels[0].text')
-        site_card('farm', farm, '2 rows left', 'Paid')
-        page.evaluate('campNews = campStep(); renderCamp()')
-        site_card('farm', farm, '1 row left', 'Paid')
-        page.evaluate('campNews = campStep(); renderCamp()')
+        # The plan stays readable while the work goes on.
+        spot('farm').click()
+        text = info.inner_text()
+        for part in ('Under construction', 'Pip', 'Paid', '2 rows left', page.evaluate('BUILDINGS.farm.levels[0].text')):
+            assert part in text, (part, text)
+        assert page.locator('#camp-info .price.short').count() == 0
+        draw('campNews = campStep()')
+        assert '1 row left' in info.inner_text()
+        draw('campNews = campStep()')
         assert page.evaluate("buildingLevel('farm')") == 1
-        page.locator('#camp-info [data-close]').click()
-        page.evaluate('''window.kept = JSON.stringify(profile.camp);
-          Object.assign(camp(), {wood: 80, stone: 50, hides: 10}); camp().built.lodge = 1; camp().plots.lodge = 'yard';
-          camp().spots = camp().spots.filter(s => !s.crew.includes(2)); workerById(2).energy = 7; workerById(2).hurt = 0; startBuilding('lodge', 2); campStep(); renderCamp()''')
-        site_card('lodge', *page.evaluate('BUILDINGS.lodge.levels.slice(0, 2).map(level => level.text)'), '2 rows left', 'Improve', 'Paid')
-        page.locator('#camp-info [data-close]').click()
-        page.evaluate('profile.camp = JSON.parse(kept); renderCamp()')
-        assert page.locator('#camp-news').inner_text()
-        assert spot('farm').locator('.chip').inner_text().strip() == '+1'
+        close()
+        page.locator('#camp-news [data-news]').click()
+        assert page.locator('#camp-news').is_hidden()
+        assert spot('farm').locator('.chip').first.inner_text().strip() == '+1'
 
-        # Move it to an empty plot, change the mind once, then trade places.
-        move = lambda: (spot('farm').click(position=near), page.locator('[data-move]').click())
+        # The inn takes guests while it grows. Everyone comes and goes alone.
+        draw('''window.kept = JSON.stringify(profile.camp); const c = camp(); Object.assign(c, {wood: 300, stone: 300, hides: 90, food: 50});
+          c.built.lodge = 1; c.plots.lodge = 'yard'; for (const name of ['Bram', 'Tilly', 'Osk']) hire(c, {name, skills: {}}).energy = 1''')
+        spot('lodge').click(position={'x': 20, 'y': 70})
+        assert '0 of 3 beds' in info.inner_text() and page.locator('.bed.empty').count() == 3
+        page.locator('.bed.empty').first.click()
+        page.locator('.bed.empty').first.click()
+        assert page.evaluate("camp().sites.lodge.crew.length") == 2
+        page.locator('#camp-info [data-build="lodge"]').click()
+        assert page.evaluate("[camp().sites.lodge.crew.length, buildSite('lodge').crew.length].join()") == '2,1'
+        draw('campStep()')
+        page.locator('.bed.empty').first.click()
+        assert page.locator('.bed.empty').count() == 0
+        shot(page, width, 'inn')
+        page.locator('.bed[data-back]').first.click()
+        assert page.locator('.bed.empty').count() == 1
+        close()
+        draw('profile.camp = JSON.parse(kept)')
+
+        # Move a building to an empty plot, change the mind once, then trade places.
         near = {'x': 20, 'y': 70}
+        move = lambda: (spot('farm').click(position=near), page.locator('[data-move]').click())
         move()
-        shot(page, width, 'move')
         page.locator('[data-stay]').click()
         assert page.locator('.lot-label.target').count() == 0
         move()
         spot('plot:yard').click()
         assert page.evaluate('camp().plots.farm') == 'yard'
-        page.evaluate("camp().built.lodge = 1; camp().plots.lodge = 'farm'; renderCamp()")
+        draw("camp().built.lodge = 1; camp().plots.lodge = 'farm'")
         move()
         spot('lodge').click()
         assert page.evaluate('[camp().plots.farm, camp().plots.lodge].join()') == 'farm,yard'
-        shot(page, width, 'moved')
         move()
         page.keyboard.press('Escape')
         assert page.evaluate('campMoving') is None and page.locator('#camp-menu').is_visible()
 
-        # A bigger hall opens more of the land and of the village, each with its own tab.
+        # A bigger hall opens more areas. They stand under each other, and the buttons jump there.
         assert page.locator('#camp-regions button').count() == 0
-        page.evaluate("window.kept = JSON.stringify(profile.camp); camp().built.hall = 3; camp(); renderCamp()")
-        assert page.locator('#camp-regions [role=tab]').count() == 3
-        move()
-        page.locator('#camp-regions [data-view=hillside]').click()
-        spot('plot:hillside-market').click()
-        assert page.evaluate('camp().plots.farm') == 'hillside-market' and spot('farm').is_visible()
-        shot(page, width, 'hillside')
-        page.locator('.camp-tabs [data-view=land]').click()
-        assert page.locator('#camp-regions [role=tab]').count() == 4 and page.locator('#camp-regions button:disabled').count() == 1
-        page.locator('#camp-regions [data-view=peaks]').click()
-        assert page.locator('#camp-spots .spot').count() == page.evaluate("camp().spots.filter(s => regionAt(s.slot).id === 'peaks').length")
-        shot(page, width, 'peaks')
-        page.evaluate("profile.camp = JSON.parse(kept); renderCamp()")
-        assert page.evaluate('campView') == 'land'
+        draw('''window.kept = JSON.stringify(profile.camp); camp().built.hall = 5; camp();
+          REGIONS.forEach((region, at) => camp().spots.push(spot(20 + at, 'gem_vein', region.from + region.lands.length - 1, 'gems', 3)))''')
+        assert page.locator('#camp-regions [role=tab]').count() == page.evaluate('DISTRICTS.filter(part => part.hall < 6).length')
+        page.locator('#camp-regions [data-area=hillside]').click()
+        assert page.locator('#camp-regions [aria-selected=true]').get_attribute('data-area') == 'hillside'
+        assert page.locator('.area[data-area=hillside]').bounding_box()['y'] < height * .4
+        page.locator('.camp-tabs [data-view=wilds]').click()
+        assert page.locator('#camp-regions [role=tab]').count() == 5
+        page.locator('#camp-regions [data-area=lost]').click()
+        assert spot('spot24').bounding_box()['y'] < height
+        page.wait_for_timeout(300)
+        page.evaluate("campPart('board').scrollTop = 0")
+        page.wait_for_function("document.querySelector('#camp-regions [aria-selected=true]').dataset.area === 'land'")
+
+        # Dragging to the edge scrolls along.
+        if not touch:
+            start, board = worker(2).bounding_box(), page.locator('#camp-board').bounding_box()
+            page.mouse.move(start['x'] + 40, start['y'] + 20)
+            page.mouse.down()
+            page.mouse.move(board['x'] + 300, board['y'] + 200, steps=4)
+            page.mouse.move(board['x'] + 300, board['y'] + board['height'] - 20, steps=4)
+            page.wait_for_function("campPart('board').scrollTop > 100")
+            page.mouse.move(start['x'] + 40, start['y'] + 20, steps=3)
+            page.mouse.up()
+            page.wait_for_timeout(50)
+
+            # Keys: areas, village and wilds, workers, storage, and out.
+            page.keyboard.press('3')
+            assert page.evaluate('campArea.wilds') == 'river'
+            page.keyboard.press('w')
+            assert page.evaluate('campView') == 'village'
+            page.keyboard.press('s')
+            assert page.locator('#store-menu').is_visible()
+            page.keyboard.press('s')
+            assert page.locator('#store-menu').is_hidden() and page.locator('#camp-menu').is_visible()
+            page.keyboard.press('c')
+            assert page.locator('#camp-people').is_visible()
+            page.keyboard.press('c')
+            assert page.evaluate('campView') == 'village'
+            page.keyboard.press('v')
+            assert page.locator('#camp-menu').is_hidden()
+            page.keyboard.press('v')
+            assert page.locator('#camp-menu').is_visible()
+
+        # Fifty workers: the page of one of them, and back to the place they work at.
+        draw("while (camp().workers.length < 50) hire(camp(), newWorker()); camp().food = 90; placeWorker(2, 'spot1')")
+        page.locator('.camp-tabs [data-view=people]').click()
+        assert page.locator('.person').count() == 50
+        page.locator('.person[data-choose="2"]').click()
+        detail = page.locator('#camp-crew').inner_text()
+        for part in ('Mora', 'Level 1', '/ 20 XP', 'Old Forest', 'Scouting', 'Skills'):
+            assert part in detail, (part, detail)
+        shot(page, width, 'worker')
+        page.locator('[data-goto="2"]').click()
+        assert page.evaluate("campView + campPick") == 'wildsspot1' and info.is_visible()
+        assert page.evaluate("(() => { const e = campPart('info'); return e.scrollWidth <= e.clientWidth && campBox.scrollWidth <= campBox.clientWidth; })()")
+        close()
+        page.evaluate("profile.camp = JSON.parse(kept); openPage('wilds')")
 
         # What was set up survives a reload.
-        page.evaluate('saveRun()')
+        page.evaluate('saveRun(); saveMeta()')
         page.reload()
         page.locator('#continue-run').click()
         assert page.evaluate("[buildingLevel('farm'), camp().workers.length, camp().plots.farm].join()") == '1,2,farm'
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors
-        print(width, 'village board passed')
+        print(width, 'village screen passed')
         context.close()
     browser.close()

@@ -48,7 +48,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
 - Campsites let you rest, train or upgrade a card. Mystery squares offer a small choice with some risk, but can never end a run.
 - Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Strong enemies offer a card instead. Shops sell cards, relics, supplies and one board power, and buy cards you do not want. Board powers stay hidden until learned.
-- Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.
+- Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck: one every enemy turn, and one for clearing 4 gems of the hero's color. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.
 
 ### Combat feedback
 
@@ -61,7 +61,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. Buildings go on any empty plot and can be moved for free. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. A plot costs a little gold, any building fits on it, and buildings can be moved for free. Jobs cost food and energy. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. [The village numbers](docs/village.md) explain what everything pays. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
 - The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.

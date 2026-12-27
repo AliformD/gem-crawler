@@ -31,23 +31,13 @@
 .store-actions{flex:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .store-actions button{flex:1 1 140px}
 .store-actions [hidden]{display:none}
-#camp-menu #camp-store{padding:8px 14px;white-space:nowrap}
-#camp-store b{padding:1px 8px;border-radius:10px;color:#2a1a10;background:#f0cf8c}
 @media(min-width:701px){
   #store-menu.packing{width:min(1180px,96vw)}
   .packing #store-body{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:62dvh;overflow:hidden}
   .packing .store-shelf{overflow:auto}
 }
 @media(max-width:700px){
-  #camp-menu #camp-store{padding:8px 7px;font-size:.84rem}
-  #camp-store .art{display:none}
   #store-menu{padding:14px 10px}
   .shelf.things{grid-template-columns:1fr}
   #store-menu .thing-card{width:calc(50% - 7px)}
 }
-/* The Storage button needs room in the bar above the village. */
-@media(min-width:701px) and (max-width:1440px){#camp-menu h2{display:none}}
-@media(min-width:701px) and (max-width:1280px){
-  .camp-head{flex-wrap:wrap}#camp-stock{order:3;width:100%;margin:0;justify-content:space-around}
-}
-@media(min-width:701px) and (max-width:1280px){#camp-store{margin-left:auto}#camp-menu #camp-close{margin-left:0}}

@@ -62,7 +62,7 @@ const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
 addWorld(2,{
   name:'Ashfall Steps',
   cave:'world-2',
-  strength:2.4,
+  strength:3.5,
   marks:{'*':{id:'burning',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Clear it to put it out.`,
     look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}}},
   covers:{lava:{tip:'<b>Lava</b>Burns you every enemy turn. Clear this gem to cool it.',
@@ -100,14 +100,14 @@ addWorld(2,{
      tip:'Sets 2 gems on fire each turn. Burning gems hurt you every turn until you clear them.',
      status:burnStatus,onTurn:fireTurn(2)},
     {id:'lava_crab',name:'Lava Crab',art:'🦀',type:'Armored',maxHp:150,atk:58,turns:2,gold:6,xp:8,shield:25,
-     tip:'Its shell grows back 25 armor after every attack.',
+     tip:'Its shell grows back 13 armor after every attack.',
      onAttack(){
-       this.eShield=Math.min(this.maxEShield,this.eShield+25);
+       this.eShield=Math.min(this.maxEShield,this.eShield+13);
        addLog(`🦀 ${this.name}'s shell grows back.`,'warn');
      }},
     {id:'cinder_finch',name:'Cinder Finch',art:'🐦',maxHp:110,atk:32,turns:1,gold:5,xp:6,
-     tip:'Attacks every turn. A hit that takes health sets a gem on fire.',
-     status:burnStatus,onTurn:burnPlayer,onHit(){lightGems(1);}},
+     tip:'Attacks twice every turn. Every second hit that takes health sets a gem on fire.',
+     status:burnStatus,onTurn:burnPlayer,onHit(){if(secondHit(this))lightGems(1);}},
     {id:'ash_iguana',name:'Ash Iguana',art:'🦎',type:'Healer',maxHp:155,atk:50,turns:3,gold:7,xp:9,
      tip:'Sets 2 gems on fire each turn, and heals 2% for each burning gem.',
      status:burnStatus,
@@ -143,11 +143,11 @@ addWorld(2,{
      },
      status(){const count=hotCoals();return count?`Hot coals: ${count}`:'';}},
     {id:'steam_toad',name:'Steam Toad',art:'🐸',maxHp:165,atk:76,turns:3,gold:6,xp:8,cooled:0,
-     tip:'Full of hot steam. Each blue gem you clear makes its next hit 4% weaker, down to 40%.',
-     attack(damage){return damage*(1-this.cooled*.04);},
-     onClear({tally}){this.cooled=Math.min(15,this.cooled+(tally.B||0));},
+     tip:'Full of hot steam. Each blue gem you clear makes its next hit 8% weaker, down to 40%.',
+     attack(damage){return damage*(1-this.cooled*.08);},
+     onClear({tally}){this.cooled=Math.min(7.5,this.cooled+(tally.B||0));},
      onAttack(){this.cooled=0;},
-     status(){return this.cooled?`Cooled: hits ${this.cooled*4}% weaker`:'Boiling hot';}}
+     status(){return this.cooled?`Cooled: hits ${this.cooled*8}% weaker`:'Boiling hot';}}
   ],
   strong:[
     {id:'hell_hound',name:'Hell Hound',art:'🐺',type:'Berserker',maxHp:370,atk:66,turns:2,gold:18,xp:21,

@@ -1,5 +1,35 @@
 # Seeded combat study
 
+## The village and fight update, joined
+
+New village, trading and faster fights together, strengths unchanged from the section below. Median run of the first win:
+
+| Bot, heroes, seeds | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `smart`, 84, 1 to 14 | 6 | 13 | | | | | | |
+| `smart`, 30, 200 to 204 | 6 | 12 | 18.5 | 28 | 40 | 47.5 | 56 | 73 |
+| `planner`, 36, 300 to 305 | 2 | 6 | | | | | | |
+
+By hero, 84 heroes, boss 1 and 2: Warlord 3 and 11.5, Sentinel 5 and 12.5, Arcanist 9 and 23, Merchant 6.5 and 11.5, Wildcard 7.5 and 11, Templar 6 and 17.5. Six of the 84 had not beaten boss 2 after 26 runs.
+
+Two readings. The goal (boss 1 on run 5 to 6, boss 2 on run 13 to 14) is set for `smart`. The `planner`, which plays every move out first, is about twice as fast, and was so before this update too (2 and 7). It beats boss 2 with the Arcanist on run 6.5 and with the Templar on run 7, so the slow numbers of `smart` with these two come mostly from the bot.
+
+The Merchant before its changes: boss 1 and 2 on runs 3 and 7 (`smart`, 24 heroes) and 2.5 and 5 (`planner`, 6 heroes). No single change was enough. What helped most, on top of others, was fewer waits for the enemy, then the price of bought cards and Side Deal.
+
+## Faster fights and more cards
+
+Enemies attack twice as often for half the damage, a card is drawn every enemy turn, and 4 gems of the hero's color draw one more. Bots now draw 50 to 100% more cards per turn. Median run of the first win over each boss, `smart` bots:
+
+| Heroes, seeds | Strengths | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 24, 200 to 203 | before the change | 6 | 12 | 20 | 27 | 34 | 41 | 49 | 63 |
+| 48, 1 to 8 | new, World 7 at 3.6 | 6 | 13 | 19 | 26 | 35 | 43 | 55 | 69 |
+| 30, 9 to 13 | new | 4 | 11 | 18 | 25 | 34 | 49 | 56 | 65 |
+
+The new strengths are 2.45, 3.5, 4.6, 5.1, 4.2, 3.9, 3.4 and 2.9. With the old ones the first three bosses fell on runs 3, 8 and 11. First runs with a new save end on the same rows as before (72 heroes). Daily runs with the same upgrade levels are won 50% of the time (288 runs).
+
+Before the update was joined the Merchant beat boss 2 around run 8, before the change around run 12. It draws the most cards, because yellow gems are more common for it and gold pays for missing mana. Dearer cards, dearer mana and weaker yellow hits did not change that much. The Arcanist and the Templar are still the slowest.
+
 ## The big village update, joined
 
 Whole campaigns with the bigger village, homes, big gems and made cards together. Median run of the first win:
@@ -11,7 +41,7 @@ Whole campaigns with the bigger village, homes, big gems and made cards together
 | `smart`, 48, 100 to 107 | now | 6 | 13 | | | | | | |
 | `largest`, 36, 100 to 105 | now | 8 | 14 | | | | | | |
 
-"Now" is 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2 and 1.8. The goal is boss 1 on run 5 to 6 and boss 2 on run 13 to 14. The pace of the later bosses is our own choice. The bots still take much longer with the Arcanist and the Templar (boss 2 on run 15 to 23) than with the Warlord (9 to 11).
+"Now" (before the faster fights) was 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2 and 1.8. The goal is boss 1 on run 5 to 6 and boss 2 on run 13 to 14. The pace of the later bosses is our own choice. The bots still take much longer with the Arcanist and the Templar (boss 2 on run 15 to 23) than with the Warlord (9 to 11).
 
 Village only, 20 villages, 40 runs, a home for one hero included, shards per run: 71 at run 16, 88 at run 20, 249 at run 30 and 549 at run 40. A hero's own upgrade costs 120 for the first level, 1,200 for the tenth and 2,400 for the twentieth.
 

@@ -9,6 +9,9 @@
 .painted[data-sheet=powers]{--sheet:url(fight/powers.webp)}
 .painted[data-sheet=upgrades]{--sheet:url(village/icons-upgrades.webp)}
 .painted[data-sheet=places]{--sheet:url(village/icons-places.webp)}
+.painted[data-sheet=hero-1]{--sheet:url(village/icons-hero-1.webp)}
+.painted[data-sheet=hero-2]{--sheet:url(village/icons-hero-2.webp)}
+:is(.card-art,.ri,.sk-icon,.build-card>span,.kit-tile,.stop-badge,.stop-art) .painted{display:block;margin:auto;width:1.4em;height:1.4em;filter:drop-shadow(0 2px 2px #000b)}
 
 /* ── Frames ── The corners keep their shape and the sides repeat. */
 #screen-game{--rim:16px}

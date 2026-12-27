@@ -36,6 +36,13 @@ addWorld(2,{
 
 An enemy needs `id`, `name`, `art` (an emoji), `maxHp`, `atk`, `turns` (enemy turns between attacks), `gold`, `xp` and a short `tip` for the player. `type` is the small label under the name. Health and attack grow with the world and row, so compare with World 1 and keep to its range: normal 80 to 240 health and 40 to 70 attack, stronger 250 to 500 and 60 to 88, bosses 320 to 355 and 41 to 45. Ids must be unique across all worlds. `loot:'idol'` names a favorite item from `bag.js`, and `card:'some_card'` a rare card for a stronger enemy.
 
+`turns` and `atk` keep the old, slower scale, so enemies stay easy to compare. `PACE` in `src/state.js` is 2: in a fight an enemy attacks twice as often as `turns` says, each time for half of `atk` (`attackPart`). An enemy with `turns:1` attacks twice in one enemy turn. Two helpers go with it:
+
+- `turnsToAttack()` is how many enemy turns are left. Do not read `enemy.timer` for that, it counts in half steps.
+- `secondHit(this)` in `onHit` or `onAttack` is true every second time. Use it for a trick that cannot be halved, such as losing a move or a card. Halve numbers instead where you can.
+
+Tricks on their own clock (`onTurn` with `turnsAlive`) are not sped up.
+
 Traits that already work: `shield`, `petrify`, `berserk`, `poisonPlayer`, `manaDrain`, `mageShield`, `colossus` (heals), `regrow`, `feedsOn`, `hardBones`, `steals`, `drinks` and `bolder`. Search for an example in the other world files.
 
 `cards` uses the same shape as `cards.js`. Give a card `from:'<enemy id>'` to keep it out of normal rewards. `icons` maps an id to a game-icons.net name. A new name also has to be collected with `tools/icons.cjs`. Do not commit `src/icons.js` on a world branch, because every branch would change it. List the names in your hand-off instead, and until then the emoji is shown.

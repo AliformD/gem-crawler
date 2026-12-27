@@ -40,6 +40,7 @@ async function doSwap(r1,c1,r2,c2){
   }
   movesLeft--;
   startAction();
+  newColorDraw();
   count('moves');
   lastClear={};
   if(_orig1==='K'||_orig2==='K')useBombMove();

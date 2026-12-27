@@ -22,10 +22,10 @@ function gemTable(){
   return `<div class="gem-table"><div class="gem-tabs">${tabs}</div><div class="gem-owned">${owned}</div>
     ${gemSizes(gemColor).filter(key=>GEMS[key].size>1).map(combineHtml).join('')}</div>`;
 }
-function gemOrders(worker){
+function gemOrders(key){
   const level=buildingLevel('prospector');
   const fits=order=>gemColor==='rainbow'?order.cost?.().rainbow:(order.color||order.for)===gemColor||order.card&&Object.keys(order.cost()).some(key=>GEMS[key]?.color===gemColor);
-  return Object.keys(ORDERS).filter(id=>ORDERS[id].at==='prospector'&&(ORDERS[id].level||1)<=level&&fits(ORDERS[id])).map(id=>orderHtml(id,worker)).join('');
+  return Object.keys(ORDERS).filter(id=>ORDERS[id].at==='prospector'&&(ORDERS[id].level||1)<=level&&fits(ORDERS[id])).map(id=>orderHtml(id,key)).join('');
 }
 
 campBox.addEventListener('click',event=>{

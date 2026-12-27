@@ -14,7 +14,7 @@ function expedition(){
   const context=vm.createContext({...require('./no-homes.cjs'),ART:{},
     document:{body:element(),querySelector:()=>null,getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
-    addLog:noop,allAchievements:()=>[],campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',heroKit:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
+    addLog:noop,allAchievements:()=>[],campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',heroKit:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,
     shuffle:items=>items.slice(),structuredClone,floatTxt:noop,clearGemBoosts:noop,setTimeout:noop
   });
   const run=code=>vm.runInContext(code,context);
@@ -222,14 +222,21 @@ test('a run saved on the map comes back the same after a reload',()=>{
   assert.equal(run('gcMeta.shards'),0,'shards of the unfinished fight are earned again, not twice');
 });
 
-test('a group of 4 draws one card, once between enemy attacks',()=>{
+test('a move, card or power that clears 4 gems of the hero color draws one card',()=>{
   const {run}=expedition();
   run(`enemy={isBoss:false};startCareerTurn=()=>{};renderHand=()=>{};startFightCards();deck=randomCards(8);drawPile=deck.slice()`);
   assert.equal(run('hand.length'),2);
-  run('drawAfterGroup();drawAfterGroup()');
+  run('drawForColor(3)');
+  assert.equal(run('hand.length'),2);
+  run('drawForColor(3);drawForColor(5)');     // what falls afterwards counts along, once
   assert.equal(run('hand.length'),3);
-  run('groupDrawUsed=false;drawAfterGroup()');
+  run('newColorDraw();drawForColor(4)');
   assert.equal(run('hand.length'),4);
-  run('startFightCards()');
-  assert.equal(run('groupDrawUsed'),false);
+  const own=(hero,tally,groups='[]')=>run(`classData=CLASSES.${hero};ownGems(${tally},${groups})`);
+  assert.equal(own('warlord','{R:4,G:9}'),4);
+  assert.equal(own('arcanist','{R:4}'),0);
+  run("board=[['W','R','R','R'],['G','G','G','R']]");
+  assert.equal(own('wildcard','{R:4}','[{cells:[[0,0],[0,1],[0,2],[0,3]]}]'),4);
+  assert.equal(own('wildcard','{R:3}','[{cells:[[0,0],[0,1],[0,2]]}]'),0);
+  assert.equal(own('wildcard','{R:4}','[{cells:[[0,1],[0,2],[0,3],[1,3]]}]'),0);
 });

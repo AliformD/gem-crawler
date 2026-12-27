@@ -23,6 +23,9 @@
   flex:1;min-height:0;display:grid;place-items:center;line-height:1;
   background:radial-gradient(circle,#05060fb0,#05060f30 72%),var(--card-scenes) var(--scene-at) 50%/600% 100%;
 }
+/* A painted icon takes the room there is and never makes the card taller. */
+:is(.hand-card,.deck-card) .card-art:has(.painted){position:relative;min-height:1em}
+:is(.hand-card,.deck-card) .card-art .painted{position:absolute;inset:0;height:min(100%,1.45em);width:auto;aspect-ratio:1}
 :is(.hand-card,.deck-card) .card-art .art{filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 7px color-mix(in srgb,var(--kind) 70%,transparent))}
 /* The name sits on a strip that is a little wider than the picture. */
 :is(.hand-card,.deck-card) .card-name{

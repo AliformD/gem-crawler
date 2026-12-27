@@ -5,8 +5,9 @@
     python tools/village_new_sheets.py guide out.png           # the clearing to attach for the grounds
     python tools/village_new_sheets.py cut homes-1 sheet.png   # cuts a painted sheet into the game
 
-Pictures to attach: the painted buildings for homes and buildings, styles/enemies.webp for the icons,
-the painted lands and the guide for the grounds. Buildings need no shape sheet: cutting finds each
+Pictures to attach: the painted buildings for homes, buildings and towns, styles/enemies.webp for the icons
+(the finished upgrades sheet for hero-1 and hero-2), the painted lands and the guide for the grounds.
+Buildings need no shape sheet: cutting finds each
 thing in its cell. Needs pillow, numpy and opencv-python-headless.
 """
 import sys
@@ -156,6 +157,61 @@ UPGRADES = {
     'vault': 'a heavy round iron vault door with a wheel in the middle',
 }
 
+# The home talents (src/hero-homes.js) and the cards from the homes and the Card Workshop.
+# Polishing Cloth can use the picture of the upgrade `polish`.
+HERO_1 = {
+    'wl_ready': 'the face of an angry war chief with red war paint, shouting',
+    'wl_thirst': 'one huge, shining drop of red blood',
+    'wl_scars': 'a cracked leather shoulder with three long, pale old scars across it',
+    'wl_finish': 'a heavy executioner axe with a wide red edge, blade down',
+    'wl_grit': 'a clenched set of strong teeth biting on a leather strap',
+    'bs_wall': 'a short, thick castle wall with green vines growing through the stones',
+    'bs_quarry': 'a grey boulder bursting apart, with green light in the cracks',
+    'bs_roots': 'a small tree stump with very long, thick, twisted roots below it',
+    'bs_titan': 'the head of a giant made of mossy stone, with glowing green eyes',
+    'bs_spikes': 'a round green iron shield covered in long sharp spikes',
+    'st_dawn': 'one bright golden star rising over a thin violet cloud',
+    'st_free': 'four small stars in a diamond shape: three dark violet ones and one shining gold one',
+    'st_sight': 'one big open eye with a violet iris and a golden rim',
+    'st_fire': 'a comet of purple fire falling down with a long tail',
+    'st_warp': 'an old brass hourglass with glowing violet sand',
+    'titan_slam': 'a giant stone fist smashing straight down into cracked ground',
+    'great_heart': 'two green glass hearts, a big one with a small one in front, with golden rims',
+    'shield_crush': 'a green shield breaking into big sharp pieces',
+    'blood_feast': 'a golden cup, full to the edge with dark red blood that spills over',
+    'mind_burst': 'a human brain with violet lightning shooting out of it',
+    'harvest_feast': 'a black iron pot of hot vegetable stew with a wooden spoon',
+    'field_surgery': 'a curved steel needle with red thread and a roll of white bandage',
+    'sparring': 'one old red leather boxing glove',
+    'trade_route': 'a wooden hand cart loaded with colorful cloth and barrels',
+}
+HERO_2 = {
+    'th_purse': 'a fat leather purse, tied at the top, with gold coins falling out',
+    'th_rebate': 'a blank paper price tag on a string, cut in half by scissors',
+    'th_interest': 'three stacks of gold coins growing like stairs, from low to high',
+    'th_blade': 'a straight sword made completely of shining gold',
+    'th_guard': 'a steel guard helmet with a yellow feather in front of two crossed spears',
+    'hc_ace': 'a colorful sleeve with one playing card sliding out. The card shows only one big star, no letters and no numbers',
+    'hc_hand': 'a hand holding five playing cards spread like a fan. The cards show only plain colored diamonds, no letters and no numbers',
+    'hc_warm': 'three small flames in a row, orange, green and blue, each bigger than the last',
+    'hc_fury': 'a wild tornado in all colors of the rainbow',
+    'hc_net': 'a round rope net, stretched on a ring, catching a falling red juggling ball',
+    'ch_prayer': 'two hands folded in prayer with soft golden light behind them',
+    'ch_fire': 'a white and gold flame burning in a silver bowl',
+    'ch_armor': 'a polished silver chest plate with a big blue gem in the middle',
+    'ch_avenge': 'a silver sword with two white wings on its handle and blue sparks',
+    'ch_angel': 'two big spread white angel wings under a golden ring of light',
+    'wild_harvest': 'a farm scythe with a long curved blade that shines in all colors of the rainbow',
+    'holy_burst': 'an exploding ball of white light with thick golden rays',
+    'call_to_arms': 'a big curved war horn with golden bands and a red cord',
+    'rune_blade': 'a wide dark steel sword with glowing cyan runes along the blade',
+    'gem_cutter': 'a small steel chisel splitting a blue gem in two clean halves',
+    'second_draft': 'a white feather pen writing a curved line on a torn page',
+    'collectors_pride': 'a golden trophy cup with two handles and a violet gem on the front',
+    'masterwork': 'a perfect silver dagger with a golden handle, lying on a red velvet cushion',
+    'war_council': 'a round wooden table with a map and three small flags stuck in it',
+}
+
 # name: (title, what it is, things, columns, rows, shape of the image)
 SCENES = {
     'homes-1': ('Homes: Warlord, Sentinel, Arcanist', '9 homes for three heroes', homes('home_warlord', 'home_sentinel', 'home_arcanist'), 3, 3, 'square, 1:1'),
@@ -197,7 +253,12 @@ ICONS = {
     'gems': ('Gems and goods', '24 gem and treasure icons', GEMS, GEMS_RULES),
     'upgrades': ('Upgrades and card making', '24 icons of powers and tools', UPGRADES, ICON_RULES),
     'places': ('Wild places', '24 icons of wild places', PLACES, ICON_RULES),
+    'hero-1': ('Warlord, Sentinel and Arcanist', '24 icons of hero powers and cards', HERO_1, ICON_RULES),
+    'hero-2': ('Merchant, Wildcard and Templar', '24 icons of hero powers and cards', HERO_2, ICON_RULES),
 }
+# These sheets go along with the finished `upgrades` sheet instead of the monsters.
+LIKE_ICONS = 'hero-1', 'hero-2'
+FINISHED = """I attached 24 finished icons of my game. They show HOW to paint. The new icons will stand right beside them, so they must look like the same artist painted them on the same day. Do not put any of these 24 things in the new image again."""
 
 # id: (title, what the ground looks like, what grows or stands along the edge)
 GROUNDS = {
@@ -210,6 +271,57 @@ GROUNDS = {
     'peaks': ('Wilds: High Peaks', 'a cold, high mountain field: grey rock and frozen brown grass with thin patches of snow', 'sharp grey rocks, snow banks and small snowy pines'),
     'lost': ('Wilds: Lost Kingdom', 'the dark floor of a lost kingdom: cracked black green paving, dead grass and roots, with a few thin cracks that glow faintly violet', 'dead twisted trees, broken pillars, thorn bushes and a few small violet crystals'),
 }
+
+
+# The villages to trade with (styles/trade.css). The last picture is a spare one for the trade screen.
+TOWNS = {
+    'millbrook': 'Millbrook, main color GOLD: a big windmill with four white sails in the middle, golden wheat fields all around it, two small farm houses and a little blue mill stream',
+    'stonehollow': 'Stonehollow, main color LIGHT GREY: square grey stone houses on the steps of a deep quarry, with one tall wooden crane that lifts a stone block',
+    'fernwick': 'Fernwick, main color DARK GREEN: three brown log cabins between very tall, dark fir trees, with animal hides drying on wooden frames',
+    'saltmere': 'Saltmere, main color BRIGHT BLUE: wooden fishing huts on stilts over blue sea, a pier, two small boats and hanging nets',
+    'emberfall': 'Emberfall, main color GLOWING ORANGE: black stone forges with tall glowing chimneys, below a dark volcano with orange lava running down',
+    'caravan': 'No village here: two covered trade wagons with white cloth roofs on a road over green hills, loaded with barrels, cloth and crates',
+}
+
+
+def towns_prompt():
+    return f"""Create one new image: a sheet of 6 small square paintings for my dark fantasy gem game. Five show a neighbor village that the player trades with, and the last one shows a trade caravan.
+
+I attached the finished buildings of my own village. They show HOW to paint. The new pictures must look like the same artist painted them on the same day. Do not copy or repeat any of these buildings.
+
+Match the attached picture:
+{PAINT}
+- The same camera: we look down at an angle, from a small height.
+- Rich, deep colors and warm yellow light in the windows.
+- Warm main light from the upper left.
+
+These pictures are shown very small in the game, about as big as a fingernail, so this matters most:
+- Each picture is a whole tiny village with its land around it, but it has only one big, bold main thing that you see at a glance.
+- Each picture has its own strong main color, as said in the list. Somebody who sees only blurry dots of color must still tell the six apart.
+- Few, big shapes. No tiny details.
+- Bright enough to stand out on a dark brown button.
+
+Layout:
+- One landscape, 3:2 image, as large and sharp as you can make it.
+- An even grid of 3 columns and 2 rows, 6 square pictures of exactly the same size.
+- Fill the grid from left to right, top to bottom, in the order of the list.
+- Every picture is painted all the way to the edges of its square: land, water or sky in every corner, no empty background.
+- Keep the main thing in the middle of its square.
+- One thin, straight, plain black line between the pictures. No other frames and no round corners.
+- No people, no animals, no text, no names, no letters, no numbers.
+
+What is in each square, from left to right, top to bottom:
+{numbered(TOWNS.values())}
+"""
+
+
+def cut_towns(file):
+    """Six squares. A small edge goes away with the black lines."""
+    from PIL import Image
+    sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
+    for number, town in enumerate(TOWNS):
+        x, y = number % 3 * 512, number // 3 * 512
+        sheet.resize((256, 256), Image.LANCZOS, (x + 16, y + 16, x + 496, y + 496)).save(ART / f'town-{town}.webp', quality=86, method=6)
 
 
 def scene_prompt(name):
@@ -316,8 +428,11 @@ def cut_scenes(name, file):
 def icon_prompt(name):
     _, what, things, rules = ICONS[name]
     listed = numbered(text[0].upper() + text[1:] + '.' for text in things.values())
-    return (START.format(what=what, pictures=ONE) + f'\n{LOOK}\n\n{rules}\n\n{ICON_LAYOUT}\n\n'
-            f'What is in each cell, from left to right, top to bottom:\n{listed}\n')
+    words = (START.format(what=what, pictures=FINISHED if name in LIKE_ICONS else ONE) + f'\n{LOOK}\n\n{rules}\n\n{ICON_LAYOUT}\n\n'
+             f'What is in each cell, from left to right, top to bottom:\n{listed}\n')
+    if name in LIKE_ICONS:
+        words = words.replace('like the monster portraits', 'like the attached icons').replace('like the monster picture', 'like in the attached picture')
+    return words
 
 
 def ground_prompt(name):
@@ -348,11 +463,46 @@ The game puts many bright pictures on the open ground, so this matters most:
 
 
 def prompt(name):
+    if name == 'towns':
+        return towns_prompt()
     return (scene_prompt if name in SCENES else icon_prompt if name in ICONS else ground_prompt)(name)
 
 
 # Dark cloth and dark rock would get holes, so only these icons lose their dark halo.
 GLOWING = 'rainbow', 'shards', 'mana_well', 'spellpower', 'zeal', 'polish', 'shrine'
+# These shine so strongly that their light itself becomes see-through.
+SHINING = ('st_dawn', 'st_free', 'st_fire', 'mind_burst', 'th_blade', 'hc_warm', 'hc_fury', 'ch_prayer', 'ch_fire',
+           'ch_avenge', 'ch_angel', 'holy_burst', 'rune_blade', 'harvest_feast')
+# Dark insides that are paint and not a gap to look through.
+FILLED = 'wl_ready', 'wl_scars', 'wl_grit', 'bs_titan', 'st_sight', 'sparring', 'hc_ace', 'ch_armor', 'harvest_feast'
+
+
+def as_light(sheet):
+    """The darker the paint, the more see-through. Only the solid parts stay as they are."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    rgb = np.asarray(sheet).astype(np.float32)
+    plain = np.median(rgb[:12].reshape(-1, 3), 0)
+    light = np.clip(rgb - plain, 0, None).max(-1)
+    grey = (rgb.min(-1) > 38).astype(np.uint8)   # stone, steel and feathers, never a pure color
+    solid = cv2.GaussianBlur(cv2.morphologyEx(grey, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1.2)
+    alpha = np.maximum(np.clip((light - 6) / 110, 0, 1), solid * (light > 6))
+    color = (rgb - (1 - alpha[..., None]) * plain) / np.maximum(alpha, .05)[..., None]
+    return Image.fromarray(np.dstack([color.clip(0, 255), alpha * 255]).astype(np.uint8))
+
+
+def filled(cell, painted):
+    """Closes the holes of one icon with the paint that was there."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    cut = np.asarray(cell).copy()
+    solid = cv2.morphologyEx(np.pad((cut[..., 3] > 60).astype(np.uint8), 16), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    _, spots = cv2.connectedComponents(1 - solid, connectivity=4)
+    hole = (spots != spots[0, 0])[16:-16, 16:-16] & (cut[..., 3] < 250)
+    cut[hole] = np.dstack([np.asarray(painted), np.full(cut.shape[:2], 255, np.uint8)])[hole]
+    return Image.fromarray(cut)
 
 
 def cut_icons(name, file):
@@ -360,12 +510,14 @@ def cut_icons(name, file):
     from PIL import Image, ImageDraw
     ids = list(ICONS[name][2])
     sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
-    whole, soft = Image.fromarray(without_background(sheet)), see_through(sheet)
+    whole, soft, light = Image.fromarray(without_background(sheet)), see_through(sheet), as_light(sheet)
     faces = {}
     for number, face in enumerate(ids):
         x, y = number % 6 * 256, number // 6 * 256
-        cut = soft if face in GLOWING or face in COLORS else whole
+        cut = light if face in SHINING else soft if face in GLOWING or face in COLORS else whole
         cell = cut.crop((x, y, x + 256, y + 256))
+        if face in FILLED:
+            cell = filled(cell, sheet.crop((x, y, x + 256, y + 256)))
         if face == 'rainbow_cave':   # the dark inside of the cave is not a hole
             ImageDraw.Draw(cell).ellipse((90, 92, 168, 178), fill=(2, 4, 14, 255))
             cell.alpha_composite(cut.crop((x, y, x + 256, y + 256)))
@@ -423,7 +575,7 @@ def guide(file):
 
 
 if __name__ == '__main__':
-    everything = {**SCENES, **ICONS, **GROUNDS}
+    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), **GROUNDS}
     task, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ('', [])
     if task == 'list':
         print('\n'.join(f'{name}: {sheet[0]}' for name, sheet in everything.items()))
@@ -431,6 +583,8 @@ if __name__ == '__main__':
         print(prompt(rest[0]))
     elif task == 'guide' and len(rest) == 1:
         guide(rest[0])
+    elif task == 'cut' and len(rest) == 2 and rest[0] == 'towns':
+        cut_towns(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] in everything:
         (cut_scenes if rest[0] in SCENES else cut_icons if rest[0] in ICONS else cut_ground)(*rest)
     else:

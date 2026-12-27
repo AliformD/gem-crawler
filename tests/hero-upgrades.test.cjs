@@ -48,7 +48,7 @@ test("a hero can't buy another hero's upgrade",()=>{
 });
 
 const set=(run,upg)=>run(`gcMeta.upg=${JSON.stringify(upg)};applyBoosts()`);
-const quietHit=run=>run('enemy.atk=100;enemy.timer=1;enemy.eShield=0;hand=[];drawPile=[];player.maxHp=1000;player.hp=900;enemyTurn()');
+const quietHit=run=>run('enemy.atk=200;enemy.turns=enemy.timer=2;enemy.eShield=0;hand=[];drawPile=[];player.maxHp=1000;player.hp=900;enemyTurn()');
 
 test('Vampirism heals for each red gem and Iron Hide lowers all damage',async()=>{
   const run=game();
@@ -160,6 +160,8 @@ test('War Lodge talents',async()=>{
   await quietHit(run);
   assert.equal(run('player.hp'),900-49);
   await quietHit(run);
+  assert.equal(run('player.hp'),900-49);
+  await quietHit(run);
   assert.equal(run('player.hp'),900-98);
   const damage=async setup=>{run(`enemy.maxHp=99999;enemy.hp=${setup};frenzyCount=0;frenzyReady=false`);const old=run('enemy.hp');await run("clear('R')");return old-run('enemy.hp');};
   assert.equal(await damage(20000),await damage(99999)*1.5);
@@ -177,7 +179,7 @@ test('Bastion talents',async()=>{
   assert.equal(run('pShield'),36);
   run('enemy.hp=enemy.maxHp;pShield=30');
   await quietHit(run);
-  assert.equal(run('totals().damage'),10+30);   // the spikes, then the shield itself
+  assert.equal(run('totals().damage'),5+30);   // the spikes, then the shield itself
   run("pickHomeTalent('bs_titan');pickHomeTalent('bs_quarry');player.maxHp=260");
   assert.equal(run('titanDamage()'),5);
   run('combo=0;enemy.hp=enemy.maxHp;stonesBroken([[11,0]])');
@@ -194,7 +196,7 @@ test('Star Tower talents',async()=>{
   await run('playCard(hand[0])');
   assert.equal(run('totals().damage'),15+10);
   run("pickHomeTalent('st_warp');enemy.delayed=false;enemy.timer=2;player.maxHp=100;player.hp=30;warpTime();enemy.delayed=false;warpTime()");
-  assert.equal(run('enemy.timer'),3);
+  assert.equal(run('enemy.timer'),4);
   run("pickHomeTalent('st_sight');hand=[];drawPile=[newCard('mend')];applyPurpleGems({P:5},1)");
   assert.equal(run('hand.length'),1);
 });
@@ -230,7 +232,7 @@ test('Chapel of Light talents',async()=>{
   assert.equal(run('totals().damage'),12);
   await quietHit(run);
   run('enemy.hp=enemy.maxHp;applyBlueGems({B:4},1);applyBlueGems({B:4},1)');
-  assert.equal(run('totals().damage'),66);
+  assert.equal(run('totals().damage'),55);
   run("pickHomeTalent('ch_armor');pShield=0;applyBlueGems({B:4},1)");
   assert.equal(run('pShield'),6);
   run("pickHomeTalent('ch_angel');player.maxHp=200;player.hp=0;schedulePlayerDeath()");

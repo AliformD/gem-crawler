@@ -15,7 +15,7 @@ document.hasFocus=()=>true;
 let seed=4321;
 Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
 """
-BUTTONS = dict(a=0, b=1, x=2, y=3, lb=4, rb=5, lt=6, rt=7, view=8, start=9, r3=11, up=12, down=13, left=14, right=15)
+BUTTONS = dict(a=0, b=1, x=2, y=3, lb=4, rb=5, lt=6, rt=7, view=8, start=9, l3=10, r3=11, up=12, down=13, left=14, right=15)
 FRAMES = "n=>new Promise(done=>{const next=()=>n--?requestAnimationFrame(next):done();next();})"
 # No lines anywhere. Moving the red gem at 5,5 down one row completes four in a row.
 BOARD = """() => {
@@ -114,7 +114,7 @@ def check(browser, width, height, shots):
     # Every shortcut opens its screen, the next one replaces it and a second press closes it.
     def is_open(name):
         return page.evaluate("()=>openBoxes().map(box=>box.id).join()") == name
-    for button, box in [('x', 'camp-menu'), ('lt', 'meta-overlay'), ('rt', 'code-menu'), ('view', 'game-menu')]:
+    for button, box in [('lt', 'meta-overlay'), ('rt', 'code-menu'), ('x', 'camp-menu'), ('view', 'game-menu')]:
         press(button)
         assert is_open(box), (button, box)
         settle()
@@ -306,11 +306,12 @@ def check(browser, width, height, shots):
     page.wait_for_selector('#screen-map.active')
     settle()
 
-    # Village: a place, a worker, Send.
+    # Village: a place, a worker, Send. The triggers and sticks change the page.
     go_to('#map-camp')
     press('a')
     settle()
-    go_to('#camp-spots .spot.good')
+    assert page.evaluate("campView==='wilds'")
+    go_to('#camp-spots .spot[data-post]')
     shot('village')
     press('a')
     assert here('#camp-info .go:enabled')
@@ -319,9 +320,23 @@ def check(browser, width, height, shots):
     assert page.evaluate("campPart('info').hidden&&campBox.open") and here('.spot')
     press('a', 'a')
     assert page.evaluate('camp().workers.some(worker=>postOf(worker.id))')
-    press('rb')
+    press('lt')
+    assert page.evaluate("campView==='people'") and here('.person')
+    shot('workers')
+    press('lt', 'rt')
     assert page.evaluate("campView==='village'")
     go_to('.lot-label')
+    press('l3')
+    assert page.evaluate("document.getElementById('store-menu').open")
+    settle()
+    press('l3')
+    assert page.evaluate("!document.getElementById('store-menu').open&&campBox.open")
+    settle()
+    page.evaluate("camp().built.hall=5;renderCamp()")
+    press('rb')
+    assert page.evaluate('campArea.village===DISTRICTS[1].id')
+    press('lb')
+    assert page.evaluate('campArea.village===DISTRICTS[0].id')
     press('b')
     settle()
     assert page.evaluate('!campBox.open')

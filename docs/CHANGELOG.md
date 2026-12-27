@@ -1,3 +1,47 @@
+# The village and fight update, joined
+
+- The new village screen and rules, trading, the painted market stall and the faster fights work together in one build.
+- The Merchant got too strong with the faster fights: enemies hardly ever got to act, and gold paid for every extra card. An enemy now waits for the Merchant once every 4 attacks, not 2. Missing mana costs 3 gold each, not 2. The first bought card of a fight costs 10 gold, not 6, and each one after it 6 more, not 3. Side Deal costs 8 mana and 6 gold and heals 10, 22, 40 or 66. Golden Streak adds at most 4, 6, 10 or 15.
+- A young village with one region fills the whole board, and the Market shows its trade button first.
+- The test village now trades, and the `planner` test bot works again in campaigns. New numbers are in `docs/simulation.md` and `docs/village.md`.
+
+# Painted market stall and hero icons
+
+- The trade screen has its own painted market: a trader for each neighbor, crates of goods, brass scales, hanging signs and a market square at dusk. Crates run empty with the stock.
+- All 30 home talents and the cards from hero homes and the Card Workshop have painted icons. `itemArt()` now shows the painted icon wherever there is one, so lasting cards have theirs in the hand too.
+- `tools/trade_sheets.py` holds the words for the pictures and cuts them. The villages and the icons are in `tools/village_new_sheets.py`.
+
+# One big village screen
+
+- The village fills the whole window and has three pages: Village, Wilds and Workers. All regions stand under each other, side by side on wide screens. The area buttons and the keys 1 to 9 jump to one.
+- Every spot shows its pay, rarity, time left, room for workers and needed skill. Press it for XP, danger and what 1, 2 or 3 workers would bring. The row of goods shows only the spots that pay one of them.
+- Workers have a colored border: green free, yellow low energy, red tired, brown working, blue resting. The Workers page shows level, XP, skills and energy, and can sort and filter.
+- The inn shows its beds. A press on a free bed sends the most tired free worker, a press on a guest wakes them up.
+- Keys: W Village or Wilds, C Workers, S Storage, V leave. The controller has a button for each, and all of them can be changed.
+- `src/village-card.js` draws the card of the picked spot or building, `src/village-crew.js` the workers. `src/village-board.js` holds the page, clicks and dragging.
+
+# Trade with neighboring villages
+
+- The Market opens trade with Millbrook. Stonehollow, Fernwick, Saltmere and Emberfall follow at Great Hall 3, 5, 7 and 9.
+- Every neighbor has its own stock of goods and small gems. What they have plenty of is cheap, what they lack is dear, and every piece traded moves the price. Stocks drift, and now and then a village has far too much or too little of something for 6 to 10 steps.
+- The screen is a market stall: the trader and their crates above, your cart below, the deal on the scales between. A tap on a crate lays 1, 10 or 50 on the scales.
+- One deal can hold any mix of goods to give and to get. Gold fills the gap.
+- Buying costs about 1.25 times what a good is worth and selling brings about three quarters. Bargains come and go. Trading the same goods back always loses.
+- `node tools/trade-check.cjs` measures the prices. A perfect trader without workers earns about 4 gold per step with all five neighbors open, less than one worker. Stocks grow with the Great Hall as fast as building prices do.
+
+# Fair village work
+
+- Every place pays by one rule: a fair wage for each worker and row. More hands bring more each, rare places pay better, and only rare places give two goods. The Great Hunt is now rare. See `docs/village.md`.
+- Places wait 12 to 20 rows and stay between runs. Their number follows the size of the crew. Gold clears one that is not wanted.
+- Every region is good for something. The Homelands are the safest and best for food.
+- Jobs cost food for each worker, except gathering food. The Hearth Inn has open beds, 3 at first and 2 more per level up to 11, and guests eat nothing. Work inside a building goes on while it is improved.
+- Workers can stay at a farm, yard or pasture and add to what it makes.
+- Levels go to 10, take many more jobs and add 10% each. The wilds teach much more than the village. Skills need levels: one more at levels 3, 5 and 7. The Training Yard can make a worker forget one.
+- The Great Hall goes to level 10, with 5 more workers each time. Bigger halls allow a second or third farm, and a second Lumber Yard, Stonecutter, Pasture and Hearth Inn. A worker at the hall can look for a new one.
+- Plots, later building levels, gear and cards cost gold.
+- A small village only meets regular enemies. An enemy in the wilds can leave the blueprint of its own card.
+- Old villages open: the hall moves up so that no land closes, and groups on the road come home.
+
 # Painted art for the bigger village
 
 - Every new building and all six hero homes have their own painted pictures, three sizes for most. The Farm, the Jeweler, the Great Hall and the Smithy got a bigger look.
@@ -20,6 +64,17 @@
 - Every world is tougher, because the new upgrades, the village and made cards had brought the bosses 2 to 5 runs too early. Strengths went from 1.6, 1.75, 1.95, 1.95, 1.5, 1.34, 1.19, 0.93 to 1.75, 2.4, 2.95, 3.2, 2.6, 2.4, 2.2, 1.8. Test heroes now beat boss 1 around run 6 and boss 2 around run 13.
 - The daily run lends more upgrade levels to match: 5, 10, 14, 22, 25, 35, 38 and 43 by world.
 - Blood Price has a shorter text, and card texts are a little smaller on the narrowest phones, so every card keeps its shape.
+
+# Faster fights and more cards
+
+- Enemies attack about twice as often, each time for half the damage. "×2" beside the damage means two attacks in the next enemy turn.
+- Tricks that come with an attack are halved too, or come with every second attack. Shields against hits, thorns, delays and curses count the new attacks, so they are worth about the same as before.
+- You draw a card every enemy turn, also when the attack misses, is blocked or is delayed.
+- Clearing 4 gems of the hero's own color draws a card, once for each move, card or power. For the Wildcard that is a group of 4 or more with a wild gem in it.
+- The used pile is shuffled into the deck the moment the deck is empty. Before, the shuffle could take the place of a draw. Cards in hand stay out. When nearly all cards are in hand, the shuffle waits for 3 used cards.
+- Eight new cards for any hero: Red Rally, Green Gift, Blue Insight, Golden Deal, Violet Vision, White Flurry, Chain Reaction and Big Haul. They draw 2 to 4 cards after the right move.
+- Purple gems deal 6.5 damage for the Arcanist, up from 5.5, and 9 with Mana Burn.
+- Every world is tougher, because the extra cards made heroes stronger. See [the simulation notes](simulation.md).
 
 # Saves that move between devices
 

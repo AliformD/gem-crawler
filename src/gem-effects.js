@@ -13,11 +13,13 @@ function talentShield(amount){
   pShield=Math.min(maxShield,pShield+amount);
 }
 
-// Only one delay counts between two attacks, or an enemy would never get to act.
+const GOLD_ARMOR=3;   // gold for each hit it blocks
+// Only one delay counts for every few attacks, or an enemy would never get to act.
 function delayEnemy(turns=1){
   if(enemy.delayed)return false;
   enemy.delayed=turns;
-  enemy.timer+=turns;
+  enemy.restDue=delayRest();   // attacks until it can be delayed again
+  enemy.timer+=turns*PACE;
   return true;
 }
 
@@ -210,7 +212,7 @@ function applyPurpleGems(tally, dmgMult){
   if(tally.P>=5&&homeHas('st_sight'))drawCards(1);
   if(skillsTaken.has('a_flux'))talentMana(4);
   if(classKey === 'arcanist'){
-    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 8 : 5.5) * cardPower() * dmgMult);
+    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 9 : 6.5) * cardPower() * dmgMult);
     dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
   }
   player.xp += xp;
