@@ -1,3 +1,5 @@
+<!-- Finished list, up to December 27, 2026. New changes go in CHANGELOG.md in the top folder. -->
+
 # The village and fight update, joined
 
 - The new village screen and rules, trading, the painted market stall and the faster fights work together in one build.

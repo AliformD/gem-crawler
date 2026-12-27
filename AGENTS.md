@@ -21,6 +21,17 @@ Revive the existing browser-based match-3 roguelike RPG, preserving its identity
 ## Player text
 What the owner explains about how the game works is for the builder. Never turn it into on-screen text, such as "Everything here stays when a run ends" or "Free, never uses a move". Show only what a player needs to act.
 
+## Patch notes
+`CHANGELOG.md` in the top folder is what players and game launchers read. Every pull request that changes something a player can see or feel adds to it, in the same pull request.
+- One section per day, newest first: `## [2026.12.27] - 2026-12-27`. If today already has a section, add to it. The heading is the date twice, so keep that shape: tools look for `## [version] - date`.
+- Under it only these headings, in this order, and only the ones needed: `### Added` (new things), `### Changed`, `### Removed`, `### Fixed` (bugs).
+- One line per change, starting with `- `. Say what the player gets, in plain words and under 120 characters. No file names, test results or long lists of numbers.
+- Only what the player notices. Work on code, tests or tools gets no line. Details go in the pull request or the file in `docs/` for that subject.
+- Never change a day that is over, except to correct a mistake.
+- When joining branches, keep the lines of both and merge the sections of the same day.
+- Write commit titles in the same plain words, because some launchers show those instead.
+- `node --test tests/changelog.test.cjs` checks the shape. `docs/older-changes.md` is finished, don't add to it.
+
 ## Luck
 Anything random that affects a run uses `chance()` (or `gemChance()` for new gems) from `src/seed.js`, never `Math.random()`. Otherwise the same run code stops giving the same run. Looks and the village may use `Math.random()`.
 

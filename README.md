@@ -106,4 +106,4 @@ node tools/simulate.cjs
 
 Pass the path to a packed HTML file as the first argument to `browser_hud.py` or `browser_run.py` to test it with networking disabled. The tests serve the bytes from an isolated test origin and do not require a local server in that mode.
 
-The full browser checks use two seeds and accelerated animation waits to exercise both victory and defeat. The separate death test injects a lethal enemy attack. See the [release notes](docs/CHANGELOG.md), [balance study](docs/simulation.md) and [cave gallery](docs/screenshots/caves.jpg).
+The full browser checks use two seeds and accelerated animation waits to exercise both victory and defeat. The separate death test injects a lethal enemy attack. See the [patch notes](CHANGELOG.md), [balance study](docs/simulation.md) and [cave gallery](docs/screenshots/caves.jpg).
