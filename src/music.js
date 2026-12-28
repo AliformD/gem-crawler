@@ -2,28 +2,31 @@
 // ═══════════════════════════════════════════════════════
 //  MUSIC
 // ═══════════════════════════════════════════════════════
-// The scripts in the music folder fill MUSIC after the game has loaded. A song named
-// fight-1, fight-2 and so on is one of several for the same moment. A song named
-// map-3 or boss-3 belongs to World 3, and a world without its own plays map or boss.
+// Each song is a script in the music folder that adds itself to MUSIC. It is large, so
+// it is loaded when it is first needed. fight-1, fight-2 and so on are several songs for
+// the same moment. map-3 and boss-3 belong to World 3.
+const SONGS=['title','village','shop','rest',
+  'fight-1','fight-2','fight-3','hard-1','hard-2','hard-3',
+  'map-1','map-2','map-3','map-4','map-5','map-6','map-7','map-8',
+  'boss-1','boss-2','boss-3','boss-4','boss-5','boss-6','boss-7','boss-8'];
 const MUSIC={};
+let songAddress=name=>`music/${name}.js`;
 const SONG_FADE=1.2;
 let songName='',songPlaying=null,songTimer=null;
 const readySongs=new Map();   // the last few songs, ready to play
 
-const songOfWorld=kind=>MUSIC[`${kind}-${world}`]?`${kind}-${world}`:kind;
+const songOfWorld=kind=>SONGS.includes(`${kind}-${world}`)?`${kind}-${world}`:`${kind}-1`;
 // One song for the whole fight, and another one the next time.
 const fightSong={foe:null,kind:'',name:''},lastSongs={};
 function songOfFight(){
   if(enemy?.isBoss)return songOfWorld('boss');
   const strong=Object.values(WORLDS).some(place=>place.strong.some(foe=>foe.id===enemy?.id));
   const kind=strong?'hard':'fight';
-  if(!fightSong.name||fightSong.foe!==enemy||fightSong.kind!==kind){
-    const all=Object.keys(MUSIC).filter(name=>name.startsWith(kind+'-'));
-    const fresh=all.filter(name=>name!==lastSongs[kind]);
-    const choices=fresh.length?fresh:all;
-    const name=choices[Math.floor(Math.random()*choices.length)]||'';
+  if(fightSong.foe!==enemy||fightSong.kind!==kind){
+    const fresh=SONGS.filter(name=>name.startsWith(kind+'-')&&name!==lastSongs[kind]);
+    const name=fresh[Math.floor(Math.random()*fresh.length)];
     Object.assign(fightSong,{foe:enemy,kind,name});
-    if(name)lastSongs[kind]=name;
+    lastSongs[kind]=name;
   }
   return fightSong.name;
 }
@@ -38,10 +41,26 @@ function currentSong(){
   if(active('screen-game'))return songOfFight();
   return songOfWorld('map');
 }
+function loadSong(name){
+  if(MUSIC[name])return Promise.resolve();
+  return new Promise((done,fail)=>{
+    const script=document.createElement('script');
+    script.src=songAddress(name);
+    script.onload=done;
+    script.onerror=()=>fail(Error('No song '+name));
+    document.body.append(script);
+  });
+}
+async function unpackSong(name){
+  await loadSong(name);
+  const bytes=Uint8Array.from(atob(MUSIC[name].sound),letter=>letter.charCodeAt(0));
+  return soundContext.decodeAudioData(bytes.buffer);
+}
 function readSong(name){
   if(!readySongs.has(name)){
-    const bytes=Uint8Array.from(atob(MUSIC[name].sound),letter=>letter.charCodeAt(0));
-    readySongs.set(name,soundContext.decodeAudioData(bytes.buffer));
+    const song=unpackSong(name);
+    readySongs.set(name,song);
+    song.catch(()=>readySongs.delete(name));   // try again the next time it is needed
     // A minute of sound takes a lot of memory once it is unpacked.
     if(readySongs.size>3)readySongs.delete(readySongs.keys().next().value);
   }
@@ -76,7 +95,7 @@ async function playSong(name){
 function checkSong(){
   if(soundContext?.state!=='running'||!volumes.master||!volumes.music)return;
   const name=currentSong();
-  if(name!==songName&&MUSIC[name])playSong(name);
+  if(name!==songName)playSong(name);
 }
 function startMusic(){
   songTimer??=setInterval(checkSong,250);

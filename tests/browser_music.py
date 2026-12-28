@@ -9,13 +9,14 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = Path(sys.argv[1]).resolve().as_uri() if len(sys.argv) > 1 else (ROOT / 'index.html').as_uri()
 
 SCREENS = {
-    'map': "startGame('warlord')",
+    'map-1': "startGame('warlord')",
     'village': 'showCamp()',
     'fight': "document.getElementById('camp-menu').close();travelToNode(0)",
     'hard': "document.getElementById('overlay').style.display='none';enemy={...enemy,...WORLDS[1].strong[0]}",
     'boss-1': 'enemy.isBoss=true',
-    'boss': 'world=2',
+    'boss-2': 'world=2',
     'shop': 'showShopScreen()',
+    'map-8': "world=8;document.getElementById('overlay').style.display='none';document.getElementById('screen-game').classList.remove('active')",
 }
 LOUDNESS = '''() => {
   if (!window.songMeter) {
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
         page.evaluate(setup)
         page.wait_for_function("name => songName===name || songName.startsWith(name+'-') && /fight|hard/.test(name)", arg=name)
         name = page.evaluate('songName')
-        page.wait_for_function('name => songPlaying.source.buffer && Math.abs(songPlaying.source.loopEnd-MUSIC[name].loop-(MUSIC[name].intro||0)-MUSIC[name].pad)<.001', arg=name)
+        page.wait_for_function('name => songPlaying.source.buffer && MUSIC[name] && Math.abs(songPlaying.source.loopEnd-MUSIC[name].loop-(MUSIC[name].intro||0)-MUSIC[name].pad)<.001', arg=name)
         page.wait_for_timeout(1500)
         level = max(page.evaluate(LOUDNESS) for _ in range(8) if page.wait_for_timeout(200) is None)
         assert level > .005, (name, level)

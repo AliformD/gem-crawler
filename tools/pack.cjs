@@ -46,6 +46,9 @@ function iconTag(tag, before, href) {
   return before + 'data:image/png;base64,' + bytes.toString('base64') + '">';
 }
 
+// The game loads these by itself when it needs them, so index.html does not name them.
+const songFiles = () => fs.readdirSync(path.join(root, 'music')).filter(name => name.endsWith('.js'));
+
 function build(output) {
   if (process.argv.length !== 3 || !/\.html$/i.test(output)) {
     throw Error('Usage: node tools/pack.cjs <new-output.html>');
@@ -57,7 +60,8 @@ function build(output) {
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, styleTag)
     .replace(/<link rel="(?:manifest|icon)" href="[^"]+"[^>]*>\n/g, '')
     .replace(/(<link rel="(?:icon|apple-touch-icon)"[^>]* href=")([^"]+\.png)">/g, iconTag)
-    .replace(/<script src="([^"]+)"><\/script>/g, scriptTag);
+    .replace(/<script src="([^"]+)"><\/script>/g, scriptTag)
+    .replace('</body>', () => songFiles().map(name => scriptTag('', 'music/' + name)).join('\n') + '\n</body>');
   if (/<link\b(?![^>]* href="data:)|<script\b[^>]*\bsrc\s*=/i.test(html)) {
     throw Error('External resources still referenced in index.html');
   }
@@ -75,4 +79,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = {root, localFile, styleText};
+module.exports = {root, localFile, styleText, songFiles};

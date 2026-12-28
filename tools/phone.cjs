@@ -5,7 +5,7 @@
 // neither hundreds of files nor one file of 45 MB.
 const fs = require('node:fs');
 const path = require('node:path');
-const {root, localFile, styleText} = require('./pack.cjs');
+const {root, localFile, styleText, songFiles} = require('./pack.cjs');
 const PART_SIZE = 8e6;   // small enough that the loading bar keeps moving
 
 const read = (directory, name) => fs.readFileSync(path.join(directory, name), 'utf8');
@@ -38,14 +38,8 @@ function build(output) {
 
   // Every script stays a script of its own, so they run just as they do on a server.
   const scripts = names(/<script src="([^"]+)"><\/script>/g);
-  const music = scripts.filter(name => name.startsWith('music/'));
-  write('scripts.json', JSON.stringify(scripts.filter(name => !music.includes(name))
-    .map(name => fs.readFileSync(localFile(root, name), 'utf8'))));
-  const songs = music.map(name => {
-    const copy = name.replace('/', '-');
-    fs.copyFileSync(localFile(root, name), path.join(output, copy));
-    return copy;
-  });
+  write('scripts.json', JSON.stringify(scripts.map(name => fs.readFileSync(localFile(root, name), 'utf8'))));
+  for (const name of songFiles()) fs.copyFileSync(path.join(root, 'music', name), path.join(output, 'music-' + name));
 
   const inline = text => {
     if (/<\/(script|style)/i.test(text)) throw Error('Unsafe inline text');
@@ -60,7 +54,7 @@ ${[...fonts].map(url => `<link rel="stylesheet" href="${url}">`).join('\n')}
 <style>\n${inline(read(__dirname, 'phone/cover.css'))}</style>`)
     .replace('<body>', () => `<body class="loading">\n${read(__dirname, 'phone/cover.html')}`)
     .replace('</body>', () => `<script>
-const PHONE_FILES=${JSON.stringify({parts, songs})};
+const PHONE_FILES=${JSON.stringify({parts})};
 ${inline(read(__dirname, 'phone/cloud.js'))}</script>
 <script>\n${inline(read(__dirname, 'phone/start.js'))}</script>
 </body>`);

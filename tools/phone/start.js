@@ -73,6 +73,7 @@ const Cover={
   }
   for(const code of JSON.parse(texts.get('scripts.json')))run(code);
 
+  songAddress=name=>`music-${name}.js`;
   // This page may not start downloads by itself.
   const downloads=window.claude?.use('downloads');
   sendFile=async file=>{
@@ -86,11 +87,4 @@ const Cover={
 
   document.body.classList.remove('loading');
   Cover.box.hidden=true;
-  // Songs come last: the game can be played while they load.
-  for(const name of PHONE_FILES.songs){
-    const script=document.createElement('script');
-    script.src=name;
-    script.async=false;
-    document.body.append(script);
-  }
 })();
