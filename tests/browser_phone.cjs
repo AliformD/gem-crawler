@@ -112,7 +112,7 @@ const copied=async page=>{
     assert.equal(await phone.evaluate(()=>replacedSave().save.heroes.warlord.shards),125);
 
     // The songs arrive after the game.
-    await phone.waitForFunction(()=>Object.keys(MUSIC).length===7);
+    await phone.waitForFunction(()=>Object.keys(MUSIC).length===PHONE_FILES.songs.length);
     // A fight can be started and a gem picked by touch.
     await phone.evaluate(()=>resumeRun());
     await phone.locator('.map-node').nth(await phone.evaluate(()=>mapData.nodes.find(node=>node.layer===0).id)).tap();
