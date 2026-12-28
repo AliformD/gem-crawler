@@ -10,8 +10,8 @@ let peopleSort='level',peopleSkill='',campSheet=false;   // campSheet: details a
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
 const energyHtml=(worker,most=maxEnergy(worker))=>`<span class="energy" aria-label="Energy ${worker.energy} of ${most}">${Array.from({length:most},(_,i)=>`<i class="${i<worker.energy?'on':''}"></i>`).join('')}</span>`;
 const topLevel=worker=>worker.level>=WORKER_TOP;
-const xpHtml=worker=>topLevel(worker)?'<span class="xp"><i style="width:100%"></i><b>Top level</b></span>'
-  :`<span class="xp"><i style="width:${Math.min(100,worker.done/xpNeeded(worker)*100)}%"></i><b>${worker.done} / ${xpNeeded(worker)} XP</b></span>`;
+const xpHtml=worker=>topLevel(worker)?'<span class="worker-xp"><i style="width:100%"></i><b>Top level</b></span>'
+  :`<span class="worker-xp"><i style="width:${Math.min(100,worker.done/xpNeeded(worker)*100)}%"></i><b>${worker.done} / ${xpNeeded(worker)} XP</b></span>`;
 function workerState(worker){
   if(worker.hurt)return 'Hurt';
   const post=postOf(worker.id);

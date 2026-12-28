@@ -223,9 +223,9 @@
 .skills i[data-rank="2"]{color:#ffd98c}.skills i[data-rank="3"]{color:#ffb52e}
 .energy{display:flex;gap:2px;min-width:0}dd>.energy{flex:1;max-width:120px}
 .energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
-.xp{position:relative;display:block;height:17px;border-radius:9px;overflow:hidden;background:#0009;border:1px solid #6b5a9a}
-.xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a77bf0,#6d43bd)}
-.xp b{position:relative;display:block;font:700 .72rem/15px system-ui;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+.worker-xp{position:relative;display:block;height:17px;border-radius:9px;overflow:hidden;background:#0009;border:1px solid #6b5a9a}
+.worker-xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a77bf0,#6d43bd)}
+.worker-xp b{position:relative;display:block;font:700 .72rem/15px system-ui;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
 .mood{display:inline-flex;gap:6px;align-items:center;padding:1px 10px;border-radius:9px;font:700 .82rem system-ui;color:#fff3d8;border:2px solid var(--mood);background:#0008}
 #camp-crew{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px;border-radius:14px;border:1px solid #4c5680;background:#10152be6;box-shadow:0 8px 20px #0007}
 #camp-crew>h3{margin:0;font:700 1.05rem Georgia,serif;color:#ffe2a5;text-align:left}#camp-crew h3 small{color:#cdbf9f}
@@ -253,7 +253,7 @@
 .people-bar select{padding:6px 8px;border-radius:9px;font:600 .86rem system-ui;color:#fff;background:#232b52;border:1px solid #59639a}
 .people{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));align-content:start;gap:8px;padding:12px;scrollbar-width:thin;scrollbar-color:#a88a57 #0000}
 #camp-menu .person{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px 12px;padding:9px;border-radius:12px;border:2px solid var(--mood);background:linear-gradient(110deg,#262d52,#141933);text-align:left}
-.person .worker-face{width:54px;height:54px}.person .xp{grid-column:1/-1}
+.person .worker-face{width:54px;height:54px}.person .worker-xp{grid-column:1/-1}
 .person .pips,.skill-list .pips{font-size:.5rem;letter-spacing:0}
 #camp-menu .person.chosen{box-shadow:0 0 0 2px #ffe29e}
 [data-page=people] #camp-crew{overflow:auto}
@@ -264,7 +264,7 @@
 .detail h3{margin:0 0 6px;font:700 1.5rem Georgia,serif;color:#fff1d0;text-align:left}
 .detail h4{margin:4px 0 -4px;font:700 1rem Georgia,serif;color:#ffe2a5}.detail h4 small{color:#cdbf9f}
 .detail p{margin:0}.detail .now{padding:7px 11px;border-radius:9px;background:#0006;border-left:5px solid var(--mood)}
-.detail dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:0}.detail dt{font-weight:700}.detail dd{margin:0;display:flex;gap:8px;align-items:center}.detail dd .xp{flex:1}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:0}.detail dt{font-weight:700}.detail dd{margin:0;display:flex;gap:8px;align-items:center}.detail dd .worker-xp{flex:1}
 .skill-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
 .skill-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0005;border:1px solid #4c5680}
 .skill-list li>span{flex:1}.skill-list strong,.skill-list small{display:block}.skill-list small{color:#b9c0dc}
@@ -303,7 +303,7 @@
   .hands:not(.choose){display:grid;grid-template-columns:repeat(5,1fr)}.hands:not(.choose) .hand-pick{width:auto!important}
   /* The workers lie in one row that slides sideways. */
   #camp-crew{padding:6px;gap:5px}#camp-crew>h3{display:none}
-  .crew-picked{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 7px;align-items:center}.crew-picked .worker-face{width:44px;height:44px}.crew-picked .xp{display:none}
+  .crew-picked{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 7px;align-items:center}.crew-picked .worker-face{width:44px;height:44px}.crew-picked .worker-xp{display:none}
   .crew-picked>div{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}
   .crew-buttons{grid-column:auto;flex-wrap:nowrap}
   .crew-list{display:flex;gap:8px;overflow:auto hidden;scrollbar-width:none}

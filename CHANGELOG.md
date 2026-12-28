@@ -29,3 +29,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - New orchestra music for the title, village, shops, campsites, fights and the Dragon.
 - Regular and strong enemies have three songs each, and strong ones sound more dangerous.
 - The Merchant pays more gold for extra cards and slows enemies down less.
+
+### Fixed
+
+- The XP you earned is no longer cut off on the screen at the end of a run.
