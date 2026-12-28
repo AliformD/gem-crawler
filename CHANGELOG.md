@@ -33,3 +33,4 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 ### Fixed
 
 - The XP you earned is no longer cut off on the screen at the end of a run.
+- Achievements are wide, readable cards again instead of squashed ovals.

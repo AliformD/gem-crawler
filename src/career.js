@@ -199,7 +199,7 @@ function achievementsHtml(save){
     `<h3>${group}</h3><div class="build-grid">${list.map(item=>{
       const have=done.includes(item.id);
       const now=Math.min(item.goal,item.now(stats,save));
-      return `<div class="build-card medal${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>have?`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('blueprint')} Blueprint: ${card.name}</p>`:`<p class="medal-prize">${art('blueprint')} Blueprint of a new card</p>`).join('')}
+      return `<div class="build-card medal-card${have?' earned':''}"><span>${itemArt(item)}</span><div><strong>${item.name}</strong><p>${item.desc}</p>${prizeCards(item).map(card=>have?`<p class="medal-prize" data-tip="${card.name}|${cardText(newCard(card.id))}">${art('blueprint')} Blueprint: ${card.name}</p>`:`<p class="medal-prize">${art('blueprint')} Blueprint of a new card</p>`).join('')}
         ${have?'<small>Earned</small>':`<div class="medal-bar"><i style="width:${now/item.goal*100}%"></i></div><small>${number(now)} / ${number(item.goal)}</small>`}</div></div>`;
     }).join('')}</div>`).join('');
 }

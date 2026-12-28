@@ -108,6 +108,9 @@ def check(browser, width, height, mobile, shots):
     page.locator('[data-career=medals]').click()
     expect(page.locator('.medal-prize')).to_have_count(page.evaluate('Object.keys(EARNED_CARDS).length'))
     expect(page.locator('.medal-prize[data-tip]')).to_have_count(3)   # the others stay a secret
+    # The round village icons once shared a style name with these cards and squashed them.
+    assert page.evaluate("""[...document.querySelectorAll('.medal-card')].every(card=>
+        card.offsetWidth>200&&card.scrollWidth<=card.clientWidth)""")
     if shots:
         page.screenshot(path=f'{shots}/achievements-{name}.png')
     assert not errors, errors
