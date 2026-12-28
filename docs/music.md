@@ -2,27 +2,29 @@
 
 The direction is Dragon Quest XI: a real orchestra, strings in front, brass for the big moments, and nothing tiring when it repeats. The songs take the style, never the tunes.
 
-| File in `music/` | Where it plays | Made with |
-| --- | --- | --- |
-| title | Title screen | ChatGPT |
-| village | Village | ChatGPT |
-| shop | Shops | ChatGPT |
-| rest | Campsites and upgrades | ChatGPT |
-| fight-1, fight-2, fight-3 | Regular enemies | ChatGPT |
-| hard-1, hard-2, hard-3 | Strong enemies | ChatGPT |
-| boss-1 | The Dragon, the boss of World 1 | ChatGPT |
-| boss | Every boss without a song of its own | tools/music.py |
-| map | Every map without a song of its own, and menus | tools/music.py |
+All songs were made with ChatGPT.
+
+| File in `music/` | Where it plays |
+| --- | --- |
+| title | Title screen |
+| village | Village |
+| shop | Shops |
+| rest | Campsites and upgrades |
+| fight-1 to fight-3 | Regular enemies |
+| hard-1 to hard-3 | Strong enemies |
+| map-1 to map-8 | The map of each world, and menus |
+| boss-1 to boss-8 | The boss of each world |
 
 ## How the game picks a song
 
 `currentSong` in `src/music.js` decides. A fight picks one of the `fight-` or `hard-` songs, never the same one twice in a row, and keeps it until the end. A song named `boss-3` or `map-3` plays only in World 3.
 
+A song is about 2.7 MB, so the game loads one when it is first needed. The one-file copy holds them all.
+
 ## Add or replace a song
 
 1. `python tools/songs.py path/to/song.mp3 map-2` makes `music/map-2.js`. The first lines of the tool say what to install.
-2. Add `<script src="music/map-2.js"></script>` near the end of `index.html`.
-3. Add the name to the list in `tests/music.test.cjs`.
+2. For a new name, add it to `SONGS` in `src/music.js`.
 
 The tool sets the loudness, so every song sits right: the boss is the loudest, strong enemies come next, then regular ones, and the village and campsite are the softest. The numbers are in `LOUDNESS`.
 
@@ -32,6 +34,6 @@ ChatGPT makes songs of 2 minutes that stop at the last note. Most of them repeat
 
 A song file holds the length of the part that repeats (`loop`), the part before it that plays only once (`intro`), the silence at the start (`pad`), all in seconds, and the MP3 as base64 text (`sound`). `loop` counts from the end of the intro.
 
-## The songs from tools/music.py
+## The older songs
 
-`tools/music.py` holds the notes and `tools/orchestra.py` plays them with recordings of single instruments. The first lines of `tools/music.py` say what to download. `python tools/music.py path/to/VSCO-2-CE map` writes one song again. Always name the song: without a name it writes all seven, over the newer ones too.
+`tools/music.py` and `tools/orchestra.py` made the songs the game had before. None of them is in the game now.

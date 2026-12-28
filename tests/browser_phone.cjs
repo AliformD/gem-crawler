@@ -111,12 +111,13 @@ const copied=async page=>{
     assert.equal(await shards(phone),170);
     assert.equal(await phone.evaluate(()=>replacedSave().save.heroes.warlord.shards),125);
 
-    // The songs arrive after the game.
-    await phone.waitForFunction(()=>Object.keys(MUSIC).length===PHONE_FILES.songs.length);
     // A fight can be started and a gem picked by touch.
     await phone.evaluate(()=>resumeRun());
     await phone.locator('.map-node').nth(await phone.evaluate(()=>mapData.nodes.find(node=>node.layer===0).id)).tap();
     await phone.locator('.gem[data-r="3"][data-c="3"]').tap();
+    // Only the song that plays is loaded.
+    await phone.waitForFunction(()=>songPlaying);
+    assert.ok(await phone.evaluate(()=>Object.keys(MUSIC).length)<=3);
     await picture(phone,'fight');
     assert.deepEqual([...phone.problems,...computer.problems],[]);
     console.log('Phone copy checks passed');
