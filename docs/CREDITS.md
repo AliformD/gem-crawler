@@ -14,7 +14,7 @@ The logo joins the dragon and the purple gem, both painted with ChatGPT for this
 
 ## Music
 
-The songs were written for this game by [tools/music.py](../tools/music.py). The players are recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), released into the public domain under CC0.
+The title, village, shop, campsite, fight and Dragon songs were made with ChatGPT for this game. The map song and the song of the other bosses were written by [tools/music.py](../tools/music.py). Their players are recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), released into the public domain under CC0.
 
 ## Village pictures
 

@@ -13,6 +13,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- New orchestra music for the title, village, shops, campsites, fights and the Dragon.
+- Regular and strong enemies have three songs each, and strong ones sound more dangerous.
 - The village fills the whole screen, with pages for the Village, the Wilds and the Workers.
 - Workers are paid fairly for each pair of hands. Jobs cost food, and workers rest in the inn's beds.
 - The Great Hall and other buildings go up to level 10.
