@@ -61,12 +61,13 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - The gems above the board count your moves until the enemy hits. Only moving a gem uses a move. Cards and board powers are free, except Extended Swap.
 - Enemies drop items for your bag. Using one never costs a move. Strong enemies always drop an item, and rarely a card nobody else has.
 - An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
-- Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards keep their rank in every later run.
+- Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards and the cards brought from the village keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
 - Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. A plot costs a little gold, any building fits on it, and buildings can be moved for free. Jobs cost food and energy. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. [The village numbers](docs/village.md) explain what everything pays. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
 - Every song is a version of one theme. See [the music notes](docs/music.md) to change or replace one.
-- Career on the title screen, or Stats and Achievements in the pause menu, shows your records, 50 achievements and the cards they unlock. Every save has its own.
+- Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
 - The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.
+- The Card Binder (`src/binder.js`) has a pocket for every card, sorted by where it comes from. It hides cards the player never met: `isMet()` in `src/workshop.js` decides, and `profile.made.seen` remembers. Open it from the title screen, the map, the Card Workshop or with B.
 - 41 achievements each give the blueprint of a card (`src/earned-cards.js`). Once made, it can also turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - Each boss drops its own cards (`src/boss-cards.js`). A card with `boss: 'dragon'` stays closed until the boss with that id drops it.
 - After 45 seconds without input, a good move flashes.

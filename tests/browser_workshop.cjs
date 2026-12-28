@@ -42,7 +42,7 @@ const setup=()=>{
     await page.evaluate(setup);
     await page.evaluate(()=>{campPick='workshop';renderCamp();});
     await page.click('.open-workshop');
-    // An achievement card is among the blueprints, a missing one tells how to get it.
+    // An achievement card is among the blueprints.
     await page.click('[data-pick=drawn_bow]');
     assert.ok(await inView('#workshop-go'),name);
     await shot('blueprints');
@@ -61,9 +61,8 @@ const setup=()=>{
     await pass();
     await shot('my-cards');
     assert.equal(await page.evaluate('[madeRank("drawn_bow"),cardSlots()].join()'),'2,2');
-    await page.click('[data-made=locked]');
-    await page.click('[data-pick=stir]');
-    assert.match(await page.textContent('#workshop-pick'),/Card Player: Play 100 cards/);
+    // Cards without a blueprint are in the binder.
+    assert.equal(await page.locator('[data-pick=stir]').count(),0);
     assert.ok(await page.evaluate('workshopMenu.scrollWidth<=workshopMenu.clientWidth+1'));
     await page.click('#workshop-menu > button');
     await page.click('#camp-close');

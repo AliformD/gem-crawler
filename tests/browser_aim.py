@@ -105,16 +105,9 @@ def check(browser, width, height, mobile, shots):
         page.keyboard.press('Escape')
 
     page.evaluate("profile.career={stats:{},done:['wins1','combo5','turn300']};showCareer()")
-    page.locator('[data-career=cards]').click()
-    total = page.evaluate('Object.values(CARDS).filter(card => card.earn || card.boss).length')
-    expect(page.locator('.card-shelf .deck-card')).to_have_count(total)
-    expect(page.locator('.card-shelf .closed')).to_have_count(total - 3)
-    assert page.evaluate("document.getElementById('career-menu').scrollWidth <= innerWidth")
-    if shots:
-        page.wait_for_timeout(300)
-        page.screenshot(path=f'{shots}/cards-tab-{name}.png')
     page.locator('[data-career=medals]').click()
     expect(page.locator('.medal-prize')).to_have_count(page.evaluate('Object.keys(EARNED_CARDS).length'))
+    expect(page.locator('.medal-prize[data-tip]')).to_have_count(3)   # the others stay a secret
     if shots:
         page.screenshot(path=f'{shots}/achievements-{name}.png')
     assert not errors, errors

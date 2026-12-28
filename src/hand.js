@@ -107,6 +107,9 @@ const percent=part=>Math.round(part*100)+'%';
 const comboTag=(card,after)=>growsWithCombo(card)&&comboShare(after)>comboShare(card)
   ?` Bonus per combo point: ${percent(comboShare(card))}, then ${percent(comboShare(after))}.`:'';
 
+// Tells apart upgrades that last from those that end with the run.
+const keepTag=card=>daily?'':`<b class="keep-tag${isKept(card)?' mine':''}">${isKept(card)?'Permanent':'This run only'}</b>`;
+
 // ── DECK SCREEN ──────────────────────────────────────
 // mode: 'view' from the map, 'sell' in a shop, 'upgrade' at a campsite.
 function showDeckScreen(mode,onDone){
@@ -114,18 +117,19 @@ function showDeckScreen(mode,onDone){
   const titles={view:'Your Cards',sell:'Sell a Card',upgrade:'Upgrade a Card'};
   const texts={
     view:'',
-    sell:'Hero cards can\'t be sold.',
+    sell:'Hero cards and cards from your village can\'t be sold.',
     upgrade:`You have ${holding('ink')} Arcane Ink.`
   };
   const grid=openScreen({mode:'deck',scene:upgrade?'rest':mode==='sell'?'shop':'deck',
     title:titles[mode],text:texts[mode],button:'Back'});
   afterDeck=onDone;
-  const cards=mode==='sell'?deck:[...classCards,...deck].filter(card=>!upgrade||card.rank<MAX_RANK);
+  const owned=card=>isKept(card)?0:1;   // cards that stay with the player stand first
+  const cards=mode==='sell'?deck.filter(card=>!card.mine):[...classCards,...deck].filter(card=>!upgrade||card.rank<MAX_RANK).sort((a,b)=>owned(a)-owned(b));
   if(!cards.length)screenText(mode==='sell'?'You have no cards left to sell.':'Every card has reached its top rank.');
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${inkTag(card)} · Now: ${cardText(card)}${comboTag(card,after)}`:''});
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)} · Now: ${cardText(card)}${comboTag(card,after)}`:keepTag(card)});
     if(upgrade&&!holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{

@@ -81,7 +81,7 @@
   .map-side .hero-panel>.hero-purse{grid-column:3;grid-row:1}
   .map-side .hero-name{grid-column:2}.map-side .hero-face{grid-column:1}
   .map-side .hero-panel>.hero-meters{grid-row:2}
-  #map-deck,#map-camp{order:1}
+  #map-deck,#map-binder,#map-camp{order:1}
   /* The landmark is right behind the roads here. */
   #screen-map #map-graph{order:2;width:100%;background:#090c20cc!important}
   #map-boss{order:3;grid-template-columns:auto 1fr;text-align:left}

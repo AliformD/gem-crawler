@@ -8,6 +8,7 @@ const allRelics=()=>[...RELIC_POOL,...expeditionRelics];
 
 function saveRun(){
   countGold();
+  deck.forEach(meetCard);
   best('bestRow',(world-1)*15+(currentNodeId===null?1:mapData.nodes[currentNodeId].layer+1));
   profile.run={
     hero:classKey,world,seed:runSeed,daily,score,killCount,currentNodeId,runShardPay,shardChange,

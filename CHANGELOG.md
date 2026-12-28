@@ -6,6 +6,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- A Card Binder with a pocket for every card in the game, on the title screen and the map.
+- See what each rank of a card does before you upgrade it. Cards you never met stay a secret.
+- Arcane Ink now upgrades the cards you bring from your village for good.
 - Trade with five neighboring villages at the Market. Prices move with what each village has.
 - Eight new cards for any hero that draw more cards after the right move.
 - Painted icons for all hero home talents.
@@ -13,6 +16,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- The campsite shows which upgrades are permanent and which last for this run only.
+- Higher ranks of your village cards take 2 and 4 ink, and that ink can be paid bit by bit.
+- Shops no longer buy the cards you bring from your village.
 - The village fills the whole screen, with pages for the Village, the Wilds and the Workers.
 - Workers are paid fairly for each pair of hands. Jobs cost food, and workers rest in the inn's beds.
 - The Great Hall and other buildings go up to level 10.

@@ -79,6 +79,7 @@ function offerCard(item){
   if(item.card){
     // The card itself, with its price or note underneath.
     dressCard(card,item.card);
+    meetCard(item.card);
     card.innerHTML=`<span class="deck-card">${cardFace(item.card)}</span>`+(item.tag||item.cost?
       `<div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`:'');
   }else{

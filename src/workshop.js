@@ -13,7 +13,7 @@
 //   rare cards                 taken from that enemy in a run or in the wilds
 //   workshop cards             a village building (`plan`)
 const MOST_SLOTS=4;          // cards one run can bring, once every case is made
-const VILLAGE_RANK=3;        // rank 4 is only reached with ink during a run
+const VILLAGE_RANK=3;        // rank 4 is only reached with ink, at a campsite
 const KIND_COLOR={attack:'R',heal:'G',guard:'B',board:'Y',trick:'P',lasting:'B'};
 const makeable=()=>Object.values(CARDS).filter(card=>!card.hero);
 
@@ -27,7 +27,7 @@ function hasPlan(id){
   return !from&&rarity===1;
 }
 function planHint(id){
-  const {earn,boss,from,plan}=CARDS[id];
+  const {earn,boss,from,plan,rarity}=CARDS[id];
   if(earn){
     const {name,desc}=allAchievements().find(item=>item.id===earn);
     return `${name}: ${desc}`;
@@ -35,7 +35,7 @@ function planHint(id){
   if(boss)return `Dropped by ${foeById(boss).name}`;
   if(from)return `Take it from ${foeById(from).name}`;
   if(plan)return `${BUILDINGS[plan[0]].name}${plan[1]>1?`, level ${plan[1]}`:''}`;
-  return 'Found in the wilds or drawn at the Scriptorium';
+  return rarity===1?'Found in fights and shops':'Found in the wilds or drawn at the Scriptorium';
 }
 function learnPlan(id){
   if(daily||hasPlan(id))return false;
@@ -65,6 +65,14 @@ function madeList(){
   return Object.entries(cards).map(([id,rank])=>newCard(id,rank))
     .sort((a,b)=>place(a.id)-place(b.id)||b.rank-a.rank||CARDS[b.id].rarity-CARDS[a.id].rarity);
 }
+// A card the player has met at least once. The binder shows nothing else about the others.
+function isMet(id){
+  const {hero,earn,boss,from,plan,rarity}=CARDS[id];
+  if(hero)return isHeroUnlocked(hero);
+  if(madeCards().seen?.includes(id)||madeRank(id))return true;
+  // A blueprint shows its card too, once there is a workshop for the simple ones.
+  return hasPlan(id)&&(!!(earn||boss||from||plan)||rarity>1||buildingLevel('workshop')>0);
+}
 // Returns what arrived, for the village news.
 function storeCard({id,rank}){
   const {name,rarity}=CARDS[id];
@@ -74,6 +82,9 @@ function storeCard({id,rank}){
     return `${name}, which you had. It became card materials`;
   }
   madeCards().cards[id]=Math.min(VILLAGE_RANK,rank);
+  // The copy that is on a run right now is the same card.
+  const away=deck.find(card=>card.mine&&card.id===id);
+  if(away)away.rank=Math.max(away.rank,madeRank(id));
   return `the card ${name}`;
 }
 
@@ -110,7 +121,14 @@ ORDERS.card={at:'workshop',screen:true,skill:'scribing',energy:2,
   cost:({card,rank})=>cardRecipe(card,rank),
   problem:({card,rank})=>!hasPlan(card)?'No blueprint yet':rank>VILLAGE_RANK||rank!==madeRank(card)+1?'Already made'
     :buildingLevel('workshop')<recipeLevel(card,rank)?`Needs Card Workshop level ${recipeLevel(card,rank)}`:'',
-  finish:({card,rank})=>`made ${storeCard(newCard(card,rank))}`};
+  finish:post=>{
+    const {card,rank}=post;
+    if(madeRank(card)<rank)return `made ${storeCard(newCard(card,rank))}`;
+    // Ink raised it first. Everything comes back, once.
+    for(const [key,amount] of Object.entries(post.paid||{}))addStock(key,amount);
+    delete post.paid;
+    return `kept the materials, because ${CARDS[card].name} is already rank ${madeRank(card)}`;
+  }};
 ORDERS.cardcase={at:'workshop',screen:true,skill:'leather',energy:3,
   about:({slots})=>({name:'Make a bigger Card Case',rows:slots+1}),
   cost:({slots})=>CASES[slots].cost,

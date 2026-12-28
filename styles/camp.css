@@ -270,7 +270,7 @@
 .skill-list li>span{flex:1}.skill-list strong,.skill-list small{display:block}.skill-list small{color:#b9c0dc}
 .skill-list .art{width:26px;height:26px;fill:#ffe2a5}.skill-list .empty{border-style:dashed;color:#9aa4cc}.skill-list .seat{width:26px;border-color:#59639a;background:none}
 #map-camp b{margin-left:8px;padding:1px 9px;border-radius:9px;font:700 12px system-ui;color:#1d1530;background:#ffd98c}
-#map-camp,#map-deck{width:100%}
+#map-camp,#map-deck,#map-binder{width:100%}
 
 
 @media(max-width:1330px) and (min-width:701px){

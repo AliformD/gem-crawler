@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="styles/village.css">
 <link rel="stylesheet" href="styles/storage.css">
 <link rel="stylesheet" href="styles/workshop.css">
+<link rel="stylesheet" href="styles/binder.css">
 <link rel="stylesheet" href="styles/trade.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
@@ -64,6 +65,7 @@
     <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
     <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
     <button type="button" class="pause-button" onclick="showCamp()">Village</button>
+    <button type="button" class="pause-button" id="open-binder" onclick="showBinder()">Card Binder</button>
     <button type="button" class="pause-button" onclick="showCareer()">Career</button>
     <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
@@ -263,6 +265,7 @@
     <aside class="map-side" aria-label="Your hero">
       <div class="hero-panel" id="map-hero"></div>
       <button class="pause-button" id="map-deck" onclick="showDeckScreen('view',showMapScreen)">🃏 Cards</button>
+      <button class="pause-button" id="map-binder" onclick="showBinder()"></button>
       <button class="pause-button" id="map-camp" onclick="showCamp()"></button>
       <div id="map-bag" class="bag"></div>
       <div id="map-kit"></div>
@@ -392,13 +395,33 @@
   <div class="tab-row" role="tablist">
     <button type="button" role="tab" data-made="plans">Blueprints</button>
     <button type="button" role="tab" data-made="made">My cards</button>
-    <button type="button" role="tab" data-made="locked">Not found</button>
+    <button type="button" id="workshop-binder" onclick="showBinder()">Card Binder</button>
   </div>
   <div class="workshop-body">
     <div id="workshop-cards"></div>
     <aside id="workshop-pick"></aside>
   </div>
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
+</dialog>
+
+<dialog id="binder-menu" class="panel-menu" aria-labelledby="binder-heading">
+  <header class="binder-head">
+    <h2 id="binder-heading">Card Binder</h2>
+    <p id="binder-count"></p>
+    <button type="button" id="binder-close" onclick="this.closest('dialog').close()">Back</button>
+  </header>
+  <div class="binder-cover">
+    <div id="binder-tabs" role="tablist" aria-label="Part of the binder"></div>
+    <div class="binder-book">
+      <div id="binder-pages"></div>
+      <div id="binder-card" hidden></div>
+    </div>
+    <footer class="binder-foot">
+      <button type="button" id="binder-prev" aria-label="Page back">◀</button>
+      <span id="binder-page" role="status"></span>
+      <button type="button" id="binder-next" aria-label="Next page">▶</button>
+    </footer>
+  </div>
 </dialog>
 
 <dialog id="trade-menu" class="panel-menu" aria-labelledby="trade-heading">
@@ -427,7 +450,6 @@
   <div class="tab-row" role="tablist">
     <button type="button" role="tab" data-career="stats">Stats</button>
     <button type="button" role="tab" data-career="medals">Achievements</button>
-    <button type="button" role="tab" data-career="cards">Cards</button>
   </div>
   <div id="career-body"></div>
   <button onclick="this.closest('dialog').close()">Done</button>
@@ -524,6 +546,7 @@
 <script src="src/hero-homes.js"></script>
 <script src="src/storage.js"></script>
 <script src="src/workshop.js"></script>
+<script src="src/binder.js"></script>
 <script src="src/trade.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-crew.js"></script>

@@ -110,9 +110,6 @@
 .hand-card.primed:not(.blocked){animation:card-primed 1.3s ease-in-out infinite alternate}
 @keyframes card-primed{from{box-shadow:0 6px 14px #000a,0 0 6px 1px #ffe29e80}to{box-shadow:0 6px 14px #000a,0 0 17px 5px #ffd76bd9}}
 .hand-card.aiming{transform:translateY(-12px);outline:3px solid #7fe0ff}
-/* Achievement cards under Career. */
-.card-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px;padding:14px 8px}
-.card-shelf>div{display:flex;flex-direction:column;gap:8px;min-width:0}
-.card-shelf>div>p{margin:0;text-align:center;font-size:.85rem;color:#ffe2a5}
-.card-shelf .closed .deck-card{filter:grayscale(.75) brightness(.72)}
-.card-shelf .closed>p{color:#c0c9e6}
+/* Upgrades that last, and upgrades that end with the run. */
+.offer-tag .keep-tag{display:block;width:fit-content;margin:0 auto 5px;padding:2px 11px;border-radius:10px;font:700 .78rem system-ui;color:#dbe2f8;background:#3a4263;text-shadow:none}
+.offer-tag .keep-tag.mine{color:#2b1a05;background:linear-gradient(#ffe49a,#dba443)}

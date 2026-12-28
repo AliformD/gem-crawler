@@ -23,6 +23,7 @@ const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
 const HERO_BOOST=[.15,.2,.25,.3];   // the same for the hero's own four cards, by rank
 const HERO_INK=[1,4,10];     // Arcane Ink for the next rank of a hero's own card
+const MADE_INK=[1,2,4];      // the same for a card that was made in the village and brought along
 const TRANCE_CARDS=[1,2,2,3];     // cards Battle Trance draws, by rank
 const STREAK_COMBO=[1,1.5,2,3];   // combo Golden Streak adds for each yellow gem
 const SMITE_HEAL=[4,9,17,30];
@@ -273,6 +274,11 @@ function madeCards(){
   }
   return profile.made;
 }
+// The binder only shows cards the player has met. Shops, rewards and decks call this.
+function meetCard({id}){
+  const made=madeCards();
+  if(!(made.seen??=[]).includes(id))made.seen.push(id);
+}
 // Achievement cards have to be made once, and boss cards have to drop, before they turn
 // up anywhere else. Everything that hands out random cards asks this one function which
 // cards can appear. The daily run leaves them out, so it is the same for everyone.
@@ -356,10 +362,11 @@ function useBombMove(){
   if(--lasting.bomb_walk.value<=0)retireCard('bomb_walk');
 }
 
-// Ink needed for the next rank. A hero keeps the ranks of their own four cards
-// forever, so those cost far more. They can be paid bit by bit, and what is
-// paid stays with the hero as well.
-const inkPrice=card=>CARDS[card.id].hero?HERO_INK[card.rank-1]:1;
+// Ink needed for the next rank. The ranks of a hero's own four cards and of the cards
+// brought from the village (`mine`) are kept forever, so those cost more. They can be
+// paid bit by bit, and what is paid is kept as well.
+const isKept=card=>!daily&&!!(CARDS[card.id].hero||card.mine);
+const inkPrice=card=>CARDS[card.id].hero?HERO_INK[card.rank-1]:card.mine?MADE_INK[card.rank-1]:1;
 const inkLeft=card=>inkPrice(card)-(card.ink||0);
 // Puts in as much ink as the bag has and the card needs. True if the card went up a rank.
 function addInk(card){
@@ -368,7 +375,14 @@ function addInk(card){
   card.ink=(card.ink||0)+amount;
   const raised=!inkLeft(card);
   if(raised){card.rank++;card.ink=0;}
-  if(!CARDS[card.id].hero||daily)return raised;
+  if(!isKept(card))return raised;
+  if(card.mine){
+    const made=madeCards();
+    made.cards[card.id]=Math.max(madeRank(card.id),card.rank);
+    (made.ink??={})[card.id]=card.ink;
+    saveMeta();
+    return raised;
+  }
   (gcMeta.ranks??={})[card.id]=card.rank;
   (gcMeta.ink??={})[card.id]=card.ink;
   best('bestHeroRank',card.rank);
