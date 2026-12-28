@@ -54,9 +54,9 @@
 .stat-list div{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #94a2ce33}
 .stat-list dt{color:#d3dbf5}.stat-list dd{font:700 1.05rem Georgia,serif;color:#ffe2a5}
 .medal-count{text-align:center;color:#ffe2a5;margin:12px 0 0!important}
-.medal{--tone:#7682ac;opacity:.86}.medal.earned{--tone:#ffcf69;opacity:1}
-.medal>div{flex:1;min-width:0}.medal small{color:#c0c9e6}.medal.earned small{color:#ffe2a5}
-.medal p{margin:0!important}
+.medal-card{--tone:#7682ac;opacity:.86}.medal-card.earned{--tone:#ffcf69;opacity:1}
+.medal-card>div{flex:1;min-width:0}.medal-card small{color:#c0c9e6}.medal-card.earned small{color:#ffe2a5}
+.medal-card p{margin:0!important}
 .medal-bar{height:7px;margin:6px 0 2px;border-radius:5px;background:#060914;overflow:hidden}
 .medal-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8b74d8,#c98bff)}
 @media(max-width:850px){
@@ -70,4 +70,4 @@
 }
 @media(max-width:700px){#menu-tabs{flex-wrap:wrap}#game-menu #menu-tabs button{padding:9px 6px;font-size:13px;flex:1 1 22%}.stat-list{grid-template-columns:1fr}}
 
-.medal .medal-prize{margin-top:4px!important;color:#e3c7ff;font-weight:600}
+.medal-card .medal-prize{margin-top:4px!important;color:#e3c7ff;font-weight:600}
