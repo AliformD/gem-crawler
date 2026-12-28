@@ -62,6 +62,7 @@ const HERO_UNLOCKS={
 };
 let storageAvailable=true;
 let devMode=false;
+let inTutorial=false;          // the tutorial has a save of its own that is never kept
 let activeSlot=0;
 let runStartShards=0,runStartXP=0;
 let runShardPay=1,shardChange=0;
@@ -169,7 +170,7 @@ function openProfile(slot=activeSlot,dev=devMode){
 }
 
 function saveMeta(){
-  if(!storageAvailable)return;
+  if(!storageAvailable||inTutorial)return;
   try{
     // Never overwrite progress saved by a different game tab.
     if(localStorage.getItem(profileKey())!==lastProfileSave)throw Error('Save changed');
@@ -185,7 +186,7 @@ function isHeroUnlocked(key){
 }
 // Returns true the first time a hero is earned.
 function unlockHero(key){
-  if(daily||profile.unlocked.includes(key))return false;
+  if(daily||inTutorial||profile.unlocked.includes(key))return false;
   profile.unlocked.push(key);
   heroesFound.push(key);
   saveMeta();

@@ -6,6 +6,7 @@ const TROPHY_SHARDS=4;
 const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world number
 
 function enemyDefeated(){
+  if(inTutorial){lessonWon();return;}
   resolving=false;
   openDice(`prize ${currentNodeId}`);
   combo=0;   // cards on the next screens show their plain numbers

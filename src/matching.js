@@ -158,9 +158,14 @@ function dropGems(moved=new Set()){
   }
   return moved;
 }
+// In the tutorial: the gems that wait above each column, the next one last.
+let waitingGems=null;
 function fillBoard(){
   // Returns a Set of "row,col" strings for every cell that was filled with a new gem
   const spawned=new Set();
+  if(waitingGems)for(let c=0;c<COLS;c++)for(let r=ROWS-1;r>=0;r--){
+    if(board[r][c]===null&&waitingGems[c].length){board[r][c]=waitingGems[c].pop();spawned.add(`${r},${c}`);}
+  }
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     if(board[r][c]===null){board[r][c]=randGem();spawned.add(`${r},${c}`);}
   }

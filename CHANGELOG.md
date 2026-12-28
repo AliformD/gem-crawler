@@ -11,6 +11,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Arcane Ink now upgrades the cards you bring from your village for good.
 - Trade with five neighboring villages at the Market. Prices move with what each village has.
 - Eight new cards for any hero that draw more cards after the right move.
+- A tutorial on the title screen: matches, combos, special gems, fighting, the map and the village.
 - Painted icons for all hero home talents.
 - A logo for the browser tab, the taskbar and phones.
 

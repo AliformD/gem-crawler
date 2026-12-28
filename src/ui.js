@@ -286,6 +286,8 @@ function updateClassCards(){
   document.getElementById('open-saves').textContent=devMode?'💾 Saves':`💾 Save ${activeSlot+1}`;
   document.getElementById('open-dev').hidden=!devMode;
   document.getElementById('screen-title').classList.toggle('dev',devMode);
+  // Someone who has not played yet sees the tutorial first.
+  document.getElementById('screen-title').classList.toggle('new-player',!inTutorial&&!profile.lessons&&!profile.run&&!profile.career);
   updateShardUI();
 }
 

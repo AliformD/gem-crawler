@@ -92,6 +92,7 @@ python tests/browser_run.py
 python tests/browser_saves.py
 python tests/browser_save_files.py
 python tests/browser_summary.py
+node tests/browser_tutorial.cjs
 python tests/browser_cards.py
 python tests/browser_controller.py
 python tests/browser_village.py
