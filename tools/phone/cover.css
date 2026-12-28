@@ -1,0 +1,12 @@
+/* Covers the page until the game is ready. The game's own styles are not here yet. */
+body.loading{margin:0;overflow:hidden}
+body.loading>:not(#cover){visibility:hidden}
+#cover{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;
+  padding:24px;background:#0a0618;color:#f3e6c4;font:17px/1.5 Inter,system-ui,sans-serif;text-align:center}
+#cover[hidden]{display:none}
+#cover strong{font:700 34px/1.1 Cinzel,Georgia,serif;color:#ffd98a}
+#cover p{margin:0;max-width:32ch;white-space:pre-line}
+#cover progress{width:min(260px,70vw);height:10px;accent-color:#b06ef3}
+#cover-buttons{display:grid;gap:12px;width:min(320px,82vw)}
+#cover-buttons button{min-height:52px;padding:10px 16px;border:1px solid #a38b5a;border-radius:10px;
+  background:#1d1838;color:#f3e6c4;font:inherit;white-space:pre-line}

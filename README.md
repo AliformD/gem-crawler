@@ -6,6 +6,8 @@ Browser-based match-3 roguelike RPG. The original `gem-crawler-v16.html` is an i
 
 Open **index.html** directly in a browser. Keep the src and styles folders alongside it. To make a single offline file, run `node tools/pack.cjs ../Gem-Crawler.html` from this directory with Node installed. Choose a fresh output filename. The packer skips the optional web fonts.
 
+An iPhone only previews an HTML file. To play on a phone, run `node tools/phone.cjs ../phone-copy` (a new folder) and put the files on the private claude.ai page. `tools/phone/cloud.js` copies the saves to the player's account there, so a phone and a computer share them. The page declares `db`, `user`, `downloads` and `ui`.
+
 Keep the file in one location and use the same browser profile for repeat sessions. Shard storage for local files depends on the browser and is separate from play on a website. A run is saved every time the map opens, so leaving during a fight brings you back to the map before that fight.
 
 ## Run locally
@@ -94,6 +96,7 @@ python tests/browser_controller.py
 python tests/browser_village.py
 python tests/browser_gems.py
 node tests/browser_workshop.cjs
+node tests/browser_phone.cjs
 python tests/browser_storage.py
 python tests/browser_upgrades.py
 python tests/browser_music.py
