@@ -1,50 +1,37 @@
 # Music
 
-Every song grows from one theme: three steps up, a leap to the top, and a gentle fall. In scale steps it is 3 4 5, 8 7 5. The bass walks down under it, one step per bar.
-
 The direction is Dragon Quest XI: a real orchestra, strings in front, brass for the big moments, and nothing tiring when it repeats. The songs take the style, never the tunes.
 
-| File | Where it plays | Tempo | Key | Sound |
-| --- | --- | ---: | --- | --- |
-| title | Title screen | 80 | D major | Warm strings, horns that answer, brass only at the top |
-| map | Map and menus | 76 | B flat major | Palace strings over a walking bass, oboe in the middle |
-| village | Village | 84, in three | G major | Harp and plucked strings with one player at a time: clarinet, oboe, flute, one violin. No brass, no drums |
-| shop | Shops | 104 | F major | Plucked strings and woodwinds |
-| rest | Campsites and upgrades | 66 | F major | Harp, clarinet and one violin |
-| fight | Regular fights | 112 | B minor, then D major | A light trot under horns and violins, with trumpet calls between the phrases and warm trombones. Halfway it plays the title theme |
-| boss | Bosses | 146 | D minor | High strings that never rest, low brass, a quiet break, then one step higher |
+| File in `music/` | Where it plays | Made with |
+| --- | --- | --- |
+| title | Title screen | ChatGPT |
+| village | Village | ChatGPT |
+| shop | Shops | ChatGPT |
+| rest | Campsites and upgrades | ChatGPT |
+| fight-1, fight-2, fight-3 | Regular enemies | ChatGPT |
+| hard-1, hard-2, hard-3 | Strong enemies | ChatGPT |
+| boss-1 | The Dragon, the boss of World 1 | ChatGPT |
+| boss | Every boss without a song of its own | tools/music.py |
+| map | Every map without a song of its own, and menus | tools/music.py |
 
-## How loud and wild a song may be
+## How the game picks a song
 
-The boss song is the most intense one. The regular fight song stays below it: slower, fewer notes, quieter, and without cymbals. The village is the calmest.
+`currentSong` in `src/music.js` decides. A fight picks one of the `fight-` or `hard-` songs, never the same one twice in a row, and keeps it until the end. A song named `boss-3` or `map-3` plays only in World 3.
+
+## Add or replace a song
+
+1. `python tools/songs.py path/to/song.mp3 map-2` makes `music/map-2.js`. The first lines of the tool say what to install.
+2. Add `<script src="music/map-2.js"></script>` near the end of `index.html`.
+3. Add the name to the list in `tests/music.test.cjs`.
+
+The tool sets the loudness, so every song sits right: the boss is the loudest, strong enemies come next, then regular ones, and the village and campsite are the softest. The numbers are in `LOUDNESS`.
 
 ## Loops
 
-Every song ends at about the loudness it starts with, on a chord that leads back to the first one. The echo of the last note runs on under the first note. The title winds down for six bars, then the harp starts again.
+ChatGPT makes songs of 2 minutes that stop at the last note. Most of them repeat as a whole, and the tool lets the last notes ring on under the first ones. When the last part of a song plays an earlier part again, it is better to jump there. Those places are in `LOOPS`.
 
-## Change a song
+A song file holds the length of the part that repeats (`loop`), the part before it that plays only once (`intro`), the silence at the start (`pad`), all in seconds, and the MP3 as base64 text (`sound`). `loop` counts from the end of the intro.
 
-`tools/music.py` holds the notes and `tools/orchestra.py` plays them. The first lines of `tools/music.py` say what to download. `python tools/music.py path/to/VSCO-2-CE fight` writes one song again.
+## The songs from tools/music.py
 
-## Make it sound even more real with Suno
-
-Suno can take a song and play it again in another style while keeping the tune. It calls this a Cover. That way all songs keep the same theme.
-
-1. Get the Pro plan. Covers need it, and so does using the songs in a game that is sold. It was $8 to $10 a month in December 2026, with 20 downloads a month.
-2. Upload one of the MP3 files. `--keep=folder` saves them.
-3. Choose Cover, turn on Instrumental, and paste a description from below.
-4. Download the best one.
-
-| Song | Description |
-| --- | --- |
-| title | Live symphony orchestra, warm lyrical strings lead, soft French horns, gentle brass swell at the climax, noble fantasy homecoming theme, flowing, 80 bpm, concert hall recording, instrumental |
-| map | Live chamber string orchestra, stately baroque palace music, walking cello line, solo oboe, graceful, unhurried, 76 bpm, concert hall recording, instrumental |
-| village | Small live ensemble, slow gentle waltz, harp and pizzicato strings, clarinet, oboe and solo violin take turns, cosy quiet village afternoon, no brass, no drums, 84 bpm, instrumental |
-| shop | Live pizzicato strings, clarinet, bassoon and flute, playful and friendly, light, 104 bpm, instrumental |
-| rest | Solo harp, solo violin and clarinet, very soft strings, calm night by a fire, 66 bpm, instrumental |
-| fight | Live orchestra, light adventurous skirmish music, trotting short strings, French horn melody, bright trumpet calls, warm trombones, hopeful middle part, restrained, minor key, 112 bpm, instrumental |
-| boss | Live symphony orchestra, tense boss battle, relentless high string ostinato, powerful low brass, timpani, sudden quiet breakdown, minor key, 146 bpm, instrumental |
-
-Leave the names of other games and composers out of the description.
-
-An MP3 has to be turned into a `music/<name>.js` file before the game can use it. Those files hold the length of the loop in seconds (`loop`), the seconds before the loop starts (`pad`) and the MP3 as base64 text (`sound`).
+`tools/music.py` holds the notes and `tools/orchestra.py` plays them with recordings of single instruments. The first lines of `tools/music.py` say what to download. `python tools/music.py path/to/VSCO-2-CE map` writes one song again. Always name the song: without a name it writes all seven, over the newer ones too.

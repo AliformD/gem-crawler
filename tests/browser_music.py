@@ -12,7 +12,9 @@ SCREENS = {
     'map': "startGame('warlord')",
     'village': 'showCamp()',
     'fight': "document.getElementById('camp-menu').close();travelToNode(0)",
-    'boss': 'enemy.isBoss=true',
+    'hard': "document.getElementById('overlay').style.display='none';enemy={...enemy,...WORLDS[1].strong[0]}",
+    'boss-1': 'enemy.isBoss=true',
+    'boss': 'world=2',
     'shop': 'showShopScreen()',
 }
 LOUDNESS = '''() => {
@@ -38,10 +40,11 @@ with sync_playwright() as pw:
     page.evaluate(LOUDNESS)         # connects the meter
     for name, setup in SCREENS.items():
         page.evaluate(setup)
-        page.wait_for_function('name => songName===name', arg=name)
-        page.wait_for_function('name => songPlaying.source.buffer && Math.abs(songPlaying.source.loopEnd-MUSIC[name].loop-MUSIC[name].pad)<.001', arg=name)
+        page.wait_for_function("name => songName===name || songName.startsWith(name+'-') && /fight|hard/.test(name)", arg=name)
+        name = page.evaluate('songName')
+        page.wait_for_function('name => songPlaying.source.buffer && Math.abs(songPlaying.source.loopEnd-MUSIC[name].loop-(MUSIC[name].intro||0)-MUSIC[name].pad)<.001', arg=name)
         page.wait_for_timeout(1500)
-        level = page.evaluate(LOUDNESS)
+        level = max(page.evaluate(LOUDNESS) for _ in range(8) if page.wait_for_timeout(200) is None)
         assert level > .005, (name, level)
         print(name, round(level, 3))
     page.evaluate("showCamp();toast(art('cascade'),'Chain Starter','Reach a combo of 5.');toast(art('jewel'),'Gem Collector','Clear 5,000 gems.',{now:2500,goal:5000})")
