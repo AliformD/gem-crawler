@@ -53,14 +53,27 @@
 .hand-card{height:128px}
 /* The next card's mana hangs over its edge, so this stays inside. */
 .hand-card .card-extra{right:-1px}
-#hand{gap:12px}
+#hand{gap:12px;container:hand/inline-size}
+.hand-card .card-art .painted{height:min(100%,1.3em)}
 .card-brief{display:grid;align-content:center;min-height:29px;padding:0 0 3px;font:600 11.5px/1.25 system-ui;color:#fff6e2}
 .card-brief .line+.line{margin-top:1px}
 .card-kind .sym{--size:1.5em}
+/* How many turns the card lasts, in the corner of its picture. */
+.hand-card .card-art{position:relative}
+.card-turns{position:absolute;right:0;bottom:2px;display:flex;padding:1px 2px 1px 5px;border-radius:9px;background:#0a0a14d9;font:700 11px/1.2 system-ui;color:#fff6e2}
+.card-turns .sym{--size:1.4em}
 .offer-tag .was{display:block;margin-top:5px;font-weight:500}
 .look-does .line{display:inline}
 .look-does .line+.line{margin-left:.55em}
 #binder-menu .look-side .look-words{margin-top:6px}
+
+.card-extra .or{font-style:normal;opacity:.7}
+.hand-card .card-extra .or{display:none}
+.hand-card .card-extra .or+.gem-sign,.hand-card .card-extra .or+.sym{margin-left:-7px}
+
+/* Drawing cards is worth noticing, so it glows. */
+.amount:has([data-sym=card]){padding:0 .2em;border-radius:.7em;background:#ffd96b2e;box-shadow:0 0 0 1px #ffd96b99,0 0 9px #ffd96b73}
+.card-text .amount:has([data-sym=card]){background:#ffcf4a8c;box-shadow:0 0 0 2px #c98a12,0 0 10px #ffb92e}
 
 /* ── The key ── */
 #symbols-menu{width:min(760px,96vw)}
@@ -79,8 +92,17 @@
   .hand-card{height:108px}
   #hand{gap:7px}
   .hand-card .card-extra{right:0;font-size:11px}
-  .card-brief{font-size:10px;min-height:25px}
+  .card-brief{font-size:10px;min-height:25px;margin:0 -2px}
+  .card-brief .amount{gap:0}
   .card-extra{font-size:12px}.card-extra>span{min-height:22px;padding-right:4px}
   .hand-card .card-extra .sym{--size:16px;--gs:16px;font-size:8px}
   .deck-card .card-extra{font-size:16px}.deck-card .card-extra>span{min-height:32px}
+}
+@media(max-width:380px){.card-brief{font-size:9px}}
+/* A laptop screen leaves less room for the hand than a big one. */
+@container hand (max-width:400px){
+  .hand-card{margin-right:-3px}
+  .card-brief{font-size:10px;margin:0 -2px}
+  .card-brief .amount{gap:0}
+  .card-turns{font-size:10px}
 }

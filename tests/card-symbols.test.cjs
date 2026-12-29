@@ -38,7 +38,7 @@ test('the top right corner shows what a card takes besides mana',()=>{
   const run=game();
   assert.match(run("extraCorner(newCard('coin_toss'))"),/data-sym="gold".*<b>4<\/b>/);
   assert.match(run("extraCorner(newCard('red_rally'))"),/data-t="R".*<b>3<\/b>/);
-  assert.match(run("cardWords(newCard('red_rally'))"),/^Play it after clearing 3 red gems\. Draw 2 cards\./);
+  assert.match(run("cardWords(newCard('red_rally'))"),/^Play after clearing 3 red gems\. Draw 2 cards\./);
   assert.match(run("extraCorner(newCard('chain_reaction'))"),/data-sym="combo".*<b>3<\/b>/);
   assert.equal(run("extraCorner(newCard('fireball'))"),'');
 });

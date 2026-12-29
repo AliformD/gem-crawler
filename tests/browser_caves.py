@@ -80,6 +80,7 @@ with sync_playwright() as pw:
     phone.locator('.cc').first.tap()
     check_cave(phone.locator('#screen-map'), 'warlord', '::before')
     phone.locator('.map-node.open').first.tap()
+    phone.locator('#map-go').tap()
     check_dungeon(phone, '#screen-game')
     assert not phone.locator('#map-tooltip').is_visible()
     browser.close()

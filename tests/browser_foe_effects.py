@@ -2,7 +2,7 @@
 
 Every foe plays the same moves twice, with its animations and without them. Both
 fights must end up the same, nothing may stay behind on the page, and with reduced
-motion only still outlines may show. World numbers as arguments test only those."""
+motion only still outlines and numbers may show. World numbers as arguments test only those."""
 from shutil import which
 import sys
 from playwright.sync_api import sync_playwright
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         assert page.evaluate(FIGHT, [foe, number, False]) == shown, f'{foe}: its animation changed the fight'
         assert calm.evaluate(FIGHT, [foe, number, True]) == shown, f'{foe}: reduced motion changed the fight'
         kinds = calm.evaluate("[...document.querySelectorAll('.fx')].map(element=>element.className)")
-        assert not [kind for kind in kinds if kind not in ('fx foe-plate', 'fx foe-square')], f'{foe}: moving things in {kinds}'
+        assert not [kind for kind in kinds if kind not in ('fx foe-plate', 'fx foe-square', 'fx hit-number')], f'{foe}: moving things in {kinds}'
         assert not errors, f'{foe}: {errors}'
     assert max(page.evaluate('times')) <= 700
     assert max(calm.evaluate('times')) == 0

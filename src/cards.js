@@ -60,9 +60,17 @@ const waitText=turns=>`${waits(turns)} (${turns*3} moves). Once every ${delayRes
 const needsMet=({color,gems,wild})=>wild?lastClear.W>0:[...color].some(one=>(lastClear[one]||0)>=gems);
 function needsText({color,gems,wild}){
   if(wild)return 'a wild gem';
-  return `${gems} ${[...color].map(one=>COLOR_NAMES[one]).join(' or ')} gems`;
+  if(!color)return `${gems} gems in one move`;
+  return `${gems} ${[...color].map(one=>COLOR_NAMES[one]).join(' or ')} gem${gems>1?'s':''}`;
 }
 const afterClear=needs=>({needs,glows:true,can:()=>needsMet(needs),why:`Clear ${needsText(needs)} first`});
+// Costs and conditions in words, for the line under the hand and for screen readers.
+function cardRules(card){
+  const {gold,hp,needs}=CARDS[card.id];
+  const costs=[gold&&`${gold} gold`,hp&&`${hp} health`].filter(Boolean);
+  return [costs.length&&`Costs ${costs.join(' and ')}.`,needs&&(needs.combo?`Needs a combo of ${needs.combo}.`:`Play after clearing ${needsText(needs)}.`)].filter(Boolean).join(' ');
+}
+
 
 function looseGems(filter=()=>true){
   const places=[];

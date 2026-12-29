@@ -12,7 +12,7 @@
 // The top left corner of a card shows its mana. The top right shows everything else it
 // takes: `gold`, `hp` (health) and `needs`, what has to happen before it can be played:
 //   needs:{color:'R',gems:3}   the last move cleared 3 red gems
-//   needs:{color:'BR',gems:4}  the same, with blue or red gems
+//   needs:{color:'BR',gems:4}  4 blue or 4 red gems
 //   needs:{gems:12}            the last move cleared 12 gems of any color
 //   needs:{wild:true}          the last move cleared a wild gem
 //   needs:{combo:3}            a combo of 3
@@ -62,9 +62,12 @@ const SYMBOL_RULES=[
   [`[Tt]urn (up to )?${N} (?:random )?stones? into ${COLOR} gems?`,(_,upTo,count,color)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}`],
   [`([Tt]urn|Convert) (up to )?${N} (?:random )?(?:gems?|of them) (?:into )?${COLOR}(?: gems?)?`,(_,verb,upTo,count,color)=>`${upTo||''}${count}{any} {to} {${GEM_WORDS[color.toLowerCase()]}}`],
   [`Turn ${N} random gems into bombs`,'$1{any} {to} {K}'],
+  [`Turn (up to )?${N} stones? ${COLOR}, with (up to )?${N} gems? around each`,(_,upTo,count,color,also,more)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}, with ${also||''}${more}{any} around each`],
+  [`Stones and bombs in it turn wild, and ${N} more gems?`,'{S} and {K} in it, and $1{any}, {to} {W}'],
+  [`Gain ${N}% of your maximum mana`,'+$1% of max {mana}'],
   [`Break (up to )?${N} stones?`,'Break $1$2{S}'],
-  [`${N}% (?:more|of) new gems are bombs(, on top of the usual ones)?`,'+$1% {K} falling in'],
-  [`${N}% (?:more|of) new gems are ${COLOR}(, on top of the usual ones)?`,(_,share,color)=>`+${share}% {${GEM_WORDS[color]}} falling in`],
+  [`${N}% (?:more|of) new gems are bombs(, on top of the usual ones)?`,'+$1% new {K}'],
+  [`${N}% (?:more|of) new gems are ${COLOR}(, on top of the usual ones)?`,(_,share,color)=>`+${share}% new {${GEM_WORDS[color]}}`],
   // Matches of one color
   [`[Yy]our next ${COLOR} match`,(_,color)=>`{next ${GEM_WORDS[color]}}`],
   [`[Nn]ext ${COLOR} match`,(_,color)=>`{next ${GEM_WORDS[color]}}`],
@@ -110,6 +113,7 @@ const SYMBOL_RULES=[
   [`${N} mana\\b`,'$1{mana}'],
   [`${N} XP\\b`,'$1{xp}'],
   [`${N} combo\\b`,'$1{combo}'],
+  [`(?<=below (?:half|${N}%) )health\\b`,'{health}'],
   [`(?<=each |your )gold\\b`,'{gold}'],
   [`(?<=your (?:whole |maximum |missing )?)(?:max )?health\\b`,'{health}'],
   [`(?<=your (?:whole |maximum )?)shield\\b`,'{shield}'],
@@ -135,39 +139,42 @@ function symbols(words){
     const drawn=signs.replace(/\{([^}]+)\}/g,(_,name)=>drawSign(name));
     return count||stop?`${!count&&all[0]===' '?' ':''}<span class="amount">${count?`<b>${count}</b>`:''}${drawn}${stop}</span>`:all.replace(signs,drawn);
   });
-  return text.split(/(?<=\.)\s+(?=[^a-z])/).map(line=>line.replace(/\.$/,'')).filter(Boolean)
-    .map(line=>`<span class="line${line.startsWith('Now: ')?' now':''}">${draw(line)}</span>`).join('');
+  const lines=text.split(/(?<=\.)\s+(?=[^a-z(])/).map(line=>line.replace(/\.$/,'')).filter(Boolean).map(line=>({now:line.startsWith('Now: '),html:draw(line)}));
+  // With three lines or more, two short ones share a line.
+  for(let i=1;lines.length>2&&i<lines.length;i++){
+    if(lines[i].now||symbolRoom(lines[i-1].html)>7||symbolRoom(lines[i].html)>7)continue;
+    lines[i-1].html+=' &nbsp;'+lines[i].html;
+    lines.splice(i--,1);
+  }
+  return lines.map(({now,html})=>`<span class="line${now?' now':''}">${html}</span>`).join('');
 }
 // How much room a line of symbols takes, in letters.
-const symbolRoom=html=>html.replace(/<i class="turns-into.*?<\/i>/g,'>').replace(/<i .*?<\/i>/g,'oo').replace(/<.*?>/g,'').length;
+const symbolRoom=html=>html.replace(/<i class="turns-into.*?<\/i>/g,'>').replace(/<i .*?<\/i>/g,'oo').replace(/<.*?>/g,'').replace('&nbsp;',' ').length;
 
 // ── WHAT A CARD TAKES BESIDES MANA ───────────────────
-const cardField=(field,card)=>typeof field==='function'?field(cardValue(card),card):field;
 function cardExtras(card){
-  const info=CARDS[card.id],gold=cardField(info.gold,card),hp=cardField(info.hp,card),needs=cardField(info.needs,card);
-  const list=[];
-  if(gold)list.push({kind:'pay',sign:'gold',count:gold,words:`Costs ${gold} gold.`});
-  if(hp)list.push({kind:'pay',sign:'health',count:hp,words:`Costs ${hp} health.`});
-  if(needs?.combo)list.push({kind:'need',sign:'combo',count:needs.combo,words:`Needs a combo of ${needs.combo}.`});
-  if(needs?.wild)list.push({kind:'need',gem:'W',count:needs.gems||1,words:'Play it after clearing a wild gem.'});
-  else if(needs?.gems){
-    const {color,gems}=needs;
-    list.push({kind:'need',gem:color||'any',count:gems,
-      words:color?`Play it after clearing ${needsText(needs)}.`:`Play it after one move clears ${gems} gems.`});
+  const {gold,hp,needs}=CARDS[card.id],list=[];
+  if(gold)list.push({kind:'pay',signs:coin('gold'),count:gold,words:`Costs ${gold} gold.`});
+  if(hp)list.push({kind:'pay',signs:coin('health'),count:hp,words:`Costs ${hp} health.`});
+  if(needs?.combo)list.push({kind:'need',signs:coin('combo'),count:needs.combo,words:`Needs a combo of ${needs.combo}.`});
+  else if(needs){
+    // Two letters mean that either color will do.
+    const letters=needs.wild?['W']:needs.color?[...needs.color]:['any'];
+    list.push({kind:'need',signs:letters.map(letter=>gemSign(letter)).join('<i class="or">/</i>'),count:needs.gems||1,words:`Play after clearing ${needsText(needs)}.`});
   }
   return list;
 }
 function extraCorner(card,ready=false){
   const list=cardExtras(card);
   if(!list.length)return '';
-  return `<span class="card-extra">${list.map(({kind,sign,gem,count,words})=>
-    `<span class="${kind}${kind==='need'&&ready?' met':''}" title="${words}">${gem?(gem.length===2?[...gem].map(one=>gemSign(one)).join(''):gemSign(gem)):coin(sign,words)}<b>${count}</b></span>`).join('')}</span>`;
+  return `<span class="card-extra">${list.map(({kind,signs,count,words})=>
+    `<span class="${kind}${kind==='need'&&ready?' met':''}" title="${words}">${signs}<b>${count}</b></span>`).join('')}</span>`;
 }
 
 // The whole card in words: what it takes, what it does and how long it lasts.
 let hideNow=false;   // the binder leaves out what a card would do right now
 const withoutNow=text=>hideNow?text.replace(/ Now: .*?\.(?=\s|<|$)/g,''):text;
-const cardWords=card=>[...cardExtras(card).map(({words})=>words),withoutNow(cardText(card))+lastingNote(card)].join(' ');
+const cardWords=card=>[cardRules(card),withoutNow(cardText(card))+lastingNote(card)].filter(Boolean).join(' ');
 const cardSymbols=card=>symbols(withoutNow(cardText(card)));
 
 // ── THE KEY ──────────────────────────────────────────
