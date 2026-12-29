@@ -14,7 +14,7 @@ function fixture(){
     BP_DATA:Object.fromEntries(Object.entries(bpCharges).map(([id,threshold])=>[id,{threshold}])),
     selected:null,resolving:false,transitioning:false,movesLeft:3,enemy:{},classKey:'warlord',
     cardEffect:noop,playSound:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,updateUI:noop,shakeGem:noop,renderBoard:noop,updateBPUI:noop,checkForDeadBoard:noop,
-    GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
+    shuffle:items=>[...items],GEM_ICONS:{},fillBoard:noop,getSwapRange:()=>1,swaps:[],
     setTurn:noop,settleBoard:async()=>{ctx.settled++;},settled:0,renderAll:noop,endGemBoosts:noop
   });
   for(const file of ['seed','matching','board-input','board-powers']){
@@ -85,15 +85,17 @@ test('Recolor paints the color the player picks and lets lines clear',()=>{
 });
 
 test('Inject paints the picked color around the gem but never hazards',()=>{
-  for(const [roll,row0] of [[0,['K','S','P']],[.5,['K','S','B']]]){
+  // 3 gems, the chosen one first. A gem that has the color already does not count.
+  for(const [row0,row1,painted0,painted1] of [
+    [['K','S','B'],['B','G','R'],['K','S','P'],['P','P','R']],
+    [['K','W','P'],['B','P','R'],['K','W','P'],['P','P','P']]
+  ]){
     const ctx=fixture();
-    ctx.board[0]=['K','S','B'];
-    ctx.Math=Object.create(Math,{random:{value:()=>roll}});
+    ctx.board=[row0,row1];
     ctx.activateBP('inject');
     ctx.clickGem(1,1);
     ctx.paintPicked('P');
-    assert.deepEqual(ctx.board[0],row0);
-    assert.deepEqual(ctx.board[1],roll?['B','P','R']:['P','P','P']);
+    assert.deepEqual(ctx.board,[painted0,painted1]);
     assert.equal(ctx.settled,1);
     assert.equal(ctx.bpCharges.inject,0);
   }

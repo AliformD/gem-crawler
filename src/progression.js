@@ -6,7 +6,7 @@ function checkLevelUp(){
     player.level++;
     // A linear XP curve keeps late talents within reach across multiple worlds.
     player.xpNext+=10;
-    const hpGain=player.level<=4 ? 15 : 6;
+    const hpGain=15;
     player.maxHp+=hpGain;
     player.hp=Math.min(player.maxHp,player.hp+hpGain);
     player.maxMp+=5;
@@ -83,7 +83,7 @@ function pickSkill(sk,tier){
 
 function applySkill(id){
   if(id==='hero_gems')bpUnlocked.add(HERO_GEMS[classKey].power);
-  if(id==='t_mpbig')player.maxMp+=20;
+  if(id==='t_mpbig')player.maxMp+=35;
   if(id==='a_mpbonus')player.maxMp+=15;
   if(id==='s_shieldmax')maxShield+=40;
   if(id==='m_goldarmor')goldArmorAvail=PACE;

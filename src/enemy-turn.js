@@ -135,7 +135,7 @@ async function enemyTurn(){
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;player.gold-=GOLD_ARMOR;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;spendGold(GOLD_ARMOR);addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
     // pShield absorb
     if(pShield>0){

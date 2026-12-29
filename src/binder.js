@@ -17,8 +17,8 @@ const PLACES_OF_CARDS=[
 ];
 let binderTab='mine',binderPage=0,binderPick=null,binderRank=1;   // page counts single pages
 
-const ownRank=id=>CARDS[id].hero?(isMet(id)?loadMeta(CARDS[id].hero).ranks?.[id]||1:0):madeRank(id);
-const inkWaiting=id=>(CARDS[id].hero?loadMeta(CARDS[id].hero).ink?.[id]:madeCards().ink?.[id])||0;
+const ownRank=id=>CARDS[id].hero?(isMet(id)?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
+const inkWaiting=id=>(CARDS[id].hero?keptOf('ink',id,loadMeta(CARDS[id].hero)):madeCards().ink?.[id])||0;
 function binderCards(tab){
   if(tab==='mine')return Object.values(CARDS).filter(({id,hero})=>!hero&&madeRank(id))
     .sort((a,b)=>madeRank(b.id)-madeRank(a.id)||byRarity(b,a));
@@ -78,7 +78,7 @@ function closeLook(id){
     const card={...newCard(id,index+1),mine:true};
     const price=index&&index+1>rank?inkPrice({...card,rank:index}):0,paid=index===rank?inkWaiting(id):0;
     return `<button type="button" class="look-rank${index+1===rank?' now':index+1<rank?' done':''}" data-rank-of="${index+1}" aria-pressed="${index+1===binderRank}">
-      ${rankStars(card)}<span>${plainly(()=>`${cardText(card)}${lastingNote(card)}`)}</span>
+      ${rankStars(card)}<span>${plainly(()=>`${cardWords(card)}${lastingNote(card)}`)}</span>
       <small>${plainly(()=>`${cardCost(card)} mana`)}${index+1===rank?' · <b>Yours</b>':price?` · ${art('ink')} ${paid?`${paid} / `:''}${price} ink`:''}</small></button>`;}).join('');
   const canGo=!hero&&!daily&&hasPlan(id)&&rank<VILLAGE_RANK&&buildingLevel('workshop')>0;
   const step=wayForward(id,rank);

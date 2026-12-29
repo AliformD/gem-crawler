@@ -8,7 +8,8 @@ const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX
 function lastingNote(card){
   if(cardType(card)==='Instant')return '';
   const turns=cardTurns(card);
-  return turns?` Lasts ${turns} turns.`:' Lasts until used.';
+  if(!turns)return CARDS[card.id].waiting?'':' Lasts until used.';   // `waiting` cards say it themselves
+  return turns>1?` Lasts ${turns} turns.`:'';
 }
 
 // The metal of the frame shows where a card comes from: a hero, or how rare it is.
@@ -25,7 +26,7 @@ const cardTop=card=>`<span class="card-cost" title="Mana">${cardCost(card)}</spa
 function cardFace(card){
   const info=CARDS[card.id];
   return `${cardTop(card)}${rankStars(card)}
-    <span class="card-text"><span>${cardText(card)}${lastingNote(card)}</span></span>
+    <span class="card-text"><span>${cardWords(card)}${lastingNote(card)}</span></span>
     <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
 }
 
@@ -38,10 +39,10 @@ function setHandHint(card=previewedCard){
   if(!card){hint.textContent=handHelp();return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
-  const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
+  const grows=growsWithCombo(card)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
   const gold=goldForMana(card);
   const pays=gold&&!reason?` Costs ${gold} gold for the missing mana.`:'';
-  hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${pays}${reason?` (${reason})`:''}`;
+  hint.textContent=`${info.name}: ${cardWords(card)}${lastingNote(card)}${grows}${pays}${reason?` (${reason})`:''}`;
 }
 
 function renderHand(){
@@ -78,7 +79,7 @@ function handCard(card){
   card.fresh=false;
   dressCard(tile,card);
   tile.dataset.card=card.id;
-  tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardText(card)}${lastingNote(card)} ${blocked}`);
+  tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardWords(card)}${lastingNote(card)} ${blocked}`);
   tile.innerHTML=`${cardTop(card)}${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
@@ -102,7 +103,7 @@ function handCard(card){
 // Ink already in the card, out of what the next rank takes.
 const inkTag=card=>card.ink?`${card.ink} / ${inkPrice(card)} ink`:`${inkPrice(card)} ink`;
 
-const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||card.id==='blood_price';
+const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||!!CARDS[card.id].grows;
 const percent=part=>Math.round(part*100)+'%';
 const comboTag=(card,after)=>growsWithCombo(card)&&comboShare(after)>comboShare(card)
   ?` Bonus per combo point: ${percent(comboShare(card))}, then ${percent(comboShare(after))}.`:'';

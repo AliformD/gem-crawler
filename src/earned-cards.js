@@ -152,7 +152,7 @@ const EARNED_CARDS={
   golden_cannon:{earn:'gold5k',rarity:2,icon:'💰',name:'Golden Cannon',cost:4,v:[1.5,1.9,2.3,2.8],kind:'attack',
     can:()=>player.gold>0,why:'Not enough gold',
     text:v=>`Fire up to ${SHOT_GOLD} of your gold. Now: ${cardDamage(v*Math.min(SHOT_GOLD,player.gold))} damage.`,
-    play:v=>{const shot=Math.min(SHOT_GOLD,player.gold);player.gold-=shot;deal(v*shot);}},
+    play:v=>{const shot=Math.min(SHOT_GOLD,player.gold);spendGold(shot);deal(v*shot);}},
   shield_throw:{earn:'clean50',rarity:2,icon:'🛡️',name:'Shield Throw',cost:4,v:[1,1.3,1.6,2],kind:'attack',
     can:()=>pShield>0,why:'You have no shield',
     text:v=>`Throw up to ${THROW_SHIELD} of your shield. Now: ${cardDamage(v*Math.min(THROW_SHIELD,pShield))} damage.`,

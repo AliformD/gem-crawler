@@ -70,23 +70,23 @@ test('strong enemies always drop an item, and their own rare card now and then',
 
 test('hero cards keep their rank for the next run, other cards do not',()=>{
   const run=fixture();
-  run(`bag=Array(6).fill('ink');deck.push(newCard('mend'));bag.length=1;addInk(deck[0]);bag=Array(5).fill('ink');addInk(classCards[0]);addInk(classCards[0]);`);
+  run(`bag=Array(6).fill('ink');deck.push(newCard('mend'));bag.length=1;addInk(deck[0]);bag=Array(7).fill('ink');addInk(classCards[0]);addInk(classCards[0]);`);
   assert.equal(run('[deck[0].rank,classCards[0].rank,bag.length].join()'),'2,3,0');
   run('setupDeck()');
   assert.equal(run('[deck.length,classCards[0].rank,classCards[1].rank].join()'),'0,3,1');
 });
 
-test('ranks of a hero card take 1, 4 and 10 ink, paid over as many runs as it takes',()=>{
+test('ranks of a hero card take 2, 5 and 10 ink, paid over as many runs as it takes',()=>{
   const run=fixture();
   const pay=ink=>run(`bag=Array(${ink}).fill('ink');addInk(classCards[0])`);
   const state=()=>run('[classCards[0].rank,classCards[0].ink,bag.length].join()');
   assert.equal(pay(3),true);
-  assert.equal(state(),'2,0,2');          // only what the rank needs
+  assert.equal(state(),'2,0,1');          // only what the rank needs
   assert.equal(pay(3),false);
   assert.equal(state(),'2,3,0');
   run('setupDeck()');                     // the next run
   assert.equal(state(),'2,3,0');
-  assert.equal(pay(1),true);
+  assert.equal(pay(2),true);
   assert.equal(pay(10),true);
   assert.equal(state(),'4,0,0');
   run('setupDeck()');

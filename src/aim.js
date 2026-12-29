@@ -8,6 +8,7 @@
 //   choices        buttons beside the picked tile: [sign, label, value]
 const LINE_CHOICES=[['↔','Row','row'],['↕','Column','column']];
 const canSlide=([r,c])=>typeof board[r][c]==='string'&&board[r][c]!=='S'&&board[r][c]!=='K'&&!isHeld(r,c);
+
 const isColored=gem=>MATCH_COLORS.includes(baseGem(gem));
 
 // A square around the picked tile that never leaves the board.
@@ -117,8 +118,14 @@ function playAimed(target){
   renderBoard();
   return playCard(card,target);
 }
+const showsReach=()=>(baState.mode==='aim'||baState.mode==='gravity')&&!baState.pick;
 function markAim(r,c,choice){
   document.querySelectorAll('#board .aimed').forEach(gem=>gem.classList.remove('aimed'));
+  if(baState.mode==='gravity'){
+    // Shows how far the gem would fall.
+    for(const [y,x] of pullPath(r,c).slice(1))document.getElementById(`cell-${y}-${x}`)?.classList.add('aimed');
+    return;
+  }
   if(baState.mode!=='aim')return;
   const {id}=baState.card;
   const {aim}=CARDS[id];

@@ -131,6 +131,45 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
   }
 }
 
+// ── HEALING THAT BECOMES SHIELD ──────────────────────
+// Everything that spills over at about the same time makes one big shield.
+const DOME='M32 3 58 12v19c0 16-11 26-26 31C17 57 6 47 6 31V12Z';
+let spillTotal=0,spillTimer=null;
+function overhealEffect(amount){
+  spillTotal+=amount;
+  spillTimer??=setTimeout(()=>{
+    const total=Math.round(spillTotal);
+    spillTotal=0;
+    spillTimer=null;
+    playSound('overheal');
+    if(calmScreen())return;
+    const hero=byId('p-class-badge')?.closest('.card'),health=centerOf(byId('p-hp-bar')?.parentElement);
+    const box=hero?.getBoundingClientRect();
+    // The hero may be scrolled away on a phone. Then the shield rises over the board.
+    const spot=box&&onScreen({x:box.left+box.width/2,y:box.top+box.height/2})?{x:box.left+box.width/2,y:box.top+box.height/2}:centerOf(byId('board'));
+    if(!onScreen(spot))return;
+    const size=Math.min(260,150+total*1.5);
+    for(let i=0;i<10;i++){
+      const angle=i/10*Math.PI*2;
+      fly(onScreen(health)?health:spot,{x:spot.x+Math.cos(angle)*size*.42,y:spot.y+Math.sin(angle)*size*.42},i%2?'#4bffa5':'#bfe6ff',{size:18,delay:i*28,time:360});
+    }
+    spark('dome',spot,{'--size':size+'px'},[
+      {transform:'translate(-50%,-50%) scale(.2)',opacity:0,filter:'brightness(1)'},
+      {transform:'translate(-50%,-50%) scale(1.18)',opacity:1,filter:'brightness(2.2)',offset:.22},
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1,filter:'brightness(1)',offset:.34},
+      {transform:'translate(-50%,-50%) scale(1.03)',opacity:.95,filter:'brightness(1)',offset:.72},
+      {transform:'translate(-50%,-50%) scale(1.5)',opacity:0,filter:'brightness(1.6)'}
+    ],{duration:1500,delay:300,easing:'ease-out'}).innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="dome-fill" x2="0" y2="1"><stop stop-color="#eafcff"/><stop offset=".45" stop-color="#6fd6ff"/><stop offset="1" stop-color="#2f9f7a"/></linearGradient></defs>
+      <path d="${DOME}" fill="url(#dome-fill)" fill-opacity=".5" stroke="#f2ffff" stroke-width="2.4"/><path d="M32 9 52 16v15c0 12-8 20-20 25-12-5-20-13-20-25V16Z" fill="none" stroke="#c4fff0" stroke-opacity=".7" stroke-width="1.2"/></svg><b>+${total}</b><small>Shield</small>`;
+    setTimeout(()=>{
+      burst(spot,'#bff2ff',26,size*.75);
+      burst(spot,'#4bffa5',14,size*.5);
+      glowBox(hero,'#8fe6ff');
+      if(preferences.shake)hero?.animate([{transform:'none'},{transform:'scale(1.025)'},{transform:'none'}],{duration:260});
+    },630);
+  },90);
+}
+
 // ── MATCHES ──────────────────────────────────────────
 // Every cleared shape sends its power to whatever it feeds.
 const FEEDS={R:'e-art',G:'p-hp-bar',B:'p-mp-bar',P:'p-xp-bar',Y:'t-gold'};

@@ -182,7 +182,7 @@ test('earning a talent through the XP reward never offers the reward twice',()=>
 test('a shop teaches one hidden power, sells each offer once and keeps the rest',()=>{
   const {run,elements}=expedition();
   run(`const shop=mapData.nodes[0];shop.type='shop';profile.unlocked.push('merchant');
-       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete']);shop.stock=Array.from({length:40},shopStock).find(stock=>stock.some(item=>item.tone==='power'));
+       currentNodeId=shop.id;bpUnlocked=new Set(['rage','smash','recolor','inject','delete','detonate','gravity']);shop.stock=Array.from({length:40},shopStock).find(stock=>stock.some(item=>item.tone==='power'));
        for(const item of shop.stock)if(item.tone==='power')item.cost=95;
        showShopScreen();const original=shop.stock.slice();`);
   assert.equal(run("original.filter(item=>item.tone==='power').length"),1);

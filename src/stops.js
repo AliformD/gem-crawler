@@ -40,7 +40,7 @@ function stopCard(rarities){
   deck.push(card);
   return `${CARDS[card.id].name} joins your deck. ${cardText(card)}`;
 }
-const LEARNABLE=['extend','recolor','smash','inject','delete'];
+const LEARNABLE=['extend','recolor','smash','inject','delete','detonate','gravity'];
 const unlearned=()=>LEARNABLE.filter(id=>!bpUnlocked.has(id));
 function learnPower(id=pickOne(unlearned())){
   if(!id)return stopXP(20);

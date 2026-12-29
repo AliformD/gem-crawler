@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════
 const COLS=12,ROWS=12;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
+const COLOR_NAMES={R:'red',B:'blue',G:'green',Y:'yellow',P:'purple',N:'white'};
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 
 // ── CLASSES ──────────────────────────────────────────
@@ -13,13 +14,13 @@ const CLASSES={
   sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,manaRate:1,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
   arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,manaRate:1.5,wildRate:.04,
-    startPower:'recolor',passive:'Triple cast on full mana ×3 turns'},
+    startPower:'recolor',passive:'Full mana for 2 turns → 2 turns of Triple Cast'},
   merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,manaRate:1,wildRate:.04,colorBoost:.5,
     startPower:'delete', passive:'Gold delays enemy attacks'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,manaRate:1,wildRate:.055,
-    startPower:'extend', passive:'Combo 2+ → extended swap range'},
+    startPower:'extend', passive:'Combo 3+ → extended swap range'},
   templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,manaRate:1,wildRate:.04,
-    startPower:'inject', passive:'Blue gems deal 5.5 dmg each, more with a combo'},
+    startPower:'inject', passive:'Blue gems deal 6 dmg each, more with a combo'},
 };
 
 // ── BOARD POWERS ──────────────────────────────────────
@@ -27,8 +28,10 @@ const BP_DATA={
   extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
   recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to any color you pick'},
   smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
-  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint a gem any color you pick, and maybe some gems around it'},
-  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most-common color (1/fight)'},
+  inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint 3 gems in a 3 by 3 square any color you pick'},
+  delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most common color (1/fight)'},
+  detonate:{icon:'🧨',name:'Detonate',    threshold:15, desc:'Set off a random bomb on the board'},
+  gravity:{icon:'🪐',name:'Gravity',      threshold:15, desc:'Pull a gem you pick down 4 spaces'},
   rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match deals ×3 damage'},
   // One per hero, learned from a level 9 talent. See HERO_GEMS.
   blood:  {icon:'🩸',name:'Blood Gems',     threshold:20, desc:'Turn 5 red gems into Blood Gems. Each deals triple damage but costs you 3 health'},
@@ -136,7 +139,7 @@ const SKILL_TREES={
     {id:'a_overload',icon:'💜',name:'Overload',desc:'Playing a card at full mana deals 8 extra damage.'},
     {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Cards that cost mana also give 3 XP.'},
   ],[
-    {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast fires up to four times if you have the mana.'},
+    {id:'a_quadcast',icon:'✨',name:'Quad Cast',desc:'Triple Cast plays every card 4 times, not 3.'},
     {id:'a_manaburn',icon:'🔥',name:'Mana Burn',desc:'Purple gems deal 9 damage each before the combo bonus, not 6.5.'},
     {id:'a_bolt',icon:'☄️',name:'Meteor',desc:'Arcane Bolt and Fireball deal 10 extra damage before the combo bonus.'},
   ]),
@@ -167,9 +170,9 @@ const SKILL_TREES={
     {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
   ]),
   templar:talentTree('templar',[
-    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems deal 8 damage each before the combo bonus, not 5.5.'},
-    {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:'Gain 20 maximum mana.'},
-    {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue group heals 4 HP.'},
+    {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems now deal 9 damage each.'},
+    {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:'Gain 35 maximum mana.'},
+    {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue match heals 5 HP.'},
   ],[
     {id:'t_barrier',icon:'🛡️',name:'Mana Barrier',desc:'Each 15 mana banked from blue gems gives 1 shield.'},
     {id:'t_thunder',icon:'🌩️',name:'Thunderstrike',desc:'Blue groups of 4+ deal 8 extra damage.'},

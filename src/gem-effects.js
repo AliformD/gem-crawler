@@ -9,15 +9,21 @@ function talentMana(amount){
   if(manaDrainTurns<=0)player.mp=Math.min(player.maxMp,player.mp+amount);
 }
 
-function talentShield(amount){
-  pShield=Math.min(maxShield,pShield+amount);
+// Some cards may go `over` the maximum. That part stays until it is hit away, and
+// other shield adds nothing until there is room again.
+function talentShield(amount,over=false){
+  pShield=over?pShield+amount:Math.max(pShield,Math.min(maxShield,pShield+amount));
 }
+const shieldLimit=()=>Math.max(maxShield,pShield);
 
 const GOLD_ARMOR=3;   // gold for each hit it blocks
 // Only one delay counts for every few attacks, or an enemy would never get to act.
-function delayEnemy(turns=1){
-  if(enemy.delayed)return false;
-  enemy.delayed=turns;
+// The repeats of a Triple Cast add up, and so does a delay with a rest of its own (`stack`).
+let recasting=false;
+const canDelay=()=>recasting||!enemy.delayed;
+function delayEnemy(turns=1,stack=recasting){
+  if(enemy.delayed&&!stack)return false;
+  enemy.delayed=(enemy.delayed||0)+turns;
   enemy.restDue=delayRest();   // attacks until it can be delayed again
   enemy.timer+=turns*PACE;
   return true;
@@ -28,6 +34,20 @@ function talentHeal(amount){
   player.hp=Math.min(player.maxHp,player.hp+amount);
   countHeal(before);
 }
+// The Sentinel turns healing past full health into shield.
+function healOver(amount){
+  const spare=Math.max(0,player.hp+amount-player.maxHp);
+  talentHeal(amount);
+  if(classKey==='sentinel'&&spare)overheal(spare);
+}
+function overheal(spare){
+  const before=pShield;
+  talentShield(Math.round(spare*(homeHas('bs_roots')?1+DEEP_ROOTS:1)));
+  const gained=pShield-before;
+  if(gained<=0)return;
+  addLog(`🛡️ Overheal → +${gained} shield`,'heal');
+  if(typeof overhealEffect==='function')overhealEffect(gained);
+}
 
 // The Sentinel hurts the enemy and heals with every stone that breaks. The lower
 // the stone lies, the more it does: the top row counts as 1, the bottom row as 12.
@@ -37,10 +57,8 @@ function stonesBroken(stones){
   if(classKey!=='sentinel'||!stones.length)return;
   const depth=stones.reduce((sum,[r])=>sum+r+1,0)*(homeHas('bs_quarry')?1+QUARRY:1);
   const damage=boosted(depth*STONE_HIT),healing=boosted(depth*STONE_HEAL);
-  const spare=Math.max(0,player.hp+healing-player.maxHp);
   dealEnemyDmg(damage);
-  talentHeal(healing);
-  talentShield(spare);
+  healOver(healing);
   addLog(`🪨 ${stones.length>1?stones.length+' stones':'Stone'} broken: ${damage} dmg, +${healing} HP`,'heal');
   floatTxt(`🪨 ${damage} damage, +${healing} HP`,'#6fe08a');
   updateUI();
@@ -64,16 +82,16 @@ function endGemBoosts(){if(boostsUsed)clearGemBoosts();}
 // How many gems a clear pays for. A shiny gem pays twice.
 const worthOf=(tally,color)=>tally[color]+(tally.shiny||0);
 
-// Blood Price turns half the red damage of one clear into health. A clear that an
+// Savage Swing turns half the red damage of one clear into health. A clear that an
 // enemy blocks completely does not use it up.
 let redDamage=0;
-function collectBloodPrice(){
-  const card=lasting.blood_price;
+function collectSavageSwing(){
+  const card=lasting.savage_swing;
   if(!card||!redDamage)return;
-  const healed=Math.min(bloodReturn(card.value),Math.round(redDamage/2));
+  const healed=Math.round(redDamage/2);
   talentHeal(healed);
-  retireCard('blood_price');
-  addLog(`🩸 Blood Price: +${healed} HP`,'heal');
+  retireCard('savage_swing');
+  addLog(`🩸 Savage Swing: +${healed} HP`,'heal');
   floatTxt(`+${healed} HP`,'#6fe08a');
 }
 
@@ -101,6 +119,7 @@ function applyRedGems(tally, dmgMult){
   }
   if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 1.5;
   if(homeHas('wl_finish')&&enemy.hp<enemy.maxHp*FINAL_BLOW.below)dmg*=1+FINAL_BLOW.more;
+  dmg += lasting.heavy_strike?.value||0;
   dmg = Math.round(dmg * dmgMult);
   const drink=gems*(perk('vampirism')*LEECH+(lasting.blood_feast?.value||0));
   if(drink){talentHeal(drink);addLog(`🧛 ${tally.R} red gems → +${drink} HP`,'heal');}
@@ -117,6 +136,7 @@ function applyRedGems(tally, dmgMult){
   score += dmg * 10;
 }
 
+const blueHit=()=>(skillsTaken.has('t_blueatkbonus')?9:6)+perk('zeal');   // the Templar's damage for each blue gem
 function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
   const gems=worthOf(tally,'B');
@@ -128,18 +148,18 @@ function applyBlueGems(tally, dmgMult=1){
   const overflow=manaDrainTurns>0?0:manaGain-banked;
   if(skillsTaken.has('reservoir'))talentShield(Math.floor(overflow/2));
   if(skillsTaken.has('t_discharge'))dealEnemyDmg(overflow*2);
-  if(skillsTaken.has('t_grace'))talentHeal(4);
+  if(skillsTaken.has('t_grace'))talentHeal(5);
   if(classKey === 'templar'){
     if(skillsTaken.has('t_barrier')){
       const total = (player.barrierMana ?? 0) + banked;
       player.barrierMana = total % 15;
-      const shield = Math.min(maxShield - pShield, Math.floor(total / 15));
+      const shield = Math.min(shieldLimit() - pShield, Math.floor(total / 15));
       if(shield > 0){
         pShield += shield;
         addLog('🛡️ Mana Barrier: +' + shield + ' shield','heal');
       }
     }
-    const bd = Math.round(((skillsTaken.has('t_blueatkbonus') ? 8 : 5.5) + perk('zeal')) * gems * dmgMult * avenge());
+    const bd = Math.round(blueHit() * gems * dmgMult * avenge());
     if(homeHas('ch_armor')&&tally.B>=4)talentShield(SHINING);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
@@ -156,13 +176,7 @@ function applyGreenGems(tally, mult=1){
   if(skillsTaken.has('s_fortress'))talentShield(6);
   let heal = gems * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
-  if(classKey === 'sentinel'){
-    const overflow = Math.round(Math.max(0, player.hp + heal - player.maxHp) * (homeHas('bs_roots') ? 1+DEEP_ROOTS : 1));
-    if(overflow > 0){ pShield = Math.min(maxShield, pShield + overflow); addLog(`🛡️ Overheal → +${overflow} shield`,'heal'); }
-  }
-  const before=player.hp;
-  player.hp = Math.min(player.maxHp, player.hp + heal);
-  countHeal(before);
+  healOver(heal);
   // Each green gem removes one player poison stack, and a shiny one two
   if(playerPoison > 0){ playerPoison = Math.max(0, playerPoison - gems); addLog(`💚 Poison reduced to ${playerPoison} stacks`,'heal'); }
   addLog(`💚 ${tally.G} Heal → +${heal} HP`,'heal');
@@ -340,7 +354,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     }
     if(sweepTally[color])apply({...sweepTally,shiny:sweptShine[color]},mult);
   }
-  collectBloodPrice();
+  collectSavageSwing();
   applyHeroGems(charged,comboMult,shinyCharged);
   applyWhiteGems(tally,groups.some(breaksRow));
   applyWildGems  (tally);
@@ -386,6 +400,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
 }
 
 function dealEnemyDmg(dmg){
+  if(lasting.devote)dmg=Math.round(dmg*(1+devoted(lasting.devote.value)));
   if(lasting.marked)dmg=Math.round(dmg*(1+lasting.marked.value/100));
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
   if(enemy.hurt&&dmg>0)dmg=Math.max(0,Math.round(enemy.hurt(dmg)));
