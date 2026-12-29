@@ -38,7 +38,7 @@ function stopRelic(){
 function stopCard(rarities){
   const [card]=randomCards(1,rarities);
   deck.push(card);
-  return `${CARDS[card.id].name} joins your deck. ${cardText(card)}`;
+  return `${CARDS[card.id].name} joins your deck. ${cardWords(card)}`;
 }
 const LEARNABLE=['extend','recolor','smash','inject','delete','detonate','gravity'];
 const unlearned=()=>LEARNABLE.filter(id=>!bpUnlocked.has(id));
@@ -134,7 +134,7 @@ function showStopScreen(){
           if(!card){showStopScreen();return;}
           node.rewardClaimed=true;
           showStopScreen();
-          finish(`${CARDS[card.id].name} is now rank ${card.rank}. ${cardText(card)}`);
+          finish(`${CARDS[card.id].name} is now rank ${card.rank}. ${cardWords(card)}`);
         });
         return;
       }

@@ -75,7 +75,7 @@ const look=()=>{
       else for(const spot of step.spots){await go(spot);await page.waitForTimeout(40);}
       // On a phone a stop on the map opens a panel first, with a button to go there.
       if(phone&&await page.isVisible('#map-go'))await page.tap('#map-go');
-      if(phone&&/Heavy Strike once/.test(step.text)){await page.waitForTimeout(100);await go((await page.evaluate(look)).spots[0]);}
+      if(phone&&/Heavy Strikes once/.test(step.text)){await page.waitForTimeout(100);await go((await page.evaluate(look)).spots[0]);}
     }
     const total=await page.evaluate(()=>LESSONS.reduce((sum,{steps})=>sum+steps.filter(step=>!step.when||step.when()).length,0));
     assert.equal(seen.length,total,`${name} stopped after ${seen.at(-1)}`);
