@@ -171,7 +171,7 @@ const CARDS={
   // ── Merchant ──
   nepotism:{hero:'merchant',was:['golden_streak','coin_toss'],icon:'💰',name:'Nepotism',cost:5,v:[1,1.25,1.5,2],kind:'lasting',turns:3,
     text:v=>`When you spend gold, add ${v} to your combo for every ${NEPOTISM_GOLD} gold you have left. Now: ${nepotism(v)}.`},
-  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,10,10,5],v:[1,1,2,2],kind:'trick',gold:8,
+  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,12,8,4],v:[1,1,1,1],kind:'trick',gold:8,
     text:v=>`${waits(v)}. Once every ${BRIBE_REST} turns.`,can:()=>bribeRest<=0,why:`Once every ${BRIBE_REST} turns`,
     play:v=>{bribeRest=BRIBE_REST;delayEnemy(v,true);}},
   appraise:{hero:'merchant',icon:'🔍',name:'Appraise',cost:15,v:[1,1.5,2,3],kind:'board',
@@ -601,7 +601,7 @@ function startPlayerTurn(){
 
 // ── THE MERCHANT'S GOLD ──────────────────────────────
 // Gold pays for the mana that is missing, and buys cards out of the deck.
-const GOLD_PER_MANA=6;
+const GOLD_PER_MANA=3;
 const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next one cost more
 let cardsBought=0;
 let bribeRest=0;             // turns until Bribe can be played again

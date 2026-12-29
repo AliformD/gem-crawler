@@ -1,5 +1,21 @@
 # Seeded combat study
 
+## The hero rework, Dec 29, 2026
+
+New hero cards, 15 health per level, combo cap 10, new talents and hero card ink 2, 5, 10. World strengths went up by about half: 3.7, 5.6, 7.2, 7.8, 6.4, 5.9, 5.1 and 4.4. Median run of the first win, `smart`, 18 heroes, seeds 5 to 7:
+
+| | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 5 | 9 | 17 | 23 | 36 | 38 | 44 | 62 |
+| Merchant | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| Wildcard | 2 | 5 | 9 | 12 | 14 | 15 | 18 | 22 |
+| Templar | 12 | 26 | 41 | 65 | 71 | over 90 | | |
+
+- The Merchant is far too strong. Nepotism and Appraise feed each other: more combo, more yellow gems, more gold, more combo. Fewer yellow damage, less gold, dearer missing mana or Nepotism once a turn did not help. What did: Appraise ends the combo and Nepotism adds at most 3 for each spend (boss 1 to 8 on runs 4, 5, 9, 12, 16, 22, 23 and 44). Not built, Angel was asked.
+- Shuffle Up went from 5 mana to 9, because it won too much for the Wildcard at 5.
+- The Templar is slow with the `smart` bot only. The `planner` beats boss 1 to 3 on runs 3, 5 and 9 with it, as with the others.
+- Warlord talents measured again (World 3, 3,000 shards, 400 runs): choices of one level are within 11 points, except Quick Fury at 73% beside 60 and 60%. Red Thirst, Rally and War Drums have too few runs to judge.
+
 ## Warlord talents and the level 9 picks
 
 Each `planner` bot took random talents, so every choice of a level can be compared with the two beside it. World 3 with 3,000 shards spent, no village. Share of runs won, give or take 4 to 5 points for the Warlord (400 runs):
@@ -17,7 +33,7 @@ Each `planner` bot took random talents, so every choice of a level can be compar
 - In World 1 the Warlord ends a run around level 8 or 9, so many runs there do not reach level 9.
 - Level 9 of the other heroes was tested with 180 to 200 runs each, about 6 points either way. The choices of one hero won within 7 to 18 points of each other, and the order changed between seeds. Thorn Armor started far behind (19%) because shields kept it from working, so it now answers every attack: 36%, beside 30% for Desperation and 48% for Fortress. Tithe went from 3 to 4 afterwards and was not measured again.
 - Without Trophies the Warlord earns about 178 shards a run in World 3. The others earn 209 to 275.
-- These numbers are from before the new hero cards, 15 health per level and combo cap 10.
+- These numbers are from before the new hero cards, 15 health per level and combo cap 10. Newer ones are above.
 
 ## The village and fight update, joined
 

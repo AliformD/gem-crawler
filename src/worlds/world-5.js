@@ -79,7 +79,7 @@ const GROW_LIMIT=8;         // turns the snowman keeps growing
 addWorld(5,{
   name:'Stillwind Peak',
   cave:'frost',
-  strength:4.2,
+  strength:6.4,
   covers:{ice:{held:true,tip:'<b>Frozen</b>This gem can\'t be moved. Clear a gem beside it to break the ice.',
     look:{color:'#bff0ff',thing:'❄️',gone:'hp',says:n=>`Freezes ${n>1?n+' gems':'a gem'}`}}},
 

@@ -6,6 +6,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- New board power Detonate: sets off a random bomb. Find it in shops and mysteries.
+- New board power Gravity: pulls a gem you pick down 4 spaces. Find it in shops and mysteries.
+- Healing past full health now raises a big glowing shield on the Sentinel, with its own sound.
+- Merchant cards Nepotism and Greedy Business. Greedy Business pays you every turn you keep it in your hand.
 - The Warlord now picks between damage, healing and utility at every talent level.
 - Ten new Warlord talents. Red gems can now bring gold, XP, mana, health or cards.
 - Every hero learns a second board power at level 9 and still picks a talent there.
@@ -17,6 +21,21 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Every level gives 15 health.
+- Damage keeps its full growth up to a combo of 10, not 9.
+- Your hero's own cards now cost 2, 5 and 10 Arcane Ink to upgrade.
+- All 24 hero cards have new numbers or new effects.
+- Heavy Strikes also makes red matches hit harder until the end of your next turn.
+- Blood Price is now Savage Swing. Blessing is now Devote and grows with your mana.
+- Many hero cards can only be played after clearing the right gems.
+- Triple Cast: stay at full mana for 2 turns, then for 2 turns every card plays 3 times for one price.
+- The Templar's blue gems, Charged Blade, Capacitor and Grace are stronger.
+- Some Sentinel cards can take your shield above its maximum until it is hit away.
+- The Wildcard's long reach starts at a combo of 3.
+- Color Purge shows which color goes before you confirm. The Merchant can buy it again for 50 gold.
+- Inject Color paints 3 gems in a 3 by 3 square and leaves stones and bombs alone.
+- Buying a card in a fight starts at 9 gold and costs 4 more each time.
+- Enemies in every world have more health, to match the stronger heroes.
 - The level 9 talents of every hero are now one for damage, one for healing and one for utility.
 - Cleave makes Frenzy hit four times as hard. Berserker starts at half health.
 - On a phone, tapping a place on the map shows what waits there first. Then press Fight or Go in.
@@ -27,6 +46,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Removed
 
+- The Merchant cards Golden Streak and Side Deal.
 - The Warlord no longer gets 4 extra shards for every win.
 
 ## [2026.12.27] - 2026-12-27

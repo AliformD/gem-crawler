@@ -39,7 +39,7 @@
   addWorld(3,{
     name:'Sunken Vault',
     cave:'templar',
-    strength:4.6,
+    strength:7.2,
     boss:{
       id:'tide_queen',name:'Tide Queen',art:'🔱',
       maxHp:320,atk:38,turns:2,gold:96,xp:85,shield:65,tide:0,

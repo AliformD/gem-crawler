@@ -361,7 +361,11 @@ function buildBPList(){
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
     const btn=document.createElement('button');
-    btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>activateBP(id);
+    btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>{
+      activateBP(id);
+      // On a phone the board may be off the screen, and most powers need a place on it.
+      if(baState.mode===id)document.getElementById('board').scrollIntoView({block:'nearest'});
+    };
     const isDelete=(id==='delete');
     const prog=document.createElement('div');prog.className='bp-progress';prog.id='bp-prog-'+id;
     prog.style.width=isDelete?'100%':'0%';

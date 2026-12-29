@@ -25,8 +25,8 @@ function feedFrenzyFire(tile,heat){
     tile.append(canvas);
   }
   if(frenzyFire?.canvas===canvas){frenzyFire.heat=heat;return;}
-  frenzyFire={canvas,heat,bits:[],last:performance.now()};
-  requestAnimationFrame(()=>burnFrenzy(frenzyFire));
+  const fire=frenzyFire={canvas,heat,bits:[],last:performance.now()};
+  requestAnimationFrame(()=>burnFrenzy(fire));
 }
 
 // One soft spot of light for each color, drawn once and then copied.

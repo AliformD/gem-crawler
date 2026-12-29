@@ -193,7 +193,7 @@ function applyGreenGems(tally, mult=1){
   score += heal * 8;
 }
 
-const MERCHANT_HIT=2;   // damage of each yellow gem, before the combo bonus
+const MERCHANT_HIT=3;   // damage of each yellow gem, before the combo bonus
 function applyYellowGems(tally, mult){
   if(!tally.Y) return;
   const gems=worthOf(tally,'Y');
