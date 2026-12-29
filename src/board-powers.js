@@ -4,7 +4,9 @@
 // ═══════════════════════════════════════════════════════
 const RECOLORS=['R','B','G','Y','P','N'];
 const PICKS_COLOR=new Set(['recolor','inject']);
-const INJECT_SPREAD=.11;
+const INJECT_GEMS=3;        // gems Inject paints in the square of 3 by 3
+const PULL_DOWN=4;          // spaces Gravity pulls a gem down
+const PURGE_AGAIN={turns:4,gold:50};   // when the Merchant can purge a second time, and for how much
 
 function setPowerTarget(mode){
   selected=null;
@@ -51,22 +53,19 @@ function activateBP(id){
     updateBPUI();return;
   }
   if(id==='delete'){
-    if(deletePurgeAvail<=0)return;
+    // The first press only shows what will go. purgeBoard() does it.
+    if(baState.mode!=='delete'&&purgeBlocked())return;
+    setPowerTarget(baState.mode==='delete'?null:'delete');
+    renderBoard();updateBPUI();return;
+  }
+  if(id==='detonate'){
+    if((bpCharges.detonate||0)<BP_DATA.detonate.threshold)return;
+    const [bomb]=shuffle(bombsOnBoard());
+    if(!bomb){addLog('There are no bombs on the board.');return;}
     setPowerTarget(null);
     powerUsed();
-    deletePurgeAvail--;
-    let total={R:0,B:0,G:0,Y:0,P:0,N:0};
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const gem=baseGem(board[r][c]);if(total[gem]!==undefined)total[gem]++;}
-    let cols=[Object.entries(total).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[0]];
-    if(skillsTaken.has('m_purge2'))cols.push(Object.entries(total).sort((a,b)=>b[1]-a[1]).map(([k])=>k)[1]);
-    playSound('bomb');
-    for(const col of cols){
-      const cells=[];
-      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(baseGem(board[r][c])===col){cells.push([r,c]);board[r][c]=null;}
-      cardEffect('smash',{cells,color:col});
-      addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
-    }
-    settleAfterPower();return;
+    bpCharges.detonate=0;
+    return setOffBomb(bomb);
   }
   if(HERO_GEMS[classKey].power===id){
     if((bpCharges[id]||0)<BP_DATA[id].threshold)return;
@@ -90,7 +89,7 @@ function activateBP(id){
   if((bpCharges[id]||0)<thresh)return;
   setPowerTarget(id);
   const hints={extend:'🔀 Click source gem, then destination',recolor:'🎨 Choose a gem, then its new color',
-               smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Choose a gem, then the color to paint'};
+               smash:board.some(row=>row.includes('S'))?'🔨 Select a highlighted stone':'No stones. Select Smash Stone again to cancel.',inject:'💉 Choose the middle of the square, then the color to paint',gravity:'🪐 Choose the gem to pull down'};
   addLog(hints[id]||'','sys');renderBoard();updateBPUI();
 }
 
@@ -98,6 +97,7 @@ function handleBPTarget(r,c){
   if(baState.mode==='aim')return aimAt(r,c);
   const mode=baState.mode;
   const tile=board[r][c];
+  if(mode==='delete'){setPowerTarget(null);renderBoard();updateBPUI();return;}   // a tap on the board cancels
   if(mode!=='smash'&&(tile==='S'||tile==='K'||typeof tile!=='string')){
     addLog('Choose a movable gem.');
     return;
@@ -112,6 +112,14 @@ function handleBPTarget(r,c){
     const dr=Math.abs(r-sr),dc=Math.abs(c-sc);
     if(dr>3||dc>3){addLog('Too far — max 3 tiles');return;}
     commitPowerTarget();updateBPUI();doSwap(sr,sc,r,c);return;
+  }
+  if(mode==='gravity'){
+    const path=pullPath(r,c);
+    if(path.length<2){shakeGem(r,c);addLog("This gem can't fall any further.");return;}
+    commitPowerTarget();
+    playSound('spell');
+    addLog(`🪐 Gravity pulls a gem down ${path.length-1} space${path.length>2?'s':''}.`,'sys');
+    return moveGems(path.map((from,i)=>[from,i?path[i-1]:path.at(-1)]));
   }
   if(PICKS_COLOR.has(mode)){
     if(mode==='recolor'&&baseGem(tile)==='W'){addLog("Can't recolor that");return;}
@@ -133,20 +141,70 @@ function handleBPTarget(r,c){
   }
 }
 
-// Recolor changes the chosen gem. Inject also has a small chance to paint each
-// gem around it. Any line the new color makes clears right away, as for cards.
+const squareAround=(r,c)=>Array.from({length:9},(_,i)=>[r-1+Math.floor(i/3),c-1+i%3]).filter(([y,x])=>y>=0&&y<ROWS&&x>=0&&x<COLS);
+const bombsOnBoard=()=>board.flatMap((row,r)=>row.flatMap((gem,c)=>gem==='K'?[[r,c]]:[]));
+async function setOffBomb(bomb){
+  resolving=true;
+  try{await resolveBombs([bomb]);}catch(error){console.error('resolveBombs:',error);}
+  await settleAfterPower();
+}
+// The squares a pulled gem passes, itself first. Stones and bombs hold it up.
+function pullPath(r,c){
+  if(!canSlide([r,c]))return [];
+  const path=[[r,c]];
+  while(path.length<=PULL_DOWN&&r+path.length<ROWS&&canSlide([r+path.length,c]))path.push([r+path.length,c]);
+  return path;
+}
+
+// ── COLOR PURGE ──────────────────────────────────────
+// Once per fight. Only the Merchant can pay for it again after some turns.
+function purgeBlocked(){
+  if(deletePurgeAvail>0)return '';
+  if(classKey!=='merchant')return 'Used';
+  if(purgeRest>0)return `${purgeRest} turn${purgeRest>1?'s':''}`;
+  return player.gold<PURGE_AGAIN.gold?'Not enough gold':'';
+}
+function purgeColors(){
+  const total=Object.fromEntries(MATCH_COLORS.map(color=>[color,0]));
+  for(const gem of board.flat())if(total[baseGem(gem)]!==undefined)total[baseGem(gem)]++;
+  return Object.entries(total).sort((a,b)=>b[1]-a[1]).slice(0,skillsTaken.has('m_purge2')?2:1).filter(([,count])=>count);
+}
+function purgeBoard(){
+  if(resolving||transitioning||baState.mode!=='delete'||purgeBlocked())return;
+  const colors=purgeColors();
+  setPowerTarget(null);
+  powerUsed();
+  if(deletePurgeAvail>0)deletePurgeAvail--;
+  else spendGold(PURGE_AGAIN.gold);
+  purgeRest=PURGE_AGAIN.turns;
+  playSound('bomb');
+  for(const [color] of colors){
+    const cells=[];
+    board.forEach((row,r)=>row.forEach((gem,c)=>{if(baseGem(gem)===color){cells.push([r,c]);row[c]=null;}}));
+    cardEffect('smash',{cells,color});
+    addLog(`💥 Purge! All ${GEM_ICONS[color]} removed!`,'shape');
+  }
+  return settleAfterPower();
+}
+
+// Where a color would go. Recolor changes the chosen gem. Inject paints 3 gems in the
+// square around it, the chosen one first. Stones, bombs, wild gems and what a boss put
+// on the board stay as they are.
+function paintSpots(r,c,color){
+  if(baState.mode==='recolor')return color===baseGem(board[r][c])?[]:[[r,c]];
+  return squareAround(r,c).filter(([y,x])=>MATCH_COLORS.includes(baseGem(board[y][x]))&&baseGem(board[y][x])!==color);
+}
+// Any line the new color makes clears right away, as for cards.
 function paintPicked(color){
   const {mode,pick}=baState;
   if(resolving||transitioning||!pick||!PICKS_COLOR.has(mode))return;
   const [r,c]=pick;
-  if(!RECOLORS.includes(color)||color===baseGem(board[r][c]))return;
-  const cells=[[r,c]];
+  if(!RECOLORS.includes(color))return;
+  let cells=paintSpots(r,c,color);
+  if(!cells.length)return;
   if(mode==='inject'){
-    for(let nr=Math.max(0,r-1);nr<=Math.min(ROWS-1,r+1);nr++)for(let nc=Math.max(0,c-1);nc<=Math.min(COLS-1,c+1);nc++){
-      if(nr===r&&nc===c)continue;
-      const cell=board[nr][nc];
-      if(cell!=='S'&&cell!=='K'&&typeof cell==='string'&&chance()<INJECT_SPREAD)cells.push([nr,nc]);
-    }
+    const middle=([y,x])=>y===r&&x===c;
+    cells=[...cells.filter(middle),...shuffle(cells.filter(cell=>!middle(cell)))].slice(0,INJECT_GEMS);
   }
   for(const [nr,nc] of cells)board[nr][nc]=repaint(board[nr][nc],color);
   cardEffect('paint',{cells,color});playSound('spell');

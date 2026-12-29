@@ -13,7 +13,7 @@ function fixture(rows,refill=''){
     board:rows.map(row=>[...row].map(tile=>tile==='.'?'S':tile)),
     comboGrew(){},noteCleared(){},canMoveBomb:()=>false,lastClear:{},useBombMove(){},comboSaved:()=>false,ownGems:()=>0,drawForColor(){},breaksRow:({color,cells})=>color==='N'&&cells.length>=4,endGemBoosts(){},lasting:{},cardEffect:noop,startPlayerTurn(){game.movesLeft=3;},combo:0,movesLeft:3,selected:null,resolving:false,transitioning:false,classKey:'warlord',
     enemy:{},player:{},relics:[],skillsTaken:new Set(),gcMeta:{shards:0},
-    bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,
+    bpCharges:{smash:4},bpUnlocked:new Set(['smash','delete']),deletePurgeAvail:1,purgeRest:0,
     baState:{mode:null,extSrc:null},...require('./data-fixture.cjs'),GEM_ICONS:{},
     document:{getElementById:()=>({children:[]})},
     randGem:()=>queue.shift()??'S',getSwapRange:()=>1,waves:[],
@@ -105,6 +105,8 @@ test('Smash Stone and Purge clear what their falling gems complete, for no move'
   }
   const purge=fixture(['G..','RGG','RRR']);
   purge.activateBP('delete');
+  assert.equal(purge.board[2][0],'R');       // it only shows what will go
+  purge.purgeBoard();
   await settled();
   assert.deepEqual(waves(purge),[[['G',3,null]]]);
   assert.equal(purge.movesLeft,3);

@@ -67,6 +67,14 @@
 .look-does .line+.line{margin-left:.55em}
 #binder-menu .look-side .look-words{margin-top:6px}
 
+.card-extra .or{font-style:normal;opacity:.7}
+.hand-card .card-extra .or{display:none}
+.hand-card .card-extra .or+.gem-sign,.hand-card .card-extra .or+.sym{margin-left:-7px}
+
+/* Drawing cards is worth noticing, so it glows. */
+.amount:has([data-sym=card]){padding:0 .2em;border-radius:.7em;background:#ffd96b2e;box-shadow:0 0 0 1px #ffd96b99,0 0 9px #ffd96b73}
+.card-text .amount:has([data-sym=card]){background:#ffcf4a8c;box-shadow:0 0 0 2px #c98a12,0 0 10px #ffb92e}
+
 /* ── The key ── */
 #symbols-menu{width:min(760px,96vw)}
 #symbols-list h3{margin:14px 0 8px}

@@ -400,7 +400,7 @@ function travelToNode(id){
     else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
-    deletePurgeAvail=1;bpCharges=freshCharges();
+    deletePurgeAvail=1;purgeRest=0;bpCharges=freshCharges();
     baState={mode:null,extSrc:null};
     // Shields are earned fresh each fight, but a Sentinel keeps half.
     pShield=classKey==='sentinel'?Math.floor(pShield/2):0;
@@ -411,8 +411,8 @@ function travelToNode(id){
     goldArmorAvail=skillsTaken.has('m_goldarmor')?PACE:0;
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
-    if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
-    pShield=Math.min(maxShield,pShield+plateShield());
+    if(relics.some(r=>r.id==='bastion'))talentShield(12);
+    talentShield(plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();
@@ -445,7 +445,7 @@ const expeditionRelics=[
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 
-const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
+const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95,detonate:80,gravity:80};
 const HIRE_PRICE=150;
 const SHOP_SIZE=5;
 const SALE_CUT=.35;

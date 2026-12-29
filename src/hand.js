@@ -8,7 +8,7 @@ const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX
 function lastingNote(card){
   if(cardType(card)==='Instant')return '';
   const turns=cardTurns(card);
-  return turns?` Lasts ${turns} turn${turns>1?'s':''}.`:'';
+  return turns>1?` Lasts ${turns} turns.`:'';   // a card for one turn says so itself
 }
 
 // The metal of the frame shows where a card comes from: a hero, or how rare it is.
@@ -41,7 +41,7 @@ function handBrief(card){
     const line=full.replace('up to ','');   // the words under the hand still say it
     if(line.startsWith('<span class="line now"'))continue;
     if(rows(line)>left){
-      const start=shown?'':line.match(/<span class="amount">.*?<\/span>/)?.[0]||'';
+      const start=shown?'':line.match(/<span class="amount">.*?<\/span>/)?.[0].replace(/[,:]<\/span>$/,'</span>')||'';
       return left&&(shown||start)?`${shown}<span class="line">${start}…</span>`:shown;
     }
     left-=rows(line);
@@ -59,7 +59,7 @@ function setHandHint(card=previewedCard){
   if(!card){hint.textContent=handHelp();return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
-  const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
+  const grows=growsWithCombo(card)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
   const gold=goldForMana(card);
   const pays=gold&&!reason?` Costs ${gold} gold for the missing mana.`:'';
   hint.textContent=`${info.name}: ${cardWords(card)}${grows}${pays}${reason?` (${reason})`:''}`;
@@ -125,7 +125,7 @@ function handCard(card){
 // Ink already in the card, out of what the next rank takes.
 const inkTag=card=>card.ink?`${card.ink} / ${inkPrice(card)} ink`:`${inkPrice(card)} ink`;
 
-const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||card.id==='blood_price';
+const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||!!CARDS[card.id].grows;
 const percent=part=>Math.round(part*100)+'%';
 const comboTag=(card,after)=>growsWithCombo(card)&&comboShare(after)>comboShare(card)
   ?` Bonus per combo point: ${percent(comboShare(card))}, then ${percent(comboShare(after))}.`:'';

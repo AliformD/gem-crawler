@@ -13,12 +13,12 @@ const ART={
   // Numbers
   gold:'two-coins',shards:'cut-diamond',health:'hearts',mana:'water-drop',xp:'spell-book',level:'upgrade',wins:'crossed-swords',score:'laurels',
   // Hero cards
-  heavy_strike:'sword-smithing',war_cry:'hunting-horn',blood_price:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
+  heavy_strike:'sword-smithing',war_cry:'hunting-horn',savage_swing:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
   shield_bash:'shield-bash',raise_shield:'checked-shield',living_stone:'stone-sphere',second_wind:'heart-wings',
   arcane_bolt:'bolt-spell-cast',mana_weave:'spider-web',frost_ward:'ice-shield',time_slip:'hourglass',
-  golden_streak:'profit',coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',side_deal:'standing-potion',
+  nepotism:'profit',coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',greedy_business:'swap-bag',
   wild_touch:'vortex',shuffle_up:'cycle',lucky_shot:'archery-target',double_down:'rolling-dices',
-  smite:'hammer-drop',holy_water:'holy-water',blessing:'prayer',radiance:'sun-radiations',
+  smite:'hammer-drop',holy_water:'holy-water',devote:'prayer',radiance:'sun-radiations',
   // Deck cards
   fireball:'fireball',daggers:'plain-dagger',mend:'healing',iron_wall:'stone-wall',focus:'meditation',
   red_dye:'paint-brush',green_dye:'vine-leaf',blue_dye:'droplets',royal_dye:'grapes',pickaxe:'war-pick',purify:'water-splash',
@@ -64,7 +64,7 @@ const ART={
   ch_prayer:'prayer',ch_fire:'fire-shrine',ch_armor:'templar-shield',ch_avenge:'winged-sword',ch_angel:'angel-outfit',
   transmute:'crystalize',
   // Board powers
-  extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
+  extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',detonate:'time-bomb',gravity:'falling-star',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',
   // Talents
   study:'open-book',mint:'crown-coin',bounty:'wanted-reward',attune:'crystal-growth',ward:'stone-tower',ice:'ice-spear',

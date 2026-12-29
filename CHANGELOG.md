@@ -2,6 +2,23 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.29] - 2026-12-29
+
+### Added
+
+- Cards now show symbols instead of long text. The deck screen and the Card Binder have a key.
+- A card's extra gold, health or gem needs now sit in its top right corner.
+- The map shows your hero's passive next to your board powers. Point at it or tap it to read it.
+- The damage you deal pops up next to the enemy's face.
+
+### Changed
+
+- On a phone, tapping a place on the map shows what waits there first. Then press Fight or Go in.
+- Enemy attacks are much clearer: who attacks, how hard, and what your shield blocked.
+- The damage you take stays on screen about a second longer.
+- Your hits land with a bigger flash, and the enemy flinches. Harder hits look harder.
+- The tutorial explains the card symbols.
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

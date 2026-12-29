@@ -63,7 +63,7 @@ test('Blood Siphon heals on victory without exceeding maximum HP',()=>{
 
 test('Templar Capacitor increases maximum mana',()=>{
   const {run}=game();
-  assert.equal(run("applySkill('t_mpbig');player.maxMp"),30);
+  assert.equal(run("applySkill('t_mpbig');player.maxMp"),45);
 });
 test('Execute heals after a killing blow',()=>{
   const {run}=game();
@@ -95,5 +95,5 @@ test('a tier grants exactly one talent and the menu lists only that choice',()=>
        pickSkill(SKILL_TREES.templar[0][1],0);
        pickSkill(SKILL_TREES.templar[0][0],0);`);
   assert.equal(run('learnedTalents().map(t=>t.name).join()'),'Capacitor');
-  assert.equal(run('player.maxMp'),30);
+  assert.equal(run('player.maxMp'),45);
 });

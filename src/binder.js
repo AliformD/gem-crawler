@@ -17,8 +17,8 @@ const PLACES_OF_CARDS=[
 ];
 let binderTab='mine',binderPage=0,binderPick=null,binderRank=1;   // page counts single pages
 
-const ownRank=id=>CARDS[id].hero?(isMet(id)?loadMeta(CARDS[id].hero).ranks?.[id]||1:0):madeRank(id);
-const inkWaiting=id=>(CARDS[id].hero?loadMeta(CARDS[id].hero).ink?.[id]:madeCards().ink?.[id])||0;
+const ownRank=id=>CARDS[id].hero?(isMet(id)?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
+const inkWaiting=id=>(CARDS[id].hero?keptOf('ink',id,loadMeta(CARDS[id].hero)):madeCards().ink?.[id])||0;
 function binderCards(tab){
   if(tab==='mine')return Object.values(CARDS).filter(({id,hero})=>!hero&&madeRank(id))
     .sort((a,b)=>madeRank(b.id)-madeRank(a.id)||byRarity(b,a));

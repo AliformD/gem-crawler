@@ -224,7 +224,7 @@ function activateConsumables(){
   pendingConsumables={};
   if(consumableBonuses.fullMana){player.mp=player.maxMp;addLog('💧 Mana filled!','mana');}
   if(consumableBonuses.wardShield){
-    pShield=Math.min(maxShield,pShield+20);
+    talentShield(20);
     addLog('🛡️ Ward Stone: +20 shield','sys');
   }
 }

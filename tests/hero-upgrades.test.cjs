@@ -232,7 +232,7 @@ test('Chapel of Light talents',async()=>{
   assert.equal(run('totals().damage'),12);
   await quietHit(run);
   run('enemy.hp=enemy.maxHp;applyBlueGems({B:4},1);applyBlueGems({B:4},1)');
-  assert.equal(run('totals().damage'),55);
+  assert.equal(run('totals().damage'),36+24);
   run("pickHomeTalent('ch_armor');pShield=0;applyBlueGems({B:4},1)");
   assert.equal(run('pShield'),6);
   run("pickHomeTalent('ch_angel');player.maxHp=200;player.hp=0;schedulePlayerDeath()");

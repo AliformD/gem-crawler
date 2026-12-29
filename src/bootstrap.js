@@ -20,7 +20,7 @@ function announceTile(){
   if(!cell)return;
   boardElement.querySelector('.cursor')?.classList.remove('cursor');
   cell.classList.add('cursor');
-  if(baState.mode==='aim'&&!baState.pick)markAim(cursorRow,cursorCol);
+  if(showsReach())markAim(cursorRow,cursorCol);
   const name=tile?.special?[TILES[tile.special].name,tile.counter].filter(Boolean).join(', '):cell.classList.contains('smash-target')?'Smash Stone target':isCharged(tile)?BP_DATA[HERO_GEMS[classKey].power].name:tileNames[baseGem(tile)]||'Empty';
   boardElement.setAttribute('aria-label',`${isShiny(tile)?'Shiny ':''}${name}, row ${cursorRow+1}, column ${cursorCol+1}. Arrow keys move, Enter selects.`);
 }
@@ -28,12 +28,14 @@ boardElement.onfocus=announceTile;
 // A mouse lights up the tiles a card would touch before the click.
 boardElement.addEventListener('pointerover',event=>{
   const gem=event.target.closest('.gem[data-r]');
-  if(gem&&baState.mode==='aim'&&!baState.pick)markAim(Number(gem.dataset.r),Number(gem.dataset.c));
+  if(gem&&showsReach())markAim(Number(gem.dataset.r),Number(gem.dataset.c));
 });
 function closeColorPicker(){
   boardElement.focus({preventScroll:true});
+  if(baState.mode==='delete')setPowerTarget(null);
   baState.pick=null;
   renderBoard();
+  updateBPUI();
 }
 boardElement.onkeydown=event=>{
   if(event.target.closest('.color-picker')){

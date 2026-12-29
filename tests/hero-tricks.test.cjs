@@ -31,19 +31,6 @@ test('wild gems in a group of 4 or more add combo for the Wildcard only',()=>{
   }
 });
 
-test('Golden Streak adds the yellow gems of the whole last move, up to its limit',async()=>{
-  const run=game('merchant');
-  run("player.mp=30;movesLeft=3;combo=1;hand=[newCard('golden_streak'),newCard('golden_streak')];drawPile=[newCard('mend')];lastClear={}");
-  await run('playCard(hand[0])');
-  assert.equal(run('combo+":"+hand.length'),'1:2');       // no yellow cleared yet
-  run('noteCleared({R:3});noteCleared({Y:3});noteCleared({Y:1})');
-  await run('playCard(hand[0])');
-  assert.equal(run('combo'),5);
-  run('noteCleared({Y:30})');
-  await run('playCard(hand[0])');
-  assert.equal(run('combo'),9);
-});
-
 test('gold pays for missing mana and buys cards, for the Merchant only',async()=>{
   const run=game('merchant');
   run("player.mp=3;player.gold=9;movesLeft=3;hand=[newCard('mend')];drawPile=[newCard('focus'),newCard('focus')]");
@@ -52,7 +39,7 @@ test('gold pays for missing mana and buys cards, for the Merchant only',async()=
   await run('playCard(hand[0])');
   assert.equal(run('player.mp+":"+player.gold'),'0:31');
   run('buyCard();buyCard();buyCard()');
-  assert.equal(run('hand.length+":"+player.gold'),'2:5');   // 10, then 16 gold
+  assert.equal(run('hand.length+":"+player.gold'),'2:9');   // 9, then 13 gold
   const other=game('templar');
   other("player.mp=3;player.gold=99;hand=[newCard('mend')];drawPile=[newCard('focus')];buyCard()");
   assert.equal(other('cardBlocked(hand[0])+hand.length'),'Not enough mana1');
@@ -65,8 +52,8 @@ test('Shield Bash adds the whole shield, and each rank hits harder and gains mor
     await run('playCard(hand[0])');
     return run('totals().damage');
   };
-  assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[40,70,130,220]);
-  assert.deepEqual([await hit(1,4),await hit(4,4)],[10*1.6+30,448]);
+  assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[50,80,140,230]);
+  assert.deepEqual([await hit(1,4),await hit(4,4)],[20*1.6+30,470]);
 });
 
 test('every hero card gets better with every rank, and says so',()=>{
