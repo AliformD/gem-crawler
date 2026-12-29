@@ -453,7 +453,10 @@ async function play(seed, cls, o) {
         card.id === 'finisher'
           ? finisherDamage(v)
           : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0), card) + (card.id === 'shield_bash' ? pShield : 0);
+      if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
+      // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
+      if (card.id === 'buyout' && x < Math.max(30, enemy.hp * 0.2) && !due) return 0;
       if (card.id === 'finisher' && x < 40) return 0;
     } else if (i.kind === 'heal')
       x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
@@ -464,7 +467,6 @@ async function play(seed, cls, o) {
           regrowth: Math.min(miss, v * 4),
           heavy_strike: closed ? 0 : cardDamage(byRank(card, STRIKE_HIT), card) + v * comboBonus() * 2,
           devote: closed ? 0 : devoted(v) * 130 * (combo >= 2 ? 1.5 : 1),
-          nepotism: nepotism(v) * 6,
           battle_trance: v * 0.8,
           blood_feast: Math.min(miss, v * 10) * 0.7,
           // Worth most right before a big red match.
@@ -507,14 +509,16 @@ async function play(seed, cls, o) {
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
           tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
         }[card.id] || 0;
-    if (card.id === 'appraise') x = 4 * appraised(v);
+    // Buy early, sell after 2 turns, before the crash gets likely.
+    if (card.id === 'corner_market') x = !card.market ? (player.gold >= 25 ? 14 : 0) : card.market.day >= 2 || due && low ? 4 * marketGems(card) : 0;
     if (card.id === 'wild_touch') x += 6 * touchCards();
     // Held, it pays every turn. So it is only played to stay alive.
     if (card.id === 'greedy_business' && !low) x = 0;
     if (card.id === 'savage_swing' && enemy.hp + enemy.eShield <= cardDamage(v, card) && !closed) return 99;
     x *= tripleTurns > 0 && !i.aim ? castTimes() : 1;
-    return x / (cost + 2 + (i.hp || 0) / 3) - ((i.gold || 0) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
+    return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
   }
+  const answerFor = (card) => card.id === 'corner_market' && !card.market ? { choice: player.hp < player.maxHp * 0.5 ? 'G' : 'R' } : undefined;
   async function useCards() {
     for (let n = 0; n < 14 && !transitioning; n++) {
       let top = smart ? 1.1 : 0.9,
@@ -531,7 +535,7 @@ async function play(seed, cls, o) {
       if (!pick) return;
       casts[pick.id] = (casts[pick.id] || 0) + 1;
       clock += 500;
-      await playCard(pick, CARDS[pick.id].aim && aimFor(pick));
+      await playCard(pick, CARDS[pick.id].aim ? aimFor(pick) : answerFor(pick));
     }
   }
   function talents() {

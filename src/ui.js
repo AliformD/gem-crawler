@@ -89,6 +89,7 @@ function renderBoard(){
     el.appendChild(g);
   }
   if(baState.mode==='delete')showPurgePicker(el);
+  if(baState.ask)showAsk(el);
   if(!baState.pick)return;
   if(baState.mode==='aim'){
     markAim(...baState.pick);
@@ -301,6 +302,7 @@ function updateClassCards(){
       info.textContent=`💎 ${heroSave.shards}${progress}`;
     }
   }
+  showBeside(guideHero||'warlord');
   const title=document.getElementById('title-shards');
   title.hidden=!profile.legacy;
   title.textContent=profile.legacy?`Claim ${profile.legacy} legacy shards in Upgrades`:'';

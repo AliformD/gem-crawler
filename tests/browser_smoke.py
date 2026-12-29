@@ -58,6 +58,8 @@ def smoke(browser, width, height, mobile):
     page.keyboard.press("Enter")
     activate('#meta-overlay button:has-text("Close")')
     activate(".cc")
+    if page.locator("#hero-play").is_visible():   # a touch or narrow screen shows the hero first
+        activate("#hero-play")
     page.evaluate("""() => {
         pendingConsumables = {fullMana:true};
         window.travels = 0;
@@ -98,6 +100,7 @@ def keyboard_run(browser, size):
     page.locator("#motion").check()
     page.locator("#resume").click()
     page.locator(".cc").first.press("Enter")
+    page.keyboard.press("Enter")   # the hero's own screen starts on Play
     page.locator(".map-node.open").first.press("Space")
     assert page.locator("#board .gem").count() == size * size
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

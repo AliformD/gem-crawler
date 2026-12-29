@@ -32,6 +32,7 @@ boardElement.addEventListener('pointerover',event=>{
 });
 function closeColorPicker(){
   boardElement.focus({preventScroll:true});
+  if(baState.ask)return cancelAim();
   if(baState.mode==='delete')setPowerTarget(null);
   baState.pick=null;
   renderBoard();

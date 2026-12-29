@@ -23,6 +23,8 @@ def check(browser, size, folder):
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
     page.locator('.cc').first.click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
     page.evaluate("""() => {
         const grid = openScreen({mode: 'deck', title: 'Cards', text: '', button: 'Back'});
         for (const id in CARDS) for (let rank = 1; rank <= MAX_RANK; rank++)

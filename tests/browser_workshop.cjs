@@ -68,6 +68,7 @@ const setup=()=>{
     await page.click('#camp-close');
     // Two cards fit, a third does not.
     await page.locator('.cc[data-c=R]').first().click();
+    if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
     const pick=key=>page.click(`[data-shelf=left] .thing[data-key="${key}"]`);
     await pick('drawn_bow 2');
     await pick('fireball 2');
@@ -80,6 +81,7 @@ const setup=()=>{
     assert.equal(await page.evaluate('[profile.run.deck.length,madeRank("fireball")].join()'),'2,2');
     await page.evaluate('forgetRun()');
     await page.locator('.cc[data-c=R]').first().click();
+    if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
     assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),2);
     assert.deepEqual(errors,[]);
     console.log(name,'ok');

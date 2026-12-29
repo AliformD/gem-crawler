@@ -55,7 +55,7 @@ let previewedCard=null;   // tapped once on a touch screen, waiting for a second
 function setHandHint(card=previewedCard){
   const hint=document.getElementById('hand-hint');
   if(!hint)return;
-  if(baState.mode==='aim'){hint.textContent=`${CARDS[baState.card.id].aim.hint} Choose the card again to put it back.`;return;}
+  if(baState.mode==='aim'){hint.textContent=`${(CARDS[baState.card.id].aim||CARDS[baState.card.id].ask).hint} Choose the card again to put it back.`;return;}
   if(!card){hint.textContent=handHelp();return;}
   const info=CARDS[card.id];
   const reason=cardBlocked(card);
@@ -101,7 +101,7 @@ function handCard(card){
   tile.dataset.card=card.id;
   tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardWords(card)} ${blocked}`);
   const brief=handBrief(card);
-  tile.innerHTML=`${cardTop(card,!info.can||info.can())}${rankStars(card)}${brief?`<span class="card-brief">${brief}</span>`:`<span class="card-kind">${cardType(card)}</span>`}`;
+  tile.innerHTML=`${cardTop(card,!info.can||info.can(card))}${rankStars(card)}${brief?`<span class="card-brief">${brief}</span>`:`<span class="card-kind">${cardType(card)}</span>`}`;
   if(lastSign(card))tile.querySelector('.card-art').insertAdjacentHTML('beforeend',`<span class="card-turns">${lastSign(card)}</span>`);
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
