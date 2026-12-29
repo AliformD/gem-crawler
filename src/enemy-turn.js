@@ -142,6 +142,7 @@ async function enemyTurn(){
     // Gold armor
     if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;spendGold(GOLD_ARMOR);addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
+    if(skillsTaken.has('s_thorn')&&!turned){dealEnemyDmg(TALENT.thorns);addLog(`🌹 Thorn Armor: ${TALENT.thorns} dmg back`,'atk');}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
@@ -153,7 +154,7 @@ async function enemyTurn(){
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     dmg-=manaBlocks(dmg);
-    const thorns=(skillsTaken.has('s_thorn')?8:0)+(relics.some(r=>r.id==='thorn')?2:0);
+    const thorns=relics.some(r=>r.id==='thorn')?2:0;
     if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){

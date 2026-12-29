@@ -183,7 +183,7 @@ function applyGreenGems(tally, mult=1){
   const gems=worthOf(tally,'G');
   if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*gems*gemBoost('G'));
   if(homeHas('ch_fire'))dealEnemyDmg(Math.round(HOLY_FIRE*gems*mult*gemBoost('G')));
-  if(skillsTaken.has('s_fortress'))talentShield(6);
+  if(skillsTaken.has('s_fortress'))talentShield(5);
   let heal = gems * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   healOver(heal);

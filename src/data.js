@@ -65,7 +65,7 @@ const BLOOD_PRICE=3;   // health per Blood Gem
 const TALENT={
   honing:3,bloodlust:4,lessons:1,plunder:1,cleave:4,pact:12,spoils:6,rations:5,
   execute:20,harvest:20,triumph:8,thirst:2,council:1,
-  siphon:5,purge:2,credit:4,business:4,charm:2,thunder:8,absolve:8,tithe:3
+  siphon:5,purge:2,credit:5,thorns:25,business:4,charm:2,thunder:8,absolve:8,tithe:4
 };
 // Where a pick is between three ways to play, each choice says which one it is.
 const TALENT_KINDS={damage:'Damage',heal:'Healing',utility:'Utility'};
@@ -158,9 +158,9 @@ const SKILL_TREES={
     {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',desc:'Raise maximum shield by 40.'},
     {id:'s_briar',icon:'🌿',name:'Briar',desc:'Green gems deal 6 damage each, not 3.'},
   ],threeWays(
-    {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:'Reflect 8 damage on hits that reach HP.'},
+    {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:`The enemy takes ${TALENT.thorns} damage each time it attacks you.`},
     {id:'s_desperation',icon:'❤️',name:'Desperation',desc:'Double green healing below 30% HP.'},
-    {id:'s_fortress',icon:'🏰',name:'Fortress',desc:'Each green group grants 6 shield before healing.'}
+    {id:'s_fortress',icon:'🏰',name:'Fortress',desc:'Each green group grants 5 shield before healing.'}
   ),[
     {id:'s_colossus_passive',icon:'🗿',name:'Unbreakable',desc:'Heal 8 HP every 3 enemy turns taking under 4 damage each.'},
     {id:'s_shieldburst',icon:'💥',name:'Shield Burst',desc:'Your shield deals back twice the damage it absorbs.'},

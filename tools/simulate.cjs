@@ -670,6 +670,7 @@ async function play(seed, cls, o) {
               row.forEach((g, i) => {
                 if (isPlain(g) && cs.includes(baseGem(g))) row[i] = null;
               });
+            if (skillsTaken.has('m_purge2')) dealEnemyDmg(cs.reduce((sum, c) => sum + n[c], 0) * TALENT.purge);
             await settleAfterPower();
             if (transitioning) break;
           }

@@ -63,14 +63,14 @@ test('lethal egg escape removes the landing from cascade candidates and locks in
   assert.deepEqual(timers,['playerDied']);
 });
 
-test('Sentinel Thorn Armor and the relic each reflect on unblocked damage', async () => {
+test('Thorn Armor hurts every attacker, the relic only one that gets past the shield', async () => {
   const {run} = combat("classKey='sentinel'; skillsTaken.add('s_thorn')");
   await run('enemy.turns=enemy.timer=2;enemyTurn()');
-  assert.equal(run('enemy.hp'),92);
+  assert.equal(run('enemy.hp'),75);
   await run("relics=[{id:'thorn'}]; enemyTurn()");
-  assert.equal(run('enemy.hp'),82);
+  assert.equal(run('enemy.hp'),48);
   await run('pShield=10; enemyTurn()');
-  assert.equal(run('enemy.hp'),77); // only the shield reflects
+  assert.equal(run('enemy.hp'),18); // the shield reflects 5 more
 });
 
 test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{

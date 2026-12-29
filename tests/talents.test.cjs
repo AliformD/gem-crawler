@@ -85,7 +85,7 @@ test('Tithe and Absolution need a blue group of 4',()=>{
   run('applyBlueGems({B:3})');
   assert.equal(run('totals().health+totals().gold+totals().xp'),0);
   run('applyBlueGems({B:4})');
-  assert.deepEqual([run('totals().health'),run('totals().gold'),run('totals().xp')],[8,3,3]);
+  assert.deepEqual([run('totals().health'),run('totals().gold'),run('totals().xp')],[8,4,4]);
 });
 
 test('Double Purge hurts the enemy for every gem it removes',()=>{
