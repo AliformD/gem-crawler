@@ -63,14 +63,6 @@ function needsText({color,gems,wild}){
   return `${gems} ${[...color].map(one=>COLOR_NAMES[one]).join(' or ')} gems`;
 }
 const afterClear=needs=>({needs,glows:true,can:()=>needsMet(needs),why:`Clear ${needsText(needs)} first`});
-// Costs and conditions in words, for the line under the hand and for screen readers.
-function cardRules(card){
-  const {gold,hp,needs}=CARDS[card.id];
-  const costs=[gold&&`${gold} gold`,hp&&`${hp} health`].filter(Boolean);
-  return [costs.length&&`Costs ${costs.join(' and ')}.`,needs&&`Play after clearing ${needsText(needs)}.`].filter(Boolean).join(' ');
-}
-const cardWords=card=>[cardRules(card),cardText(card)].filter(Boolean).join(' ');
-
 
 function looseGems(filter=()=>true){
   const places=[];
@@ -240,7 +232,7 @@ const CARDS={
   anchor:{rarity:1,icon:'⚓',name:'Anchor',cost:6,v:[1,2,3,4],kind:'lasting',turns:0,
     text:v=>`${v===1?'The next move':`The next ${v} moves`} that would end your combo can't.`},
   coin_toss:{rarity:1,icon:'🪙',name:'Coin Toss',cost:6,v:[13,17,21,26],kind:'attack',gold:4,
-    text:v=>`Pay 4 gold. Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
+    text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   battle_guard:{rarity:2,icon:'🛡️',name:'Battle Guard',cost:10,v:[20,26,32,40],kind:'guard',
     text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
   quick_draw:{rarity:2,icon:'🃏',name:'Quick Draw',cost:3,v:[2,2,3,3],kind:'trick',
@@ -263,7 +255,7 @@ const CARDS={
     text:v=>`Turn ${v} random gems white. 4 in a group clear the row.`,play:v=>paintGems('N',v)},
   wild_seed:{rarity:2,icon:'🌱',name:'Wild Seed',cost:7,v:[1,2,2,3],kind:'board',
     text:v=>`Turn ${v} random gem${v>1?'s':''} wild.`,play:v=>paintGems('W',v)},
-  finisher:{rarity:2,icon:'🎆',name:'Finisher',cost:9,v:[7,9,11,14],kind:'attack',
+  finisher:{needs:{combo:1},rarity:2,icon:'🎆',name:'Finisher',cost:9,v:[7,9,11,14],kind:'attack',
     text:v=>`Deal ${v} damage per combo point. Your combo ends. Now: ${finisherDamage(v)}.`,
     can:()=>combo>=1,why:'Needs a combo of 1 or more',
     play:v=>{dealEnemyDmg(finisherDamage(v));combo=0;updateComboBadge();}},

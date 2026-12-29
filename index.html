@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/screens.css">
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cards.css">
+<link rel="stylesheet" href="styles/card-symbols.css">
 <link rel="stylesheet" href="styles/kit.css">
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
@@ -284,6 +285,7 @@
       </div>
     </aside>
   </div>
+  <section id="map-look" aria-label="This stop" aria-live="polite" hidden></section>
 </div>
 
 <!-- OVERLAY -->
@@ -410,6 +412,7 @@
   <header class="binder-head">
     <h2 id="binder-heading">Card Binder</h2>
     <p id="binder-count"></p>
+    <button type="button" id="binder-symbols" onclick="showSymbolKey()">Symbols</button>
     <button type="button" id="binder-close" onclick="this.closest('dialog').close()">Back</button>
   </header>
   <div class="binder-cover">
@@ -499,6 +502,12 @@
   </div>
 </dialog>
 
+<dialog id="symbols-menu" class="panel-menu" aria-labelledby="symbols-heading">
+  <h2 id="symbols-heading">Card Symbols</h2>
+  <div id="symbols-list"></div>
+  <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
 <dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
   <p id="ask-text"></p>
   <form method="dialog">
@@ -536,6 +545,7 @@
 <script src="src/boss-cards.js"></script>
 <script src="src/made-cards.js"></script>
 <script src="src/hero-stat-cards.js"></script>
+<script src="src/card-symbols.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>

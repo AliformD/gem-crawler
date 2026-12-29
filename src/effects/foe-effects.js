@@ -374,7 +374,72 @@ let FOE_SHOWS;
     drain([cell],'hp',color);
   }
 
+  // ── AN ATTACK ────────────────────────────────────────
+  // A panel over the board: who attacks and how hard, then what it did to the hero.
+  // The number is big at first, then waits above the board so the gems can be seen.
+  const WINDUP=650,HIT_BIG=1250,HIT_STAYS=2700;
+  let hitPanel=null,hitTimers=[];
+  function closeHit(){
+    hitTimers.forEach(clearTimeout);
+    hitTimers=[];
+    hitPanel?.remove();
+    hitPanel=null;
+  }
+  function pose(name){
+    const face=byId('e-art');
+    face.classList.remove('enemy-winding','enemy-lunging','reeling');
+    if(!name)return;
+    void face.offsetWidth;
+    face.classList.add(name);
+  }
+  function strike(damage){
+    if(quietScreen())return 0;
+    closeHit();
+    const box=byId('board').getBoundingClientRect();
+    if(!box.width)return 0;
+    const panel=hitPanel=document.createElement('div');
+    panel.className='hit-call';
+    panel.setAttribute('aria-hidden','true');
+    const middle=Math.max(150,Math.min(innerHeight-150,box.top+box.height*.4));
+    panel.style.left=box.left+box.width/2+'px';
+    panel.style.top=middle+'px';
+    panel.style.setProperty('--rise',Math.max(44,box.top+18)-middle+'px');
+    panel.innerHTML=`${foeFace(enemy)}<div><small><b></b> attacks!</small><strong>${art('wins')} ${damage}</strong><em></em></div>`;
+    panel.querySelector('small b').textContent=enemy.name;
+    document.body.append(panel);
+    pose('enemy-winding');
+    hitTimers=[setTimeout(closeHit,4000)];   // if the player leaves before it lands
+    return WINDUP;
+  }
+  // `kind` is 'hurt' or 'safe'. True if there was an attack to finish.
+  function finishStrike(kind,text,note=''){
+    const panel=hitPanel;
+    if(!panel||panel.dataset.kind)return false;
+    panel.dataset.kind=kind;
+    panel.querySelector('strong').textContent=text;
+    panel.querySelector('em').innerHTML=note;
+    pose('enemy-lunging');
+    if(kind==='hurt'&&!calmScreen())clawMarks();
+    hitTimers.forEach(clearTimeout);
+    hitTimers=[
+      setTimeout(()=>pose(),480),
+      setTimeout(()=>panel.classList.add('parked'),HIT_BIG),
+      setTimeout(()=>panel.classList.add('gone'),HIT_STAYS-250),
+      setTimeout(closeHit,HIT_STAYS)
+    ];
+    return true;
+  }
+  function clawMarks(){
+    const box=byId('board').getBoundingClientRect(),size=Math.min(box.width,420);
+    for(let i=0;i<3;i++)spark('foe-claw',{x:box.left+box.width/2+(i-1)*size*.24,y:Math.max(160,Math.min(innerHeight-160,box.top+box.height*.4))},{'--size':size+'px'},[
+      {transform:'translate(-50%,-50%) rotate(24deg) scaleY(0)',opacity:1},{transform:'translate(-50%,-50%) rotate(24deg) scaleY(1)',opacity:1,offset:.3},
+      {transform:'translate(-50%,-50%) rotate(24deg) scaleY(1.05)',opacity:0}],{duration:620,delay:i*50,easing:'ease-out'});
+  }
+
   FOE_SHOWS={
+    strike,
+    landedHit:(damage,blocked)=>finishStrike('hurt',`−${damage} HP`,blocked?`${coin('shield')} ${blocked} blocked`:''),
+    blocked:()=>finishStrike('safe','Blocked!'),
     photo,changes,clearing,chipped,landed,drain,
     // For the plate, when the words beside the piece do not fit.
     say(text){saidText=text;},

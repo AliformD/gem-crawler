@@ -54,9 +54,9 @@ function pickHtml(){
   }
   const id=shopPick,rank=madeRank(id),{name}=CARDS[id];
   const next=newCard(id,Math.min(VILLAGE_RANK,rank+1));
-  return `<h3>${name}</h3>${rank?`<p><b>Rank ${rank}</b> ${cardText(newCard(id,rank))} <small>(${cardCost(newCard(id,rank))} mana)</small></p>`:''}
+  return `<h3>${name}</h3>${rank?`<p><b>Rank ${rank}</b> ${cardSymbols(newCard(id,rank))} <small>(${cardCost(newCard(id,rank))} mana)</small></p>`:''}
     ${rankDone(id)?'<p>This card has the best rank the village can make.</p>'
-      :`<p><b>Rank ${rank+1}</b> ${cardText(next)}${lastingNote(next)} <small>(${cardCost(next)} mana)</small></p>${startHtml(cardWork(id),rank?'Improve with':'Make with')}`}`;
+      :`<p><b>Rank ${rank+1}</b> ${cardSymbols(next)}${lastSign(next)} <small>(${cardCost(next)} mana)</small></p>${startHtml(cardWork(id),rank?'Improve with':'Make with')}`}`;
 }
 function renderWorkshop(){
   const cards=menuElement('workshop-cards'),scrolled=cards.scrollTop;

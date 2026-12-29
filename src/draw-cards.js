@@ -11,8 +11,8 @@ const LONG_CHAIN=3;        // combo for Chain Reaction
 const clearedInAll=()=>Object.values(lastClear).reduce((sum,amount)=>sum+amount,0);
 
 // `extra` is what the card gives besides the 2 cards, and `more` the words for it.
-const colorDraw=(color,name,more,extra,info)=>({rarity:1,kind:'trick',glows:true,
-  text:(v,card)=>`After clearing ${DRAW_GEMS} ${name} gems: draw 2 cards and ${more(v,card)}.`,
+const colorDraw=(color,name,more,extra,info)=>({rarity:1,kind:'trick',glows:true,needs:{color,gems:DRAW_GEMS},
+  text:(v,card)=>{const gift=more(v,card);return `Draw 2 cards. ${gift[0].toUpperCase()+gift.slice(1)}.`;},
   can:()=>(lastClear[color]||0)>=DRAW_GEMS,why:`Clear ${DRAW_GEMS} ${name} gems first`,
   play:(v,card)=>{drawCards(2);extra(v,card);},...info});
 
@@ -31,9 +31,9 @@ const DRAW_CARDS={
     {icon:'❄️',name:'White Flurry',cost:3,v:[6,8,10,13]}),
   chain_reaction:{rarity:2,icon:'⛓️',name:'Chain Reaction',cost:[5,4,5,4],v:[2,2,3,3],kind:'trick',glows:true,
     can:()=>combo>=LONG_CHAIN,why:`Needs a combo of ${LONG_CHAIN}`,
-    text:v=>`With a combo of ${LONG_CHAIN} or more: draw ${v} cards.`,play:v=>drawCards(v)},
+    text:v=>`Draw ${v} cards.`,needs:{combo:LONG_CHAIN},play:v=>drawCards(v)},
   big_haul:{rarity:2,icon:'🧺',name:'Big Haul',cost:[5,3,6,4],v:[3,3,4,4],kind:'trick',glows:true,
     can:()=>clearedInAll()>=HAUL_GEMS,why:`Clear ${HAUL_GEMS} gems with one move first`,
-    text:v=>`After one move clears ${HAUL_GEMS} gems or more: draw ${v} cards.`,play:v=>drawCards(v)}
+    text:v=>`Draw ${v} cards.`,needs:{gems:HAUL_GEMS},play:v=>drawCards(v)}
 };
 for(const [id,card] of Object.entries(DRAW_CARDS))CARDS[id]={...card,id};

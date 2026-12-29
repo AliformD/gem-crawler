@@ -198,10 +198,10 @@ test('Heavy Strikes hits and makes every red match stronger for 2 turns',async()
 });
 test('costs and conditions are data, and words for screen readers',()=>{
   const run=game();
-  assert.equal(run("cardRules(newCard('savage_swing'))"),'Costs 12 health.');
-  assert.equal(run("cardRules(newCard('mana_weave'))"),'Play after clearing 4 blue or red gems.');
-  assert.equal(run("cardRules(newCard('double_down'))"),'Play after clearing a wild gem.');
-  assert.equal(run("cardRules(newCard('bribe'))"),'Costs 8 gold.');
+  assert.equal(run("cardExtras(newCard('savage_swing')).map(({words})=>words).join(' ')"),'Costs 12 health.');
+  assert.equal(run("cardExtras(newCard('mana_weave')).map(({words})=>words).join(' ')"),'Play it after clearing 4 blue or red gems.');
+  assert.equal(run("cardExtras(newCard('double_down')).map(({words})=>words).join(' ')"),'Play it after clearing a wild gem.');
+  assert.equal(run("cardExtras(newCard('bribe')).map(({words})=>words).join(' ')"),'Costs 8 gold.');
   assert.equal(cost(run,'war_cry')+run("cardText(newCard('war_cry'))"),'12Turn 5 random gems red.');
 });
 
