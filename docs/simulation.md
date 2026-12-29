@@ -1,5 +1,24 @@
 # Seeded combat study
 
+## Warlord talents and the level 9 picks
+
+Each `planner` bot took random talents, so every choice of a level can be compared with the two beside it. World 3 with 3,000 shards spent, no village. Share of runs won, give or take 4 to 5 points for the Warlord (400 runs):
+
+| Warlord level | Damage | Healing | Utility |
+| --- | ---: | ---: | ---: |
+| 3 | Blade Honing 56% | Bloodlust 58% | Battle Lessons 52% |
+| 5 | Quick Fury 57% | Execute 55% | Plunder 54% |
+| 7 | Berserker 58% | Reversal 56% | Attunement 54% |
+| 9 | Cleave 62% | Blood Pact 55% | Spoils of War 55% |
+| 11 | Brand 58% | War Rations 56% | Quick Hands 63% |
+| 13 | Duelist 57% | Mosaic 65% | Good Omen 56% |
+
+- Levels 15 to 19 have too few runs to judge here. In World 4, starting at level 14, their choices were between 53 and 79%. War Drums, the 79%, was then cut from two cards to one and not measured again.
+- In World 1 the Warlord ends a run around level 8 or 9, so many runs there do not reach level 9.
+- Level 9 of the other heroes was tested with 180 to 200 runs each, about 6 points either way. The choices of one hero won within 7 to 18 points of each other, and the order changed between seeds. Thorn Armor started far behind (19%) because shields kept it from working, so it now answers every attack: 36%, beside 30% for Desperation and 48% for Fortress. Tithe went from 3 to 4 afterwards and was not measured again.
+- Without Trophies the Warlord earns about 178 shards a run in World 3. The others earn 209 to 275.
+- These numbers are from before the new hero cards, 15 health per level and combo cap 10.
+
 ## The village and fight update, joined
 
 New village, trading and faster fights together, strengths unchanged from the section below. Median run of the first win:
