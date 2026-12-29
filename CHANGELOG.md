@@ -6,6 +6,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- The Warlord now picks between damage, healing and utility at every talent level.
+- Ten new Warlord talents. Red gems can now bring gold, XP, mana, health or cards.
+- Every hero learns a second board power at level 9 and still picks a talent there.
+- Frenzy catches fire. The flames grow with every red match until the next one sets it off.
 - Cards now show symbols instead of long text. The deck screen and the Card Binder have a key.
 - A card's extra gold, health or gem needs now sit in its top right corner.
 - The map shows your hero's passive next to your board powers. Point at it or tap it to read it.
@@ -13,11 +17,17 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- The level 9 talents of every hero are now one for damage, one for healing and one for utility.
+- Cleave makes Frenzy hit four times as hard. Berserker starts at half health.
 - On a phone, tapping a place on the map shows what waits there first. Then press Fight or Go in.
 - Enemy attacks are much clearer: who attacks, how hard, and what your shield blocked.
 - The damage you take stays on screen about a second longer.
 - Your hits land with a bigger flash, and the enemy flinches. Harder hits look harder.
 - The tutorial explains the card symbols.
+
+### Removed
+
+- The Warlord no longer gets 4 extra shards for every win.
 
 ## [2026.12.27] - 2026-12-27
 

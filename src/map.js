@@ -407,7 +407,6 @@ function travelToNode(id){
 
     spellChainBonus=false;
     rerollAvail=true;
-    if(skillsTaken.has("t_barrier"))player.barrierMana=0;
     goldArmorAvail=skillsTaken.has('m_goldarmor')?PACE:0;
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
@@ -449,7 +448,7 @@ const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95,detonate:80
 const HIRE_PRICE=150;
 const SHOP_SIZE=5;
 const SALE_CUT=.35;
-const shopDiscount=()=>skillsTaken.has('m_buy_cheap')?4:0;
+const shopDiscount=()=>skillsTaken.has('m_credit')?4:0;
 // Every kind of offer. Each returns an item, or nothing when it has none left.
 const SHOP_OFFERS={
   relic:()=>{

@@ -110,7 +110,7 @@ const LESSONS=[
     start:()=>{
       freshHeroForLesson();
       Object.assign(player,{hp:70,gold:70,mp:12});
-      bag=Array(inkPrice(classCards[0])-1).fill('ink');   // the shop sells the last one that is needed
+      bag=['ink'];
       mapData.nodes.find(node=>node.type==='shop').stock=lessonShop();
       currentMapDepth=mapData.nodes[currentNodeId].layer;
       floor=currentMapDepth+1;
@@ -124,7 +124,7 @@ const LESSONS=[
       {say:'A <b>mystery</b> can be good or bad. You choose what to risk.',show:mapButtons('mystery')},
       {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:mapStop('shop'),done:()=>overlayMode==='shop'},
       {say:'New cards join your deck for this run. Buy <b>Fireball</b>.',press:cardNamed('Fireball'),done:()=>deck.length>0},
-      {say:'<b>Arcane Ink</b> upgrades cards. Buy it too.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>=inkPrice(classCards[0])},
+      {say:'<b>Arcane Ink</b> upgrades cards. You have 1 and need 2, so buy another.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>1},
       {say:'Now leave the shop.',press:'#ov-btn'},
       {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:mapStop('rest'),done:()=>overlayMode==='stop'},
       {say:'You can do one thing here. <b>Rest</b> heals you, <b>Train</b> gives XP, and with ink you can upgrade a card.',show:'#ov-grid .reward-card'},
@@ -132,7 +132,7 @@ const LESSONS=[
       {say:()=>hasBinder()?'Upgrades to your hero\'s own cards, and to cards you brought from your village, last <b>forever</b>. Cards you find on a run lose theirs when the run ends.'
         :'Upgrades to your hero\'s own cards last <b>forever</b>. Cards you find on a run lose theirs when the run ends.',show:'#ov-grid .game-card'},
       {say:'So upgrade your own cards first. Pick <b>Heavy Strikes</b>.',press:cardNamed('Heavy Strikes'),done:()=>classCards.some(card=>card.rank>1)},
-      {say:'Heavy Strikes are stronger now, in every run.',press:'#ov-btn'},
+      {say:'Heavy Strikes hit harder now, in every run.',press:'#ov-btn'},
       {say:'You can look at your cards at any time on the map. Open them.',press:'#map-deck'},
       {say:'This is your deck. The stars show how far a card is upgraded.',show:'#ov-grid .card-rank'},
       {say:'Symbols tell what a card does. Point at them, or press and hold, to read it in words.',show:'#ov-grid .card-text'},

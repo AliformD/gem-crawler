@@ -9,7 +9,7 @@
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
 //   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
-//   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
+//   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, force (talents to pick when offered), patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
   vm = require('vm');
@@ -228,13 +228,13 @@ async function play(seed, cls, o) {
           let hit = 0;
           if (closed && color === enemy.mageShieldColor) total += n * 9;
           if (color === 'R') {
-            hit = n * (6 + metaAtk + titanDamage() + (pow('w_dmg1') ? 2 : 0)) * grow;
+            hit = n * (6 + metaAtk + titanDamage() + (pow('w_dmg1') ? TALENT.honing : 0)) * grow;
             const drink = Math.min(player.maxHp - hp, n * perk('vampirism') * LEECH);
             hp += drink;
             total += drink * care;
             if (cls === 'warlord') {
               if (++reds % (pow('w_frenzy2') ? 3 : 4) === 0) ready = true;
-              if (ready) hit *= 3;
+              if (ready) hit *= frenzyPower();
               ready = false;
             }
             const back = lasting.savage_swing;

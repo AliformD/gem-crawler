@@ -153,7 +153,7 @@ const CARDS={
   raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:5,v:[20,33,55,87],kind:'guard',
     text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
   living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:5,v:[2,3,4,6],kind:'board',
-    text:v=>`Turn up to ${v} stones green, with up to ${BLOOM_GEMS} gems around each.`,
+    text:v=>`Turn up to ${v} stones into green gems, and up to ${BLOOM_GEMS} gems around each.`,
     can:()=>board.some(row=>row.includes('S')),why:'No stones on the board',play:v=>bloomStones(v)},
   second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:7,v:[30,45,67,102],kind:'heal',
     text:(v,card)=>`Heal ${boosted(windHeal(v),card)} health. Up to ${WIND_MORE*100}% more while below ${WIND_BELOW*100}% health.`,
@@ -162,7 +162,7 @@ const CARDS={
   arcane_bolt:{hero:'arcanist',icon:'☄️',name:'Arcane Bolt',cost:20,v:[30,55,102,177],kind:'attack',comboPower:2,
     text:(v,card)=>`Deal ${cardDamage(v+boltBonus(),card)} damage. Draw a card.`,play:(v,card)=>{deal(v+boltBonus(),card);drawCards(1);}},
   mana_weave:{hero:'arcanist',icon:'🕸️',name:'Mana Weave',cost:5,v:[33,45,60,80],kind:'trick',...afterClear({color:'BR',gems:4}),
-    text:v=>`Gain ${v}% of your maximum mana. Now: ${manaPart(v)}.`,play:v=>talentMana(manaPart(v))},
+    text:v=>`Gain ${v}% mana. Now: ${manaPart(v)}.`,play:v=>talentMana(manaPart(v))},
   frost_ward:{hero:'arcanist',icon:'❄️',name:'Frost Ward',cost:12,v:[50,63,79,97],kind:'guard',...afterClear({color:'N',gems:3}),
     text:(v,card)=>`Gain ${boosted(v,card)} shield.${wardChill(card)?` The enemy hits 40% weaker for ${wardChill(card)} turns.`:''}`,
     play:(v,card)=>{guardOver(v,card);if(wardChill(card))weakenEnemy(wardChill(card));}},
@@ -652,13 +652,11 @@ function applyCastTalents(cost){
   if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
   if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
   if(skillsTaken.has('t_halo'))talentHeal(8);
-  if(skillsTaken.has('t_judgment')&&enemy.weakenTurns>0)dealEnemyDmg(8);
+  if(skillsTaken.has('w_rations'))talentHeal(TALENT.rations);
   if(skillsTaken.has('a_grimoire')){
-    player.xp+=3;
-    recordClassXP(3);
-    checkLevelUp();
+    talentXp(3);
+    spellChainBonus=true;
   }
-  if(skillsTaken.has('a_chain'))spellChainBonus=true;
 }
 
 // Playing a second copy adds to the first one's strength and starts its time again.

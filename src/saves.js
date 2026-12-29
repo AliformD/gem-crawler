@@ -58,6 +58,7 @@ function resumeRun(){
   runStartXP=saved.startXP;
   skillsTaken=new Set(saved.skills);
   bpUnlocked=new Set(saved.powers);
+  if(player.level>=POWER_LEVEL)learnHeroPower();   // it used to be a talent
   pendingConsumables=saved.supplies;
   heroesFound=saved.found;
   angelUsed=!!saved.angelUsed;
