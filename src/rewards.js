@@ -2,7 +2,6 @@
 // ═══════════════════════════════════════════════════════
 //  VICTORY / DEFEAT
 // ═══════════════════════════════════════════════════════
-const TROPHY_SHARDS=4;
 const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world number
 
 function enemyDefeated(){
@@ -20,8 +19,6 @@ function enemyDefeated(){
     completedNodes.add(node.id);
   }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
-  // Warlord fights are short, so trophies make up for the shards missed on the board.
-  if(classKey==='warlord')earnShards(TROPHY_SHARDS);
   const elite=node?.type==='elite'||node?.type==='boss';
   if(node?.type==='elite')count('strongWins');
   if(node?.type==='boss')count('bossWins');
@@ -37,7 +34,7 @@ function enemyDefeated(){
   poisonStacks=0;
   if(relics.some(r=>r.id==='siphon'))player.hp=Math.min(player.maxHp,player.hp+10);
   afterWinPerks();
-  if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+15);
+  if(skillsTaken.has('w_execute'))player.hp=Math.min(player.maxHp,player.hp+TALENT.execute);
   score+=enemy.maxHp*20;
   if(node?.type==='boss'){
     winWorld();
@@ -224,7 +221,7 @@ function activateConsumables(){
   pendingConsumables={};
   if(consumableBonuses.fullMana){player.mp=player.maxMp;addLog('💧 Mana filled!','mana');}
   if(consumableBonuses.wardShield){
-    pShield=Math.min(maxShield,pShield+20);
+    talentShield(20);
     addLog('🛡️ Ward Stone: +20 shield','sys');
   }
 }

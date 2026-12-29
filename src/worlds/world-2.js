@@ -62,7 +62,7 @@ const lavaHeight=()=>Math.max(0,...lavaCells().map(([r])=>ROWS-r));
 addWorld(2,{
   name:'Ashfall Steps',
   cave:'world-2',
-  strength:3.5,
+  strength:5.6,
   marks:{'*':{id:'burning',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Clear it to put it out.`,
     look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}}},
   covers:{lava:{tip:'<b>Lava</b>Burns you every enemy turn. Clear this gem to cool it.',

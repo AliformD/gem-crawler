@@ -23,3 +23,27 @@
 .gem.foe-old{position:absolute;pointer-events:none;z-index:2}
 /* A small hit outside an attack should not hide the board. */
 .big-dmg-number.small{font-size:clamp(1.8rem,5vw,3rem)}
+
+/* An attack: the foe's face, then what the hit did. */
+.hit-call{position:fixed;z-index:270;pointer-events:none;display:flex;align-items:center;gap:16px;padding:12px 30px 12px 14px;border-radius:99px;white-space:nowrap;
+  background:linear-gradient(90deg,#4a0d14f5,#1d0a12f0);border:3px solid #ff6a4a;box-shadow:0 0 0 3px #12060a,0 0 46px #ff3a2499,0 12px 34px #000c;color:#ffe6d6;
+  transform:translate(-50%,-50%);transition:transform .3s ease-in,opacity .22s,background .15s;animation:hit-comes .3s cubic-bezier(.2,1.5,.4,1)}
+.hit-call .foe-face{flex:none;width:86px;height:86px}
+.hit-call small{display:block;font:600 1.05rem/1.2 system-ui}.hit-call small b{color:#ffc9a8}
+.hit-call strong{display:flex;align-items:center;gap:9px;font:900 3rem/1.08 Georgia,serif;color:#fff;text-shadow:0 3px 0 #5a0c14,0 0 20px #ff4a32}
+.hit-call strong .art{width:.8em;height:.8em}
+.hit-call em{display:block;font:600 1.02rem/1.2 system-ui;color:#c9dcff}.hit-call em .art{vertical-align:-.16em}
+.hit-call[data-kind=hurt]{background:linear-gradient(90deg,#8e1218f7,#4a0a12f5)}
+.hit-call[data-kind=hurt] strong{animation:hit-lands .42s cubic-bezier(.2,1.3,.4,1)}
+.hit-call[data-kind=safe]{border-color:#a9d4ff;background:linear-gradient(90deg,#1c3a66f7,#101d38f5);box-shadow:0 0 0 3px #070c18,0 0 40px #6fb4ff99}
+.hit-call[data-kind=safe] strong{text-shadow:0 3px 0 #17335c}
+.hit-call.parked{transform:translate(-50%,calc(-50% + var(--rise))) scale(.56)}
+.hit-call.gone{opacity:0}
+@keyframes hit-comes{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes hit-lands{from{transform:scale(2.1)}}
+.fx.foe-claw{width:22px;height:var(--size);border-radius:50%;transform-origin:50% 50%;background:linear-gradient(#0000,#ff2f1f 16%,#ffe3cf 50%,#ff2f1f 84%,#0000);box-shadow:0 0 22px #ff2a18}
+@media(max-width:700px){
+  .hit-call{gap:11px;padding:9px 22px 9px 10px}.hit-call .foe-face{width:66px;height:66px}
+  .hit-call strong{font-size:2.35rem}.hit-call small,.hit-call em{font-size:.92rem}
+  .hit-call.parked{transform:translate(-50%,calc(-50% + var(--rise))) scale(.62)}
+}

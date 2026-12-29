@@ -66,6 +66,8 @@ with sync_playwright() as pw:
     # The first player starts normally and reads the code in the pause menu.
     one = open_game(browser, errors)
     one.locator('.cc[data-c=R]').click()
+    if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        one.locator('#hero-play').click()
     one.locator('.map-head .pause-button').click()
     code = one.locator('#menu-code strong').inner_text()
     one.context.grant_permissions(['clipboard-read', 'clipboard-write'])
@@ -105,6 +107,8 @@ with sync_playwright() as pw:
     assert fight(one, 9) == first, 'the fight starts over the same after a reload'
     one.evaluate('leaveRun()')
     one.locator('.cc[data-c=R]').click()
+    if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        one.locator('#hero-play').click()
     one.locator('#ask-yes').click()
     one.wait_for_function('code=>runCode(classKey,world,runSeed)!==code', arg=code)
 

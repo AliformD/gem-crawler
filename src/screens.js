@@ -2,6 +2,8 @@
 // ═══════════════════════════════════════════════════════
 //  SHARED SCREEN PIECES
 // ═══════════════════════════════════════════════════════
+const escapeText=text=>String(text).replace(/[&<>"]/g,sign=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[sign]);
+
 // The first enemies share one picture of four rows by four. A newer one has its
 // own, styles/foes/<id>.webp, named in the css file of its world.
 const portraits=[

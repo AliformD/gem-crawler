@@ -40,7 +40,7 @@ async function enemyTurn(){
   // poison tick on enemy
   const venom=poisonStacks*2+(lasting.venom?.value||0)*4;
   if(venom>0){
-    enemy.hp-=venom;countDamage(venom);addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
+    enemy.hp-=venom;countDamage(venom);if(typeof popDamage==='function')popDamage(venom,'#a6e34f');addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
     if(foeDies()){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
       (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
@@ -124,6 +124,11 @@ async function enemyTurn(){
     }
     if(!turned&&attackMisses()){turned=true;dmg=0;}
     if(!turned)dmg=firstHit(lessDamage(dmg));
+    // Show who attacks and how hard, just before it lands.
+    const windup=turned?0:foeShow('strike',dmg);
+    if(windup)await sleep(windup);
+    if(transitioning)return;
+    let blocked=0;
     // Poison Lizard: apply player poison
     if(!turned&&(enemy.id==='lizard'||enemy.poisonPlayer)){
       playerPoison=Math.min(8,playerPoison+enemy.poisonAmt);
@@ -135,8 +140,9 @@ async function enemyTurn(){
       addLog(`🐟 Mana Drain! Mana halved, blocked ${manaDrainTurns} turns!`,'warn');
     }
     // Gold armor
-    if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;player.gold-=GOLD_ARMOR;addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
+    if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;spendGold(GOLD_ARMOR);addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
+    if(skillsTaken.has('s_thorn')&&!turned){dealEnemyDmg(TALENT.thorns);addLog(`🌹 Thorn Armor: ${TALENT.thorns} dmg back`,'atk');}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
@@ -144,11 +150,11 @@ async function enemyTurn(){
         const sd=Math.round((skillsTaken.has('s_shieldburst')?absorbed*2:absorbed)*(1+perk('fortitude')*SHIELD_BACK));
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
-      pShield-=absorbed;dmg-=absorbed;count('blocked',absorbed);
+      pShield-=absorbed;dmg-=absorbed;blocked=absorbed;count('blocked',absorbed);
       if(absorbed)addLog(`🛡️ Shield absorbed ${absorbed}!`,'sys');
     }
     dmg-=manaBlocks(dmg);
-    const thorns=(skillsTaken.has('s_thorn')?8:0)+(relics.some(r=>r.id==='thorn')?2:0);
+    const thorns=relics.some(r=>r.id==='thorn')?2:0;
     if(lasting.thorn_coat&&dmg>0)dealEnemyDmg(lasting.thorn_coat.value);
     if(thorns&&dmg>0){dealEnemyDmg(thorns);addLog('🌹 Thorn: '+thorns+' dmg back','atk');}
     if(dmg>0){
@@ -157,7 +163,7 @@ async function enemyTurn(){
       vengeful=true;
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
-      flashPlayerHit(dmg);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      flashPlayerHit(dmg,blocked);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
       if(enemy.steals){
         const taken=Math.min(player.gold,enemy.steals);
         player.gold-=taken;
@@ -174,7 +180,7 @@ async function enemyTurn(){
       }
       enemy.onHit?.(dmg);
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1/PACE);
-    } else if(!turned){addLog(`🛡️ Hit fully blocked!`,'sys');}
+    } else if(!turned){foeShow('blocked');addLog(`🛡️ Hit fully blocked!`,'sys');}
     if(!turned)enemy.onAttack?.(dmg);
     enemy.timer+=enemy.turns;
     if(enemy.delayed&&--enemy.restDue<=0)enemy.delayed=false;

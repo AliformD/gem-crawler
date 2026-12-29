@@ -67,6 +67,8 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Every world has its own map song and boss song, and other fights take turns with several. See [the music notes](docs/music.md) to add or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
 - The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.
+- Cards show symbols (`src/card-symbols.js`). Write a card's `text` in plain words and the game turns them into symbols; what a card takes besides mana goes in `gold`, `hp` or `needs`. The words still show under the hand and in the log. "What the symbols mean" on the deck screen opens the key.
+- On a touch screen, a tap on a map square opens a panel with what waits there and a button to go in. A mouse shows it by pointing.
 - The Card Binder (`src/binder.js`) has a pocket for every card, sorted by where it comes from. It hides cards the player never met: `isMet()` in `src/workshop.js` decides, and `profile.made.seen` remembers. Open it from the title screen, the map, the Card Workshop or with B.
 - 41 achievements each give the blueprint of a card (`src/earned-cards.js`). Once made, it can also turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - Each boss drops its own cards (`src/boss-cards.js`). A card with `boss: 'dragon'` stays closed until the boss with that id drops it.

@@ -1,0 +1,36 @@
+/* The Warlord's Frenzy tile, from src/effects/frenzy-effects.js. data-heat goes from 0 to 3. */
+.state[data-heat]{isolation:isolate}
+.frenzy-fire{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 52px);z-index:1;pointer-events:none}
+.state[data-heat] span{position:relative;z-index:2;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 7px #000,0 0 10px #000}
+#screen-game .state[data-heat="3"] small{color:#ffe2b0}
+.state[data-heat] b{z-index:2}
+#screen-game .state[data-heat="1"]{--tone:#c4543a}
+#screen-game .state[data-heat="2"]{--tone:#f0672f}
+#screen-game .state[data-heat="3"]{--tone:#ff7a1f}
+#screen-game .state:is([data-heat="1"],[data-heat="2"])>i::after{filter:saturate(.7) brightness(.9)}
+#screen-game .state:is([data-heat="1"],[data-heat="2"]) .painted{filter:none}
+#screen-game .state[data-heat="3"]{animation:frenzy-heat .9s ease-in-out infinite alternate}
+@keyframes frenzy-heat{
+  from{box-shadow:0 0 0 1px #ff6a1a,0 0 10px #ff4a1a90}
+  to{box-shadow:0 0 0 2px #ffb04a,0 0 24px #ff5a1ad0}
+}
+/* Red gems glow like coals while the next red match sets it off. */
+#board[data-frenzy] .gem[data-t=R]:not(.sel){animation:frenzy-coal .7s ease-in-out infinite alternate}
+@keyframes frenzy-coal{
+  from{outline-color:#ff6a3a;box-shadow:0 0 6px 1px #ff3a1e90}
+  to{outline-color:#ffb765;box-shadow:0 0 12px 3px #ff6a1ed0}
+}
+@media(prefers-reduced-motion:reduce){#screen-game .state[data-heat="3"],#board[data-frenzy] .gem[data-t=R]:not(.sel){animation:none}}
+html:is(.reduce-motion,.no-particles) #screen-game .state[data-heat="3"],
+html:is(.reduce-motion,.no-particles) #board[data-frenzy] .gem[data-t=R]:not(.sel){animation:none}
+
+/* The board power that comes with a level, above the talent choices. */
+.new-power{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid #ffd98966;border-radius:12px;background:linear-gradient(90deg,#4a2a1c,#1a1630);text-align:left;color:#e7dbff;line-height:1.4}
+.new-power p{margin:0}
+.new-power small{display:block;color:#ffcf8a;font-size:.82rem}
+.new-power strong{display:block;color:#f8dda9;font-size:1.1rem}
+#ov-skill .sk-kind{padding:2px 10px;border-radius:99px;border:1px solid var(--kind);color:var(--kind);font-size:.8rem;font-weight:600}
+.skill-card[data-kind=damage]{--kind:#ff9a86}
+.skill-card[data-kind=heal]{--kind:#7fe6a4}
+.skill-card[data-kind=utility]{--kind:#ffd479}
+@media(max-width:620px){#ov-skill .skill-card[data-kind] .sk-icon{grid-row:span 3}#ov-skill .sk-kind{justify-self:start}}

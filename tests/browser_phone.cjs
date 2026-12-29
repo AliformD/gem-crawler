@@ -114,6 +114,7 @@ const copied=async page=>{
     // A fight can be started and a gem picked by touch.
     await phone.evaluate(()=>resumeRun());
     await phone.locator('.map-node').nth(await phone.evaluate(()=>mapData.nodes.find(node=>node.layer===0).id)).tap();
+    await phone.locator('#map-go').tap();
     await phone.locator('.gem[data-r="3"][data-c="3"]').tap();
     // Only the song that plays is loaded.
     await phone.waitForFunction(()=>songPlaying);

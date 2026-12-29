@@ -53,7 +53,7 @@ const FLOWER_TIP='<b>Flower</b>Clear this gem and the flower heals you.';
 addWorld(4,{
   name:'Elder Glen',
   cave:'sentinel',
-  strength:5.1,
+  strength:7.8,
   boss:{
     id:'briar_wyrm',name:'Briar Wyrm',art:'🐲',maxHp:335,atk:44,turns:2,gold:120,xp:105,
     poisonPlayer:true,poisonAmt:1,

@@ -3,4 +3,4 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const code=fs.readFileSync(path.join(__dirname,'../src/data.js'),'utf8');
-module.exports=vm.runInNewContext(code+';({BP_DATA,HERO_GEMS,BLOOD_PRICE})');
+module.exports=vm.runInNewContext(code+';({BP_DATA,HERO_GEMS,COLOR_NAMES,BLOOD_PRICE,TALENT})');

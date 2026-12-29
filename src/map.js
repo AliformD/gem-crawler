@@ -245,12 +245,41 @@ function showNodeTip(node,event){
   return tip;
 }
 
+// The same facts for a touch screen, on a panel that stays until it is closed.
+function showNodePanel(node,available){
+  const look=NODE_LOOKS[node.type],{foe}=node,panel=document.getElementById('map-look');
+  const rare=foe&&!foe.isBoss&&RARE_CARDS[foe.id];
+  let facts=`<p>${look.tip}</p>`;
+  if(foe){
+    const {hp,atk}=encounterStats(foe,node.type,node.layer);
+    facts=`<p class="boss-facts"><span>${art('health')} ${hp} health</span><span>${art('wins')} ${attackPart(atk)} damage</span><span>${art('time')} ${attackRate(foe.turns)}</span></p>
+      <p>${foeTip(foe)||'No special tricks.'}</p>
+      <p class="look-pays">${art('gold')} ${foe.gold} gold · ${art('xp')} ${foe.xp} XP${rare?`<br>Rare drop: ${CARDS[rare].name}`:''}</p>`;
+  }
+  const state=node.completed?'Done':available?'':'Not on your road yet';
+  panel.style.setProperty('--tone',look.color);
+  panel.innerHTML=`<button type="button" class="look-shut" aria-label="Close">✕</button>
+    ${foe?foeFace(foe):`<span class="stop-badge">${art(node.type)}</span>`}
+    <div class="look-facts"><small>${foe?look.name:`Row ${node.layer+1}`}</small><h3>${foe?foe.name:look.name}</h3>${facts}</div>
+    ${available?`<button type="button" id="map-go">${foe?'Fight':'Go in'}</button>`:state?`<p class="look-state">${state}</p>`:''}`;
+  panel.querySelector('.look-shut').onclick=hideNodePanel;
+  if(available)panel.querySelector('#map-go').onclick=()=>travelToNode(node.id);
+  panel.hidden=false;
+  for(const other of document.querySelectorAll('.map-node.looked'))other.classList.remove('looked');
+  document.querySelector(`.map-node[data-node="${node.id}"]`)?.classList.add('looked');
+}
+function hideNodePanel(){
+  document.getElementById('map-look').hidden=true;
+  document.querySelector('.map-node.looked')?.classList.remove('looked');
+}
+
 // Enemies show their portrait, every other stop shows a badge.
 function drawNode(node,available){
   const look=NODE_LOOKS[node.type];
   const {x,y}=nodePosition(node);
   const place=document.createElement('button');
   place.className='map-node '+node.type;
+  place.dataset.node=node.id;
   if(available)place.classList.add('open');
   if(node.completed)place.classList.add('done');
   if(node.id===currentNodeId)place.classList.add('here');
@@ -263,29 +292,32 @@ function drawNode(node,available){
   place.setAttribute('aria-label',`${look.name}${node.foe?', '+node.foe.name:''}, row ${node.layer+1}, path ${node.slot+1}`);
   place.setAttribute('aria-disabled',String(!available));
   if(!available)place.tabIndex=-1;
-  place.onclick=()=>{if(available)travelToNode(node.id);};
+  // A finger can't hover, so there a tap opens a panel with a button to go.
+  let touch=false;
+  place.onclick=()=>{
+    if(touch)showNodePanel(node,available);
+    else if(available)travelToNode(node.id);
+  };
   const hide=()=>{document.getElementById('map-tooltip').style.display='none';};
-  place.onmouseenter=place.onmousemove=event=>showNodeTip(node,event);
+  place.onmouseenter=place.onmousemove=event=>{if(!touch)showNodeTip(node,event);};
   place.onmouseleave=place.onblur=hide;
   place.onfocus=()=>{
     const box=place.getBoundingClientRect();
     if(place.matches(':focus-visible')||document.documentElement.classList.contains('controller'))showNodeTip(node,{clientX:box.right,clientY:box.top});
   };
-  // On touch screens a tap shows the box for two seconds.
-  place.onpointerdown=event=>{
-    const tip=showNodeTip(node,event);
-    clearTimeout(tip._hideTimer);
-    tip._hideTimer=setTimeout(hide,2000);
-  };
+  place.onpointerdown=event=>{touch=event.pointerType==='touch';};
   return place;
 }
 
 function renderMapSides(region){
   renderHeroPanel(document.getElementById('map-hero'));
+  const {art:look,name,tip}=heroHabit(true);
+  const passive=kitTile({id:look,name,desc:tip},'passive');
   const powers=[...bpUnlocked].map(id=>kitTile(BP_DATA[id],'power'));
   const owned=relics.map(relic=>kitTile(relic,'relic'));
   const talents=learnedTalents().map(talent=>kitTile(talent,'talent'));
-  document.getElementById('map-kit').innerHTML=`<h3>Board powers</h3><div class="kit-row">${powers.join('')}</div>
+  document.getElementById('map-kit').innerHTML=`<div class="kit-pair"><div><h3>Passive</h3><div class="kit-row">${passive}</div></div>
+    <div><h3>Board powers</h3><div class="kit-row">${powers.join('')}</div></div></div>
     <h3>Relics</h3><div class="kit-row">${owned.join('')||'<small>None yet</small>'}</div>
     <h3>Talents</h3><div class="kit-row">${talents.join('')||`<small>First one at level ${TALENT_LEVELS[0]}</small>`}</div>`;
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
@@ -305,6 +337,7 @@ function renderMapSides(region){
 function renderMap(){
   if(!mapData)return;
   const region=WORLDS[world];
+  hideNodePanel();
   document.getElementById('screen-map').dataset.cave=region.cave;
   document.getElementById('world-title').textContent=region.name;
   document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
@@ -367,19 +400,18 @@ function travelToNode(id){
     else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
-    deletePurgeAvail=1;bpCharges=freshCharges();
+    deletePurgeAvail=1;purgeRest=0;bpCharges=freshCharges();
     baState={mode:null,extSrc:null};
     // Shields are earned fresh each fight, but a Sentinel keeps half.
     pShield=classKey==='sentinel'?Math.floor(pShield/2):0;
 
     spellChainBonus=false;
     rerollAvail=true;
-    if(skillsTaken.has("t_barrier"))player.barrierMana=0;
     goldArmorAvail=skillsTaken.has('m_goldarmor')?PACE:0;
     colossusNoHitTurns=sentinelNoHitTurns=0;
     activateConsumables();
-    if(relics.some(r=>r.id==='bastion'))pShield=Math.min(maxShield,pShield+12);
-    pShield=Math.min(maxShield,pShield+plateShield());
+    if(relics.some(r=>r.id==='bastion'))talentShield(12);
+    talentShield(plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
     buildBoard();
@@ -412,11 +444,11 @@ const expeditionRelics=[
   {id:'scholar',icon:'📕',name:'Field Journal',desc:'Earn 12 extra XP after every victory.',cost:52}
 ];
 
-const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95};
+const POWER_PRICE={extend:95,recolor:80,smash:70,inject:80,delete:95,detonate:80,gravity:80};
 const HIRE_PRICE=150;
 const SHOP_SIZE=5;
 const SALE_CUT=.35;
-const shopDiscount=()=>skillsTaken.has('m_buy_cheap')?4:0;
+const shopDiscount=()=>skillsTaken.has('m_credit')?4:0;
 // Every kind of offer. Each returns an item, or nothing when it has none left.
 const SHOP_OFFERS={
   relic:()=>{

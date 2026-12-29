@@ -9,8 +9,6 @@ const HOLD_WAIT=450;
 const tipBox=document.getElementById('tip');
 let tipTimer=null,tipTarget=null;
 
-const escapeText=text=>String(text).replace(/[&<>"]/g,sign=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[sign]);
-
 // The numbers are the real ones for this hero, with upgrades and talents.
 function gemTip(tile){
   if(!tile)return '';
@@ -18,9 +16,9 @@ function gemTip(tile){
   const color=baseGem(tile);
   const each=(amount,what)=>`${amount} ${what} per gem`;
   const text={
-    R:['Attack',each((skillsTaken.has('w_dmg1')?8:6)+metaAtk+titanDamage(),'damage')+(perk('vampirism')?`, ${perk('vampirism')*LEECH} health`:'')],
+    R:['Attack',each(6+(skillsTaken.has('w_dmg1')?TALENT.honing:0)+metaAtk+titanDamage(),'damage')+(perk('vampirism')?`, ${perk('vampirism')*LEECH} health`:'')],
     G:['Heal',each((skillsTaken.has('s_regen1')?9:6)+boostHeal,'health')],
-    B:['Mana',each((classData.manaRate||1)*3+metaMana,'mana')+(classKey==='templar'?`, ${(skillsTaken.has('t_blueatkbonus')?8:5.5)+perk('zeal')} damage`:'')+'. Mana pays for cards'],
+    B:['Mana',each((classData.manaRate||1)*3+metaMana,'mana')+(classKey==='templar'?`, ${blueHit()} damage`:'')+'. Mana pays for cards'],
     Y:['Gold',each(1+metaGold+(skillsTaken.has('m_goldbonus')?2:0),'gold')+(classKey==='merchant'?`, ${MERCHANT_HIT+goldenEdge()} damage`:'')+(perk('gilded')?`, ${perk('gilded')} shield`:'')],
     P:['Experience',each(2+metaXp,'XP')+'. Levels give health, mana and talents'],
     N:['White','4 or more clear the whole row and set off bombs. Stone stops it'],
@@ -79,6 +77,14 @@ document.addEventListener('pointerdown',event=>{
   if(event.pointerType==='touch')waitForTip(tipParent(event),HOLD_WAIT);
 });
 document.addEventListener('pointerup',event=>{if(event.pointerType==='touch')clearTimeout(tipTimer);});
+// Small pictures do nothing when pressed, so a tap is enough to read them.
+const READABLE='.kit-tile,.state';
+let tapped=false;
+document.addEventListener('pointerdown',event=>{tapped=event.pointerType==='touch';},true);
+document.addEventListener('click',event=>{
+  const element=tapped&&event.target.closest?.(READABLE);
+  if(element&&element.dataset.tip&&!element.closest('button,[role=button]'))showTip(element);
+});
 document.addEventListener('scroll',hideTip,true);
 document.addEventListener('focusin',event=>{
   const element=event.target.closest?.('[data-tip]');

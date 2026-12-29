@@ -9,6 +9,7 @@ function renderBoard(){
   el.style.gridTemplateColumns=`repeat(${COLS},var(--gs))`;
   el.style.gridTemplateRows=`repeat(${ROWS},var(--gs))`;
   el.innerHTML='';
+  const purging=baState.mode==='delete'?purgeColors().map(([color])=>color):[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const t=board[r][c];
     const g=document.createElement('div');
@@ -68,6 +69,7 @@ function renderBoard(){
       if(dr+dc>0&&dr<=range&&dc<=range&&t!=='S'&&(t!=='K'||carry)&&typeof t!=='object'&&!isHeld(r,c))g.classList.add('inrange');
     }
     if(t==='K'&&(canMoveBomb()||baState.mode==='aim'&&baState.card.id==='light_fuse'))g.classList.add('bomb-ready');
+    if(purging.includes(baseGem(t)))g.classList.add('purge-target');
     if(baState.mode==='smash'&&t==='S'){
       g.classList.add('smash-target');
       g.setAttribute('role','button');
@@ -86,6 +88,8 @@ function renderBoard(){
     g.onclick=()=>clickGem(r,c);
     el.appendChild(g);
   }
+  if(baState.mode==='delete')showPurgePicker(el);
+  if(baState.ask)showAsk(el);
   if(!baState.pick)return;
   if(baState.mode==='aim'){
     markAim(...baState.pick);
@@ -95,12 +99,12 @@ function renderBoard(){
 
 // The six colors open beside the chosen gem and stay inside the board.
 function showColorPicker(el,r,c){
-  // Inject may also paint the gems around, so keep those in view.
+  // Inject also paints gems around it, so keep those in view.
   const reach=baState.mode==='inject'?1:0;
   openPicker(el,r,c,'New color',RECOLORS.map(color=>{
     const choice=document.createElement('button');
     choice.type='button';
-    choice.disabled=color===baseGem(board[r][c]);
+    choice.disabled=!paintSpots(r,c,color).length;
     choice.innerHTML=`<span class="gem" data-t="${color}" aria-hidden="true">${GEM_ICONS[color]}</span>${tileNames[color]}`;
     choice.onclick=()=>{
       el.focus({preventScroll:true});   // the button is about to disappear
@@ -109,10 +113,30 @@ function showColorPicker(el,r,c){
     return choice;
   }),Math.max(0,r-reach),Math.min(ROWS-1,r+reach));
 }
+// Color Purge says which gems will go before it happens. They are marked on the board.
+function showPurgePicker(el){
+  const colors=purgeColors(),named=colors.map(([color,count])=>`${count} ${COLOR_NAMES[color]}`).join(' and ');
+  const gold=deletePurgeAvail>0?0:PURGE_AGAIN.gold;
+  const remove=document.createElement('button'),keep=document.createElement('button');
+  remove.type=keep.type='button';
+  remove.innerHTML=`${colors.map(([color])=>`<span class="gem" data-t="${color}" aria-hidden="true">${GEM_ICONS[color]}</span>`).join('')}Remove ${named} gems${gold?` for ${gold} gold`:''}`;
+  keep.textContent='Cancel';
+  remove.onclick=()=>{
+    el.focus({preventScroll:true});
+    purgeBoard();
+  };
+  keep.onclick=()=>{
+    el.focus({preventScroll:true});
+    setPowerTarget(null);
+    renderBoard();
+    updateBPUI();
+  };
+  openPicker(el,0,Math.floor(COLS/2),'Color Purge',[remove,keep],0,0,'purge-picker');
+}
 // A row of buttons beside one tile, clear of the rows `from` to `to`.
-function openPicker(el,r,c,label,buttons,from=r,to=r){
+function openPicker(el,r,c,label,buttons,from=r,to=r,look=''){
   const picker=document.createElement('div');
-  picker.className='color-picker';
+  picker.className=`color-picker ${look}`;
   picker.setAttribute('role','group');
   picker.setAttribute('aria-label',label);
   picker.append(...buttons);
@@ -136,9 +160,10 @@ function gemColorHex(t){
   return map[t]||'#888';
 }
 
+const reachCombo=()=>skillsTaken.has('wc_comboless')?1:3;   // combo the Wildcard needs to swap further
 function getSwapRange(){
   if(classKey==='wildcard'){
-    const comboNeeded=skillsTaken.has('wc_comboless')?1:2;
+    const comboNeeded=reachCombo();
     const range3=skillsTaken.has('wc_range3')&&combo>=3;
     if(range3)return 4;
     if(combo>=comboNeeded)return 2;
@@ -230,7 +255,7 @@ function updateUI(){
   setBar('p-hp-bar','p-hp-v',player.hp,player.maxHp);
   setBar('p-mp-bar','p-mp-v',player.mp,player.maxMp);
   const psw=document.getElementById('p-sh-wrap');
-  if(pShield>0){psw.classList.add('on');setBar('p-sh-bar','p-sh-v',pShield,maxShield);}
+  if(pShield>0){psw.classList.add('on');setBar('p-sh-bar','p-sh-v',pShield,shieldLimit());}
   else psw.classList.remove('on');
   setBar('p-xp-bar','p-xp-v',player.xp,player.xpNext);
   updateShardUI();
@@ -277,6 +302,7 @@ function updateClassCards(){
       info.textContent=`💎 ${heroSave.shards}${progress}`;
     }
   }
+  showBeside(guideHero||'warlord');
   const title=document.getElementById('title-shards');
   title.hidden=!profile.legacy;
   title.textContent=profile.legacy?`Claim ${profile.legacy} legacy shards in Upgrades`:'';
@@ -336,18 +362,27 @@ function buildBPList(){
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
     const btn=document.createElement('button');
-    btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>activateBP(id);
+    btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>{
+      activateBP(id);
+      // On a phone the board may be off the screen, and most powers need a place on it.
+      if(baState.mode===id)document.getElementById('board').scrollIntoView({block:'nearest'});
+    };
     const isDelete=(id==='delete');
     const prog=document.createElement('div');prog.className='bp-progress';prog.id='bp-prog-'+id;
     prog.style.width=isDelete?'100%':'0%';
     const lbl=document.createElement('div');lbl.className='bp-label';
     const chargeSpan=document.createElement('span');chargeSpan.className='bp-charge';chargeSpan.id='bp-chg-'+id;
-    chargeSpan.textContent=isDelete?(deletePurgeAvail>0?'Ready':'Used'):`0 / ${bp.threshold}`;
+    chargeSpan.textContent=isDelete?purgeLabel():`0 / ${bp.threshold}`;
     lbl.innerHTML=`<span>${painted(id,bp.icon)}${bp.name}</span>`;lbl.appendChild(chargeSpan);
-    btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':''}`;btn.setAttribute("aria-description",bp.desc);
+    btn.appendChild(lbl);btn.appendChild(prog);btn.dataset.tip=`${bp.name}|${bp.desc}. ${id==='extend'?'The swap uses 1 move.':id==='delete'&&classKey==='merchant'?`After ${PURGE_AGAIN.turns} turns you can do it again for ${PURGE_AGAIN.gold} gold.`:''}`;btn.setAttribute("aria-description",bp.desc);
     el.appendChild(btn);
   }
   updateBPUI();
+}
+// "Not enough gold" is too long for the button, so it keeps showing the price.
+function purgeLabel(){
+  if(deletePurgeAvail>0)return 'Ready';
+  return classKey==='merchant'&&!purgeRest?`${PURGE_AGAIN.gold} gold`:purgeBlocked();
 }
 function updateBPUI(){
   const buy=document.getElementById('buy-card');
@@ -366,14 +401,14 @@ function updateBPUI(){
     btn.classList.toggle('active',active);
     if(id!=='delete'&&id!=='rage')btn.setAttribute('aria-pressed',active);
     if(id==='delete'){
-      if(chg)chg.textContent=deletePurgeAvail>0?'Ready':'Used';
+      if(chg)chg.textContent=active?'Cancel':purgeLabel();
       if(prog)prog.style.width='100%';
-      btn.setAttribute('aria-disabled',deletePurgeAvail<=0);
+      btn.setAttribute('aria-disabled',!!purgeBlocked()&&!active);
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
       if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
-      btn.setAttribute('aria-disabled',c<t);   // still reachable, so its tip can be read
+      btn.setAttribute('aria-disabled',c<t||id==='detonate'&&!bombsOnBoard().length);   // still reachable, so its tip can be read
       btn.classList.toggle('ready',c>=t&&!active);
     }
   }

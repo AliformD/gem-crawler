@@ -1,0 +1,108 @@
+/* The symbols on cards. A round coin is something the hero or the enemy has, a gem is
+   a gem on the board. The drawings are in src/card-symbols.js. */
+.sym{
+  --size:1.42em;position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:var(--size);height:var(--size);margin:0 .06em;
+  vertical-align:middle;font-style:normal;line-height:1;border-radius:50%;color:#fff;
+  background:radial-gradient(circle at 35% 26%,color-mix(in srgb,var(--coin) 62%,#fff),var(--coin) 52%,color-mix(in srgb,var(--coin) 62%,#000));
+  box-shadow:0 0 0 .07em #1b1012,0 .08em .16em #000a,inset 0 0 0 .06em #ffffff70;
+}
+.sym>svg{width:66%;height:66%;fill:currentColor;filter:drop-shadow(0 .05em 0 #0009)}
+.sym[data-sym=damage]{--coin:#d0342c}.sym[data-sym=health]{--coin:#23924f}.sym[data-sym=shield]{--coin:#6f83a8}
+.sym[data-sym=mana]{--coin:#2f6fdc}.sym[data-sym=gold]{--coin:#c98a12}.sym[data-sym=xp]{--coin:#8646cf}
+.sym[data-sym=card]{--coin:#3a3363}.sym[data-sym=combo]{--coin:#e0701a}.sym[data-sym=turn]{--coin:#8a6a45}
+.sym[data-sym=move]{--coin:#12867f}.sym[data-sym=foe]{--coin:#4d0f1c;color:#ffb3a6}.sym[data-sym=poison]{--coin:#5c7a14}
+/* A small copy of the gem on the board. */
+.sym.gem-sign{--gs:1.55em;--size:1.55em;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;background:none;box-shadow:none;
+  cursor:inherit;overflow:visible;animation:none;transform:none!important;font-size:1em;text-shadow:none;filter:drop-shadow(0 .06em .06em #0009)}
+.sym.gem-sign.gem{font-size:1em;line-height:1}
+.gem-sign.any{width:1.2em;height:1.2em;margin:0 .2em;rotate:45deg;border-radius:.2em;
+  background:conic-gradient(#e84545,#ff9f43,#f5c842,#4ecb71,#4a9eff,#b06ef3,#e84545);box-shadow:0 0 0 .08em #1b1012,inset 0 0 0 .09em #ffffff80}
+.gem-sign u{position:absolute;right:-.42em;bottom:-.24em;width:.95em;height:.95em;display:grid;place-items:center;border-radius:50%;background:#fff3d3;color:#7a1f12;box-shadow:0 0 0 .07em #1b1012;text-decoration:none;z-index:2}
+.gem-sign u svg{width:74%;height:74%;fill:currentColor}
+.gem-sign.next{margin-right:.45em}
+.turns-into{font-style:normal;margin:0 .12em;opacity:.8}
+.amount{display:inline-flex;align-items:center;gap:.08em;white-space:nowrap;vertical-align:middle}
+.amount b{font-weight:800;font-size:1.12em;line-height:1}
+.amount .sym{vertical-align:0}
+.line{display:block}
+.line+.line{margin-top:.2em}
+.line.now{opacity:.72;font-size:.9em}
+
+/* ── On a card ── */
+.deck-card .card-text{align-content:center}
+.deck-card .card-text .short{font-size:1.24em;font-weight:600}
+.deck-card .card-text .long{font-size:.9em}
+.deck-card .card-text .long .line+.line{margin-top:.08em}
+.card-extra{position:absolute;top:-8px;right:-7px;z-index:2;display:grid;gap:3px;justify-items:end;font:700 14px/1 system-ui;color:#fff}
+.card-extra>span{display:flex;align-items:center;gap:1px;min-height:25px;box-sizing:border-box;padding:1px 6px 1px 1px;border-radius:13px;background:#1a1022;border:1px solid #ffd98a;box-shadow:0 0 0 1.5px #0a0712,0 2px 5px #0008}
+.card-extra .need{border-radius:7px;border-color:#c9d3ee;border-style:dashed}
+.card-extra .need.met{border-style:solid;border-color:#ffe9a0;background:#4a3208;box-shadow:0 0 0 1.5px #0a0712,0 0 9px #ffd76b}
+.card-extra .sym{--size:21px;--gs:21px;margin:0;vertical-align:0;font-size:10px}
+.card-extra .gem-sign.gem{font-size:11px}
+.card-extra .gem-sign.any{width:14px;height:14px;margin:0 4px}
+.deck-card .card-extra{top:-7px;font-size:19px}
+.deck-card .card-extra>span{min-height:36px;padding:2px 9px 2px 3px;border-radius:18px}
+.deck-card .card-extra .need{border-radius:9px}
+.deck-card .card-extra .sym{--size:29px;--gs:29px;font-size:15px}
+.deck-card .card-extra .gem-sign.any{width:19px;height:19px;margin:0 5px}
+.pocket .deck-card .card-extra{top:-6px;right:-6px;font-size:13px}
+.pocket .deck-card .card-extra>span{min-height:26px;padding:1px 5px 1px 2px;border-radius:13px}
+.pocket .deck-card .card-extra .sym{--size:20px;--gs:20px;font-size:10px}
+.pocket .deck-card .card-extra .gem-sign.any{width:13px;height:13px;margin:0 3px}
+.hand-card.blocked>.card-extra{filter:none}
+.hand-card{height:128px}
+/* The next card's mana hangs over its edge, so this stays inside. */
+.hand-card .card-extra{right:-1px}
+#hand{gap:12px;container:hand/inline-size}
+.hand-card .card-art .painted{height:min(100%,1.3em)}
+.card-brief{display:grid;align-content:center;min-height:29px;padding:0 0 3px;font:600 11.5px/1.25 system-ui;color:#fff6e2}
+.card-brief .line+.line{margin-top:1px}
+.card-kind .sym{--size:1.5em}
+/* How many turns the card lasts, in the corner of its picture. */
+.hand-card .card-art{position:relative}
+.card-turns{position:absolute;right:0;bottom:2px;display:flex;padding:1px 2px 1px 5px;border-radius:9px;background:#0a0a14d9;font:700 11px/1.2 system-ui;color:#fff6e2}
+.card-turns .sym{--size:1.4em}
+.offer-tag .was{display:block;margin-top:5px;font-weight:500}
+.look-does .line{display:inline}
+.look-does .line+.line{margin-left:.55em}
+#binder-menu .look-side .look-words{margin-top:6px}
+
+.card-extra .or{font-style:normal;opacity:.7}
+.hand-card .card-extra .or{display:none}
+.hand-card .card-extra .or+.gem-sign,.hand-card .card-extra .or+.sym{margin-left:-7px}
+
+/* Drawing cards is worth noticing, so it glows. */
+.amount:has([data-sym=card]){padding:0 .2em;border-radius:.7em;background:#ffd96b2e;box-shadow:0 0 0 1px #ffd96b99,0 0 9px #ffd96b73}
+.card-text .amount:has([data-sym=card]){background:#ffcf4a8c;box-shadow:0 0 0 2px #c98a12,0 0 10px #ffb92e}
+
+/* ── The key ── */
+#symbols-menu{width:min(760px,96vw)}
+#symbols-list h3{margin:14px 0 8px}
+#symbols-list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px 16px;text-align:left}
+#symbols-list li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:11px;font:500 1rem/1.3 system-ui}
+#symbols-list li>.sym,#symbols-list li>.turns-into{font-size:1.3rem}
+#symbols-list li>.sym.gem{font-size:1.2rem}
+#symbols-list li:has(>.sym+.sym){grid-template-columns:repeat(3,auto) 1fr;gap:4px}
+#symbols-list li:has(>.sym+.sym)>:last-child{grid-column:4;margin-left:7px}
+#symbols-list small{display:block;font-size:.84rem;color:#c3cdea}
+.key-corner{position:relative;width:52px;height:38px;display:grid;place-items:center}
+.key-corner>*{position:static!important}
+.key-corner .card-cost{min-width:32px;height:32px;border-radius:16px;font-size:17px;top:0;left:0}
+@media(max-width:700px){
+  .hand-card{height:108px}
+  #hand{gap:7px}
+  .hand-card .card-extra{right:0;font-size:11px}
+  .card-brief{font-size:10px;min-height:25px;margin:0 -2px}
+  .card-brief .amount{gap:0}
+  .card-extra{font-size:12px}.card-extra>span{min-height:22px;padding-right:4px}
+  .hand-card .card-extra .sym{--size:16px;--gs:16px;font-size:8px}
+  .deck-card .card-extra{font-size:16px}.deck-card .card-extra>span{min-height:32px}
+}
+@media(max-width:380px){.card-brief{font-size:9px}}
+/* A laptop screen leaves less room for the hand than a big one. */
+@container hand (max-width:400px){
+  .hand-card{margin-right:-3px}
+  .card-brief{font-size:10px;margin:0 -2px}
+  .card-brief .amount{gap:0}
+  .card-turns{font-size:10px}
+}

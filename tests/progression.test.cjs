@@ -42,9 +42,9 @@ test('beating a boss ends the run, saves the clear and pays a first-time prize',
   assert.equal(run('ended[0][0]'),true);
   assert.match(run('ended[0][2]'),/World 2 is now open/);
   assert.equal(run("isHeroUnlocked('templar')"),true);
-  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+TROPHY_SHARDS'));
+  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first'));
   run(win);
-  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+BOSS_PRIZE.repeat+2*TROPHY_SHARDS'));
+  assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+BOSS_PRIZE.repeat'));
   assert.doesNotMatch(run('ended[1][2]'),/is now open/);
 });
 test('corrupt saves survive without blocking play or being overwritten',()=>{
@@ -63,13 +63,13 @@ test('Blood Siphon heals on victory without exceeding maximum HP',()=>{
 
 test('Templar Capacitor increases maximum mana',()=>{
   const {run}=game();
-  assert.equal(run("applySkill('t_mpbig');player.maxMp"),30);
+  assert.equal(run("applySkill('t_mpbig');player.maxMp"),45);
 });
 test('Execute heals after a killing blow',()=>{
   const {run}=game();
   run(`player.xp=0;player.hp=50;skillsTaken.add('w_execute');
        enemy={name:'Slime',xp:1,gold:5,maxHp:20};enemyDefeated()`);
-  assert.equal(run('player.hp'),65);
+  assert.equal(run('player.hp'),50+run('TALENT.execute'));
 });
 
 test('shop powers do not remove talent choices for any class',()=>{
@@ -95,5 +95,5 @@ test('a tier grants exactly one talent and the menu lists only that choice',()=>
        pickSkill(SKILL_TREES.templar[0][1],0);
        pickSkill(SKILL_TREES.templar[0][0],0);`);
   assert.equal(run('learnedTalents().map(t=>t.name).join()'),'Capacitor');
-  assert.equal(run('player.maxMp'),30);
+  assert.equal(run('player.maxMp'),45);
 });

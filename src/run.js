@@ -11,13 +11,13 @@ function resetRun(cls){
   document.getElementById('log-box').innerHTML='';
   floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;enemy=null;
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
-  frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleReady=false;
+  frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleTurns=0;
   goldBank=0;goldDelays=0;spellChainBonus=false;rerollAvail=true;
   pShield=0;relics=[];skillsTaken=new Set();lasting={};lastClear={};cardGrowth={};
   skillPoints=0;pendingSkillTiers=[];
   bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);
-  deletePurgeAvail=1;goldArmorAvail=0;baState={mode:null,extSrc:null};
+  deletePurgeAvail=1;purgeRest=0;goldArmorAvail=0;baState={mode:null,extSrc:null};
   colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
   heroesFound=[];

@@ -105,6 +105,12 @@ function playSound(type,cascadeDepth=0,groups=[]){
     case 'attack': soundNote(now,320,0.22,0.3,'sawtooth',70);break;
     case 'guard': soundNote(now,220,0.35,0.3,'triangle',330);break;
     case 'heal': [523,659].forEach((hz,i)=>soundNote(now+i*0.09,hz,0.35,0.22,'sine'));break;
+    // Healing that turns into shield: a rising shimmer that lands on a deep ring of metal.
+    case 'overheal':
+      [392,523,659,880].forEach((hz,i)=>soundNote(now+i*0.07,hz,0.4,0.17,'sine',hz*1.03));
+      soundNote(now+0.3,147,0.9,0.36,'triangle',98);
+      [588,883,1319].forEach((hz,i)=>soundNote(now+0.31,hz,1.1-i*0.2,0.15-i*0.03,'sine'));
+      break;
     case 'lasting': [262,392].forEach(hz=>soundNote(now,hz,0.7,0.2,'sine'));break;
     case 'shape': [523,659,784].forEach((hz,i)=>soundNote(now+i*0.08,hz,0.4,0.22,'triangle'));break;
     case 'defeat':

@@ -7,7 +7,7 @@ let resolving=false;   // board logic lock
 let transitioning=false; // floor transition lock — blocks ALL input
 let movesLeft=3, floor=1, score=0;
 let combo=0;
-const LONG_COMBO=9;    // past this, combo points are worth only a tenth as much
+const LONG_COMBO=10;    // past this, combo points are worth only a tenth as much
 let classKey='warlord', classData=null;
 
 let player={hp:110,maxHp:110,mp:0,maxMp:25,xp:0,xpNext:20,level:1,gold:0};
@@ -16,7 +16,7 @@ let poisonStacks=0;           // stacks on ENEMY
 let playerPoison=0;           // stacks on PLAYER (Poison Lizard)
 let manaDrainTurns=0;         // player mana drain turns remaining
 let frenzyCount=0, frenzyReady=false;
-let manaFullTurns=0, tripleReady=false;
+let manaFullTurns=0, tripleTurns=0;
 let goldBank=0, goldDelays=0;
 let spellChainBonus=false;    // arcanist chain skill
 let rerollAvail=true;         // wildcard reroll skill
@@ -30,10 +30,11 @@ let lasting={};               // cards that stay in play this fight, by id
 let skillPoints=0;            // pending upgrade points
 let pendingSkillTiers=[];     // queue of tiers to show
 
-const freshCharges=()=>({extend:0,recolor:0,smash:0,inject:0,rage:0,blood:0,thorn:0,void:0,jewel:0,prism:0,storm:0});
+const freshCharges=()=>({extend:0,recolor:0,smash:0,inject:0,detonate:0,gravity:0,rage:0,blood:0,thorn:0,void:0,jewel:0,prism:0,storm:0});
 let bpCharges=freshCharges();
 let bpUnlocked=new Set(['delete']); // delete always available (1/fight)
 let deletePurgeAvail=1;
+let purgeRest=0;             // turns until the Merchant can pay for another Color Purge
 let baState={mode:null,extSrc:null};
 let goldArmorAvail=0;         // hits the merchant's Gold Armor still blocks
 let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg

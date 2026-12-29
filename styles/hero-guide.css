@@ -1,0 +1,88 @@
+/* ── Hero guide: beside the heroes, or on its own screen ── */
+:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=R]{--tone:#ff6b62}:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=G]{--tone:#53e2a0}
+:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=B]{--tone:#58b4ff}:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=Y]{--tone:#ffd04a}
+:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=P]{--tone:#c78bff}:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=W]{--tone:#ff9f43}
+#hero-side{display:none}
+#screen-title .hero-stage+div{color:#fff1cb;text-align:center;font-size:.94rem;background:#070919cc;border-radius:10px;padding:5px 12px}
+
+/* What it says */
+.guide-face{
+  width:112px;height:112px;margin:8px;display:grid;place-items:center;border-radius:50%;border:3px solid #1b0f02;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tone) 30%,#0000),#070a1b99 72%),var(--art) 8% 30%/330%;
+  box-shadow:0 0 0 4px #c88f2f,0 0 0 6px #ffe9a8,0 0 34px color-mix(in srgb,var(--tone) 50%,#0000),inset 0 0 24px 6px #000c;
+}
+.guide-face .art{width:66px;height:66px;fill:color-mix(in srgb,var(--tone) 22%,#fffaf0);filter:drop-shadow(0 3px 3px #000)}
+.guide-who{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.guide-who h2{margin:0;font:700 1.55rem/1.1 'Cinzel Decorative',Georgia,serif;color:color-mix(in srgb,var(--tone) 55%,#fff);text-shadow:0 2px 6px #000}
+.guide-motto{margin:0;font:italic 1.02rem/1.25 Georgia,serif;color:#ffe2a5}
+.guide-save{margin:0;font-size:.9rem;color:#c2daf8}
+.guide-stats,.guide-skills{list-style:none;margin:0;padding:0}
+.guide-stats{width:100%;display:grid;gap:8px;margin-top:6px}
+.guide-stats li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:3px 8px;text-align:left;font-size:.94rem;color:#dbe2fa}
+.guide-stats .painted{width:24px;height:24px}
+.guide-skills .kit-tile .painted{width:88%;height:88%}
+.guide-stats .art{width:20px;height:20px;fill:color-mix(in srgb,var(--tone) 40%,#fffaf0)}
+.guide-stats b{font:700 1.08rem system-ui;color:#fff;font-variant-numeric:tabular-nums}
+.guide-stats .guide-bar{grid-column:2/4;height:6px;border-radius:3px;background:#0006;overflow:hidden}
+.guide-stats u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 60%,#000),var(--tone))}
+.guide-gem .gem{position:relative;width:22px;height:22px;font-size:.8rem;cursor:inherit;animation:none}
+.guide-words p{margin:0;font-size:1.02rem;line-height:1.45;color:#eef1ff}
+:is(.guide-words,.guide-kit) h3{margin:12px 0 4px;font:700 1.05rem/1.2 Georgia,serif;color:#ffdf9a}
+.guide-kit h3{margin-top:0}
+.guide-skills{display:grid;gap:7px}
+.guide-skills li{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;padding:8px 10px;border-radius:10px;background:#0a0d2099;border:1px solid #ffffff14}
+.guide-skills .kit-tile{width:42px;height:42px;font-size:1.5rem;cursor:inherit}
+.guide-skills strong{color:#fff3d6;font:700 1rem/1.2 Georgia,serif}
+.guide-skills em{margin-left:8px;font:600 .8rem system-ui;color:color-mix(in srgb,var(--tone) 60%,#fff)}
+.guide-skills p{margin:2px 0 0;font-size:.92rem;line-height:1.32;color:#d5dcf5}
+
+/* On its own screen */
+#hero-menu{
+  width:min(760px,96vw);height:min(940px,97dvh);max-height:none;padding:12px;overflow:hidden;color:#eef1ff;border:2px solid var(--tone);
+  background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--tone) 24%,#0000),#0000 60%),#0b0f24;
+}
+#hero-menu[open]{display:flex;flex-direction:column;gap:10px}
+#hero-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#hero-menu #hero-tabs button{margin:0;min-height:46px;padding:5px;display:grid;place-items:center;border:1px solid #ffffff22;border-radius:10px;background:#0a0e20}
+#hero-tabs .art{width:28px;height:28px;fill:color-mix(in srgb,var(--tone) 45%,#fffaf0)}
+#hero-menu #hero-tabs [aria-selected=true]{border-color:var(--tone);background:linear-gradient(color-mix(in srgb,var(--tone) 42%,#151a36),#12162e)}
+#hero-page{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start;padding:2px 4px}
+#hero-menu footer{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+#hero-menu footer button{margin:0;min-height:48px;font-size:1.05rem}
+#hero-menu #hero-play{background:linear-gradient(#f5d99d,#d5a55e);color:#241727;font-weight:800;border-color:#6b4312}
+#hero-menu #hero-play:disabled{background:#1a1f3a;color:#b9c0dc}
+
+/* Beside the heroes */
+@media(hover:hover) and (min-width:1000px){
+  .hero-stage{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;width:min(1240px,96vw);margin-bottom:15px;align-items:stretch}
+  .hero-stage .class-grid{grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;max-width:none;width:100%}
+  .hero-stage .cc{justify-content:center;padding:12px 6px}
+  .hero-stage :is(.cc-desc,.cc-kit){display:none}
+  .hero-stage .cc-name{font-size:.86rem;letter-spacing:.04em}
+  .hero-stage .cc.chosen{border-color:var(--tone);box-shadow:0 0 18px color-mix(in srgb,var(--tone) 50%,#0000)}
+  #hero-side{
+    display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 22px;padding:16px 20px;border-radius:16px;
+    border:1px solid color-mix(in srgb,var(--tone) 60%,#0000);
+    background:radial-gradient(ellipse at 12% 0,color-mix(in srgb,var(--tone) 22%,#0000),#0000 55%),#0b0f24f2;
+  }
+  #hero-side .guide-who{grid-row:1/3}
+  #hero-side .guide-words p{font-size:.96rem;line-height:1.38}
+  #hero-side .guide-words h3{margin:8px 0 2px}
+  #hero-side .guide-kit h3{display:none}
+  #hero-side .guide-skills{grid-template-columns:1fr 1fr}
+  #hero-side .guide-skills li:last-child{grid-column:1/3}
+  #hero-side .guide-skills li{grid-template-columns:36px 1fr;gap:9px;padding:7px 9px}
+  #hero-side .guide-skills .kit-tile{width:36px;height:36px}
+  #hero-side .guide-skills p{font-size:.88rem;line-height:1.28}
+}
+
+/* On a phone the face stands beside the name. */
+@media(max-width:600px){
+  #hero-menu{width:100vw;max-width:none;height:100dvh;border-radius:0;border-width:0 0 2px;padding:10px}
+  #hero-page .guide-who{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;justify-items:start}
+  #hero-page .guide-face{grid-row:1/4;width:84px;height:84px}
+  #hero-page .guide-face .art{width:50px;height:50px}
+  #hero-page h2{align-self:end;font-size:1.4rem}
+  #hero-page .guide-stats{grid-column:1/3;grid-template-columns:1fr 1fr;gap:9px 18px}
+  #hero-page .guide-stats li{align-content:start;font-size:.9rem}
+}

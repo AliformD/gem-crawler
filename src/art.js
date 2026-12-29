@@ -13,12 +13,12 @@ const ART={
   // Numbers
   gold:'two-coins',shards:'cut-diamond',health:'hearts',mana:'water-drop',xp:'spell-book',level:'upgrade',wins:'crossed-swords',score:'laurels',
   // Hero cards
-  heavy_strike:'sword-smithing',war_cry:'hunting-horn',blood_price:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
+  heavy_strike:'sword-smithing',war_cry:'hunting-horn',savage_swing:'bleeding-wound',battle_trance:'dripping-sword',battle_guard:'round-shield',
   shield_bash:'shield-bash',raise_shield:'checked-shield',living_stone:'stone-sphere',second_wind:'heart-wings',
   arcane_bolt:'bolt-spell-cast',mana_weave:'spider-web',frost_ward:'ice-shield',time_slip:'hourglass',
-  golden_streak:'profit',coin_toss:'coinflip',bribe:'cash',appraise:'magnifying-glass',side_deal:'standing-potion',
+  buyout:'coins-pile',coin_toss:'coinflip',bribe:'cash',corner_market:'profit',greedy_business:'swap-bag',
   wild_touch:'vortex',shuffle_up:'cycle',lucky_shot:'archery-target',double_down:'rolling-dices',
-  smite:'hammer-drop',holy_water:'holy-water',blessing:'prayer',radiance:'sun-radiations',
+  smite:'hammer-drop',holy_water:'holy-water',devote:'prayer',radiance:'sun-radiations',
   // Deck cards
   fireball:'fireball',daggers:'plain-dagger',mend:'healing',iron_wall:'stone-wall',focus:'meditation',
   red_dye:'paint-brush',green_dye:'vine-leaf',blue_dye:'droplets',royal_dye:'grapes',pickaxe:'war-pick',purify:'water-splash',
@@ -64,7 +64,7 @@ const ART={
   ch_prayer:'prayer',ch_fire:'fire-shrine',ch_armor:'templar-shield',ch_avenge:'winged-sword',ch_angel:'angel-outfit',
   transmute:'crystalize',
   // Board powers
-  extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',rage:'enrage',
+  extend:'move',recolor:'large-paint-brush',smash:'hammer-break',inject:'syringe',delete:'explosion-rays',detonate:'time-bomb',gravity:'falling-star',rage:'enrage',
   blood:'bleeding-heart',thorn:'rose',void:'black-hole-bolas',jewel:'jewel-crown',prism:'prism',storm:'lightning-storm',
   // Talents
   study:'open-book',mint:'crown-coin',bounty:'wanted-reward',attune:'crystal-growth',ward:'stone-tower',ice:'ice-spear',
@@ -72,16 +72,17 @@ const ART={
   echo:'wave-crest',mosaic:'cube',duelist:'sword-clash',omen:'crystal-ball',
   resolve:'heart-plus',reversal:'life-support',reservoir:'waves',nova:'star-swirl',sanctum:'castle',conduit:'lightning-arc',
   w_dmg1:'sword-spade',w_frenzy2:'quick-slash',w_vanguard:'armor-upgrade',w_berserker:'mighty-force',w_splash:'axe-swing',w_blood:'heart-drop',
-  w_execute:'guillotine',w_critmass:'on-target',w_rally:'trumpet-flag',
+  w_execute:'guillotine',w_critmass:'on-target',w_rally:'trumpet-flag',w_bloodlust:'drop',w_lessons:'evil-book',w_plunder:'swap-bag',w_spoils:'locked-chest',
+  w_rations:'meat',w_harvest:'wheat',w_triumph:'laurel-crown',w_thirst:'goblin-head',w_council:'drum',
   s_regen1:'leg-armor',s_shieldmax:'shield-echoes',s_briar:'thorny-vine',s_thorn:'spiked-armor',s_desperation:'broken-heart',s_fortress:'elven-castle',
   s_colossus_passive:'stone-bust',s_shieldburst:'cracked-shield',s_ram:'ram',
-  a_discount:'price-tag',a_mpbonus:'battery-pack-alt',a_flux:'fluffy-swirl',a_chain:'crossed-chains',a_overload:'lightning-helix',a_grimoire:'white-book',
+  a_discount:'price-tag',a_mpbonus:'battery-pack-alt',a_flux:'fluffy-swirl',a_siphon:'glass-heart',a_overload:'lightning-helix',a_grimoire:'white-book',
   a_quadcast:'star-formation',a_manaburn:'burning-dot',a_bolt:'burning-meteor',
-  m_goldbonus:'gold-stack',m_golddelay2:'stopwatch',m_toll:'scales',m_buy_cheap:'shaking-hands',m_purge2:'double-face-mask',m_credit:'wallet',
+  m_goldbonus:'gold-stack',m_golddelay2:'stopwatch',m_toll:'scales',m_business:'cash',m_purge2:'double-face-mask',m_credit:'wallet',
   m_goldarmor:'breastplate',m_treasure:'open-treasure-chest',m_interest:'bank',
-  wc_wildrate:'magnet',wc_comboless:'breaking-chain',wc_fortune:'clover',wc_contagion:'spill',wc_wildpower:'explosive-materials',wc_bluff:'poker-hand',
+  wc_wildrate:'magnet',wc_comboless:'breaking-chain',wc_fortune:'clover',wc_contagion:'spill',wc_wildpower:'explosive-materials',wc_charm:'three-leaves',
   wc_range3:'arrow-scope',wc_reroll:'dice-fire',wc_jackpot:'cherry',
-  t_blueatkbonus:'energy-sword',t_mpbig:'battery-100',t_grace:'glowing-hands',t_barrier:'bubble-field',t_thunder:'lightning-trio',t_judgment:'gavel',
+  t_blueatkbonus:'energy-sword',t_mpbig:'battery-100',t_grace:'glowing-hands',t_absolve:'prayer',t_tithe:'two-coins',t_thunder:'lightning-trio',
   t_halo:'sun',t_mana_surge:'water-bolt',t_discharge:'electric',
   // Relics
   power:'biceps',fountain:'fountain',greed:'coins-pile',wisdom:'bookshelf',cascade:'waterfall',magnet:'magnet',siphon:'fangs',

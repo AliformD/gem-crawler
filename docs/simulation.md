@@ -1,5 +1,50 @@
 # Seeded combat study
 
+## The hero rework, Dec 29, 2026
+
+New hero cards, 15 health per level, combo cap 10, new talents and hero card ink 2, 5, 10. World strengths went up by about half: 3.7, 5.6, 7.2, 7.8, 6.4, 5.9, 5.1 and 4.4. Median run of the first win, `smart`, 18 heroes, seeds 5 to 7:
+
+| | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 5 | 9 | 17 | 23 | 36 | 38 | 44 | 62 |
+| Merchant, new cards | 6 | 10 | 14 | 16 | 26 | 50 | 53 | over 60 |
+| Wildcard | 2 | 5 | 9 | 12 | 14 | 15 | 18 | 22 |
+| Templar | 12 | 26 | 41 | 65 | 71 | over 90 | | |
+
+- The Merchant won all worlds in 8 runs with Nepotism and Appraise, which fed each other. Buyout and Corner the Market replace them. Median run of the first win, `smart`, 8 Merchants (seeds 1 to 8), at most 60 runs, by the gold Buyout takes for each combo point. The game uses 4:
+
+| Buyout | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 gold | 4 | 8 | 13 | 18 | 27 | 54 | 55 | over 60 |
+| 4 gold | 6 | 10 | 14 | 16 | 26 | 50 | 53 | over 60 |
+| 5 gold | 5 | 9 | 14 | 18 | 29 | 48 | 51 | over 60 |
+| 6 gold | 6 | 12 | 16 | 19 | 25 | 41 | 42 | over 60 |
+
+- Differences of a few runs are luck with 8 Merchants, so the price matters little for the bots. A first Buyout also grew with the combo bonus of cards, so its damage grew twice with the combo. Now each point is worth the same.
+- `planner`, 3 of each hero, before that last fix: boss 1 to 4 on runs 3, 6, 9 and 11 for the Merchant, 2, 5, 8 and 13 for all.
+- Shuffle Up went from 5 mana to 9, because it won too much for the Wildcard at 5.
+- The Templar is slow with the `smart` bot only. The `planner` beats boss 1 to 3 on runs 3, 5 and 9 with it, as with the others.
+- Warlord talents measured again (World 3, 3,000 shards, 400 runs): choices of one level are within 11 points, except Quick Fury at 73% beside 60 and 60%. Red Thirst, Rally and War Drums have too few runs to judge.
+
+## Warlord talents and the level 9 picks
+
+Each `planner` bot took random talents, so every choice of a level can be compared with the two beside it. World 3 with 3,000 shards spent, no village. Share of runs won, give or take 4 to 5 points for the Warlord (400 runs):
+
+| Warlord level | Damage | Healing | Utility |
+| --- | ---: | ---: | ---: |
+| 3 | Blade Honing 56% | Bloodlust 58% | Battle Lessons 52% |
+| 5 | Quick Fury 57% | Execute 55% | Plunder 54% |
+| 7 | Berserker 58% | Reversal 56% | Attunement 54% |
+| 9 | Cleave 62% | Blood Pact 55% | Spoils of War 55% |
+| 11 | Brand 58% | War Rations 56% | Quick Hands 63% |
+| 13 | Duelist 57% | Mosaic 65% | Good Omen 56% |
+
+- Levels 15 to 19 have too few runs to judge here. In World 4, starting at level 14, their choices were between 53 and 79%. War Drums, the 79%, was then cut from two cards to one and not measured again.
+- In World 1 the Warlord ends a run around level 8 or 9, so many runs there do not reach level 9.
+- Level 9 of the other heroes was tested with 180 to 200 runs each, about 6 points either way. The choices of one hero won within 7 to 18 points of each other, and the order changed between seeds. Thorn Armor started far behind (19%) because shields kept it from working, so it now answers every attack: 36%, beside 30% for Desperation and 48% for Fortress. Tithe went from 3 to 4 afterwards and was not measured again.
+- Without Trophies the Warlord earns about 178 shards a run in World 3. The others earn 209 to 275.
+- These numbers are from before the new hero cards, 15 health per level and combo cap 10. Newer ones are above.
+
 ## The village and fight update, joined
 
 New village, trading and faster fights together, strengths unchanged from the section below. Median run of the first win:

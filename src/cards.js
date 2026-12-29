@@ -22,30 +22,57 @@ const FEW_USED=3;            // used cards to wait for when there was nothing to
 const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
 const HERO_BOOST=[.15,.2,.25,.3];   // the same for the hero's own four cards, by rank
-const HERO_INK=[1,4,10];     // Arcane Ink for the next rank of a hero's own card
+const HERO_INK=[2,5,10];     // Arcane Ink for the next rank of a hero's own card
 const MADE_INK=[1,2,4];      // the same for a card that was made in the village and brought along
 const TRANCE_CARDS=[1,2,2,3];     // cards Battle Trance draws, by rank
-const STREAK_COMBO=[1,1.5,2,3];   // combo Golden Streak adds for each yellow gem
-const SMITE_HEAL=[4,9,17,30];
-const BLOOD_COST=5;         // health for Blood Price
-const bloodReturn=v=>Math.round(15+v*2/3);   // the most health it can give back
-const TRANCE_GEMS=4;        // red gems to clear before Battle Trance
+const STRIKE_HIT=[12,39,89,169];  // what Heavy Strikes deals right away, by rank
+// Corner the Market: gems stored after 0, 1, 2 and 3 turns, and the chance that the market
+// crashes on the way to each of them. After that it stops growing but can still crash.
+const MARKET={gems:[4,8,12,16],risk:[0,0,.15,.3,.45]};
+const BUYOUT_GOLD=4;         // gold Buyout takes for each point of combo
+const BRIBE_REST=2;         // turns before the next Bribe
+const TOUCH_COMBO=3,TOUCH_MOST=5;   // Wild Touch draws a card for every 3 combo, up to 5
+const WIND_BELOW=.3,WIND_MORE=.3;   // Second Wind heals up to 30% more below 30% health
+// Greedy Business pays this every turn it stays in the hand, by rank.
+const GREED={gold:[4,5,6,8],hp:[3,5,7,10],mana:[2,3,4,5],xp:[1,2,3,4]};
 const CARD_PRICE=[0,20,32,48,64];   // by rarity
 const CARD_SALE=[0,7,11,16,30];
 
 // Attacks, healing and shields all grow with the combo you are holding.
-const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]:CARD_BOOST;
+// `comboPower` is for cards that live from the combo: 2 gains twice as much from each point, 0 nothing.
+const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]*(CARDS[card.id].comboPower??1):CARD_BOOST;
 function cardBoost(card){
   return (1+comboShare(card)*(Math.min(combo,LONG_COMBO)+Math.max(0,combo-LONG_COMBO)/10))*cardPower();
 }
 const boosted=(amount,card)=>Math.round(amount*cardBoost(card));
 const cardDamage=(amount,card)=>Math.round(amount*cardBoost(card)*(6+metaAtk)/6);   // Strength helps cards too
 const deal=(amount,card)=>dealEnemyDmg(cardDamage(amount,card));
-const heal=(amount,card)=>talentHeal(boosted(amount,card));
+const heal=(amount,card)=>healOver(boosted(amount,card));
 const guard=(amount,card)=>talentShield(boosted(amount,card));
+const guardOver=(amount,card)=>talentShield(boosted(amount,card),true);   // may go past the maximum shield
 const byRank=(card,list)=>list[card.rank-1];   // a second number that grows with the rank
 const cardsText=count=>count>1?`${count} cards`:'a card';
-const waitText=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}. Once every ${delayRest()} attacks.`;
+const waits=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}`;
+const waitText=turns=>`${waits(turns)} (${turns*3} moves). Once every ${delayRest()} attacks.`;
+
+// ── WHAT A CARD ASKS FOR ─────────────────────────────
+// Besides mana, a card can cost `gold` or `hp`, and `needs` says what the last move must
+// have cleared: {color:'B',gems:3}, or {wild:true}. Two letters mean either color will do.
+// The card shows these with symbols, so its `text` does not repeat them.
+const needsMet=({color,gems,wild})=>wild?lastClear.W>0:[...color].some(one=>(lastClear[one]||0)>=gems);
+function needsText({color,gems,wild}){
+  if(wild)return 'a wild gem';
+  if(!color)return `${gems} gems in one move`;
+  return `${gems} ${[...color].map(one=>COLOR_NAMES[one]).join(' or ')} gem${gems>1?'s':''}`;
+}
+const afterClear=needs=>({needs,glows:true,can:()=>needsMet(needs),why:`Clear ${needsText(needs)} first`});
+// Costs and conditions in words, for the line under the hand and for screen readers.
+function cardRules(card){
+  const {hp,needs}=CARDS[card.id],gold=shownGold(card);
+  const costs=[gold&&`${gold} gold`,hp&&`${hp} health`].filter(Boolean);
+  return [costs.length&&`Costs ${costs.join(' and ')}.`,needs&&(needs.combo?`Needs a combo of ${needs.combo}.`:`Play after clearing ${needsText(needs)}.`)].filter(Boolean).join(' ');
+}
+
 
 function looseGems(filter=()=>true){
   const places=[];
@@ -72,70 +99,135 @@ async function breakStones(count,into=null){
   await settleAfterPower();
 }
 
+// Living Stone: each stone turns green, and so do some gems of any other color around it.
+const BLOOM_GEMS=4;
+async function bloomStones(count){
+  const stones=[];
+  board.forEach((row,r)=>row.forEach((gem,c)=>{if(gem==='S')stones.push([r,c]);}));
+  const chosen=shuffle(stones).slice(0,count),painted=[];
+  for(const [r,c] of chosen){
+    board[r][c]='G';
+    const near=squareAround(r,c).filter(([y,x])=>isColored(board[y][x])&&baseGem(board[y][x])!=='G');
+    for(const [y,x] of shuffle(near).slice(0,BLOOM_GEMS)){
+      board[y][x]=repaint(board[y][x],'G');
+      painted.push([y,x]);
+    }
+  }
+  cardEffect('smash',{cells:chosen,color:'G'});
+  if(painted.length)cardEffect('paint',{cells:painted,color:'G'});
+  stonesBroken(chosen);
+  if(enemy.hp<=0)return;   // the card's own check ends the fight
+  await settleAfterPower();
+}
+// Shuffle Up: stones and bombs in the square turn wild before everything in it is mixed.
+const SHUFFLE_SIZE=4;
+function shuffleSquare(cells,extra){
+  const changed=cells.filter(([r,c])=>board[r][c]==='S'||board[r][c]==='K');
+  const more=shuffle(cells.filter(([r,c])=>isColored(board[r][c]))).slice(0,extra);
+  for(const [r,c] of changed)board[r][c]='W';
+  for(const [r,c] of more)board[r][c]=repaint(board[r][c],'W');
+  cardEffect('paint',{cells:[...changed,...more],color:'W'});
+  return mixCells(cells);
+}
+
 const CARDS={
   // The jumps between ranks are large on purpose: these ranks last forever and cost a lot of ink.
   // ── Warlord ──
-  heavy_strike:{hero:'warlord',icon:'🗡️',name:'Heavy Strike',cost:8,v:[13,40,90,170],kind:'attack',
-    text:(v,card)=>`Deal ${cardDamage(v,card)} damage.`,play:(v,card)=>deal(v,card)},
-  war_cry:{hero:'warlord',icon:'📯',name:'War Cry',cost:6,v:[4,6,9,13],kind:'board',
+  // `v` is what each red match gets on top. The first hit is in STRIKE_HIT.
+  heavy_strike:{hero:'warlord',icon:'🗡️',name:'Heavy Strikes',cost:8,v:[35,50,75,110],kind:'lasting',turns:2,grows:true,comboPower:2,
+    text:(v,card)=>`Deal ${cardDamage(byRank(card,STRIKE_HIT),card)} damage. Every red match deals ${v} more damage.`,
+    waiting:v=>[,`Every red match deals ${v} more damage, and more with a combo.`],
+    play:(v,card)=>deal(byRank(card,STRIKE_HIT),card)},
+  war_cry:{hero:'warlord',icon:'📯',name:'War Cry',cost:12,v:[5,7,10,14],kind:'board',
     text:v=>`Turn ${v} random gems red.`,play:v=>paintGems('R',v)},
-  blood_price:{hero:'warlord',icon:'🩸',name:'Blood Price',cost:2,v:[18,38,75,135],kind:'lasting',turns:0,
-    text:(v,card)=>`Lose ${BLOOD_COST} health, deal ${cardDamage(v,card)}. Next red match heals half its damage, max ${bloodReturn(v)}.`,
-    waiting:v=>['next red match',`Heals half its damage, up to ${bloodReturn(v)}.`],
-    can:()=>player.hp>BLOOD_COST,why:'Not enough health',play:(v,card)=>{player.hp-=BLOOD_COST;deal(v,card);}},
-  battle_trance:{hero:'warlord',was:'battle_guard',icon:'🔴',name:'Battle Trance',cost:5,v:[30,36,43,50],kind:'lasting',turns:1,calls:'R',
-    text:(v,card)=>`After ${TRANCE_GEMS} red gems: draw ${cardsText(byRank(card,TRANCE_CARDS))}. ${v}% more new gems are red this turn.`,
-    waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],glows:true,
-    can:()=>(lastClear.R||0)>=TRANCE_GEMS,why:`Clear ${TRANCE_GEMS} red gems first`,play:(v,card)=>{drawCards(byRank(card,TRANCE_CARDS));}},
+  savage_swing:{hero:'warlord',was:['blood_price'],icon:'🩸',name:'Savage Swing',cost:2,hp:12,v:[20,40,77,137],kind:'lasting',turns:0,grows:true,
+    text:(v,card)=>`Deal ${cardDamage(v,card)} damage. Next red match heals half its damage.`,
+    waiting:()=>['next red match','Heals half its damage.'],
+    can:()=>player.hp>CARDS.savage_swing.hp,why:'Not enough health',play:(v,card)=>deal(v,card)},
+  battle_trance:{hero:'warlord',was:['battle_guard'],icon:'🔴',name:'Battle Trance',cost:5,v:[30,36,43,50],kind:'lasting',turns:1,calls:'R',
+    ...afterClear({color:'R',gems:4}),
+    text:(v,card)=>`Draw ${cardsText(byRank(card,TRANCE_CARDS))}. ${v}% more new gems are red this turn.`,
+    waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],
+    play:(v,card)=>{drawCards(byRank(card,TRANCE_CARDS));}},
   // ── Sentinel ──
-  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[10,40,100,190],kind:'attack',
+  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[20,50,110,200],kind:'attack',
     text:(v,card)=>`Deal ${cardDamage(v,card)} damage plus your shield.`,play:(v,card)=>dealEnemyDmg(bashDamage(v,card))},
-  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:5,v:[13,26,48,80],kind:'guard',
-    text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guard(v,card)},
-  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:5,v:[3,5,8,12],kind:'board',
-    text:v=>`Turn up to ${v} stones into green gems.`,play:v=>breakStones(v,'G')},
-  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:7,v:[13,28,50,85],kind:'heal',
-    text:(v,card)=>`Heal ${boosted(v,card)} health.`,play:(v,card)=>heal(v,card)},
+  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:5,v:[20,33,55,87],kind:'guard',
+    text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
+  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:5,v:[2,3,4,6],kind:'board',
+    text:v=>`Turn up to ${v} stones into green gems, and up to ${BLOOM_GEMS} gems around each.`,
+    can:()=>board.some(row=>row.includes('S')),why:'No stones on the board',play:v=>bloomStones(v)},
+  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:7,v:[30,45,67,102],kind:'heal',
+    text:(v,card)=>`Heal ${boosted(windHeal(v),card)} health. Up to ${WIND_MORE*100}% more while below ${WIND_BELOW*100}% health.`,
+    play:(v,card)=>heal(windHeal(v),card)},
   // ── Arcanist ──
-  arcane_bolt:{hero:'arcanist',icon:'☄️',name:'Arcane Bolt',cost:11,v:[13,38,85,160],kind:'attack',
-    text:(v,card)=>`Deal ${cardDamage(v+boltBonus(),card)} damage.`,play:(v,card)=>deal(v+boltBonus(),card)},
-  mana_weave:{hero:'arcanist',icon:'🕸️',name:'Mana Weave',cost:6,v:[4,6,9,13],kind:'board',
-    text:v=>`Turn ${v} random gems blue.`,play:v=>paintGems('B',v)},
-  frost_ward:{hero:'arcanist',icon:'❄️',name:'Frost Ward',cost:11,v:[13,26,42,60],kind:'guard',
+  arcane_bolt:{hero:'arcanist',icon:'☄️',name:'Arcane Bolt',cost:20,v:[30,55,102,177],kind:'attack',comboPower:2,
+    text:(v,card)=>`Deal ${cardDamage(v+boltBonus(),card)} damage. Draw a card.`,play:(v,card)=>{deal(v+boltBonus(),card);drawCards(1);}},
+  mana_weave:{hero:'arcanist',icon:'🕸️',name:'Mana Weave',cost:5,v:[33,45,60,80],kind:'trick',...afterClear({color:'BR',gems:4}),
+    text:v=>`Gain ${v}% mana. Now: ${manaPart(v)}.`,play:v=>talentMana(manaPart(v))},
+  frost_ward:{hero:'arcanist',icon:'❄️',name:'Frost Ward',cost:12,v:[50,63,79,97],kind:'guard',...afterClear({color:'N',gems:3}),
     text:(v,card)=>`Gain ${boosted(v,card)} shield.${wardChill(card)?` The enemy hits 40% weaker for ${wardChill(card)} turns.`:''}`,
-    play:(v,card)=>{guard(v,card);if(wardChill(card))weakenEnemy(wardChill(card));}},
+    play:(v,card)=>{guardOver(v,card);if(wardChill(card))weakenEnemy(wardChill(card));}},
   time_slip:{hero:'arcanist',icon:'⏳',name:'Time Slip',cost:[24,16,16,8],v:[1,1,2,2],kind:'trick',
-    text:waitText,can:()=>!enemy.delayed,why:'Already delayed',play:v=>delayEnemy(v)},
+    text:waitText,can:()=>canDelay(),why:'Already delayed',play:v=>delayEnemy(v)},
   // ── Merchant ──
-  golden_streak:{hero:'merchant',was:'coin_toss',icon:'💰',name:'Golden Streak',cost:7,v:[4,6,10,15],kind:'trick',
-    text:(v,card)=>`After clearing yellow gems: add ${byRank(card,STREAK_COMBO)} combo for each, up to ${v}. Now: ${streak(v,card)}.`,glows:true,
-    can:()=>justCleared('Y'),why:'Clear yellow gems first',play:(v,card)=>addCombo(streak(v,card))},
-  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[14,8,8,3],v:[1,1,2,2],kind:'trick',gold:8,
-    text:v=>`Pay 8 gold. ${waitText(v)}`,can:()=>!enemy.delayed,why:'Already delayed',play:v=>delayEnemy(v)},
-  appraise:{hero:'merchant',icon:'🔍',name:'Appraise',cost:6,v:[4,6,9,13],kind:'board',
-    text:v=>`Turn ${v} random gems yellow.`,play:v=>paintGems('Y',v)},
-  side_deal:{hero:'merchant',icon:'🧴',name:'Side Deal',cost:8,v:[10,22,40,66],kind:'heal',gold:6,
-    text:(v,card)=>`Pay 6 gold. Heal ${boosted(v,card)} health.`,play:(v,card)=>heal(v,card)},
+  buyout:{hero:'merchant',was:['nepotism','golden_streak','coin_toss'],icon:'💰',name:'Buyout',cost:4,v:[14,25,45,75],kind:'attack',comboPower:0,
+    pays:card=>buyoutPoints(card)*BUYOUT_GOLD,
+    text:(v,card)=>`Deal ${cardDamage(v,card)} damage per combo point. Spend your combo, ${BUYOUT_GOLD} gold per point. Now: ${cardDamage(v*buyoutPoints(card),card)}.`,
+    can:card=>buyoutPoints(card)>0,why:`Needs a combo and ${BUYOUT_GOLD} gold for each point`,
+    play:(v,card)=>{
+      const points=affordable(player.gold);   // missing mana is already paid
+      spendGold(points*BUYOUT_GOLD);
+      deal(v*points,card);
+      addCombo(-points);
+    }},
+  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,12,8,4],v:[1,1,1,1],kind:'trick',gold:8,
+    text:v=>`${waits(v)}. Once every ${BRIBE_REST} turns.`,can:()=>bribeRest<=0,why:`Once every ${BRIBE_REST} turns`,
+    play:v=>{bribeRest=BRIBE_REST;delayEnemy(v,true);}},
+  corner_market:{hero:'merchant',was:['appraise'],icon:'📈',name:'Corner the Market',cost:5,gold:15,v:[1,1.25,1.5,2],kind:'board',
+    text:marketText,
+    ask:{hint:'Which color do you store?',choices:card=>card.market?null:RECOLORS.map(color=>
+      [`<span class="gem" data-t="${color}">${GEM_ICONS[color]}</span>`,tileNames[color],color])},
+    inHand:marketDay,
+    play:(v,card,target)=>{
+      if(card.market)return paintGems(card.market.color,marketGems(card));
+      card.market={color:target.choice,day:0};
+    }},
+  greedy_business:{hero:'merchant',was:['side_deal'],icon:'🧴',name:'Greedy Business',cost:2,gold:15,v:[35,50,73,108],kind:'heal',
+    text:(v,card)=>`Heal ${boosted(v,card)} health. Each turn in your hand: gain ${byRank(card,GREED.gold)} gold, ${byRank(card,GREED.hp)} health, ${byRank(card,GREED.mana)} mana and ${greedXP(card)} XP.`,
+    inHand:card=>{
+      const xp=greedXP(card);
+      player.gold+=byRank(card,GREED.gold);
+      healOver(byRank(card,GREED.hp));
+      talentMana(byRank(card,GREED.mana));
+      player.xp+=xp;
+      recordClassXP(xp);
+      addLog(`🧴 Greedy Business pays ${byRank(card,GREED.gold)} gold, ${byRank(card,GREED.hp)} health, ${byRank(card,GREED.mana)} mana and ${xp} XP.`,'gold');
+      checkLevelUp();
+    },
+    play:(v,card)=>heal(v,card)},
   // ── Wildcard ──
   wild_touch:{hero:'wildcard',icon:'🌀',name:'Wild Touch',cost:8,v:[2,3,5,8],kind:'board',
-    text:v=>`Turn ${v} random gems wild.`,play:v=>paintGems('W',v)},
-  shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[5,4,3,1],v:[0,1,2,4],kind:'board',
-    text:v=>`Mix every loose gem on the board.${v?` Then turn ${v} of them wild.`:''}`,
-    play:async v=>{await mixBoard();if(v&&enemy.hp>0)await paintGems('W',v);}},
-  lucky_shot:{hero:'wildcard',icon:'🎯',name:'Lucky Shot',cost:7,v:[24,65,145,270],kind:'attack',
+    text:v=>`Turn ${v} random gems wild. Draw a card for every ${TOUCH_COMBO} combo, up to ${TOUCH_MOST}. Now: ${touchCards()}.`,
+    play:v=>{drawCards(touchCards());return paintGems('W',v);}},
+  shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[9,8,7,5],v:[0,1,2,4],kind:'board',
+    aim:{hint:'Pick a square to mix.',area:(r,c)=>blockCells(r,c,SHUFFLE_SIZE),choices:[['🔄','Mix',0]]},
+    text:v=>`Mix a ${SHUFFLE_SIZE}×${SHUFFLE_SIZE} square. Stones and bombs in it turn wild${v?`, and ${v} more gem${v>1?'s':''}`:''}.`,
+    play:(v,card,{r,c})=>shuffleSquare(blockCells(r,c,SHUFFLE_SIZE),v)},
+  lucky_shot:{hero:'wildcard',icon:'🎯',name:'Lucky Shot',cost:7,v:[24,65,145,270],kind:'attack',comboPower:3,
     text:(v,card)=>`Deal ${cardDamage(luckyLow(v),card)} to ${cardDamage(v,card)} damage.`,
     play:(v,card)=>deal(luckyLow(v)+Math.floor(chance()*(v-luckyLow(v)+1)),card)},
-  double_down:{hero:'wildcard',icon:'🎲',name:'Double Down',cost:9,v:[1,2,4,7],kind:'trick',
-    text:v=>`Add ${v} to your combo.`,play:v=>addCombo(v)},
+  double_down:{hero:'wildcard',icon:'🎲',name:'Double Down',cost:9,v:[2,3,5,8],kind:'trick',...afterClear({wild:true}),
+    text:v=>`Add ${v} to your combo. Draw a card.`,play:v=>{addCombo(v);drawCards(1);}},
   // ── Templar ──
-  smite:{hero:'templar',icon:'⚡',name:'Smite',cost:8,v:[14,38,85,160],kind:'attack',
-    text:(v,card)=>`Deal ${cardDamage(v,card)} damage. Heal ${boosted(byRank(card,SMITE_HEAL),card)} health.`,
-    play:(v,card)=>{deal(v,card);heal(byRank(card,SMITE_HEAL),card);}},
-  holy_water:{hero:'templar',icon:'🏺',name:'Holy Water',cost:6,v:[10,24,45,78],kind:'heal',
+  smite:{hero:'templar',icon:'⚡',name:'Smite',cost:8,v:[25,49,96,171],kind:'attack',...afterClear({color:'B',gems:1}),
+    text:(v,card)=>`Deal ${cardDamage(v,card)} damage. Heal ${boosted(v,card)} health.`,
+    play:(v,card)=>{deal(v,card);heal(v,card);}},
+  holy_water:{hero:'templar',icon:'🏺',name:'Holy Water',cost:3,v:[12,26,47,80],kind:'heal',
     text:(v,card)=>`Heal ${boosted(v,card)} health and cure poison.`,play:(v,card)=>{heal(v,card);playerPoison=0;}},
-  blessing:{hero:'templar',icon:'🙏',name:'Blessing',cost:6,v:[4,6,9,13],kind:'board',
-    text:v=>`Turn ${v} random gems blue.`,play:v=>paintGems('B',v)},
-  radiance:{hero:'templar',icon:'☀️',name:'Radiance',cost:[13,11,9,7],v:[2,3,4,6],kind:'lasting',turns:v=>v,
+  devote:{hero:'templar',was:['blessing'],icon:'🙏',name:'Devote',cost:19,v:[1,1.25,1.5,2],kind:'lasting',turns:2,...afterClear({color:'B',gems:3}),
+    text:v=>`Deal ${v}% more damage for each 1% of your mana that is full. Now: +${Math.round(devoted(v)*100)}%.`},
+  radiance:{hero:'templar',icon:'☀️',name:'Radiance',cost:[35,33,31,29],v:[2,3,4,6],kind:'lasting',turns:v=>v,
     text:()=>'The enemy hits 40% weaker.',play:v=>weakenEnemy(v)},
 
   // ── Instant cards anyone can find ──
@@ -164,7 +256,7 @@ const CARDS={
   anchor:{rarity:1,icon:'⚓',name:'Anchor',cost:6,v:[1,2,3,4],kind:'lasting',turns:0,
     text:v=>`${v===1?'The next move':`The next ${v} moves`} that would end your combo can't.`},
   coin_toss:{rarity:1,icon:'🪙',name:'Coin Toss',cost:6,v:[13,17,21,26],kind:'attack',gold:4,
-    text:v=>`Pay 4 gold. Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
+    text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   battle_guard:{rarity:2,icon:'🛡️',name:'Battle Guard',cost:10,v:[20,26,32,40],kind:'guard',
     text:v=>`Gain ${boosted(v)} shield.`,play:v=>guard(v)},
   quick_draw:{rarity:2,icon:'🃏',name:'Quick Draw',cost:3,v:[2,2,3,3],kind:'trick',
@@ -187,7 +279,7 @@ const CARDS={
     text:v=>`Turn ${v} random gems white. 4 in a group clear the row.`,play:v=>paintGems('N',v)},
   wild_seed:{rarity:2,icon:'🌱',name:'Wild Seed',cost:7,v:[1,2,2,3],kind:'board',
     text:v=>`Turn ${v} random gem${v>1?'s':''} wild.`,play:v=>paintGems('W',v)},
-  finisher:{rarity:2,icon:'🎆',name:'Finisher',cost:9,v:[7,9,11,14],kind:'attack',
+  finisher:{needs:{combo:1},rarity:2,icon:'🎆',name:'Finisher',cost:9,v:[7,9,11,14],kind:'attack',
     text:v=>`Deal ${v} damage per combo point. Your combo ends. Now: ${finisherDamage(v)}.`,
     can:()=>combo>=1,why:'Needs a combo of 1 or more',
     play:v=>{dealEnemyDmg(finisherDamage(v));combo=0;updateComboBadge();}},
@@ -259,6 +351,11 @@ const CARDS={
 };
 for(const [id,card] of Object.entries(CARDS))card.id=id;
 const bashDamage=(v,card)=>cardDamage(v,card)+pShield;
+const windHeal=v=>v*(1+WIND_MORE*Math.max(0,1-player.hp/player.maxHp/WIND_BELOW));   // more, the closer to 0 health
+const manaPart=v=>Math.round(player.maxMp*v/100);
+const touchCards=()=>Math.min(TOUCH_MOST,Math.floor(combo/TOUCH_COMBO));
+const greedXP=card=>Math.round(byRank(card,GREED.xp)*comboBonus());
+const devoted=v=>v*player.mp/player.maxMp;   // extra damage as a share
 const luckyLow=v=>Math.max(5,Math.round(v/3));   // the least Lucky Shot can deal
 const wardChill=card=>byRank(card,[0,0,2,3]);     // turns the enemy hits weaker after Frost Ward
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
@@ -304,7 +401,7 @@ function cardTurns(card){
 }
 function cardCost(card){
   const {cost:costs,cheaper}=CARDS[card.id];
-  if(isFreeCard())return 0;
+  if(isFreeCard()||card.market)return 0;
   let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
   if(cheaper)cost=Math.max(1,cost-cheaper(card));
   return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-2):cost;
@@ -335,7 +432,6 @@ function comboSaved(){
 
 // ── CARDS THAT ARE WORTH WAITING FOR ─────────────────
 const justCleared=color=>lastClear[color]>0;
-const streak=(v,card)=>Math.min(v,(lastClear.Y||0)*byRank(card,STREAK_COMBO));
 // Everything a move sets off counts as "just cleared" until the next move.
 function noteCleared(tally){
   for(const [color,amount] of Object.entries(tally))lastClear[color]=(lastClear[color]||0)+amount;
@@ -390,11 +486,18 @@ function addInk(card){
   return raised;
 }
 
+// The rank and the waiting ink of a hero card. A card that took the place of older ones
+// (`was`, newest first) keeps what was spent on them.
+function keptOf(what,id,hero=gcMeta){
+  const place=[id,...CARDS[id].was||[]].find(name=>hero.ranks?.[name]||hero.ink?.[name]);
+  return hero[what]?.[place]||0;
+}
+// The name a card of an older save goes by now.
+const cardNow=id=>CARDS[id]?id:Object.keys(CARDS).find(now=>CARDS[now].was?.includes(id));
+
 function setupDeck(){
-  // A card that took another one's place (`was`) keeps the ink spent on the old one.
-  const rankOf=id=>daily?1:gcMeta.ranks?.[id]??gcMeta.ranks?.[CARDS[id].was];
   classCards=Object.keys(CARDS).filter(id=>CARDS[id].hero===classKey)
-    .map(id=>({...newCard(id,rankOf(id)),ink:daily?0:gcMeta.ink?.[id]||0}));
+    .map(id=>({...newCard(id,daily?1:keptOf('ranks',id)||1),ink:daily?0:keptOf('ink',id)||0}));
   deck=[];
   bag=[];
 }
@@ -420,6 +523,7 @@ function startFightCards(){
   lastClear={};
   cardsPlayedThisTurn=0;
   cardsBought=0;
+  bribeRest=0;
   ownCleared=0;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)+(homeHas('hc_hand')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
@@ -470,23 +574,38 @@ function retireCard(id){
   refillDeck();
 }
 
+// The Arcanist's Triple Cast: full mana at the start of 2 turns in a row, then every
+// card plays 3 times for 2 turns.
+const CAST_WAIT=2,CAST_TURNS=2;
+const castTimes=()=>skillsTaken.has('a_quadcast')?4:3;
+function chargeTripleCast(){
+  if(tripleTurns>0&&--tripleTurns>0)return;
+  manaFullTurns=player.mp>=player.maxMp?manaFullTurns+1:0;
+  if(manaFullTurns<CAST_WAIT)return;
+  manaFullTurns=0;
+  tripleTurns=CAST_TURNS;
+  addLog(`⚡ TRIPLE CAST! Every card plays ×${castTimes()} for ${CAST_TURNS} turns.`,'shape');
+  floatTxt('TRIPLE CAST!','#c9a2ff');
+}
+
 // Runs after every enemy turn.
 function startPlayerTurn(){
   startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
-  if(classKey==='arcanist'){
-    if(player.mp>=player.maxMp)manaFullTurns++;
-    else{manaFullTurns=0;tripleReady=false;}
-    if(manaFullTurns>=3)tripleReady=true;
-  }
+  if(bribeRest>0)bribeRest--;
+  if(purgeRest>0)purgeRest--;
+  if(classKey==='arcanist')chargeTripleCast();
   if(perk('renewal'))talentHeal(perk('renewal')*RENEWAL);
   warpTime();
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
   if(lasting.mana_spring)talentMana(lasting.mana_spring.value);
   if(lasting.bone_ward)talentShield(lasting.bone_ward.value);
   if(lasting.warm_hearth)drawCards(1);
-  for(const card of hand)card.held=(card.held||0)+1;
+  for(const card of [...hand]){
+    card.held=(card.held||0)+1;
+    CARDS[card.id].inHand?.(card);
+  }
   for(const [id,card] of Object.entries(lasting)){
     card.ready=true;   // Bomb Runner waits for this
     if(card.turns&&--card.turns<=0)retireCard(id);
@@ -497,8 +616,45 @@ function startPlayerTurn(){
 // ── THE MERCHANT'S GOLD ──────────────────────────────
 // Gold pays for the mana that is missing, and buys cards out of the deck.
 const GOLD_PER_MANA=3;
-const CARD_FEE=10,FEE_GROWS=6;   // each card bought in a fight makes the next one cost more
+const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next one cost more
 let cardsBought=0;
+let bribeRest=0;             // turns until Bribe can be played again
+// All gold spent in a fight goes through here.
+const spendGold=amount=>{player.gold-=Math.max(0,amount);};
+// What a card costs in gold by itself. A card that already holds gems is paid for.
+const cardGold=card=>card.market?0:CARDS[card.id].gold||0;
+// The same with what the card takes for each point of combo, for the corner of the card.
+const shownGold=card=>cardGold(card)+(CARDS[card.id].pays?.(card)||0);
+
+// Corner the Market stays in the hand after it is paid. Every turn it stores more gems,
+// or the market crashes and it starts over.
+const marketAt=(card,day)=>Math.round(MARKET.gems[Math.min(day,MARKET.gems.length-1)]*cardValue(card));
+const marketGems=card=>marketAt(card,card.market.day);
+const marketRisk=day=>MARKET.risk[Math.min(day,MARKET.risk.length-1)];
+function marketText(v,card){
+  if(!card.market){
+    const last=MARKET.gems.length-1;
+    return `Store ${marketAt(card,0)} gems of a color you pick. Grows each turn up to ${marketAt(card,last)}, or crashes. Play again to use them.`;
+  }
+  const {color,day}=card.market,risk=Math.round(marketRisk(day+1)*100);
+  const grows=marketAt(card,day+1)>marketGems(card)?`Next turn: ${marketAt(card,day+1)}`:'Next turn: no more';
+  return `Turn ${marketGems(card)} random gems ${COLOR_NAMES[color]}. ${grows}${risk?`, or a ${risk}% chance to crash to ${marketAt(card,0)}`:''}.`;
+}
+function marketDay(card){
+  if(!card.market)return;
+  const {market}=card;
+  market.day++;
+  if(chance()<marketRisk(market.day)){
+    market.day=0;
+    addLog(`📉 The market crashes! Only ${marketGems(card)} ${COLOR_NAMES[market.color]} gems are left.`,'sys');
+    floatTxt('MARKET CRASH!','#ff8a6b');
+    playSound('hurt');
+  }else addLog(`📈 Corner the Market holds ${marketGems(card)} ${COLOR_NAMES[market.color]} gems.`,'gold');
+}
+
+// Buyout uses as much of the combo as the gold left after missing mana can pay for.
+const affordable=gold=>Math.max(0,Math.min(Math.floor(combo),Math.floor(gold/BUYOUT_GOLD)));
+const buyoutPoints=card=>affordable(player.gold-goldForMana(card));
 const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.mp)*GOLD_PER_MANA:0;
 const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
 function buyBlocked(){
@@ -510,7 +666,7 @@ function buyCard(){
   if(classKey!=='merchant'||resolving||transitioning||movesLeft<=0)return;
   const reason=buyBlocked();
   if(reason){addLog(reason+'.');return;}
-  player.gold-=cardFee();
+  spendGold(cardFee());
   cardsBought++;
   drawCards(1);
   playSound('gold');
@@ -522,9 +678,9 @@ function buyCard(){
 function cardBlocked(card){
   const info=CARDS[card.id];
   if(player.mp<cardCost(card)&&classKey!=='merchant')return 'Not enough mana';
-  const gold=(info.gold||0)+goldForMana(card);
+  const gold=cardGold(card)+goldForMana(card);
   if(player.gold<gold)return goldForMana(card)?`Needs ${gold} gold or more mana`:'Not enough gold';
-  if(info.can&&!info.can())return info.why;
+  if(info.can&&!info.can(card))return info.why;
   return '';
 }
 
@@ -537,13 +693,11 @@ function applyCastTalents(cost){
   if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
   if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
   if(skillsTaken.has('t_halo'))talentHeal(8);
-  if(skillsTaken.has('t_judgment')&&enemy.weakenTurns>0)dealEnemyDmg(8);
+  if(skillsTaken.has('w_rations'))talentHeal(TALENT.rations);
   if(skillsTaken.has('a_grimoire')){
-    player.xp+=3;
-    recordClassXP(3);
-    checkLevelUp();
+    talentXp(3);
+    spellChainBonus=true;
   }
-  if(skillsTaken.has('a_chain'))spellChainBonus=true;
 }
 
 // Playing a second copy adds to the first one's strength and starts its time again.
@@ -569,18 +723,14 @@ async function playCard(card,target){
   if(reason){addLog(reason+'.');return;}
   const info=CARDS[card.id];
   if(info.aim&&!target){startAim(card);return;}
+  if(!target&&info.ask?.choices(card)){startAsk(card);return;}
   const value=cardValue(card);
   const cost=cardCost(card);
-  let casts=1;
-  if(classKey==='arcanist'&&tripleReady&&cost&&!info.aim){
-    casts=skillsTaken.has('a_quadcast')?4:3;
-    tripleReady=false;
-    manaFullTurns=0;
-    addLog(`⚡ TRIPLE CAST! (×${casts})`,'shape');
-  }
-  // An encore repeats the whole card for free.
-  const paid=casts;
-  if(lasting.encore&&info.kind!=='lasting'&&!info.aim){
+  // Triple Cast repeats the whole card for free. A card that is aimed plays once.
+  const triple=classKey==='arcanist'&&tripleTurns>0&&!info.aim&&!info.ask?castTimes():1;
+  let casts=triple;
+  if(triple>1)addLog(`⚡ TRIPLE CAST! (×${triple})`,'shape');
+  if(lasting.encore&&info.kind!=='lasting'&&!info.aim&&!info.ask){
     casts++;
     retireCard('encore');
     addLog('🎭 Encore!','shape');
@@ -594,17 +744,20 @@ async function playCard(card,target){
   count('cards');
   fightCards++;
   enemy.onCard?.(card);
-  const used=newCard(card.id,card.rank);
+  const used=newCard(card.id,card.rank),stored=!!card.market;
 
   for(let i=0;i<casts;i++){
-    const price=i<paid?cost:0;
+    const price=i?0:cost;
     resolving=true;   // settling the board unlocks it again, so lock per cast
-    if(i&&i<paid&&(player.mp<cost||player.gold<(info.gold||0)))continue;
-    if(i&&info.can&&!info.can())break;
+    recasting=i>0&&i<triple;
+    if(i&&info.can&&!info.can(card))break;
     if(price)applyCastTalents(price);
-    if(price)player.gold-=goldForMana(card);
-    player.mp=Math.max(0,player.mp-price);
-    if(i<paid)player.gold-=info.gold||0;
+    if(!i){
+      const gold=goldForMana(card)+cardGold(card);
+      player.mp=Math.max(0,player.mp-price);
+      player.hp-=info.hp||0;
+      spendGold(gold);
+    }
     cardsPlayedThisTurn++;
     addLog(`${info.icon} ${info.name}: ${info.text(value,card)}`,info.kind==='attack'?'atk':info.kind==='heal'?'heal':'shape');
     playSound(info.kind==='board'||info.kind==='trick'?'spell':info.kind);
@@ -615,8 +768,10 @@ async function playCard(card,target){
     if(info.kind==='attack'&&homeHas('st_fire'))dealEnemyDmg(starfire());
     if(transitioning||enemy.hp<=0)break;
   }
+  recasting=false;
   // Only now, so that a card that draws can't shuffle itself in and draw itself.
-  if(info.kind!=='lasting')discardPile.push(used);
+  if(card.market&&!stored)hand.splice(index,0,card);   // it stays until the gems are used
+  else if(info.kind!=='lasting')discardPile.push(used);
   if(!transitioning)resolving=false;
   refillDeck();
   checkEnemyDead();

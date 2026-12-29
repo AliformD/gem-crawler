@@ -2,6 +2,56 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.29] - 2026-12-29
+
+### Added
+
+- New board power Detonate: sets off a random bomb. Find it in shops and mysteries.
+- New board power Gravity: pulls a gem you pick down 4 spaces. Find it in shops and mysteries.
+- Healing past full health now raises a big glowing shield on the Sentinel, with its own sound.
+- A big hero page when you choose a hero: stats, abilities, a short story and tips. Tap a hero or point at one.
+- Merchant card Greedy Business: pays you every turn you keep it in your hand.
+- Merchant card Buyout: spend your combo and gold on one big hit.
+- Merchant card Corner the Market: store gems of a color you pick. Wait for more, but not too long.
+- The Warlord now picks between damage, healing and utility at every talent level.
+- Ten new Warlord talents. Red gems can now bring gold, XP, mana, health or cards.
+- Every hero learns a second board power at level 9 and still picks a talent there.
+- Frenzy catches fire. The flames grow with every red match until the next one sets it off.
+- Cards now show symbols instead of long text. The deck screen and the Card Binder have a key.
+- A card's extra gold, health or gem needs now sit in its top right corner.
+- The map shows your hero's passive next to your board powers. Point at it or tap it to read it.
+- The damage you deal pops up next to the enemy's face.
+
+### Changed
+
+- Every level gives 15 health.
+- Damage keeps its full growth up to a combo of 10, not 9.
+- Your hero's own cards now cost 2, 5 and 10 Arcane Ink to upgrade.
+- All 24 hero cards have new numbers or new effects.
+- Heavy Strikes also makes red matches hit harder until the end of your next turn.
+- Blood Price is now Savage Swing. Blessing is now Devote and grows with your mana.
+- Many hero cards can only be played after clearing the right gems.
+- Triple Cast: stay at full mana for 2 turns, then for 2 turns every card plays 3 times for one price.
+- The Templar's blue gems, Charged Blade, Capacitor and Grace are stronger.
+- Some Sentinel cards can take your shield above its maximum until it is hit away.
+- The Wildcard's long reach starts at a combo of 3.
+- Color Purge shows which color goes before you confirm. The Merchant can buy it again for 50 gold.
+- Inject Color paints 3 gems in a 3 by 3 square and leaves stones and bombs alone.
+- Buying a card in a fight starts at 9 gold and costs 4 more each time.
+- Enemies in every world have more health, to match the stronger heroes.
+- The level 9 talents of every hero are now one for damage, one for healing and one for utility.
+- Cleave makes Frenzy hit four times as hard. Berserker starts at half health.
+- On a phone, tapping a place on the map shows what waits there first. Then press Fight or Go in.
+- Enemy attacks are much clearer: who attacks, how hard, and what your shield blocked.
+- The damage you take stays on screen about a second longer.
+- Your hits land with a bigger flash, and the enemy flinches. Harder hits look harder.
+- The tutorial explains the card symbols.
+
+### Removed
+
+- The Merchant cards Golden Streak, Appraise and Side Deal.
+- The Warlord no longer gets 4 extra shards for every win.
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

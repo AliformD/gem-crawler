@@ -21,7 +21,7 @@ html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
 
 /* Recolor Gem and Inject Color: the chosen gem, and the colors to pick from beside it. */
 #board .recolor-target{outline:3px solid #fff;outline-offset:1px;border-radius:18%;z-index:4}
-.board:has(.color-picker)>.gem:not(.recolor-target,.inject-near){opacity:.6}
+.board:has(.color-picker)>.gem:not(.recolor-target,.inject-near,.purge-target){opacity:.6}
 #board .inject-near{outline:2px dashed #ffffffb0;outline-offset:-1px;border-radius:18%}
 .color-picker{position:absolute;z-index:10;display:flex;gap:2px;padding:6px;border-radius:12px;
   background:#141c33f7;border:1px solid #cb9d55;box-shadow:0 6px 20px #000c}
@@ -35,6 +35,15 @@ html.reduce-motion .gem[data-charged]::after{animation:none;background:none}
   .color-picker{gap:0;padding:4px}
   .color-picker button{min-width:52px;padding:5px 0;font-size:10px}
 }
+
+/* Color Purge: the gems that will go. */
+#board .purge-target{outline:2px solid #ff8a6b;outline-offset:-1px;border-radius:18%;z-index:3;box-shadow:inset 0 0 12px #ff6a4a99}
+.purge-picker{gap:6px;width:max-content;max-width:calc(100% - 8px);box-sizing:border-box}
+#board .purge-picker button{flex-direction:row;min-width:0;padding:6px 14px;font-size:14px}
+
+/* A card that asks something first. */
+.ask-sign{font:800 17px/1 system-ui;color:#ffe29e;white-space:nowrap}
+#board .ask-picker button{line-height:1.2}
 
 /* A card that is aimed at the board: the tiles it will touch. */
 #board .aimed{outline:2px solid #7fe0ff;outline-offset:-1px;border-radius:18%;z-index:3;box-shadow:inset 0 0 12px #7fe0ff99}

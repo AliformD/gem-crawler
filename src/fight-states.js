@@ -12,35 +12,38 @@
 //   badge  a very short number for the small version
 //   tip    what it does, for hovering or holding
 //   tone   'good' or 'bad' for the player, 'calm' while it is not working yet
+//   heat   how close it is, 0 to 3, for an effect that burns
 //   loud   always shows its words, even when there are many effects
 const turnsText=turns=>turns===1?'1 turn':`${turns} turns`;
 
 // What every hero can always do, or is saving up for.
-function heroHabit(){
+// `resting` is for the map, where there is no enemy.
+function heroHabit(resting=false){
   if(classKey==='warlord'){
     const need=skillsTaken.has('w_frenzy2')?3:4,missing=need-frenzyCount%need;
     const ready=frenzyReady||missing===1;
-    return {id:'frenzy',art:'frenzy',name:'Frenzy',badge:ready?'×3':missing,tone:ready?'good':'calm',loud:ready,
-      left:ready?'Next red match: ×3':`${missing} more red matches`,
-      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} triple damage.`};
+    const hits='×'+frenzyPower();
+    return {id:'frenzy',art:'frenzy',name:'Frenzy',heat:ready?3:Math.round(3*(need-missing)/(need-1)),badge:ready?hits:missing,tone:ready?'good':'calm',loud:ready,
+      left:ready?`Next red match: ${hits}`:`${missing} more red matches`,
+      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} ${frenzyPower()} times damage.`};
   }
-  if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleReady?'×3':3-manaFullTurns,
-    tone:tripleReady?'good':'calm',loud:tripleReady,
-    left:tripleReady?`Next card: ×${skillsTaken.has('a_quadcast')?4:3}`:`Full mana: ${turnsText(3-manaFullTurns)} more`,
-    tip:`Hold full mana for 3 turns and your next card that costs mana plays ${skillsTaken.has('a_quadcast')?4:3} times.`};
+  if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleTurns?`×${castTimes()}`:CAST_WAIT-manaFullTurns,
+    tone:tripleTurns?'good':'calm',loud:tripleTurns>0,
+    left:tripleTurns?`Cards ×${castTimes()}: ${turnsText(tripleTurns)}`:`Full mana: ${turnsText(CAST_WAIT-manaFullTurns)} more`,
+    tip:`Hold full mana for ${CAST_WAIT} turns. For the next ${CAST_TURNS} turns every card plays ${castTimes()} times for the price of one. Cards you aim at the board play once.`};
   if(classKey==='wildcard'){
-    const range=getSwapRange(),need=skillsTaken.has('wc_comboless')?1:2;
+    const range=getSwapRange(),need=reachCombo();
     return {id:'reach',art:'reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
       left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
-  if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
+  if(classKey==='merchant')return !resting&&enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
     tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${delayRest()} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
       tip:`Each green gem deals ${hit} damage. Healing past full health becomes shield. A stone you break deals ${STONE_HIT} damage and heals ${STONE_HEAL} for each row it is down: ${STONE_HIT*ROWS} and ${STONE_HEAL*ROWS} on the last row.`};
   }
-  const hit=(skillsTaken.has('t_blueatkbonus')?8:5.5)+perk('zeal');
+  const hit=blueHit();
   return {id:'smite',art:'mana',name:'Holy Light',badge:hit,tone:'calm',left:`Blue gems: ${hit} damage`,tip:`Each blue gem deals ${hit} damage.`};
 }
 
@@ -62,7 +65,7 @@ function heroStates(){
     tip:'Blue gems give you no mana.'});
   for(const item of activeElixirs())
     list.push({id:item.id,item:item.id,art:item.art||item.id,icon:item.icon,name:item.name,badge:item.color==='N'?'3':'×2',left:'next match',tone:'good',tip:item.desc()});
-  if(spellChainBonus)list.push({id:'chain',art:'triple',name:'Spell Chain',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
+  if(spellChainBonus)list.push({id:'chain',art:'triple',name:'Grimoire',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
   if(consumableBonuses.goldBoost)list.push({id:'greed',art:'gold',name:'Greed',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more gold.'});
   if(consumableBonuses.xpBoost)list.push({id:'tome',art:'xp',name:'Knowledge',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more XP.'});
   for(const id in lasting)if(!ON_FOE.includes(id))list.push(cardState(id));
@@ -138,6 +141,10 @@ function drawStates(tray,list){
     tile.setAttribute('aria-label',tile.dataset.tip.replace('|','. '));
     const [face,badge,words]=tile.children;
     face.innerHTML=painted(state.art,state.icon);
+    if(state.heat!==undefined){
+      tile.dataset.heat=state.heat;
+      feedFrenzyFire(tile,state.heat);
+    }
     badge.textContent=state.badge??'';
     words.firstChild.textContent=state.name;
     words.lastChild.textContent=state.left||'';

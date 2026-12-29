@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {combat}=require('./combat-fixture.cjs');
 
-test('Spell Chain triggers once after a paid cast, even on a non-blue match', async () => {
-  const {run} = combat("classKey='arcanist'; skillsTaken.add('a_chain')");
+test('Grimoire gives mana once after a paid cast, even on a non-blue match', async () => {
+  const {run} = combat("classKey='arcanist'; skillsTaken.add('a_grimoire')");
   await run("cast('hex')");
   assert.equal(run("match('R'); player.mp"), 11);
   assert.equal(run("match('R'); player.mp"), 11);
@@ -63,23 +63,14 @@ test('lethal egg escape removes the landing from cascade candidates and locks in
   assert.deepEqual(timers,['playerDied']);
 });
 
-test('Sentinel Thorn Armor and the relic each reflect on unblocked damage', async () => {
+test('Thorn Armor hurts every attacker, the relic only one that gets past the shield', async () => {
   const {run} = combat("classKey='sentinel'; skillsTaken.add('s_thorn')");
   await run('enemy.turns=enemy.timer=2;enemyTurn()');
-  assert.equal(run('enemy.hp'),92);
+  assert.equal(run('enemy.hp'),75);
   await run("relics=[{id:'thorn'}]; enemyTurn()");
-  assert.equal(run('enemy.hp'),82);
+  assert.equal(run('enemy.hp'),48);
   await run('pShield=10; enemyTurn()');
-  assert.equal(run('enemy.hp'),77); // only the shield reflects
-});
-
-test('Mana Barrier counts actual mana banked and carries the remainder across matches',()=>{
-  const {run}=combat("classKey='templar'; classData={}; skillsTaken.add('t_barrier'); player.mp=0; player.maxMp=30");
-  assert.equal(run("match('B'); match('B'); pShield"),1);
-  assert.equal(run("manaDrainTurns=1; match('B'); manaDrainTurns=0; match('B'); pShield"),1);
-  assert.equal(run("match('B'); match('B'); pShield"),2);
-  assert.equal(run('player.barrierMana'),0);
-  assert.equal(run('player.mp=0; maxShield=3; applyBlueGems({B:10}); pShield'),3);
+  assert.equal(run('enemy.hp'),18); // the shield reflects 5 more
 });
 
 test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{
@@ -89,10 +80,11 @@ test('Sharp Eye gives two extra gold per gem before the merchant delay calculati
 });
 
 test('Overload applies once when playing a card from full mana, even for a triple cast',async ()=>{
-  const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleReady=true");
+  const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleTurns=1");
   await run("cast('mend')");
   assert.equal(run('enemy.hp'),92);
-  assert.equal(run('player.mp'),12);
+  assert.equal(run('player.mp'),28);         // the repeats are free
+  run('tripleTurns=0');
   await run("cast('fireball')");
   assert.equal(run('enemy.hp'),77);
   await run("player.mp=36; cast('fireball')");
@@ -115,7 +107,7 @@ const cards=(...ids)=>`[${ids.map(id=>`newCard('${id}')`)}]`;
 
 test('every enemy turn draws a card, and used cards return the moment the deck is empty',async()=>{
   const {run}=combat("player.mp=player.maxMp=90;player.hp=player.maxHp=200;enemy.hp=900");
-  run(`classCards=${cards('heavy_strike','battle_guard')};deck=${cards('fireball','mend')};startFightCards()`);
+  run(`classCards=${cards('shield_bash','battle_guard')};deck=${cards('fireball','mend')};startFightCards()`);
   assert.equal(run('hand.length'),2);
   await run('playCard(hand[0])');
   await run('playCard(hand[0])');
@@ -232,8 +224,8 @@ test('Anchor saves a combo once and Last Stand saves a life once',async()=>{
 test('long combos keep growing, but far more slowly',()=>{
   const {run}=combat('');
   const bonus=combo=>run(`combo=${combo};comboBonus()`);
-  assert.deepEqual([0,1,2,5,9].map(bonus),[1,1,1.5,3,5]);
-  assert.equal(bonus(19),5.5);
+  assert.deepEqual([0,1,2,5,9,10].map(bonus),[1,1,1.5,3,5,5.5]);
+  assert.equal(bonus(20),6);
 });
 
 test('Brand and Conduit use the live combo and discounted mana actually paid',async()=>{
@@ -251,10 +243,10 @@ test('Tidal Wall and Discharge use only real overflow and respect mana drain',()
     player.mp=24;player.maxMp=25;match('B');`);
   assert.equal(run('player.mp'),25);
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),100-16-17); // overflow, then the blue gems themselves
+  assert.equal(run('enemy.hp'),100-16-18); // overflow, then the blue gems themselves
   run("manaDrainTurns=1;match('B')");
   assert.equal(run('pShield'),4);
-  assert.equal(run('enemy.hp'),100-16-17-17);
+  assert.equal(run('enemy.hp'),100-16-18-18);
 });
 
 test('signature talents use the class gem and still trigger once per wave',()=>{

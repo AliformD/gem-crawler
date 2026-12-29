@@ -9,7 +9,7 @@
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
 //   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
-//   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, patch (text swaps to try a number).
+//   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, force (talents to pick when offered), patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
   vm = require('vm');
@@ -228,22 +228,23 @@ async function play(seed, cls, o) {
           let hit = 0;
           if (closed && color === enemy.mageShieldColor) total += n * 9;
           if (color === 'R') {
-            hit = n * (6 + metaAtk + titanDamage() + (pow('w_dmg1') ? 2 : 0)) * grow;
+            hit = n * (6 + metaAtk + titanDamage() + (pow('w_dmg1') ? TALENT.honing : 0)) * grow;
             const drink = Math.min(player.maxHp - hp, n * perk('vampirism') * LEECH);
             hp += drink;
             total += drink * care;
             if (cls === 'warlord') {
               if (++reds % (pow('w_frenzy2') ? 3 : 4) === 0) ready = true;
-              if (ready) hit *= 3;
+              if (ready) hit *= frenzyPower();
               ready = false;
             }
-            const back = lasting.blood_price;
-            if (back && !depth) total += Math.min(player.maxHp - hp, bloodReturn(back.value), hit / 2) * care;
+            const back = lasting.savage_swing;
+            hit += (lasting.heavy_strike?.value || 0) * grow;
+            if (back && !depth) total += Math.min(player.maxHp - hp, hit / 2) * care;
           } else if (color === 'B') {
             const got = Math.min(player.maxMp - mana, n * (3 * classData.manaRate + metaMana));
             mana += got;
             total += got * 0.9;
-            if (cls === 'templar') hit = n * ((pow('t_blueatkbonus') ? 8 : 5.5) + perk('zeal')) * grow;
+            if (cls === 'templar') hit = n * blueHit() * grow;
           } else if (color === 'G') {
             const healed = n * ((pow('s_regen1') ? 9 : 6) + boostHeal), got = Math.min(player.maxHp - hp, healed);
             hp += got;
@@ -392,6 +393,11 @@ async function play(seed, cls, o) {
       const [r, c] = places.find(([, , g]) => g === 'K');
       return { r, c };
     }
+    if (card.id === 'shuffle_up') {
+      const count = ([r, c]) => blockCells(r, c, SHUFFLE_SIZE).filter(([y, x]) => 'SK'.includes(board[y][x])).length;
+      const [r, c] = places.sort((x, y) => count(y) - count(x))[0];
+      return { r, c, choice: 0 };
+    }
     if (card.id === 'dust_devil' || card.id === 'stir') return { r: 6, c: 6, choice: 'row' };
     const colored = places.filter(([, , g]) => isColored(g));
     if (card.id === 'lodestone') {
@@ -437,7 +443,7 @@ async function play(seed, cls, o) {
         {
           daggers: 2 * v,
           lucky_shot: (v + luckyLow(v)) / 2,
-          smite: v + byRank(card, SMITE_HEAL),
+          smite: v + Math.min(miss, v) * 0.7,
         }[card.id] ?? v;
       if (CARDS[card.id].earn || CARDS[card.id].craft || CARDS[card.id].only) {
         // The text always shows what an attack would deal right now.
@@ -447,7 +453,10 @@ async function play(seed, cls, o) {
         card.id === 'finisher'
           ? finisherDamage(v)
           : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0), card) + (card.id === 'shield_bash' ? pShield : 0);
+      if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
+      // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
+      if (card.id === 'buyout' && x < Math.max(30, enemy.hp * 0.2) && !due) return 0;
       if (card.id === 'finisher' && x < 40) return 0;
     } else if (i.kind === 'heal')
       x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
@@ -456,10 +465,12 @@ async function play(seed, cls, o) {
       x =
         {
           regrowth: Math.min(miss, v * 4),
+          heavy_strike: closed ? 0 : cardDamage(byRank(card, STRIKE_HIT), card) + v * comboBonus() * 2,
+          devote: closed ? 0 : devoted(v) * 130 * (combo >= 2 ? 1.5 : 1),
           battle_trance: v * 0.8,
           blood_feast: Math.min(miss, v * 10) * 0.7,
           // Worth most right before a big red match.
-          blood_price: closed || player.hp < 30 ? 0 : (cardDamage(v, card) + Math.min(miss, bloodReturn(v)) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - BLOOD_COST,
+          savage_swing: closed || player.hp < 40 ? 0 : (cardDamage(v, card) + Math.min(miss, 40) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - CARDS.savage_swing.hp,
           mana_spring: v * 3, gem_heart: v * 6, warm_hearth: 9 * v, hide_drum: v * 3,
           stone_skin: v,
           hex: attackPart(enemy.atk) * 0.4 * v,
@@ -478,7 +489,7 @@ async function play(seed, cls, o) {
           : 0);
     else if (i.kind === 'board')
       x = CARDS[card.id].aim
-        ? { lodestone: 9 * (v + 1), magnet_pull: 18, turntable: 24, stir: 12, dust_devil: 12, light_fuse: 12 + v }[card.id]
+        ? { lodestone: 9 * (v + 1), magnet_pull: 18, turntable: 24, stir: 12, dust_devil: 12, light_fuse: 12 + v, shuffle_up: 16 + 5 * v }[card.id]
         : /shuffle/.test(card.id)
         ? 7 * v
         : /pickaxe|living_stone/.test(card.id)
@@ -489,7 +500,8 @@ async function play(seed, cls, o) {
         {
           time_slip: due ? attackPart(enemy.atk) * v : 0,
           bribe: due ? attackPart(enemy.atk) * v - 6 : 0,
-          double_down: combo >= 2 ? 14 * v : 0,
+          mana_weave: Math.min(player.maxMp - player.mp, manaPart(v)),
+          double_down: 8 + (combo >= 2 ? 7 * v : 3 * v),
           focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
           quick_draw: 14, red_rally: 14 + v, green_gift: 14 + Math.min(miss, v), blue_insight: 14 + v, golden_deal: 15, violet_vision: 15, white_flurry: 14 + v / 2,
           chain_reaction: 7 * v, big_haul: 7 * v,
@@ -497,14 +509,16 @@ async function play(seed, cls, o) {
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
           tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
         }[card.id] || 0;
-    if (card.id === 'golden_streak') {
-      const before = comboBonus();
-      combo += streak(v, card);
-      x = (comboBonus() - before) * (30 + 4 * metaAtk);
-      combo -= streak(v, card);
-    }
-    return x / (cost + 2) - ((i.gold || 0) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
+    // Buy early, sell after 2 turns, before the crash gets likely.
+    if (card.id === 'corner_market') x = !card.market ? (player.gold >= 25 ? 14 : 0) : card.market.day >= 2 || due && low ? 4 * marketGems(card) : 0;
+    if (card.id === 'wild_touch') x += 6 * touchCards();
+    // Held, it pays every turn. So it is only played to stay alive.
+    if (card.id === 'greedy_business' && !low) x = 0;
+    if (card.id === 'savage_swing' && enemy.hp + enemy.eShield <= cardDamage(v, card) && !closed) return 99;
+    x *= tripleTurns > 0 && !i.aim ? castTimes() : 1;
+    return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
   }
+  const answerFor = (card) => card.id === 'corner_market' && !card.market ? { choice: player.hp < player.maxHp * 0.5 ? 'G' : 'R' } : undefined;
   async function useCards() {
     for (let n = 0; n < 14 && !transitioning; n++) {
       let top = smart ? 1.1 : 0.9,
@@ -521,7 +535,7 @@ async function play(seed, cls, o) {
       if (!pick) return;
       casts[pick.id] = (casts[pick.id] || 0) + 1;
       clock += 500;
-      await playCard(pick, CARDS[pick.id].aim && aimFor(pick));
+      await playCard(pick, CARDS[pick.id].aim ? aimFor(pick) : answerFor(pick));
     }
   }
   function talents() {
@@ -660,7 +674,12 @@ async function play(seed, cls, o) {
               row.forEach((g, i) => {
                 if (isPlain(g) && cs.includes(baseGem(g))) row[i] = null;
               });
+            if (skillsTaken.has('m_purge2')) dealEnemyDmg(cs.reduce((sum, c) => sum + n[c], 0) * TALENT.purge);
             await settleAfterPower();
+            if (transitioning) break;
+          }
+          if (bpUnlocked.has('detonate') && bpCharges.detonate >= BP_DATA.detonate.threshold && bombsOnBoard().length) {
+            await activateBP('detonate');
             if (transitioning) break;
           }
           if (bpUnlocked.has('smash') && bpCharges.smash >= 4) {

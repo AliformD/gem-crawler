@@ -8,6 +8,8 @@ const gemLine=(letter,text)=>`<li>${gemPic(letter)}<span>${text}</span></li>`;
 const pressWord=()=>matchMedia('(pointer:coarse)').matches?'Tap':'Click';
 const cardNamed=name=>()=>[...document.querySelectorAll('#hand .hand-card,#ov-grid .game-card')].find(card=>card.querySelector('.card-name')?.textContent===name);
 const mapButtons=type=>()=>[...document.querySelectorAll('.map-node.'+type)];
+// On a touch screen the tap opens a panel first, and then its button is the one to press.
+const mapStop=type=>()=>document.getElementById('map-look').hidden?mapButtons(type+'.open')():[document.getElementById('map-go')];
 const hasBinder=()=>!!document.getElementById('open-binder');
 
 let foeBefore=0,heroBefore=0;   // health when the step began
@@ -86,17 +88,17 @@ const LESSONS=[
       {say:'Side by side, two bombs blow up the <b>whole row</b>. On top of each other, they blow up the <b>whole column</b>. Bombs break stones too.'}
     ]},
   {id:'fight',name:'Fighting',about:'Turns, cards and board powers',
-    start:()=>{lessonFight({hp:100,cards:['heavy_strike','blood_price'],deck:['war_cry','battle_trance']});player.mp=14;layLesson('lastmove');},
+    start:()=>{lessonFight({hp:100,cards:['heavy_strike','savage_swing'],deck:['war_cry','battle_trance']});player.mp=14;layLesson('lastmove');},
     steps:[
       {say:'You have <b>3 moves</b> each turn, one for each green mark. Then the enemy gets a turn. The red box shows how hard it will hit.',show:'#turn-track'},
       {say:'This is your last move this turn. Match the green gems.',swap:true,board:'lastmove',moves:1,
         before:()=>{enemy.timer=PACE;},done:()=>movesLeft===3},
       {say:'The enemy hit you. It is your turn again, and you drew a card.',show:'#hand'},
       {say:'The blue number is the <b>mana</b> a card costs. Playing a card never uses a move.',show:'#hand .card-cost'},
-      {say:()=>matchMedia('(pointer:coarse)').matches?'Tap <b>Heavy Strike</b> once to read it, and again to play it.':'Click <b>Heavy Strike</b> to play it.',
-        press:cardNamed('Heavy Strike'),done:()=>!hand.some(card=>card.id==='heavy_strike'),before:noteHealth},
+      {say:()=>matchMedia('(pointer:coarse)').matches?'Tap <b>Heavy Strikes</b> once to read it, and again to play it.':'Click <b>Heavy Strikes</b> to play it.',
+        press:cardNamed('Heavy Strikes'),done:()=>!hand.some(card=>card.id==='heavy_strike'),before:noteHealth},
       {say:()=>`${foeBefore-enemy.hp} damage. A combo makes most cards stronger too.`,show:'#enemy-card'},
-      {say:'<b>Instant</b> cards work once. <b>Lasting</b> cards stay for a while.',show:'#hand .card-kind'},
+      {say:'The symbols say what a card does. '+coin('damage')+' is damage, '+coin('turn')+' is how many turns it lasts. The words are below your hand.',show:'#hand .hand-card'},
       {say:'Played cards go to the Used pile. When the deck runs out, they are shuffled into a new deck.',show:'.pile'},
       {say:'You draw a card every enemy turn. You also draw one when a move clears 4 gems of your hero\'s color.',show:'#hand'},
       {say:'Matching gems charges your <b>board powers</b>. Bloodrage is ready. Use it.',press:'#bp-rage',done:()=>frenzyReady,
@@ -108,6 +110,7 @@ const LESSONS=[
     start:()=>{
       freshHeroForLesson();
       Object.assign(player,{hp:70,gold:70,mp:12});
+      bag=['ink'];
       mapData.nodes.find(node=>node.type==='shop').stock=lessonShop();
       currentMapDepth=mapData.nodes[currentNodeId].layer;
       floor=currentMapDepth+1;
@@ -119,19 +122,20 @@ const LESSONS=[
       {say:'Red circles are <b>enemies</b>. Point at one, or tap it, to see what it can do.',show:'.map-node.basic.open'},
       {say:'Purple circles are <b>strong enemies</b>. They are harder to beat, but you win a card.',show:mapButtons('elite')},
       {say:'A <b>mystery</b> can be good or bad. You choose what to risk.',show:mapButtons('mystery')},
-      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:'.map-node.shop.open'},
+      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:mapStop('shop'),done:()=>overlayMode==='shop'},
       {say:'New cards join your deck for this run. Buy <b>Fireball</b>.',press:cardNamed('Fireball'),done:()=>deck.length>0},
-      {say:'<b>Arcane Ink</b> upgrades cards. Buy it too.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>0},
+      {say:'<b>Arcane Ink</b> upgrades cards. You have 1 and need 2, so buy another.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>1},
       {say:'Now leave the shop.',press:'#ov-btn'},
-      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:'.map-node.rest.open'},
+      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:mapStop('rest'),done:()=>overlayMode==='stop'},
       {say:'You can do one thing here. <b>Rest</b> heals you, <b>Train</b> gives XP, and with ink you can upgrade a card.',show:'#ov-grid .reward-card'},
       {say:'You have ink, so upgrade a card.',press:()=>[...document.querySelectorAll('#ov-grid .reward-card')].find(card=>card.querySelector('.rn')?.textContent==='Upgrade a card')},
       {say:()=>hasBinder()?'Upgrades to your hero\'s own cards, and to cards you brought from your village, last <b>forever</b>. Cards you find on a run lose theirs when the run ends.'
         :'Upgrades to your hero\'s own cards last <b>forever</b>. Cards you find on a run lose theirs when the run ends.',show:'#ov-grid .game-card'},
-      {say:'So upgrade your own cards first. Pick <b>Heavy Strike</b>.',press:cardNamed('Heavy Strike'),done:()=>classCards.some(card=>card.rank>1)},
-      {say:'Heavy Strike is stronger now, in every run.',press:'#ov-btn'},
+      {say:'So upgrade your own cards first. Pick <b>Heavy Strikes</b>.',press:cardNamed('Heavy Strikes'),done:()=>classCards.some(card=>card.rank>1)},
+      {say:'Heavy Strikes hit harder now, in every run.',press:'#ov-btn'},
       {say:'You can look at your cards at any time on the map. Open them.',press:'#map-deck'},
       {say:'This is your deck. The stars show how far a card is upgraded.',show:'#ov-grid .card-rank'},
+      {say:'Symbols tell what a card does. Point at them, or press and hold, to read it in words.',show:'#ov-grid .card-text'},
       {say:'Go back to the map.',press:'#ov-btn'},
       {say:'The <b>Card Binder</b> shows every card you own, and how to get the others.',show:'#map-binder',when:hasBinder},
       {say:'If you fall, the run ends. You keep your shards and your own upgraded cards, so the next run is easier.',show:'#map-hero'}

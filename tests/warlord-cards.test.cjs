@@ -4,42 +4,36 @@ const {game}=require('./fight-fixture.cjs');
 
 async function paid(setup=''){
   const run=game();
-  run(`player.hp=100;player.maxHp=300;player.mp=20;hand=[newCard('blood_price')];${setup}`);
+  run(`player.hp=100;player.maxHp=300;player.mp=20;hand=[newCard('savage_swing')];${setup}`);
   await run('playCard(hand[0])');
   return run;
 }
 
-test('Blood Price hurts both sides, then the next red match heals half its damage',async()=>{
+test('Savage Swing hurts both sides, then the next red match heals half its damage',async()=>{
   const run=await paid();
-  assert.equal(run('player.hp+":"+totals().damage'),'95:18');
+  assert.equal(run('player.hp+":"+totals().damage'),'88:20');
   await run("clear('B')");
-  assert.equal(run('player.hp'),95);         // it waits for red
+  assert.equal(run('player.hp'),88);         // it waits for red
   await run("clear('R')");
-  assert.equal(run('player.hp'),95+9);       // 3 gems at 6 damage
+  assert.equal(run('player.hp'),88+9);       // 3 gems at 6 damage
   await run("clear('R')");
-  assert.equal(run('player.hp'),95+9);       // only once
-  assert.equal(run("[...drawPile,...discardPile].some(card=>card.id==='blood_price')"),true);
-});
-
-test('it never gives back more than its limit',async()=>{
-  const run=await paid('metaAtk=94');
-  await run("clear('R')");                   // 300 damage
-  assert.equal(run('player.hp'),95+27);
+  assert.equal(run('player.hp'),88+9);       // only once
+  assert.equal(run("[...drawPile,...discardPile].some(card=>card.id==='savage_swing')"),true);
 });
 
 test('a red match that is blocked completely does not use it up',async()=>{
   const run=await paid();
   run("enemy.mageShield=true;enemy.mageShieldOpen=false;enemy.mageShieldColor='B'");
   await run("clear('R')");
-  assert.equal(run('player.hp'),95);
-  assert.equal(run('!!lasting.blood_price'),true);
+  assert.equal(run('player.hp'),88);
+  assert.equal(run('!!lasting.savage_swing'),true);
 });
 
 test('its place beside the hero says what it waits for',async()=>{
   const run=await paid();
-  const state=run("heroStates().find(({id})=>id==='blood_price')");
+  const state=run("heroStates().find(({id})=>id==='savage_swing')");
   assert.equal(state.left,'next red match');
-  assert.equal(state.tip,'Heals half its damage, up to 27.');
+  assert.equal(state.tip,'Heals half its damage.');
 });
 
 test('Battle Trance needs 4 red gems just cleared, draws a card and calls red for one turn',async()=>{
@@ -60,6 +54,6 @@ test('Battle Trance needs 4 red gems just cleared, draws a card and calls red fo
 test('Battle Guard is for everyone, and the card in its place keeps the ink spent on it',()=>{
   const run=game('templar');
   assert.equal(run("deckPool().includes('battle_guard')&&!deckPool().includes('battle_trance')"),true);
-  run("loadMeta('warlord').ranks={battle_guard:3};startGame('warlord',1)");
-  assert.equal(run("classCards.map(card=>card.id+card.rank).join()"),'heavy_strike1,war_cry1,blood_price1,battle_trance3');
+  run("loadMeta('warlord').ranks={battle_guard:3,blood_price:2};startGame('warlord',1)");
+  assert.equal(run("classCards.map(card=>card.id+card.rank).join()"),'heavy_strike1,war_cry1,savage_swing2,battle_trance3');
 });

@@ -32,6 +32,8 @@ SWAP = """() => {
 
 def play(page, expected_outcome):
     page.locator('.cc').first.click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
     shops = stops = fights = purchases = swaps = 0
     for layer in range(15):
         page.wait_for_selector('#screen-map.active')
@@ -112,6 +114,8 @@ def death_and_persistence(page):
     page.reload()
     assert page.evaluate('gcMeta') == save
     page.locator('.cc').first.click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
     if save['bestWorld']:
         # A second world opens the picker. The newest one is ready to go.
         assert page.evaluate("document.activeElement.classList.contains('newest')")

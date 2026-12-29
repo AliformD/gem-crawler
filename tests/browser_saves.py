@@ -19,20 +19,25 @@ def check(browser, width, mobile):
     assert page.locator('.cc[aria-disabled=false]').count() == 1
     expect(page.locator('#continue-run')).to_be_hidden()
     page.locator('.cc[data-c=B]').click(force=True)
+    if page.locator('#hero-menu').is_visible():
+        expect(page.locator('#hero-play')).to_be_disabled()
+        page.locator('#hero-menu').get_by_role('button', name='Back').click()
     assert page.locator('#screen-title.active').count() == 1
     page.locator('.cc[data-c=R]').click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
 
-    # Play a hero card. On a phone the first tap only explains it.
+    # Play a card. On a phone the first tap only explains it.
     page.locator('.map-node.open').first.click()
-    page.evaluate("player.mp=18;enemy.hp=enemy.maxHp=100;hand=[newCard('heavy_strike'),newCard('mend')];updateUI()")
-    card = page.locator('.hand-card[data-card=heavy_strike]')
+    page.evaluate("player.mp=18;enemy.hp=enemy.maxHp=100;hand=[newCard('fireball'),newCard('mend')];updateUI()")
+    card = page.locator('.hand-card[data-card=fireball]')
     card.tap() if mobile else card.click()
     if mobile:
         assert page.evaluate('enemy.hp') == 100
-        expect(page.locator('#hand-hint')).to_contain_text('Heavy Strike')
+        expect(page.locator('#hand-hint')).to_contain_text('Fireball')
         card.tap()
-    page.wait_for_function('enemy.hp===87 && !resolving')
-    assert page.evaluate('player.mp===10 && movesLeft===3 && combo===0')
+    page.wait_for_function('enemy.hp===85 && !resolving')
+    assert page.evaluate('player.mp===8 && movesLeft===3 && combo===0')
     expect(page.locator('.hand-card')).to_have_count(1)
     expect(page.locator('#used-pile b')).to_have_text('1')
 

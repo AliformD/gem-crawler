@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/screens.css">
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cards.css">
+<link rel="stylesheet" href="styles/card-symbols.css">
 <link rel="stylesheet" href="styles/kit.css">
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
@@ -30,6 +31,7 @@
 <link rel="stylesheet" href="styles/storage.css">
 <link rel="stylesheet" href="styles/workshop.css">
 <link rel="stylesheet" href="styles/binder.css">
+<link rel="stylesheet" href="styles/hero-guide.css">
 <link rel="stylesheet" href="styles/trade.css">
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
@@ -42,6 +44,7 @@
 <link rel="stylesheet" href="styles/world-6.css">
 <link rel="stylesheet" href="styles/world-7.css">
 <link rel="stylesheet" href="styles/world-8.css">
+<link rel="stylesheet" href="styles/frenzy.css">
 </head>
 <body>
 <div class="hit-vignette" id="hit-vignette"></div>
@@ -74,49 +77,52 @@
     <span id="title-shards" hidden></span>
   </div>
   <div id="save-status" role="status" hidden>Save unavailable. Progress is temporary. Existing data will be preserved.</div>
+  <div class="hero-stage">
   <div class="class-grid">
-    <div class="cc" tabindex="0" role="button" data-c="R" onclick="chooseWorld('warlord')">
+    <div class="cc" tabindex="0" role="button" data-c="R" onclick="pickHero('warlord')">
       <div class="cc-icon">🗡️</div>
       <div class="cc-name" style="color:var(--red)">Warlord</div>
-      <div class="cc-desc">Every 4th red match triggers Frenzy for triple damage. Each win pays 4 extra shards.</div>
+      <div class="cc-desc">Every 4th red match triggers Frenzy for triple damage.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="G" onclick="chooseWorld('sentinel')">
+    <div class="cc" tabindex="0" role="button" data-c="G" onclick="pickHero('sentinel')">
       <div class="cc-icon">🛡️</div>
       <div class="cc-name" style="color:var(--green)">Sentinel</div>
       <div class="cc-desc">Green gems hurt the enemy. Healing past full health becomes a shield that hits back. Breaking stones hurts the enemy and heals you, most at the bottom.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="P" onclick="chooseWorld('arcanist')">
+    <div class="cc" tabindex="0" role="button" data-c="P" onclick="pickHero('arcanist')">
       <div class="cc-icon">🔮</div>
       <div class="cc-name" style="color:var(--purple)">Arcanist</div>
-      <div class="cc-desc">Purple gems hurt the enemy. Hold full mana for 3 turns and your next card plays three times.</div>
+      <div class="cc-desc">Purple gems hurt the enemy. Hold full mana for 2 turns and your cards play three times.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="Y" onclick="chooseWorld('merchant')">
+    <div class="cc" tabindex="0" role="button" data-c="Y" onclick="pickHero('merchant')">
       <div class="cc-icon">💰</div>
       <div class="cc-name" style="color:var(--yellow)">Merchant</div>
       <div class="cc-desc">Yellow gems hurt the enemy and big yellow matches bribe it to wait. Gold buys cards and pays for missing mana.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="W" onclick="chooseWorld('wildcard')">
+    <div class="cc" tabindex="0" role="button" data-c="W" onclick="pickHero('wildcard')">
       <div class="cc-icon">🌀</div>
       <div class="cc-name" style="color:var(--wild)">Wildcard</div>
-      <div class="cc-desc">More wild gems, and they add combo in groups of 4 or more. At combo 2 you can swap from further away.</div>
+      <div class="cc-desc">More wild gems, and they add combo in groups of 4 or more. At combo 3 you can swap from further away.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
-    <div class="cc" tabindex="0" role="button" data-c="B" onclick="chooseWorld('templar')">
+    <div class="cc" tabindex="0" role="button" data-c="B" onclick="pickHero('templar')">
       <div class="cc-icon">⚡</div>
       <div class="cc-name" style="color:var(--blue)">Templar</div>
       <div class="cc-desc">Blue gems give mana and deal damage.</div>
       <div class="cc-passive cc-kit"></div>
       <div class="hero-progress"></div>
     </div>
+  </div>
+  <section id="hero-side" aria-label="About this hero"></section>
   </div>
   <div>Each run explores one world. Beat its boss to open the next.</div>
 </div>
@@ -284,6 +290,7 @@
       </div>
     </aside>
   </div>
+  <section id="map-look" aria-label="This stop" aria-live="polite" hidden></section>
 </div>
 
 <!-- OVERLAY -->
@@ -406,10 +413,20 @@
   <button type="button" onclick="this.closest('dialog').close()">Back</button>
 </dialog>
 
+<dialog id="hero-menu" class="panel-menu" aria-label="About this hero">
+  <div id="hero-tabs" role="tablist" aria-label="Hero"></div>
+  <div id="hero-page"></div>
+  <footer>
+    <button type="button" onclick="this.closest('dialog').close()">Back</button>
+    <button type="button" id="hero-play"></button>
+  </footer>
+</dialog>
+
 <dialog id="binder-menu" class="panel-menu" aria-labelledby="binder-heading">
   <header class="binder-head">
     <h2 id="binder-heading">Card Binder</h2>
     <p id="binder-count"></p>
+    <button type="button" id="binder-symbols" onclick="showSymbolKey()">Symbols</button>
     <button type="button" id="binder-close" onclick="this.closest('dialog').close()">Back</button>
   </header>
   <div class="binder-cover">
@@ -499,6 +516,12 @@
   </div>
 </dialog>
 
+<dialog id="symbols-menu" class="panel-menu" aria-labelledby="symbols-heading">
+  <h2 id="symbols-heading">Card Symbols</h2>
+  <div id="symbols-list"></div>
+  <button onclick="this.closest('dialog').close()">Done</button>
+</dialog>
+
 <dialog id="ask-menu" class="panel-menu" aria-labelledby="ask-text">
   <p id="ask-text"></p>
   <form method="dialog">
@@ -536,6 +559,7 @@
 <script src="src/boss-cards.js"></script>
 <script src="src/made-cards.js"></script>
 <script src="src/hero-stat-cards.js"></script>
+<script src="src/card-symbols.js"></script>
 <script src="src/screens.js"></script>
 <script src="src/hand.js"></script>
 <script src="src/bag.js"></script>
@@ -575,6 +599,7 @@
 <script src="src/clear-effects.js"></script>
 <script src="src/effects.js"></script>
 <script src="src/effects/foe-effects.js"></script>
+<script src="src/effects/frenzy-effects.js"></script>
 <script src="src/match-resolution.js"></script>
 <script src="src/gem-effects.js"></script>
 <script src="src/enemy-turn.js"></script>
@@ -583,6 +608,7 @@
 <script src="src/rewards.js"></script>
 <script src="src/stops.js"></script>
 <script src="src/world-picker.js"></script>
+<script src="src/hero-menu.js"></script>
 <script src="src/ui-helpers.js"></script>
 <script src="src/tips.js"></script>
 <script src="src/hints.js"></script>

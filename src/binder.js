@@ -17,8 +17,8 @@ const PLACES_OF_CARDS=[
 ];
 let binderTab='mine',binderPage=0,binderPick=null,binderRank=1;   // page counts single pages
 
-const ownRank=id=>CARDS[id].hero?(isMet(id)?loadMeta(CARDS[id].hero).ranks?.[id]||1:0):madeRank(id);
-const inkWaiting=id=>(CARDS[id].hero?loadMeta(CARDS[id].hero).ink?.[id]:madeCards().ink?.[id])||0;
+const ownRank=id=>CARDS[id].hero?(isMet(id)?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
+const inkWaiting=id=>(CARDS[id].hero?keptOf('ink',id,loadMeta(CARDS[id].hero)):madeCards().ink?.[id])||0;
 function binderCards(tab){
   if(tab==='mine')return Object.values(CARDS).filter(({id,hero})=>!hero&&madeRank(id))
     .sort((a,b)=>madeRank(b.id)-madeRank(a.id)||byRarity(b,a));
@@ -30,8 +30,9 @@ function binderCards(tab){
 function plainly(read){
   const before=[combo,metaAtk];
   combo=metaAtk=0;
+  hideNow=true;
   try{return read().replace(/ Now: .*?\.(?=\s|<|$)/g,'');}
-  finally{[combo,metaAtk]=before;}
+  finally{[combo,metaAtk]=before;hideNow=false;}
 }
 const narrowBinder=()=>matchMedia('(max-width:820px)').matches;
 const pagesShown=()=>narrowBinder()?1:2;
@@ -78,12 +79,13 @@ function closeLook(id){
     const card={...newCard(id,index+1),mine:true};
     const price=index&&index+1>rank?inkPrice({...card,rank:index}):0,paid=index===rank?inkWaiting(id):0;
     return `<button type="button" class="look-rank${index+1===rank?' now':index+1<rank?' done':''}" data-rank-of="${index+1}" aria-pressed="${index+1===binderRank}">
-      ${rankStars(card)}<span>${plainly(()=>`${cardText(card)}${lastingNote(card)}`)}</span>
+      ${rankStars(card)}<span class="look-does">${plainly(()=>cardSymbols(card)+lastSign(card))}</span>
       <small>${plainly(()=>`${cardCost(card)} mana`)}${index+1===rank?' · <b>Yours</b>':price?` · ${art('ink')} ${paid?`${paid} / `:''}${price} ink`:''}</small></button>`;}).join('');
   const canGo=!hero&&!daily&&hasPlan(id)&&rank<VILLAGE_RANK&&buildingLevel('workshop')>0;
   const step=wayForward(id,rank);
   return `<div class="look-big" data-own="${rank>=binderRank}">${plainly(()=>`<span class="deck-card" data-kind="${kind}" data-frame="${cardFrame(CARDS[id])}">${cardFace(big)}</span>`)}</div>
     <div class="look-side"><h3>${name}</h3><p class="look-from">${hero?`${CLASSES[hero].name} card`:rank?'Your card':'Not yours yet'}</p>
+      <p class="look-words">${plainly(()=>cardWords(big))}</p>
       <div class="look-ranks">${steps}</div>${step?`<p>${step}</p>`:''}
       <div class="look-actions">${canGo?'<button type="button" class="main" data-look="workshop">Open the Card Workshop</button>':''}${back}</div></div>`;
 }

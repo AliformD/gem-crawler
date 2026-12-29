@@ -78,8 +78,11 @@ with sync_playwright() as pw:
     phone.route('https://**', lambda route: route.abort())
     phone.goto('http://127.0.0.1:8765/')
     phone.locator('.cc').first.tap()
+    if phone.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        phone.locator('#hero-play').tap()
     check_cave(phone.locator('#screen-map'), 'warlord', '::before')
     phone.locator('.map-node.open').first.tap()
+    phone.locator('#map-go').tap()
     check_dungeon(phone, '#screen-game')
     assert not phone.locator('#map-tooltip').is_visible()
     browser.close()
