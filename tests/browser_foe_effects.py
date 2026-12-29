@@ -40,8 +40,8 @@ def open_game(browser, errors, **options):
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
     page.evaluate("""() => {
-        window.waits=[];
-        sleep=async time=>{waits.push(time);};
+        window.sleeps=[];
+        sleep=async time=>{sleeps.push(time);};
         window.realShows={...FOE_SHOWS};
         const changes=realShows.changes;
         window.times=[];

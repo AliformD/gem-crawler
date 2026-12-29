@@ -22,17 +22,17 @@ def check(browser, width, mobile):
     assert page.locator('#screen-title.active').count() == 1
     page.locator('.cc[data-c=R]').click()
 
-    # Play a hero card. On a phone the first tap only explains it.
+    # Play a card. On a phone the first tap only explains it.
     page.locator('.map-node.open').first.click()
-    page.evaluate("player.mp=18;enemy.hp=enemy.maxHp=100;hand=[newCard('heavy_strike'),newCard('mend')];updateUI()")
-    card = page.locator('.hand-card[data-card=heavy_strike]')
+    page.evaluate("player.mp=18;enemy.hp=enemy.maxHp=100;hand=[newCard('fireball'),newCard('mend')];updateUI()")
+    card = page.locator('.hand-card[data-card=fireball]')
     card.tap() if mobile else card.click()
     if mobile:
         assert page.evaluate('enemy.hp') == 100
-        expect(page.locator('#hand-hint')).to_contain_text('Heavy Strikes')
+        expect(page.locator('#hand-hint')).to_contain_text('Fireball')
         card.tap()
-    page.wait_for_function('enemy.hp===87 && !resolving')
-    assert page.evaluate('player.mp===10 && movesLeft===3 && combo===0')
+    page.wait_for_function('enemy.hp===85 && !resolving')
+    assert page.evaluate('player.mp===8 && movesLeft===3 && combo===0')
     expect(page.locator('.hand-card')).to_have_count(1)
     expect(page.locator('#used-pile b')).to_have_text('1')
 

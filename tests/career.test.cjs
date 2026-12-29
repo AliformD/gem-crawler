@@ -9,10 +9,10 @@ function fixture(){
   const noop=()=>{};
   const context=vm.createContext({...require('./no-homes.cjs'),
     localStorage:{getItem:()=>null,setItem:noop},announceHero:noop,addLog:noop,playSound:noop,
-    art:()=>'',itemArt:()=>'',toasts:[],toast(icon,name){context.toasts.push(name);}
+    art:()=>'',itemArt:()=>'',lastingNote:()=>'',toasts:[],toast(icon,name){context.toasts.push(name);}
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['seed','daily','data','upgrades','state','cards','aim','earned-cards','career'])run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
+  for(const file of ['seed','daily','data','upgrades','state','cards','card-symbols','aim','earned-cards','career'])run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run('mapData={nodes:[]};player={hp:50,maxHp:100,gold:0}');
   return {run,context};
 }

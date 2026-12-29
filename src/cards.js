@@ -194,7 +194,7 @@ const CARDS={
   wild_touch:{hero:'wildcard',icon:'🌀',name:'Wild Touch',cost:8,v:[2,3,5,8],kind:'board',
     text:v=>`Turn ${v} random gems wild. Draw a card for every ${TOUCH_COMBO} combo, up to ${TOUCH_MOST}. Now: ${touchCards()}.`,
     play:v=>{drawCards(touchCards());return paintGems('W',v);}},
-  shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[5,4,3,1],v:[0,1,2,4],kind:'board',
+  shuffle_up:{hero:'wildcard',icon:'🔄',name:'Shuffle Up',cost:[9,8,7,5],v:[0,1,2,4],kind:'board',
     aim:{hint:'Pick a square to mix.',area:(r,c)=>blockCells(r,c,SHUFFLE_SIZE),choices:[['🔄','Mix',0]]},
     text:v=>`Mix a ${SHUFFLE_SIZE}×${SHUFFLE_SIZE} square. Stones and bombs in it turn wild${v?`, and ${v} more gem${v>1?'s':''}`:''}.`,
     play:(v,card,{r,c})=>shuffleSquare(blockCells(r,c,SHUFFLE_SIZE),v)},
@@ -601,7 +601,7 @@ function startPlayerTurn(){
 
 // ── THE MERCHANT'S GOLD ──────────────────────────────
 // Gold pays for the mana that is missing, and buys cards out of the deck.
-const GOLD_PER_MANA=3;
+const GOLD_PER_MANA=6;
 const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next one cost more
 let cardsBought=0;
 let bribeRest=0;             // turns until Bribe can be played again
