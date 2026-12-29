@@ -29,7 +29,7 @@ def check(browser, width, mobile):
     card.tap() if mobile else card.click()
     if mobile:
         assert page.evaluate('enemy.hp') == 100
-        expect(page.locator('#hand-hint')).to_contain_text('Heavy Strike')
+        expect(page.locator('#hand-hint')).to_contain_text('Heavy Strikes')
         card.tap()
     page.wait_for_function('enemy.hp===87 && !resolving')
     assert page.evaluate('player.mp===10 && movesLeft===3 && combo===0')
