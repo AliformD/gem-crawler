@@ -26,8 +26,10 @@ const HERO_INK=[2,5,10];     // Arcane Ink for the next rank of a hero's own car
 const MADE_INK=[1,2,4];      // the same for a card that was made in the village and brought along
 const TRANCE_CARDS=[1,2,2,3];     // cards Battle Trance draws, by rank
 const STRIKE_HIT=[12,39,89,169];  // what Heavy Strikes deals right away, by rank
-const APPRAISE_MOST=20;     // the most gems one Appraise can turn yellow
-const NEPOTISM_GOLD=10;     // gold you hold for each step of combo
+// Corner the Market: gems stored after 0, 1, 2 and 3 turns, and the chance that the market
+// crashes on the way to each of them. After that it stops growing but can still crash.
+const MARKET={gems:[4,8,12,16],risk:[0,0,.15,.3,.45]};
+const BUYOUT_GOLD=4;         // gold Buyout takes for each point of combo
 const BRIBE_REST=2;         // turns before the next Bribe
 const TOUCH_COMBO=3,TOUCH_MOST=5;   // Wild Touch draws a card for every 3 combo, up to 5
 const WIND_BELOW=.3,WIND_MORE=.3;   // Second Wind heals up to 30% more below 30% health
@@ -37,8 +39,8 @@ const CARD_PRICE=[0,20,32,48,64];   // by rarity
 const CARD_SALE=[0,7,11,16,30];
 
 // Attacks, healing and shields all grow with the combo you are holding.
-// `comboPower` is for cards that live from the combo: 2 gains twice as much from each point.
-const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]*(CARDS[card.id].comboPower||1):CARD_BOOST;
+// `comboPower` is for cards that live from the combo: 2 gains twice as much from each point, 0 nothing.
+const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]*(CARDS[card.id].comboPower??1):CARD_BOOST;
 function cardBoost(card){
   return (1+comboShare(card)*(Math.min(combo,LONG_COMBO)+Math.max(0,combo-LONG_COMBO)/10))*cardPower();
 }
@@ -66,7 +68,7 @@ function needsText({color,gems,wild}){
 const afterClear=needs=>({needs,glows:true,can:()=>needsMet(needs),why:`Clear ${needsText(needs)} first`});
 // Costs and conditions in words, for the line under the hand and for screen readers.
 function cardRules(card){
-  const {gold,hp,needs}=CARDS[card.id];
+  const {hp,needs}=CARDS[card.id],gold=shownGold(card);
   const costs=[gold&&`${gold} gold`,hp&&`${hp} health`].filter(Boolean);
   return [costs.length&&`Costs ${costs.join(' and ')}.`,needs&&(needs.combo?`Needs a combo of ${needs.combo}.`:`Play after clearing ${needsText(needs)}.`)].filter(Boolean).join(' ');
 }
@@ -169,14 +171,28 @@ const CARDS={
   time_slip:{hero:'arcanist',icon:'⏳',name:'Time Slip',cost:[24,16,16,8],v:[1,1,2,2],kind:'trick',
     text:waitText,can:()=>canDelay(),why:'Already delayed',play:v=>delayEnemy(v)},
   // ── Merchant ──
-  nepotism:{hero:'merchant',was:['golden_streak','coin_toss'],icon:'💰',name:'Nepotism',cost:5,v:[1,1.25,1.5,2],kind:'lasting',turns:3,
-    text:v=>`When you spend gold, add ${v} to your combo for every ${NEPOTISM_GOLD} gold you have left. Now: ${nepotism(v)}.`},
+  buyout:{hero:'merchant',was:['nepotism','golden_streak','coin_toss'],icon:'💰',name:'Buyout',cost:4,v:[14,25,45,75],kind:'attack',comboPower:0,
+    pays:card=>buyoutPoints(card)*BUYOUT_GOLD,
+    text:(v,card)=>`Deal ${cardDamage(v,card)} damage per combo point. Spend your combo, ${BUYOUT_GOLD} gold per point. Now: ${cardDamage(v*buyoutPoints(card),card)}.`,
+    can:card=>buyoutPoints(card)>0,why:`Needs a combo and ${BUYOUT_GOLD} gold for each point`,
+    play:(v,card)=>{
+      const points=affordable(player.gold);   // missing mana is already paid
+      spendGold(points*BUYOUT_GOLD);
+      deal(v*points,card);
+      addCombo(-points);
+    }},
   bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,12,8,4],v:[1,1,1,1],kind:'trick',gold:8,
     text:v=>`${waits(v)}. Once every ${BRIBE_REST} turns.`,can:()=>bribeRest<=0,why:`Once every ${BRIBE_REST} turns`,
     play:v=>{bribeRest=BRIBE_REST;delayEnemy(v,true);}},
-  appraise:{hero:'merchant',icon:'🔍',name:'Appraise',cost:15,v:[1,1.5,2,3],kind:'board',
-    text:v=>`Turn ${v} random gem${v===1?'':'s'} yellow for each combo point, up to ${APPRAISE_MOST}. Now: ${appraised(v)}.`,
-    can:()=>appraised(1)>0,why:'Needs a combo of 1',play:v=>paintGems('Y',appraised(v))},
+  corner_market:{hero:'merchant',was:['appraise'],icon:'📈',name:'Corner the Market',cost:5,gold:15,v:[1,1.25,1.5,2],kind:'board',
+    text:marketText,
+    ask:{hint:'Which color do you store?',choices:card=>card.market?null:RECOLORS.map(color=>
+      [`<span class="gem" data-t="${color}">${GEM_ICONS[color]}</span>`,tileNames[color],color])},
+    inHand:marketDay,
+    play:(v,card,target)=>{
+      if(card.market)return paintGems(card.market.color,marketGems(card));
+      card.market={color:target.choice,day:0};
+    }},
   greedy_business:{hero:'merchant',was:['side_deal'],icon:'🧴',name:'Greedy Business',cost:2,gold:15,v:[35,50,73,108],kind:'heal',
     text:(v,card)=>`Heal ${boosted(v,card)} health. Each turn in your hand: gain ${byRank(card,GREED.gold)} gold, ${byRank(card,GREED.hp)} health, ${byRank(card,GREED.mana)} mana and ${greedXP(card)} XP.`,
     inHand:card=>{
@@ -337,8 +353,6 @@ for(const [id,card] of Object.entries(CARDS))card.id=id;
 const bashDamage=(v,card)=>cardDamage(v,card)+pShield;
 const windHeal=v=>v*(1+WIND_MORE*Math.max(0,1-player.hp/player.maxHp/WIND_BELOW));   // more, the closer to 0 health
 const manaPart=v=>Math.round(player.maxMp*v/100);
-const appraised=v=>Math.min(APPRAISE_MOST,Math.floor(Math.floor(combo)*v));
-const nepotism=v=>Math.floor(player.gold/NEPOTISM_GOLD)*v;
 const touchCards=()=>Math.min(TOUCH_MOST,Math.floor(combo/TOUCH_COMBO));
 const greedXP=card=>Math.round(byRank(card,GREED.xp)*comboBonus());
 const devoted=v=>v*player.mp/player.maxMp;   // extra damage as a share
@@ -387,7 +401,7 @@ function cardTurns(card){
 }
 function cardCost(card){
   const {cost:costs,cheaper}=CARDS[card.id];
-  if(isFreeCard())return 0;
+  if(isFreeCard()||card.market)return 0;
   let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
   if(cheaper)cost=Math.max(1,cost-cheaper(card));
   return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-2):cost;
@@ -606,14 +620,41 @@ const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next on
 let cardsBought=0;
 let bribeRest=0;             // turns until Bribe can be played again
 // All gold spent in a fight goes through here.
-function spendGold(amount){
-  if(amount<=0)return;
-  player.gold-=amount;
-  const gain=lasting.nepotism?nepotism(lasting.nepotism.value):0;
-  if(!gain)return;
-  addCombo(gain);
-  addLog(`💰 Nepotism: +${gain} combo`,'combo');
+const spendGold=amount=>{player.gold-=Math.max(0,amount);};
+// What a card costs in gold by itself. A card that already holds gems is paid for.
+const cardGold=card=>card.market?0:CARDS[card.id].gold||0;
+// The same with what the card takes for each point of combo, for the corner of the card.
+const shownGold=card=>cardGold(card)+(CARDS[card.id].pays?.(card)||0);
+
+// Corner the Market stays in the hand after it is paid. Every turn it stores more gems,
+// or the market crashes and it starts over.
+const marketAt=(card,day)=>Math.round(MARKET.gems[Math.min(day,MARKET.gems.length-1)]*cardValue(card));
+const marketGems=card=>marketAt(card,card.market.day);
+const marketRisk=day=>MARKET.risk[Math.min(day,MARKET.risk.length-1)];
+function marketText(v,card){
+  if(!card.market){
+    const last=MARKET.gems.length-1;
+    return `Store ${marketAt(card,0)} gems of a color you pick. Grows each turn up to ${marketAt(card,last)}, or crashes. Play again to use them.`;
+  }
+  const {color,day}=card.market,risk=Math.round(marketRisk(day+1)*100);
+  const grows=marketAt(card,day+1)>marketGems(card)?`Next turn: ${marketAt(card,day+1)}`:'Next turn: no more';
+  return `Turn ${marketGems(card)} random gems ${COLOR_NAMES[color]}. ${grows}${risk?`, or a ${risk}% chance to crash to ${marketAt(card,0)}`:''}.`;
 }
+function marketDay(card){
+  if(!card.market)return;
+  const {market}=card;
+  market.day++;
+  if(chance()<marketRisk(market.day)){
+    market.day=0;
+    addLog(`📉 The market crashes! Only ${marketGems(card)} ${COLOR_NAMES[market.color]} gems are left.`,'sys');
+    floatTxt('MARKET CRASH!','#ff8a6b');
+    playSound('hurt');
+  }else addLog(`📈 Corner the Market holds ${marketGems(card)} ${COLOR_NAMES[market.color]} gems.`,'gold');
+}
+
+// Buyout uses as much of the combo as the gold left after missing mana can pay for.
+const affordable=gold=>Math.max(0,Math.min(Math.floor(combo),Math.floor(gold/BUYOUT_GOLD)));
+const buyoutPoints=card=>affordable(player.gold-goldForMana(card));
 const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.mp)*GOLD_PER_MANA:0;
 const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
 function buyBlocked(){
@@ -637,9 +678,9 @@ function buyCard(){
 function cardBlocked(card){
   const info=CARDS[card.id];
   if(player.mp<cardCost(card)&&classKey!=='merchant')return 'Not enough mana';
-  const gold=(info.gold||0)+goldForMana(card);
+  const gold=cardGold(card)+goldForMana(card);
   if(player.gold<gold)return goldForMana(card)?`Needs ${gold} gold or more mana`:'Not enough gold';
-  if(info.can&&!info.can())return info.why;
+  if(info.can&&!info.can(card))return info.why;
   return '';
 }
 
@@ -682,13 +723,14 @@ async function playCard(card,target){
   if(reason){addLog(reason+'.');return;}
   const info=CARDS[card.id];
   if(info.aim&&!target){startAim(card);return;}
+  if(!target&&info.ask?.choices(card)){startAsk(card);return;}
   const value=cardValue(card);
   const cost=cardCost(card);
   // Triple Cast repeats the whole card for free. A card that is aimed plays once.
-  const triple=classKey==='arcanist'&&tripleTurns>0&&!info.aim?castTimes():1;
+  const triple=classKey==='arcanist'&&tripleTurns>0&&!info.aim&&!info.ask?castTimes():1;
   let casts=triple;
   if(triple>1)addLog(`⚡ TRIPLE CAST! (×${triple})`,'shape');
-  if(lasting.encore&&info.kind!=='lasting'&&!info.aim){
+  if(lasting.encore&&info.kind!=='lasting'&&!info.aim&&!info.ask){
     casts++;
     retireCard('encore');
     addLog('🎭 Encore!','shape');
@@ -702,16 +744,16 @@ async function playCard(card,target){
   count('cards');
   fightCards++;
   enemy.onCard?.(card);
-  const used=newCard(card.id,card.rank);
+  const used=newCard(card.id,card.rank),stored=!!card.market;
 
   for(let i=0;i<casts;i++){
     const price=i?0:cost;
     resolving=true;   // settling the board unlocks it again, so lock per cast
     recasting=i>0&&i<triple;
-    if(i&&info.can&&!info.can())break;
+    if(i&&info.can&&!info.can(card))break;
     if(price)applyCastTalents(price);
     if(!i){
-      const gold=goldForMana(card)+(info.gold||0);
+      const gold=goldForMana(card)+cardGold(card);
       player.mp=Math.max(0,player.mp-price);
       player.hp-=info.hp||0;
       spendGold(gold);
@@ -728,7 +770,8 @@ async function playCard(card,target){
   }
   recasting=false;
   // Only now, so that a card that draws can't shuffle itself in and draw itself.
-  if(info.kind!=='lasting')discardPile.push(used);
+  if(card.market&&!stored)hand.splice(index,0,card);   // it stays until the gems are used
+  else if(info.kind!=='lasting')discardPile.push(used);
   if(!transitioning)resolving=false;
   refillDeck();
   checkEnemyDead();

@@ -9,7 +9,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - New board power Detonate: sets off a random bomb. Find it in shops and mysteries.
 - New board power Gravity: pulls a gem you pick down 4 spaces. Find it in shops and mysteries.
 - Healing past full health now raises a big glowing shield on the Sentinel, with its own sound.
-- Merchant cards Nepotism and Greedy Business. Greedy Business pays you every turn you keep it in your hand.
+- A big hero page when you choose a hero: stats, abilities, a short story and tips. Tap a hero or point at one.
+- Merchant card Greedy Business: pays you every turn you keep it in your hand.
+- Merchant card Buyout: spend your combo and gold on one big hit.
+- Merchant card Corner the Market: store gems of a color you pick. Wait for more, but not too long.
 - The Warlord now picks between damage, healing and utility at every talent level.
 - Ten new Warlord talents. Red gems can now bring gold, XP, mana, health or cards.
 - Every hero learns a second board power at level 9 and still picks a talent there.
@@ -46,7 +49,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Removed
 
-- The Merchant cards Golden Streak and Side Deal.
+- The Merchant cards Golden Streak, Appraise and Side Deal.
 - The Warlord no longer gets 4 extra shards for every win.
 
 ## [2026.12.27] - 2026-12-27

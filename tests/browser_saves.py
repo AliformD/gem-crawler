@@ -19,8 +19,13 @@ def check(browser, width, mobile):
     assert page.locator('.cc[aria-disabled=false]').count() == 1
     expect(page.locator('#continue-run')).to_be_hidden()
     page.locator('.cc[data-c=B]').click(force=True)
+    if page.locator('#hero-menu').is_visible():
+        expect(page.locator('#hero-play')).to_be_disabled()
+        page.locator('#hero-menu').get_by_role('button', name='Back').click()
     assert page.locator('#screen-title.active').count() == 1
     page.locator('.cc[data-c=R]').click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
 
     # Play a card. On a phone the first tap only explains it.
     page.locator('.map-node.open').first.click()

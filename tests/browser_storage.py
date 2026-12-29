@@ -34,6 +34,8 @@ with sync_playwright() as pw:
 
         # With nothing in the storage a run starts right away.
         page.locator('.cc[data-c=R]').first.click()
+        if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+            page.locator('#hero-play').click()
         expect(page.locator('#screen-map')).to_be_visible()
         expect(menu).to_be_hidden()
 
@@ -55,6 +57,8 @@ with sync_playwright() as pw:
         # Going back from packing keeps the old run.
         page.evaluate('leaveRun()')
         page.locator('.cc[data-c=R]').first.click()
+        if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+            page.locator('#hero-play').click()
         page.locator('#ask-yes').click()
         expect(menu).to_be_visible()
         page.locator('#store-menu button', has_text='Back').click()
@@ -62,6 +66,8 @@ with sync_playwright() as pw:
 
         # Pack a few things, put one back, and start.
         page.locator('.cc[data-c=R]').first.click()
+        if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+            page.locator('#hero-play').click()
         page.locator('#ask-yes').click()
         for key in ('tonic', 'tonic', 'smoke', 'R', 'coat', 'gold', 'shards', 'masterwork 2', 'war_council 1'):
             thing('left', key).click()

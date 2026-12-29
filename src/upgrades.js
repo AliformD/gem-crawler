@@ -72,7 +72,8 @@ const perk=id=>perks[id]||0;
 const cardPower=()=>1+perk('spellpower')*CARD_POWER;
 const upgradeHealth=levels=>Object.values(levels).reduce((sum,level)=>sum+level,0)*TOUGHER_BODY+(levels.vitality||0)*VITALITY;
 const startHealth=(hero,levels)=>CLASSES[hero].hp+upgradeHealth(levels);
-const startShieldLimit=hero=>(hero==='sentinel'?100:60)+perk('fortitude')*FORT_MAX+perk('gilded')*GILDED_MAX;
+const mostShield=(hero,levels)=>(hero==='sentinel'?100:60)+(levels.fortitude||0)*FORT_MAX+(levels.gilded||0)*GILDED_MAX;
+const startShieldLimit=hero=>mostShield(hero,perks);
 
 // Everything that hurts the player passes through here, before any shield.
 function lessDamage(damage){

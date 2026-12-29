@@ -148,9 +148,36 @@ test('Bribe costs 8 gold and rests for 2 turns',async()=>{
   run('startPlayerTurn()');
   assert.equal(run('cardBlocked(hand[0])'),'');
 });
-test('Appraise turns one gem yellow for each combo point, up to 20',()=>{
+test('Corner the Market is paid once, stays in the hand, grows, crashes and turns gems its color',async()=>{
   const run=game('merchant');
-  assert.deepEqual([0,4.5,50].map(combo=>run(`combo=${combo};appraised(1)`)),[0,4,20]);
+  run("player.mp=20;player.gold=30;lay('RRRR');board=board.map(row=>row.map(()=>'P'));settleAfterPower=async()=>{};hand=[newCard('corner_market')]");
+  await run("playCard(hand[0],{choice:'G'})");
+  assert.equal(run('[player.gold,player.mp,hand.length,discardPile.length,cardCost(hand[0]),cardGold(hand[0]),marketGems(hand[0])].join()'),'15,15,1,0,0,0,4');
+  run('dice={luck:()=>.99};var nextDay=()=>hand.forEach(card=>CARDS[card.id].inHand?.(card));nextDay();nextDay()');
+  assert.equal(run('marketGems(hand[0])'),12);
+  assert.match(run('cardText(hand[0])'),/^Turn 12 random gems green\. Next turn: 16, or a 30% chance to crash to 4\.$/);
+  run('nextDay();nextDay()');
+  assert.equal(run('marketGems(hand[0])'),16);
+  run('dice.luck=()=>.4;nextDay()');
+  assert.equal(run('marketGems(hand[0])'),4);
+  run('dice.luck=()=>.99');
+  await run('playCard(hand[0])');
+  assert.equal(run("board.flat().filter(gem=>gem==='G').length+':'+hand.length+':'+discardPile.length"),'4:0:1');
+  assert.equal(run('discardPile[0].market'),undefined);
+});
+test('Buyout spends gold and combo for one hit, as much of it as the gold can pay',async()=>{
+  const buy=async(combo,gold,mana)=>{
+    const run=game('merchant');
+    run(`player.mp=${mana};player.gold=${gold};combo=${combo};hand=[newCard('buyout')]`);
+    const shown=run("+cardText(hand[0]).match(/Now: (\\d+)/)[1]");
+    await run('playCard(hand[0])');
+    assert.equal(run('enemy.maxHp-enemy.hp'),shown);
+    return run('[combo,player.gold,player.mp,enemy.maxHp-enemy.hp].join()');
+  };
+  assert.equal(await buy(5,100,10),'0,80,6,70');
+  assert.equal(await buy(5,13,10),'2,1,6,42');       // gold for 3 points only
+  assert.equal(await buy(5,20,0),'3,0,0,28');        // 12 gold for the missing mana comes first
+  assert.equal(await buy(0,100,10),'0,100,10,0');    // no combo, no Buyout
 });
 test('Greedy Business pays while it is held, and heals when it is played',async()=>{
   const run=game('merchant');
@@ -159,14 +186,6 @@ test('Greedy Business pays while it is held, and heals when it is played',async(
   run('player.gold=15;combo=4');
   await run('playCard(hand[0])');
   assert.equal(run('[player.gold,player.hp,player.mp].join()'),`0,${103+Math.round(35*1.6)},0`);
-});
-test('Nepotism adds combo for the gold that is left whenever gold is spent',async()=>{
-  const run=await played('merchant','nepotism','player.gold=59');
-  assert.equal(run('combo'),0);
-  run('buyCard()');                       // 9 gold
-  assert.equal(run('player.gold+":"+combo'),'50:5');
-  run('startPlayerTurn();startPlayerTurn();startPlayerTurn()');
-  assert.equal(run('!!lasting.nepotism'),false);
 });
 test('Color Purge shows its color first, and only the Merchant can pay for another one',async()=>{
   for(const hero of ['merchant','warlord']){
@@ -229,8 +248,8 @@ test('Gravity pulls a gem down 4 spaces, less above a stone, and costs no move',
 test('a run saved with the old hero cards gets the new ones, and their ink is kept',()=>{
   const run=game('merchant');
   assert.equal(run("['golden_streak','mend','side_deal','blood_price','blessing','mend'].map(cardNow).join()"),
-    'nepotism,mend,greedy_business,savage_swing,devote,mend');
+    'buyout,mend,greedy_business,savage_swing,devote,mend');
   run("gcMeta.ranks={golden_streak:2,side_deal:3};gcMeta.ink={golden_streak:3};setupDeck()");
-  assert.equal(run("classCards.find(({id})=>id==='nepotism').rank+':'+classCards.find(({id})=>id==='nepotism').ink"),'2:3');
+  assert.equal(run("classCards.find(({id})=>id==='buyout').rank+':'+classCards.find(({id})=>id==='buyout').ink"),'2:3');
   assert.equal(run("classCards.find(({id})=>id==='greedy_business').rank"),3);
 });

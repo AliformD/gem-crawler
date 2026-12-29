@@ -22,6 +22,8 @@ def check(browser, size, case, folder):
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
     page.locator('.cc').first.click()
+    if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
+        page.locator('#hero-play').click()
     page.locator('.map-node.open').first.click()
     page.evaluate("""([heroes,medals,won])=>{
         // Everything is already earned, so the end of the run adds nothing by itself.

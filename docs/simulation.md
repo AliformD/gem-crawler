@@ -7,11 +7,21 @@ New hero cards, 15 health per level, combo cap 10, new talents and hero card ink
 | | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | All | 5 | 9 | 17 | 23 | 36 | 38 | 44 | 62 |
-| Merchant | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| Merchant, new cards | 6 | 10 | 14 | 16 | 26 | 50 | 53 | over 60 |
 | Wildcard | 2 | 5 | 9 | 12 | 14 | 15 | 18 | 22 |
 | Templar | 12 | 26 | 41 | 65 | 71 | over 90 | | |
 
-- The Merchant is far too strong. Nepotism and Appraise feed each other: more combo, more yellow gems, more gold, more combo. Fewer yellow damage, less gold, dearer missing mana or Nepotism once a turn did not help. What did: Appraise ends the combo and Nepotism adds at most 3 for each spend (boss 1 to 8 on runs 4, 5, 9, 12, 16, 22, 23 and 44). Not built, Angel was asked.
+- The Merchant won all worlds in 8 runs with Nepotism and Appraise, which fed each other. Buyout and Corner the Market replace them. Median run of the first win, `smart`, 8 Merchants (seeds 1 to 8), at most 60 runs, by the gold Buyout takes for each combo point. The game uses 4:
+
+| Buyout | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 gold | 4 | 8 | 13 | 18 | 27 | 54 | 55 | over 60 |
+| 4 gold | 6 | 10 | 14 | 16 | 26 | 50 | 53 | over 60 |
+| 5 gold | 5 | 9 | 14 | 18 | 29 | 48 | 51 | over 60 |
+| 6 gold | 6 | 12 | 16 | 19 | 25 | 41 | 42 | over 60 |
+
+- Differences of a few runs are luck with 8 Merchants, so the price matters little for the bots. A first Buyout also grew with the combo bonus of cards, so its damage grew twice with the combo. Now each point is worth the same.
+- `planner`, 3 of each hero, before that last fix: boss 1 to 4 on runs 3, 6, 9 and 11 for the Merchant, 2, 5, 8 and 13 for all.
 - Shuffle Up went from 5 mana to 9, because it won too much for the Wildcard at 5.
 - The Templar is slow with the `smart` bot only. The `planner` beats boss 1 to 3 on runs 3, 5 and 9 with it, as with the others.
 - Warlord talents measured again (World 3, 3,000 shards, 400 runs): choices of one level are within 11 points, except Quick Fury at 73% beside 60 and 60%. Red Thirst, Rally and War Drums have too few runs to judge.

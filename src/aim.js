@@ -99,11 +99,33 @@ function startAim(card){
   setHandHint();
   renderAll();
 }
+// A card with `ask` opens buttons over the board first: [sign, label, value, closed].
+function startAsk(card){
+  selected=null;
+  baState={mode:'aim',card,ask:CARDS[card.id].ask.choices(card),extSrc:null};
+  setHandHint();
+  renderAll();
+}
+function showAsk(el){
+  const {card,ask}=baState;
+  openPicker(el,Math.floor(ROWS/2),Math.floor(COLS/2),CARDS[card.id].name,ask.map(([sign,label,choice,closed])=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.disabled=!!closed;
+    button.innerHTML=`<span class="ask-sign" aria-hidden="true">${sign}</span>${label}`;
+    button.onclick=()=>{
+      el.focus({preventScroll:true});   // the button is about to disappear
+      playAimed({choice});
+    };
+    return button;
+  }),Math.floor(ROWS/2),Math.floor(ROWS/2),'ask-picker');
+}
 function cancelAim(){
   baState={mode:null,extSrc:null};
   renderAll();
 }
 function aimAt(r,c){
+  if(baState.ask)return cancelAim();
   const {card,pick}=baState;
   const {aim}=CARDS[card.id];
   if(aim.fits&&!aim.fits(board[r][c])){shakeGem(r,c);addLog(aim.why);return;}
@@ -118,7 +140,7 @@ function playAimed(target){
   renderBoard();
   return playCard(card,target);
 }
-const showsReach=()=>(baState.mode==='aim'||baState.mode==='gravity')&&!baState.pick;
+const showsReach=()=>(baState.mode==='aim'||baState.mode==='gravity')&&!baState.pick&&!baState.ask;
 function markAim(r,c,choice){
   document.querySelectorAll('#board .aimed').forEach(gem=>gem.classList.remove('aimed'));
   if(baState.mode==='gravity'){

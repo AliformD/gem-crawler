@@ -153,7 +153,7 @@ const symbolRoom=html=>html.replace(/<i class="turns-into.*?<\/i>/g,'>').replace
 
 // ── WHAT A CARD TAKES BESIDES MANA ───────────────────
 function cardExtras(card){
-  const {gold,hp,needs}=CARDS[card.id],list=[];
+  const {hp,needs}=CARDS[card.id],gold=shownGold(card),list=[];
   if(gold)list.push({kind:'pay',signs:coin('gold'),count:gold,words:`Costs ${gold} gold.`});
   if(hp)list.push({kind:'pay',signs:coin('health'),count:hp,words:`Costs ${hp} health.`});
   if(needs?.combo)list.push({kind:'need',signs:coin('combo'),count:needs.combo,words:`Needs a combo of ${needs.combo}.`});
