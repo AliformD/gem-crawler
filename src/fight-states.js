@@ -16,7 +16,8 @@
 const turnsText=turns=>turns===1?'1 turn':`${turns} turns`;
 
 // What every hero can always do, or is saving up for.
-function heroHabit(){
+// `resting` is for the map, where there is no enemy.
+function heroHabit(resting=false){
   if(classKey==='warlord'){
     const need=skillsTaken.has('w_frenzy2')?3:4,missing=need-frenzyCount%need;
     const ready=frenzyReady||missing===1;
@@ -33,7 +34,7 @@ function heroHabit(){
     return {id:'reach',art:'reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
       left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
-  if(classKey==='merchant')return enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
+  if(classKey==='merchant')return !resting&&enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
     tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${delayRest()} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;

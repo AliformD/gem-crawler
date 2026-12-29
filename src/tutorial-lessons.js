@@ -119,11 +119,11 @@ const LESSONS=[
       {say:'Red circles are <b>enemies</b>. Point at one, or tap it, to see what it can do.',show:'.map-node.basic.open'},
       {say:'Purple circles are <b>strong enemies</b>. They are harder to beat, but you win a card.',show:mapButtons('elite')},
       {say:'A <b>mystery</b> can be good or bad. You choose what to risk.',show:mapButtons('mystery')},
-      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:'.map-node.shop.open'},
+      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:'.map-node.shop.open,#map-go',done:()=>overlayMode==='shop'},
       {say:'New cards join your deck for this run. Buy <b>Fireball</b>.',press:cardNamed('Fireball'),done:()=>deck.length>0},
       {say:'<b>Arcane Ink</b> upgrades cards. Buy it too.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>0},
       {say:'Now leave the shop.',press:'#ov-btn'},
-      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:'.map-node.rest.open'},
+      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:'.map-node.rest.open,#map-go',done:()=>overlayMode==='stop'},
       {say:'You can do one thing here. <b>Rest</b> heals you, <b>Train</b> gives XP, and with ink you can upgrade a card.',show:'#ov-grid .reward-card'},
       {say:'You have ink, so upgrade a card.',press:()=>[...document.querySelectorAll('#ov-grid .reward-card')].find(card=>card.querySelector('.rn')?.textContent==='Upgrade a card')},
       {say:()=>hasBinder()?'Upgrades to your hero\'s own cards, and to cards you brought from your village, last <b>forever</b>. Cards you find on a run lose theirs when the run ends.'
@@ -132,6 +132,7 @@ const LESSONS=[
       {say:'Heavy Strike is stronger now, in every run.',press:'#ov-btn'},
       {say:'You can look at your cards at any time on the map. Open them.',press:'#map-deck'},
       {say:'This is your deck. The stars show how far a card is upgraded.',show:'#ov-grid .card-rank'},
+      {say:'Symbols tell what a card does. Point at them, or press and hold, to read it in words.',show:'#ov-grid .card-text'},
       {say:'Go back to the map.',press:'#ov-btn'},
       {say:'The <b>Card Binder</b> shows every card you own, and how to get the others.',show:'#map-binder',when:hasBinder},
       {say:'If you fall, the run ends. You keep your shards and your own upgraded cards, so the next run is easier.',show:'#map-hero'}

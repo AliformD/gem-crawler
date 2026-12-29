@@ -176,22 +176,63 @@ function matchEffect(groups,comboBefore=combo){
   }
 }
 
-// Hits that land together show up as one number over the enemy.
-let hitTotal=0,hitTimer=null;
-function popDamage(amount){
-  if(calmScreen())return;
+// ── A HIT ON THE ENEMY ───────────────────────────────
+// Hits that land together count as one. The bigger its share of the enemy's health, the
+// bigger the blast, the flinch and the number beside the enemy's face.
+const BIG_HIT=.12;       // this share of the enemy's health gets the biggest blast
+const HIT_TIME=1500;     // how long the number stays, in ms
+let hitTotal=0,hitTimer=null,hitCount=0;
+function popDamage(amount,color='#ff7a3c'){
+  if(typeof document==='undefined'||!document.body?.animate)return;
   hitTotal+=amount;
   hitTimer??=setTimeout(()=>{
-    const total=Math.round(hitTotal);
+    const total=Math.round(hitTotal),force=Math.min(1,hitTotal/(enemy.maxHp*BIG_HIT));
     hitTotal=0;
     hitTimer=null;
+    if(total<=0)return;
     const point=enemySpot();
-    if(!onScreen(point))return;
-    const size=Math.min(2.6,1.15+total/110);
-    spark('hit-number',{x:point.x+(Math.random()-.5)*30,y:point.y-10},{'font-size':size+'rem'},[
-      {transform:'translate(-50%,0) scale(.5)',opacity:0},
-      {transform:'translate(-50%,-22px) scale(1.2)',opacity:1,offset:.25},
-      {transform:'translate(-50%,-58px) scale(1)',opacity:0}
-    ],{duration:900,easing:'ease-out'}).textContent='-'+total;
+    if(!point)return;
+    hitNumber(point,total,force);
+    if(!calmScreen()&&onScreen(point))blast(point,force,color);
   },110);
+}
+function hitNumber(point,total,force){
+  // On a phone the enemy may be scrolled away. Then the number waits at the top edge.
+  const seen=point.y>30&&point.y<innerHeight-30;
+  const x=seen?Math.min(innerWidth-46,point.x+point.size*.62):innerWidth/2;
+  const y=(seen?point.y-point.size*.12:44)-hitCount++%3*30;
+  const still=calmScreen();
+  spark('hit-number',{x,y},{'font-size':1.7+force*1.5+'rem'},still?[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%)'}]:[
+    {transform:'translate(-50%,-50%) scale(.3)',opacity:0},
+    {transform:'translate(-50%,-60%) scale(1.45)',opacity:1,offset:.1},
+    {transform:'translate(-50%,-60%) scale(1)',opacity:1,offset:.2},
+    {transform:'translate(-50%,-75%) scale(1)',opacity:1,offset:.78},
+    {transform:'translate(-50%,-150%) scale(.9)',opacity:0}
+  ],{duration:HIT_TIME,easing:'ease-out'}).textContent='−'+total;
+}
+function blast(point,force,color){
+  const size=point.size*(1.5+force*1.5),spin=Math.random()*360;
+  spark('hit-flash',point,{'--glow':color,'--size':size+'px'},[
+    {transform:`translate(-50%,-50%) rotate(${spin}deg) scale(.2)`,opacity:1},
+    {transform:`translate(-50%,-50%) rotate(${spin+25}deg) scale(1)`,opacity:1,offset:.35},
+    {transform:`translate(-50%,-50%) rotate(${spin+40}deg) scale(1.25)`,opacity:0}
+  ],{duration:420+force*160,easing:'ease-out'});
+  // One slash for a small hit, a cross for a big one.
+  for(let i=0;i<(force>.45?2:1);i++){
+    const tilt=(i?52:-38)+Math.random()*16-8;
+    spark('hit-slash',point,{'--glow':color,'--size':size*1.15+'px'},[
+      {transform:`translate(-50%,-50%) rotate(${tilt}deg) scaleX(0)`,opacity:1},
+      {transform:`translate(-50%,-50%) rotate(${tilt}deg) scaleX(1)`,opacity:1,offset:.35},
+      {transform:`translate(-50%,-50%) rotate(${tilt}deg) scaleX(1.1) scaleY(.2)`,opacity:0}
+    ],{duration:360,delay:60+i*90,easing:'ease-out'});
+  }
+  burst(point,color,Math.round(10+force*16),point.size*(.8+force*.8));
+  if(force>.45)setTimeout(()=>burst(enemySpot(),'#fff0c4',10,point.size*1.5),110);
+  // The whole portrait flinches, on top of what the face is doing.
+  const push=5+force*17,face=byId('e-art').parentElement;
+  face.animate([{transform:'none',filter:'none'},
+    {transform:`translate(${-push}px,${push*.25}px) rotate(${-3-force*9}deg) scale(${1-force*.1})`,filter:'brightness(2.2) saturate(.6)',offset:.14},
+    {transform:`translate(${push*.55}px,0) rotate(${2+force*4}deg)`,filter:'brightness(1.2)',offset:.42},
+    {transform:`translate(${-push*.25}px,0)`,offset:.7},{transform:'none',filter:'none'}],{duration:380+force*240,easing:'ease-out'});
+  if(force>=1&&preferences.shake)byId('enemy-card').animate([{transform:'none'},{transform:'translate(-5px,2px)'},{transform:'translate(5px,-2px)'},{transform:'translate(-2px,1px)'},{transform:'none'}],{duration:300});
 }

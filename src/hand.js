@@ -8,7 +8,7 @@ const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX
 function lastingNote(card){
   if(cardType(card)==='Instant')return '';
   const turns=cardTurns(card);
-  return turns?` Lasts ${turns} turns.`:' Lasts until used.';
+  return turns?` Lasts ${turns} turn${turns>1?'s':''}.`:'';
 }
 
 // The metal of the frame shows where a card comes from: a hero, or how rare it is.
@@ -18,15 +18,35 @@ function dressCard(tile,card){
   tile.dataset.kind=info.kind;
   tile.dataset.frame=cardFrame(info);
 }
-const cardTop=card=>`<span class="card-cost" title="Mana">${cardCost(card)}</span>
+const cardTop=(card,ready)=>`<span class="card-cost" title="Mana">${cardCost(card)}</span>${extraCorner(card,ready)}
     <span class="card-art" aria-hidden="true">${itemArt(CARDS[card.id])}</span>
     <span class="card-name">${CARDS[card.id].name}</span>`;
 
 function cardFace(card){
   const info=CARDS[card.id];
   return `${cardTop(card)}${rankStars(card)}
-    <span class="card-text"><span>${cardText(card)}${lastingNote(card)}</span></span>
-    <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}</span>`;
+    <span class="card-text" data-tip="${escapeText(`${info.name}|${cardWords(card)}`)}"><span class="${textSize(cardSymbols(card))}">${cardSymbols(card)}</span></span>
+    <span class="card-kind">${info.hero||info.only?CLASSES[info.hero||info.only].name+' · ':info.boss?'Boss · ':info.from?'Rare · ':info.craft?'Handmade · ':''}${cardType(card)}${lastSign(card)}</span>`;
+}
+// Few symbols are drawn large, long sentences smaller.
+const textSize=html=>symbolRoom(html)<34?'short':symbolRoom(html)>78?'long':'';
+const lastSign=card=>cardType(card)==='Lasting'&&cardTurns(card)?` <span class="amount"><b>${cardTurns(card)}</b>${coin('turn')}</span>`:'';
+// A card in the hand has room for two short lines. What does not fit is in the line below the hand.
+function handBrief(card){
+  const lines=cardSymbols(card).match(/<span class="line.*?(?=<span class="line|$)/gs)||[];
+  const wide=innerWidth>700?11:9;   // letters on one line
+  const rows=line=>Math.ceil(symbolRoom(line)/wide);
+  let left=2,shown='';
+  for(const line of lines){
+    if(line.startsWith('<span class="line now"'))continue;
+    if(rows(line)>left){
+      const start=shown?'':line.match(/<span class="amount">.*?<\/span>/)?.[0]||'';
+      return left&&(shown||start)?`${shown}<span class="line">${start}…</span>`:shown;
+    }
+    left-=rows(line);
+    shown+=line;
+  }
+  return shown;
 }
 
 const handHelp=()=>`Cards cost mana. You draw one every enemy turn, and for ${ownGoal()}.`;
@@ -41,7 +61,7 @@ function setHandHint(card=previewedCard){
   const grows=['attack','guard','heal'].includes(info.kind)&&combo>0?` Combo bonus: ×${Math.round(cardBoost(card)*100)/100}.`:'';
   const gold=goldForMana(card);
   const pays=gold&&!reason?` Costs ${gold} gold for the missing mana.`:'';
-  hint.textContent=`${info.name}: ${cardText(card)}${lastingNote(card)}${grows}${pays}${reason?` (${reason})`:''}`;
+  hint.textContent=`${info.name}: ${cardWords(card)}${grows}${pays}${reason?` (${reason})`:''}`;
 }
 
 function renderHand(){
@@ -78,8 +98,9 @@ function handCard(card){
   card.fresh=false;
   dressCard(tile,card);
   tile.dataset.card=card.id;
-  tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardText(card)}${lastingNote(card)} ${blocked}`);
-  tile.innerHTML=`${cardTop(card)}${rankStars(card)}<span class="card-kind">${cardType(card)}</span>`;
+  tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardWords(card)} ${blocked}`);
+  const brief=handBrief(card);
+  tile.innerHTML=`${cardTop(card,!info.can||info.can())}${rankStars(card)}${brief?`<span class="card-brief">${brief}</span>`:`<span class="card-kind">${cardType(card)}</span>`}`;
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
   let touch=false;
@@ -123,13 +144,14 @@ function showDeckScreen(mode,onDone){
   const grid=openScreen({mode:'deck',scene:upgrade?'rest':mode==='sell'?'shop':'deck',
     title:titles[mode],text:texts[mode],button:'Back'});
   afterDeck=onDone;
+  document.getElementById('ov-extra').append(symbolButton());
   const owned=card=>isKept(card)?0:1;   // cards that stay with the player stand first
   const cards=mode==='sell'?deck.filter(card=>!card.mine):[...classCards,...deck].filter(card=>!upgrade||card.rank<MAX_RANK).sort((a,b)=>owned(a)-owned(b));
   if(!cards.length)screenText(mode==='sell'?'You have no cards left to sell.':'Every card has reached its top rank.');
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)} · Now: ${cardText(card)}${comboTag(card,after)}`:keepTag(card)});
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)} <span class="was">Now: ${cardSymbols(card)}</span>${comboTag(card,after)}`:keepTag(card)});
     if(upgrade&&!holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{

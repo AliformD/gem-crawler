@@ -91,26 +91,22 @@ function addLog(msg,cls=''){
   const l=document.createElement('div');l.className='ll'+(cls?' '+cls:'');l.textContent=msg;
   box.prepend(l);while(box.children.length>120)box.lastChild.remove();
 }
-function flashPlayerHit(dmg){
+// `blocked` is what the shield took of the same hit.
+function flashPlayerHit(dmg,blocked=0){
   // Screen vignette + shake (existing)
   const v=document.getElementById('hit-vignette');v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');
   const g=document.getElementById('screen-game');
   if(preferences.shake){g.classList.remove('screen-shake');void g.offsetWidth;g.classList.add('screen-shake');setTimeout(()=>g.classList.remove('screen-shake'),500);}
   const bar=document.getElementById('p-hp-bar');bar.classList.add('hp-flash');setTimeout(()=>bar.classList.remove('hp-flash'),550);
-  // Big damage number centred on screen
-  const el=document.createElement('div');
-  el.className='big-dmg-number'+(dmg<player.maxHp*.12?' small':'');
-  el.textContent='-'+dmg+' HP';
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(),1700);
-  // Enemy lunge animation
-  const eArt=document.getElementById('e-art');
-  if(eArt){eArt.classList.remove('enemy-lunging');void eArt.offsetWidth;eArt.classList.add('enemy-lunging');setTimeout(()=>eArt.classList.remove('enemy-lunging'),500);}
+  // The number stays on the panel of an attack. Eggs, traps and the like have none.
+  if(!foeShow('landedHit',dmg,blocked)){
+    const el=document.createElement('div');
+    el.className='big-dmg-number'+(dmg<player.maxHp*.12?' small':'');
+    el.textContent='-'+dmg+' HP';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),2700);
+  }
   playSound('hit');
-}
-function flashEnemy(){
-  const e=document.getElementById('e-art');e.style.filter='drop-shadow(0 0 22px rgba(255,50,50,.95))';
-  setTimeout(()=>e.style.filter='',350);
 }
 function floatTxt(txt,color='#f5c842'){
   const el=document.createElement('div');el.className='float-txt';el.textContent=txt;el.style.color=color;

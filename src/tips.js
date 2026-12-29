@@ -9,8 +9,6 @@ const HOLD_WAIT=450;
 const tipBox=document.getElementById('tip');
 let tipTimer=null,tipTarget=null;
 
-const escapeText=text=>String(text).replace(/[&<>"]/g,sign=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[sign]);
-
 // The numbers are the real ones for this hero, with upgrades and talents.
 function gemTip(tile){
   if(!tile)return '';
@@ -79,6 +77,14 @@ document.addEventListener('pointerdown',event=>{
   if(event.pointerType==='touch')waitForTip(tipParent(event),HOLD_WAIT);
 });
 document.addEventListener('pointerup',event=>{if(event.pointerType==='touch')clearTimeout(tipTimer);});
+// Small pictures do nothing when pressed, so a tap is enough to read them.
+const READABLE='.kit-tile,.state';
+let tapped=false;
+document.addEventListener('pointerdown',event=>{tapped=event.pointerType==='touch';},true);
+document.addEventListener('click',event=>{
+  const element=tapped&&event.target.closest?.(READABLE);
+  if(element&&element.dataset.tip&&!element.closest('button,[role=button]'))showTip(element);
+});
 document.addEventListener('scroll',hideTip,true);
 document.addEventListener('focusin',event=>{
   const element=event.target.closest?.('[data-tip]');
