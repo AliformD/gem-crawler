@@ -203,7 +203,7 @@ function renderTurnTrack(damage){
     if(i&&i>=movesLeft&&(i-movesLeft)%3===0)html+='<span class="turn-gap" data-tip="Enemy turn|The enemy acts here, but does not attack yet. You draw a card."></span>';
     html+=`<i class="${i===0&&mine?'next':''}"></i>`;
   }
-  track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}${hits>1?', twice':''}. You draw a card.">${art('wins')} ${damage}${hits>1?' ×'+hits:''}</b>`;
+  track.innerHTML=html+`<b class="strike" data-tip="Attack|The enemy hits you for ${damage}${hits>1?', twice':''}. You draw a card.">${art('sign_foe')} ${damage}${hits>1?' ×'+hits:''}</b>`;
   track.classList.toggle('danger',total===1);
   track.classList.toggle('long',total>6);
   track.classList.toggle('spending',!!selected);
@@ -230,7 +230,7 @@ function updateUI(){
   const _atk=attackPart(e.attack?e.attack(e.atk):e.atk);
   const _hit=lessDamage(e.weakenTurns>0?Math.floor(_atk*0.6):_atk);
   const _prev=scarsLeft()?Math.ceil(_hit/2):_hit;
-  document.getElementById('e-intent').innerHTML=`${art('wins')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}${_hits>1?' ×'+_hits:''}</span> in <span style="color:${tc};font-weight:700">${countMoves(_moves)}</span>`;
+  document.getElementById('e-intent').innerHTML=`${art('sign_foe')} Hits for <span style="color:#ff7070;font-weight:700">${_prev}${_hits>1?' ×'+_hits:''}</span> in <span style="color:${tc};font-weight:700">${countMoves(_moves)}</span>`;
   renderTurnTrack(_prev);
   setBar('e-hp-bar','e-hp-v',e.hp,e.maxHp);
   // enemy armored shield

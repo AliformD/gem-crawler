@@ -404,7 +404,7 @@ let FOE_SHOWS;
     panel.style.left=box.left+box.width/2+'px';
     panel.style.top=middle+'px';
     panel.style.setProperty('--rise',Math.max(44,box.top+18)-middle+'px');
-    panel.innerHTML=`${foeFace(enemy)}<div><small><b></b> attacks!</small><strong>${art('wins')} ${damage}</strong><em></em></div>`;
+    panel.innerHTML=`${foeFace(enemy)}<div><small><b></b> attacks!</small><strong>${art('sign_foe')} ${damage}</strong><em></em></div>`;
     panel.querySelector('small b').textContent=enemy.name;
     document.body.append(panel);
     pose('enemy-winding');

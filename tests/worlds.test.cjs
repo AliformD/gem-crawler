@@ -11,7 +11,7 @@ function expedition(){
     return {style:{},dataset:{},children:[],setAttribute:noop,remove:noop,classList:{add:noop,remove:noop},appendChild(child){this.children.push(child);},append(...parts){this.children.push(...parts);},
       set innerHTML(html){this.html=html;this.children=[];},get innerHTML(){return this.html??'';}};
   }
-  const context=vm.createContext({...require('./no-homes.cjs'),ART:{},
+  const context=vm.createContext({...require('./no-homes.cjs'),ART:{},paintedIcon:()=>'',
     document:{body:element(),querySelector:()=>null,getElementById:id=>elements[id]??=element(),createElement:element},
     localStorage:{getItem:()=>null,setItem:noop},
     addLog:noop,allAchievements:()=>[],campBoost:{},campRow:-1,campNews:[],applyBoosts:noop,campArrive:noop,campNewRun:noop,plateShield:()=>0,camp:()=>({workers:[]}),buildingLevel:()=>0,workerRoom:()=>0,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',heroKit:()=>'',playSound:noop,updateUI:noop,buildBPList:noop,cardEffect:noop,setTimeout:noop,

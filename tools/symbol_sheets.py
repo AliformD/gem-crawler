@@ -1,10 +1,10 @@
 """Painted symbols, class icons and card pictures. They come from an image maker, like the other icons.
 
-    python tools/symbol_sheets.py prompt symbols           # the words to paste
+    python tools/symbol_sheets.py prompt signs           # the words to paste
     python tools/symbol_sheets.py list                     # every sheet and what is on it
-    python tools/symbol_sheets.py cut symbols sheet.png    # writes styles/village/icons-symbols.webp
+    python tools/symbol_sheets.py cut signs sheet.png    # writes styles/village/icons-signs.webp
 
-Attach a finished sheet of icons (the look to match). The `symbols` sheet also gets a picture of the
+Attach a finished sheet of icons (the look to match). The `signs` sheet also gets a picture of the
 signs the game uses now, so that every sign stays the same. Each sheet is 6 by 4, in the order below.
 After cutting, add the sheet and its ids to ICON_SHEETS in src/art.js.
 Needs pillow, numpy and opencv.
@@ -14,20 +14,20 @@ import sys
 import village_new_sheets as sheets
 from ui_sheets import LOOK
 
-# The first twelve are the coins of SYMBOLS in src/card-symbols.js. Then the heroes and the map.
+# The first twelve are the coins of SYMBOLS in src/card-symbols.js, with sign_ in front. Then the heroes and the map.
 SYMBOLS = {
-    'damage': 'COIN, bright red: one short sword, pointing to the upper right',
-    'health': 'COIN, fresh green: one heart',
-    'shield': 'COIN, steel grey blue: one plain shield',
-    'mana': 'COIN, strong blue: one drop of water',
-    'gold': 'COIN, all shining gold: a small diamond shape in the middle',
-    'xp': 'COIN, violet: one open book',
-    'card': 'COIN, dark indigo with a bright gold rim: one playing card with an arrow pointing up on it',
-    'combo': 'COIN, hot orange: two arrow tips stacked on top of each other, both pointing up',
-    'turn': 'COIN, brown bronze: one hourglass',
-    'move': 'COIN, teal: one arrow with a tip at both ends, left and right',
-    'foe': 'COIN, very dark blood red: three long claw scratches',
-    'poison': 'COIN, sickly yellow green: one skull',
+    'sign_damage': 'COIN, bright red: one short sword, pointing to the upper right',
+    'sign_health': 'COIN, fresh green: one heart',
+    'sign_shield': 'COIN, steel grey blue: one plain shield',
+    'sign_mana': 'COIN, strong blue: one drop of water',
+    'sign_gold': 'COIN, all shining gold: a small diamond shape in the middle',
+    'sign_xp': 'COIN, violet: one open book',
+    'sign_card': 'COIN, dark indigo with a bright gold rim: one playing card with an arrow pointing up on it',
+    'sign_combo': 'COIN, hot orange: two arrow tips stacked on top of each other, both pointing up',
+    'sign_turn': 'COIN, brown bronze: one hourglass',
+    'sign_move': 'COIN, teal: one arrow with a tip at both ends, left and right',
+    'sign_foe': 'COIN, very dark blood red: three long claw scratches',
+    'sign_poison': 'COIN, sickly yellow green: one skull',
     'warlord': 'CLASS SIGN of the Warlord, main color red: a scarred iron war helmet with a dark slit for the eyes and a red crest',
     'sentinel': 'CLASS SIGN of the Sentinel, main color green: a huge tower shield of mossy stone and iron with an emerald in its middle',
     'arcanist': 'CLASS SIGN of the Arcanist, main color purple: a pointed wizard hat with a bent tip and one glowing violet eye on its band',
@@ -97,9 +97,9 @@ HEROES = {
     'mana_weave': 'a round spider web made of glowing blue threads',
     'frost_ward': 'a shield cut from clear blue ice',
     'time_slip': 'a silver hourglass with violet sand that flows upward',
-    'nepotism': 'two golden signet rings linked together',
+    'buyout': 'two golden signet rings linked together',
     'bribe': 'an open hand with a folded purse and gold coins, seen from the front',
-    'appraise': 'a brass magnifying glass over a yellow gem',
+    'corner_market': 'a brass magnifying glass over a yellow gem',
     'greedy_business': 'a green glass bottle with a price tag on a string',
     'wild_touch': 'a pointing finger with a swirl of orange and blue magic at its tip',
     'shuffle_up': 'three gems, red, blue and green, that chase each other in a circle',
@@ -242,7 +242,7 @@ DECK_5 = {
 }
 
 PICTURES = {
-    'symbols': ('Coins, classes and map', '24 small signs', SYMBOLS, SYMBOL_RULES),
+    'signs': ('Coins, classes and map', '24 small signs', SYMBOLS, SYMBOL_RULES),
     'ui': ('Powers, skills and small signs', '24 icons for buttons and skills', UI, sheets.ICON_RULES),
     'cards-hero': ('Hero cards', '24 pictures for playing cards', HEROES, sheets.ICON_RULES),
     'cards-1': ('Deck cards 1', '24 pictures for playing cards', DECK_1, sheets.ICON_RULES),
@@ -257,11 +257,136 @@ sheets.LIKE_ICONS = (*sheets.LIKE_ICONS, *PICTURES)
 
 def prompt(name):
     words = sheets.icon_prompt(name)
-    if name == 'symbols':
+    if name == 'signs':
         assert sheets.FINISHED in words
         words = words.replace(sheets.FINISHED, SYMBOL_PICTURES).replace('no circles around the icons', 'no circles around the signs in cells 13 to 24')
         words = words.replace('like in the attached picture', 'like behind the painted icons')
     return words
+
+
+# Icons made of light: the darker the paint, the more see-through. Where something solid stands in the
+# light, its outline follows, as points on the painted cell of 256 by 256.
+ALL = None
+LIGHT = {
+    'energy': ALL, 'elite': ALL, 'mystery': ALL, 'arcane_bolt': ALL, 'mana_weave': ALL, 'time_slip': ALL,
+    'shuffle_up': ALL, 'devote': ALL, 'radiance': ALL, 'fireball': ALL, 'focus': ALL, 'coin_toss': ALL, 'finisher': ALL,
+    'wild_seed': ALL, 'white_flurry': ALL, 'chain_reaction': ALL, 'light_fuse': ALL, 'stir': ALL, 'undertow': ALL,
+    'golden_touch': ALL, 'violet_flame': ALL, 'drawn_bow': ALL, 'deep_breath': ALL, 'sleepless': ALL, 'falling_star': ALL,
+    'fae_dust': ALL, 'siren_song': ALL, 'frost_breath': ALL, 'snowball': ALL, 'twin_stars': ALL, 'phoenix_plume': ALL,
+    'rest': [('line', 10, 142, 105, 112, 150, 112, 250, 142, 250, 205, 10, 205)],
+    'detonate': [('round', 50, 75, 222, 246), ('box', 108, 72, 172, 120)],
+    'sk_smithing': [('box', 0, 78, 256, 256)],
+    'heavy_strike': [('box', 0, 168, 220, 256)],
+    'war_cry': [('box', 0, 0, 180, 256)],
+    'shield_bash': [('round', 46, 42, 208, 242)],
+    'wild_touch': [('box', 0, 112, 185, 256)],
+    'smite': [('line', 25, 5, 135, 5, 150, 70, 250, 170, 225, 195, 110, 100, 25, 125)],
+    'small_bomb': [('round', 32, 60, 188, 232), ('box', 88, 55, 160, 100)],
+    'lightning': [('box', 0, 0, 256, 118)],
+    'quick_draw': [('box', 20, 126, 256, 256)],
+    'hex': [('round', 70, 106, 203, 242), ('box', 92, 50, 172, 122)],
+    'blue_insight': [('box', 60, 0, 194, 256)],
+    'golden_deal': [('line', 0, 38, 60, 38, 130, 85, 195, 45, 256, 42, 256, 165, 160, 192, 70, 175, 0, 165)],
+    'deep_gulp': [('line', 150, 20, 256, 20, 256, 256, 20, 256, 20, 152, 95, 152, 108, 90)],
+    'siege_shot': [('round', 148, 72, 242, 164), ('box', 0, 0, 62, 256), ('box', 60, 0, 132, 76), ('box', 55, 160, 140, 240)],
+    'crescendo': [('line', 0, 90, 140, 10, 245, 10, 245, 60, 155, 105, 155, 240, 0, 240)],
+    'shield_throw': [('round', 100, 10, 248, 214)],
+    'fester': [('line', 10, 10, 192, 10, 192, 85, 125, 110, 125, 175, 160, 215, 10, 215)],
+    'dragon_breath': [('line', 0, 0, 165, 0, 165, 85, 110, 95, 110, 125, 130, 160, 110, 215, 0, 215)],
+    'kings_wrath': [('box', 0, 122, 256, 256)],
+    'open_chest': [('line', 25, 10, 222, 10, 180, 90, 250, 125, 250, 240, 25, 240)],
+    'forge_hammer': [('line', 115, 5, 240, 55, 232, 132, 190, 128, 95, 58), ('line', 95, 55, 168, 85, 92, 226, 32, 215)],
+    'soul_bread': [('round', 8, 74, 234, 222)],
+    'genie_favor': [('box', 0, 85, 215, 256)],
+    'burn': [('line', 0, 100, 60, 78, 125, 105, 195, 78, 256, 100, 256, 256, 0, 256)],
+    'pray': [('box', 0, 40, 256, 256)],
+    'witch_brew': [('box', 0, 84, 256, 256)],
+}
+# You really look through the gaps of these. Every other gap is dark paint.
+OPEN = ('lock', 'trophy', 'sk_fishing', 'sk_hunting', 'sk_leather', 'buyout', 'big_haul', 'basic', 'magnet_pull', 'daggers',
+        'spring_bloom', 'eel_shock', 'first_snow', 'purify')
+# Big dark paint, so big gaps are closed too.
+DARK = ('hound_bite', 'old_tricks', 'colossus_fist', 'witch_brew', 'small_bomb', 'blubber', 'sk_fighting', 'blood_ink', 'wolf_pack',
+        'siege_shot', 'deep_gulp', 'blood_scent', 'crushing_jaws', 'ink_cloud', 'battle_trance', 'rampage', 'detonate')
+
+
+def whole_things(cut):
+    """For every cell, the things that stand mostly in it, also where they reach into the next one."""
+    import cv2
+    import numpy as np
+    solid = cv2.dilate((cut[..., 3] > 60).astype(np.uint8), np.ones((3, 3), np.uint8))
+    _, spots, stats, _ = cv2.connectedComponentsWithStats(solid)
+    high, wide = spots.shape
+    cell = (np.arange(high)[:, None] // (high // 4) * 6 + np.arange(wide)[None] // (wide // 6))
+    count = np.zeros((len(stats), 24), int)
+    np.add.at(count, (spots, cell), 1)
+    owner = count.argmax(1)[spots]
+    # Sparks and drops belong to the big thing next to them.
+    big = (stats[:, cv2.CC_STAT_AREA] > 1500)[spots] & (spots > 0)
+    _, near = cv2.distanceTransformWithLabels((~big).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    names = np.zeros(near.max() + 1, int)
+    names[near[big]] = owner[big]
+    return np.where(spots > 0, np.where(big, owner, names[near]), -1), cell
+
+
+def close(cut, sheet, wide):
+    """Fills the gaps in dark paint with the paint that was there."""
+    import cv2
+    import numpy as np
+    solid = np.pad((cut[..., 3] > 60).astype(np.uint8), wide)
+    solid = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (wide, wide)))
+    _, spots = cv2.connectedComponents(1 - solid, connectivity=4)
+    hole = (spots != spots[0, 0])[wide:-wide, wide:-wide] & (cut[..., 3] < 250)
+    full = cut.copy()
+    full[hole] = np.dstack([sheet, np.full(cut.shape[:2], 255, np.uint8)])[hole]
+    return full
+
+
+def cut(name, file):
+    """Every sign and picture fills its place. All coins are equally big."""
+    import cv2
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from village_sheets import without_background
+    sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
+    solid, soft, light = without_background(sheet), np.asarray(sheets.see_through(sheet)), np.asarray(sheets.as_light(sheet))
+    owner, cell = whole_things(solid)
+    picture = Image.new('RGBA', (sheets.ICON * 6, sheets.ICON * 4))
+    for number, face in enumerate(PICTURES[name][2]):
+        x, y = number % 6 * 256 - 32, number // 6 * 256 - 32
+
+        def part(whole, empty=0):
+            edge = np.pad(whole, ((32, 32), (32, 32)) + ((0, 0),) * (whole.ndim - 2), constant_values=empty)
+            return edge[y + 32:y + 352, x + 32:x + 352].copy()
+        mine = part(owner, -1) == number
+        others = (part(owner, -1) >= 0) & ~mine
+        paint = part(soft if face in ('eel_shock', 'purify') else solid)
+        paint[~mine] = 0
+        if face not in OPEN:
+            paint = close(paint, part(np.asarray(sheet)), 25 if face in DARK else 11)
+        if face in LIGHT:
+            glow = part(light)
+            glow[others | (part(cell, -1) != number) & ~mine] = 0
+            stands = Image.new('L', (320, 320))
+            draw = ImageDraw.Draw(stands)
+            for shape, *at in LIGHT[face] or ():
+                at = [n + 32 for n in at]
+                {'round': draw.ellipse, 'box': draw.rectangle, 'line': draw.polygon}[shape](at, fill=255)
+            stands = cv2.GaussianBlur(np.asarray(stands).astype(np.float32) / 255, (0, 0), 2)[..., None]
+            stands = np.where(paint[..., 3:] > glow[..., 3:], stands, 0)
+            paint = (glow * (1 - stands) + paint * stands).astype(np.uint8)
+        if face.startswith('sign_'):   # a perfect circle, all of them alike
+            top, left = (np.flatnonzero((paint[..., 3] > 60).sum(axis) > 12) for axis in (1, 0))
+            ring = Image.new('L', (1280, 1280))
+            ImageDraw.Draw(ring).ellipse([n * 4 + side for n, side in zip((left[0], top[0], left[-1], top[-1]), (4, 4, 0, 0))], fill=255)
+            paint = np.dstack([part(np.asarray(sheet)), np.asarray(ring.resize((320, 320), Image.LANCZOS))])
+        icon = Image.fromarray(paint)
+        icon = icon.crop(icon.getchannel('A').point(lambda a: 255 * (a > 60)).getbbox())
+        grow = sheets.ICON * .97 / max(icon.size)
+        icon = icon.convert('RGBa').resize((round(icon.width * grow), round(icon.height * grow)), Image.LANCZOS).convert('RGBA')
+        place = [(sheets.ICON - side) // 2 for side in icon.size]
+        picture.alpha_composite(icon, (number % 6 * sheets.ICON + place[0], number // 6 * sheets.ICON + place[1]))
+    picture.save(sheets.ART / f'icons-{name}.webp', quality=88, method=6)
 
 
 def main():
@@ -272,7 +397,7 @@ def main():
     elif task == 'prompt' and len(rest) == 1 and rest[0] in PICTURES:
         print(prompt(rest[0]))
     elif task == 'cut' and len(rest) == 2 and rest[0] in PICTURES:
-        sheets.cut_icons(*rest)
+        cut(*rest)
     else:
         sys.exit(__doc__)
 

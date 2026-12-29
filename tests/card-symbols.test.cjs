@@ -42,3 +42,10 @@ test('the top right corner shows what a card takes besides mana',()=>{
   assert.match(run("extraCorner(newCard('chain_reaction'))"),/data-sym="combo".*<b>3<\/b>/);
   assert.equal(run("extraCorner(newCard('fireball'))"),'');
 });
+
+test('every card, hero, map stop and coin has its own painted picture',()=>{
+  const run=game();
+  const missing=run(`JSON.stringify([...Object.keys(CARDS),...Object.keys(CLASSES),...Object.keys(NODE_LOOKS),...Object.keys(SYMBOLS).map(id=>'sign_'+id)]
+    .filter(id=>!Object.values(ICON_SHEETS).some(ids=>ids.includes(id))))`);
+  assert.equal(missing,'[]');
+});
