@@ -130,13 +130,12 @@ function showPurgePicker(el){
     renderBoard();
     updateBPUI();
   };
-  openPicker(el,0,Math.floor(COLS/2),'Color Purge',[remove,keep]);
-  el.querySelector('.color-picker').classList.add('purge-picker');
+  openPicker(el,0,Math.floor(COLS/2),'Color Purge',[remove,keep],0,0,'purge-picker');
 }
 // A row of buttons beside one tile, clear of the rows `from` to `to`.
-function openPicker(el,r,c,label,buttons,from=r,to=r){
+function openPicker(el,r,c,label,buttons,from=r,to=r,look=''){
   const picker=document.createElement('div');
-  picker.className='color-picker';
+  picker.className=`color-picker ${look}`;
   picker.setAttribute('role','group');
   picker.setAttribute('aria-label',label);
   picker.append(...buttons);
