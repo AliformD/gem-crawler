@@ -34,10 +34,11 @@ const lastSign=card=>cardType(card)==='Lasting'&&cardTurns(card)?` <span class="
 // A card in the hand has room for two short lines. What does not fit is in the line below the hand.
 function handBrief(card){
   const lines=cardSymbols(card).match(/<span class="line.*?(?=<span class="line|$)/gs)||[];
-  const wide=innerWidth>700?11:9;   // letters on one line
+  const wide=document.getElementById('hand').clientWidth>400?11:9;   // letters on one line
   const rows=line=>Math.ceil(symbolRoom(line)/wide);
   let left=2,shown='';
-  for(const line of lines){
+  for(const full of lines){
+    const line=full.replace('up to ','');   // the words under the hand still say it
     if(line.startsWith('<span class="line now"'))continue;
     if(rows(line)>left){
       const start=shown?'':line.match(/<span class="amount">.*?<\/span>/)?.[0]||'';
@@ -101,6 +102,7 @@ function handCard(card){
   tile.setAttribute('aria-label',`${info.name}, rank ${card.rank}, ${cardCost(card)} mana. ${cardWords(card)} ${blocked}`);
   const brief=handBrief(card);
   tile.innerHTML=`${cardTop(card,!info.can||info.can())}${rankStars(card)}${brief?`<span class="card-brief">${brief}</span>`:`<span class="card-kind">${cardType(card)}</span>`}`;
+  if(lastSign(card))tile.querySelector('.card-art').insertAdjacentHTML('beforeend',`<span class="card-turns">${lastSign(card)}</span>`);
   tile.onmouseenter=tile.onfocus=()=>setHandHint(card);
   tile.onmouseleave=()=>setHandHint();
   let touch=false;

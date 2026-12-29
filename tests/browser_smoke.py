@@ -1,6 +1,6 @@
 """Run with Python Playwright and Chromium against the README server."""
 from shutil import which
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE = "http://127.0.0.1:8765/"
 SEED = """let seed = 4321;
@@ -65,6 +65,11 @@ def smoke(browser, width, height, mobile):
         travelToNode = id => { travels++; travel(id); };
     }""")
     activate('.map-node.open')
+    if mobile:
+        # A tap only shows what waits there.
+        assert page.evaluate("travels === 0")
+        expect(page.locator('#map-look')).to_contain_text('health')
+        activate('#map-go')
     assert page.evaluate("travels === 1 && player.mp === player.maxMp && !selected")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("#board .gem").count() == 144

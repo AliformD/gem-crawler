@@ -8,6 +8,8 @@ const gemLine=(letter,text)=>`<li>${gemPic(letter)}<span>${text}</span></li>`;
 const pressWord=()=>matchMedia('(pointer:coarse)').matches?'Tap':'Click';
 const cardNamed=name=>()=>[...document.querySelectorAll('#hand .hand-card,#ov-grid .game-card')].find(card=>card.querySelector('.card-name')?.textContent===name);
 const mapButtons=type=>()=>[...document.querySelectorAll('.map-node.'+type)];
+// On a touch screen the tap opens a panel first, and then its button is the one to press.
+const mapStop=type=>()=>document.getElementById('map-look').hidden?mapButtons(type+'.open')():[document.getElementById('map-go')];
 const hasBinder=()=>!!document.getElementById('open-binder');
 
 let foeBefore=0,heroBefore=0;   // health when the step began
@@ -96,7 +98,7 @@ const LESSONS=[
       {say:()=>matchMedia('(pointer:coarse)').matches?'Tap <b>Heavy Strike</b> once to read it, and again to play it.':'Click <b>Heavy Strike</b> to play it.',
         press:cardNamed('Heavy Strike'),done:()=>!hand.some(card=>card.id==='heavy_strike'),before:noteHealth},
       {say:()=>`${foeBefore-enemy.hp} damage. A combo makes most cards stronger too.`,show:'#enemy-card'},
-      {say:'<b>Instant</b> cards work once. <b>Lasting</b> cards stay for a while.',show:'#hand .card-kind'},
+      {say:'The symbols say what a card does. '+coin('damage')+' is damage, '+coin('turn')+' is how many turns it lasts. The words are below your hand.',show:'#hand .hand-card'},
       {say:'Played cards go to the Used pile. When the deck runs out, they are shuffled into a new deck.',show:'.pile'},
       {say:'You draw a card every enemy turn. You also draw one when a move clears 4 gems of your hero\'s color.',show:'#hand'},
       {say:'Matching gems charges your <b>board powers</b>. Bloodrage is ready. Use it.',press:'#bp-rage',done:()=>frenzyReady,
@@ -119,11 +121,11 @@ const LESSONS=[
       {say:'Red circles are <b>enemies</b>. Point at one, or tap it, to see what it can do.',show:'.map-node.basic.open'},
       {say:'Purple circles are <b>strong enemies</b>. They are harder to beat, but you win a card.',show:mapButtons('elite')},
       {say:'A <b>mystery</b> can be good or bad. You choose what to risk.',show:mapButtons('mystery')},
-      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:'.map-node.shop.open,#map-go',done:()=>overlayMode==='shop'},
+      {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:mapStop('shop'),done:()=>overlayMode==='shop'},
       {say:'New cards join your deck for this run. Buy <b>Fireball</b>.',press:cardNamed('Fireball'),done:()=>deck.length>0},
       {say:'<b>Arcane Ink</b> upgrades cards. Buy it too.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>0},
       {say:'Now leave the shop.',press:'#ov-btn'},
-      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:'.map-node.rest.open,#map-go',done:()=>overlayMode==='stop'},
+      {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:mapStop('rest'),done:()=>overlayMode==='stop'},
       {say:'You can do one thing here. <b>Rest</b> heals you, <b>Train</b> gives XP, and with ink you can upgrade a card.',show:'#ov-grid .reward-card'},
       {say:'You have ink, so upgrade a card.',press:()=>[...document.querySelectorAll('#ov-grid .reward-card')].find(card=>card.querySelector('.rn')?.textContent==='Upgrade a card')},
       {say:()=>hasBinder()?'Upgrades to your hero\'s own cards, and to cards you brought from your village, last <b>forever</b>. Cards you find on a run lose theirs when the run ends.'

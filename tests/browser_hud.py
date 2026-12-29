@@ -48,6 +48,8 @@ def check(browser, width, mobile, offline):
     page.evaluate("unlockHero('sentinel');updateClassCards()")
     press('.cc[data-c=G]')
     press('.map-node.open')
+    if mobile:
+        press('#map-go')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("document.querySelector('#e-art').classList.contains('illustrated')")
     assert page.locator('[role=meter]').count() >= 4
@@ -59,7 +61,7 @@ def check(browser, width, mobile, offline):
     assert page.evaluate('volumes.master === .41')
     page.evaluate('bpCharges.smash=4;updateBPUI()')
     press('#bp-smash')
-    count = page.locator('.gem[data-t=S]').count()
+    count = page.locator('#board .gem[data-t=S]').count()
     assert count > 0 and page.locator('.smash-target').count() == count
     press('#bp-smash')
     assert page.evaluate("baState.mode===null && bpCharges.smash===4")

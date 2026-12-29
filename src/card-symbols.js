@@ -62,8 +62,8 @@ const SYMBOL_RULES=[
   [`([Tt]urn|Convert) (up to )?${N} (?:random )?(?:gems?|of them) (?:into )?${COLOR}(?: gems?)?`,(_,verb,upTo,count,color)=>`${upTo||''}${count}{any} {to} {${GEM_WORDS[color.toLowerCase()]}}`],
   [`Turn ${N} random gems into bombs`,'$1{any} {to} {K}'],
   [`Break (up to )?${N} stones?`,'Break $1$2{S}'],
-  [`${N}% (?:more|of) new gems are bombs(, on top of the usual ones)?`,'+$1% {K} falling in'],
-  [`${N}% (?:more|of) new gems are ${COLOR}(, on top of the usual ones)?`,(_,share,color)=>`+${share}% {${GEM_WORDS[color]}} falling in`],
+  [`${N}% (?:more|of) new gems are bombs(, on top of the usual ones)?`,'+$1% new {K}'],
+  [`${N}% (?:more|of) new gems are ${COLOR}(, on top of the usual ones)?`,(_,share,color)=>`+${share}% new {${GEM_WORDS[color]}}`],
   // Matches of one color
   [`[Yy]our next ${COLOR} match`,(_,color)=>`{next ${GEM_WORDS[color]}}`],
   [`[Nn]ext ${COLOR} match`,(_,color)=>`{next ${GEM_WORDS[color]}}`],
@@ -130,11 +130,17 @@ function symbols(words){
     const drawn=signs.replace(/\{([^}]+)\}/g,(_,name)=>drawSign(name));
     return count||stop?`${!count&&all[0]===' '?' ':''}<span class="amount">${count?`<b>${count}</b>`:''}${drawn}${stop}</span>`:all.replace(signs,drawn);
   });
-  return text.split(/(?<=\.)\s+(?=[^a-z])/).map(line=>line.replace(/\.$/,'')).filter(Boolean)
-    .map(line=>`<span class="line${line.startsWith('Now: ')?' now':''}">${draw(line)}</span>`).join('');
+  const lines=text.split(/(?<=\.)\s+(?=[^a-z(])/).map(line=>line.replace(/\.$/,'')).filter(Boolean).map(line=>({now:line.startsWith('Now: '),html:draw(line)}));
+  // With three lines or more, two short ones share a line.
+  for(let i=1;lines.length>2&&i<lines.length;i++){
+    if(lines[i].now||symbolRoom(lines[i-1].html)>7||symbolRoom(lines[i].html)>7)continue;
+    lines[i-1].html+=' &nbsp;'+lines[i].html;
+    lines.splice(i--,1);
+  }
+  return lines.map(({now,html})=>`<span class="line${now?' now':''}">${html}</span>`).join('');
 }
 // How much room a line of symbols takes, in letters.
-const symbolRoom=html=>html.replace(/<i class="turns-into.*?<\/i>/g,'>').replace(/<i .*?<\/i>/g,'oo').replace(/<.*?>/g,'').length;
+const symbolRoom=html=>html.replace(/<i class="turns-into.*?<\/i>/g,'>').replace(/<i .*?<\/i>/g,'oo').replace(/<.*?>/g,'').replace('&nbsp;',' ').length;
 
 // ── WHAT A CARD TAKES BESIDES MANA ───────────────────
 const cardField=(field,card)=>typeof field==='function'?field(cardValue(card),card):field;

@@ -73,6 +73,8 @@ const look=()=>{
         await page.keyboard.press('Enter');
       }else if(keys&&!step.press)await page.keyboard.press('Enter');
       else for(const spot of step.spots){await go(spot);await page.waitForTimeout(40);}
+      // On a phone a stop on the map opens a panel first, with a button to go there.
+      if(phone&&await page.isVisible('#map-go'))await page.tap('#map-go');
       if(phone&&/Heavy Strike once/.test(step.text)){await page.waitForTimeout(100);await go((await page.evaluate(look)).spots[0]);}
     }
     const total=await page.evaluate(()=>LESSONS.reduce((sum,{steps})=>sum+steps.filter(step=>!step.when||step.when()).length,0));
@@ -86,7 +88,9 @@ const look=()=>{
     // Leaving in the middle of a cascade, then playing the real run.
     await page.evaluate(()=>{startTutorial(1);});
     await page.click('#coach .next');
-    for(const {at} of (await page.evaluate(look)).spots)await go({at});
+    let {spots}=await page.evaluate(look);
+    for(let i=0;!spots&&i<60;i++){await page.waitForTimeout(50);({spots}=await page.evaluate(look));}   // the box is still moving
+    for(const spot of spots)await go(spot);
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.click('#ask-yes');
