@@ -12,6 +12,7 @@
 //   badge  a very short number for the small version
 //   tip    what it does, for hovering or holding
 //   tone   'good' or 'bad' for the player, 'calm' while it is not working yet
+//   heat   how close it is, 0 to 3, for an effect that burns
 //   loud   always shows its words, even when there are many effects
 const turnsText=turns=>turns===1?'1 turn':`${turns} turns`;
 
@@ -20,9 +21,10 @@ function heroHabit(){
   if(classKey==='warlord'){
     const need=skillsTaken.has('w_frenzy2')?3:4,missing=need-frenzyCount%need;
     const ready=frenzyReady||missing===1;
-    return {id:'frenzy',art:'frenzy',name:'Frenzy',badge:ready?'×3':missing,tone:ready?'good':'calm',loud:ready,
-      left:ready?'Next red match: ×3':`${missing} more red matches`,
-      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} triple damage.`};
+    const hits='×'+frenzyPower();
+    return {id:'frenzy',art:'frenzy',name:'Frenzy',heat:ready?3:Math.round(3*(need-missing)/(need-1)),badge:ready?hits:missing,tone:ready?'good':'calm',loud:ready,
+      left:ready?`Next red match: ${hits}`:`${missing} more red matches`,
+      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} ${frenzyPower()} times damage.`};
   }
   if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleReady?'×3':3-manaFullTurns,
     tone:tripleReady?'good':'calm',loud:tripleReady,
@@ -62,7 +64,7 @@ function heroStates(){
     tip:'Blue gems give you no mana.'});
   for(const item of activeElixirs())
     list.push({id:item.id,item:item.id,art:item.art||item.id,icon:item.icon,name:item.name,badge:item.color==='N'?'3':'×2',left:'next match',tone:'good',tip:item.desc()});
-  if(spellChainBonus)list.push({id:'chain',art:'triple',name:'Spell Chain',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
+  if(spellChainBonus)list.push({id:'chain',art:'triple',name:'Grimoire',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
   if(consumableBonuses.goldBoost)list.push({id:'greed',art:'gold',name:'Greed',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more gold.'});
   if(consumableBonuses.xpBoost)list.push({id:'tome',art:'xp',name:'Knowledge',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more XP.'});
   for(const id in lasting)if(!ON_FOE.includes(id))list.push(cardState(id));
@@ -138,6 +140,10 @@ function drawStates(tray,list){
     tile.setAttribute('aria-label',tile.dataset.tip.replace('|','. '));
     const [face,badge,words]=tile.children;
     face.innerHTML=painted(state.art,state.icon);
+    if(state.heat!==undefined){
+      tile.dataset.heat=state.heat;
+      feedFrenzyFire(tile,state.heat);
+    }
     badge.textContent=state.badge??'';
     words.firstChild.textContent=state.name;
     words.lastChild.textContent=state.left||'';

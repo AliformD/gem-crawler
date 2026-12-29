@@ -2,6 +2,24 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.29] - 2026-12-29
+
+### Added
+
+- The Warlord now picks between damage, healing and utility at every talent level.
+- Ten new Warlord talents. Red gems can now bring gold, XP, mana, health or cards.
+- Every hero learns a second board power at level 9 and still picks a talent there.
+- Frenzy catches fire. The flames grow with every red match until the next one sets it off.
+
+### Changed
+
+- The level 9 talents of every hero are now one for damage, one for healing and one for utility.
+- Cleave makes Frenzy hit four times as hard. Berserker starts at half health.
+
+### Removed
+
+- The Warlord no longer gets 4 extra shards for every win.
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

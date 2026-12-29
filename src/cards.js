@@ -537,13 +537,11 @@ function applyCastTalents(cost){
   if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
   if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
   if(skillsTaken.has('t_halo'))talentHeal(8);
-  if(skillsTaken.has('t_judgment')&&enemy.weakenTurns>0)dealEnemyDmg(8);
+  if(skillsTaken.has('w_rations'))talentHeal(TALENT.rations);
   if(skillsTaken.has('a_grimoire')){
-    player.xp+=3;
-    recordClassXP(3);
-    checkLevelUp();
+    talentXp(3);
+    spellChainBonus=true;
   }
-  if(skillsTaken.has('a_chain'))spellChainBonus=true;
 }
 
 // Playing a second copy adds to the first one's strength and starts its time again.

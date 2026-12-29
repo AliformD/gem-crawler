@@ -130,7 +130,7 @@ const DEV_ACTIONS=[
   ['👷 New worker',()=>{hire(camp(),newWorker(1));}],
   ['⏩ Village time',()=>{campNews=campStep();}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
-  ['✨ Learn hero gems',()=>{skillsTaken.add('hero_gems');applySkill('hero_gems');buildBPList();}],
+  ['✨ Learn hero gems',()=>{learnHeroPower();}],
   ['💪 Random relic',()=>{
     const relic=pickOne(allRelics().filter(item=>!relics.some(owned=>owned.id===item.id)));
     if(relic)equipRelic(relic);

@@ -14,7 +14,16 @@ function checkLevelUp(){
     floatTxt(`Level ${player.level}!`,'#b06ef3');
     const tier=TALENT_LEVELS.indexOf(player.level);
     if(tier>=0)pendingSkillTiers.push(tier);
+    if(player.level===POWER_LEVEL)learnHeroPower();
   }
+}
+
+function learnHeroPower(){
+  const {power}=HERO_GEMS[classKey];
+  if(bpUnlocked.has(power))return;
+  bpUnlocked.add(power);
+  addLog(`${BP_DATA[power].icon} New board power: ${BP_DATA[power].name}!`,'xp');
+  buildBPList();
 }
 
 function learnedTalents(){
@@ -48,12 +57,20 @@ function showNextSkillTier(){
     path.appendChild(step);
   });
   grid.appendChild(path);
+  if(TALENT_LEVELS[tier]===POWER_LEVEL){
+    const power=BP_DATA[HERO_GEMS[classKey].power];
+    const note=document.createElement('div');
+    note.className='new-power';
+    note.innerHTML=`<span class="sk-icon">${itemArt(power)}</span><p><small>New board power</small><strong>${power.name}</strong>${power.desc}.</p>`;
+    grid.appendChild(note);
+  }
   const row=document.createElement('div');
   row.className='skill-row';
   for(const sk of tree[tier]){
     const card=document.createElement('button');
     card.className='skill-card';
-    card.innerHTML=`<span class="sk-icon">${itemArt(sk)}</span><span class="sk-name">${sk.name}</span><span class="sk-desc">${sk.desc}</span>`;
+    if(sk.kind)card.dataset.kind=sk.kind;
+    card.innerHTML=`<span class="sk-icon">${itemArt(sk)}</span>${sk.kind?`<span class="sk-kind">${TALENT_KINDS[sk.kind]}</span>`:''}<span class="sk-name">${sk.name}</span><span class="sk-desc">${sk.desc}</span>`;
     card.onclick=()=>pickSkill(sk,tier);
     row.appendChild(card);
   }
@@ -82,7 +99,6 @@ function pickSkill(sk,tier){
 }
 
 function applySkill(id){
-  if(id==='hero_gems')bpUnlocked.add(HERO_GEMS[classKey].power);
   if(id==='t_mpbig')player.maxMp+=20;
   if(id==='a_mpbonus')player.maxMp+=15;
   if(id==='s_shieldmax')maxShield+=40;

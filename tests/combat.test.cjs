@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {combat}=require('./combat-fixture.cjs');
 
-test('Spell Chain triggers once after a paid cast, even on a non-blue match', async () => {
-  const {run} = combat("classKey='arcanist'; skillsTaken.add('a_chain')");
+test('Grimoire gives mana once after a paid cast, even on a non-blue match', async () => {
+  const {run} = combat("classKey='arcanist'; skillsTaken.add('a_grimoire')");
   await run("cast('hex')");
   assert.equal(run("match('R'); player.mp"), 11);
   assert.equal(run("match('R'); player.mp"), 11);
@@ -71,15 +71,6 @@ test('Sentinel Thorn Armor and the relic each reflect on unblocked damage', asyn
   assert.equal(run('enemy.hp'),82);
   await run('pShield=10; enemyTurn()');
   assert.equal(run('enemy.hp'),77); // only the shield reflects
-});
-
-test('Mana Barrier counts actual mana banked and carries the remainder across matches',()=>{
-  const {run}=combat("classKey='templar'; classData={}; skillsTaken.add('t_barrier'); player.mp=0; player.maxMp=30");
-  assert.equal(run("match('B'); match('B'); pShield"),1);
-  assert.equal(run("manaDrainTurns=1; match('B'); manaDrainTurns=0; match('B'); pShield"),1);
-  assert.equal(run("match('B'); match('B'); pShield"),2);
-  assert.equal(run('player.barrierMana'),0);
-  assert.equal(run('player.mp=0; maxShield=3; applyBlueGems({B:10}); pShield'),3);
 });
 
 test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{

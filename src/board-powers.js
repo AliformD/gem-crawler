@@ -46,7 +46,7 @@ function activateBP(id){
     powerUsed();
     bpCharges.rage=0;frenzyReady=true;
     cardEffect('rage',{});playSound('attack');
-    addLog('😤 Bloodrage activated! Next ⚔️ match deals ×3!','shape');
+    addLog('😤 Bloodrage activated! Your next ⚔️ match sets off Frenzy.','shape');
     floatTxt('BLOODRAGE!','#e84545');
     updateBPUI();return;
   }
@@ -64,6 +64,7 @@ function activateBP(id){
       const cells=[];
       for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(baseGem(board[r][c])===col){cells.push([r,c]);board[r][c]=null;}
       cardEffect('smash',{cells,color:col});
+      if(skillsTaken.has('m_purge2'))dealEnemyDmg(cells.length*TALENT.purge);
       addLog(`💥 Purge! All ${GEM_ICONS[col]} removed!`,'shape');
     }
     settleAfterPower();return;
