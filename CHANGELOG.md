@@ -15,6 +15,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Workers at the Farm, Lumber Yard, Stonecutter and Pasture bring in about as much as in the wilds.
+- The Farm, Lumber Yard, Stonecutter and Pasture have room for two workers from the start.
 - One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
 - Everything in the village is bigger on large screens.
 - Village time is now counted in days. Every stop on the map is one day.
