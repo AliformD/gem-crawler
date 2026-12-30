@@ -311,6 +311,7 @@ function applyMageShieldTracking(tally){
     enemy.mageShieldOpen = true; enemy.mageShieldOpenTurns = 3;
     addLog(`💥 Color Shield BROKEN! ${enemy.name} is vulnerable for 3 turns!`,'shape');
     floatTxt('SHIELD BROKEN!','#f5c842');
+    foeShow('talk','foiled');
   }
 }
 

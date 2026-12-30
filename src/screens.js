@@ -57,6 +57,10 @@ function openScreen({mode,scene=mode,title,text='',button='',foe=null,hero=true}
   part('ov-sub').textContent=text;
   part('ov-foe').innerHTML=foe?foeFace(foe):'';
   part('ov-foe').hidden=!foe;
+  const words=foe&&foeShow('lastWords',foe,mode!=='death')||'';   // only the screens after a fight have a foe
+  part('ov-words').textContent=words;
+  part('ov-words').hidden=!words;
+  foeShow('hush');
   part('ov-hero').hidden=!hero;
   if(hero)renderHeroPanel(part('ov-hero'));
   part('ov-btn').textContent=button||'Continue';

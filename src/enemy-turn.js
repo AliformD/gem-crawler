@@ -165,6 +165,7 @@ async function enemyTurn(){
       playerTookDmg=dmg; // record for sentinel passive
       playerHitsThisFight++;
       flashPlayerHit(dmg,blocked);addLog(`💥 ${enemy.name} hits for ${dmg}!`,'atk');
+      foeShow('talk','hurt');
       if(enemy.steals){
         const taken=Math.min(player.gold,enemy.steals);
         player.gold-=taken;
@@ -181,7 +182,7 @@ async function enemyTurn(){
       }
       enemy.onHit?.(dmg);
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1/PACE);
-    } else if(!turned){foeShow('blocked');addLog(`🛡️ Hit fully blocked!`,'sys');}
+    } else if(!turned){foeShow('blocked');foeShow('talk','blocked');addLog(`🛡️ Hit fully blocked!`,'sys');}
     if(!turned)enemy.onAttack?.(dmg);
     // A `volley` is several attacks at once.
     enemy.volleyed=(enemy.volleyed||0)+1;

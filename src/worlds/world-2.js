@@ -209,6 +209,7 @@ addWorld(2,{
        for(const [r,c] of embers)board[r][c]=withoutMark(board[r][c]);
        renderBoard();
        addLog(`🔥 ${this.name} rises from the embers!`,'warn');
+       foeShow('talk','rise');
        floatTxt('IT RISES!','#ffb02c');
        return true;
      }},
@@ -244,6 +245,7 @@ addWorld(2,{
        if(!this.heavy||!groups.some(({cells})=>cells.length>=5))return;
        this.heavy=false;
        addLog(`🔨 ${this.name} drops the hammer.`,'shape');
+       foeShow('talk','foiled');
        floatTxt('HAMMER DOWN!','#ffe28c');
      }}
   ],

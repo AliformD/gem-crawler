@@ -104,6 +104,7 @@ addWorld(4,{
        if(!this.aiming||!groups.some(group=>group.cells.length>=4))return;
        this.aiming=false;
        addLog('🏹 You spoil its aim.','shape');
+       foeShow('talk','foiled');
      },
      onAttack(){this.aiming=true;},
      status(){return this.aiming?'Taking aim: hits 35% harder':'Its aim is spoiled';}},
@@ -122,6 +123,7 @@ addWorld(4,{
        this.leavePath();
        dealEnemyDmg(share(.1));
        addLog('🦌 The stag trips!','shape');
+       foeShow('talk','foiled');
        floatTxt('TRIPPED!','#f5c842');
      },
      leavePath(){
@@ -232,6 +234,7 @@ addWorld(4,{
       const burn=share(.12);
       dealEnemyDmg(burn);
       addLog(`🔥 You catch the light: ${burn} dmg`,'shape');
+      foeShow('talk','foiled');
       floatTxt('CAUGHT!','#7fe8ff');
     }},
     spore_1:{icon:'<b>🍄</b>',tip:MUSHROOM_TIP,look:{color:'#c06bff',enter:'grow',says:'Grows a mushroom'}},

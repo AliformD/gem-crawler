@@ -62,6 +62,7 @@ async function doSwap(r1,c1,r2,c2){
   resolving=false;
   if(transitioning){ setTurn('chain'); return; }
   checkEggClusters();
+  foeShow('talk','move');
   let drawn=false;   // drawing the board again would cut the foe's animation short
   if(!transitioning&&enemy.onMove){
     const before=foeShow('photo');

@@ -1,0 +1,170 @@
+'use strict';
+// How to write these: docs/taunts.md
+addTaunts({
+  yeti:{
+    start:["WHO LEFT THE DOOR OPEN?","Me yeti. You, soon, popsicle."],
+    again:["Little popsicle came back! Extra flavor!"],
+    hurt:["Big snowball! It was my fist!","You shiver nice."],
+    blocked:["Little wall. Me knock over whole mountain."],
+    trick:["Freeze! Ha! Yeti joke!","Shh. You hear it? Mountain grumbling."],
+    big:["YOU PULLED FUR! NOT NICE!"],
+    combo:["Stop breaking my nice ice!"],
+    low:["Yeti not lose! Yeti... sliding a little!"],
+    winning:["You blue now. Blue is my favorite."],
+    wait:["You frozen already? Yeti not even start."],
+    dead:["Yeti... melt...","No one... believe... you met me."],
+    win:["Me put you in freezer. Whole mountain is freezer."]
+  },
+  penguin:{
+    start:["Dress code is black and white. You look terrible.","I marched seventy miles to slap you."],
+    hurt:["Slapped by a flipper. Tell your friends."],
+    weak:["We're huddling. Come back later."],
+    blocked:["How very ill-mannered."],
+    big:["You've creased the suit!"],
+    wait:["I once stood on an egg for two months. Your move."],
+    low:["This is most... undignified."],
+    winning:["I'd offer you a jacket, but no."],
+    dead:["Bury me... in the tuxedo. This one.","I shall... waddle... away..."],
+    win:["The emperor has spoken. You were boring."]
+  },
+  seal:{
+    start:["Arf arf! That's leopard for 'dinner'.","People say I look cute. They're all gone now."],
+    hurt:["Smile! Ha! Look at MY smile!"],
+    trick:["Wheee! Slippery, isn't it?","I pushed your plans over there."],
+    blocked:["You balance that well. I balance balls."],
+    big:["Right in the belly! That's my sliding side!"],
+    combo:["Quit it! I just slid those!"],
+    low:["Slipping... slipping..."],
+    winning:["You move like a penguin. I eat penguins."],
+    dead:["My fate... is sealed...","No more... fish for me..."],
+    win:["Arf. Clap clap clap."]
+  },
+  snow_fox:{
+    start:["You left tracks. Very stupid, very loud tracks.","Is that your favorite color? Shame about it."],
+    hurt:["Too quick for you, two-legs!"],
+    trick:["I froze your favorites. All of them. Heh.","Were you saving that? Oops."],
+    blocked:["Clever. For a hat stand."],
+    big:["That'll leave a mark on white fur!"],
+    combo:["Hey, that's MY kind of clever."],
+    low:["Outfoxed? Me? By THIS?"],
+    winning:["The fox says: you're done."],
+    dead:["Don't you dare... make me a scarf.","Sly... to the... end..."],
+    win:["What does the fox say? Goodbye."]
+  },
+  snowy_owl:{
+    start:["Who? Who? Oh. Nobody.","I can turn my head all the way around to ignore you."],
+    hurt:["Wise words: duck."],
+    trick:["A light dusting. You looked too colorful.","Snow on your gems, and none on my conscience."],
+    blocked:["Hoo-rrible manners."],
+    big:["You ruffled me. ME."],
+    wait:["I read four books while you decided."],
+    low:["I knew this would happen. I know everything."],
+    dead:["Hoo... knew...","A wise owl... would have... flown."],
+    win:["Who lost? Hoo, hoo. You did."]
+  },
+  snowman:{
+    start:["You built me. Then you left me in the YARD.","My heart is coal. My head is ice. My fists are both."],
+    hurt:["How do YOU like getting a carrot in the face?"],
+    foiled:["Warm! WARM! Turn it off!"],
+    weak:["I grow, you shiver. It's snow contest."],
+    big:["That was my best snowball! I live in it!"],
+    wait:["Keep standing there. I'll add a scarf to you."],
+    low:["I'm melting! That's a different villain, but still!"],
+    winning:["You'll make a fine snow angel."],
+    dead:["Keep... the hat...","See you... next... winter..."],
+    win:["Now YOU stand in the yard."]
+  },
+  snow_hare:{
+    start:["Late, late, late! And your gold's coming with me!","You want the sack? Catch me, fatfoot!"],
+    hurt:["Thump! Right in the shin!"],
+    weak:["Too slow! There goes some more gold!"],
+    blocked:["My poor toes! What's that made of?"],
+    big:["Hey! Mind the merchandise!"],
+    wait:["Every second you wait, I'm getting poorer AND you are!"],
+    low:["Okay, let's split the gold! Seventy-thirty!"],
+    dead:["Take it... it's mostly buttons...","Not so lucky... this foot..."],
+    win:["Hop, hop, hooray!"]
+  },
+  lemmings:{
+    start:["CHARGE! Wait, which way? DOWN! CHARGE!","Follow the leader! Who's the leader? WHO CARES!"],
+    hurt:["Coming through! Sorry! Not sorry!"],
+    trick:["Everybody down one! Mind the drop!","Weeeeeee! Again!"],
+    blocked:["There's a wall! Keep running anyway!"],
+    big:["Man overboard! Many men overboard!"],
+    combo:["Ooh, pretty lights! Run at them!"],
+    low:["Did we take a wrong cliff?"],
+    dead:["Totally... worth it...","See you... at the bottom..."],
+    win:["We WON? We never planned for this!"]
+  },
+  musk_ox:{
+    start:["You smell nervous. I just smell.","I run at things until they stop being things."],
+    hurt:["Didn't even slow down."],
+    foiled:["Why are there two of you? Ugly AND double."],
+    big:["Good hit. My turn."],
+    weak:["Sorry, was talking to my fur. Did you hit me?"],
+    wait:["Move, or be moved."],
+    low:["Head hurts. Whose head? Mine?"],
+    winning:["One more bump and you're a rug."],
+    dead:["Too much... wall...","Going to... lie down. On you."],
+    win:["Flat. Good."]
+  },
+  polar_bear:{
+    start:["You're the first warm thing I've seen all week.","White fur, black nose, red dinner."],
+    hurt:["Bear hug! Now with claws!","That was a pat. Next one's a paw."],
+    blocked:["I open seals bigger than that tin."],
+    big:["You poked the bear. You actually poked the bear."],
+    combo:["Stop dancing around, lunch."],
+    low:["The ice... feels thin today."],
+    winning:["You'll last me till spring."],
+    wait:["I once waited nine hours at a hole in the ice."],
+    dead:["Time to... hibernate...","I'm... un-bear-able... to lose to."],
+    win:["Lovely. A bit bony."]
+  },
+  walrus:{
+    start:["Harrumph! Who let a toddler in?","See these tusks? They've seen things. Things like you."],
+    hurt:["That'll teach you! Harrumph!"],
+    weak:["Bounced right off! Splendid blubber, what?"],
+    blocked:["Confound it, hold still!"],
+    big:["By my whiskers! That got through!"],
+    wait:["I grew this whole mustache waiting for you."],
+    low:["I need... to sit down. I AM sitting down."],
+    winning:["You look dreadful. Have you tried being fat?"],
+    dead:["Harrumph... urgh...","Goo goo... g'... no..."],
+    win:["Jolly good. Now, where's my fish?"]
+  },
+  winter_wolf:{
+    start:["The pack voted. You taste better alone.","Huff. Puff. You know the rest."],
+    hurt:["Cold teeth, warm hero."],
+    trick:["Every icicle sharpens my bite.","Frostbite. With extra bite."],
+    blocked:["Bricks, sticks, tin. All fall down."],
+    big:["AWOO! That means OW!"],
+    combo:["Quit thawing my dinner!"],
+    low:["Not a word of this to the pack."],
+    winning:["Lone hero. Weak hero. Slow hero. Mine."],
+    dead:["Howl... for me...","The pack... will hear... I fought ten of you."],
+    win:["My, what a small grave you have."]
+  },
+  ice_golem:{
+    start:["Chill. That is an order.","My heart is ice. So is everything else."],
+    hurt:["Cold shoulder. Delivered to your face."],
+    trick:["Nine at once. I counted. I am very cool.","Breath of winter. I had fish."],
+    weak:["You scratched the frost. Thank you."],
+    big:["Crack! That was structural!"],
+    combo:["Your warm hands disgust me."],
+    low:["Do not breathe on me."],
+    dead:["I am now... a puddle... with regrets.","Water... you... looking at..."],
+    win:["Stay frosty. Forever."]
+  },
+  mammoth:{
+    start:["My kind died out. I took it personally.","I never forget a face. I'll make an exception for yours."],
+    hurt:["Squish. Oh, that was you?"],
+    blocked:["A shield? I step on THOSE too."],
+    big:["Now you've made me angry. Angrier. ANGRIEST."],
+    weak:["Did a mouse just sneeze?"],
+    wait:["I've been frozen for ages. Still faster than you."],
+    low:["Extinct? AGAIN?"],
+    winning:["They'll dig you up in ten thousand years and laugh."],
+    dead:["Don't... put me... in a museum...","The last... of the... ow."],
+    win:["Now YOU'RE extinct."]
+  }
+});

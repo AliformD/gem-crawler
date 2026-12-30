@@ -73,6 +73,7 @@ addWorld(6,{
       if(this.turnsAlive%2===0){stampFootprint();return;}
       if(left.length<=STUMBLE){
         addLog(`🦖 ${this.name} trips!`,'shape');
+        foeShow('talk','foiled');
         floatTxt('IT TRIPS!','#ffe28c');
         delayEnemy();
         return;
@@ -102,6 +103,7 @@ addWorld(6,{
        if(!this.pack||biggestGroup(groups)<5)return;
        this.pack--;
        addLog('🦖 A packmate runs away!','shape');
+       foeShow('talk','foiled');
      },
      status(){return this.pack?`🐾 Packmates: ${this.pack}`:'';}},
     {id:'dome_basher',name:'Dome Basher',art:'🦕',maxHp:195,atk:58,turns:3,gold:7,xp:9,
@@ -199,6 +201,7 @@ addWorld(6,{
        if(this.cracked||biggestGroup(groups)<5)return;
        this.cracked=true;
        addLog(`🔨 ${this.name}'s armor cracks!`,'shape');
+       foeShow('talk','foiled');
      },
      status(){return this.cracked?'🔨 Cracked: no new armor this turn':'🛡️ Its armor grows back';}},
     {id:'threehorn',name:'Threehorn',type:'Charger',art:'🦏',maxHp:390,atk:68,turns:2,gold:24,xp:26,loot:'goblet',card:'rampage',
@@ -212,6 +215,7 @@ addWorld(6,{
        if(!this.charging||combo<CHARGE_COMBO)return;
        this.charging=false;
        addLog(`🦏 ${this.name}'s charge is broken!`,'shape');
+       foeShow('talk','foiled');
        floatTxt('CHARGE BROKEN!','#f5c842');
      },
      status(){return this.charging?`🦏 Charging! Reach combo ${CHARGE_COMBO}`:'';}},

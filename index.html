@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles/scenery.css">
 <link rel="stylesheet" href="styles/effects.css">
 <link rel="stylesheet" href="styles/foe-effects.css">
+<link rel="stylesheet" href="styles/foe-talk.css">
 <link rel="stylesheet" href="styles/hud.css">
 <link rel="stylesheet" href="styles/fight-states.css">
 <link rel="stylesheet" href="styles/worlds.css">
@@ -300,6 +301,7 @@
   <button class="pause-button ov-pause" onclick="openGameMenu()">Ⅱ Menu</button>
   <div class="hero-panel" id="ov-hero"></div>
   <div class="ov-foe" id="ov-foe" hidden></div>
+  <q class="foe-words" id="ov-words" hidden></q>
   <div class="ov-title" id="ov-title">Victory!</div>
   <div class="ov-sub" id="ov-sub" role="status"></div>
   <div class="ov-extra" id="ov-extra"></div>
@@ -340,6 +342,7 @@
       </select></label>
       <label>Screen shake <input type="checkbox" id="set-shake"></label>
       <label>Reduce motion <input type="checkbox" id="motion"></label>
+      <label>Enemies taunt you <input type="checkbox" id="set-taunts"></label>
       <h3>Help</h3>
       <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
       <button type="button" class="pause-button" id="open-keys" onclick="showButtons()">Buttons and keys</button>
@@ -582,6 +585,15 @@
 <script src="src/worlds/world-6.js"></script>
 <script src="src/worlds/world-7.js"></script>
 <script src="src/worlds/world-8.js"></script>
+<script src="src/taunts.js"></script>
+<script src="src/taunts/world-1.js"></script>
+<script src="src/taunts/world-2.js"></script>
+<script src="src/taunts/world-3.js"></script>
+<script src="src/taunts/world-4.js"></script>
+<script src="src/taunts/world-5.js"></script>
+<script src="src/taunts/world-6.js"></script>
+<script src="src/taunts/world-7.js"></script>
+<script src="src/taunts/world-8.js"></script>
 <script src="src/camp-data.js"></script>
 <script src="src/camp.js"></script>
 <script src="src/gems.js"></script>
@@ -611,6 +623,7 @@
 <script src="src/clear-effects.js"></script>
 <script src="src/effects.js"></script>
 <script src="src/effects/foe-effects.js"></script>
+<script src="src/effects/talk-effects.js"></script>
 <script src="src/effects/frenzy-effects.js"></script>
 <script src="src/match-resolution.js"></script>
 <script src="src/gem-effects.js"></script>

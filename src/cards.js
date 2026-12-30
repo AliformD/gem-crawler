@@ -809,4 +809,6 @@ async function playCard(card,target){
   refillDeck();
   checkEnemyDead();
   updateUI();
+  foeShow('talk','move');
+  foeShow('talk','card');
 }
