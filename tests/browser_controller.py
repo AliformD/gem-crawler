@@ -395,6 +395,10 @@ def check(browser, width, height, shots):
     if page.evaluate("document.querySelector('#ask-menu').open"):
         go_to('#ask-yes')
         press('a')
+        settle()
+    if page.locator('#pack-start').is_visible():   # something came home from the last run
+        go_to('#pack-start')
+        press('a')
     page.wait_for_function("runSeed==='7KQ3XC'&&classKey==='warlord'")
 
     # A key gives control back to the keyboard. Unplugging hides everything.

@@ -789,6 +789,8 @@ async function play(seed, cls, o) {
       node = ed.sort((x, y) => pref(y) - pref(x))[0];
     }
     if (!win) forgetRun();
+    if (o.camp !== false) bringHome(bag, player.gold);
+    profile.run = null;
     mapData = null;
     runs.push({
       world,

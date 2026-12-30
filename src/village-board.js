@@ -234,7 +234,7 @@ function renderCamp(){
   fill(trade,`${stockArt('gold')} <span>Trade</span>${deals?` <b>${deals}</b>`:''}${keyHint('trade')}`);
   const big=campPart('order'),order=typeof orderNow==='function'?orderNow():null;
   big.hidden=!order;
-  if(order)fill(big,`${art('page')} <span>Big order</span> <b class="${orderFull(order)?'':'waits'}">${orderFull(order)?'!':mapRows(order.left)}</b>`);
+  if(order)fill(big,`${art('page')} <span>Order</span> <b class="${orderFull(order)?'':'waits'}">${orderFull(order)?'!':mapRows(order.left)}</b>`);
   fill(campPart('regions'),areaTabs());
   fill(campPart('find'),findHtml());
   board.hidden=campView==='people';

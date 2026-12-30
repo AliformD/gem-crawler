@@ -4,14 +4,14 @@
 // ═══════════════════════════════════════════════════════
 // The trader who sent it stands beside a big letter with the crates they ask for.
 const orderMenu=menuElement('order-menu');
-let orderThanks='';
+let orderThanks='',orderTown='';
 function orderReward({kind,amount,color,size}){
   const key=kind==='gems'?gemKey(color,size):kind;
   const name=kind==='gems'?gemText(amount,key):kind==='ink'?`${amount} Arcane Ink`:kind==='rainbow'?amount>1?`${amount} rainbow gems`:'a rainbow gem':kind==='card'?'a new blueprint':materialText(amount,kind);
   return `<span>${stockArt(kind==='card'?'blueprint':key)}<b>${name}</b></span>`;
 }
 function renderOrder(){
-  const order=orderNow(),town=order?.town||tradeTown||'millbrook';
+  const order=orderNow(),town=orderTown=order?.town||orderTown||openNeighbors()[0]||'millbrook';
   menuElement('order-keeper').innerHTML=`<i class="trader trader-${town}"></i><strong class="trader-name">${TRADERS[town].name}</strong>`;
   menuElement('order-letter').innerHTML=!order
     ?`<h3>${orderThanks?'Thank you!':'No order right now'}</h3><p>${orderThanks?`You got ${orderThanks}.`:'Another one will come soon.'}</p>`

@@ -1,0 +1,68 @@
+/* ── A big order from a neighbor ── */
+#order-menu{
+  width:100vw;max-width:none;height:100dvh;max-height:none;padding:0 10px 10px;border:0;border-radius:0;
+  background:linear-gradient(#0b102acc,#0b102af2),url(village/backdrop.webp) center/cover;
+}
+#order-menu[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px}
+#order-menu .trade-head{padding-top:8px}
+#order-menu h2{margin:0 0 0 6px}
+#order-menu #order-close{margin:0 0 0 auto;padding:11px 20px}
+.order-scene{
+  min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2.4fr);align-items:center;gap:0 22px;padding:14px 24px;border-radius:10px;
+  background:linear-gradient(#0000 55%,#120a0566),url(trade/scene-wide.webp) 50% 50%/cover;box-shadow:inset 0 0 0 2px #2c1a0d,0 0 0 1px #a9793f;
+}
+#order-keeper{align-self:end;display:flex;flex-direction:column;align-items:center}
+#order-keeper .trader{flex:none;width:min(24vw,360px);height:min(24vw,360px)}
+/* The letter hangs in front of the shelves. */
+#order-letter{
+  justify-self:center;display:grid;justify-items:center;gap:12px;width:min(100%,900px);padding:26px 34px 28px;border-radius:8px;text-align:center;color:#40250f;
+  background:radial-gradient(#fdf1cff2,#ecd09cf2 72%,#cda065f5);box-shadow:0 14px 30px #000c,inset 0 0 0 2px #8a5a2c,inset 0 0 46px #7a4a1c55;
+}
+#order-menu #order-letter h3{margin:0;font:700 1.7rem Georgia,serif;color:#40250f;text-shadow:none}
+#order-menu #order-letter p{margin:0;font:600 1.08rem Georgia,serif;color:#40250f}
+#order-menu #order-letter .order-left{display:flex;align-items:center;gap:7px;color:#7a2c17}.order-left .art{width:1.2em;height:1.2em}
+.order-goods{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;width:100%}
+.order-good{position:relative;display:grid;justify-items:center;width:168px}
+.order-good>i{display:block;width:148px;aspect-ratio:1;background-position:center bottom;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 6px 5px #0007)}
+.order-good strong{margin-top:5px;font:800 1.2rem system-ui}.order-good small{font:700 .95rem Georgia,serif}
+.order-gem{position:absolute;right:4px;top:0;padding:3px;border-radius:50%;background:#2c1a0de6;border:2px solid #d8a24a}.order-gem .goods{display:block;width:46px;height:46px}
+.order-bar{width:100%;height:11px;margin-top:6px;border-radius:7px;overflow:hidden;background:#5a351a55;box-shadow:inset 0 1px 3px #0006}
+.order-bar i{all:unset;display:block;height:100%;background:linear-gradient(#e9b04c,#b9751f)}
+.order-good.full .order-bar i{background:linear-gradient(#8fc25f,#4c8a34)}
+.order-good.full strong{color:#2f6a1f}
+.order-pay{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 22px;padding:10px 24px;border-radius:12px;background:#2c1a0de0;color:#ffe9c4}
+#order-menu .order-pay h4{margin:0;font:700 1.05rem Georgia,serif;color:#ffd477}
+.order-pay span{display:flex;align-items:center;gap:8px;font:700 1.1rem system-ui}.order-pay :is(.goods,.art){width:38px;height:38px}
+#order-menu #order-go{margin:0;min-width:270px;height:58px;padding:4px 44px;font:700 1.2rem Georgia,serif;color:#fff0cc;background:url(trade/button.webp) center/100% 100% no-repeat;border:0;text-shadow:0 2px 3px #000,0 0 5px #000;filter:brightness(1.15) drop-shadow(0 0 7px #f0b04a77)}
+#order-menu #order-go:enabled:hover{filter:brightness(1.35) drop-shadow(0 0 10px #f0b04a)}
+#order-menu #order-go:disabled{opacity:1;font-size:1rem;color:#e6d6b4;filter:saturate(.35) brightness(.72)}
+#order-menu button:focus-visible{outline:3px solid #ffe29e;outline-offset:2px}
+/* The button in the village shows how long the order waits, or that it can be sent. */
+#camp-order b{display:inline-grid;place-items:center;min-width:1.6em;padding:1px 5px;border-radius:10px;font:800 .82rem system-ui;color:#fff3d3;background:#4f8a37;border:1px solid #d9f3b8}
+#camp-order b.waits{background:#5a351a;border-color:#d8a24a}
+
+/* ── Foil cards ── */
+/* A slow band of light in all colors runs over the card, below the name and the text. */
+:is(.hand-card,.deck-card):has(>.foil){box-shadow:0 0 0 1.5px #fff8,0 6px 14px #000a,0 0 18px #b9e4ff88}
+.foil{
+  position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.5;
+  background:linear-gradient(115deg,#0000 20%,#ff5fa2 32%,#ffd45f 40%,#6dff9c 48%,#5fc8ff 56%,#b77bff 64%,#0000 78%) 0 0/280% 100%;
+  animation:foil-shine 6s ease-in-out infinite alternate;
+}
+@keyframes foil-shine{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.foil{animation:none;background-position:45% 0}}
+.foil-test{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px 0}.foil-test .art{flex:none;width:1.2em;height:1.2em;color:#ffd477}
+.foil-bar{position:relative;height:24px;margin:6px 0 12px;border-radius:12px;overflow:hidden;background:#0b0f24;box-shadow:inset 0 0 0 1.5px #ffd47788}
+.foil-bar i{display:block;height:100%;background:linear-gradient(90deg,#d65f9c,#e0a94a,#55b98a,#4d9bd6,#9468d6)}
+.foil-bar span{position:absolute;inset:0;display:grid;place-items:center;font:800 .9rem system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}
+
+@media(max-width:700px){
+  #order-menu{padding:5px}#order-menu h2{font-size:1.3rem}#order-menu #order-close{padding:6px 16px}
+  .order-scene{grid-template-columns:minmax(0,1fr);align-content:start;gap:0;padding:4px 8px 10px}
+  #order-keeper{align-self:start}#order-keeper .trader{grid-area:auto;width:150px;height:150px;background-size:300% 200%;background-position:var(--at,0) 0}
+  #order-keeper :is(.trader-saltmere,.trader-emberfall){background-position-y:100%}#order-keeper .trader-emberfall{--at:50%}
+  #order-keeper .trader-name{margin:-24px 0 0;font-size:1rem}
+  #order-letter{padding:18px 12px 20px;gap:10px}#order-menu #order-letter h3{font-size:1.3rem}
+  .order-goods{gap:10px}.order-good{width:98px}.order-good>i{width:86px}.order-good strong{font-size:1rem}.order-gem .goods{width:28px;height:28px}
+  .order-pay{padding:8px 12px;gap:6px 14px}.order-pay span{font-size:.95rem}.order-pay :is(.goods,.art){width:28px;height:28px}
+}

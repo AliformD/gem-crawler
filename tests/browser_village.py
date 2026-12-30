@@ -209,7 +209,7 @@ with sync_playwright() as pw:
         page.locator('#camp-regions [data-area=all]').click()
         assert page.locator('.area').count() == 5
         page.locator('.camp-tabs [data-view=village]').click()
-        assert page.locator('.area').count() == 3
+        assert page.locator('.area').count() == page.evaluate('DISTRICTS.filter(part => part.hall < 6).length')
         page.locator('#camp-regions [data-area=square]').click()
         page.locator('.camp-tabs [data-view=wilds]').click()
         assert page.locator('.area').count() == 1 and page.evaluate("JSON.parse(localStorage.gc_settings).allAreas") is False

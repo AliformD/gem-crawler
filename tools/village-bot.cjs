@@ -39,14 +39,16 @@ function villageBot(want, color, craft = true) {
       while (inStock(step) < goal && combineGems(step)) madeCount.combined = (madeCount.combined || 0) + 1;
     }
   };
+  // Small gems the next building takes, also those that will be combined.
+  const smallNeed = (color) => [2, 3].reduce((sum, size) => sum + Math.max(0, (price[color + size] || 0) - inStock(color + size)) * GEM_WORTH[size - 1], price[color] || 0);
   const big = typeof orderNow === 'function' ? orderNow() : null;
   // Build in a fixed order and save for the next step. The hall goes ahead when it can.
   const seen = { hall: 1 };
-  let price = {};
+  let price = {}, gemSaving = null;
   for (const id of want) {
     if (id === 'workshop' && !craft) continue;
     seen[id] = (seen[id] || 0) + 1;
-    if (buildingLevel(id) >= seen[id] || buildSite(id)) continue;
+    if (buildingLevel(id) >= seen[id] || buildSite(id) || !buildPrice(id)) continue;
     price = buildPrice(id);
     for (const [key, amount] of Object.entries(price)) combineFor(key, amount);
     if (!place.plots[id] && !freePlots().length) {
@@ -60,6 +62,11 @@ function villageBot(want, color, craft = true) {
     }
     if (buildProblem(id)) {
       if (canPay(price)) continue;
+      // Only gems are missing: save for it, but build something else meanwhile.
+      if (Object.entries(price).every(([key, amount]) => key in GEMS || inStock(key) >= amount)) {
+        gemSaving ||= price;
+        continue;
+      }
       break;
     }
     const crew = bySkill('building').filter((w) => w.energy >= BUILD_ENERGY);
@@ -67,6 +74,7 @@ function villageBot(want, color, craft = true) {
       for (const w of crew.slice(1, 1 + Math.min(buildingLevel(id), Math.floor(place.workers.length / 4)))) placeWorker(w.id, 'build:' + id);
     break;
   }
+  if (gemSaving) price = { ...price, ...gemSaving };
   // Trade: sell what is far more than needed and buy what the next building is short of.
   const pantry = 6 + 4 * place.workers.length;
   if (big) {
@@ -87,10 +95,10 @@ function villageBot(want, color, craft = true) {
       const spare = Math.floor(inStock(key) - keep(key));
       if (spare >= 10) deal(key, spare, (x, y, k) => sellRate(y, k) - sellRate(x, k), 'sold');
     }
-    for (const key of Object.keys(GOODS)) {
-      const short = Math.ceil((price[key] || 0) - inStock(key));
+    for (const key of [...Object.keys(GOODS), ...Object.keys(CAMP_COLORS)]) {
+      const short = Math.ceil((key in GEMS ? smallNeed(key) : price[key] || 0) - inStock(key));
       const spareGold = store().gold - (price.gold || 0);
-      if (short > 0 && spareGold > 10) deal(key, Math.min(short, Math.floor(spareGold / GOOD_WORTH[key] / 1.4)), (x, y, k) => buyRate(x, k) - buyRate(y, k), 'bought');
+      if (short > 0 && spareGold > 10) deal(key, Math.min(short, Math.floor(spareGold / buyRate(openNeighbors()[0], key) / 1.4)), (x, y, k) => buyRate(x, k) - buyRate(y, k), 'bought');
     }
   }
   if (place.food > ORDERS.recruit.cost().food + place.workers.length * 1.5) order('recruit');

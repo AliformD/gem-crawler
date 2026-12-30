@@ -121,6 +121,10 @@ def death_and_persistence(page):
         assert page.evaluate("document.activeElement.classList.contains('newest')")
         assert page.locator('.world-card:enabled').count() == 2
         page.keyboard.press('Enter')
+    page.wait_for_timeout(100)
+    if page.locator('#pack-start').is_visible():   # something came home from the last run
+        page.locator('#pack-start').click()
+    if save['bestWorld']:
         assert page.evaluate('world') == 2
     page.locator('.map-node.open').first.click()
     # Lethal next attack fixture. Trigger it through a normal swap.

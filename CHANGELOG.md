@@ -14,7 +14,26 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The My cards page of the Card Binder now shows how to make your first own card.
 - Worlds 1 to 4 have fight songs of their own: two for regular enemies and one for strong enemies.
 
+- You can build more of the same building. Great Hall 2 allows a second Lumber Yard and Stonecutter, level 3 more.
+- Two new areas for your village: Riverside at Great Hall 5 and the High Terrace at Great Hall 7.
+- Big orders: neighbors ask for a lot of goods in time and pay with something rare (Great Hall 3 and a Market).
+- Foil cards: every card has its own challenge. Finish it, then make the shining foil card in the Card Workshop.
+- A foil card adds 0.5 to your combo every time you play it.
+- The Shard Furnace burns goods you have too much of and leaves a few shards.
+- The Great Monument: five huge steps to build. It lets you bring more items on a run.
+- New items for fights: Mana Potion, Stone Ward, Scholar's Scroll and Lucky Coin. Each works once in a fight.
+- The Trail Rope lets you pick any place on the next row of the map.
+- Monster Bait makes your next enemy much stronger for extra shards. It only works in your newest world.
+- After a run, half of your unused items and a quarter of your gold go home to your village.
+- Five new achievements for big orders, foil cards and the monument.
+
 ### Changed
+
+- The screen after a fight now shows clearly what the enemy dropped. New things in your bag are marked.
+- The village makes items two at a time.
+- Higher building levels also cost gems: small ones from Great Hall 4, big ones from 6, giant ones from 8.
+- New plots cost wood and stone as well as gold.
+- You can bring 6 items on a run. The Great Monument adds up to 4 more.
 
 - A worker now brings about 3 food, wood or stone or 2 hides a day, in the wilds and in the village alike.
 - The right skill pays off more: up to twice as much for an expert. Buildings show how much it adds.
@@ -25,7 +44,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Great Hall 6 to 10 cost more, and workers need more XP for each level.
 - Food, wood, stone and hides sell for less, because there is more of them.
 - The Rainbow Setting now takes 2 big gems of each color instead of a rainbow gem.
-- The Padded Coat now takes 8 hides and a Smoke Bomb 4.
+- The Padded Coat now takes 8 hides, and so do two Smoke Bombs.
 - The Farm, Lumber Yard, Stonecutter and Pasture have room for two workers from the start.
 - One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
 - Everything in the village is bigger on large screens.
