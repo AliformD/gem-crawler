@@ -16,8 +16,8 @@ const CLIMB=1.4;   // foes on the last row are this much stronger again
 
 // Added on top of that after Angel's step 2 playtest.
 const TOUGHER={hp:1.12,atk:1.08};
-// The last three worlds are the endgame and keep their full health.
-const EASED_WORLDS=5,EASED_HEALTH=.7;
+// Worlds 5 to 8 are the tougher half of the game and keep their full health.
+const EASED_WORLDS=4,EASED_HEALTH=.7;
 
 // Monster Bait works on the next fight that is not a boss. The map shows it on the next row.
 const isBaited=(nodeType,depth)=>baited&&nodeType!=='boss'&&depth<=(currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1);

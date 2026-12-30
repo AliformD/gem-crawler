@@ -241,11 +241,11 @@ test('a move, card or power that clears 4 gems of the hero color draws one card'
   assert.equal(own('wildcard','{R:4}','[{cells:[[0,1],[0,2],[0,3],[1,3]]}]'),0);
 });
 
-test('worlds 1 to 5 have 30% less health on every row, the last three keep theirs',()=>{
+test('worlds 1 to 4 have 30% less health on every row, the last four keep theirs',()=>{
   const {run}=expedition();
-  for(const number of [1,5,6,8]){
+  for(const number of [1,4,5,8]){
     const share=run(`world=${number};(()=>{const foe=WORLDS[${number}].basic[0],{hp}=encounterStats(foe,'basic',12);
       return hp/(foe.maxHp*(1+12/BOSS_ROW*.96)*1.35*1.32**(world-1)*WORLDS[world].strength*(1+12/BOSS_ROW*CLIMB)*TOUGHER.hp);})()`);
-    assert.ok(Math.abs(share-(number<6?.7:1))<.01,number+': '+share);
+    assert.ok(Math.abs(share-(number<5?.7:1))<.01,number+': '+share);
   }
 });

@@ -37,6 +37,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Shield Bash is the Sentinel's big hit now: when your shield is full, it counts 4 times.
 - Your combo now makes the whole Shield Bash stronger, not just a small part of it.
 - With a shield up, the Sentinel gets a green gem out of stones broken by Smash Stone or a Pickaxe.
+- The Sentinel's own cards cost about a quarter more mana.
 - Briar and Rockslide also charge up your next Shield Bash.
 - The Battle Focus relic now says that it doubles the damage of red gems. That is what it always did.
 - The screen after a fight now shows clearly what the enemy dropped. New things in your bag are marked.
@@ -64,7 +65,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The tutorial plays the calm village music from start to end.
 - The pixie song in World 4 is a new and better version.
 - Dev mode is always off when you start the game.
-- Enemies and bosses in Worlds 1 to 5 have 30% less health.
+- Enemies and bosses in Worlds 1 to 4 have 30% less health.
 - Worlds 1 to 3 pay fewer shards, but old worlds no longer pay less and less as you move on.
 - In older worlds a village day now takes 2 stops, however far you are. Before, it could take up to 8.
 - Brewing Arcane Ink takes 3 days. Silver cards take 1 day longer to make, gold and violet ones 2 days longer.
