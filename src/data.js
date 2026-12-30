@@ -67,10 +67,10 @@ const TALENT={
   honing:3,bloodlust:4,lessons:1,plunder:1,cleave:4,pact:12,spoils:6,rations:5,
   execute:20,harvest:20,triumph:8,thirst:2,council:1,
   siphon:5,purge:2,credit:5,thorns:25,business:4,charm:2,thunder:8,absolve:8,tithe:4,
-  nova:8,bloom:3,sanctum:6,well:8,spill:1,discharge:2,
-  quake:.5,moss:10,prospect:4,unbreakable:.05,worldtree:.01,
+  nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
+  quake:.5,moss:10,prospect:6,unbreakable:.06,worldtree:.01,
   manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,still:12,runes:.5,savings:4,
-  burst:.25,drink:12,violet:3,meteor:2,haven:.2,reserves:30,
+  burst:.25,drink:12,violet:3,meteor:3,haven:.2,reserves:30,
   healer:1,blades:1,goldharvest:20,bite:10,patch:5,streak:15
 };
 // Where a pick is between three ways to play, each choice says which one it is.
