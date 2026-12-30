@@ -7,7 +7,7 @@ const path=require('node:path');
 function fixture(){
   const noop=()=>{};
   const bpCharges={extend:5,recolor:5,smash:4,inject:7};
-  const ctx=vm.createContext({...require('./no-homes.cjs'),stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
+  const ctx=vm.createContext({...require('./no-homes.cjs'),stoneLeaves:()=>null,stonesBroken(){},isStone:()=>false,checkEnemyDead(){},
     board:[['R','R','B'],['B','G','R']],ROWS:2,COLS:3,
     bpCharges,bpUnlocked:new Set(Object.keys(bpCharges)),baState:{mode:null,extSrc:null},
     canMoveBomb:()=>false,HERO_GEMS:require('./data-fixture.cjs').HERO_GEMS,

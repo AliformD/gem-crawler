@@ -601,3 +601,19 @@ Brought cards do not speed bots up. They play every attack they draw, so four ex
 The table is from before the bigger village. With that village doing the work, 48 heroes owned no made card by run 5, 1.5 by run 8, 3 by run 12 and 4 by run 16, out of more than 130. Bosses fell on runs 4, 10 and 17.
 
 `node tools/village-income.cjs` plays only the village and also shows the cards. In 20 villages the first card came on run 7 and 12 were made by run 30. A run could bring 2 cards from run 11, 3 from run 20 and 4 from run 25.
+
+## Shield Bash and a full shield
+
+Shield Bash counts a full shield 4 times, and the combo makes the whole hit stronger. Bots played single runs with the same upgrades before and after. `slop` 0.5 makes half of the moves at random, because the planner is about twice as fast as a person. Moves are per won fight.
+
+| World, card rank, player | Moves before | Moves after | Wins before | Wins after |
+|---|---|---|---|---|
+| 4, rank 1, slop 0.5 (80 runs) | 40 | 23 | 4% | 1% |
+| 4, rank 1, planner (60 runs) | 24 | 14 | 25% | 22% |
+| 4, rank 4, planner with Battle Focus and Color Purge (48 runs) | 10 | 7 | 71% | 90% |
+| 1, no upgrades, planner (160 runs) | 9 | 5 | 59% | 75% |
+| 7, rank 3, planner (40 runs) | 27 | 13 | 18% | 33% |
+
+Gold per fight in World 4 fell from about 200 to 120 and the final level from 20 to 16, because shorter fights clear fewer gems.
+
+Two limits keep the top end in check. Only the maximum shield is multiplied, and a combo point adds 30% at every rank. Without them, a rank 4 Raise Shield and Shield Bash at a combo of 26.5 took about 83% of the World 4 boss in one hit. With them it is about a quarter.

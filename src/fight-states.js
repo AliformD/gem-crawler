@@ -73,6 +73,8 @@ function heroStates(){
   if(spellChainBonus)list.push({id:'chain',art:'triple',name:'Grimoire',badge:'+3',left:'next match',tone:'good',tip:'Your next match gives 3 extra mana.'});
   if(consumableBonuses.goldBoost)list.push({id:'greed',art:'gold',name:'Greed',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more gold.'});
   if(consumableBonuses.xpBoost)list.push({id:'tome',art:'xp',name:'Knowledge',badge:'+50%',left:'this fight',tone:'good',tip:'Gems give 50% more XP.'});
+  if(bashCharge)list.push({id:'charge',art:'shield_bash',name:'Charged Bash',badge:'+'+bashCharge,left:'next Shield Bash',tone:'good',
+    tip:`Your next Shield Bash hits with ${bashCharge} more, and more with a combo.`});
   for(const id in lasting)if(!ON_FOE.includes(id))list.push(cardState(id));
   return list.filter(Boolean);
 }

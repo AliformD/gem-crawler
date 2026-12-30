@@ -30,7 +30,7 @@ const blueMana=hero=>CLASSES[hero].blue;
 const BP_DATA={
   extend: {icon:'🔀',name:'Extended Swap',  threshold:5,  desc:'Swap gems up to 3 tiles away (1 use)'},
   recolor:{icon:'🎨',name:'Recolor Gem',    threshold:5,  desc:'Change one gem to any color you pick'},
-  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down'},
+  smash:  {icon:'🔨',name:'Smash Stone',    threshold:4,  desc:'Break a stone; gem above drops down. With a shield, the Sentinel turns it green instead'},
   inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint 3 gems in a 3 by 3 square any color you pick'},
   delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most common color (1/fight)'},
   detonate:{icon:'🧨',name:'Detonate',      threshold:15, desc:'Set off a random bomb on the board'},
@@ -70,7 +70,7 @@ const TALENT={
   execute:20,harvest:20,triumph:8,thirst:2,council:1,
   siphon:5,purge:2,wildpower:6,jackpot:35,burstback:3,credit:5,thorns:.2,business:4,charm:2,thunder:20,absolve:8,tithe:4,
   ice:5,brand:20,echo:35,toll:9,nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
-  quake:.5,moss:10,prospect:8,unbreakable:.06,worldtree:.01,
+  quake:.5,quakeCharge:40,briarCharge:10,chargeMost:200,moss:10,prospect:8,unbreakable:.06,worldtree:.01,
   manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,meteor:4,still:12,runes:.5,savings:4,
   burst:.25,drink:12,violet:3,haven:.2,reserves:30,
   healer:.5,blades:1,goldharvest:20,bite:10,patch:5,streak:15
@@ -156,11 +156,11 @@ const SKILL_TREES={
   // Green and stones. The shield is the weapon, so shield counts as utility here.
   sentinel:[
     threeWays(
-      {id:'s_briar',icon:'🌿',name:'Briar',desc:'Green gems deal 6 damage each, not 3.'},
+      {id:'s_briar',icon:'🌿',name:'Briar',desc:`Green gems deal 6 damage each, not 3. While your shield is full, each one also adds ${TALENT.briarCharge} to your next Shield Bash, up to ${TALENT.chargeMost}.`},
       {id:'s_regen1',icon:'💚',name:'Thick Skin',desc:'+3 healing per green gem.'},
       {id:'s_shieldmax',icon:'🛡️',name:'Bulwark',desc:'Raise maximum shield by 40.'}),
     threeWays(
-      {id:'s_quake',icon:'🌋',name:'Rockslide',desc:`Broken stones deal ${shareText(TALENT.quake)} more damage.`},
+      {id:'s_quake',icon:'🌋',name:'Rockslide',desc:`Broken stones deal ${shareText(TALENT.quake)} more damage. Each one adds ${TALENT.quakeCharge} to your next Shield Bash, up to ${TALENT.chargeMost}.`},
       {id:'s_moss',icon:'🌱',name:'Soft Moss',desc:`Each broken stone heals ${TALENT.moss} more HP.`},
       {id:'s_prospect',icon:'⛏️',name:'Prospector',desc:`Each broken stone gives ${TALENT.prospect} gold and ${TALENT.prospect} XP.`}),
     threeWays(SHARED.ice,SHARED.well,GREEN.attune),
@@ -297,7 +297,7 @@ const RELIC_POOL=[
   {id:'magnet',  icon:'🧲',name:'Gem Magnet',   cost:26,desc:'Board powers charge twice as fast'},
   {id:'siphon',  icon:'🩸',name:'Blood Siphon', cost:36,desc:'Kill blow heals 10 HP'},
   {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
-  {id:'focus',   art:'focus_relic',icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: damage doubled'},
+  {id:'focus',   art:'focus_relic',icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: red gems deal double damage'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
 ];

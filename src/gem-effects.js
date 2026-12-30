@@ -74,6 +74,11 @@ function overheal(spare){
 // the stone lies, the more it does: the top row counts as 1, the bottom row as 12.
 const STONE_HIT=4,STONE_HEAL=2;   // for each row
 let keystoneUsed=false;   // this turn
+// What the damage talents have saved up for the next Shield Bash. It lasts until then, or until the fight ends.
+let bashCharge=0;
+function chargeBash(amount){bashCharge=Math.min(TALENT.chargeMost,bashCharge+amount);}
+// With a shield up, the Sentinel gets a green gem out of a stone that a card or power breaks.
+const stoneLeaves=()=>classKey==='sentinel'&&pShield>0?'G':null;
 const isStone=([r,c])=>board[r]?.[c]==='S';
 function stonesBroken(stones){
   if(classKey!=='sentinel'||!stones.length)return;
@@ -83,6 +88,7 @@ function stonesBroken(stones){
   const healing=boosted(depth*STONE_HEAL)+(has('s_moss')?TALENT.moss*stones.length:0);
   dealEnemyDmg(damage);
   healOver(healing);
+  if(has('s_quake'))chargeBash(TALENT.quakeCharge*stones.length);
   if(has('s_prospect')){
     player.gold+=TALENT.prospect*stones.length;
     talentXp(TALENT.prospect*stones.length);
@@ -204,6 +210,7 @@ function applyBlueGems(tally, dmgMult=1){
 function applyGreenGems(tally, mult=1){
   if(!tally.G) return;
   const gems=worthOf(tally,'G');
+  if(skillsTaken.has('s_briar')&&pShield>=maxShield)chargeBash(TALENT.briarCharge*gems);
   if(classKey==='sentinel')dealEnemyDmg((skillsTaken.has('s_briar')?6:3)*gems*gemBoost('G'));
   if(homeHas('ch_fire'))dealEnemyDmg(Math.round(HOLY_FIRE*gems*mult*gemBoost('G')));
   if(skillsTaken.has('s_fortress'))talentShield(5);
