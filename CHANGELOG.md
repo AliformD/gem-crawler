@@ -56,6 +56,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Village time is now counted in days. Every stop on the map is one day.
 - The hero page keeps your passive ability, cards and board powers in groups of their own.
 - The tutorial plays the calm village music from start to end.
+- The pixie song in World 4 is a new and better version.
 - Dev mode is always off when you start the game.
 - Enemies and bosses in Worlds 1 to 5 have 30% less health.
 - Worlds 1 to 3 pay fewer shards, but old worlds no longer pay less and less as you move on.
