@@ -84,6 +84,21 @@ MORE = {
     'scaffold-1': 'An empty builder\'s scaffold, no building inside: a tall open frame of rough wooden poles and planks with a ladder, stacked planks and a bucket. The gaps between the poles show only the plain background',
 }
 
+LATE = {
+    'furnace-1': 'Shard Furnace, small: a low, round furnace of dark grey stone with one short chimney and an iron door with bright violet fire inside, and a few tiny violet crystals in a heap of ash',
+    'furnace-2': 'Shard Furnace, bigger: the same furnace, taller, with a slate roof on two wooden posts over the fire door, a leather bellows, and a cart full of logs',
+    'furnace-3': 'Shard Furnace, biggest: the same furnace with two tall chimneys, thick iron bands with glowing violet runes, a wide roof, and big violet crystals growing behind it',
+    'monument-1': 'Great Monument, step 1: a wide, low, square stone base with steps, with one rough uncut block of pale stone on it and a few chisels',
+    'monument-2': 'Great Monument, step 2: the same base, with the front half of a sitting lion carved out of the pale stone block. The back half is still a rough block, with a small wooden scaffold',
+    'monument-3': 'Great Monument, step 3: the same base with the finished sitting lion of pale stone, proud, with a big mane, looking to the front',
+    'monument-4': 'Great Monument, step 4: the same stone lion with a golden mane and golden paws, a round shield of five colored gems on its chest, and a burning bowl on both sides',
+    'monument-5': 'Great Monument, step 5: the same lion, now all shining gold on a taller white marble base, a golden crown with a big rainbow colored gem, and tall crystals in red, green, blue, yellow and violet around its feet',
+    'lodge-3': 'Hearth Inn, biggest: the attached cosy inn with the mossy green roof, now three floors high, with a balcony, two stone chimneys, many lit windows, a hanging sign without words, and barrels',
+    'market-2': 'Market, bigger: the attached stalls with the red and white and the blue and white awnings, now with a third stall with a green and white awning, strings of small lanterns, and piles of crates and sacks',
+    'infirmary-2': 'Healer\'s House, bigger: the attached cottage with the jade green roof and the white sign with a red cross, now with a second floor, a small glass house full of herbs on its side, and a bench',
+    'yard-2': 'Training Yard, bigger: the attached fenced yard with the red roofed hut, now with a longer hut, three straw dummies, two archery targets and a rack with wooden swords and shields',
+}
+
 # Small icons. The five gem colors come in three sizes that must differ in outline.
 COLORS = {'R': 'ruby red', 'G': 'emerald green', 'B': 'sapphire blue', 'Y': 'golden yellow', 'P': 'amethyst violet'}
 GEMS = {
@@ -212,12 +227,41 @@ HERO_2 = {
     'war_council': 'a round wooden table with a map and three small flags stuck in it',
 }
 
+# Everything that fits in the bag (ITEMS in src/bag.js), the sign of a foil card and the letter of a big order.
+BAG = {
+    'herb': 'a small bunch of fresh green leaves tied with a red string',
+    'tonic': 'a square brown glass bottle with a cork and a green leaf label without words',
+    'hpot': 'a big round glass bottle full of bright red potion with a cork',
+    'spark_dust': 'a small open leather pouch with shining yellow sparks flying out',
+    'storm_vial': 'a thin tall glass tube with a blue white lightning bolt trapped inside',
+    'smoke': 'a round black clay bomb with a short burning fuse and thick grey smoke around it',
+    'mana_potion': 'a tall pointed glass bottle, shaped like a drop, full of glowing blue potion, with a silver stopper',
+    'stone_ward': 'a flat upright grey stone, shaped like a small shield, with one simple glowing green rune',
+    'scholar_scroll': 'an open parchment scroll with wooden rollers and a glowing violet star in the middle, no writing',
+    'lucky_coin': 'one big shining gold coin with a four leaf clover on it',
+    'trail_rope': 'a thick coil of pale rope with an iron climbing hook',
+    'monster_bait': 'a big raw piece of red meat on a bone, with a soft violet glow',
+    'tooth': 'one long curved yellowish monster tooth',
+    'idol': 'a small ugly old statue of dark green stone with a big mouth and round eyes',
+    'goblet': 'a golden cup with red and blue jewels',
+    'ink': 'a short wide black glass ink pot with glowing violet ink inside and a black feather pen',
+    'ruby_elixir': 'ELIXIR, bright ruby red',
+    'sapphire_elixir': 'ELIXIR, bright sapphire blue',
+    'emerald_elixir': 'ELIXIR, bright emerald green',
+    'topaz_elixir': 'ELIXIR, bright golden yellow',
+    'amethyst_elixir': 'ELIXIR, bright amethyst violet',
+    'diamond_elixir': 'ELIXIR, shining white like a diamond',
+    'foil': 'one playing card, a little tilted, that shines like metal in all colors of the rainbow, with one big star on it, no letters and no numbers',
+    'order': 'a rolled letter of cream parchment with a red ribbon and a big round red wax seal',
+}
+
 # name: (title, what it is, things, columns, rows, shape of the image)
 SCENES = {
     'homes-1': ('Homes: Warlord, Sentinel, Arcanist', '9 homes for three heroes', homes('home_warlord', 'home_sentinel', 'home_arcanist'), 3, 3, 'square, 1:1'),
     'homes-2': ('Homes: Merchant, Wildcard, Templar', '9 homes for three heroes', homes('home_merchant', 'home_wildcard', 'home_templar'), 3, 3, 'square, 1:1'),
     'buildings-1': ('New buildings, part 1', '12 village buildings', WORKSHOPS, 3, 4, 'portrait, 2:3'),
     'buildings-2': ('New buildings, part 2', '12 village buildings', MORE, 3, 4, 'portrait, 2:3'),
+    'late': ('Furnace, monument and bigger houses', '12 village buildings', LATE, 3, 4, 'portrait, 2:3'),
 }
 GROWING = """- Each row shows one place that grows from left to right: small, bigger, biggest. Keep the walls, roof and colors the same in the whole row, so that everybody sees it is the same place."""
 EXTRA = {
@@ -229,6 +273,10 @@ EXTRA = {
 - The Farm, the Jeweler, the Great Hall and the Smithy are already in the attached picture. Paint them again, bigger and richer, and keep their look so that everybody knows them. All the others are new.""",
 }
 EXTRA['homes-2'] = EXTRA['homes-1']
+EXTRA['late'] = """- Things with the same name are the same building growing bigger. Keep its stone, roof and colors the same each time.
+- The Shard Furnace burns violet, never orange, so that nobody takes it for the smithy.
+- The Great Monument is the proudest thing in the whole village. All five steps have the same base in the same place, and the lion always sits the same way. The lion is a statue, not an animal. The last step must look like a real wonder.
+- The Hearth Inn, the Market, the Healer's House and the Training Yard are already in the attached picture. Paint them again, bigger and richer, and keep their look so that everybody knows them. The Furnace and the Monument are new."""
 SIZE = {'square, 1:1': (1536, 1536), 'portrait, 2:3': (1536, 2304)}   # cutting works at this size
 
 GEMS_RULES = """These icons are shown very small in the game, about as big as a fingernail, so this matters most:
@@ -248,6 +296,9 @@ ICON_LAYOUT = """Layout:
 - Each object is in the exact middle of its cell and stays inside a circle that fills about three quarters of the cell. The corners of the cell stay empty, because the game cuts the icons into round shapes.
 - The whole background is one plain, very dark navy blue, almost black, like the monster picture.
 - No lines between the cells, no frames, no circles around the icons, no text, no numbers."""
+BAG_RULES = ICON_RULES + """
+- The six ELIXIRS are the same bottle: small and round with a long thin neck, a golden stopper and a golden ring around the neck. All six have exactly the same shape and size, only the color of the glowing potion changes.
+- The other three bottles (cells 2, 3 and 7) have outlines of their own, so nobody mixes them up with an elixir."""
 # name: (title, what it is, things, rules)
 ICONS = {
     'gems': ('Gems and goods', '24 gem and treasure icons', GEMS, GEMS_RULES),
@@ -255,15 +306,18 @@ ICONS = {
     'places': ('Wild places', '24 icons of wild places', PLACES, ICON_RULES),
     'hero-1': ('Warlord, Sentinel and Arcanist', '24 icons of hero powers and cards', HERO_1, ICON_RULES),
     'hero-2': ('Merchant, Wildcard and Templar', '24 icons of hero powers and cards', HERO_2, ICON_RULES),
+    'bag': ('Bag items', '24 icons of things in the bag of a hero', BAG, BAG_RULES),
 }
 # These sheets go along with the finished `upgrades` sheet instead of the monsters.
-LIKE_ICONS = 'hero-1', 'hero-2'
+LIKE_ICONS = 'hero-1', 'hero-2', 'bag'
 FINISHED = """I attached 24 finished icons of my game. They show HOW to paint. The new icons will stand right beside them, so they must look like the same artist painted them on the same day. Do not put any of these 24 things in the new image again."""
 
 # id: (title, what the ground looks like, what grows or stands along the edge)
 GROUNDS = {
     'village': ('Village: the center', 'a friendly village clearing: short green grass with warm brown patches of trampled earth, a few flat stones and small flowers', 'dark pines and round green trees, with a few rust colored autumn trees'),
     'hillside': ('Village: the hillside', 'a sunny hillside: dry golden green grass in soft wide steps, low mossy stone edges, and patches of heather', 'dark pines, grey boulders and a few old stone walls'),
+    'riverside': ('Village: Riverside', 'a sunny river bank: lush green grass, warm sand and round pebbles. One narrow, shallow, clear blue river runs along the right edge only', 'reeds, yellow water flowers, willows, round green trees and a few wet stones'),
+    'terrace': ('Village: High Terrace', 'a high mountain terrace: large, pale, worn stone slabs with short alpine grass and small white flowers in the gaps', 'low old walls of pale stone, small dark pines, pale rocks and a few blue flowers'),
     'square': ('Village: the old square', 'an old town square: large worn paving stones with moss and grass growing in the gaps, and bare earth where stones are missing', 'broken low walls, ivy, old stone lanterns that are not lit, and round green trees'),
     'land': ('Wilds: Homelands', 'a wild green meadow: thick grass, clover, small ferns and a few stones', 'thick dark pine forest with round green trees and a few rust colored autumn trees'),
     'far': ('Wilds: Far Wilds', 'a cool, misty blue green moor: pale grass, dark moss and small puddles', 'tall blue grey pines and bare twisted trees'),
@@ -435,8 +489,49 @@ def icon_prompt(name):
     return words
 
 
+# These two go along with a finished ground, which shows the look and the camera at once.
+LIKE_GROUND = {'riverside': 'a sunny village clearing', 'terrace': 'a sunny hillside'}
+
+
 def ground_prompt(name):
     _, floor, edge = GROUNDS[name]
+    words = ground_words(floor, edge)
+    if name in LIKE_GROUND:
+        start, end = words.index('I attached two pictures:'), words.index('The place:')
+        words = words[:start] + f"""I attached one finished ground of my game, {LIKE_GROUND[name]}. It shows HOW to paint, the camera, the size of the trees and how much stays open. The new ground must look like the same artist painted it on the same day, but it is a different place. Do not copy the attached one.
+
+""" + words[end:]
+        words = words.replace('Paint it like the six pieces of land:', 'Paint it like the attached ground:').replace('The same camera as the clearing', 'The same camera as the attached ground')
+    return words
+
+
+LETTER = """Create one new image: one big empty parchment letter for my dark fantasy gem matching game. The game writes a trade order on it.
+
+I attached a finished screen of my game. It shows HOW to paint. The letter will hang in front of this market stall, so it must look like the same artist painted it on the same day. Paint only the letter, not the stall and not the people.
+
+The letter:
+- One wide sheet of old, warm cream parchment, seen flat from the front, with slightly torn, curled and burnt edges.
+- A thin rope and two old iron nails hold it at the two upper corners. The two lower corners are a little curled.
+- A small round red wax seal without any sign hangs on a short red ribbon at the lower left corner, close to the edge.
+
+My game stretches the letter to fit wide and tall screens, so this matters most:
+- All decoration stays in the four corners. The straight parts of the edges between the corners look the same all the way along.
+- The big middle is calm, bright and nearly plain, because dark text stands on it. No stains, no folds and no pattern there.
+- No text, no letters, no numbers, no lines to write on.
+
+Paint it like the attached screen:
+- Painterly dark fantasy digital art. It must look hand painted, never like a 3D render, plastic, a photo or a flat cartoon.
+- Crisp dark outlines, deep shadows, strong contrast. Warm main light from the upper left.
+
+Background:
+- Everything around the letter is one flat, pure bright green, exactly #00FF00.
+- No shadow, no glow and no light on the green. The letter ends in a clean, sharp edge. No green anywhere on the letter.
+
+Layout: one landscape, 3:2 image, as large and sharp as you can make it. The letter fills nearly the whole image, with a small green gap on all sides.
+"""
+
+
+def ground_words(floor, edge):
     return f"""Create one new image: an empty piece of ground, the board of my dark fantasy gem game. The game places buildings and people on top of it.
 
 I attached two pictures:
@@ -465,6 +560,8 @@ The game puts many bright pictures on the open ground, so this matters most:
 def prompt(name):
     if name == 'towns':
         return towns_prompt()
+    if name == 'letter':
+        return LETTER
     return (scene_prompt if name in SCENES else icon_prompt if name in ICONS else ground_prompt)(name)
 
 
@@ -575,7 +672,7 @@ def guide(file):
 
 
 if __name__ == '__main__':
-    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), **GROUNDS}
+    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), 'letter': ('The letter of a big order',), **GROUNDS}
     task, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ('', [])
     if task == 'list':
         print('\n'.join(f'{name}: {sheet[0]}' for name, sheet in everything.items()))
@@ -583,6 +680,8 @@ if __name__ == '__main__':
         print(prompt(rest[0]))
     elif task == 'guide' and len(rest) == 1:
         guide(rest[0])
+    elif task == 'cut' and rest[:1] == ['letter']:
+        sys.exit('The letter is cut like the parts of the trade screen, see tools/trade_sheets.py')
     elif task == 'cut' and len(rest) == 2 and rest[0] == 'towns':
         cut_towns(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] in everything:
