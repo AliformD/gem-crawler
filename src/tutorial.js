@@ -210,7 +210,7 @@ function placeCoach(layer){
     // Bring the spot into view, on a phone above the box.
     const room=innerHeight-(wide?0:height+COACH_GAP*2),tall=area.bottom-area.top;
     const goal=Math.max(wide?COACH_GAP:70,(room-tall)/2);
-    const fixed=area.first?.closest('#map-look');   // the panel at the bottom of the map stays where it is
+    const fixed=area.first?.closest('#map-look,.up-bar');   // a panel at the bottom of the screen stays where it is
     if(!fixed&&(area.top<goal&&area.top<70||area.bottom>room-COACH_GAP)){
       scrollBox(area.first??boardElement).scrollBy({top:area.top-goal,behavior:'instant'});
       area=stepArea()??boardElement.getBoundingClientRect();

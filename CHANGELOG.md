@@ -60,6 +60,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Everything in the village is bigger on large screens.
 - Village time is now counted in days. Every stop on the map is one day.
 - The hero page keeps your passive ability, cards and board powers in groups of their own.
+- Upgrading a card on a phone is a clear list now: tap a card to read it, then confirm at the bottom.
 - The tutorial plays the calm village music from start to end.
 - The pixie song in World 4 is a new and better version.
 - Dev mode is always off when you start the game.

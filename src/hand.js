@@ -136,6 +136,34 @@ const comboTag=(card,after)=>growsWithCombo(card)&&comboShare(after)>comboShare(
 // Tells apart upgrades that last from those that end with the run.
 const keepTag=card=>daily?'':`<b class="keep-tag${isKept(card)?' mine':''}">${isKept(card)?'Permanent':'This run only'}</b>`;
 
+// ── UPGRADES ON A PHONE ──────────────────────────────
+// On a small screen every card is one row, and a tap picks it. The button at the bottom
+// spends the ink. styles/upgrade-list.css shows the rows under the same rule.
+const smallScreen=()=>matchMedia('(max-width:700px),(max-height:500px)').matches;
+function upgradeRow(card,after){
+  const side=(name,which)=>`<span class="up-side"><small>${name}</small><span>${cardSymbols(which)}${lastSign(which)}</span></span>`;
+  return `<span class="up-row"><span class="up-art">${itemArt(CARDS[card.id])}<i class="card-cost" title="Mana">${cardCost(after)}</i></span>
+    <span class="up-head"><span class="up-name">${CARDS[card.id].name}</span>${rankStars(card)}${keepTag(card)}</span>
+    <span class="up-ink">${art('ink')}${card.ink?`${card.ink}/`:''}${inkPrice(card)}</span>
+    <span class="up-change">${side('Now',card)}<i class="turns-into" aria-hidden="true">➜</i>${side(`Rank ${after.rank}`,after)}</span>
+    <span class="up-more">${cardWords(after)}${comboTag(card,after)}</span></span>`;
+}
+function upgradeBar(){
+  const bar=document.createElement('div');
+  bar.className='up-bar';
+  bar.innerHTML=`<button class="btn-main" id="up-confirm" disabled>${holding('ink')?'Pick a card':'No ink left'}</button>`;
+  return bar;
+}
+function pickUpgrade(tile,card,spend){
+  for(const other of document.querySelectorAll('#ov-grid .game-card'))other.setAttribute('aria-pressed',other===tile);
+  const button=document.getElementById('up-confirm');
+  const ink=Math.min(holding('ink'),inkLeft(card));
+  button.disabled=false;
+  button.innerHTML=`${ink<inkLeft(card)?'Put in':'Upgrade for'} ${ink} ink${inkShort(card)}`;
+  button.onclick=spend;
+  tile.scrollIntoView({block:'nearest'});
+}
+
 // ── DECK SCREEN ──────────────────────────────────────
 // mode: 'view' from the map, 'sell' in a shop, 'upgrade' at a campsite.
 function showDeckScreen(mode,onDone){
@@ -153,33 +181,43 @@ function showDeckScreen(mode,onDone){
   const owned=card=>isKept(card)?0:1;   // cards that stay with the player stand first
   const cards=mode==='sell'?deck.filter(card=>!card.mine):[...classCards,...deck].filter(card=>!upgrade||card.rank<MAX_RANK).sort((a,b)=>owned(a)-owned(b));
   if(!cards.length)screenText(mode==='sell'?'You have no cards left to sell.':'Every card has reached its top rank.');
+  if(upgrade&&cards.length){
+    document.getElementById('ov-extra').append(upgradeBar());
+    document.getElementById('overlay').scrollTop=0;
+  }
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
     const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)}${inkShort(card)} <span class="was">Now: ${cardSymbols(card)}</span>${comboTag(card,after)}`:keepTag(card)+(card.ink?`${inkTag(card)} for rank ${card.rank+1}`:'')});
-    if(upgrade&&!holding('ink'))tile.disabled=true;
+    if(upgrade){
+      tile.insertAdjacentHTML('beforeend',upgradeRow(card,after));
+      tile.disabled=!holding('ink');
+    }
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
-    else tile.onclick=()=>{
-      if(overlayMode!=='deck')return;
-      if(mode==='sell'){
-        if(!deck.includes(card))return;
-        deck.splice(deck.indexOf(card),1);
-        player.gold+=sale;
-        playSound('gold');
-        showDeckScreen(mode,onDone);
-      }else{
-        if(!holding('ink'))return;
-        playSound('shape');
-        // Ink that is not enough yet stays in the card and does not use up the campsite.
-        if(!addInk(card)){
+    else{
+      const choose=()=>{
+        if(overlayMode!=='deck')return;
+        if(mode==='sell'){
+          if(!deck.includes(card))return;
+          deck.splice(deck.indexOf(card),1);
+          player.gold+=sale;
+          playSound('gold');
           showDeckScreen(mode,onDone);
-          screenText(`${inkNews(card)} You have ${holding('ink')} Arcane Ink left.`);
-          return;
+        }else{
+          if(!holding('ink'))return;
+          playSound('shape');
+          // Ink that is not enough yet stays in the card and does not use up the campsite.
+          if(!addInk(card)){
+            showDeckScreen(mode,onDone);
+            screenText(`${inkNews(card)} You have ${holding('ink')} Arcane Ink left.`);
+            return;
+          }
+          overlayMode='';
+          onDone(card);
         }
-        overlayMode='';
-        onDone(card);
-      }
-    };
+      };
+      tile.onclick=()=>upgrade&&smallScreen()?pickUpgrade(tile,card,choose):choose();
+    }
     grid.appendChild(tile);
   }
 }
