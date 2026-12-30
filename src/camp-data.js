@@ -19,7 +19,7 @@ const GOODS={food:'Food',wood:'Wood',stone:'Stone',ore:'Iron ore',hides:'Hides'}
 // What one untrained worker brings home for one step of work in the wilds, in gold, and
 // what one piece of each thing is worth. Every place, building and price follows these.
 const WORK_GOLD=6;
-const GOOD_WORTH={food:3,wood:3,stone:3,hides:4,ore:6,gems:6,shards:10,gold:1};
+const GOOD_WORTH={food:2,wood:2,stone:2,hides:3,ore:6,gems:6,shards:10,gold:1};
 const perStep=kind=>WORK_GOLD/GOOD_WORTH[kind];
 // What cards are made of. The Scriptorium makes it and only the Card Workshop uses it.
 const MATERIALS={paper:'Card paper',leaf:'Gold leaf',seal:'Rune seals'};
@@ -31,7 +31,7 @@ const SKILLS={
   scouting:{name:'Scouting'},fighting:{name:'Fighting'}
 };
 const RANK_NAMES=['','Novice','Skilled','Expert'];
-const SKILL_SHARE=[0,.25,.5,.75];   // extra yield for each rank
+const SKILL_SHARE=[0,1/3,2/3,1];   // extra yield for each rank
 const TOP_RANK=3,MOST_SKILLS=4;
 const QUIRKS={
   tireless:{name:'Tireless',desc:'2 more energy.'},
@@ -54,8 +54,9 @@ const START_ENERGY=3;
 // A level is slow to reach. It makes a worker bring LEVEL_SHARE more from all work.
 // Every second level adds 1 energy and room for one more skill.
 const WORKER_TOP=10,LEVEL_SHARE=.1;
-const XP_FIRST=10,XP_MORE=10;    // the first level takes 20, each one after that 10 more
+const XP_FIRST=10,XP_MORE=14;    // the first level takes 24, each one after that 14 more
 const HOME_XP=1,BUILD_XP=2;      // for a job in the village
+const WILD_XP=1.5;               // for each step out in the wilds
 const FIGHT_XP=[0,2,2.5,3,4];    // for each row of a fight, by strength
 const SKILL_LEVELS=2;            // levels for each new skill
 
@@ -108,7 +109,7 @@ const JOB_TYPES={
   den:{name:'Monster Den',tier:4,skill:'fighting',needs:{fighting:2},rows:5,energy:4,risk:.7,seats:5,need:2,rarity:3,goods:{shards:1},pay:[['loot',1,1]]}
 };
 // A rich version of a common place needs three workers and pays a second good as well.
-const RICH={need:3,seats:5,rarity:2,share:.7,second:.5,with:{wood:'hides',stone:'ore',food:'hides',hides:'wood',ore:'stone',gems:'stone',gold:'ore'}};
+const RICH={need:3,seats:5,rarity:2,share:.9,second:.5,with:{wood:'hides',stone:'ore',food:'hides',hides:'wood',ore:'stone',gems:'stone',gold:'ore'}};
 // How often each strength shows up when there is a fight. A small village only meets
 // regular enemies: the first number is the Great Hall level a list starts at.
 const FIGHTS=[
@@ -134,10 +135,10 @@ const foeOf=post=>post.foe&&foeById(post.foe);
 // and hurt more. places names the layout in village-art.js, turned around by mirror.
 const BEST_PAY=1.25;
 const REGIONS=[
-  {id:'land',name:'Homelands',hall:1,places:'land',pay:1,rare:.06,danger:.7,best:['food'],about:'Safe. There is always food.',lands:['forest','forest','hills','hills','water','plains','plains','ruins']},
-  {id:'far',name:'Far Wilds',hall:2,places:'far',pay:1.05,rare:.1,danger:1,best:['wood','hides'],about:'Good for wood, hides and old ruins.',lands:['forest','forest','water','plains','ruins','ruins']},
-  {id:'river',name:'River Valley',hall:3,places:'land',mirror:true,pay:1.1,rare:.12,danger:1.1,best:['food','gold'],about:'Good for fish, wheat and gold.',lands:['water','water','water','forest','forest','plains','plains','hills']},
-  {id:'peaks',name:'High Peaks',hall:4,places:'far',mirror:true,pay:1.15,rare:.14,danger:1.4,best:['stone','ore','gems'],about:'Good for stone, iron and gems. Big teams wanted.',lands:['hills','hills','hills','hills','water','ruins']},
+  {id:'land',name:'Homelands',hall:1,places:'land',pay:1,rare:.1,danger:.7,best:['food'],about:'Safe. There is always food.',lands:['forest','forest','hills','hills','water','plains','plains','ruins']},
+  {id:'far',name:'Far Wilds',hall:2,places:'far',pay:1.05,rare:.13,danger:1,best:['wood','hides'],about:'Good for wood, hides and old ruins.',lands:['forest','forest','water','plains','ruins','ruins']},
+  {id:'river',name:'River Valley',hall:3,places:'land',mirror:true,pay:1.1,rare:.15,danger:1.1,best:['food','gold'],about:'Good for fish, wheat and gold.',lands:['water','water','water','forest','forest','plains','plains','hills']},
+  {id:'peaks',name:'High Peaks',hall:4,places:'far',mirror:true,pay:1.15,rare:.17,danger:1.4,best:['stone','ore','gems'],about:'Good for stone, iron and gems. Big teams wanted.',lands:['hills','hills','hills','hills','water','ruins']},
   {id:'lost',name:'Lost Kingdom',hall:5,places:'land',pay:1.25,rare:.2,danger:1.7,best:['shards','gold'],about:'Dangerous. Good for shards, gold and rare finds.',lands:['ruins','ruins','ruins','forest','hills','hills','water','plains']}
 ];
 let regionStart=0;
@@ -164,35 +165,35 @@ const BUILDINGS={
     {text:'Room for 15 workers. The River Valley opens.',food:15,wood:80,stone:70,gold:10},
     {text:'Room for 20 workers. The High Peaks and the Old Square open.',food:30,wood:180,stone:160,hides:25,gold:25},
     {text:'Room for 25 workers. The Lost Kingdom opens.',food:70,wood:320,stone:290,hides:50,ore:20,gold:60},
-    {text:'Room for 30 workers.',food:160,wood:520,stone:480,hides:90,ore:60,gold:120},
-    {text:'Room for 35 workers.',food:300,wood:780,stone:720,hides:150,ore:110,gold:220},
-    {text:'Room for 40 workers.',food:500,wood:1100,stone:1020,hides:230,ore:180,gold:360},
-    {text:'Room for 45 workers.',food:750,wood:1500,stone:1400,hides:330,ore:270,gold:540},
-    {text:'Room for 50 workers.',food:1100,wood:2000,stone:1850,hides:450,ore:400,gold:800}]},
+    {text:'Room for 30 workers.',food:190,wood:620,stone:580,hides:110,ore:70,gold:140},
+    {text:'Room for 35 workers.',food:390,wood:1000,stone:950,hides:200,ore:140,gold:280},
+    {text:'Room for 40 workers.',food:700,wood:1550,stone:1500,hides:320,ore:240,gold:480},
+    {text:'Room for 45 workers.',food:1100,wood:2250,stone:2200,hides:490,ore:390,gold:780},
+    {text:'Room for 50 workers.',food:1700,wood:3200,stone:3200,hides:720,ore:620,gold:1250}]},
   farm:{name:'Farm',levels:[
     {text:'Food grows here. Room for two farmers, who bring in much more.',wood:20},
     {text:'More food grows.',wood:45,stone:20},
     {text:'More food grows.',wood:100,stone:70,hall:2},
     {text:'More food grows.',wood:210,stone:160,ore:15,hall:4},
-    {text:'Much more food grows. Room for a third farmer.',wood:840,stone:670,ore:110,hall:6}]},
+    {text:'More food grows. Room for a third farmer.',wood:500,stone:400,ore:65,hall:6}]},
   sawmill:{name:'Lumber Yard',levels:[
     {text:'Makes wood. Room for two workers, who make much more.',wood:15,stone:20},
     {text:'Makes more wood.',wood:35,stone:40},
     {text:'Makes more wood.',wood:80,stone:100,hall:2},
     {text:'Makes more wood.',wood:170,stone:210,ore:20,hall:4},
-    {text:'Makes much more wood. Room for a third worker.',wood:700,stone:840,ore:130,hall:6}]},
+    {text:'Makes more wood. Room for a third worker.',wood:420,stone:500,ore:80,hall:6}]},
   stoneyard:{name:'Stonecutter',levels:[
     {text:'Makes stone. Room for two workers, who make much more.',wood:25,stone:10},
     {text:'Makes more stone.',wood:50,stone:25},
     {text:'Makes more stone.',wood:110,stone:70,hall:2},
     {text:'Makes more stone.',wood:230,stone:150,ore:20,hall:4},
-    {text:'Makes much more stone. Room for a third worker.',wood:900,stone:630,ore:130,hall:6}]},
+    {text:'Makes more stone. Room for a third worker.',wood:540,stone:380,ore:80,hall:6}]},
   pasture:{name:'Pasture',levels:[
     {text:'Makes hides. Room for two workers, who make much more.',wood:35,stone:15},
     {text:'Makes more hides.',wood:70,stone:40,hall:2},
     {text:'Makes more hides.',wood:140,stone:90,hall:2},
     {text:'Makes more hides.',wood:260,stone:190,ore:15,hall:4},
-    {text:'Makes much more hides. Room for a third worker.',wood:950,stone:730,ore:110,hall:6}]},
+    {text:'Makes more hides. Room for a third worker.',wood:570,stone:440,ore:65,hall:6}]},
   lodge:{name:'Hearth Inn',levels:[
     {text:'3 beds. Guests recover 2 energy per day and eat nothing.',wood:20,stone:8},
     {text:'5 beds. Guests recover 3 energy per day.',wood:55,stone:35,hides:5},
@@ -258,20 +259,20 @@ const districtOf=plot=>DISTRICTS.find(district=>district.plots.includes(plot));
 // A plot has to be bought before something can stand on it. These come with the village.
 const FREE_PLOTS=['farm','lodge','prospector','scriptorium'];
 const PLOT_PRICE=[4,2];                      // and this much more for each one bought
-// What a building makes on every step, without any worker, for each level.
+// What a building makes on every step, without any worker, for each level. It stays below
+// what one worker brings, so sending somebody always pays.
 const GROWS={
-  farm:{kind:'food',amounts:[0,1,2,3,4,6]},
-  sawmill:{kind:'wood',amounts:[0,1,2,3,4,6]},
-  stoneyard:{kind:'stone',amounts:[0,1,2,3,4,6]},
-  pasture:{kind:'hides',amounts:[0,1,2,3,4,5]},
+  farm:{kind:'food',amounts:[0,1,1.5,2,2.5,3]},
+  sawmill:{kind:'wood',amounts:[0,1,1.5,2,2.5,3]},
+  stoneyard:{kind:'stone',amounts:[0,1,1.5,2,2.5,3]},
+  pasture:{kind:'hides',amounts:[0,.5,.75,1,1.25,1.5]},
   crystal_spring:{kind:'shards',amounts:[0,1,2,4]}
 };
 const growsNow=key=>GROWS[kindOf(key)]?.amounts[buildingLevel(key)]||0;
-// Workers who stay in one of them: how many fit at each level, what each one brings on a
-// step, how much more for every level of the building, and what each rank of the right
-// skill adds. The skill counts for more here than in the wilds.
-const KEEPERS=[0,2,2,2,2,3],KEEPER_PAY=3,KEEPER_LEVEL=.1;
-const KEEPER_SKILL=[0,1/3,2/3,1];
+// Workers who stay in one of them: how many fit at each level, and how much more each one
+// brings for every level of the building. At level 1 they bring what a common place in the
+// wilds pays.
+const KEEPERS=[0,2,2,2,2,3],KEEPER_LEVEL=.1;
 const BUILD_ROWS=[0,2,3,4,5,6,7,8,9,10,12],BUILD_SEATS=4;
 const BUILD_ENERGY=2;
 const REST_ENERGY=[0,2,3,3,4,5];             // for each level of the inn
@@ -297,8 +298,8 @@ const ORDERS={
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
   tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
   plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:buildingLevel('smithy')>1?3:5,wood:2,gold:4}),gear:'plate'},
-  coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:10,gold:3}),gear:'coat'},
-  smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:6}),item:'smoke'},
+  coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:8,gold:3}),gear:'coat'},
+  smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:4}),item:'smoke'},
   paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
   leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
   seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
@@ -309,7 +310,7 @@ const ORDERS={
 // What a keeper adds on each step.
 for(const order of Object.values(ORDERS))if(order.crew)order.pay=post=>{
   const {kind}=GROWS[order.at],level=buildingLevel(post?.at||order.at);
-  return [{kind,amount:KEEPER_PAY*(1+KEEPER_LEVEL*Math.max(0,level-1))}];
+  return [{kind,amount:perStep(kind)*(1+KEEPER_LEVEL*Math.max(0,level-1))}];
 };
 for(const color of Object.keys(CAMP_COLORS)){
   ORDERS['boost'+color]={at:'prospector',name:`Set ${CAMP_COLORS[color]} gems`,skill:'jewels',rows:1,energy:1,color,

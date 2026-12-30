@@ -8,7 +8,7 @@ One untrained worker is worth 6 gold for one step in the wilds (`WORK_GOLD`). `G
 
 | Food, wood or stone | Hides | Iron ore or small gems | Shards | Gold |
 | ---: | ---: | ---: | ---: | ---: |
-| 2 | 1.5 | 1 | 0.6 | 6 |
+| 3 | 2 | 1 | 0.6 | 6 |
 
 `spotPay` turns that into the pay of a place:
 
@@ -17,14 +17,16 @@ One untrained worker is worth 6 gold for one step in the wilds (`WORK_GOLD`). `G
 - Regions pay 1, 1.05, 1.1, 1.15 and 1.25 times. The goods a region is good for pay 25% more on top. The Homelands are the safest and best for food.
 - Two goods from one place are rare and take three workers: the Great Hunt and the rich version of a common place. A Bandit Camp, which is a fight, takes two.
 - Basic places have 1 or 2 seats. Iron Seams and Gem Veins have 4.
-- A skill adds 25, 50 or 75%, and every level 10%.
+- A skill adds a third for each rank, and every level 10%.
+- A rich place pays 0.9 of its main good and half of a second one. For each worker that is about 5 wood a step, against 3.5 for a pair in a new Lumber Yard and 5.5 for three in a level 5 one.
+- Work in the wilds gives 1.5 XP for each step (`WILD_XP`), more for rarer places. A keeper gets 1 in 3 steps.
 
 To add a place, give it rows, need, seats, rarity and `goods` with shares that add up to 1. The amounts follow. A test compares every place with the fair wage.
 
 ## Food and energy
 
 - A job costs each worker 1 food, or 2 when it takes 4 rows or more. Gathering food costs none, so a hungry village can always recover.
-- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. Each keeper brings 3 a step (`KEEPER_PAY`), and every level of the building 10% more. The right skill adds a third for each rank (`KEEPER_SKILL`), so 4, 5 or 6 at level 1. That is more than a common place in the wilds pays, on purpose: basic goods come from the village, and the wilds are for ore, gems, shards and rare finds. Friends help each other as in the wilds.
+- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. Each keeper brings what a common place in the wilds pays, and every level of the building 10% more. The village is steady and needs no energy, the wilds teach more and have the rich places. What a building makes by itself (`GROWS`) stays at or below what one worker brings; a test checks it. Friends help each other as in the wilds.
 - An idle tired worker eats 1 food for 1 energy per step. Without food it takes two steps. Inn guests eat nothing and recover 2 to 5.
 - Food can always be gathered in the Homelands, and wood or stone somewhere.
 
@@ -51,7 +53,7 @@ Great Hall 2 to 10 come at about run 5, 9, 15, 19, 26, 32, 39, 49 and 55. Worker
 
 The table is from a village without trade, and it piled up food from about run 13 (489 by run 13, 2,375 by run 30). A village that trades keeps 80 to 260 food from run 13 on: it sells the rest to neighbors and buys the wood or stone its next building is short of, about 420 wood and 220 stone per run at run 30. Great Hall 2 to 10 then come at about run 5, 9, 13, 17, 23, 29, 33, 40 and 45.
 
-The tables here are from before December 30, when keepers brought 1 and only one fit at first. With 3 each, 12 villages reached Great Hall 2 to 10 at about run 4, 7, 11, 14, 18, 24, 27, 33 and 37, trade included. Whole games with 48 heroes (seeds 104 to 107) first won boss 1 on run 3 and boss 2 on run 9, against 3 and 8 with a pay of 2.
+The tables here are from before December 30. Now 12 villages reached Great Hall 2 to 10 at about run 4, 7, 11, 14, 18, 23, 27, 30 and 34, trade included. From about run 35 everything is built, and a village sells about 700 food, 1,100 wood, 1,700 stone and 600 hides per run, with nothing to spend the gold on.
 
 Whole games, policy `smart`, median run of the first win (goal for boss 1 and 2: run 5 to 6 and 13 to 14):
 

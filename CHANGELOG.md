@@ -16,9 +16,16 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
-- Every worker at the Farm, Lumber Yard, Stonecutter and Pasture now brings at least 3 a day.
-- The right skill pays off there: up to 3 more a day for each worker. The building shows how much.
-- The Padded Coat now takes 10 hides and a Smoke Bomb 6, because hides are easier to get.
+- A worker now brings about 3 food, wood or stone or 2 hides a day, in the wilds and in the village alike.
+- The right skill pays off more: up to twice as much for an expert. Buildings show how much it adds.
+- Workers learn over four times faster in the wilds than in a village building.
+- Rich places in the wilds pay more and show up more often. Bring three workers.
+- Buildings make a little less by themselves at higher levels, so sending a worker always pays.
+- Level 5 of the Farm, Lumber Yard, Stonecutter and Pasture costs much less.
+- Great Hall 6 to 10 cost more, and workers need more XP for each level.
+- Food, wood, stone and hides sell for less, because there is more of them.
+- The Rainbow Setting now takes 2 big gems of each color instead of a rainbow gem.
+- The Padded Coat now takes 8 hides and a Smoke Bomb 4.
 - The Farm, Lumber Yard, Stonecutter and Pasture have room for two workers from the start.
 - One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
 - Everything in the village is bigger on large screens.

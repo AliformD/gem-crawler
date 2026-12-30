@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         assert page.evaluate('store().shards') >= 25
 
         # The top level makes rainbow gems.
-        page.evaluate("camp().built.prospector = 3; for (const c of 'RGBYP') camp().gems[c + 3] = 1; for (const w of camp().workers) w.energy = 9; renderCamp()")
+        page.evaluate("camp().built.prospector = 3; for (const c of 'RGBYP') Object.assign(camp().gems, {[c + 3]: 1, [c + 2]: 2}); store().gold = 99; for (const w of camp().workers) w.energy = 9; renderCamp()")
         page.locator('[data-gem-color="rainbow"]').click()
         page.locator('[data-combine="rainbow"]').first.click()
         assert gems('rainbow', 'R3') == '1,0'

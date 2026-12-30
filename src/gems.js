@@ -63,7 +63,7 @@ for(const [color,name] of Object.entries(CAMP_COLORS)){
 }
 Object.assign(ORDERS,{
   rainbow_setting:{at:'prospector',level:3,name:'Rainbow Setting',text:'+1 damage, health, mana, gold and XP for every gem of that color you clear.',face:'rainbow_setting',
-    skill:'jewels',needs:{jewels:2},rows:3,energy:2,limit:1,gear:'rainbow_setting',cost:()=>({rainbow:1,gold:40})},
+    skill:'jewels',needs:{jewels:2},rows:3,energy:2,limit:1,gear:'rainbow_setting',cost:()=>({R2:2,G2:2,B2:2,Y2:2,P2:2,gold:20})},
   rainbow_card:{at:'prospector',level:3,name:'Rainbow Card',text:`A random rare card at rank ${TOP_CARD_RANK}.`,face:'rainbow',
     skill:'jewels',needs:{jewels:2},rows:3,energy:2,cost:()=>({rainbow:1,gold:40}),pay:()=>[{kind:'card',amount:1,rarities:[3],rank:TOP_CARD_RANK}]}
 });

@@ -24,7 +24,7 @@ function gemTable(){
 }
 function gemOrders(key){
   const level=buildingLevel('prospector');
-  const fits=order=>gemColor==='rainbow'?order.cost?.().rainbow:(order.color||order.for)===gemColor||order.card&&Object.keys(order.cost()).some(key=>GEMS[key]?.color===gemColor);
+  const fits=order=>gemColor==='rainbow'?order.cost?.().rainbow||order.gear==='rainbow_setting':(order.color||order.for)===gemColor||order.card&&Object.keys(order.cost()).some(key=>GEMS[key]?.color===gemColor);
   return Object.keys(ORDERS).filter(id=>ORDERS[id].at==='prospector'&&(ORDERS[id].level||1)<=level&&fits(ORDERS[id])).map(id=>orderHtml(id,key)).join('');
 }
 

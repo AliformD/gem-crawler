@@ -262,7 +262,7 @@ with sync_playwright() as pw:
         assert page.locator('.person').count() == 50
         page.locator('.person[data-choose="2"]').click()
         detail = page.locator('#camp-crew').inner_text()
-        for part in ('Mora', 'Level 1', '/ 20 XP', 'Old Forest', 'Scouting', 'Skills'):
+        for part in ('Mora', 'Level 1', '/ 24 XP', 'Old Forest', 'Scouting', 'Skills'):
             assert part in detail, (part, detail)
         shot(page, width, 'worker')
         page.locator('[data-goto="2"]').click()

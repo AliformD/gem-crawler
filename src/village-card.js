@@ -51,8 +51,8 @@ function planFacts(plan,rules,xp=0){
 }
 // What each rank of the right skill adds for one worker who stays in a building.
 function keeperFacts(post,rules){
-  const [{amount}]=rules.pay(post),more=rank=>Math.round(amount*KEEPER_SKILL[rank]*10)/10;
-  return `<p class="facts">${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} ${[1,2,3].map(rank=>`<span>${pips(rank)} +${more(rank)}</span>`).join(' ')}</p>`;
+  const [{amount}]=rules.pay(post),more=rank=>Math.round(amount*SKILL_SHARE[rank]*10)/10;
+  return `<p class="facts">${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} ${[1,2,3].map(rank=>`<span>${pips(rank)} +${more(rank)}</span>`).join(' ')} <span>${painted('xp')} ${HOME_XP} XP every ${daysText(SHIFT)}</span></p>`;
 }
 function skillFacts(rules){
   const needs=Object.entries(rules.needs||{}).filter(([skill,rank])=>skill!==rules.everyone||rank>1).map(([skill,rank])=>`<span class="need">${rules.everyone?'One needs':'Needs'} ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
@@ -93,7 +93,7 @@ function orderHtml(id,key){
   const item=order.item&&ITEMS[order.item],plan=postPlan(post,worker?[worker]:[]);
   const text=item?item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(gain=>rewardText(gain)).join(', ')+(rules.crew?` more every ${everyDays()}`:''));
   return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):stockArt(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({care:'infirmary',recruit:'worker'}[id]||GROWS[order.at]?.kind))}</span>
-    <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${planFacts(plan,rules,jobXp(post))}${rules.crew?keeperFacts(post,rules):rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.(post))}</p></div>
+    <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${planFacts(plan,rules,rules.crew?0:jobXp(post))}${rules.crew?keeperFacts(post,rules):rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.(post))}</p></div>
     ${goButton(post,`data-order="${id}" data-key="${key}"`,rules.stay?'Send':'Start with',orderProblem(id,post))}</div>`;
 }
 const chooserHtml=()=>{

@@ -104,10 +104,10 @@ test('between runs shards can go to any open hero, but not during a run',()=>{
 test('sold goods turn into gold in the storage',()=>{
   const run=game();
   run('camp().built.market=1;camp().wood=10');
-  assert.equal(run(`sellStock('wood',10)`),15);
-  assert.equal(run('[store().gold,camp().wood].join()'),'15,0');
+  assert.equal(run(`sellStock('wood',10)`),10);
+  assert.equal(run('[store().gold,camp().wood].join()'),'10,0');
   // A better Market pays more, but never what gathering is worth.
-  assert.ok(run(`camp().built.market=2;saleValue('wood',10)`)>15&&run('Object.keys(GOODS).every(key=>saleValue(key,100)<GOOD_WORTH[key]*100)'));
+  assert.ok(run(`camp().built.market=2;saleValue('wood',10)`)>10&&run('Object.keys(GOODS).every(key=>saleValue(key,100)<GOOD_WORTH[key]*100)'));
 });
 
 test('things that are the same are shown together',()=>{
