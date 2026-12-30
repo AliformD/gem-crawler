@@ -5,7 +5,7 @@
 const REST_HEAL=.3;
 const TRAIN_XP=20;
 
-// Each effect returns the sentence the player reads afterwards.
+// Each effect returns the sentence the player reads afterwards, or {text,cards} to show new cards.
 function stopHeal(amount){
   const gained=Math.min(amount,player.maxHp-player.hp);
   player.hp+=gained;
@@ -38,7 +38,7 @@ function stopRelic(){
 function stopCard(rarities){
   const [card]=randomCards(1,rarities);
   deck.push(card);
-  return `${CARDS[card.id].name} joins your deck. ${cardWords(card)}`;
+  return {text:joinText([card]),cards:[card]};
 }
 const LEARNABLE=['extend','recolor','smash','inject','delete','detonate','gravity'];
 const unlearned=()=>LEARNABLE.filter(id=>!bpUnlocked.has(id));
@@ -113,12 +113,14 @@ function showStopScreen(){
   const stop=camp?CAMPSITE:(node.event??=pickMystery());
   const grid=openScreen({mode:'stop',scene:camp?'rest':'mystery',title:stop.title,text:stop.text});
   document.getElementById('ov-extra').innerHTML=`<div class="stop-art ${camp?'fire':''}" aria-hidden="true">${camp?art('rest'):itemArt(stop)}</div>`;
-  const finish=result=>{
+  const finish=(outcome,from=stop.art)=>{
+    const {text:result,cards}=outcome.cards?outcome:{text:outcome};
     node.rewardClaimed=true;
     addLog(`${stop.title}: ${result}`,'sys');
     updateUI();
     screenText(result);
     grid.innerHTML='';
+    if(cards)revealCards(cards,from);
     const button=document.getElementById('ov-btn');
     button.style.display='inline-block';
     button.focus?.();
@@ -134,7 +136,7 @@ function showStopScreen(){
           if(!card){showStopScreen();return;}
           node.rewardClaimed=true;
           showStopScreen();
-          finish(`${CARDS[card.id].name} is now rank ${card.rank}. ${cardWords(card)}`);
+          finish({text:`${CARDS[card.id].name} is now rank ${card.rank}.`,cards:[card]},'');
         });
         return;
       }

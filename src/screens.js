@@ -102,6 +102,25 @@ function offerCard(item){
   return card;
 }
 
+// ── NEW CARDS ────────────────────────────────────────
+const joinText=cards=>`${cards.map(card=>CARDS[card.id].name).join(' and ')} ${cards.length>1?'join':'joins'} your deck.`;
+// Shows the cards the player just got. `from` is the picture they come out of: a pack bursts
+// and its cards turn over, a page turns into the card. Without one the card just lights up.
+// styles/reveal.css moves everything, and without motion the cards are there at once.
+const REVEAL_TIME={page:620,pack:1500};   // when the first card shows its face
+function revealCards(cards,from=''){
+  const box=document.createElement('div');
+  box.className='card-reveal';
+  box.dataset.from=from;
+  box.style.setProperty('--count',cards.length);
+  box.innerHTML=(from?`<div class="reveal-source" aria-hidden="true">${art(from)}</div>`:'')
+    +cards.map((card,n)=>`<div class="reveal-card" style="--n:${n}">
+      <span class="deck-card">${cardFace(card)}</span>${from==='pack'?'<i class="reveal-back"></i>':''}</div>`).join('');
+  box.querySelectorAll('.deck-card').forEach((tile,n)=>{dressCard(tile,cards[n]);meetCard(cards[n]);});
+  document.getElementById('ov-extra').replaceChildren(box);
+  if(from&&!calmScreen())setTimeout(()=>{if(box.isConnected)playSound('shape');},REVEAL_TIME[from]);
+}
+
 // One message at a time, so they never cover each other.
 const TOAST_TIME=5200;
 const toasts=[];

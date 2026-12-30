@@ -108,7 +108,7 @@
 #ov-grid:has(.game-card):has(.reward-card:not(.game-card)){align-items:center}
 #ov-grid .still{cursor:default}
 /* A small card gets a slimmer frame, so its text keeps the room. */
-:is(#ov-grid .game-card,.shop-tile,.thing-card,.run-drop){container:card/inline-size}
+:is(#ov-grid .game-card,.shop-tile,.thing-card,.run-drop,.reveal-card){container:card/inline-size}
 @container card (max-width:215px){
   .deck-card{--edge:9px}
   .deck-card .card-name{min-height:28px;padding:2px 10px;border-image-width:0 30px}

@@ -146,8 +146,8 @@ test('campsites and mystery squares pay once, never kill, and lead to talents',(
   assert.equal(run('stopHurt(12);player.hp'),1);
   for(let index=0;index<run('MYSTERIES.length');index++)for(const choice of [0,1])for(const roll of [0,.99]){
     run(`player.hp=30;player.gold=100;relics=[];Math.random=()=>${roll}`);
-    const text=run(`MYSTERIES[${index}].choices()[${choice}].act()`);
-    assert.ok(text.length>5&&run('player.hp')>0);
+    const result=run(`MYSTERIES[${index}].choices()[${choice}].act()`);
+    assert.ok((result.text||result).length>5&&run('player.hp')>0);
   }
 });
 

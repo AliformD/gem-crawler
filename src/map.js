@@ -475,9 +475,8 @@ const SHOP_OFFERS={
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
-      const names=cards.map(card=>CARDS[card.id].name).join(' and ');
-      addLog(`🎴 ${names}`,'xp');
-      return `The pack held ${names}.`;
+      addLog(`🎴 ${joinText(cards)}`,'xp');
+      return {cards};
     }}),
   // One lesson per shop, so a full set of powers takes some hunting.
   power:()=>{
@@ -529,6 +528,12 @@ function shopStock(){
   return stock;
 }
 
+// The pack is torn open on a screen of its own. Continue leads back to the shop.
+function showPack(cards){
+  openScreen({mode:'pack',scene:'shop',title:'Card Pack',text:joinText(cards),button:'Continue'});
+  revealCards(cards,'pack');
+  document.getElementById('ov-btn').focus?.();
+}
 function showShopScreen(news=''){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   // Buying one item must not reroll the rest of the shop.
@@ -545,7 +550,8 @@ function showShopScreen(news=''){
       playSound('gold');
       addLog(`Bought ${item.name} for ${item.cost} gold.`,'gold');
       updateUI();
-      showShopScreen(typeof result==='string'?result:`You bought ${item.name}.`);
+      if(result?.cards)showPack(result.cards);
+      else showShopScreen(typeof result==='string'?result:`You bought ${item.name}.`);
     };
     grid.appendChild(card);
   }

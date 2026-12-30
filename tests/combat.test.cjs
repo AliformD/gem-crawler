@@ -125,10 +125,9 @@ test('every enemy turn draws a card, and used cards return the moment the deck i
   assert.equal(piles(),'4:0:0');
   await run('playCard(hand[0])');
   await run('playCard(hand[0])');
-  await run('enemyTurn()');                  // two used cards are not enough
-  assert.equal(piles(),'2:0:2');
-  await run('playCard(hand[0])');            // the third one is
-  assert.equal(piles(),'1:3:0');
+  assert.equal(piles(),'2:0:2');             // nobody draws, so the game waits for more
+  await run('enemyTurn()');                  // a draw takes back what there is
+  assert.equal(piles(),'3:1:0');
 });
 test('a miss, a block, a delay and a saved life all draw the card of the turn',async()=>{
   for(const setup of ['pShield=99','enemy.turns=enemy.timer=2;delayEnemy()','player.hp=1;lasting.last_stand={value:1,turns:3,cards:[]}',"enemy.turns=enemy.timer=3",'attackMisses=()=>true']){

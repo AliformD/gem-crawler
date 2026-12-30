@@ -6,6 +6,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- Opening a Card Pack now plays an animation: the pack bursts and your new cards turn over.
+- The glowing page of the Torn Spellbook turns into the card you got.
+- After upgrading a card at a campsite you see the upgraded card.
 - The village and the wilds have an All areas button that shows everything you own at once.
 - Hold a worker over the name of another area to go there.
 - The My cards page of the Card Binder now shows how to make your first own card.
@@ -35,6 +38,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Fixed
 
+- Cards that draw now always work with an empty deck: your used cards are shuffled back in first.
+- The Merchant can buy a card when the deck is empty but there are used cards.
 - The music now starts right with your first click or key press. An installed game can start it by itself.
 - The scaffold now stands around a building that is being improved, not on top of its roof.
 - The name of the Achievements tab in the Card Binder fits on its tab.

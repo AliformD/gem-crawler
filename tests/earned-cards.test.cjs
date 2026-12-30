@@ -251,6 +251,21 @@ test('season cards add their gem, and Marked Target adds damage',()=>{
   assert.equal(run('lost()'),12);
 });
 
+test('a card that draws takes back the used cards when the deck is empty',async()=>{
+  for(const [used,hand] of [['mend','mend'],['mend,focus','focus,mend']]){
+    const run=fixture(`lastClear={G:3};hand=[];drawPile=[];discardPile='${used}'.split(',').map(id=>newCard(id));`);
+    await run("playCard(deal1('green_gift'))");
+    assert.equal(run('hand.map(({id})=>id).sort().join()'),hand);
+  }
+});
+test('two cards that draw each other rest after a few plays, until the next turn',async()=>{
+  const run=fixture("lastClear={B:3};hand=[];drawPile=[newCard('blue_insight')];deal1('blue_insight');");
+  let plays=0;
+  while(run('hand.length')&&plays<20){await run('playCard(hand[0])');plays++;}
+  assert.ok(plays<6,'they never go around forever');
+  run('drawForTurn()');
+  assert.equal(run('hand.length'),1);
+});
 test('Old Tricks brings back used cards but does not draw another Old Tricks',async()=>{
   const run=fixture("drawPile=[];discardPile=[newCard('mend'),newCard('old_tricks')];");
   await run("playCard(deal1('old_tricks'))");

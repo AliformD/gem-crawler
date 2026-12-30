@@ -210,6 +210,8 @@ function overlayAction(){
   }else if(mode==='deck'){
     overlayMode='';
     afterDeck(null);
+  }else if(mode==='pack'){
+    showShopScreen();
   }else if(mode==='shop'||mode==='stop'){
     if(pendingSkillTiers.length)showNextSkillTier();
     else showMapScreen();
