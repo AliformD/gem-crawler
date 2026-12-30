@@ -66,11 +66,11 @@ test('lethal egg escape removes the landing from cascade candidates and locks in
 test('Thorn Armor hurts every attacker, the relic only one that gets past the shield', async () => {
   const {run} = combat("classKey='sentinel'; skillsTaken.add('s_thorn')");
   await run('enemy.turns=enemy.timer=2;enemyTurn()');
-  assert.equal(run('enemy.hp'),75);
+  assert.equal(run('enemy.hp'),78);
   await run("relics=[{id:'thorn'}]; enemyTurn()");
-  assert.equal(run('enemy.hp'),48);
+  assert.equal(run('enemy.hp'),54);
   await run('pShield=10; enemyTurn()');
-  assert.equal(run('enemy.hp'),18); // the shield reflects 5 more
+  assert.equal(run('enemy.hp'),27); // the shield reflects 5 more
 });
 
 test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{
@@ -233,7 +233,7 @@ test('Brand and Conduit use the live combo and discounted mana actually paid',as
     skillsTaken=new Set(['brand','conduit','a_discount']);`);
   await run("cast('fireball')");
   assert.equal(run('player.mp'),14);
-  assert.equal(run('enemy.hp'),58);
+  assert.equal(run('enemy.hp'),32);
   assert.equal(run('combo'),2);
 });
 

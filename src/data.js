@@ -66,12 +66,12 @@ const BLOOD_PRICE=3;   // health per Blood Gem
 const TALENT={
   honing:3,bloodlust:4,lessons:1,plunder:1,cleave:4,pact:12,spoils:6,rations:5,
   execute:20,harvest:20,triumph:8,thirst:2,council:1,
-  siphon:5,purge:2,credit:5,thorns:25,business:4,charm:2,thunder:8,absolve:8,tithe:4,
-  nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
-  quake:.5,moss:10,prospect:6,unbreakable:.06,worldtree:.01,
-  manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,still:12,runes:.5,savings:4,
-  burst:.25,drink:12,violet:3,meteor:3,haven:.2,reserves:30,
-  healer:1,blades:1,goldharvest:20,bite:10,patch:5,streak:15
+  siphon:5,purge:2,wildpower:6,jackpot:35,burstback:3,credit:5,thorns:.2,business:4,charm:2,thunder:20,absolve:8,tithe:4,
+  ice:5,brand:20,echo:35,toll:9,nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
+  quake:.5,moss:10,prospect:8,unbreakable:.06,worldtree:.01,
+  manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,meteor:4,still:12,runes:.5,savings:4,
+  burst:.25,drink:12,violet:3,haven:.2,reserves:30,
+  healer:.5,blades:1,goldharvest:20,bite:10,patch:5,streak:15
 };
 // Where a pick is between three ways to play, each choice says which one it is.
 const TALENT_KINDS={damage:'Damage',heal:'Healing',utility:'Utility'};
@@ -84,20 +84,20 @@ const SHARED={
   mint:{id:'mint',icon:'🪙',name:'Royal Mint',desc:'Each yellow group of 4+ gives 5 extra gold.'},
   feast:{id:'w_execute',art:'harvest_feast',icon:'🍲',name:'Victory Feast',desc:`Heal ${TALENT.execute} HP after each victory.`},
   ward:{id:'ward',icon:'🛡️',name:'Stoneguard',desc:'Gain 5 shield on each wave with a group of 4+.'},
-  ice:{id:'ice',icon:'❄️',name:'Ice Lance',desc:'Each white gem cleared deals 3 damage, even in triples.'},
+  ice:{id:'ice',icon:'❄️',name:'Ice Lance',desc:`Each white gem cleared deals ${TALENT.ice} damage, more with a combo.`},
   well:{id:'well',icon:'⛲',name:'Healing Well',desc:`Each blue group heals ${TALENT.well} HP.`},
   reversal:{id:'reversal',icon:'🩸',name:'Reversal',desc:'When below half HP, each red group also heals 10 HP.'},
-  brand:{id:'brand',icon:'🔥',name:'Brand',desc:'Cards that cost mana deal 10 extra damage at combo 2 or higher.'},
+  brand:{id:'brand',icon:'🔥',name:'Brand',desc:`Cards that cost mana also deal ${TALENT.brand} damage, more with a combo.`},
   rations:{id:'w_rations',icon:'🍖',name:'War Rations',desc:`Cards that cost mana also heal ${TALENT.rations} HP.`},
   hands:{id:'quick_hands',icon:'🃏',name:'Quick Hands',desc:'Start every fight with 1 more card. Hold 2 more cards.'},
-  echo:{id:'echo',icon:'🌊',name:'Aftershock',desc:'Waves with two or more groups deal 25 extra damage.'},
+  echo:{id:'echo',icon:'🌊',name:'Aftershock',desc:`Waves with two or more groups deal ${TALENT.echo} extra damage, more with a combo.`},
   mosaic:{id:'mosaic',icon:'💠',name:'Mosaic',desc:'Each special shape restores 10 HP and 5 mana.'},
   duelist:{id:'duelist',icon:'⚔️',name:'Duelist',desc:'Red groups of exactly 3 deal 12 extra damage before multipliers.'},
   omen:{id:'omen',icon:'🔭',name:'Good Omen',desc:'Draw a card each time your combo reaches 5, 10, 15 and so on.'},
   resolve:{id:'resolve',icon:'❤️',name:'Resolve',desc:'Gain 45 maximum HP and heal 45 immediately.'},
-  conduit:{id:'conduit',icon:'🌩️',name:'Conduit',desc:'Cards also deal damage equal to twice their mana cost.'},
+  conduit:{id:'conduit',icon:'🌩️',name:'Conduit',desc:'Cards also deal twice their mana cost as damage, more with a combo.'},
   // What to do with mana that does not fit.
-  discharge:{id:'t_discharge',icon:'⚡',name:'Discharge',desc:`Each point of mana over your maximum deals ${TALENT.discharge} damage.`},
+  discharge:{id:'t_discharge',icon:'⚡',name:'Discharge',desc:`Each point of mana over your maximum deals ${TALENT.discharge} damage, more with a combo.`},
   spill:{id:'spill',icon:'💞',name:'Brimming Heart',desc:`Each point of mana over your maximum heals ${TALENT.spill} HP.`},
   reservoir:{id:'reservoir',icon:'🌊',name:'Tidal Wall',desc:'Every 2 mana over your maximum give 1 shield.'}
 };
@@ -107,7 +107,7 @@ function signature(hero){
   const gem=GEM_ICONS[CLASSES[hero].color],worth=signWorth(hero);
   return {
     attune:{id:'attune',icon:gem,name:'Attunement',desc:`Each wave with ${gem} restores 3 mana.`},
-    nova:{id:'nova',icon:gem,name:'Supernova',desc:`Each ${gem} cleared deals ${TALENT.nova*worth} extra damage.`},
+    nova:{id:'nova',icon:gem,name:'Supernova',desc:`Each ${gem} cleared deals ${TALENT.nova*worth} extra damage, more with a combo.`},
     bloom:{id:'bloom',icon:'🌸',name:'Full Bloom',desc:`Each ${gem} cleared heals ${TALENT.bloom*worth} HP.`},
     sanctum:{id:'sanctum',icon:'🏰',name:'Sanctum',desc:`Raise maximum shield by 40. Gain ${TALENT.sanctum*worth} shield per ${gem} cleared.`}
   };
@@ -163,17 +163,17 @@ const SKILL_TREES={
       {id:'s_prospect',icon:'⛏️',name:'Prospector',desc:`Each broken stone gives ${TALENT.prospect} gold and ${TALENT.prospect} XP.`}),
     threeWays(SHARED.ice,SHARED.well,GREEN.attune),
     threeWays(
-      {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:`The enemy takes ${TALENT.thorns} damage each time it attacks you.`},
+      {id:'s_thorn',icon:'🌹',name:'Thorn Armor',desc:`Each time the enemy attacks, it takes ${shareText(TALENT.thorns)} of your maximum health as damage.`},
       {id:'s_desperation',icon:'❤️',name:'Desperation',desc:'Double green healing below 30% HP.'},
       {id:'s_fortress',icon:'🏰',name:'Fortress',desc:'Each green group grants 5 shield before healing.'}),
     threeWays(SHARED.brand,SHARED.rations,SHARED.hands),
     threeWays(SHARED.echo,SHARED.mosaic,SHARED.omen),
     threeWays(
-      {id:'s_shieldburst',icon:'💥',name:'Shield Burst',desc:'Your shield deals back twice the damage it absorbs.'},
+      {id:'s_shieldburst',icon:'💥',name:'Shield Burst',desc:`Your shield deals back ${TALENT.burstback} times the damage it absorbs.`},
       {id:'s_colossus_passive',icon:'🗿',name:'Unbreakable',desc:`After an enemy turn that costs you less than 4 HP, heal ${shareText(TALENT.unbreakable)} of your maximum health.`},
-      {id:'s_keystone',icon:'🪨',name:'Keystone',desc:'Draw a card whenever you break stones.'}),
+      {id:'s_keystone',icon:'🪨',name:'Keystone',desc:'Draw a card the first time you break stones each turn.'}),
     threeWays(
-      {id:'s_ram',icon:'🐏',name:'Battering Ram',desc:'Red groups deal extra damage equal to half your shield after multipliers.'},
+      {id:'s_ram',icon:'🐏',name:'Battering Ram',desc:'Red groups deal extra damage equal to your shield.'},
       SHARED.resolve,SHARED.reservoir),
     threeWays(GREEN.nova,
       {id:'s_worldtree',icon:'🌳',name:'World Tree',desc:`Each green gem also heals ${shareText(TALENT.worldtree)} of your maximum health.`},
@@ -191,18 +191,18 @@ const SKILL_TREES={
       {id:'a_dye',icon:'🎨',name:'Violet Dye',desc:`Clear red and blue in the same turn to turn ${TALENT.dye} random gems purple. Once a turn.`}),
     threeWays(SHARED.discharge,SHARED.spill,SHARED.reservoir),
     threeWays(
-      {id:'a_overload',icon:'💜',name:'Overload',desc:`A card played at full mana also deals ${shareText(TALENT.overload)} of your mana as damage.`},
+      {id:'a_overload',icon:'💜',name:'Overload',desc:`A card played at full mana also deals ${shareText(TALENT.overload)} of your mana as damage, more with a combo.`},
       {id:'a_still',icon:'🧘',name:'Stillness',desc:`Start a turn at full mana to heal ${TALENT.still} HP.`},
       {id:'a_grimoire',icon:'📖',name:'Grimoire',desc:'Cards that cost mana also give 3 XP, and your next match restores 3 mana.'}),
     threeWays(SHARED.conduit,
       {id:'a_runes',icon:'🔤',name:'Healing Runes',desc:`Cards also heal ${shareText(TALENT.runes)} of their mana cost.`},
       {id:'a_discount',icon:'💸',name:'Arcane Savings',desc:`All cards cost ${TALENT.savings} less mana.`}),
     threeWays(
-      {id:'a_burst',icon:'💥',name:'Arcane Burst',desc:`Purple groups of 4+ also deal ${shareText(TALENT.burst)} of your mana as damage.`},
+      {id:'a_burst',icon:'💥',name:'Arcane Burst',desc:`Purple groups of 4+ also deal ${shareText(TALENT.burst)} of your mana as damage, more with a combo.`},
       {id:'a_drink',icon:'🍷',name:'Soul Drink',desc:`Purple groups of 4+ heal ${TALENT.drink} HP.`},
       {id:'a_violet',icon:'🌧️',name:'Violet Rain',desc:`Purple groups of 4+ turn ${TALENT.violet} random gems blue.`}),
     threeWays(
-      {id:'a_bolt',icon:'☄️',name:'Meteor',desc:`When Triple Cast starts, a meteor deals ${shareText(TALENT.meteor)} of your maximum mana as damage.`},
+      {id:'a_bolt',icon:'☄️',name:'Meteor',desc:`Start a turn at full mana and a meteor deals ${TALENT.meteor} times your maximum mana as damage.`},
       {id:'a_haven',icon:'🌙',name:'Moonlight',desc:`When Triple Cast starts, heal ${shareText(TALENT.haven)} of your maximum health.`},
       {id:'a_swift',icon:'⏩',name:'Swift Mind',desc:'Triple Cast needs only 1 turn of full mana.'}),
     threeWays(PURPLE.nova,SHARED.resolve,
@@ -215,11 +215,11 @@ const SKILL_TREES={
   // Gold heals, hurts and delays, so every coin has more than one use.
   merchant:[
     threeWays(
-      {id:'m_toll',icon:'⚖️',name:'Toll Collector',desc:'Each yellow group deals 6 damage.'},
-      {id:'m_healer',icon:'💉',name:'Paid Healer',desc:`Heal ${TALENT.healer} HP for each gold you spend in a fight.`},
+      {id:'m_toll',icon:'⚖️',name:'Toll Collector',desc:`Each yellow group deals ${TALENT.toll} damage, more with a combo.`},
+      {id:'m_healer',icon:'💉',name:'Paid Healer',desc:`Heal 1 HP for every ${1/TALENT.healer} gold you spend in a fight.`},
       {id:'m_goldbonus',icon:'💰',name:'Sharp Eye',desc:'+2 gold per yellow gem.'}),
     threeWays(
-      {id:'m_blades',icon:'🗡️',name:'Hired Blades',desc:`Deal ${TALENT.blades} damage for each gold you spend in a fight.`},
+      {id:'m_blades',icon:'🗡️',name:'Hired Blades',desc:`Each gold you spend in a fight deals ${TALENT.blades} damage, more with a combo.`},
       SHARED.feast,SHARED.mint),
     threeWays(SHARED.ice,SHARED.well,
       {id:'m_golddelay2',icon:'⏱️',name:'Bribery',desc:'Bribe the enemy with every 8 gold from yellow groups of 4+, not 12.'}),
@@ -230,7 +230,7 @@ const SKILL_TREES={
     threeWays(SHARED.brand,SHARED.rations,SHARED.hands),
     threeWays(SHARED.echo,SHARED.mosaic,SHARED.omen),
     threeWays(
-      {id:'m_interest',icon:'🏦',name:'Compound Interest',desc:'Yellow groups deal 1 damage per 4 gold held, up to 40.'},
+      {id:'m_interest',icon:'🏦',name:'Compound Interest',desc:'Yellow groups deal 1 damage per 4 gold held, up to 40, more with a combo.'},
       {id:'m_harvest',icon:'🌾',name:'Golden Harvest',desc:`Yellow groups of 5+ heal ${TALENT.goldharvest} HP.`},
       {id:'m_treasure',icon:'💎',name:'Treasure Hunter',desc:'Yellow groups of 5+ give 15 extra gold.'}),
     threeWays(YELLOW.nova,SHARED.resolve,
@@ -248,13 +248,13 @@ const SKILL_TREES={
     threeWays(SHARED.ice,SHARED.well,
       {id:'wc_comboless',icon:'🔓',name:'Loose Joints',desc:'Extended range starts at combo 1.'}),
     threeWays(
-      {id:'wc_wildpower',icon:'💥',name:'Wild Power',desc:'Each wild gem deals 3 damage.'},
+      {id:'wc_wildpower',icon:'💥',name:'Wild Power',desc:`Each wild gem deals ${TALENT.wildpower} damage, more with a combo.`},
       {id:'wc_charm',icon:'🍀',name:'Lucky Charm',desc:`Each wild gem heals ${TALENT.charm} HP.`},
       {id:'wc_contagion',icon:'🦠',name:'Contagion',desc:'Each cleared wild has a 40% chance to recolor a neighbor.'}),
     threeWays(SHARED.brand,SHARED.rations,SHARED.hands),
     threeWays(SHARED.echo,SHARED.mosaic,SHARED.omen),
     threeWays(
-      {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:'Waves with at least two wilds deal 35 extra damage.'},
+      {id:'wc_jackpot',icon:'🎰',name:'Jackpot',desc:`Waves with at least two wilds deal ${TALENT.jackpot} extra damage, more with a combo.`},
       {id:'wc_streak',icon:'🏅',name:'Winning Streak',desc:`Heal ${TALENT.streak} HP each time your combo reaches 5, 10, 15 and so on.`},
       {id:'wc_range3',icon:'🎯',name:'Far Reach',desc:'Swap up to 4 tiles away at combo 3 or higher.'}),
     threeWays(WILD.nova,SHARED.resolve,
@@ -270,7 +270,7 @@ const SKILL_TREES={
     threeWays(SHARED.duelist,SHARED.feast,SHARED.study),
     threeWays(SHARED.ice,SHARED.reversal,SHARED.ward),
     threeWays(
-      {id:'t_thunder',icon:'🌩️',name:'Thunderstrike',desc:`Blue groups of 4+ deal ${TALENT.thunder} extra damage.`},
+      {id:'t_thunder',icon:'🌩️',name:'Thunderstrike',desc:`Blue groups of 4+ deal ${TALENT.thunder} extra damage, more with a combo.`},
       {id:'t_absolve',icon:'🙏',name:'Absolution',desc:`Blue groups of 4+ heal ${TALENT.absolve} HP.`},
       {id:'t_tithe',icon:'🪙',name:'Tithe',desc:`Blue groups of 4+ give ${TALENT.tithe} gold and ${TALENT.tithe} XP.`}),
     threeWays(SHARED.brand,

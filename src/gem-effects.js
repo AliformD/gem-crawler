@@ -17,8 +17,11 @@ function bankMana(gain){
   if(spare<=0)return;
   if(skillsTaken.has('reservoir'))talentShield(Math.floor(spare/2));
   if(skillsTaken.has('spill'))talentHeal(Math.round(spare*TALENT.spill));
-  if(skillsTaken.has('t_discharge'))dealEnemyDmg(Math.round(spare*TALENT.discharge));
+  if(skillsTaken.has('t_discharge'))talentHit(spare*TALENT.discharge);
 }
+
+// Damage of a talent, which grows with the combo so that it still counts late in a run.
+function talentHit(amount){dealEnemyDmg(Math.round(amount*comboBonus()));}
 
 function talentXp(amount){
   player.xp+=amount;
@@ -70,6 +73,7 @@ function overheal(spare){
 // The Sentinel hurts the enemy and heals with every stone that breaks. The lower
 // the stone lies, the more it does: the top row counts as 1, the bottom row as 12.
 const STONE_HIT=4,STONE_HEAL=2;   // for each row
+let keystoneUsed=false;   // this turn
 const isStone=([r,c])=>board[r]?.[c]==='S';
 function stonesBroken(stones){
   if(classKey!=='sentinel'||!stones.length)return;
@@ -83,7 +87,10 @@ function stonesBroken(stones){
     player.gold+=TALENT.prospect*stones.length;
     talentXp(TALENT.prospect*stones.length);
   }
-  if(has('s_keystone'))drawCards(1);
+  if(has('s_keystone')&&!keystoneUsed){
+    keystoneUsed=true;
+    drawCards(1);
+  }
   addLog(`🪨 ${stones.length>1?stones.length+' stones':'Stone'} broken: ${damage} dmg, +${healing} HP`,'heal');
   floatTxt(`🪨 ${damage} damage, +${healing} HP`,'#6fe08a');
   updateUI();
@@ -162,7 +169,7 @@ function applyRedGems(tally, dmgMult){
   const drink=gems*(perk('vampirism')*LEECH+(lasting.blood_feast?.value||0));
   if(drink){talentHeal(drink);addLog(`🧛 ${tally.R} red gems → +${drink} HP`,'heal');}
   if(homeHas('wl_thirst')&&tally.R>=5)talentHeal(Math.round(player.maxHp*THIRST));
-  if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
+  if(skillsTaken.has('s_ram'))dmg+=pShield;
   if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)healOver(10);
   const before=enemy.hp+enemy.eShield;
   dealEnemyDmg(dmg);
@@ -187,7 +194,7 @@ function applyBlueGems(tally, dmgMult=1){
     if(homeHas('ch_armor')&&tally.B>=4)talentShield(SHINING);
     dealEnemyDmg(bd); addLog(`⚡ Blue: +${bd} dmg`,'atk');
   }
-  if(skillsTaken.has('t_thunder') && tally.B >= 4){ dealEnemyDmg(TALENT.thunder); addLog(`🌩️ Thunderstrike! +${TALENT.thunder} dmg`,'atk'); }
+  if(skillsTaken.has('t_thunder') && tally.B >= 4)talentHit(TALENT.thunder);
   if(skillsTaken.has('t_absolve')&&tally.B>=4)talentHeal(TALENT.absolve);
   if(skillsTaken.has('t_tithe')&&tally.B>=4){player.gold+=TALENT.tithe;talentXp(TALENT.tithe);}
   addLog(`💧 ${tally.B} Mana → +${manaGain} MP` + (manaDrainTurns > 0 ? ' (blocked!)' : ''), 'mana');
@@ -235,11 +242,11 @@ function applyYellowGems(tally, mult){
   if(consumableBonuses.goldBoost) gold = Math.floor(gold * 1.5);
   if(tally.Y>=4&&skillsTaken.has('mint'))gold+=5;
   player.gold += gold;
-  if(skillsTaken.has('m_toll'))dealEnemyDmg(6);
+  if(skillsTaken.has('m_toll'))talentHit(TALENT.toll);
   if(skillsTaken.has('m_credit'))talentMana(TALENT.credit);
   if(skillsTaken.has('m_business'))talentHeal(TALENT.business);
   if(skillsTaken.has('m_harvest')&&tally.Y>=5)talentHeal(TALENT.goldharvest);
-  if(skillsTaken.has('m_interest'))dealEnemyDmg(Math.min(40,Math.floor(player.gold/4)));
+  if(skillsTaken.has('m_interest'))talentHit(Math.min(40,Math.floor(player.gold/4)));
   addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
   score += gold * 6;
 }
@@ -267,7 +274,7 @@ function applyPurpleGems(tally, dmgMult){
 
 function applyWhiteGems(tally, rowBreak){
   if(!tally.N) return;
-  if(skillsTaken.has('ice'))dealEnemyDmg(tally.N*3);
+  if(skillsTaken.has('ice'))talentHit(tally.N*TALENT.ice);
   if(!rowBreak) addLog(`❄️ ${tally.N} White (need ${gemBoosts.has('N')?3:4} for row break) — no bonus`,'sys');
   else addLog(`❄️ White row-break triggered!`,'shape');
   if(relics.some(r=>r.id==='icepick') && rowBreak){
@@ -278,14 +285,14 @@ function applyWhiteGems(tally, rowBreak){
 
 function applyWildGems(tally){
   if(!tally.W) return;
-  if(skillsTaken.has('wc_bite'))dealEnemyDmg(Math.round(TALENT.bite*comboBonus()));
+  if(skillsTaken.has('wc_bite'))talentHit(TALENT.bite);
   if(skillsTaken.has('wc_patch'))talentHeal(TALENT.patch);
   if(skillsTaken.has('wc_fortune'))player.gold+=2*tally.W;
   if(homeHas('hc_fury'))dealEnemyDmg(Math.round(WILD_FURY*tally.W*comboBonus()));
   if(skillsTaken.has('wc_charm'))talentHeal(TALENT.charm*tally.W);
-  if(skillsTaken.has('wc_jackpot')&&tally.W>=2)dealEnemyDmg(35);
+  if(skillsTaken.has('wc_jackpot')&&tally.W>=2)talentHit(TALENT.jackpot);
   if(relics.some(r=>r.id==='volatile')){ dealEnemyDmg(tally.W * 7); addLog(`💥 Volatile: ${tally.W * 7} dmg`,'atk'); }
-  if(skillsTaken.has('wc_wildpower')){ dealEnemyDmg(tally.W * 3); addLog(`🌀 Wild Power: ${tally.W * 3} dmg`,'atk'); }
+  if(skillsTaken.has('wc_wildpower'))talentHit(TALENT.wildpower*tally.W);
 }
 
 function applyEggClear(tally){
@@ -392,7 +399,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   if(signatureCount){
     const worth=signatureCount*signWorth(classKey);
     if(skillsTaken.has('attune'))talentMana(3);
-    if(skillsTaken.has('nova'))dealEnemyDmg(TALENT.nova*worth);
+    if(skillsTaken.has('nova'))talentHit(TALENT.nova*worth);
     if(skillsTaken.has('bloom'))healOver(TALENT.bloom*worth);
     if(skillsTaken.has('sanctum'))talentShield(TALENT.sanctum*worth);
   }
@@ -402,7 +409,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   }
   if(bigMatch&&lasting.ember_aura)dealEnemyDmg(lasting.ember_aura.value);
   if(bigMatch&&skillsTaken.has('ward'))talentShield(5);
-  if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
+  if(groups.length>=2&&skillsTaken.has('echo'))talentHit(TALENT.echo);
   if(skillsTaken.has('mosaic')){
     const shapes=groups.filter(group=>group.shape).length;
     healOver(10*shapes);

@@ -1,5 +1,26 @@
 # Seeded combat study
 
+## New talents for every hero, Dec 29, 2026
+
+Every level of every hero now has one talent for damage, one for healing and one for utility. `planner` bots, 30 runs in each cell (before: 40 runs), share of runs won. One cell can be off by 9 to 18 points:
+
+| | World 2, 1,200 shards, before | after | World 4, before (5,000 shards) | after (4,000 shards) |
+| --- | ---: | ---: | ---: | ---: |
+| Warlord | 70% | 70% | 68% | 50% |
+| Sentinel | 63% | 83% | 20% | 63% |
+| Arcanist | 78% | 93% | 50% | 93% |
+| Merchant | 53% | 57% | 63% | 53% |
+| Wildcard | 83% | 97% | 100% | 93% |
+| Templar | 33% | 40% | 43% | 37% |
+
+The two World 4 columns used different shard counts, so only big differences between them mean something.
+
+- Late enemies have 4,000 to 22,000 health and bosses up to 51,000. The first new Meteor (once your maximum mana) took about 1.6% of that, so talents with a fixed number felt weak late. Most damage talents now grow with the combo (`talentHit`), and Meteor deals 4 times the maximum mana at the start of each turn at full mana.
+- Random talents, 90 Sentinels in World 4 and 100 Arcanists in World 5, give or take 7 to 10 points a talent: the choices of one level are mostly within that luck. Keystone drew too many cards and now draws once a turn. It still won 62% beside 48%. Sanctum won 61% beside 42 and 44%.
+- Purple gems at 3, 4 or 5 damage each made no difference for the Arcanist (72 to 80%), so they deal 5.
+- Titan is not weak. World 5, 448 health at the start, 40 runs each: Titan won 33% in 181 moves, no home 30% in 255, Spiked Shield 25% in 282. It gives 1 damage per red gem for every 50 health, so +8 there. Only its text changed.
+- World strengths stay the same. In a campaign before the last talent changes, 48 heroes with the `smart` bot beat boss 1, 2 and 3 on run 4, 9 and 13 (before: 6, 11 and 17).
+
 ## The hero rework, Dec 29, 2026
 
 New hero cards, 15 health per level, combo cap 10, new talents and hero card ink 2, 5, 10. World strengths went up by about half: 3.7, 5.6, 7.2, 7.8, 6.4, 5.9, 5.1 and 4.4. Median run of the first win, `smart`, 18 heroes, seeds 5 to 7:

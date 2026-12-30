@@ -106,6 +106,7 @@ let angelUsed=false;                                           // this run
 let fightCards=0;
 function startFightPerks(){
   scarred=0;
+  keystoneUsed=false;
   warped=netUsed=vengeful=false;
   fightCards=0;
   if(homeHas('wl_ready'))frenzyReady=true;

@@ -596,6 +596,7 @@ function startPlayerTurn(){
   startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
+  keystoneUsed=false;
   if(bribeRest>0)bribeRest--;
   if(purgeRest>0)purgeRest--;
   if(classKey==='arcanist'){
@@ -631,7 +632,7 @@ function spendGold(amount){
   if(amount<=0)return;
   player.gold-=amount;
   if(skillsTaken.has('m_healer'))talentHeal(Math.round(amount*TALENT.healer));
-  if(skillsTaken.has('m_blades'))dealEnemyDmg(Math.round(amount*TALENT.blades));
+  if(skillsTaken.has('m_blades'))talentHit(amount*TALENT.blades);
 }
 // What a card costs in gold by itself. A card that already holds gems is paid for.
 const cardGold=card=>card.market?0:CARDS[card.id].gold||0;
@@ -698,12 +699,12 @@ function cardBlocked(card){
 
 // Talents that react to a card. Free cards don't count, or they could loop.
 function applyCastTalents(cost){
-  if(skillsTaken.has('a_overload')&&player.mp===player.maxMp){const extra=manaDamage(TALENT.overload);dealEnemyDmg(extra);addLog(`💜 Overload: ${extra} dmg`,'atk');}
+  if(skillsTaken.has('a_overload')&&player.mp===player.maxMp){const extra=manaDamage(TALENT.overload);talentHit(extra);addLog(`💜 Overload: ${Math.round(extra*comboBonus())} dmg`,'atk');}
   if(skillsTaken.has('w_rally')&&cardsPlayedThisTurn===0)frenzyReady=true;
-  if(skillsTaken.has('brand')&&combo>=2)dealEnemyDmg(10);
+  if(skillsTaken.has('brand'))talentHit(TALENT.brand);
   if(skillsTaken.has('aegis'))talentShield(5);
   if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
-  if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
+  if(skillsTaken.has('conduit'))talentHit(cost*2);
   if(skillsTaken.has('t_halo'))talentHeal(8);
   if(skillsTaken.has('w_rations'))healOver(TALENT.rations);
   if(skillsTaken.has('a_runes'))talentHeal(Math.round(cost*TALENT.runes));

@@ -83,16 +83,18 @@ test('purple groups of 4 set off Arcane Burst, Soul Drink and Violet Rain',()=>{
   run("lay('RGRGRG');applyPurpleGems({P:4},1)");
   assert.equal(run("board.flat().filter(gem=>gem==='B').length"),3);
 });
-test('Meteor and Moonlight come with Triple Cast, and a meteor can end the fight',()=>{
+test('Meteor and Stillness come with every turn at full mana, Moonlight with Triple Cast',()=>{
   const run=game('arcanist');
   learn(run,'a_bolt','a_haven','a_still');
   run('player.maxMp=player.mp=80;player.maxHp=100;startPlayerTurn()');
-  assert.equal(damage(run),0);
-  assert.equal(run('totals().health'),12);       // Stillness
+  assert.equal(damage(run),320);
+  assert.equal(run('totals().health'),12);
   run('startPlayerTurn()');
-  assert.equal(damage(run),160);
+  assert.equal(damage(run),640);
   assert.equal(run('totals().health'),12+12+20);
-  run('enemy.hp=100;tripleTurns=0;manaFullTurns=1;startPlayerTurn();checkEnemyDead()');
+  run('player.mp=79;startPlayerTurn()');
+  assert.equal(damage(run),640);
+  run('enemy.hp=50;player.mp=80;startPlayerTurn();checkEnemyDead()');
   assert.equal(run('transitioning'),true);
 });
 test('Swift Mind starts Triple Cast after 1 turn and Endless Magic keeps it for 3',()=>{
@@ -126,18 +128,28 @@ test('broken stones pay with the right talents',()=>{
   const run=game('sentinel');
   learn(run,'s_quake','s_moss','s_prospect','s_keystone');
   run("combo=0;hand=[];drawPile=[newCard('mend')];stonesBroken([[0,0],[1,0]])");
-  assert.deepEqual({...run('totals()')},{damage:18,mana:0,health:6+20,gold:8,xp:8});
+  assert.deepEqual({...run('totals()')},{damage:18,mana:0,health:6+20,gold:16,xp:16});
   assert.equal(run('hand.length'),1);
+  run("drawPile=[newCard('mend')];stonesBroken([[0,0]])");
+  assert.equal(run('hand.length'),1);       // Keystone draws once a turn
+  run('startPlayerTurn()');
+  assert.equal(run('keystoneUsed'),false);
+});
+test('late damage talents grow with the combo',()=>{
+  const run=game('sentinel');
+  run('combo=10;talentHit(20)');
+  assert.equal(damage(run),run('Math.round(20*comboBonus())'));
+  assert.ok(damage(run)>20);
 });
 test('Unbreakable heals after a turn without real damage only, and what is spare becomes shield',async()=>{
   const run=game('sentinel');
   learn(run,'s_colossus_passive');
   run('player.maxHp=200;enemy.timer=enemy.turns=9;enemy.atk=40');
   await run('enemyTurn()');
-  assert.equal(run('player.hp'),20);
+  assert.equal(run('player.hp'),22);
   run('player.hp=200;pShield=0');
   await run('enemyTurn()');
-  assert.equal(run('player.hp+":"+pShield'),'200:10');
+  assert.equal(run('player.hp+":"+pShield'),'200:12');
   run('player.hp=100;pShield=0;enemy.timer=1');
   await run('enemyTurn()');
   assert.ok(run('player.hp')<100);
@@ -154,7 +166,7 @@ test('Paid Healer and Hired Blades turn gold spent in a fight into health and da
   const run=game('merchant');
   learn(run,'m_healer','m_blades');
   run('player.gold=50;spendGold(20)');
-  assert.deepEqual([...run('[player.gold,totals().health,totals().damage]')],[30,20,20]);
+  assert.deepEqual([...run('[player.gold,totals().health,totals().damage]')],[30,10,20]);
 });
 test('Golden Harvest needs a yellow group of 5',()=>{
   const run=game('merchant');

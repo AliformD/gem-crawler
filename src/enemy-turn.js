@@ -143,12 +143,12 @@ async function enemyTurn(){
     // Gold armor
     if(!turned&&goldArmorAvail>0&&classKey==='merchant'&&player.gold>=GOLD_ARMOR){goldArmorAvail--;spendGold(GOLD_ARMOR);addLog('🥇 Gold Armor absorbs the hit!','sys');dmg=0;}
     if(homeHas('bs_spikes')&&pShield>0&&!turned)dealEnemyDmg(Math.round(pShield*SPIKES));
-    if(skillsTaken.has('s_thorn')&&!turned){dealEnemyDmg(TALENT.thorns);addLog(`🌹 Thorn Armor: ${TALENT.thorns} dmg back`,'atk');}
+    if(skillsTaken.has('s_thorn')&&!turned){const sting=Math.round(player.maxHp*TALENT.thorns);dealEnemyDmg(sting);addLog(`🌹 Thorn Armor: ${sting} dmg back`,'atk');}
     // pShield absorb
     if(pShield>0){
       const absorbed=Math.min(pShield,dmg);
       if(classKey==='sentinel'){
-        const sd=Math.round((skillsTaken.has('s_shieldburst')?absorbed*2:absorbed)*(1+perk('fortitude')*SHIELD_BACK));
+        const sd=Math.round((skillsTaken.has('s_shieldburst')?absorbed*TALENT.burstback:absorbed)*(1+perk('fortitude')*SHIELD_BACK));
         if(sd>0){dealEnemyDmg(sd);addLog(`💥 Shield shatters → ${sd} dmg back!`,'atk');}
       }
       pShield-=absorbed;dmg-=absorbed;blocked=absorbed;count('blocked',absorbed);

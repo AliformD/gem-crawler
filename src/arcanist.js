@@ -18,7 +18,7 @@ function purpleTalents(gems,big){
   bankMana(gems*purpleMana());
   if(has('a_siphon'))talentHeal(TALENT.siphon);
   if(!big)return;
-  if(has('a_burst'))dealEnemyDmg(manaDamage(TALENT.burst));
+  if(has('a_burst'))talentHit(manaDamage(TALENT.burst));
   if(has('a_drink'))talentHeal(TALENT.drink);
   if(has('a_violet'))dyeGems('B',TALENT.violet);
 }
@@ -34,7 +34,7 @@ function mixColors(tally){
   if(mixed.size<2)return;
   mixed.add('done');
   addLog('🟣 Red and blue mix!','shape');
-  if(talent==='a_spark')dealEnemyDmg(Math.round(TALENT.spark*comboBonus()*cardPower()));
+  if(talent==='a_spark')talentHit(TALENT.spark*cardPower());
   if(talent==='a_balm')talentHeal(TALENT.balm);
   if(talent==='a_dye')dyeGems('P',TALENT.dye);
 }
@@ -46,17 +46,21 @@ function dyeGems(color,count){
 }
 
 // ── THE TURN ─────────────────────────────────────────
+// Full mana at the start of a turn pays right away, while the Triple Cast builds up.
 function arcanistTurn(){
   mixed=new Set();
-  if(manaFull()&&skillsTaken.has('a_still'))talentHeal(TALENT.still);
+  if(!manaFull())return;
+  if(skillsTaken.has('a_still'))talentHeal(TALENT.still);
+  if(skillsTaken.has('a_bolt'))dropMeteor();
 }
-// What else happens at the moment Triple Cast starts.
-function tripleStarts(){
-  if(skillsTaken.has('a_haven'))talentHeal(Math.round(player.maxHp*TALENT.haven));
-  if(!skillsTaken.has('a_bolt'))return;
+function dropMeteor(){
   const damage=Math.round(player.maxMp*TALENT.meteor*cardPower());
   dealEnemyDmg(damage);
   addLog(`☄️ A meteor falls: ${damage} dmg`,'atk');
   floatTxt('METEOR!','#ff9d5c');
   playSound('bomb');
+}
+// What else happens at the moment Triple Cast starts.
+function tripleStarts(){
+  if(skillsTaken.has('a_haven'))talentHeal(Math.round(player.maxHp*TALENT.haven));
 }
