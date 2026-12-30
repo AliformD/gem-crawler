@@ -38,4 +38,4 @@ The words before the lines are moments. `TAUNT_MOMENTS` in `src/taunts.js` says 
 
 ## How often
 
-A line is a small surprise, so `src/effects/foe-talk.js` keeps enemies quiet most of the time: two enemy turns between lines, and at most 3 in a normal fight, 4 against a strong enemy and 6 against a boss, plus one more for a moment marked `urgent`. An enemy says all its lines for a moment before it repeats one. The bubble never makes the fight wait and never uses the luck of a run.
+A line is a small surprise, so `src/effects/talk-effects.js` keeps enemies quiet most of the time: two enemy turns between lines, and at most 3 in a normal fight, 4 against a strong enemy and 6 against a boss, plus one more for a moment marked `urgent`. An enemy says all its lines for a moment before it repeats one. The bubble never makes the fight wait and never uses the luck of a run.

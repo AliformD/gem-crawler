@@ -32,11 +32,11 @@ test('no two enemies share a line, and every line fits its bubble',()=>{
 });
 
 test('an enemy says all its lines before it repeats one, without the luck of a run',()=>{
-  for(const file of ['src/taunts.js','src/effects/foe-talk.js'])
+  for(const file of ['src/taunts.js','src/effects/talk-effects.js'])
     assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),/\b(chance|shuffle|pickOne|randomCells)\(/);
   const {length}=taunts.dragon.start;
-  const said=read(`Array.from({length:${length}},()=>pickTaunt({id:'dragon'},'start'))`);
+  const said=read(`Array.from({length:${length}},()=>pickTaunt({id:'dragon'},'start',Math.random()))`);
   assert.equal(new Set(said).size,length);
-  assert.ok(run("pickTaunt({id:'dragon'},'start')"));
-  assert.equal(run("pickTaunt({id:'slime'},'rise')"),'');
+  assert.ok(run("pickTaunt({id:'dragon'},'start',.5)"));
+  assert.equal(run("pickTaunt({id:'slime'},'rise',.5)"),'');
 });

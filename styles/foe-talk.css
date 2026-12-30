@@ -1,4 +1,4 @@
-/* What enemies say. src/effects/foe-talk.js and openScreen put these on the page. */
+/* What enemies say. src/effects/talk-effects.js and openScreen put these on the page. */
 .foe-bubble{--paper:#fff4dc;--edge:#8a5a2c;pointer-events:none;animation:bubble-pops .28s cubic-bezier(.2,1.5,.4,1);transition:opacity .28s}
 .foe-bubble p,.foe-words{
   position:relative;margin:0;padding:9px 13px;border:2px solid var(--edge);border-radius:14px;

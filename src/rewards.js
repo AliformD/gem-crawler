@@ -94,7 +94,7 @@ function spoils(elite=false){
 function showRewardScreen(){
   const node=mapData.nodes.find(n=>n.id===currentNodeId);
   const elite=node.type==='elite';
-  const grid=openScreen({mode:'reward',title:`${enemy.name} defeated`,foe:enemy,button:'Skip',words:foeShow('lastWords',enemy,true),
+  const grid=openScreen({mode:'reward',title:`${enemy.name} defeated`,foe:enemy,button:'Skip',
     text:`You found ${enemy.gold} gold${node.loot?.found?` and ${node.loot.found}`:''}. ${elite?'Choose a card for your deck.':'Choose one reward.'}`});
   const offers=spoils(elite);
   if(node.loot?.card)offers.unshift({...cardReward(newCard(node.loot.card),`Only from ${enemy.name}`),rare:true});
@@ -160,7 +160,7 @@ function finishRun(won,title='You Fell...',news='',drop=null){
   checkAchievements();
   dropToasts();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
-    foe:enemy,button:'Main Menu',words:foeShow('lastWords',enemy,won),
+    foe:enemy,button:'Main Menu',
     text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in World ${world}.`});
   document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements,drop});
   addRunAgain();

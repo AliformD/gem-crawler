@@ -3,7 +3,7 @@
 //  WHAT ENEMIES SAY
 // ═══════════════════════════════════════════════════════
 // The lines themselves are in src/taunts/, one file per world. docs/taunts.md explains
-// how to write them. src/effects/foe-talk.js decides when one is said and draws it.
+// how to write them. src/effects/talk-effects.js decides when one is said and draws it.
 const TAUNTS={};   // {slime:{start:['...','...'],hurt:['...'],...},...}
 
 // When a line fits. `chance` is how often the enemy speaks up at all. An `urgent` one
@@ -34,16 +34,16 @@ function addTaunts(lines){
 }
 
 // A line for this moment, or ''. It prefers one the player has not heard in a while.
-// This is only for looks, so it must not use the luck of a run.
+// `roll` is from 0 to 1. It must not come from the luck of a run, because this is only for looks.
 const heardTaunts=new Set();
-function pickTaunt(foe,moment){
+function pickTaunt(foe,moment,roll){
   const lines=TAUNTS[foe.id]?.[moment]||[];
   let fresh=lines.filter(line=>!heardTaunts.has(line));
   if(!fresh.length){
     lines.forEach(line=>heardTaunts.delete(line));
     fresh=lines;
   }
-  const line=fresh[Math.floor(Math.random()*fresh.length)]||'';
+  const line=fresh[Math.floor(roll*fresh.length)]||'';
   if(line)heardTaunts.add(line);
   return line;
 }

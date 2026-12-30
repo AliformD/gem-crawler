@@ -27,7 +27,7 @@
     if(fight.lines>=fight.most+(urgent?1:0))return false;
     if(moment!=='wait'&&enemy.turnsAlive-fight.turn<(urgent?1:QUIET_TURNS))return false;
     if(Math.random()>=chance)return false;
-    const line=pickTaunt(enemy,moment);
+    const line=pickTaunt(enemy,moment,Math.random());
     fight.said.add(moment);
     fight.lines++;
     fight.turn=enemy.turnsAlive;
@@ -96,7 +96,7 @@
     lastWords(foe,won){
       if(!allowed())return '';
       lastWinner=won?'':foe.id;
-      return foe.lastWords??=pickTaunt(foe,won?'dead':'win');
+      return foe.lastWords??=pickTaunt(foe,won?'dead':'win',Math.random());
     }
   });
 }
