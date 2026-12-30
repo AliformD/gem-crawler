@@ -131,6 +131,62 @@ def shape_sheet(file):
     sheet.resize((WIDE, HIGH), Image.LANCZOS).save(file)
 
 
+def repeating(strip, blend=40):
+    """Even light from left to right, and ends that meet, so the strip can stand in a row many times."""
+    import cv2
+    strip = strip.astype(np.float32)
+    light = cv2.GaussianBlur(strip[..., :3].mean((0, 2))[None], (0, 0), 50, borderType=cv2.BORDER_REPLICATE)
+    strip[..., :3] *= light.mean() / light[..., None]
+    # Cut where the stitches of both ends lie on each other.
+    ends = {end: np.abs(strip[:, end:end + blend] - strip[:, :blend]).mean() for end in range(strip.shape[1] - 160, strip.shape[1] - blend)}
+    end = min(ends, key=ends.get)
+    fade = np.linspace(0, 1, blend)[None, :, None]
+    strip[:, :blend] = strip[:, :blend] * fade + strip[:, end:end + blend] * (1 - fade)
+    return np.clip(strip[:, :end], 0, 255)
+
+
+def cover_edge(cover, corner=110, rim=30):
+    """Only the brass corners and the stitched rim. The rim repeats, so its stitches keep their size."""
+    paint = np.asarray(cover).astype(np.float32)
+    high, wide = paint.shape[:2]
+    down, right = np.mgrid[0:high, 0:wide]
+    down, right = np.minimum(down, high - 1 - down), np.minimum(right, wide - 1 - right)
+    keep = np.clip((rim + 12 - np.minimum(down, right)) / 12, 0, 1)
+    brass = np.clip((np.hypot(down - 118, right - 118) - 82) / 5, 0, 1) * (down < corner) * (right < corner)
+    paint[..., 3] *= np.maximum(keep, brass)
+    middle = slice(corner, -corner)
+    top, bottom = (repeating(paint[rows, middle]) for rows in (slice(0, corner), slice(high - corner, high)))
+    left, right = (repeating(paint[middle, columns].transpose(1, 0, 2)).transpose(1, 0, 2) for columns in (slice(0, corner), slice(wide - corner, wide)))
+    across, along = min(top.shape[1], bottom.shape[1]), min(left.shape[0], right.shape[0])
+    edge = np.zeros((along + corner * 2, across + corner * 2, 4), np.uint8)
+    for rows, y in ((slice(0, corner), 0), (slice(high - corner, high), along + corner)):
+        edge[y:y + corner, :corner], edge[y:y + corner, -corner:] = paint[rows, :corner], paint[rows, -corner:]
+    for part, y in ((top, 0), (bottom, along + corner)):
+        edge[y:y + corner, corner:-corner] = np.asarray(Image.fromarray(part.astype(np.uint8)).resize((across, corner), Image.LANCZOS))
+    for part, x in ((left, 0), (right, across + corner)):
+        edge[corner:-corner, x:x + corner] = np.asarray(Image.fromarray(part.astype(np.uint8)).resize((corner, along), Image.LANCZOS))
+    return Image.fromarray(edge)
+
+
+def take_pin(note):
+    """The brass pin gets a picture of its own, so it stays round when the note is stretched."""
+    import cv2
+    paint = np.array(note)
+    top = paint[:44, 140:200]
+    down, across = np.nonzero((cv2.cvtColor(top[..., :3], cv2.COLOR_RGB2HSV)[..., 1] > 150) & (top[..., 3] > 200))
+    x, y = 140 + int(np.median(across)), int(np.median(down))
+    spot = np.zeros(paint.shape[:2], np.uint8)
+    cv2.circle(spot, (x, y), 14, 255, -1, cv2.LINE_AA)
+    pin = paint.copy()
+    pin[..., 3] = spot
+    # The paper beside the pin covers the hole.
+    hole = np.zeros(paint.shape[:2], np.float32)
+    hole[:y + 24, x - 24:x + 24] = 1
+    hole = cv2.GaussianBlur(hole, (0, 0), 5)[..., None]
+    paint = (paint * (1 - hole) + np.roll(paint, -64, 1) * hole).astype(np.uint8)
+    return Image.fromarray(paint), Image.fromarray(pin).crop((x - 15, y - 15, x + 16, y + 16))
+
+
 def cut(name, file):
     import cv2
     OUT.mkdir(exist_ok=True)
@@ -154,6 +210,11 @@ def cut(name, file):
         alone[..., 3][~np.isin(spots, mine)] = 0
         picture = Image.fromarray(alone)
         picture = picture.crop(picture.getbbox())
+        if part == 'cover':
+            cover_edge(picture).save(OUT / 'cover-edge.webp', quality=90, method=6)
+        if part == 'note':
+            picture, pin = take_pin(picture)
+            pin.save(OUT / 'pin.webp', quality=92, method=6)
         picture.save(OUT / f'{part}.webp', quality=90, method=6)
         print(part, picture.size)
 

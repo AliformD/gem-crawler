@@ -27,6 +27,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- The Card Binder is now a painted leather book on a wooden table, with candle, ink pot and loose gems.
+- Cards you have not found yet show the dragon on their back, with what to do to find them.
 - Every card now has a painted frame. Each hero has their own, and so do boss, rare and handmade cards.
 - Cards you find on a run have a bronze, silver or gold frame. The better the card, the nicer the metal.
 - New painted mana badge, price badges, stars and paper on every card.

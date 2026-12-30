@@ -1,74 +1,91 @@
 /* ── Card Binder: a leather book on a wooden table ── */
+/* The painted pieces come from tools/binder_sheets.py. The table and the pages keep their
+   corners and stretch in the middle, so one picture fits every screen. */
 #binder-menu{
-  width:min(1320px,98vw);height:min(940px,97dvh);max-height:none;padding:12px 18px 14px;border:2px solid #a9793f;color:#ffe9c4;overflow:hidden;
-  background:radial-gradient(ellipse at 22% 0,#ffb45a38,#0000 55%),linear-gradient(#170a0340,#0c0402b0),url(trade/wood.webp) 50% 0/max(100%,900px) auto;
+  --prop:.42;width:min(1320px,98vw);height:min(940px,97dvh);max-height:none;padding:8px 18px 4px;border:0;color:#ffe9c4;overflow:hidden;
+  background:#170a03;border-image:url(binder/table.webp) 240 340 160 260 fill/calc(240px*var(--prop)) calc(340px*var(--prop)) calc(160px*var(--prop)) calc(260px*var(--prop));
+  box-shadow:0 0 0 2px #a9793f,0 0 60px #000;
 }
-#binder-menu[open]{display:flex;flex-direction:column;gap:10px}
-.binder-head{display:flex;align-items:center;gap:8px 24px}
+#binder-menu[open]{display:flex;flex-direction:column;gap:6px}
+/* The candle stands on its left, the ink pot on its right. */
+.binder-head{display:flex;align-items:center;gap:8px 20px;min-height:58px;padding:0 106px 0 84px}
 #binder-menu h2{margin:0;text-shadow:0 2px 4px #000}
 #binder-count{display:flex;gap:18px;margin:0 auto 0 0;font:600 1rem system-ui;color:#f0dcb4;text-shadow:0 1px 3px #000}
 #binder-count b{color:#fff3d3}
 .binder-cover{
-  position:relative;flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;
-  padding:20px 22px 8px 16px;border-radius:18px;background:linear-gradient(120deg,#ffd9a01f,#0000 30%,#0006),url(binder/leather.webp) 0 0/300px;
-  box-shadow:inset 0 0 0 2px #2a0b08,inset 0 0 0 7px #0003,inset 0 2px 4px 8px #ffc89022,inset 0 0 40px #1c0503,0 20px 44px #000c;
+  position:relative;isolation:isolate;flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  padding:21px 23px 23px 15px;filter:drop-shadow(0 14px 16px #000c);
 }
-/* Stitches along the edge of the cover. */
-.binder-cover::before{content:"";position:absolute;inset:9px;border:2px dashed #d8a86a99;border-radius:11px;pointer-events:none}
+/* The leather below, its stitched rim and brass corners above. */
+.binder-cover::before,.binder-cover::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.binder-cover::before{border-image:url(binder/cover.webp) 110 fill/66px;filter:brightness(.72) saturate(.9)}
+.binder-cover::after{border-image:url(binder/cover-edge.webp) 110/66px round;filter:brightness(.88)}
 /* Colored dividers that stick out of the book. */
-#binder-tabs{grid-row:1;display:flex;flex-direction:column;gap:9px;width:158px;padding:14px 0;z-index:1}
+#binder-tabs{grid-row:1;display:flex;flex-direction:column;gap:9px;width:162px;padding:46px 0 0;z-index:1}
 #binder-menu #binder-tabs button{
-  --dye:#7a4b2a;display:flex;align-items:center;gap:9px;min-height:58px;padding:6px 10px;text-align:left;border:0;border-radius:11px 0 0 11px;font:700 .95rem/1.15 Georgia,serif;color:#fff0cf;text-shadow:0 1px 2px #000a;
-  background:linear-gradient(90deg,#fff2,#0000 30%,#0005),url(binder/page.webp) center/240px,var(--dye);background-blend-mode:normal,overlay,normal;
-  box-shadow:inset 0 0 0 1.5px #0007,inset 0 2px #fff3,-2px 3px 6px #0009;margin-left:14px;transition:margin .15s;
+  --dye:#7a4b2a;position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:59px;padding:6px 10px 6px 15px;text-align:left;border:0;border-radius:14px 0 0 14px;
+  font:700 .95rem/1.15 Georgia,serif;color:#fff0cf;text-shadow:0 1px 2px #000,0 0 5px #000a;background:none;box-shadow:none;filter:drop-shadow(-1px 3px 3px #000a);margin-left:14px;transition:margin .15s;
+}
+/* One pale painted tab, dyed in six colors. */
+#binder-tabs button::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:url(binder/tab.webp) 0 0/100% 100%,var(--dye);background-blend-mode:multiply;
+  -webkit-mask:url(binder/tab.webp) 0 0/100% 100%;mask:url(binder/tab.webp) 0 0/100% 100%;
 }
 #binder-tabs [data-part=mine]{--dye:#b07a1d!important}#binder-tabs [data-part=heroes]{--dye:#8d2f2f!important}#binder-tabs [data-part=found]{--dye:#2f7046!important}
 #binder-tabs [data-part=earned]{--dye:#6a3f9a!important}#binder-tabs [data-part=drops]{--dye:#33425e!important}#binder-tabs [data-part=handmade]{--dye:#2a5f8d!important}
-#binder-menu #binder-tabs button[aria-selected=true]{margin-left:0;filter:brightness(1.25) saturate(1.15)}
+#binder-menu #binder-tabs button[aria-selected=true]{margin-left:0;filter:brightness(1.3) drop-shadow(-1px 3px 3px #000a)}
 #binder-tabs .art{flex:none;width:26px;height:26px}#binder-tabs small{display:block;margin-top:3px;font:600 .8rem system-ui;color:#fff0cfd9}
 .binder-book{position:relative;min-width:0;min-height:0}
 #binder-pages{position:relative;height:100%;display:flex;perspective:2200px}
 .binder-page{
-  flex:1;min-width:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px;border-radius:5px;
-  background:linear-gradient(90deg,#0000 88%,#0007),url(binder/page.webp) 0 0/320px;
-  box-shadow:inset 0 0 0 1px #6f6390,3px 3px 0 #3b3350,6px 6px 0 #2c263d,0 9px 22px #000b;
+  flex:1;min-width:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:7px;padding:17px 18px;
+  border-image:url(binder/page.webp) 46 fill/30px;filter:drop-shadow(0 5px 5px #000a);
 }
-.binder-rings~.binder-page{background:linear-gradient(270deg,#0000 88%,#0007),url(binder/page.webp) 0 0/320px}
 /* Three brass rings hold the pages. */
-.binder-rings{flex:none;position:relative;z-index:2;width:22px;background:linear-gradient(90deg,#120507,#4a1a18 50%,#120507)}
+.binder-rings{flex:none;position:relative;z-index:2;width:14px}
 .binder-rings::before{
-  content:"";position:absolute;inset:0 -13px;
-  background:radial-gradient(ellipse 24px 13px at 50% 50%,#0000 62%,#5a3a10 64%,#ffe7a0 74%,#c98f35 84%,#4f300b 97%,#0000 100%) 50% 0/48px 33.33%;filter:drop-shadow(0 4px 3px #000b);
+  content:"";position:absolute;inset:0 -21px;filter:drop-shadow(0 4px 3px #000b);
+  background:url(binder/ring.webp) 50% 12%/56px no-repeat,url(binder/ring.webp) 50% 50%/56px no-repeat,url(binder/ring.webp) 50% 88%/56px no-repeat;
 }
-/* A pocket: stitched edge, and a shine over the card. */
+/* A pocket, and a shine over the card. */
 #binder-menu .pocket{
-  position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:9px 6px 6px;border:0;border-radius:8px;color:inherit;
-  background:linear-gradient(#0006,#0002);box-shadow:inset 0 2px 7px #000b,inset 0 0 0 1px #8d80b133,0 1px #fff2;container-type:size;
+  position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:9px 6px 7px;border:0;border-radius:10px;color:inherit;
+  background:none;border-image:url(binder/pocket.webp) 88 40 40 fill/44px 20px 20px;box-shadow:none;container-type:size;
 }
 .pocket::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(118deg,#fff0 24%,#ffffff24 32%,#ffffff0d 42%,#fff0 43%,#fff0 70%,#ffffff17 76%,#fff0 82%)}
 .pocket :is(.deck-card,.card-back){--edge:7px;width:min(100%,calc(100cqh*5/7));height:auto;aspect-ratio:5/7}
-.pocket.bare{opacity:.55}
+.pocket.bare{opacity:.8}
 .pocket .deck-card .card-art{font-size:clamp(1.7rem,34cqh,4.4rem)}
 .pocket .deck-card .card-name{min-height:25px;padding:2px 4px;border-image:none;background:var(--strip) 50%/142% 100% no-repeat;font-size:clamp(.62rem,7.6cqh,.95rem)}
 .pocket .deck-card .card-rank{--star:clamp(9px,6.5cqh,13px);padding:3px 0 9px}
 .pocket .deck-card .card-cost{width:31px;height:31px;font-size:14px;top:-6px;left:-6px}
 .pocket.seen .deck-card{filter:saturate(.35) brightness(.72)}
 .pocket.own[data-rank="4"] .deck-card{box-shadow:0 0 0 2px #ffe29e,0 0 18px #ffcf69b0}
-.has-plan{position:absolute;z-index:1;right:5px;bottom:5px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#dff0ff;background:#2355c4;box-shadow:0 0 0 1.5px #bfe2ff,0 2px 5px #000}
+.has-plan{position:absolute;z-index:1;right:5px;bottom:5px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#ffe9b8;background:radial-gradient(#2c4a86,#14213f);box-shadow:0 0 0 2px #d9a441,0 0 0 3px #3b2208,0 2px 5px 2px #000}
 .has-plan .art{width:19px;height:19px}
 #binder-menu .pocket:is(:hover,:focus-visible){outline:none;z-index:3}
 .pocket:is(:hover,:focus-visible) :is(.deck-card,.card-back){transform:translateY(-4px) scale(1.04);box-shadow:0 0 0 2.5px #ffe29e,0 12px 20px #000b}
 .card-back{
-  position:relative;box-sizing:border-box;display:grid;grid-template-rows:1fr auto;place-items:center;overflow:hidden;border-radius:9px;transition:transform .14s;
-  background:linear-gradient(#120a2673,#0a0518c4),url(binder/back.webp) center/100% 100%;box-shadow:0 5px 11px #000a;
+  position:relative;box-sizing:border-box;display:grid;grid-template-rows:63% 32%;place-items:center;overflow:hidden;border-radius:9px;transition:transform .14s;
+  background:url(binder/back.webp) center/100% 100%;box-shadow:0 5px 11px #000a;
 }
-.card-back b{font:700 clamp(2.2rem,40cqh,5rem)/1 Georgia,serif;color:#ffe7b0;text-shadow:0 0 14px #b06ef3,0 3px 5px #000}
-.look-big .card-back b{font-size:min(8rem,46cqw)}
-.card-back small{margin:0 9% 11%;font:600 clamp(.62rem,6.4cqh,.84rem)/1.25 system-ui;color:#fff3dc;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000}
+/* What it takes to find the card stands below the dragon. */
+.card-back>*{grid-row:2}
+.card-back b{font:700 clamp(1.6rem,22cqh,3rem)/1 Georgia,serif;color:#ffe7b0;text-shadow:0 0 14px #b06ef3,0 3px 5px #000}
+.look-big .card-back b{font-size:4rem}
+.card-back small{margin:0 10%;font:600 clamp(.62rem,6.4cqh,.84rem)/1.25 system-ui;color:#fff3dc;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000}
+.look-big .card-back small{font-size:1.15rem}
 .pocket .deck-card{transition:transform .14s,box-shadow .14s}
 .binder-note{position:absolute;inset:0;display:grid;place-items:center;margin:0!important;font:700 1.15rem Georgia,serif;color:#ffe9c4!important;text-align:center;text-shadow:0 2px 6px #000}
-.binder-foot{grid-column:2;display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 0 6px;font:700 1rem Georgia,serif;color:#ffe9c4;text-shadow:0 1px 3px #000}
-#binder-menu .binder-foot button{min-width:58px;padding:7px 14px;color:#3a2010;background:linear-gradient(#ffe7a0,#c08a38);border:1px solid #4f300b;text-shadow:none}
+.binder-foot{display:flex;align-items:center;justify-content:center;gap:18px;min-height:52px;font:700 1rem Georgia,serif;color:#ffe9c4;text-shadow:0 1px 3px #000}
+/* Buttons of old brass. */
+#binder-menu :is(.binder-head button,.binder-foot button,.look-actions button,.look-back){
+  min-height:44px;padding:7px 18px;font:700 1rem Georgia,serif;color:#fff3d0;text-shadow:0 1px 2px #2a1200,0 0 6px #2a1200;background:none;border:0;border-radius:10px;box-shadow:none;
+  border-image:url(binder/arrow.webp) 32 fill/15px;
+}
+#binder-menu .binder-foot button{min-width:84px}
+#binder-menu :is(.binder-head button,.binder-foot button,.look-actions button,.look-back):hover:enabled{filter:brightness(1.18)}
+#binder-menu .binder-foot button:disabled{opacity:1;filter:saturate(.3) brightness(.55)}
 #binder-page{min-width:170px;text-align:center}
 .turn-next .binder-page:last-child{animation:leaf-next .42s ease-out;transform-origin:left}
 .turn-back .binder-page:first-child{animation:leaf-back .42s ease-out;transform-origin:right}
@@ -85,11 +102,13 @@
 .look-big .deck-card .card-text{min-height:104px;font-size:1.02rem}.look-big .deck-card .card-rank{--star:20px}.look-big .deck-card .card-kind{font-size:.88rem;padding:7px 0 23px}
 .look-big .card-back{width:100%;aspect-ratio:5/7;container-type:size;border-radius:16px}
 .look-side{
-  flex:0 1 500px;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 20px;text-align:left;color:#3a2415;border-radius:10px;
-  background:radial-gradient(#fbeccb,#e6cb95);box-shadow:inset 0 0 26px #8a5a2499,inset 0 0 0 2px #7a5228,0 16px 34px #000c;
+  flex:0 1 620px;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;padding:34px 30px 30px;text-align:left;color:#3a2415;
+  background:url(binder/pin.webp) 50% 8px/24px no-repeat,url(binder/note.webp) 0 0/100% 100%;filter:drop-shadow(0 12px 16px #000c);
 }
 #binder-menu .look-side h3{margin:0;font-size:1.6rem;color:#4a2411}
 #binder-menu .look-side p{margin:9px 0 0;color:#4a3220;font:500 .98rem/1.4 system-ui}#binder-menu .look-side .look-from{margin:0;font-weight:700;color:#7a4a22}
+/* An unknown card has little to say, so its note is small. */
+@media(min-width:821px){.look-side:not(:has(.look-ranks)){flex-basis:360px;min-height:220px}}
 .look-ranks{display:grid;gap:6px;margin-top:11px}
 #binder-menu .look-rank{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:8px 11px;text-align:left;font:500 .95rem/1.32 system-ui;color:#3a2415;background:#fff8e499;border:1.5px solid #b98a4d}
 .look-rank .card-rank{--star:17px;margin:0}
@@ -100,25 +119,26 @@
 #binder-menu .look-back{margin-top:0}.look-side>.look-back{margin-top:14px!important}
 #screen-title #open-binder{white-space:nowrap}
 @media(max-width:820px){
-  #binder-menu{width:100vw;max-width:none;height:100dvh;padding:8px;border:0;border-radius:0}
-  .binder-head{gap:4px 12px}#binder-menu h2{font-size:1.25rem}#binder-count{gap:10px;font-size:.84rem}#binder-menu #binder-close{padding:8px 12px}
-  .binder-cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:14px 13px 4px}
-  .binder-cover::before{inset:5px}
+  #binder-menu{--prop:.33;border-image-width:calc(240px*var(--prop)) 0 calc(160px*var(--prop)) calc(260px*var(--prop));width:100vw;max-width:none;height:100dvh;padding:6px 8px 2px;border-radius:0}
+  .binder-head{display:grid;grid-template:auto auto/1fr auto auto;gap:0 6px;min-height:62px;padding:0 0 0 68px}
+  #binder-menu h2{font-size:1.25rem;align-self:end;text-align:left}#binder-count{grid-area:2/1;gap:8px;font-size:clamp(.72rem,3.3vw,.8rem);white-space:nowrap}
+  #binder-symbols{grid-area:1/2/3}#binder-close{grid-area:1/3/3}#binder-menu .binder-head button{align-self:center;padding:7px 10px;font-size:.86rem}
+  .binder-cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:15px 13px 14px}
+  .binder-cover::before,.binder-cover::after{border-image-width:42px}
   #binder-tabs{grid-row:1;width:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:0}
-  #binder-menu #binder-tabs button{margin:0;min-height:42px;padding:4px 7px;gap:6px;border-radius:8px 8px 0 0;font-size:.78rem}
+  #binder-menu #binder-tabs button{margin:0;min-height:42px;padding:4px 6px 4px 9px;gap:5px;font-size:.78rem}
   #binder-tabs .art{width:19px;height:19px}#binder-tabs small{margin-top:1px;font-size:.72rem}
-  .binder-book{grid-row:2}.binder-foot{grid-row:3;grid-column:1;padding:9px 0 5px}
-  .binder-page{gap:6px;padding:8px}
+  .binder-book{grid-row:2}.binder-foot{min-height:50px}#binder-page{min-width:130px}
+  .binder-page{gap:3px;padding:10px;border-image-width:20px}
   #binder-menu .pocket{padding:7px 3px 4px}
   .pocket .deck-card{--edge:5px}.pocket .deck-card .card-cost{width:26px;height:26px;font-size:12px}
   .pocket .deck-card .card-name{font-size:.66rem}
-  .pocket .card-back b{font-size:2.3rem;min-height:0}
-  .pocket .card-back small{margin:0 7% 9%;font-size:.62rem;line-height:1.2}
+  .pocket .card-back small{margin:0 7%;font-size:.62rem;line-height:1.2}
   .has-plan{width:24px;height:24px}.has-plan .art{width:15px;height:15px}
   #binder-card{flex-direction:column;justify-content:flex-start;gap:12px;padding:8px 2px}
   .look-big{width:min(196px,56%)}
   .look-big .deck-card{--edge:11px}.look-big .deck-card .card-art{font-size:3.4rem}.look-big .deck-card .card-name{font-size:1rem;min-height:28px}
   .look-big .deck-card .card-text{min-height:78px;font-size:.84rem}.look-big .deck-card .card-rank{--star:14px}
-  .look-side{flex:none;width:100%;max-height:none;padding:13px 14px}
+  .look-side{flex:none;width:100%;max-height:none;padding:36px 20px 26px}
   #binder-menu .look-side h3{font-size:1.25rem}#binder-menu .look-rank{font-size:.88rem;padding:7px 9px}
 }
