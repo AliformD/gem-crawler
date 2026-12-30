@@ -183,7 +183,9 @@ async function enemyTurn(){
       if(enemy.id==='dragon')enemy.eggBonus=Math.min(4,(enemy.eggBonus||0)+1/PACE);
     } else if(!turned){foeShow('blocked');addLog(`🛡️ Hit fully blocked!`,'sys');}
     if(!turned)enemy.onAttack?.(dmg);
-    enemy.timer+=enemy.turns;
+    // A `volley` is several attacks at once.
+    enemy.volleyed=(enemy.volleyed||0)+1;
+    if(enemy.volleyed>=(enemy.volley||1)){enemy.volleyed=0;enemy.timer+=enemy.turns;}
     if(enemy.delayed&&--enemy.restDue<=0)enemy.delayed=false;
     if(player.hp<=0){schedulePlayerDeath();if(!transitioning)drawForTurn();return;}
     await showFoeWork(beforeHit);

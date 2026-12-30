@@ -32,7 +32,7 @@ function showRunCode(place){
 }
 
 // What a code would pay if it was started now.
-const nextPay=(hero,number,seed)=>shardPay(loadMeta(hero),number)*codePay(runCode(hero,number,seed));
+const nextPay=(hero,number,seed)=>shardPay(number)*codePay(runCode(hero,number,seed));
 
 // ── AFTER A RUN ──────────────────────────────────────
 function addRunAgain(){

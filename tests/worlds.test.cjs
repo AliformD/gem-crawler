@@ -146,8 +146,8 @@ test('campsites and mystery squares pay once, never kill, and lead to talents',(
   assert.equal(run('stopHurt(12);player.hp'),1);
   for(let index=0;index<run('MYSTERIES.length');index++)for(const choice of [0,1])for(const roll of [0,.99]){
     run(`player.hp=30;player.gold=100;relics=[];Math.random=()=>${roll}`);
-    const text=run(`MYSTERIES[${index}].choices()[${choice}].act()`);
-    assert.ok(text.length>5&&run('player.hp')>0);
+    const result=run(`MYSTERIES[${index}].choices()[${choice}].act()`);
+    assert.ok((result.text||result).length>5&&run('player.hp')>0);
   }
 });
 
@@ -239,4 +239,13 @@ test('a move, card or power that clears 4 gems of the hero color draws one card'
   assert.equal(own('wildcard','{R:4}','[{cells:[[0,0],[0,1],[0,2],[0,3]]}]'),4);
   assert.equal(own('wildcard','{R:3}','[{cells:[[0,0],[0,1],[0,2]]}]'),0);
   assert.equal(own('wildcard','{R:4}','[{cells:[[0,1],[0,2],[0,3],[1,3]]}]'),0);
+});
+
+test('worlds 1 to 5 have 30% less health on every row, the last three keep theirs',()=>{
+  const {run}=expedition();
+  for(const number of [1,5,6,8]){
+    const share=run(`world=${number};(()=>{const foe=WORLDS[${number}].basic[0],{hp}=encounterStats(foe,'basic',12);
+      return hp/(foe.maxHp*(1+12/BOSS_ROW*.96)*1.35*1.32**(world-1)*WORLDS[world].strength*(1+12/BOSS_ROW*CLIMB)*TOUGHER.hp);})()`);
+    assert.ok(Math.abs(share-(number<6?.7:1))<.01,number+': '+share);
+  }
 });

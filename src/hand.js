@@ -124,6 +124,9 @@ function handCard(card){
 
 // Ink already in the card, out of what the next rank takes.
 const inkTag=card=>card.ink?`${card.ink} / ${inkPrice(card)} ink`:`${inkPrice(card)} ink`;
+// Not enough ink for the next rank: says that before and after the ink goes in.
+const inkShort=card=>holding('ink')<inkLeft(card)?`<b class="ink-short">Not enough for rank ${card.rank+1} yet</b>`:'';
+const inkNews=card=>`${CARDS[card.id].name} is still rank ${card.rank}. It has ${card.ink} of the ${inkPrice(card)} ink it needs for rank ${card.rank+1}.`;
 
 const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||!!CARDS[card.id].grows;
 const percent=part=>Math.round(part*100)+'%';
@@ -153,7 +156,7 @@ function showDeckScreen(mode,onDone){
   for(const card of cards){
     const after=newCard(card.id,Math.min(MAX_RANK,card.rank+1));
     const sale=CARD_SALE[CARDS[card.id].rarity]+(card.rank-1)*4;
-    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)} <span class="was">Now: ${cardSymbols(card)}</span>${comboTag(card,after)}`:keepTag(card)});
+    const tile=offerCard({card:upgrade?after:card,tag:mode==='sell'?`Sell for 🪙 ${sale}`:upgrade?`${keepTag(card)}${inkTag(card)}${inkShort(card)} <span class="was">Now: ${cardSymbols(card)}</span>${comboTag(card,after)}`:keepTag(card)+(card.ink?`${inkTag(card)} for rank ${card.rank+1}`:'')});
     if(upgrade&&!holding('ink'))tile.disabled=true;
     if(mode==='view'){tile.tabIndex=-1;tile.classList.add('still');}
     else tile.onclick=()=>{
@@ -170,6 +173,7 @@ function showDeckScreen(mode,onDone){
         // Ink that is not enough yet stays in the card and does not use up the campsite.
         if(!addInk(card)){
           showDeckScreen(mode,onDone);
+          screenText(`${inkNews(card)} You have ${holding('ink')} Arcane Ink left.`);
           return;
         }
         overlayMode='';

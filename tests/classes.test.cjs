@@ -78,6 +78,8 @@ test('save slots and dev mode never touch each other',()=>{
   run("gcMeta.shards=999;profile.openAll=true;saveMeta()");
   assert.equal(run("isHeroUnlocked('templar')&&newestWorld()===8"),true);
   const reload=game(storage);
+  assert.equal(reload('devMode'),false,'every launch starts outside dev mode');
+  reload('openProfile(1,true)');
   assert.equal(reload('devMode&&activeSlot===1&&gcMeta.shards'),999);
   reload('openProfile(1,false)');
   assert.equal(reload('gcMeta.shards'),20);
@@ -110,13 +112,14 @@ test('a hero starts in the newest open world and may pick an older one',()=>{
   assert.equal(run('world'),8);   // saves from the endless version still load
 });
 
-test('each world back halves shards without losing the leftovers',()=>{
+test('the first worlds pay fewer shards, however far the hero is, without losing the leftovers',()=>{
   const run=game();
   run("loadMeta('warlord').bestWorld=2;startGame('warlord',1)");
-  assert.equal(run('runShardPay'),.25);
-  assert.equal(run('earnShards(3)'),0);
-  assert.equal(run('earnShards(5)'),2);
+  assert.equal(run('runShardPay'),.7);
+  assert.equal(run('earnShards(1)'),0);
+  assert.equal(run('earnShards(3)'),2);
   assert.equal(run("loadMeta('warlord').shards"),2);
-  run("startGame('warlord',3)");
+  assert.deepEqual([...run('[1,2,3,4,8].map(shardPay)')],[.7,.8,.9,1,1]);
+  run("loadMeta('warlord').bestWorld=3;startGame('warlord',4)");
   assert.equal(run('earnShards(3)'),3);
 });

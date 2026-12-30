@@ -13,12 +13,12 @@ test('every level of every hero offers damage, healing and utility, in that orde
 });
 
 // ── Arcanist ──
-test('purple gems give the Arcanist XP, a little mana and damage, and blue gems no more than others',()=>{
+test('purple gems give the Arcanist XP, a little mana and damage, and a blue gem gives 4 mana',()=>{
   const run=game('arcanist');
   run('applyPurpleGems({P:3},1)');
   assert.deepEqual({...run('totals()')},{damage:15,mana:3,health:0,gold:0,xp:6});
   run('applyBlueGems({B:3})');
-  assert.equal(run('player.mp'),12);
+  assert.equal(run('player.mp'),15);
   const other=game('templar');
   other('applyPurpleGems({P:3},1)');
   assert.deepEqual({...other('totals()')},{damage:0,mana:0,health:0,gold:0,xp:6});

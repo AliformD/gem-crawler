@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cards.css">
 <link rel="stylesheet" href="styles/card-symbols.css">
+<link rel="stylesheet" href="styles/reveal.css">
 <link rel="stylesheet" href="styles/kit.css">
 <link rel="stylesheet" href="styles/offers.css">
 <link rel="stylesheet" href="styles/camp.css">
@@ -47,6 +48,7 @@
 <link rel="stylesheet" href="styles/frenzy.css">
 </head>
 <body>
+<div id="save-status" role="status" hidden></div>
 <div class="hit-vignette" id="hit-vignette"></div>
 
 <!-- ══ TITLE ══ -->
@@ -76,7 +78,6 @@
     <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
     <span id="title-shards" hidden></span>
   </div>
-  <div id="save-status" role="status" hidden>Save unavailable. Progress is temporary. Existing data will be preserved.</div>
   <div class="hero-stage">
   <div class="class-grid">
     <div class="cc" tabindex="0" role="button" data-c="R" onclick="pickHero('warlord')">

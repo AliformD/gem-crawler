@@ -5,24 +5,26 @@
 const COLS=12,ROWS=12;
 const GEM_ICONS={R:'⚔️',B:'💧',G:'💚',Y:'✨',P:'🔮',W:'🌀',N:'❄️',S:'🪨',K:'💣',D:'💎'};
 const COLOR_NAMES={R:'red',B:'blue',G:'green',Y:'yellow',P:'purple',N:'white'};
-const BLUE_MANA=3;   // mana of each blue gem
 const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, special)
 
 // ── CLASSES ──────────────────────────────────────────
+// `shield` is the maximum shield, `blue` the mana of each blue gem.
 const CLASSES={
-  warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:125,mp:24,wildRate:.04,
+  warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:125,mp:24,shield:70,blue:3,wildRate:.04,
     startPower:'rage', passive:'Frenzy every 4th ⚔️ match'},
-  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,wildRate:.04,
+  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,shield:120,blue:3,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
-  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,wildRate:.04,
+  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,shield:85,blue:4,wildRate:.04,
     startPower:'recolor',passive:'Full mana for 2 turns → 2 turns of Triple Cast'},
-  merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,wildRate:.04,colorBoost:.5,
+  merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,shield:60,blue:3,wildRate:.04,colorBoost:.5,
     startPower:'delete', passive:'Gold delays enemy attacks'},
-  wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,wildRate:.055,
+  wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,shield:60,blue:3,wildRate:.055,
     startPower:'extend', passive:'Combo 3+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,wildRate:.04,
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,shield:75,blue:4,wildRate:.04,
     startPower:'inject', passive:'Blue gems deal 6 dmg each, more with a combo'},
 };
+
+const blueMana=hero=>CLASSES[hero].blue;
 
 // ── BOARD POWERS ──────────────────────────────────────
 const BP_DATA={

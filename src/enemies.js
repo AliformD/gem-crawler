@@ -16,6 +16,8 @@ const CLIMB=1.4;   // foes on the last row are this much stronger again
 
 // Added on top of that after Angel's step 2 playtest.
 const TOUGHER={hp:1.12,atk:1.08};
+// The last three worlds are the endgame and keep their full health.
+const EASED_WORLDS=5,EASED_HEALTH=.7;
 
 function encounterStats(template,nodeType,depth){
   const progress=depth/BOSS_ROW;
@@ -27,7 +29,7 @@ function encounterStats(template,nodeType,depth){
   const attackScale=(1+progress*.16)*1.17**(world-1)*strength**.35;
   const elite=nodeType==='elite';
   return {
-    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)*TOUGHER.hp),
+    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)*TOUGHER.hp*(world<=EASED_WORLDS?EASED_HEALTH:1)),
     atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1)*TOUGHER.atk)
   };
 }

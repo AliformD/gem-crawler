@@ -170,35 +170,35 @@ const BUILDINGS={
     {text:'Room for 45 workers.',food:750,wood:1500,stone:1400,hides:330,ore:270,gold:540},
     {text:'Room for 50 workers.',food:1100,wood:2000,stone:1850,hides:450,ore:400,gold:800}]},
   farm:{name:'Farm',levels:[
-    {text:'Food grows here. A farmer brings in more.',wood:20},
+    {text:'Food grows here. Room for two farmers, who bring in much more.',wood:20},
     {text:'More food grows.',wood:45,stone:20},
-    {text:'More food grows. Room for a second farmer.',wood:100,stone:70,hall:2},
+    {text:'More food grows.',wood:100,stone:70,hall:2},
     {text:'More food grows.',wood:210,stone:160,ore:15,hall:4},
     {text:'Much more food grows. Room for a third farmer.',wood:840,stone:670,ore:110,hall:6}]},
   sawmill:{name:'Lumber Yard',levels:[
-    {text:'Makes wood. A worker makes more.',wood:15,stone:20},
+    {text:'Makes wood. Room for two workers, who make much more.',wood:15,stone:20},
     {text:'Makes more wood.',wood:35,stone:40},
-    {text:'Makes more wood. Room for a second worker.',wood:80,stone:100,hall:2},
+    {text:'Makes more wood.',wood:80,stone:100,hall:2},
     {text:'Makes more wood.',wood:170,stone:210,ore:20,hall:4},
     {text:'Makes much more wood. Room for a third worker.',wood:700,stone:840,ore:130,hall:6}]},
   stoneyard:{name:'Stonecutter',levels:[
-    {text:'Makes stone. A worker makes more.',wood:25,stone:10},
+    {text:'Makes stone. Room for two workers, who make much more.',wood:25,stone:10},
     {text:'Makes more stone.',wood:50,stone:25},
-    {text:'Makes more stone. Room for a second worker.',wood:110,stone:70,hall:2},
+    {text:'Makes more stone.',wood:110,stone:70,hall:2},
     {text:'Makes more stone.',wood:230,stone:150,ore:20,hall:4},
     {text:'Makes much more stone. Room for a third worker.',wood:900,stone:630,ore:130,hall:6}]},
   pasture:{name:'Pasture',levels:[
-    {text:'Makes hides. A worker makes more.',wood:35,stone:15},
+    {text:'Makes hides. Room for two workers, who make much more.',wood:35,stone:15},
     {text:'Makes more hides.',wood:70,stone:40,hall:2},
-    {text:'Makes more hides. Room for a second worker.',wood:140,stone:90,hall:2},
+    {text:'Makes more hides.',wood:140,stone:90,hall:2},
     {text:'Makes more hides.',wood:260,stone:190,ore:15,hall:4},
     {text:'Makes much more hides. Room for a third worker.',wood:950,stone:730,ore:110,hall:6}]},
   lodge:{name:'Hearth Inn',levels:[
-    {text:'3 beds. Guests recover 2 energy per row and eat nothing.',wood:20,stone:8},
-    {text:'5 beds. Guests recover 3 energy per row.',wood:55,stone:35,hides:5},
-    {text:'7 beds. Guests recover 3 energy per row.',wood:130,stone:90,hides:25,hall:4},
-    {text:'9 beds. Guests recover 4 energy per row.',wood:300,stone:230,hides:60,hall:6},
-    {text:'11 beds. Guests recover 5 energy per row.',wood:640,stone:520,hides:140,hall:8}]},
+    {text:'3 beds. Guests recover 2 energy per day and eat nothing.',wood:20,stone:8},
+    {text:'5 beds. Guests recover 3 energy per day.',wood:55,stone:35,hides:5},
+    {text:'7 beds. Guests recover 3 energy per day.',wood:130,stone:90,hides:25,hall:4},
+    {text:'9 beds. Guests recover 4 energy per day.',wood:300,stone:230,hides:60,hall:6},
+    {text:'11 beds. Guests recover 5 energy per day.',wood:640,stone:520,hides:140,hall:8}]},
   prospector:{name:'Jeweler',levels:[
     {text:'Set gems into your gear, sell them, or combine them into big gems.',wood:22,stone:18},
     {text:'Combine big gems into giant ones. Turn gems into shards and elixirs.',wood:60,stone:65},
@@ -224,10 +224,10 @@ const BUILDINGS={
     {text:'Sell goods and trade with neighbors. More workers look for a job in shops.',wood:40,stone:34},
     {text:'Everything sells for half as much again, and neighbors give better prices.',wood:130,stone:120,hides:25,hall:4}]},
   watchtower:{name:'Watchtower',levels:[
-    {text:'Places in the wilds wait 3 rows longer. One more is found.',wood:50,stone:60,hall:2},
-    {text:'Places wait 6 rows longer. Three more are found.',wood:180,stone:220,ore:25,hall:4}]},
+    {text:'Places in the wilds wait 3 days longer. One more is found.',wood:50,stone:60,hall:2},
+    {text:'Places wait 6 days longer. Three more are found.',wood:180,stone:220,ore:25,hall:4}]},
   stables:{name:'Stables',levels:[
-    {text:'Trips of 4 rows or more take 1 row less.',wood:90,stone:60,hides:15,hall:2},
+    {text:'Trips of 4 days or more take 1 day less.',wood:90,stone:60,hides:15,hall:2},
     {text:'Hard trips cost 1 energy less.',wood:260,stone:180,hides:50,hall:4}]},
   crystal_spring:{name:'Crystal Spring',levels:[
     {text:'Shards form here, even without a worker.',wood:290,stone:380,ore:60,hall:4},
@@ -267,8 +267,9 @@ const GROWS={
   crystal_spring:{kind:'shards',amounts:[0,1,2,4]}
 };
 const growsNow=key=>GROWS[kindOf(key)]?.amounts[buildingLevel(key)]||0;
-// Someone who keeps working in one of them. A place in the wilds pays about twice as much.
-const KEEPERS=[0,1,1,2,2,3],KEEPER_PAY=.5,KEEPER_LEVEL=.2;
+// Workers who stay in one of them: how many fit at each level, what part of the wage in
+// the wilds each one brings, and how much more for every level of the building.
+const KEEPERS=[0,2,2,2,2,3],KEEPER_PAY=1,KEEPER_LEVEL=.1;
 const BUILD_ROWS=[0,2,3,4,5,6,7,8,9,10,12],BUILD_SEATS=4;
 const BUILD_ENERGY=2;
 const REST_ENERGY=[0,2,3,3,4,5];             // for each level of the inn
@@ -299,7 +300,7 @@ const ORDERS={
   paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
   leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
   seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
-  ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:2,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
+  ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:3,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
   train:{at:'yard',name:'Training',rows:6,energy:2,cost:()=>TRAIN_COST},
   forget:{at:'yard',name:'Forget a skill',screen:true,rows:2,energy:1,cost:()=>FORGET_COST}
 };

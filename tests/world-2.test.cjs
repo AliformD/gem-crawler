@@ -30,7 +30,7 @@ function fight(id,changes='{}'){
 const LINE="board[0]=['Y','R*','R','G','B','P','Y','R','B','G','P','Y'];board[1][0]='R*';board[1][1]='Y'";
 
 test('a new fire waits a turn, then costs health until its gem is cleared',async()=>{
-  const run=fight('ember_newt');
+  const run=fight('phoenix');
   await run('enemyTurn()');
   assert.equal(run('burningGems().length+":"+player.hp'),'2:100');
   await run('enemyTurn()');
@@ -41,7 +41,7 @@ test('a new fire waits a turn, then costs health until its gem is cleared',async
   assert.equal(other('burningGems().length'),0);
 });
 test('there is a limit to the burning gems on the board',async()=>{
-  const run=fight('ember_newt');
+  const run=fight('phoenix');
   run('player.hp=player.maxHp=9999');
   for(let turn=0;turn<9;turn++)await run('enemyTurn()');
   assert.equal(run('burningGems().length'),run('BURN_LIMIT'));
@@ -53,14 +53,30 @@ test('Lava Crab grows its shell back, but never past full',async()=>{
   await run('enemyTurn()');
   assert.equal(run('enemy.eShield'),25);
 });
-test('Cinder Finch only sets fires with a hit that gets through',async()=>{
-  const run=fight('cinder_finch','{timer:1}');
-  run('pShield=50');
+test('a gem lit by the Ember Newt turns into a bomb after two more turns, unless it is cleared',async()=>{
+  const run=fight('ember_newt');
+  const bombs=()=>run("board.flat().filter(tile=>tile==='K').length");
   await run('enemyTurn()');
+  assert.equal(run('burningGems().length+":"+player.hp')+':'+bombs(),'1:100:0');
+  await run('enemyTurn()');
+  assert.equal(run('burningGems().length+":"+player.hp')+':'+bombs(),'2:98:0');
+  await run('enemyTurn()');
+  assert.equal(run('burningGems().length')+':'+bombs(),'2:1');
+  run('player.hp=player.maxHp=9999');
+  for(let turn=0;turn<12;turn++)await run('enemyTurn()');
+  assert.equal(bombs(),run('BOMB_LIMIT'));
+  const other=fight('ember_newt');
+  other(LINE.replaceAll('*','-'));
+  await other('doSwap(0,0,1,0)');
+  assert.equal(other('burningGems().length'),0);
+});
+test('Cinder Finch rests a turn, then attacks twice, and lights nothing',async()=>{
+  const run=fight('cinder_finch','{timer:4}');
+  assert.equal(run('attackRate(enemy)'),'twice every 2 turns');
+  const left=[];
+  for(let turn=0;turn<4;turn++){await run('enemyTurn()');left.push(run('player.hp'));}
+  assert.deepEqual(left,[100,90,90,80]);
   assert.equal(run('burningGems().length'),0);
-  run('pShield=0;enemy.timer=1');
-  await run('enemyTurn()');
-  assert.equal(run('burningGems().length'),1);
 });
 test('Ash Iguana heals from fires and Cinder Imp sets one after each move',async()=>{
   const run=fight('ash_iguana');
@@ -71,11 +87,13 @@ test('Ash Iguana heals from fires and Cinder Imp sets one after each move',async
   imp(LINE.replaceAll('*',''));
   await imp('doSwap(0,0,1,0)');
   assert.equal(imp('burningGems().length'),1);
+  imp('for(let n=0;n<9;n++)enemy.onMove()');
+  assert.equal(imp('burningGems().length'),imp('IMP_FIRES'));
 });
 test('Hell Hound hits harder for each fire',()=>{
   const run=fight('hell_hound');
   run("markGems('*',5)");
-  assert.equal(run('Math.round(enemy.attack(100))'),130);
+  assert.equal(run('Math.round(enemy.attack(100))'),120);
 });
 test('Magma Golem cools fires into stone every second turn',async()=>{
   const run=fight('magma_golem');
@@ -92,11 +110,18 @@ test('Phoenix rises once, and only while a gem burns',()=>{
   assert.equal(run('transitioning+":"+enemy.hp+":"+burningGems().length'),'false:350:0');
   assert.equal(run("markGems('*',2);enemy.hp=0;checkEnemyDead();transitioning"),true);
 });
-test('Flame Genie burns mana, not health',async()=>{
+test('Flame Genie turns gems red, and red gems burn mana',async()=>{
   const run=fight('fire_genie');
-  run("markGems('*',4)");
+  const reds=()=>run("board.flat().filter(tile=>baseGem(tile)==='R').length");
+  const before=reds();
   await run('enemyTurn()');
-  assert.equal(run('player.mp+":"+player.hp'),'8:100');
+  assert.ok(reds()>before&&reds()<=before+3);
+  assert.equal(run('player.mp+":"+player.hp+":"+findMatches().length'),'20:100:0');
+  run("board=structuredClone(QUIET);"+LINE.replaceAll('*',''));
+  await run('doSwap(0,0,1,0)');
+  assert.equal(run('player.mp'),11);
+  run('enemy.onClear({tally:{R:9}})');
+  assert.equal(run('player.mp'),0);
 });
 test('Forge Giant hits harder every second time, unless a group of 5 stops it',async()=>{
   const run=fight('forge_giant','{turns:2,timer:2}');

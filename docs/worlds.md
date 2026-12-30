@@ -36,7 +36,7 @@ addWorld(2,{
 
 An enemy needs `id`, `name`, `art` (an emoji), `maxHp`, `atk`, `turns` (enemy turns between attacks), `gold`, `xp` and a short `tip` for the player. `type` is the small label under the name. Health and attack grow with the world and row, so compare with World 1 and keep to its range: normal 80 to 240 health and 40 to 70 attack, stronger 250 to 500 and 60 to 88, bosses 320 to 355 and 41 to 45. Ids must be unique across all worlds. `loot:'idol'` names a favorite item from `bag.js`, and `card:'some_card'` a rare card for a stronger enemy.
 
-`turns` and `atk` keep the old, slower scale, so enemies stay easy to compare. `PACE` in `src/state.js` is 2: in a fight an enemy attacks twice as often as `turns` says, each time for half of `atk` (`attackPart`). An enemy with `turns:1` attacks twice in one enemy turn. Two helpers go with it:
+`turns` and `atk` keep the old, slower scale, so enemies stay easy to compare. `PACE` in `src/state.js` is 2: in a fight an enemy attacks twice as often as `turns` says, each time for half of `atk` (`attackPart`). An enemy with `turns:1` attacks twice in one enemy turn. `volley:2` makes every attack two hits, such as `turns:4,volley:2` for a rest and then two hits. Two helpers go with it:
 
 - `turnsToAttack()` is how many enemy turns are left. Do not read `enemy.timer` for that, it counts in half steps.
 - `secondHit(this)` in `onHit` or `onAttack` is true every second time. Use it for a trick that cannot be halved, such as losing a move or a card. Halve numbers instead where you can.
@@ -77,7 +77,7 @@ Tools from `enemies.js`: `cellsWhere(fits)`, `randomCells(count,fits)`, `markGem
 - Both take `held:true`, so the gem can't be moved but still matches where it is, and `cleared(r,c)`, which runs when one is cleared by a match, a row sweep or a bomb.
 - **Tiles replace a gem**, like the dragon's eggs. `tiles:{meteor:{icon,name,tip,cracked(count),landed(column)}}`. Clearing gems beside one lowers its counter, and `cracked` runs when it reaches 0. With `landed`, it goes off on the last row. Without it, it stays there. Style with `.gem[data-special=meteor]`.
 
-Signs in use, so two worlds never pick the same: `*` World 2, `#` World 5, `%` World 3, `&` World 4, `!` World 6, `?` World 7, `^` World 8. Also start names of covers and tiles with something of your own.
+Signs in use, so two worlds never pick the same: `*`, `=` and `-` World 2, `#` World 5, `%` World 3, `&` World 4, `!` World 6, `?` World 7, `^` World 8. Also start names of covers and tiles with something of your own.
 
 ## Show what an enemy does
 

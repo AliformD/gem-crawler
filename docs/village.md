@@ -1,6 +1,6 @@
 # Village rules and numbers
 
-The lists are in `src/camp-data.js`, the rules in `src/camp.js`. One finished map row is one step.
+The lists are in `src/camp-data.js`, the rules in `src/camp.js`. One finished map row is one step, and the player sees it as one day.
 
 ## What work is worth
 
@@ -24,7 +24,7 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 ## Food and energy
 
 - A job costs each worker 1 food, or 2 when it takes 4 rows or more. Gathering food costs none, so a hungry village can always recover.
-- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). A new building pays a keeper half of what the wilds pay, a level 5 one nine tenths.
+- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. A new building pays each keeper as much as a common place in the wilds (2 food, wood or stone, 1.5 hides), and every level 10% more. Friends help each other as in the wilds.
 - An idle tired worker eats 1 food for 1 energy per step. Without food it takes two steps. Inn guests eat nothing and recover 2 to 5.
 - Food can always be gathered in the Homelands, and wood or stone somewhere.
 
@@ -50,6 +50,8 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 Great Hall 2 to 10 come at about run 5, 9, 15, 19, 26, 32, 39, 49 and 55. Workers are busy 91 to 96% of the time. A bot that never thinks about food still had none left on only a few steps in the first runs, and always recovered.
 
 The table is from a village without trade, and it piled up food from about run 13 (489 by run 13, 2,375 by run 30). A village that trades keeps 80 to 260 food from run 13 on: it sells the rest to neighbors and buys the wood or stone its next building is short of, about 420 wood and 220 stone per run at run 30. Great Hall 2 to 10 then come at about run 5, 9, 13, 17, 23, 29, 33, 40 and 45.
+
+The tables here are from before December 30, when keepers brought half as much and only one fit at first. In a shorter check with 6 villages and 26 runs, Great Hall 4 to 6 came one to three runs sooner with the new pay. Whole games with 48 heroes (seeds 100 to 103, policy as `tools/simulate.cjs` sets it) first won boss 1 on run 3 and boss 2 on run 8, the same before and after.
 
 Whole games, policy `smart`, median run of the first win (goal for boss 1 and 2: run 5 to 6 and 13 to 14):
 

@@ -45,13 +45,13 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - A controller works on every screen. The D-pad or left stick moves the highlight, A picks, B goes back or cancels, Y explains, LB and RB switch tabs or areas, and the right stick scrolls. The guide in the corner shows the buttons that work right now, with PlayStation and Nintendo names when it knows the controller.
 - Shortcuts, controller and keyboard: Village X or V, Upgrades LT or U, Run code RT or R, Settings View or O. Press again to close. In a fight: board LT or 1, cards X or 2, board powers RT or 3. Settings, Buttons and keys changes any of them, and the choice is stored in this browser.
 - Press Escape or Pause to inspect your build, change settings or end the run.
-- Settings on the title screen has a dev mode with its own save. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
+- Settings on the title screen has a dev mode with its own save. It is off again every time the game is opened. Its tools open every hero and world, set upgrades, start on any row and level, and reset to a brand-new player in one press. A run banks shards, career XP and boss records for that hero. Career ranks track milestones. Run levels and talents restart on defeat.
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
 - Each hero has four shared upgrades and two of their own (`upgrades.js`). Every level also adds 8 health. Each hero has a home in the village with talents (`hero-homes.js`), and cards only that hero finds (`hero-stat-cards.js`).
 - Three save slots hold separate games. The title screen can load, copy or erase them. Move to another device turns a save into a file or text, and Load a save file reads either one (`src/save-files.js`). Keep new save data in `profile`, so it moves along.
 - The Warlord is open from the start. Reach row 10 for the Sentinel, the boss for the Arcanist and beat the boss for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard.
 - Every run has a code in the pause menu and on the end screen. Enter it under Run code to play the same run. Each repeat pays half the shards of the one before. Daily run is one shared run per day.
-- Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
+- Pick any open world before a run. Worlds 1, 2 and 3 pay 70, 80 and 90% of the shards, the others all of them. The first win over a boss pays a large prize.
 - Campsites let you rest, train or upgrade a card. Mystery squares offer a small choice with some risk, but can never end a run.
 - Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Strong enemies offer a card instead. Shops sell cards, relics, supplies and one board power, and buy cards you do not want. Board powers stay hidden until learned.
 - Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck: one every enemy turn, and one for clearing 4 gems of the hero's color. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.
@@ -67,7 +67,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - An elixir makes one gem color stronger for your next match and all that falls after it. The boosted gems glow until then.
 - Bring Arcane Ink to a campsite to raise a card's rank, up to 4. A hero's own cards and the cards brought from the village keep their rank in every later run.
 - A shop has 5 offers, one of them on sale, and buys cards and items.
-- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world it takes one more row per step for every world back from the newest. Food, wood, stone, ore and hides build and feed the village. A plot costs a little gold, any building fits on it, and buildings can be moved for free. Jobs cost food and energy. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. [The village numbers](docs/village.md) explain what everything pays. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
+- Open the Village from the title screen or the map. Drag a worker onto a place, or tap the worker and then the place. Each finished row moves the work along. In an older world each step takes two rows. Food, wood, stone, ore and hides build and feed the village. A plot costs a little gold, any building fits on it, and buildings can be moved for free. Jobs cost food and energy. The Farm, Lumber Yard, Stonecutter, Pasture and Crystal Spring make a little without a worker. A bigger Great Hall opens more land and more plots. [The village numbers](docs/village.md) explain what everything pays. The Jeweler combines gems into bigger ones, which buy shards, elixirs and rare cards.
 - Every world has its own map song and boss song, and other fights take turns with several. See [the music notes](docs/music.md) to add or replace one.
 - Career on the title screen, or Stats and Achievements in the pause menu, shows your records and 50 achievements. Every save has its own.
 - The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 1 to 4 of them come along on a run. Cards only made there are in `src/made-cards.js`.
@@ -105,6 +105,7 @@ python tests/browser_village.py
 python tests/browser_gems.py
 node tests/browser_workshop.cjs
 node tests/browser_phone.cjs
+node tests/browser_ink.cjs
 python tests/browser_storage.py
 python tests/browser_upgrades.py
 python tests/browser_music.py

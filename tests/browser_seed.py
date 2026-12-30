@@ -95,7 +95,7 @@ with sync_playwright() as pw:
 
     # Losing offers the same run again. A new run has a new code.
     one.evaluate('player.hp=0;transitioning=false;schedulePlayerDeath()')
-    again = one.get_by_role('button', name='Play this run again (50% shards)')
+    again = one.get_by_role('button', name='Play this run again (35% shards)')
     again.wait_for()
     expect(one.locator('.run-again .run-code strong')).to_have_text(code)
     shot(one, 'end-screen')

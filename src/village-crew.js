@@ -17,7 +17,7 @@ function workerState(worker){
   const post=postOf(worker.id);
   if(!post)return MOODS[workerMood(worker)];
   const {name,stay}=postRules(post);
-  return stay?name:post.left?`${name} · ${rowsText(post.left)}`:crewReady(post)?`${name} · leaving`:`${name} · needs help`;
+  return stay?name:post.left?`${name} · ${daysText(post.left)}`:crewReady(post)?`${name} · leaving`:`${name} · needs help`;
 }
 const faceBox=worker=>`<span class="worker-face">${faceArt(worker)}<b>${worker.level}</b></span>`;
 const waitsToLeave=worker=>{const post=postOf(worker.id);return post&&(!post.left||postRules(post).stay);};

@@ -43,6 +43,8 @@
 #camp-menu #camp-regions button:disabled{opacity:.75;color:#98a2c8}
 #camp-regions b{min-width:18px;padding:0 5px;border-radius:9px;font-size:.76rem;line-height:18px;text-align:center;color:#1d1530;background:#ffd98c}
 #camp-regions b[data-rarity="2"]{background:#d9a8ff}#camp-regions b[data-rarity="3"]{background:#ffab4a}
+/* Four small fields */
+.grid-sign{width:14px;height:14px;background:linear-gradient(currentColor 0 0) 0 0/6px 6px,linear-gradient(currentColor 0 0) 100% 0/6px 6px,linear-gradient(currentColor 0 0) 0 100%/6px 6px,linear-gradient(currentColor 0 0) 100% 100%/6px 6px;background-repeat:no-repeat}
 #camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:18px;height:18px}
 #camp-find{gap:3px}
 #camp-menu #camp-find button{gap:2px;padding:2px 7px 2px 3px}
@@ -51,26 +53,19 @@
 #camp-find :is(.goods,.painted,.art){width:26px;height:26px;margin:0}#camp-find .art{padding:4px;fill:#ffe2a5}
 #camp-find b{font-size:.78rem}
 
-/* The areas stand under each other and scroll */
-#camp-board{container-type:inline-size;position:relative;min-height:0;overflow:hidden auto;border-radius:14px;border:3px solid #6d4727;outline:1px solid #d2a566;background:#141b12;overscroll-behavior:contain;scrollbar-color:#a88a57 #1c1626;scrollbar-width:thin}
-#camp-spots{position:relative;display:grid;gap:3px;align-items:start}
-.area{position:relative;overflow:hidden}
+/* One area, or all of them side by side. fitAreas() sets the columns and sizes. */
+#camp-board{grid-row:2;position:relative;min-height:0;overflow:hidden auto;border-radius:14px;border:3px solid #6d4727;outline:1px solid #d2a566;background:#141b12;overscroll-behavior:contain;scrollbar-color:#a88a57 #1c1626;scrollbar-width:thin}
+#camp-spots{position:relative;display:grid;align-items:stretch}
+.area{position:relative;overflow:hidden;display:grid;grid-template:auto 1fr/minmax(0,1fr)}
 .area.none{display:none}
-/* A young village has one part, which fills the whole board. */
-#camp-spots:not(.finding):has(>.area:only-child){min-height:100%;align-items:stretch}
-#camp-spots:not(.finding)>.area:only-child{display:grid;grid-template-rows:auto 1fr}
-#camp-spots:not(.finding)>.area:only-child .places{align-content:space-evenly;width:min(100%,1120px);margin:0 auto}
-#camp-spots:not(.finding)>.area:only-child>.ground{background-size:cover;background-position:center}
-#camp-spots:not(.finding)>.area:only-child>.ground::after{display:none}
 .area-name{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:max-content;margin:8px 0 0 8px;padding:3px 16px;border-radius:9px;font:700 1.1rem Georgia,serif;color:#ffe9b8;background:#1c120ad9;border:1px solid #b98a4d}
 .area-name small{font:500 .82rem system-ui;color:#e6dcc4}.area-name .goods{width:22px;height:22px}.area-name span{display:flex}
-/* One painting has its trees along all four edges. The lower half is laid over the upper one from below. */
-.ground,.ground::after{position:absolute;inset:0;background-size:100% auto;background-repeat:no-repeat;background-color:#1a2210}
-.ground::after{content:'';top:45%;background-image:inherit;background-position:bottom;background-color:transparent;mask:linear-gradient(#0000,#000 90px)}
+.ground{position:absolute;inset:0;background:#1a2210 center/cover no-repeat}
+.area+.area>.ground{box-shadow:0 0 0 3px #141b12}
 /* Only the places with something to do are shown. */
-.places{position:relative;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:0 6px;padding:2px 26px 24px}
+.places{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:space-evenly;zoom:var(--size,1)}
 .places:not(:has(.place:not(.none)))::after{content:'Nothing to do here right now';padding:0 0 14px;font:600 .95rem system-ui;color:#e6dcc4;text-shadow:0 1px 3px #000}
-.place{position:relative;flex:0 1 250px;min-width:0;height:200px;display:grid;place-items:center}
+.place{position:relative;flex:0 0 calc(100%/var(--beside,4));min-width:0;height:200px;display:grid;place-items:center}
 .place .paint{left:50%;top:-14px;width:min(100%,268px);aspect-ratio:34/30;translate:-50% 0}
 .place.none{display:none}
 /* What was searched for stands together, whatever area it is in. */
@@ -78,12 +73,9 @@
 #camp-board:has(.finding)>#camp-spots{height:max-content}
 .finding :is(.area,.places){display:contents}.finding :is(.ground,.area-name,.area.none){display:none}
 .tags .where{background:#1c120aee;border-color:#b98a4d;color:#ffe9b8}
-@container(min-width:1560px){#camp-spots:not(.finding){grid-template-columns:1fr 1fr;align-items:stretch}#camp-spots:not(.finding)>.area:only-child{grid-column:1/-1}}
-.lots{position:relative;aspect-ratio:1200/600;margin-top:-34px;--unit:calc(100cqw/1200)}
-.lots[data-shape=tall]{aspect-ratio:760/1080;margin-top:-60px;--unit:calc(100cqw/620)}
+.lots{position:relative;width:var(--wide,100%);aspect-ratio:1200/600;margin:-34px auto 0;align-self:center}
+.lots[data-shape=tall]{aspect-ratio:760/1080;margin-top:-60px;align-self:start}
 .lots>.token{position:absolute;inset:0}
-/* Two areas fit beside each other on a very wide screen. */
-@container(min-width:1560px){.area:not(:only-child) .lots{--unit:calc(50cqw/1200)}}
 
 /* A spot: a picture, its name, what it brings and the places for workers. */
 #camp-menu .spot{position:relative;display:grid;justify-items:center;gap:3px;width:max-content;max-width:100%;padding:0;border:0;background:none;color:#fff3d8;font:700 .92rem Georgia,serif;cursor:pointer;transition:scale .15s}
@@ -131,7 +123,7 @@
 #camp-menu .lot-label{position:absolute;translate:-50% 0;display:grid;justify-items:center;gap:3px;padding:calc(var(--unit)*110) 0 0;margin-top:calc(var(--unit)*-110);border:0;background:none;cursor:pointer;font:700 max(11.5px,calc(var(--unit)*17)) Georgia,serif}
 .lot-label :is(.seat,.pawn){width:26px}
 .lot-label strong em{font-style:normal;color:#a8413a}
-.lot-label strong .price{color:inherit}.lot-label strong .art{width:14px;height:14px;fill:currentColor;vertical-align:-2px}
+.lot-label strong .price{color:inherit;display:flex}.lot-label strong .art{width:14px;height:14px;fill:currentColor;vertical-align:-2px}
 .lot-label.empty strong{color:#f4e3bf;background:#3a2718e6;border-color:#d2a566}
 .lot-label.ready strong{border-color:#9df0a8;box-shadow:0 0 12px #9df0a8aa}
 .lot-label.picked strong{box-shadow:0 0 0 3px #ffe29e}
@@ -273,10 +265,12 @@
 #map-camp,#map-deck,#map-binder{width:100%}
 
 
+/* On a very large screen everything around the board grows too. */
+@media(min-width:2500px){.camp-head,.camp-bar,.area-name,#camp-info,#camp-news,#camp-moving,#camp-crew,#camp-people{zoom:1.35}.camp-table{grid-template-columns:minmax(0,1fr) 370px}[data-page=people] .camp-table{grid-template-columns:minmax(0,1fr) 450px}}
 @media(max-width:1330px) and (min-width:701px){
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;flex:1 0 100%;justify-content:space-around}#camp-store{margin-left:auto}
 }
-@media(max-width:1000px) and (min-width:701px){.camp-table{grid-template-columns:minmax(0,1fr) 224px}.places{padding-inline:8px}.worker-main .skills{display:none}}
+@media(max-width:1000px) and (min-width:701px){.camp-table{grid-template-columns:minmax(0,1fr) 224px}.worker-main .skills{display:none}}
 @media(max-width:700px){
   #camp-menu{padding:max(5px,env(safe-area-inset-top)) 5px max(5px,env(safe-area-inset-bottom))}#camp-menu[open]{gap:5px}
   .camp-head{flex-wrap:wrap;gap:4px;padding:5px}
@@ -293,8 +287,8 @@
   #camp-regions,#camp-find{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#camp-regions button,#camp-find button{flex:none}
   #camp-menu .camp-bar button{padding:3px 9px;min-height:30px;font-size:.8rem}#camp-regions small{display:none}
   #camp-spots.finding{grid-template-columns:1fr 1fr;gap:4px;padding:10px 4px}
-  .places{gap:0;padding:2px 4px 14px}.area-name small{display:none}
-  .place{flex:0 0 50%;height:178px;scroll-margin:44px 0}.place .paint{top:-4px;width:190px}
+  .places{padding:2px 4px 14px}.area-name small{display:none}
+  .place{height:178px;scroll-margin:44px 0}.place .paint{top:-4px;width:190px}
   #camp-menu .spot{font-size:.84rem}.medal{width:56px}.seat,.pawn{width:28px}
   #camp-news ul{max-height:4.4em}
   .area-name{font-size:.95rem;margin-top:6px}

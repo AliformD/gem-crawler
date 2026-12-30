@@ -92,9 +92,9 @@ function storeCard({id,rank}){
 // By rarity: bronze, silver, gold, violet. Colored gems follow the kind of card.
 const RECIPES=[null,
   {level:1,rows:2,paper:3,small:10,gold:4},
-  {level:2,rows:3,paper:5,leaf:2,big:3,gold:12},
-  {level:3,rows:4,paper:7,leaf:4,seal:1,big:8,gold:25},
-  {level:3,rows:4,paper:8,leaf:5,seal:2,giant:2,gold:40}
+  {level:2,rows:4,paper:5,leaf:2,big:3,gold:12},
+  {level:3,rows:6,paper:7,leaf:4,seal:1,big:8,gold:25},
+  {level:3,rows:6,paper:8,leaf:5,seal:2,giant:2,gold:40}
 ];
 const RANK_COST=[0,1,2,3];   // how many times the recipe each rank takes
 const SIZE_KEY={small:'',big:'2',giant:'3'};

@@ -7,7 +7,8 @@
 //   You draw one card every enemy turn, whatever the enemy does, and one for each
 //   move, card or power that clears 4 or more gems of your hero's color. A played
 //   card goes to the used pile. The moment the deck runs out, the used pile is
-//   shuffled and becomes the deck again. Cards in your hand stay there.
+//   shuffled and becomes the deck again. Cards in your hand stay there. A draw never
+//   fails while there are used cards: with an empty deck they are shuffled in first.
 //
 // There are two types. Instant cards work once, right away. Lasting cards stay
 // in play for some turns (`turns`, or 0 for "until something uses it up").
@@ -18,7 +19,8 @@ const HAND_SIZE=2;           // cards you start a fight with
 const HAND_LIMIT=5;
 const BOSS_CARDS=2;          // extra cards at the start of a boss fight
 const COLOR_DRAW=4;          // gems of the hero's color that draw a card
-const FEW_USED=3;            // used cards to wait for when there was nothing to shuffle
+const FEW_USED=3;            // used cards to wait for when there was nothing to shuffle and nobody draws
+const CARD_TIRED=3;          // times a card can be played in one turn before it rests until the next
 const MAX_RANK=4;
 const CARD_BOOST=.15;        // how much stronger one combo point makes a card
 const HERO_BOOST=[.15,.2,.25,.3];   // the same for the hero's own four cards, by rank
@@ -390,6 +392,8 @@ const deckPool=()=>Object.keys(CARDS).filter(id=>{
 let deck=[],classCards=[];              // owned for the whole run
 let drawPile=[],hand=[],discardPile=[]; // this fight only
 let cardsPlayedThisTurn=0;
+let playsThisTurn={};  // how often each card was played
+let drawMissed=false;  // a draw found no card at all
 let ownCleared=0;      // gems of the hero's color cleared by this move, card or power
 
 const newCard=(id,rank=1)=>({id,rank});
@@ -522,6 +526,7 @@ function startFightCards(){
   clearGemBoosts();
   lastClear={};
   cardsPlayedThisTurn=0;
+  playsThisTurn={};
   cardsBought=0;
   bribeRest=0;
   ownCleared=0;
@@ -529,28 +534,32 @@ function startFightCards(){
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
 }
 // Used cards come back the moment the deck runs out. If there were none at that
-// moment, the game waits for 3 of them, or a card or two would go around forever.
+// moment, the game waits for 3 of them, so the next draw has something to choose from.
 // A small deck with cards in play can't always spare 3, so one held card is enough
-// to keep back.
+// to keep back. A draw never waits: it takes back whatever was used.
 const usedNeeded=()=>Math.max(1,Math.min(FEW_USED,hand.length+discardPile.length-1));
+// Two cards that draw each other would go around forever, so a card rests after 3 plays.
+const isTired=card=>playsThisTurn[card.id]>=CARD_TIRED;
+const canDraw=()=>drawPile.length>0||discardPile.some(card=>!isTired(card));
 function refillDeck(needed=usedNeeded()){
-  if(drawPile.length||discardPile.length<needed)return;
-  drawPile=shuffle(discardPile);
-  discardPile=[];
+  if(discardPile.length<needed||drawPile.length||!canDraw())return;
+  drawPile=shuffle(discardPile.filter(card=>!isTired(card)));
+  discardPile=discardPile.filter(isTired);
   addLog('🃏 The deck is empty. Your used cards are shuffled into a new one.','sys');
 }
 function drawCards(count){
   let drawn=0;
-  refillDeck();
   for(;drawn<count&&hand.length<handLimit();drawn++){
-    if(!drawPile.length)break;
+    refillDeck(1);
+    if(!drawPile.length){drawMissed=true;break;}
     hand.push({...drawPile.pop(),fresh:true});
-    if(!drawPile.length)refillDeck(1);
   }
+  if(drawn)refillDeck(1);
   return drawn;
 }
 // Called once every enemy turn, also when the attack misses, is blocked or has to wait.
 function drawForTurn(){
+  playsThisTurn={};
   if(drawCards(1))addLog('🃏 You draw a card.','sys');
 }
 // Everything one move, card or power sets off counts together, and draws one card.
@@ -672,7 +681,7 @@ const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.m
 const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
 function buyBlocked(){
   if(hand.length>=handLimit())return 'Your hand is full';
-  if(!drawPile.length)return 'Your deck is empty';
+  if(!canDraw())return 'No cards left to draw';
   return player.gold<cardFee()?'Not enough gold':'';
 }
 function buyCard(){
@@ -759,6 +768,8 @@ async function playCard(card,target){
   fightCards++;
   enemy.onCard?.(card);
   const used=newCard(card.id,card.rank),stored=!!card.market;
+  playsThisTurn[card.id]=(playsThisTurn[card.id]||0)+1;
+  drawMissed=false;
 
   for(let i=0;i<casts;i++){
     const price=i?0:cost;
@@ -783,6 +794,7 @@ async function playCard(card,target){
     if(transitioning||enemy.hp<=0)break;
   }
   recasting=false;
+  if(drawMissed)addLog('🃏 No cards left to draw.','sys');
   // Only now, so that a card that draws can't shuffle itself in and draw itself.
   if(card.market&&!stored)hand.splice(index,0,card);   // it stays until the gems are used
   else if(info.kind!=='lasting')discardPile.push(used);

@@ -85,23 +85,32 @@ test('the gnoll gets angrier with every move without red',async()=>{
   assert.equal(run(strike),100);
 });
 
-test('ants spread the fire to gems beside it, never past the limit',async()=>{
+test('ants never bite: each burning gem adds to the hit, and the fire spreads past the usual limit',async()=>{
   const run=await meet('fire_ants',2);
-  run("board=structuredClone(QUIET);board[5][5]+='*';spreadFire(3)");
+  run("board=structuredClone(QUIET);board[5][5]+='*';enemy.atk=6;enemy.turns=enemy.timer=2;player.hp=500");
+  assert.equal(run('attackPart(enemy.attack(enemy.atk))'),3);
+  await run('enemyTurn()');
+  assert.equal(run('player.hp'),497,'new fire does not hurt yet');
   assert.equal(run('burningGems().length'),2);
   assert.ok(run('burningGems().every(([r,c])=>Math.abs(r-5)+Math.abs(c-5)<=1)'));
-  await run('for(let n=0;n<20;n++)spreadFire(3)');
-  assert.equal(run('burningGems().length'),10);
+  run('startPlayerTurn()');
+  assert.equal(run('attackPart(enemy.attack(enemy.atk))'),6,'the number on screen counts it');
+  run('for(let n=0;n<40;n++)spreadFire(3,ANT_FIRES)');
+  assert.equal(run('burningGems().length'),run('ANT_FIRES'));
 });
 
-test('a hot coal blows up on the last row, and two clears put it out',async()=>{
+test('the monkey lights rocks, and a burning rock breaks when gems beside it clear',async()=>{
   const run=await meet('cinder_monkey',2);
-  assert.equal(run('hotCoals()'),1);
-  run("board[11][4]={special:'hot_coal',type:'R',counter:2};checkEggsAtBottom()");
-  assert.equal(run('player.hp+":"+board[11][4]'),'440:null');
+  assert.equal(run('hotCoals().length'),0);
+  run("board=structuredClone(QUIET);board[7][7]='S';enemy.onTurn()");
+  assert.equal(run('hotCoals().join()'),'7,7','it takes a rock that is there');
+  const health=run('player.hp');
+  run('for(let n=0;n<9;n++)enemy.onTurn()');
+  assert.equal(run('hotCoals().length'),run('COAL_LIMIT'));
+  assert.ok(run('player.hp')<health);
   run(`board=structuredClone(QUIET);${LINE}board[1][1]={special:'hot_coal',type:'R',counter:1}`);
   await run('doSwap(0,0,1,0)');
-  assert.equal(run('hotCoals()+":"+player.hp'),'0:440');
+  assert.equal(run('hotCoals().length'),0);
 });
 
 test('blue gems cool the toad until it attacks',async()=>{

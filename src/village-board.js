@@ -2,12 +2,11 @@
 // ═══════════════════════════════════════════════════════
 //  VILLAGE: THE SCREEN
 // ═══════════════════════════════════════════════════════
-// Three pages: the village, the wilds around it and everybody who lives there. The parts of
-// the village and of the wilds stand under each other, so all of them can be reached by
-// scrolling. The card for what is picked is in village-card.js, the workers in village-crew.js.
+// Three pages: the village, the wilds around it and everybody who lives there. One part of
+// the village or of the wilds fills the board. "All areas" shows them side by side. The card for what is picked is in village-card.js, the workers in village-crew.js.
 const PAGES={village:'Village',wilds:'Wilds',people:'Workers'};
 let campView='wilds';                              // village, wilds or people
-const campArea={village:'village',wilds:'land'};   // the part in view on each page
+const campArea={village:'village',wilds:'land'};   // the part shown on each page
 let campWorker=null;    // the worker the player chose, or null
 let campPick=null;      // key of the spot or building that is picked, "plot:" and a name for an empty plot
 let campMoving=null,campFind='';
@@ -22,7 +21,9 @@ const priceTag=(cost,paid)=>Object.entries(cost||{}).map(([key,amount])=>
 const REWARD_ART={gold:'gold',shards:'shards',card:'blueprint',ink:'ink',worker:'worker',loot:'loot',herb:'herb'};
 const chanceText=chance=>chance?Math.round(chance*100)+'%':'';
 const rewardChip=({kind,amount,color,size,chance},raised)=>`<span class="chip${raised===true?' raised':''}">${stockArt(kind==='gems'?gemKey(color,size):REWARD_ART[kind]||kind)}${ONE_ONLY.includes(kind)?chanceText(chance):amount}</span>`;
-const rowsText=steps=>{const rows=mapRows(steps);return rows===1?'1 row':rows+' rows';};
+// One row of the map is one day for the player.
+const daysText=steps=>{const days=mapRows(steps);return days===1?'1 day':days+' days';};
+const everyDays=()=>rowsPerStep()===1?'day':rowsPerStep()+' days';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 const freeWorker=worker=>worker&&!worker.hurt&&!postOf(worker.id);
 const chosenWorker=()=>camp().workers.find(worker=>worker.id===campWorker);
@@ -100,13 +101,20 @@ function findHtml(){
 const pageParts=()=>campView==='village'?DISTRICTS:campView==='wilds'?REGIONS:[];
 const partOpen=part=>part.hall<=buildingLevel('hall');
 const openParts=()=>pageParts().filter(partOpen);
+// The parts on the board now: one, or all of them.
+const seesAll=()=>preferences.allAreas&&openParts().length>1;
+function shownParts(){
+  const open=openParts();
+  if(seesAll()||campFind&&campView==='wilds')return open;
+  return [open.find(({id})=>id===campArea[campView])||open[0]];
+}
 // Changes a part of the page only when it looks different, so nothing flickers.
 function fill(element,html){
   if(element.drawn===html)return;
   element.drawn=html;
   element.innerHTML=html;
 }
-// Buttons that jump to a part. The number says how many spots are open there.
+// Buttons that open a part. The number says how many spots are open there.
 function areaTabs(){
   const parts=pageParts(),place=camp();
   if(openParts().length<2)return '';
@@ -115,23 +123,23 @@ function areaTabs(){
     if(!partOpen(part))return `<button type="button" disabled>${art('lock')} ${name} <small>Great Hall ${ROMAN[hall]}</small></button>`;
     const spots=plots?[]:place.spots.filter(spot=>regionAt(spot.slot)===part&&!spot.crew.length);
     const best=Math.max(0,...spots.map(spotRarity));
-    return `<button type="button" role="tab" data-area="${id}" aria-selected="${id===campArea[campView]}"><kbd>${index+1}</kbd>${name}${spots.length?` <b data-rarity="${best}">${spots.length}</b>`:''}</button>`;
-  }).join('');
+    return `<button type="button" role="tab" data-area="${id}" aria-selected="${!seesAll()&&id===shownParts()[0].id}"><kbd>${index+1}</kbd>${name}${spots.length?` <b data-rarity="${best}">${spots.length}</b>`:''}</button>`;
+  }).join('')+`<button type="button" role="tab" data-area="all" aria-selected="${seesAll()}"><kbd>0</kbd><i class="grid-sign" aria-hidden="true"></i>All areas</button>`;
 }
 function stockHtml(){
   const shown=[...Object.keys(GOODS),...Object.keys(CAMP_COLORS),...bigGems().filter(inStock)];
   const {made,eaten}=foodPlan(),change=Math.round((made-eaten)*10)/10;
   const trend=change?`<small class="${change<0?'less':'more'}">${change>0?'+':'−'}${Math.abs(change)}</small>`:'';
-  const tip=key=>upperFirst(goodName(key))+(key==='food'?`|+${made} and −${eaten} every ${rowsPerStep()===1?'row':rowsPerStep()+' rows'}`:'');
+  const tip=key=>upperFirst(goodName(key))+(key==='food'?`|+${made} and −${eaten} every ${everyDays()}`:'');
   return shown.map(key=>`<span class="${inStock(key)?'':'none'}" data-tip="${tip(key)}">${stockArt(key)}<b>${inStock(key)}</b>${key==='food'?trend:''}</span>`).join('')+
     `<span data-tip="Gold in storage">${stockArt('gold')}<b>${store().gold}</b></span>`;
 }
 let drawnBoard='';
 function drawBoard(place,shape){
   const working=Object.fromEntries(Object.keys(place.plots).filter(buildSite).map(key=>[key,'build'])),village=campView==='village';
-  const parts=openParts(),spots=campPart('spots');
+  const parts=shownParts(),spots=campPart('spots');
   // The paintings only change with the land or the buildings.
-  const look=JSON.stringify([campView,shape,place.seed,parts.length,...(village?[place.built,place.plots,working]:[place.lands,spotCount(place)])]);
+  const look=JSON.stringify([campView,shape,place.seed,parts.map(({id})=>id),...(village?[place.built,place.plots,working]:[place.lands,spotCount(place)])]);
   if(look!==drawnBoard){
     drawnBoard=look;
     spots.innerHTML=parts.map(part=>village?villageArea(place,shape,working,part):landArea(place,shape,part)).join('');
@@ -140,6 +148,7 @@ function drawBoard(place,shape){
   if(village){
     const layout=BOARD_LAYOUTS[shape];
     for(const part of parts)fill(spots.querySelector(`[data-area=${part.id}] .token`),part.plots.map(plot=>plotHtml(plot,layout)).join(''));
+    fitAreas();
     return;
   }
   for(const element of spots.querySelectorAll('.place')){
@@ -148,8 +157,64 @@ function drawBoard(place,shape){
     element.classList.toggle('none',!shown);
     fill(element.firstElementChild.nextElementSibling,shown?spotHtml(post):'');
   }
-  for(const area of spots.children)area.classList.toggle('none',!area.querySelector('.place:not(.none)'));
+  for(const area of spots.children)area.classList.toggle('none',!!campFind&&!area.querySelector('.place:not(.none)'));
+  fitAreas();
 }
+// ── FILLING THE BOARD ────────────────────────────────
+// Finds the columns that make everything as big as it fits. What would get too small to
+// read keeps a readable size, and the board scrolls.
+const SPOT_SIZE=[250,204],AREA_HEAD=44,AREA_WIDTH=700,SMALLEST={village:.6,wilds:.85};
+// The size of one part in a box, and how many spots stand beside each other in it.
+function sizeIn(area,width,height){
+  if(campView==='village'){
+    const {w,h}=BOARD_LAYOUTS[boardShape()];
+    return {size:Math.min(width/w,height/h)};
+  }
+  const count=Math.max(1,area.querySelectorAll('.place:not(.none)').length),most=Math.max(1.15,Math.min(2.8,width/1000));
+  let best={size:0};
+  for(let columns=1;columns<=count;columns++){
+    const size=Math.min(most,width/columns/SPOT_SIZE[0],(height-AREA_HEAD)/Math.ceil(count/columns)/SPOT_SIZE[1]);
+    // Of two that fit as well, the one that spreads the spots more evenly.
+    const uneven=Math.abs(Math.log(width/columns/(height/Math.ceil(count/columns))/1.25));
+    if(size>best.size+.01||size>best.size-.01&&uneven<best.uneven)best={size,columns,uneven};
+  }
+  return best;
+}
+function fitAreas(){
+  const board=campPart('board'),spots=campPart('spots'),areas=[...spots.children],shape=boardShape(),finding=spots.classList.contains('finding');
+  const {clientWidth:wide,clientHeight:high}=board;
+  spots.style.cssText='';
+  if(finding||!wide)return;
+  const small=SMALLEST[campView],inside=columns=>[wide/columns,high/Math.ceil(areas.length/columns)];
+  let columns=1,best=0;
+  const mostBeside=Math.max(1,Math.min(areas.length,Math.floor(wide/AREA_WIDTH)));
+  if(shape==='wide')for(let tried=1;tried<=mostBeside;tried++){
+    const size=Math.min(...areas.map(area=>sizeIn(area,...inside(tried)).size));
+    if(size>best){best=size;columns=tried;}
+  }
+  const fits=best>=small;
+  if(!fits&&shape==='wide')columns=mostBeside;
+  const [width,height]=inside(columns);
+  // The last part takes the room that is left beside it.
+  const last=(columns-areas.length%columns)%columns+1;
+  spots.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;
+  spots.style.minHeight=high+'px';   // rows without a height of their own share what is left
+  if(fits||areas.length===1)spots.style.gridAutoRows=`minmax(${Math.floor(height)}px,auto)`;
+  for(const area of areas){
+    const across=area===areas.at(-1)?last:1,{size,columns:beside}=sizeIn(area,width*across,height),layout=BOARD_LAYOUTS[shape];
+    area.style.gridColumn=`span ${across}`;
+    if(campView==='village'){
+      const drawn=shape==='tall'||size<small?width:size*layout.w;
+      area.style.setProperty('--wide',Math.floor(drawn)+'px');
+      area.style.setProperty('--unit',drawn/(shape==='tall'?620:layout.w)+'px');
+    }else{
+      const readable=shape==='wide'&&size>=small;
+      area.style.setProperty('--size',readable?size:1);
+      area.style.setProperty('--beside',readable?beside:shape==='tall'?2:Math.max(1,Math.floor((width-20)/SPOT_SIZE[0])));
+    }
+  }
+}
+addEventListener('resize',()=>{if(campBox.open&&campView!=='people')fitAreas();});
 function renderCamp(){
   const place=camp(),shape=boardShape(),board=campPart('board');
   // Drawing again replaces buttons. Whoever uses the keyboard stays where they were.
@@ -187,7 +252,7 @@ function showCamp(){
   campSeen=camp().seen??camp().nextSpot;
   if(!campBox.open){campBox.showModal();campBox.focus();}
   renderCamp();
-  toArea(campArea[campView]);
+  showTop();
 }
 function closeCamp(){
   campBox.close();
@@ -210,29 +275,6 @@ function campChanged(sound){
 
 // ── GOING AROUND ─────────────────────────────────────
 let campBefore='wilds';   // the page before the workers
-let areaFixed=0;   // until then the scrolling comes from a button, not from the player
-function toArea(id){
-  const area=campPart('spots').querySelector(`[data-area="${id}"]`);
-  if(!area)return;
-  campArea[campView]=id;
-  areaFixed=performance.now()+250;
-  campPart('board').scrollTop=area.offsetTop-4;
-  markArea();
-}
-function markArea(){
-  for(const tab of campPart('regions').querySelectorAll('[data-area]'))tab.setAttribute('aria-selected',String(tab.dataset.area===campArea[campView]));
-}
-campPart('board').addEventListener('scroll',()=>{
-  if(performance.now()<areaFixed||campView==='people'||campFind)return;
-  const {scrollTop,clientHeight,scrollHeight}=campPart('board'),parts=[...campPart('spots').children].filter(area=>!area.classList.contains('none'));
-  const last=scrollTop>0&&scrollTop+clientHeight>=scrollHeight-4?parts.at(-1):parts.findLast(area=>area.offsetTop<=scrollTop+clientHeight*.4);
-  // Two areas can stand beside each other. The first one counts, unless both are in view already.
-  if(parts.find(area=>area.dataset.area===campArea[campView])?.offsetTop===last?.offsetTop)return;
-  const inView=parts.find(area=>area.offsetTop===last.offsetTop);
-  if(campArea[campView]===inView.dataset.area)return;
-  campArea[campView]=inView.dataset.area;
-  markArea();
-});
 function openPage(view){
   if(!campBox.open)return;
   if(view==='back')view=campBefore;
@@ -244,15 +286,29 @@ function openPage(view){
   if(view!=='village')campMoving=null;
   campNews=[];
   renderCamp();
-  toArea(campArea[view]);
+  showTop();
+}
+function showTop(){
+  campPart('board').scrollTop=0;
+  // On a phone the names of the areas slide sideways.
+  const names=campPart('regions'),now=names.querySelector('[aria-selected=true]');
+  if(now)names.scrollLeft=now.offsetLeft-names.offsetLeft-(names.clientWidth-now.offsetWidth)/2;
 }
 function openAreaNumber(number){
   const part=pageParts()[number-1];
-  if(part&&partOpen(part))openArea(part.id);
+  if(number===0?openParts().length>1:part&&partOpen(part))openArea(number?part.id:'all');
 }
+// Shows one part, or all of them. The game remembers which way the player likes.
 function openArea(id){
-  if(campFind){campFind='';renderCamp();}
-  toArea(id);
+  if(preferences.allAreas!==(id==='all')){
+    preferences.allAreas=id==='all';
+    savePreferences();
+  }
+  if(id!=='all')campArea[campView]=id;
+  campFind='';
+  campPick=null;
+  renderCamp();
+  showTop();
 }
 // Goes to where a worker is.
 function showPost(post){
@@ -260,8 +316,8 @@ function showPost(post){
   openPage(plot?'village':'wilds');
   campFind='';
   campPick=post.key;
+  campArea[campView]=(plot?districtOf(plot):regionAt(post.slot)).id;
   renderCamp();
-  toArea((plot?districtOf(plot):regionAt(post.slot)).id);
   showPicked();
 }
 const pickedElement=()=>[...campPart('spots').querySelectorAll('[data-post]')].find(element=>element.dataset.post===campPick);
@@ -377,6 +433,27 @@ function scrollDrag(){
   if(x>left&&x<right&&y>top&&y<bottom)board.scrollTop+=y<top+EDGE?-12:y>bottom-EDGE?12:0;
   requestAnimationFrame(scrollDrag);
 }
+// Shows where the dragged worker can go.
+function markDrag(worker){
+  for(const spot of campBox.querySelectorAll('[data-post]')){
+    const post=postByKey(spot.dataset.post);
+    spot.classList.remove('good','blocked');
+    if(post)spot.classList.add(placeProblem(worker,post)?'blocked':worker.skills[postRules(post).skill]?'good':'open');
+  }
+}
+// Holding a worker over the name of another area opens it.
+const TAB_WAIT=350;
+function dragOverTab(tab){
+  if(tab===campDrag.tab)return;
+  clearTimeout(campDrag.wait);
+  campDrag.tab=tab;
+  if(tab?.getAttribute('aria-selected')==='false')campDrag.wait=setTimeout(()=>{
+    if(!campDrag)return;
+    openArea(tab.dataset.area);
+    markDrag(workerById(campDrag.id));
+    campDrag.tab=null;
+  },TAB_WAIT);
+}
 function moveDrag(event){
   if(!campDrag||event.pointerId!==campDrag.pointer)return;
   const {startX,startY}=campDrag;
@@ -390,16 +467,13 @@ function moveDrag(event){
     campDrag.ghost.innerHTML=faceArt(worker);
     campBox.append(campDrag.ghost);
     campBox.classList.add('dragging');
-    for(const spot of campBox.querySelectorAll('[data-post]')){
-      const post=postByKey(spot.dataset.post);
-      spot.classList.remove('good','blocked');
-      if(post)spot.classList.add(placeProblem(worker,post)?'blocked':worker.skills[postRules(post).skill]?'good':'open');
-    }
+    markDrag(worker);
     hideTip();
     scrollDrag();
   }
   campDrag.ghost.style.transform=`translate(${event.clientX}px,${event.clientY}px) translate(-50%,-70%)`;
-  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('#camp-spots [data-post]');
+  const under=document.elementFromPoint(event.clientX,event.clientY),target=under?.closest('#camp-spots [data-post]');
+  dragOverTab(under?.closest('#camp-regions [data-area]'));
   if(target!==campDrag.target){
     campDrag.target?.classList.remove('over');
     target?.classList.add('over');
@@ -408,7 +482,8 @@ function moveDrag(event){
 }
 function endDrag(event){
   if(!campDrag||event.pointerId!==campDrag.pointer)return;
-  const {id,ghost,target}=campDrag;
+  const {id,ghost,target,wait}=campDrag;
+  clearTimeout(wait);
   campDrag=null;
   if(!ghost)return;
   ghost.remove();

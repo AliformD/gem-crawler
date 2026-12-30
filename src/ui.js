@@ -190,7 +190,7 @@ const movesUntilAttack=()=>Math.max(1,movesLeft)+3*(Math.max(1,turnsToAttack())-
 function attacksDue(){
   let timer=enemy.timer-PACE*Math.max(1,turnsToAttack()),count=0;
   for(;timer<=0;timer+=enemy.turns)count++;
-  return count;
+  return count*(enemy.volley||1);
 }
 const countMoves=count=>count===1?'1 move':count+' moves';
 function renderTurnTrack(damage){
@@ -271,9 +271,20 @@ function updateUI(){
   renderHand();
 }
 
-function updateShardUI(){
+// A bar on top of every screen while this window can't save.
+function showSaveStatus(){
   const status=document.getElementById('save-status');
-  if(status)status.hidden=storageAvailable;
+  if(!status)return;
+  status.hidden=storageAvailable;
+  // Written only when it changes, or a screen reader would say it again and again.
+  const text=storageAvailable?'':savedElsewhere
+    ?'Not saving! The game was saved in another window. Close that window, then reload this one. Progress made here since then is not kept.'
+    :'Save unavailable. Progress is temporary. Existing data will be preserved.';
+  if(status.textContent!==text)status.textContent=text;
+}
+
+function updateShardUI(){
+  showSaveStatus();
   const el=document.getElementById('t-shards');
   if(el)el.textContent=gcMeta.shards;
 }

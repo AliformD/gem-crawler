@@ -7,13 +7,15 @@
 // enemy turn until it is cleared.
 const BURN_DAMAGE=2;
 const FIRE='#ff8a2c';
-const BURN_LIMIT=10;     // most burning gems on the board at once
-const isBurning=tile=>typeof tile==='string'&&tile.charAt(1)==='*';
+const BURN_LIMIT=8;      // most burning gems on the board at once
+const FUSES=['-','='];   // burning gems that turn into a bomb after 1 or 2 more turns
+const BOMB_LIMIT=5;      // with this many bombs around, a fuse waits
+const isBurning=tile=>typeof tile==='string'&&['*',...FUSES].includes(tile.charAt(1));
 const burningGems=()=>cellsWhere(isBurning);
 const gemCount=count=>`${count} burning gem${count===1?'':'s'}`;
 
-function lightGems(count){
-  const lit=markGems('*',Math.min(count,BURN_LIMIT-burningGems().length)).length;
+function lightGems(count,limit=BURN_LIMIT,sign='*'){
+  const lit=markGems(sign,Math.max(0,Math.min(count,limit-burningGems().length))).length;
   if(lit)addLog(`🔥 ${enemy.name} sets ${lit} gem${lit===1?'':'s'} on fire.`,'warn');
 }
 function burnPlayer(){
@@ -32,10 +34,10 @@ const fireTurn=count=>function(){
 };
 
 // Fire jumps from burning gems to plain ones right beside them.
-function spreadFire(count){
+function spreadFire(count,limit){
   let lit=0;
   for(const [r,c] of shuffle(burningGems())){
-    if(lit>=count||burningGems().length>=BURN_LIMIT)break;
+    if(lit>=count||burningGems().length>=limit)break;
     const beside=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>isPlain(board[y]?.[x]));
     if(!beside.length)continue;
     const [y,x]=pickOne(beside);
@@ -47,8 +49,23 @@ function spreadFire(count){
   if(lit)addLog(`🔥 The fire spreads to ${lit} more gem${lit===1?'':'s'}.`,'warn');
 }
 
-const COAL_ROWS=[4,7];   // where a thrown coal lands
-const hotCoals=()=>board.flat().filter(tile=>tile?.special==='hot_coal').length;
+// Fuses burn down one step a turn. The last step leaves a bomb.
+function burnFuses(){
+  let made=0;
+  for(const [r,c] of cellsWhere(tile=>typeof tile==='string'&&FUSES.includes(tile.charAt(1)))){
+    const step=FUSES.indexOf(board[r][c].charAt(1));
+    if(step)board[r][c]=addMark(board[r][c],FUSES[step-1]);
+    else if(board.flat().filter(tile=>tile==='K').length<BOMB_LIMIT){board[r][c]='K';made++;}
+  }
+  if(made)foeShow('say',made>1?`${made} gems turn into bombs`:'A gem turns into a bomb');
+  if(made)addLog(`💣 ${made} burning gem${made===1?' turns into a bomb':'s turn into bombs'}.`,'warn');
+}
+
+// A coal is a rock that burns. Unlike a plain rock, it breaks when gems beside it clear.
+const IMP_FIRES=4;        // the Cinder Imp stops here
+const ANT_FIRES=24;       // so far the ants' fire can spread
+const COAL_DAMAGE=4,COAL_LIMIT=3;
+const hotCoals=()=>cellsWhere(tile=>tile?.special==='hot_coal');
 
 // ── RISING LAVA ──────────────────────────────────────
 // Lava fills the board from the bottom row up. Clearing a gem cools its square.
@@ -64,16 +81,16 @@ addWorld(2,{
   cave:'world-2',
   strength:5.6,
   marks:{'*':{id:'burning',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Clear it to put it out.`,
-    look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}}},
+    look:{color:FIRE,enter:'rise',thing:'🔥',says:n=>`Sets ${n>1?n+' gems':'a gem'} on fire`}},
+    '=':{id:'fuse2',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Turns into a bomb in 2 turns. Clear it to put it out.`,
+      look:{color:FIRE,enter:'rise',thing:'🔥',says:'Sets a gem on fire'}},
+    '-':{id:'fuse1',tip:`<b>Burning</b>Costs ${BURN_DAMAGE} health every enemy turn. Turns into a bomb next turn. Clear it to put it out.`,
+      look:{color:FIRE,quiet:true}}},
   covers:{lava:{tip:'<b>Lava</b>Burns you every enemy turn. Clear this gem to cool it.',
     look:{color:'#ff6a1c',enter:'rise',order:'up',gone:'hp',says:'The lava rises'}}},
-  tiles:{hot_coal:{icon:'🔥',name:'Hot coal',tip:'<b>Hot coal</b>Clear gems beside it twice to put it out. It blows up on the last row.',
-    look:{color:FIRE,thing:'🔥',dust:true,says:'Throws a hot coal'},
-    cracked(count){addLog(`💨 ${count>1?count+' coals go':'A coal goes'} out.`,'shape');},
-    landed(){
-      playSound('bomb');
-      hurtPlayer(Math.round(enemy.atk*.6),'🔥 A hot coal blows up!');
-    }}},
+  tiles:{hot_coal:{icon:'🪨',name:'Coal',tip:`<b>Coal</b>Costs ${COAL_DAMAGE} health every enemy turn. Clear gems beside it to break it.`,
+    look:{color:FIRE,thing:'🔥',says:'Sets a rock on fire'},
+    cracked(count){addLog(`💨 ${count>1?count+' coals break':'A coal breaks'} apart.`,'shape');}}},
   icons:{hound_bite:'wolf-head',magma_plate:'volcano',phoenix_plume:'feather',genie_favor:'magic-lamp',forge_hammer:'flat-hammer'},
   boss:{
     id:'basalt_king',name:'Basalt King',art:'🌋',type:'BOSS',isBoss:true,
@@ -96,18 +113,23 @@ addWorld(2,{
     }
   },
   basic:[
-    {id:'ember_newt',name:'Ember Newt',art:'🦎',maxHp:130,atk:50,turns:2,gold:5,xp:7,
-     tip:'Sets 2 gems on fire each turn. Burning gems hurt you every turn until you clear them.',
-     status:burnStatus,onTurn:fireTurn(2)},
+    {id:'ember_newt',name:'Ember Newt',art:'🦎',maxHp:130,atk:40,turns:2,gold:5,xp:7,
+     tip:'Sets a gem on fire each turn. If it still burns 2 turns later, it turns into a bomb.',
+     status:burnStatus,
+     onTurn(){
+       burnPlayer();
+       if(transitioning)return;
+       burnFuses();
+       lightGems(1,BURN_LIMIT,FUSES[1]);
+     }},
     {id:'lava_crab',name:'Lava Crab',art:'🦀',type:'Armored',maxHp:150,atk:58,turns:2,gold:6,xp:8,shield:25,
      tip:'Its shell grows back 13 armor after every attack.',
      onAttack(){
        this.eShield=Math.min(this.maxEShield,this.eShield+13);
        addLog(`🦀 ${this.name}'s shell grows back.`,'warn');
      }},
-    {id:'cinder_finch',name:'Cinder Finch',art:'🐦',maxHp:110,atk:32,turns:1,gold:5,xp:6,
-     tip:'Attacks twice every turn. Every second hit that takes health sets a gem on fire.',
-     status:burnStatus,onTurn:burnPlayer,onHit(){if(secondHit(this))lightGems(1);}},
+    {id:'cinder_finch',name:'Cinder Finch',art:'🐦',maxHp:110,atk:32,turns:4,volley:2,gold:5,xp:6,
+     tip:'Rests for a turn, then attacks twice.'},
     {id:'ash_iguana',name:'Ash Iguana',art:'🦎',type:'Healer',maxHp:155,atk:50,turns:3,gold:7,xp:9,
      tip:'Sets 2 gems on fire each turn, and heals 2% for each burning gem.',
      status:burnStatus,
@@ -118,30 +140,35 @@ addWorld(2,{
        if(!transitioning)lightGems(2);
      }},
     {id:'cinder_imp',name:'Cinder Imp',art:'👿',maxHp:105,atk:46,turns:2,gold:6,xp:8,
-     tip:'Sets a gem on fire after every move you make.',
-     status:burnStatus,onTurn:burnPlayer,onMove(){lightGems(1);}},
-    {id:'fire_ants',name:'Wildfire Ants',art:'🐜',maxHp:125,atk:46,turns:2,gold:6,xp:8,
-     tip:'Every turn fire jumps from up to 3 burning gems to the gems beside them. Put it out early.',
-     status:burnStatus,
+     tip:`Sets a gem on fire after every move you make, until ${IMP_FIRES} burn at once.`,
+     status:burnStatus,onTurn:burnPlayer,onMove(){lightGems(1,IMP_FIRES);}},
+    {id:'fire_ants',name:'Wildfire Ants',art:'🐜',maxHp:125,atk:5,turns:2,gold:6,xp:8,
+     tip:'It never bites. Its fire hits you once for each burning gem, and every turn it spreads to up to 3 gems more.',
+     status(){const count=burningGems().length;return count?gemCount(count):'';},
+     // The fire that burned before this turn does the damage, so the number on screen is right.
+     attack(damage){return damage*(this.heat??burningGems().length);},
      onStart(){lightGems(2);},
      onTurn(){
-       burnPlayer();
-       if(transitioning)return;
-       if(burningGems().length)spreadFire(3);
+       this.heat=burningGems().length;
+       foeShow('drain',burningGems(),'hp',FIRE);
+       if(this.heat)spreadFire(3,ANT_FIRES);
        else lightGems(2);
-     }},
-    {id:'cinder_monkey',name:'Cinder Monkey',art:'🐒',maxHp:130,atk:50,turns:2,gold:6,xp:8,
-     tip:'Throws hot coals that fall with the gems. One on the last row blows up. Clear 2 gems beside a coal to put it out.',
-     onStart(){this.throwCoal();},
-     onTurn(){this.throwCoal();},
-     throwCoal(){
-       if(hotCoals()>=3)return;
-       const [spot]=randomCells(1,(tile,r)=>isPlain(tile)&&r>=COAL_ROWS[0]&&r<=COAL_ROWS[1]);
-       if(!spot)return;
-       board[spot[0]][spot[1]]={special:'hot_coal',type:'R',counter:2};
-       addLog(`🐒 ${this.name} throws a hot coal!`,'warn');
      },
-     status(){const count=hotCoals();return count?`Hot coals: ${count}`:'';}},
+     onYourTurn(){this.heat=undefined;}},
+    {id:'cinder_monkey',name:'Cinder Monkey',art:'🐒',maxHp:130,atk:50,turns:2,gold:6,xp:8,
+     tip:'Sets a rock on fire each turn. A burning rock hurts you every turn, but breaks when you clear gems beside it.',
+     onTurn(){
+       const count=hotCoals().length;
+       foeShow('drain',hotCoals(),'hp',FIRE);
+       if(count)hurtPlayer(count*COAL_DAMAGE,`🔥 ${count} burning rock${count===1?'':'s'}:`);
+       if(transitioning||count>=COAL_LIMIT)return;
+       // With no rock on the board it brings one along.
+       const [spot]=[...randomCells(1,tile=>tile==='S'),...randomCells(1,isPlain)];
+       if(!spot)return;
+       board[spot[0]][spot[1]]={special:'hot_coal',type:'R',counter:1};
+       addLog(`🐒 ${this.name} sets a rock on fire!`,'warn');
+     },
+     status(){const count=hotCoals().length;return count?`${count} burning rock${count===1?'':'s'}: -${count*COAL_DAMAGE} health a turn`:'';}},
     {id:'steam_toad',name:'Steam Toad',art:'🐸',maxHp:165,atk:76,turns:3,gold:6,xp:8,cooled:0,
      tip:'Full of hot steam. Each blue gem you clear makes its next hit 8% weaker, down to 40%.',
      attack(damage){return damage*(1-this.cooled*.08);},
@@ -152,9 +179,9 @@ addWorld(2,{
   strong:[
     {id:'hell_hound',name:'Hell Hound',art:'🐺',type:'Berserker',maxHp:370,atk:66,turns:2,gold:18,xp:21,
      loot:'goblet',card:'hound_bite',
-     tip:'Sets 2 gems on fire each turn. Each burning gem makes its attack 6% stronger.',
-     status:burnStatus,onTurn:fireTurn(2),
-     attack:damage=>damage*(1+.06*burningGems().length)},
+     tip:'Sets a gem on fire each turn. Each burning gem makes its attack 4% stronger.',
+     status:burnStatus,onTurn:fireTurn(1),
+     attack:damage=>damage*(1+.04*burningGems().length)},
     {id:'magma_golem',name:'Magma Golem',art:'🗿',type:'Petrifier',maxHp:450,atk:68,turns:2,gold:20,xp:23,
      loot:'idol',card:'magma_plate',
      tip:'Sets 3 gems on fire each turn. Every second turn, up to 3 burning gems cool into stone.',
@@ -187,17 +214,22 @@ addWorld(2,{
      }},
     {id:'fire_genie',name:'Flame Genie',art:'🧞',type:'Drainer',maxHp:320,atk:74,turns:2,gold:22,xp:25,
      loot:'ink',card:'genie_favor',
-     tip:'Sets 3 gems on fire each turn. They burn 3 of your mana each, not your health.',
-     status(){
-       const count=burningGems().length;
-       return count?`${gemCount(count)}: -${count*3} mana a turn`:'';
-     },
+     tip:'Turns 3 gems red each turn. Every red gem you clear burns 3 of your mana.',
+     status(){return 'Red gems burn 3 mana each';},
      onTurn(){
-       const lost=Math.min(player.mp,burningGems().length*3);
+       for(const [r,c] of randomCells(3,tile=>isPlain(tile)&&baseGem(tile)!=='R')){
+         const before=board[r][c];
+         board[r][c]=repaint(before,'R');
+         if(findMatches().length)board[r][c]=before;   // it never makes a match for you
+       }
+       foeShow('say','Turns gems red');
+     },
+     onClear({tally}){
+       const lost=Math.min(player.mp,(tally.R||0)*3);
+       if(!lost)return;
        player.mp-=lost;
-       foeShow('drain',burningGems(),'mp',FIRE);
-       if(lost)addLog(`🧞 ${this.name} burns ${Math.round(lost)} of your mana.`,'warn');
-       lightGems(3);
+       floatTxt(`-${Math.round(lost)} mana`,'#6db7ff');
+       addLog(`🧞 The red gems burn ${Math.round(lost)} of your mana.`,'warn');
      }},
     {id:'forge_giant',name:'Forge Giant',art:'🔨',type:'Berserker',maxHp:440,atk:62,turns:2,gold:21,xp:24,
      loot:'idol',card:'forge_hammer',

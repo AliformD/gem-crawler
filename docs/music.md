@@ -19,6 +19,10 @@ All songs were made with ChatGPT.
 
 `currentSong` in `src/music.js` decides. A fight picks one of the `fight-` or `hard-` songs, never the same one twice in a row, and keeps it until the end. A song named `boss-3` or `map-3` plays only in World 3.
 
+The tutorial plays `village` from start to end.
+
+Browsers allow no sound before the first click, tap or key press, unless the game is installed as an app. `readyMusic` loads the first song ahead of that press, so it starts right with it (`node tests/browser_first_song.cjs` checks this).
+
 A song is about 2.7 MB, so the game loads one when it is first needed. The one-file copy holds them all.
 
 ## Add or replace a song

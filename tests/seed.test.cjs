@@ -168,14 +168,12 @@ test('playing the same code again pays half as much each time',()=>{
   const run=game(5);
   const start="startGame('warlord',1,'7KQ3XC')";
   const pays=[1,2,3].map(()=>run(start+';runShardPay'));
-  assert.deepEqual(pays,[1,.5,.25]);
+  assert.deepEqual(pays,[.7,.35,.175]);
   assert.equal(run("codePay('W1-7KQ3XC')"),.125);
-  assert.equal(run("startGame('warlord',1);runShardPay"),1,'a new code pays in full');
-  assert.equal(run("startGame('templar',1,'7KQ3XC');runShardPay"),1,'so does another hero');
-  // Old worlds and repeats both count.
-  run("loadMeta('warlord').bestWorld=2");
-  assert.equal(run(start+';runShardPay'),.125*.25);
-  assert.equal(run('resumeRun();runShardPay'),.125*.25,'a resumed run is not a repeat');
+  assert.equal(run("startGame('warlord',1);runShardPay"),.7,'a new code pays the full share of its world');
+  assert.equal(run("startGame('templar',1,'7KQ3XC');runShardPay"),.7,'so does another hero');
+  assert.equal(run(start+';runShardPay'),.7*.125);
+  assert.equal(run('resumeRun();runShardPay'),.7*.125,'a resumed run is not a repeat');
   run('for(let n=0;n<600;n++)countCodePlay("W1-"+n)');
   assert.equal(run('Object.keys(profile.codes).length'),500);
 });

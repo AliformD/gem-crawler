@@ -9,7 +9,7 @@ test('Grimoire gives mana once after a paid cast, even on a non-blue match', asy
   assert.equal(run("match('R'); player.mp"), 11);
   await run("cast('hex')"); // insufficient mana
   assert.equal(run("match('R'); player.mp"), 11);
-  assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),18);
+  assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),24);
 });
 
 test('Weaken lasts through the second enemy turn', async () => {
@@ -125,10 +125,9 @@ test('every enemy turn draws a card, and used cards return the moment the deck i
   assert.equal(piles(),'4:0:0');
   await run('playCard(hand[0])');
   await run('playCard(hand[0])');
-  await run('enemyTurn()');                  // two used cards are not enough
-  assert.equal(piles(),'2:0:2');
-  await run('playCard(hand[0])');            // the third one is
-  assert.equal(piles(),'1:3:0');
+  assert.equal(piles(),'2:0:2');             // nobody draws, so the game waits for more
+  await run('enemyTurn()');                  // a draw takes back what there is
+  assert.equal(piles(),'3:1:0');
 });
 test('a miss, a block, a delay and a saved life all draw the card of the turn',async()=>{
   for(const setup of ['pShield=99','enemy.turns=enemy.timer=2;delayEnemy()','player.hp=1;lasting.last_stand={value:1,turns:3,cards:[]}',"enemy.turns=enemy.timer=3",'attackMisses=()=>true']){
@@ -240,7 +239,7 @@ test('Brand and Conduit use the live combo and discounted mana actually paid',as
 test('Tidal Wall and Discharge use only real overflow and respect mana drain',()=>{
   const {run}=combat(`classKey='templar';classData={color:'B',manaRate:1};
     skillsTaken=new Set(['reservoir','t_discharge']);
-    player.mp=24;player.maxMp=25;match('B');`);
+    player.mp=21;player.maxMp=25;match('B');`);
   assert.equal(run('player.mp'),25);
   assert.equal(run('pShield'),4);
   assert.equal(run('enemy.hp'),100-16-18); // overflow, then the blue gems themselves

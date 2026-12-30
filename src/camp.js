@@ -428,7 +428,7 @@ function sellStock(key,amount){
 const saleValue=(key,amount)=>Math.floor(amount*GOOD_WORTH[key in CAMP_COLORS?'gems':key]*SALE_SHARE[buildingLevel('market')]);
 // Hands over what a job brought in and says what it was. Goods stay in the
 // village and the rest goes to the storage.
-function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=runShardPay){
+function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=villagePay()){
   const place=camp();
   if(kind in GOODS){place[kind]+=amount;return `${amount} ${GOODS[kind].toLowerCase()}`;}
   if(kind==='gems'||kind==='rainbow'){
@@ -456,10 +456,10 @@ function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRat
 }
 
 // ── TIME ─────────────────────────────────────────────
-// A strong hero runs through an old world two or three times as fast. So that this
-// doesn't speed up the village, every world back from the newest asks for one more
-// map row per step. Rows that are left over count in the next run.
-const rowsPerStep=()=>1+(campRunning()?worldsBack(gcMeta,world):0);
+// A strong hero runs through an old world several times as fast. To make up for a part
+// of that, any world before the newest asks for two map rows per step. A row that is
+// left over counts in the next run.
+const rowsPerStep=()=>campRunning()&&worldsBack(gcMeta,world)?2:1;
 // How many map rows it takes until this many steps are done.
 const mapRows=steps=>Math.max(1,steps*rowsPerStep()-(campRunning()?camp().passed||0:0));
 function passRow(){
@@ -608,12 +608,12 @@ function campStep(){
     }
     // Each row is worth what its run pays, so work done in an old world can't be
     // cashed in at full price in a newer one.
-    post.worth=(post.worth??(post.rows-post.left)*runShardPay)+runShardPay;
+    post.worth=(post.worth??(post.rows-post.left)*villagePay())+villagePay();
     if(--post.left<=0)finishPost(post,news);
   }
   for(const key of Object.keys(place.built)){
     const amount=growsNow(key),{kind}=GROWS[kindOf(key)]||{};
-    if(kind==='shards'&&amount)storeShards(amount*runShardPay);
+    if(kind==='shards'&&amount)storeShards(amount*villagePay());
     else if(amount)place[kind]+=amount;
   }
   recover(place,working,news);
