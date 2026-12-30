@@ -156,19 +156,19 @@ const CARDS={
     waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],
     play:(v,card)=>{drawCards(byRank(card,TRANCE_CARDS));}},
   // ── Sentinel ──
-  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[20,50,110,200],kind:'attack',comboEach:.3,ready:()=>shieldFull(),
+  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:6,v:[20,50,110,200],kind:'attack',comboEach:.3,ready:()=>shieldFull(),
     text:(v,card)=>`Deal ${bashDamage(v,card)} damage. Your shield adds to it, ${BASH_FULL} times as much when full.`,
     play:(v,card)=>{
       const damage=bashDamage(v,card);
       bashCharge=0;
       dealEnemyDmg(damage);
     }},
-  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:5,v:[20,33,55,87],kind:'guard',
+  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:6,v:[20,33,55,87],kind:'guard',
     text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
-  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:5,v:[2,3,4,6],kind:'board',
+  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:6,v:[2,3,4,6],kind:'board',
     text:v=>`Turn up to ${v} stones into green gems, and up to ${BLOOM_GEMS} gems around each.`,
     can:()=>board.some(row=>row.includes('S')),why:'No stones on the board',play:v=>bloomStones(v)},
-  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:7,v:[30,45,67,102],kind:'heal',
+  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:9,v:[30,45,67,102],kind:'heal',
     text:(v,card)=>`Heal ${boosted(windHeal(v),card)} health. Up to ${WIND_MORE*100}% more while below ${WIND_BELOW*100}% health.`,
     play:(v,card)=>heal(windHeal(v),card)},
   // ── Arcanist ──

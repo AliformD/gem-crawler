@@ -8,11 +8,11 @@ const maxHealthPart=v=>Math.round(player.maxHp*v/100);
 const wildsOnBoard=()=>board.flat().filter(gem=>baseGem(gem)==='W').length;
 
 Object.assign(CARDS,{
-  titan_slam:{only:'sentinel',plan:['home_sentinel',1],rarity:2,icon:'🦣',name:'Titan Slam',cost:10,v:[14,18,23,30],kind:'attack',
+  titan_slam:{only:'sentinel',plan:['home_sentinel',1],rarity:2,icon:'🦣',name:'Titan Slam',cost:12,v:[14,18,23,30],kind:'attack',
     text:v=>`Deal ${v}% of your maximum health as damage. Now: ${cardDamage(maxHealthPart(v))}.`,play:v=>deal(maxHealthPart(v))},
-  great_heart:{only:'sentinel',plan:['home_sentinel',2],rarity:2,icon:'💞',name:'Great Heart',cost:10,v:[12,16,20,26],kind:'heal',
+  great_heart:{only:'sentinel',plan:['home_sentinel',2],rarity:2,icon:'💞',name:'Great Heart',cost:12,v:[12,16,20,26],kind:'heal',
     text:v=>`Heal ${v}% of your maximum health. Now: ${boosted(maxHealthPart(v))}.`,play:v=>heal(maxHealthPart(v))},
-  shield_crush:{only:'sentinel',plan:['home_sentinel',3],rarity:2,icon:'🔨',name:'Shield Crush',cost:8,v:[1.5,2,2.5,3],kind:'attack',
+  shield_crush:{only:'sentinel',plan:['home_sentinel',3],rarity:2,icon:'🔨',name:'Shield Crush',cost:10,v:[1.5,2,2.5,3],kind:'attack',
     text:v=>`Lose your whole shield. Deal ${v} damage for each point. Now: ${cardDamage(v*pShield)}.`,
     can:()=>pShield>0,why:'You have no shield',play:v=>{const lost=pShield;pShield=0;deal(v*lost);}},
   blood_feast:{only:'warlord',plan:['home_warlord',1],rarity:2,icon:'🍷',name:'Blood Feast',cost:7,v:[2,3,4,6],kind:'lasting',turns:2,

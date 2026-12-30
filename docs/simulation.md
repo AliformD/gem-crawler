@@ -617,3 +617,16 @@ Shield Bash counts a full shield 4 times, and the combo makes the whole hit stro
 Gold per fight in World 4 fell from about 200 to 120 and the final level from 20 to 16, because shorter fights clear fewer gems.
 
 Two limits keep the top end in check. Only the maximum shield is multiplied, and a combo point adds 30% at every rank. Without them, a rank 4 Raise Shield and Shield Bash at a combo of 26.5 took about 83% of the World 4 boss in one hit. With them it is about a quarter.
+
+## Dearer Sentinel cards and a tougher World 5
+
+The Sentinel's own cards cost 6, 6, 6 and 9 mana (before 5, 5, 5 and 7), and the three cards of the Bastion 12, 12 and 10 (before 10, 10 and 8). World 5 no longer has 30% less health (`EASED_WORLDS`), and its daily level went from 21 back to 25: 73% of 150 daily runs won, 70% before both changes.
+
+| World, card rank, hero, player | Moves before | Moves after | Wins before | Wins after |
+|---|---|---|---|---|
+| 4, rank 1, Sentinel, slop 0.5 (100 runs) | 23 | 27 | 1% | 1% |
+| 4, rank 1, Sentinel, planner (60 runs) | 14 | 17 | 22% | 22% |
+| 5, rank 2, Sentinel, planner (40 runs) | 11 | 15 | 35% | 28% |
+| 5, rank 2, Warlord, planner (40 runs) | 6 | 7 | 48% | 40% |
+
+With half of the moves at random the Sentinel now gets about 2 rows less far in World 4.
