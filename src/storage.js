@@ -15,7 +15,9 @@
 const freshStore=()=>({shards:0,gold:0,items:[],cards:[],gear:[]});
 // Older saves have no storage yet.
 const store=()=>profile.store??=freshStore();
-const PACK_GOLD=100;   // the most one run can bring. Items have to fit in the bag.
+const PACK_GOLD=100;   // the most one run can bring
+const PACK_ITEMS=6;    // the Great Monument adds more
+const packItems=()=>Math.min(BAG_SIZE,PACK_ITEMS+Math.min(4,buildingLevel('monument')));
 const GEAR={plate:ORDERS.plate,coat:ORDERS.coat,rainbow_setting:ORDERS.rainbow_setting};
 for(const [color,name] of Object.entries(CAMP_COLORS))
   GEAR[color]={name:`${name[0].toUpperCase()+name.slice(1)} Gem Setting`,text:`+1 ${BOOST_TEXT[color]} for every ${name} gem you clear.`};
@@ -45,13 +47,25 @@ function sendShards(key){
   return amount;
 }
 
+// ── COMING HOME ──────────────────────────────────────
+// When a run ends, part of what was not used goes back: the items worth most, and gold.
+const HOME_ITEMS=.5,HOME_ITEMS_MORE=2/3,HOME_GOLD=.25;
+const homeShare=()=>buildingLevel('monument')>4?HOME_ITEMS_MORE:HOME_ITEMS;
+function bringHome(items=[],gold=0){
+  const kept=items.slice().sort((a,b)=>ITEMS[b].sale-ITEMS[a].sale).slice(0,Math.ceil(items.length*homeShare()));
+  const home={items:kept,gold:Math.floor(gold*HOME_GOLD)};
+  store().items.push(...kept);
+  store().gold+=home.gold;
+  return home;
+}
+
 // ── PACKING FOR A RUN ────────────────────────────────
 const sameThing=(kind,key)=>thing=>(kind==='cards'?`${thing.id} ${thing.rank}`:thing)===key;
 // How much of this could still go along. Shards need no limit, because the hero
 // keeps them, and the village never holds more gear than one run can use.
 function packRoom(pack,kind){
   if(kind==='gold')return PACK_GOLD-pack.gold;
-  if(kind==='items')return BAG_SIZE-pack.items.length;
+  if(kind==='items')return packItems()-pack.items.length;
   if(kind==='cards')return cardSlots()-pack.cards.length;
   return Infinity;
 }

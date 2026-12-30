@@ -23,7 +23,7 @@ function hasPlan(id){
   if(everythingOpen()||id in made.cards||made.plans.includes(id))return true;
   if(earn)return careerDone().includes(earn);
   if(boss)return wasDropped(CARDS[id]);
-  if(plan)return buildingLevel(plan[0])>=plan[1];
+  if(plan)return bestLevel(plan[0])>=plan[1];
   return !from&&rarity===1;
 }
 function planHint(id){
@@ -71,7 +71,7 @@ function isMet(id){
   if(hero)return isHeroUnlocked(hero);
   if(madeCards().seen?.includes(id)||madeRank(id))return true;
   // A blueprint shows its card too, once there is a workshop for the simple ones.
-  return hasPlan(id)&&(!!(earn||boss||from||plan)||rarity>1||buildingLevel('workshop')>0);
+  return hasPlan(id)&&(!!(earn||boss||from||plan)||rarity>1||bestLevel('workshop')>0);
 }
 // Returns what arrived, for the village news.
 function storeCard({id,rank}){
@@ -115,12 +115,13 @@ const CASES=[null,null,
 // ── WORK ─────────────────────────────────────────────
 // These have their own screen, so the village card does not list them. `about` adds what
 // depends on the choice, and `finish` hands over the result.
+const shopLevel=at=>at?buildingLevel(at):bestLevel('workshop');
 ORDERS.card={at:'workshop',screen:true,skill:'scribing',energy:2,
   about:({card,rank})=>({name:`${rank>1?`Rank ${rank}: `:'Make '}${CARDS[card].name}`,rows:RECIPES[CARDS[card].rarity].rows+rank-1,
     ...(CARDS[card].rarity>1?{needs:{scribing:1}}:{})}),
   cost:({card,rank})=>cardRecipe(card,rank),
-  problem:({card,rank})=>!hasPlan(card)?'No blueprint yet':rank>VILLAGE_RANK||rank!==madeRank(card)+1?'Already made'
-    :buildingLevel('workshop')<recipeLevel(card,rank)?`Needs Card Workshop level ${recipeLevel(card,rank)}`:'',
+  problem:({card,rank,at})=>!hasPlan(card)?'No blueprint yet':rank>VILLAGE_RANK||rank!==madeRank(card)+1?'Already made'
+    :shopLevel(at)<recipeLevel(card,rank)?`Needs Card Workshop level ${recipeLevel(card,rank)}`:'',
   finish:post=>{
     const {card,rank}=post;
     if(madeRank(card)<rank)return `made ${storeCard(newCard(card,rank))}`;
@@ -132,12 +133,22 @@ ORDERS.card={at:'workshop',screen:true,skill:'scribing',energy:2,
 ORDERS.cardcase={at:'workshop',screen:true,skill:'leather',energy:3,
   about:({slots})=>({name:'Make a bigger Card Case',rows:slots+1}),
   cost:({slots})=>CASES[slots].cost,
-  problem:({slots})=>slots!==cardSlots()+1||slots>MOST_SLOTS?'Already made':buildingLevel('workshop')<CASES[slots].level?`Needs Card Workshop level ${CASES[slots].level}`:'',
+  problem:({slots,at})=>slots!==cardSlots()+1||slots>MOST_SLOTS?'Already made':shopLevel(at)<CASES[slots].level?`Needs Card Workshop level ${CASES[slots].level}`:'',
   finish:({slots})=>{madeCards().slots=slots;return `made a bigger Card Case. You can bring ${slots} cards on a run`;}};
 ORDERS.study={at:'scriptorium',level:2,name:'Draw a new blueprint',text:'A random silver or gold card you have no blueprint for.',
   skill:'scribing',needs:{scribing:1},rows:3,energy:2,cost:()=>({paper:3,leaf:1}),
   problem:()=>unknownPlans().length?'':'You have them all',finish:()=>`drew ${findPlan()}`};
-const cardWork=id=>({key:'workshop',order:'card',card:id,rank:madeRank(id)+1,crew:[],left:0});
-const caseWork=()=>({key:'workshop',order:'cardcase',slots:cardSlots()+1,crew:[],left:0});
-// `work` is one of the two above.
-const startCardWork=({order,key,crew,left,...choice},workerId)=>startWork('workshop',order,workerId,choice);
+const workshops=()=>copyKeys('workshop').filter(buildingLevel);
+const shopWork=()=>workshops().map(key=>camp().sites[key]).filter(Boolean);
+// A workshop with nothing to do that is good enough for this, or the best one there is.
+function shopFor(level){
+  const byLevel=workshops().sort((a,b)=>buildingLevel(a)-buildingLevel(b));
+  return byLevel.find(key=>!camp().sites[key]&&buildingLevel(key)>=level)||byLevel.at(-1)||'workshop';
+}
+const newShopWork=(level,order,choice)=>{const at=shopFor(level);return {key:at,at,order,crew:[],left:0,...choice};};
+const cardWork=id=>newShopWork(recipeLevel(id,madeRank(id)+1),'card',{card:id,rank:madeRank(id)+1});
+const caseWork=()=>newShopWork(CASES[cardSlots()+1]?.level||1,'cardcase',{slots:cardSlots()+1});
+// Two workshops never make the same thing at the same time.
+const inTheWorks=({order,card})=>shopWork().some(site=>site.order===order&&site.card===card);
+// `work` is one of those above.
+const startCardWork=({order,key,at,crew,left,...choice},workerId)=>!inTheWorks({order,...choice})&&startWork(key,order,workerId,choice);

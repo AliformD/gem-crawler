@@ -60,7 +60,7 @@ function bind(id,kind,value){
   saveButtons();
 }
 // The village has actions of its own, also while a window it opened stands over it.
-const campOnTop=()=>campBox.open&&!packing&&openBoxes().every(box=>['camp-menu','store-menu','trade-menu'].includes(box.id));
+const campOnTop=()=>campBox.open&&!packing&&openBoxes().every(box=>['camp-menu','store-menu','trade-menu','order-menu'].includes(box.id));
 function actionFor(kind,value){
   const places=fightLayer(padLayer())?['fight','always']:campOnTop()?['camp','always','menus']:['always','menus'];
   return places.map(place=>ACTIONS.find(({id,where})=>bindings[id][kind]===value&&where===place)).find(Boolean);

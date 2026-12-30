@@ -209,7 +209,7 @@ with sync_playwright() as pw:
         page.locator('#camp-regions [data-area=all]').click()
         assert page.locator('.area').count() == 5
         page.locator('.camp-tabs [data-view=village]').click()
-        assert page.locator('.area').count() == 3
+        assert page.locator('.area').count() == page.evaluate('DISTRICTS.filter(part => part.hall < 6).length')
         page.locator('#camp-regions [data-area=square]').click()
         page.locator('.camp-tabs [data-view=wilds]').click()
         assert page.locator('.area').count() == 1 and page.evaluate("JSON.parse(localStorage.gc_settings).allAreas") is False
@@ -262,7 +262,7 @@ with sync_playwright() as pw:
         assert page.locator('.person').count() == 50
         page.locator('.person[data-choose="2"]').click()
         detail = page.locator('#camp-crew').inner_text()
-        for part in ('Mora', 'Level 1', '/ 20 XP', 'Old Forest', 'Scouting', 'Skills'):
+        for part in ('Mora', 'Level 1', '/ 24 XP', 'Old Forest', 'Scouting', 'Skills'):
             assert part in detail, (part, detail)
         shot(page, width, 'worker')
         page.locator('[data-goto="2"]').click()

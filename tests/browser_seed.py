@@ -43,6 +43,8 @@ def shot(page, name):
 
 def fight(page, moves):
     """Enter the first open square and return everything seen on the way."""
+    if page.locator('#pack-start').is_visible():   # something came home from the last run
+        page.locator('#pack-start').click()
     seen = [page.evaluate('JSON.stringify(mapData.nodes.map(n=>[n.type,n.enemyId,n.edges]))')]
     page.locator('.map-node.open').first.click()
     page.evaluate('player.hp=player.maxHp=9999')
@@ -110,6 +112,8 @@ with sync_playwright() as pw:
     if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         one.locator('#hero-play').click()
     one.locator('#ask-yes').click()
+    if one.locator('#pack-start').is_visible():   # something came home from the last run
+        one.locator('#pack-start').click()
     one.wait_for_function('code=>runCode(classKey,world,runSeed)!==code', arg=code)
 
     # The daily run asks before it ends the saved run, and works for a locked hero.

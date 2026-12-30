@@ -211,7 +211,11 @@ function getNodeTooltip(n){
   return `<b style="color:${look.color}">${foe.name}</b> <small>${look.name}</small> ${status}<br>${hp} HP · ${attackPart(atk)} ATK ${attackRate(foe)}<br>${foe.gold} gold · ${foe.xp} XP<br>${tip}${RARE_CARDS[foe.id]&&!foe.isBoss?`<br>Rare drop: ${CARDS[RARE_CARDS[foe.id]].name}`:''}`;
 }
 
+// A Trail Rope reaches everything on the next row.
+const nextRow=()=>currentNodeId===null?[]:mapData.nodes.filter(node=>node.layer===mapData.nodes[currentNodeId].layer+1);
+const ropeHelps=()=>!roped&&!!mapData&&nextRow().length>reachableNodes().length;
 function reachableNodes(){
+  if(roped&&nextRow().length)return nextRow();
   if(currentNodeId===null)return mapData.nodes.filter(n=>n.layer===0);
   return mapData.nodes[currentNodeId].edges.map(id=>mapData.nodes[id]);
 }
@@ -386,6 +390,8 @@ function travelToNode(id){
 
   document.getElementById('map-tooltip').style.display='none';
   currentNodeId=id;
+  roped=false;
+  newInBag.clear();
   openDice(`stop ${id}`);
   currentMapDepth=node.layer;
   document.getElementById('screen-map').classList.remove('active');

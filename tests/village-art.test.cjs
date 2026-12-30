@@ -22,7 +22,7 @@ test('every picture on every board is in the stylesheet and on disk',()=>{
     // The buildings take other plots every time.
     const ids=Object.keys(BUILDINGS).flatMap(copyKeys),plots=DISTRICTS.flatMap(district=>district.plots).slice(1);
     const place={seed:${level},lands:REGIONS.flatMap(region=>region.lands),built:Object.fromEntries(ids.map(id=>[id,Math.min(${level},buildingOf(id).levels.length)])),
-      plots:Object.fromEntries(ids.map((id,at)=>[id,id==='hall'?'hall':plots[(at*7+${level})%plots.length]]))};
+      plots:Object.fromEntries(ids.map((id,at)=>[id,id==='hall'?'hall':plots[(at*5+${level})%plots.length]]))};
     place.built.hall=10;
     if(new Set(Object.values(place.plots)).size!==ids.length)throw Error('two buildings on one plot');
     return REGIONS.map(region=>landArea(place,'${shape}',region)).join('')+DISTRICTS.map(district=>villageArea(place,'${shape}',{hall:'build'},district)).join('');})()`));

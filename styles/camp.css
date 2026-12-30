@@ -270,6 +270,10 @@
 @media(max-width:1330px) and (min-width:701px){
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;flex:1 0 100%;justify-content:space-around}#camp-store{margin-left:auto}
 }
+/* With every kind of gem in stock, the goods get a row of their own. */
+@media(max-width:2300px) and (min-width:701px){
+  .camp-head:has(#camp-stock span:nth-child(12)){flex-wrap:wrap}.camp-head:has(#camp-stock span:nth-child(12)) #camp-stock{order:3;flex:1 0 100%;justify-content:space-around}.camp-head:has(#camp-stock span:nth-child(12)) #camp-store{margin-left:auto}
+}
 @media(max-width:1000px) and (min-width:701px){.camp-table{grid-template-columns:minmax(0,1fr) 224px}.worker-main .skills{display:none}}
 @media(max-width:700px){
   #camp-menu{padding:max(5px,env(safe-area-inset-top)) 5px max(5px,env(safe-area-inset-bottom))}#camp-menu[open]{gap:5px}

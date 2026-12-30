@@ -92,6 +92,7 @@ const ART={
   bastion:'gate',spring:'crystal-earrings',bounty_relic:'tied-scroll',scholar:'notebook',sleeve:'gauntlet',
   // Supplies and bag items
   hpot:'health-potion',mpot:'magic-potion',egreed:'round-potion',etome:'secret-book',ward_supply:'rune-stone',
+  mana_potion:'magic-potion',stone_ward:'rune-stone',scholar_scroll:'scroll-unfurled',lucky_coin:'two-coins',trail_rope:'rope-coil',monster_bait:'meat',
   herb:'herbs-bundle',tonic:'square-bottle',spark_dust:'sparkles',storm_vial:'fizzing-flask',smoke:'smoke-bomb',
   tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',
   ruby_elixir:'fire-bottle',sapphire_elixir:'water-flask',emerald_elixir:'heart-bottle',topaz_elixir:'honey-jar',amethyst_elixir:'potion-ball',diamond_elixir:'snow-bottle',
@@ -101,7 +102,7 @@ const ART={
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
   scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',workshop:'card-pick',
   paper:'papers',leaf:'gold-bar',seal:'wax-seal',blueprint:'pencil-ruler',study:'pencil-ruler',cardcase:'briefcase',
-  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',
+  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',furnace:'fire-shrine',monument:'totem-head',
   wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
   forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',great_vein:'minerals',rainbow_cave:'crystal-shrine',old_mine:'mine-wagon',lake:'circling-fish',
   wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',
@@ -115,7 +116,7 @@ const ART={
 };
 
 // These sheets also stand in for the drawings, and a few drawings take a picture with another name.
-const SIGN_SHEETS=['signs','ui','cards-5'];
+const SIGN_SHEETS=['signs','ui','cards-5','bag'];
 const OTHER_FACE={health:'sign_health',shield:'sign_shield',mana:'sign_mana',gold:'sign_gold',xp:'sign_xp',chest:'open_chest',shards:'shards'};
 // A drawing as inline SVG, or the emoji when there is none.
 function art(id,fallback=''){
@@ -162,7 +163,9 @@ const ICON_SHEETS={
   'cards-4':['crashing_tide','coral_armor','stone_throne','kings_wrath','wyrm_fang','bramble_cage','open_chest','bull_rush','hound_bite','magma_plate','phoenix_plume','genie_favor',
     'forge_hammer','ink_cloud','eel_shock','shell_breaker','siren_song','blood_scent','heart_of_oak','wild_shape','falling_star','spring_bloom','fae_dust','bear_swipe'],
   'cards-5':['blubber','wolf_pack','frost_breath','mammoth_stomp','snowball','yeti_roar','crushing_jaws','thunder_step','night_swarm','coffin_rest','storm_heart','moon_howl',
-    'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray']
+    'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray'],
+  bag:['herb','tonic','hpot','spark_dust','storm_vial','smoke','mana_potion','stone_ward','scholar_scroll','lucky_coin','trail_rope','monster_bait',
+    'tooth','idol','goblet','ink','ruby_elixir','sapphire_elixir','emerald_elixir','topaz_elixir','amethyst_elixir','diamond_elixir','foil','order']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){

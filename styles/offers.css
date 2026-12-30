@@ -106,3 +106,9 @@
   .hire-kit{flex-wrap:wrap;gap:4px}
   .hire-kit .kit-tile{width:30px;height:30px;font-size:1.15rem}
 }
+:is([data-look=pouch],.bag-item):is([data-item=mana_potion]){--fill:#4da6ff}
+:is([data-look=pouch],.bag-item):is([data-item=stone_ward]){--fill:#aebbd4}
+:is([data-look=pouch],.bag-item):is([data-item=scholar_scroll]){--fill:#c98bff}
+:is([data-look=pouch],.bag-item):is([data-item=lucky_coin]){--fill:#ffbe3d}
+:is([data-look=pouch],.bag-item):is([data-item=trail_rope]){--fill:#d9a86a}
+:is([data-look=pouch],.bag-item):is([data-item=monster_bait]){--fill:#ff7d5c}

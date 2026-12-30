@@ -59,10 +59,10 @@ test('a run can bring only so much, and never what is not there',()=>{
   const run=game();
   run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:[]};profile.made.cards={masterwork:1,gem_heart:1,fireball:2};
     const left=packable(),pack=freshStore();packAll(left,pack)`);
-  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,10,1');
-  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,4,2');
+  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,6,1');
+  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,8,2');
   assert.equal(run(`moveThing(left,pack,'items','herb',packRoom(pack,'items'))`),false);
-  assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),9);
+  assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),5);
   run(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),gold:900,items:['goblet','herb'],gear:['R']})`);
   assert.equal(run('[player.gold,bag.join(),metaAtk,store().gold,store().items.length].join()'),'100,herb,0,400,13');
 });
@@ -104,10 +104,10 @@ test('between runs shards can go to any open hero, but not during a run',()=>{
 test('sold goods turn into gold in the storage',()=>{
   const run=game();
   run('camp().built.market=1;camp().wood=10');
-  assert.equal(run(`sellStock('wood',10)`),15);
-  assert.equal(run('[store().gold,camp().wood].join()'),'15,0');
+  assert.equal(run(`sellStock('wood',10)`),10);
+  assert.equal(run('[store().gold,camp().wood].join()'),'10,0');
   // A better Market pays more, but never what gathering is worth.
-  assert.ok(run(`camp().built.market=2;saleValue('wood',10)`)>15&&run('Object.keys(GOODS).every(key=>saleValue(key,100)<GOOD_WORTH[key]*100)'));
+  assert.ok(run(`camp().built.market=2;saleValue('wood',10)`)>10&&run('Object.keys(GOODS).every(key=>saleValue(key,100)<GOOD_WORTH[key]*100)'));
 });
 
 test('things that are the same are shown together',()=>{

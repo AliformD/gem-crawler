@@ -81,18 +81,18 @@ function closeLook(id){
     return `<button type="button" class="look-rank${index+1===rank?' now':index+1<rank?' done':''}" data-rank-of="${index+1}" aria-pressed="${index+1===binderRank}">
       ${rankStars(card)}<span class="look-does">${plainly(()=>cardSymbols(card)+lastSign(card))}</span>
       <small>${plainly(()=>`${cardCost(card)} mana`)}${index+1===rank?' · <b>Yours</b>':price?` · ${art('ink')} ${paid?`${paid} / `:''}${price} ink`:''}</small></button>`;}).join('');
-  const canGo=!hero&&!daily&&hasPlan(id)&&rank<VILLAGE_RANK&&buildingLevel('workshop')>0;
+  const canGo=!hero&&!daily&&hasPlan(id)&&rank<VILLAGE_RANK&&bestLevel('workshop')>0;
   const step=wayForward(id,rank);
   return `<div class="look-big" data-own="${rank>=binderRank}">${plainly(()=>`<span class="deck-card" data-kind="${kind}" data-frame="${cardFrame(CARDS[id])}">${cardFace(big)}</span>`)}</div>
     <div class="look-side"><h3>${name}</h3><p class="look-from">${hero?`${CLASSES[hero].name} card`:rank?'Your card':'Not yours yet'}</p>
       <p class="look-words">${plainly(()=>cardWords(big))}</p>
-      <div class="look-ranks">${steps}</div>${step?`<p>${step}</p>`:''}
+      <div class="look-ranks">${steps}</div>${step?`<p>${step}</p>`:''}${hero?'':isFoil(id)?`<p class="foil-test">${art('foil')} Foil: adds ${FOIL_COMBO} to your combo when you play it.</p>`:`<p class="look-foil">Foil challenge</p>${foilBar(id)}`}
       <div class="look-actions">${canGo?'<button type="button" class="main" data-look="workshop">Open the Card Workshop</button>':''}${back}</div></div>`;
 }
 
 // What to do before there is a card of one's own.
 function firstCardNote(){
-  const built=buildingLevel('workshop')>0,site=!built&&buildSite('workshop'),work=camp().sites.workshop;
+  const built=bestLevel('workshop')>0,site=!built&&buildSite('workshop'),work=shopWork().length;
   const step=(done,text)=>`<li class="${done?'done':''}">${text}</li>`;
   return `<section class="binder-note"><i class="note-art paint-workshop-1"></i><h3>Make your own cards</h3>
     <p>They are yours for good, and you can bring them on your runs.</p>

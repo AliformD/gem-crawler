@@ -20,7 +20,7 @@ function dressCard(tile,card){
 }
 const cardTop=(card,ready)=>`<span class="card-cost" title="Mana">${cardCost(card)}</span>${extraCorner(card,ready)}
     <span class="card-art" aria-hidden="true">${itemArt(CARDS[card.id])}</span>
-    <span class="card-name">${CARDS[card.id].name}</span>`;
+    <span class="card-name">${CARDS[card.id].name}</span>${isFoil(card.id)?'<i class="foil" aria-label="Foil"></i>':''}`;
 
 function cardFace(card){
   const info=CARDS[card.id];

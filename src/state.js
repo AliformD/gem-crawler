@@ -39,6 +39,8 @@ let baState={mode:null,extSrc:null};
 let goldArmorAvail=0;         // hits the merchant's Gold Armor still blocks
 let pendingConsumables={};   // purchases awaiting the next combat node
 let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
+const newInBag=new Set();   // items found since the last stop, to mark them
+let roped=false,baited=false;   // Trail Rope and Monster Bait wait for the next stop and the next fight
 let hurtBefore=0;          // damage taken this run when the fight began
 let playerHitsThisFight=0; // tracks enemy hits for dynamic stone rate scaling
 

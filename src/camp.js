@@ -100,6 +100,8 @@ function finishOldCards(place){
   }
 }
 const buildingLevel=key=>profile.camp?.built[key]||0;
+// The best one, when there are several of a kind.
+const bestLevel=kind=>Math.max(0,...copyKeys(kind).map(buildingLevel));
 const workerRoom=()=>5*buildingLevel('hall');
 const openRegions=place=>REGIONS.filter(region=>region.hall<=place.built.hall);
 const spotCount=place=>openRegions(place).reduce((sum,region)=>sum+region.lands.length,0);
@@ -214,7 +216,7 @@ function postPlan(post,crew){
     +(post.type==='village'||post.order==='recruit'?bestRank(crew,'charm'):0);
   // Friends watch each other's backs.
   const company=Math.max(.4,1-.3*Math.max(0,crew.length-1));
-  const safer=(1-.2*bestRank(crew,'fighting'))*[1,.75,.6][buildingLevel('infirmary')]*company;
+  const safer=(1-.2*bestRank(crew,'fighting'))*[1,.75,.6][bestLevel('infirmary')]*company;
   // A keeper brings in parts of a good, which add up. All others come home with whole ones.
   const whole=amount=>rules.crew?Math.round(amount*10)/10:Math.round(amount);
   const gains=(post.pay||rules.pay?.(post)||[]).map(gain=>({...gain,amount:ONE_ONLY.includes(gain.kind)?1:rules.flat?gain.amount:whole(gain.amount*share),
@@ -225,7 +227,7 @@ function postPlan(post,crew){
 function jobXp(post){
   const rules=postRules(post);
   if(rules.tier)return Math.round(rules.rows*FIGHT_XP[rules.tier]);
-  if(post.type)return Math.round(rules.rows*(1+rules.rarity/2));
+  if(post.type)return Math.round(rules.rows*WILD_XP*(1+rules.rarity/2));
   if(post.order==='build')return BUILD_XP;
   return ['rest','care','train','forget'].includes(post.order)?0:HOME_XP;
 }
@@ -331,15 +333,18 @@ function startWork(at,orderId,workerId,extra={}){
 }
 // ── PLOTS ────────────────────────────────────────────
 // A building takes its plot when the work on it begins. districtOpen is up to the
-// Great Hall, and then each plot is bought with gold.
+// Great Hall, and then each plot is bought.
 const buildingOn=plot=>Object.keys(camp().plots).find(id=>camp().plots[id]===plot);
 const plotsInReach=()=>DISTRICTS.filter(district=>district.hall<=buildingLevel('hall')).flatMap(district=>district.plots);
 const plotOpen=plot=>plot==='hall'||camp().cleared.includes(plot);
 const openPlots=()=>plotsInReach().filter(plotOpen);
-const plotPrice=()=>PLOT_PRICE[0]+PLOT_PRICE[1]*Math.max(0,camp().cleared.length-FREE_PLOTS.length);
+function plotPrice(){
+  const bought=Math.max(0,camp().cleared.length-FREE_PLOTS.length);
+  return Object.fromEntries(Object.entries(PLOT_PRICE).map(([key,[first,more]])=>[key,first+more*bought]));
+}
 function openPlot(plot){
-  if(!plotsInReach().includes(plot)||plotOpen(plot)||!canPay({gold:plotPrice()}))return false;
-  pay({gold:plotPrice()});
+  if(!plotsInReach().includes(plot)||plotOpen(plot)||!canPay(plotPrice()))return false;
+  pay(plotPrice());
   camp().cleared.push(plot);
   return true;
 }
@@ -497,7 +502,9 @@ function finishPost(post,news){
     addStock(kind,amount);
     news.push(`${names} made ${materialText(amount,kind)}.`);
   }else if(rules.item){
-    news.push(`${names} made ${storeItem(rules.item)}.`);
+    for(let made=1;made<batchOf(rules);made++)storeItem(rules.item);
+    const name=storeItem(rules.item);
+    news.push(`${names} made ${batchOf(rules)>1?batchOf(rules)+' × ':''}${name}.`);
   }else if(rules.tier&&hurt.length===crew.length){
     // Nobody was left standing to carry anything home.
     news.push(`${names} lost the fight: ${rules.name}.`);
@@ -545,11 +552,11 @@ function learn(worker,skill,news,xp){
   news.push(`${worker.name} is now level ${worker.level}${grows?` and ${RANK_NAMES[worker.skills[skill]].toLowerCase()} at ${SKILLS[skill].name.toLowerCase()}`:''}.`);
 }
 function recover(place,working,news){
-  const carer=place.sites.infirmary?.order==='care'?1+bestRank(place.sites.infirmary.crew.map(workerById),'healing'):0;
+  const carer=Math.max(0,...copyKeys('infirmary').map(key=>place.sites[key]).filter(site=>site?.order==='care').map(site=>1+bestRank(site.crew.map(workerById),'healing')));
   for(const worker of place.workers){
     if(working.has(worker.id))continue;
     if(worker.hurt){
-      const speed=(1+buildingLevel('infirmary')+carer)*(worker.quirk==='hardy'?2:1);
+      const speed=(1+bestLevel('infirmary')+carer)*(worker.quirk==='hardy'?2:1);
       worker.hurt=Math.max(0,worker.hurt-speed);
       if(!worker.hurt)news.push(`${worker.name} is healthy again.`);
       continue;
@@ -612,12 +619,17 @@ function campStep(){
     if(--post.left<=0)finishPost(post,news);
   }
   for(const key of Object.keys(place.built)){
-    const amount=growsNow(key),{kind}=GROWS[kindOf(key)]||{};
-    if(kind==='shards'&&amount)storeShards(amount*villagePay());
-    else if(amount)place[kind]+=amount;
+    const grown=growsNow(key),{kind}=GROWS[kindOf(key)]||{};
+    if(kind==='shards'&&grown)storeShards(grown*villagePay());
+    else if(grown){
+      // Parts of a good wait until they make a whole one.
+      const parts=place.parts??={},sum=(parts[kind]||0)+grown;
+      place[kind]+=Math.floor(sum);
+      parts[kind]=sum%1;
+    }
   }
   recover(place,working,news);
-  for(const tick of villageClocks)tick(place);
+  for(const tick of villageClocks)tick(place,news);
   // Free places move on in the end. One that was cleared makes room for another at once.
   const cleared=place.spots.filter(spot=>spot.leaving).map(spot=>spot.slot);
   place.spots=place.spots.filter(spot=>spot.crew.length||--spot.stay>0);

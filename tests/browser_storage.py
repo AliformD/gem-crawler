@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         page.evaluate('finishRun(false)')
         page.locator('.run-again button', has_text='Play this run again').click()
         page.locator('#pack-all').click()
-        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '10,2,30'
+        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '6,2,55'
         expect(thing('left', 'herb')).to_be_disabled()
         page.keyboard.press('Escape')
         expect(page.locator('.run-again')).to_be_visible()

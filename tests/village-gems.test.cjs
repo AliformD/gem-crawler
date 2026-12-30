@@ -69,12 +69,12 @@ test('combined gems are worth more shards, whoever cuts them',()=>{
 
 test('gems turn into elixirs, rare cards and the rainbow setting',()=>{
   const {run}=fixture();
-  run(`const id=add(2);Object.assign(camp().gems,{G2:1,G3:1,rainbow:2});const make=order=>{workerById(id).energy=9;const ok=startWork('prospector',order,id);steps(3);return ok;};`);
-  assert.equal(run(`make('elixirG')&&store().items.join()`),'emerald_elixir');
+  run(`const id=add(2);Object.assign(camp().gems,{G2:1,G3:1,rainbow:1});const make=order=>{workerById(id).energy=9;const ok=startWork('prospector',order,id);steps(3);return ok;};`);
+  assert.equal(run(`make('elixirG')&&store().items.join()`),'emerald_elixir,emerald_elixir');
   assert.equal(run(`make('tradeG')&&madeList().map(card=>CARDS[card.id].rarity).join()`),'3');
   assert.equal(run(`make('rainbow_card')&&madeList().some(card=>card.rank===3)`),true);
+  run('for(const color of Object.keys(CAMP_COLORS))camp().gems[color+2]=4;store().gold=99');
   assert.equal(run(`make('rainbow_setting')`),true);
-  run('camp().gems.rainbow=1');
   assert.equal(run(`make('rainbow_setting')`),false,'one at a time');
   run('unpack(structuredClone(store()))');
   assert.equal(run('[metaAtk,boostHeal,metaMana,metaGold,metaXp].join()'),'1,1,1,1,1');

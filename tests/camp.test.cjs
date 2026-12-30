@@ -192,7 +192,7 @@ test('a worker at the Great Hall finds somebody new, while there is room',()=>{
 
 test('gear is paid for once, waits in the storage and has a limit',()=>{
   const {run}=fixture();
-  run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=9;camp().food=99;store().gold=99;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
+  run(board+`Object.assign(camp().built,{prospector:1,smithy:1,tannery:1});camp().gems.R=30;camp().ore=20;camp().hides=19;camp().food=99;store().gold=99;const make=(at,id)=>{const ok=startWork(at,id,1);steps(3);workerById(1).energy=7;return ok;}`);
   assert.equal(run(`make('prospector','boostR')`),true);
   assert.equal(run('[metaAtk,storedGear("R"),camp().gems.R].join()'),'0,1,22');
   run(`make('prospector','boostR')`);
@@ -231,10 +231,12 @@ test('levels take many jobs, the wilds teach most, and each level makes a worker
   assert.ok(xp('forest')>run(`jobXp({key:'farm',at:'farm',order:'farm',crew:[],left:0})`));
   assert.ok(xp('granite')>xp('forest')&&xp('den')>xp('foe')&&xp('foe')>xp('berries'));
   assert.equal(run(`['train','forget','rest','care'].map(order=>jobXp({key:'yard',at:'yard',order,crew:[],left:0})).join()`),'0,0,0,0');
-  assert.ok(run('xpNeeded(workerById(1))')>=6*xp('forest'));
+  assert.ok(run('xpNeeded(workerById(1))')>=4*xp('forest'));
+  // The wilds teach over four times as much in the same time as a place in the village.
+  assert.ok(xp('forest')/run('JOB_TYPES.forest.rows')>4*run('HOME_XP/SHIFT'));
   run(`workerById(1).done=xpNeeded(workerById(1))-1;put('forest',[]);const before=handWorth(workerById(1));placeWorker(1,'forest')`);
   assert.match(run('steps(3)'),/Pip is now level 2/);
-  assert.equal(run('workerById(1).done'),2,'what is left over counts');
+  assert.equal(run('workerById(1).done'),xp('forest')-1,'what is left over counts');
   assert.ok(run('handWorth(workerById(1))-before')>.09);
   run('workerById(1).level=10');
   assert.equal(run('xpNeeded(workerById(1))'),0);
@@ -307,6 +309,10 @@ test('places pay a fair wage: rare ones, big groups and asked skills more, two g
     if(goods>1)assert.ok(need>=3&&rarity>=2,id+' gives two goods too easily');
   }
   assert.equal(run(`Object.values(JOB_TYPES).filter(job=>!job.tier&&!job.rarity&&job.seats>2).map(job=>job.name).join()`),'Iron Seam,Gem Vein');
+  // A rich place beats a new building by far, and still keeps up with a level 3 one.
+  const each=(level,size)=>run(`(()=>{camp().built.sawmill=${level};return ORDERS.saw.pay({at:'sawmill'})[0].amount*teamBonus(${size});})()`);
+  const rich=run(`(()=>{let sum=0;for(let i=0;i<200;i++)sum+=spotPay('forest',{rich:true})[0].amount;return sum/200/9;})()`);
+  assert.ok(rich>1.4*each(1,2)&&rich>each(3,2)&&rich<each(5,3)*1.1,`a rich forest pays ${rich} wood for each worker and step`);
   // A rich place has two goods and needs three.
   assert.equal(run(`const rich=makeSpot('forest',0,{rich:true});[rich.pay.map(({kind})=>kind).join('+'),postRules(rich).need,spotRarity(rich),postRules(rich).name].join()`),'wood+hides,3,2,Rich Old Forest');
 });
@@ -493,26 +499,30 @@ test('buildings make a little of their good without a worker, and a keeper adds 
   const {run}=fixture();
   run(board+`Object.assign(camp(),{food:0,wood:0,stone:0,hides:0});workerById(1).skills={};put('forest',[]);runShardPay=1;store().shards=0`);
   run(`Object.assign(camp().built,{farm:1,sawmill:2,stoneyard:3,pasture:1,crystal_spring:2,'farm#2':1});steps(3)`);
-  assert.equal(run('[camp().food,camp().wood,camp().stone,camp().hides,store().shards].join()'),'6,6,9,3,6','two farms');
+  assert.equal(run('[camp().food,camp().wood,camp().stone,camp().hides,store().shards].join()'),'6,4,6,1,6','two farms, and parts of a good wait');
   assert.equal(run(`Object.entries(GROWS).every(([id,{amounts}])=>amounts.length===BUILDINGS[id].levels.length+1&&amounts.every((amount,i)=>!i||amount>amounts[i-1]))`),true);
   // A keeper works until called back, without energy, for a meal in every shift.
   run(`camp().wood=0;camp().food=20;const energy=workerById(1).energy`);
   assert.equal(run(`startWork('sawmill','saw',1)`),true);
   run('steps(6)');
-  assert.equal(run('camp().wood'),12+13,'2.2 more on each step at level 2');
+  assert.equal(run('camp().wood'),9+19,'3.3 more on each step at level 2');
   assert.equal(run('camp().food'),20+12-2);
   assert.equal(run('[workerById(1).energy===energy,workerById(1).done,takeBack(1)].join()'),'true,2,true');
   // Without food a keeper stops, but not on a farm.
   run(`delete camp().built.farm;delete camp().built['farm#2'];camp().food=0;startWork('sawmill','saw',1);steps(3);camp().wood=0;steps(3)`);
-  assert.equal(run('camp().wood'),6,'only what grows by itself');
+  assert.equal(run('camp().wood'),4,'only what grows by itself');
   run(`takeBack(1);camp().built.farm=1;startWork('farm','farm',1);steps(6)`);
-  assert.equal(run('camp().food'),6+12);
-  // A new building pays each worker as much as a common place in the wilds.
+  assert.equal(run('camp().food'),6+18);
+  // Each worker brings what a common place in the wilds pays, and more with the right skill.
   assert.equal(run(`['farm','saw','hew','herd'].every(id=>ORDERS[id].pay({at:'farm'})[0].amount===perStep(GROWS[ORDERS[id].at].kind))`),true);
   // Two fit from the first level, and each brings 15% more with a friend.
   run(`add();add()`);
   assert.equal(run(`[startWork('farm','farm',2),startWork('farm','farm',3),camp().sites.farm.crew.length].join()`),'true,false,2');
-  assert.equal(run(`postPlan(camp().sites.farm,camp().sites.farm.crew.map(id=>({...workerById(id),skills:{},level:1}))).gains[0].amount`),4.6);
+  assert.equal(run(`postPlan(camp().sites.farm,camp().sites.farm.crew.map(id=>({...workerById(id),skills:{},level:1}))).gains[0].amount`),6.9);
+  assert.equal(run(`[0,1,2,3].map(rank=>postPlan({key:'sawmill',at:'farm',order:'saw',crew:[]},[{level:1,skills:rank?{wood:rank}:{}}]).gains[0].amount).join()`),'3,4,5,6');
+  assert.equal(run(`[0,1,2,3].map(rank=>postPlan({key:'x',type:'forest',pay:[{kind:'wood',amount:9}],crew:[]},[{level:1,skills:rank?{wood:rank}:{}}]).gains[0].amount/3).join()`),'3,4,5,6');
+  // One worker always brings more than the building makes by itself.
+  assert.ok(run(`Object.values(ORDERS).filter(order=>order.crew).every(({at})=>GROWS[at].amounts.every(amount=>amount<=perStep(GROWS[at].kind)))`));
 });
 
 test('a bigger group finishes a building sooner, and some steps need a bigger hall',()=>{
@@ -538,15 +548,15 @@ test('a bigger hall allows a second farm, with its own plot, level and farmer',(
   assert.equal(run(`[buildingLevel('farm#2'),buildingLevel('farm'),nextCopy('farm'),nextCopy('market')].join()`),'1,1,,market');
   assert.equal(run(`startWork('farm','farm',1)&&startWork('farm#2','farm',b)`),true);
   assert.equal(run(`[camp().sites.farm.crew.join(),camp().sites['farm#2'].crew.join()].join()`),`1,${run('b')}`);
-  assert.equal(run(`Object.keys(COPIES).every(kind=>['crystal_spring','workshop','scriptorium','prospector'].indexOf(kind)<0)`),true);
+  assert.equal(run(`Object.entries(COPIES).every(([kind,halls])=>kind in BUILDINGS&&halls.every((hall,at)=>hall<=10&&hall>(halls[at-1]||0)))`),true);
 });
 
 test('a plot costs a little gold, more each time, and only where the hall reaches',()=>{
   const {run}=fixture();
-  run(board+'store().gold=11');
+  run(board+'store().gold=20;Object.assign(camp(),{wood:20,stone:20})');
   assert.equal(run(`[plotOpen('farm'),plotOpen('market'),openPlot('hillside-farm'),openPlot('farm')].join()`),'true,false,false,false');
   assert.equal(run(`startBuilding('market',1,'market')`),false);
-  assert.equal(run(`[openPlot('market'),store().gold,plotPrice(),openPlot('yard'),openPlot('smithy'),store().gold].join()`),'true,7,6,true,false,1');
+  assert.equal(run(`[openPlot('market'),store().gold,Object.values(plotPrice()).join('/'),openPlot('yard'),openPlot('smithy'),store().gold].join()`),'true,16,6/11/11,true,false,10');
   assert.equal(run(`freePlots().includes('yard')`),true);
 });
 
