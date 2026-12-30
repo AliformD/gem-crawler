@@ -61,6 +61,8 @@ const SYMBOL_RULES=[
   // Changing gems
   [`[Tt]urn (up to )?${N} (?:random )?stones? into ${COLOR} gems?`,(_,upTo,count,color)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}`],
   [`([Tt]urn|Convert) (up to )?${N} (?:random )?(?:gems?|of them) (?:into )?${COLOR}(?: gems?)?`,(_,verb,upTo,count,color)=>`${upTo||''}${count}{any} {to} {${GEM_WORDS[color.toLowerCase()]}}`],
+  [`Next turn: ${N}`,'Next: $1'],
+  [`Stones change first`,'{S} first'],
   [`Turn ${N} random gems into bombs`,'$1{any} {to} {K}'],
   [`Turn (up to )?${N} stones? ${COLOR}, with (up to )?${N} gems? around each`,(_,upTo,count,color,also,more)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}, with ${also||''}${more}{any} around each`],
   [`Stones and bombs in it turn wild, and ${N} more gems?`,'{S} and {K} in it, and $1{any}, {to} {W}'],
@@ -108,9 +110,10 @@ const SYMBOL_RULES=[
   [`${N} (?:points? of )?damage`,'$1{damage}'],
   [`as damage`,'as {damage}'],
   [`${N} shield`,'$1{shield}'],
-  [`${N} gold`,'$1{gold}'],
+  [`${N} (?:more )?gold`,'$1{gold}'],
   [`${N} health\\b`,'$1{health}'],
   [`${N} mana\\b`,'$1{mana}'],
+  [`${N} moves\\b`,'$1{move}'],
   [`${N} XP\\b`,'$1{xp}'],
   [`${N} combo\\b`,'$1{combo}'],
   [`(?<=below (?:half|${N}%) )health\\b`,'{health}'],
@@ -168,7 +171,7 @@ function extraCorner(card,ready=false){
   const list=cardExtras(card);
   if(!list.length)return '';
   return `<span class="card-extra">${list.map(({kind,signs,count,words})=>
-    `<span class="${kind}${kind==='need'&&ready?' met':''}" title="${words}">${signs}<b>${count}</b></span>`).join('')}</span>`;
+    `<span class="${kind}${kind==='need'&&ready?' met':''}${count>9?' wide':''}${count>99?' very':''}" title="${words}">${signs}<b>${count}</b></span>`).join('')}</span>`;
 }
 
 // The whole card in words: what it takes, what it does and how long it lasts.

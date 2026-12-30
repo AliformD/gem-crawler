@@ -34,6 +34,14 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- The Merchant can buy combo: 1 point for 40 gold, then 60, then 80. Two each turn. This replaces Buy a Card.
+- Buyout hits four times as hard and costs 15 gold for each combo point.
+- Corner the Market never crashes any more. Once a turn you can pay gold to make it grow right away.
+- Corner the Market changes stones first, so the Merchant can clear a blocked board.
+- Bribe also draws a card. It costs 10 gold, and 10 more each time you use it in a fight.
+- Big yellow groups no longer make the enemy wait. Only the Bribe card does.
+- The Bribery talent now makes each Bribe only 5 gold dearer than the last.
+- Merchant cards show more clearly what you get now and what comes next turn.
 - Shield Bash is the Sentinel's big hit now: when your shield is full, it counts 4 times.
 - Your combo now makes the whole Shield Bash stronger, not just a small part of it.
 - With a shield up, the Sentinel gets a green gem out of stones broken by Smash Stone or a Pickaxe.
@@ -83,6 +91,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Fixed
 
+- The Waiting sign on an enemy now shows the real number of moves until it attacks.
 - The battle log can be saved on an iPhone now. You can also copy it as text.
 - Cards that draw now always work with an empty deck: your used cards are shuffled back in first.
 - The Merchant can buy a card when the deck is empty but there are used cards.

@@ -38,14 +38,19 @@ const shieldLimit=()=>Math.max(maxShield,pShield);
 
 const GOLD_ARMOR=3;   // gold for each hit it blocks
 // Only one delay counts for every few attacks, or an enemy would never get to act.
-// The repeats of a Triple Cast add up, and so does a delay with a rest of its own (`stack`).
+// The repeats of a Triple Cast add up.
 let recasting=false;
 const canDelay=()=>recasting||!enemy.delayed;
-function delayEnemy(turns=1,stack=recasting){
-  if(enemy.delayed&&!stack)return false;
+// `waiting` counts the extra turns before the next attack, for showing them.
+function holdEnemy(turns){
+  enemy.waiting=(enemy.waiting||0)+turns;
+  enemy.timer+=turns*PACE;
+}
+function delayEnemy(turns=1){
+  if(!canDelay())return false;
   enemy.delayed=(enemy.delayed||0)+turns;
   enemy.restDue=delayRest();   // attacks until it can be delayed again
-  enemy.timer+=turns*PACE;
+  holdEnemy(turns);
   return true;
 }
 
@@ -236,13 +241,6 @@ function applyYellowGems(tally, mult){
     mult = Math.min(mult, 1.5); // cap so late combos don't explode gold
     gold = Math.round(gold * mult);
     if(skillsTaken.has('m_treasure') && tally.Y >= 5) gold += 15;
-    // Delay passive only counts on big matches (4+ gems) — each cascade level evaluated independently
-    if(tally.Y >= 4){
-      goldBank += gold;
-      const thresh = skillsTaken.has('m_golddelay2') ? 8 : 12;
-      const newD = Math.floor(goldBank / thresh) - goldDelays;
-      if(newD > 0){ goldDelays += newD; if(delayEnemy())addLog('💰 Bribery! The enemy waits 1 more turn.','gold'); }
-    }
   }
   if(perk('gilded'))talentShield(gems*perk('gilded'));
   gold *= gemBoost('Y');

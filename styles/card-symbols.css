@@ -46,6 +46,10 @@ i.sym{
 .hand-card{height:128px}
 /* The next card's mana hangs over its edge, so this stays inside. */
 .hand-card .card-extra{right:-1px}
+/* Prices of 10 and more leave room for the mana beside them. */
+.hand-card .card-extra .wide{--tall:23px;--sign:15px;padding:1px 5px 1px 2px;gap:0;font-size:12px}
+.hand-card .card-extra .wide .sym{--size:var(--sign);--gs:var(--sign)}
+.hand-card .card-extra .wide.very{--sign:12px;padding-right:4px;font-size:11px}
 #hand{gap:12px;container:hand/inline-size}
 .hand-card .card-art .painted{height:min(100%,1.3em)}
 .card-brief{display:grid;align-content:center;min-height:29px;padding:0 0 3px;font:600 11.5px/1.25 system-ui;color:#fff6e2}

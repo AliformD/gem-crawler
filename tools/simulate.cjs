@@ -11,6 +11,7 @@
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
 //   "slop":0.5 makes that share of the moves at random. The planner is far quicker than a person, so use it for how long fights feel.
 //   "relic":"focus" starts every run with that relic.
+//   "buyCombo":false keeps the Merchant from buying combo.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, force (talents to pick when offered), patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -464,6 +465,7 @@ async function play(seed, cls, o) {
       if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
       // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
+      if (card.id === 'buyout' && combo < 5 && x < enemy.hp) return 0;
       if (card.id === 'buyout' && x < Math.max(30, enemy.hp * 0.2) && !due) return 0;
       if (card.id === 'finisher' && x < 40) return 0;
       // Wait for a full shield and a combo, unless the hit is big anyway or mana goes to waste.
@@ -510,7 +512,7 @@ async function play(seed, cls, o) {
       x =
         {
           time_slip: due ? attackPart(enemy.atk) * v : 0,
-          bribe: due ? attackPart(enemy.atk) * v - 6 : 0,
+          bribe: due ? attackPart(enemy.atk) * v : 0,
           mana_weave: Math.min(player.maxMp - player.mp, manaPart(v)),
           double_down: 8 + (combo >= 2 ? 7 * v : 3 * v),
           focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
@@ -520,14 +522,14 @@ async function play(seed, cls, o) {
           undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
           tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
         }[card.id] || 0;
-    // Buy early, sell after 2 turns, before the crash gets likely.
-    if (card.id === 'corner_market') x = !card.market ? (player.gold >= 25 ? 14 : 0) : card.market.day >= 2 || due && low ? 4 * marketGems(card) : 0;
+    // Buy early, sell after 2 steps.
+    if (card.id === 'corner_market') x = !card.market ? (player.gold >= 25 ? 14 : 0) : marketFull(card) || card.market.day >= 2 || due && low ? 4 * marketGems(card) : 0;
     if (card.id === 'wild_touch') x += 6 * touchCards();
     // Held, it pays every turn. So it is only played to stay alive.
     if (card.id === 'greedy_business' && !low) x = 0;
     if (card.id === 'savage_swing' && enemy.hp + enemy.eShield <= cardDamage(v, card) && !closed) return 99;
     x *= tripleTurns > 0 && !i.aim ? castTimes() : 1;
-    return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
+    return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss || cls === 'merchant' && player.gold > 80 ? 0.01 : 0.05);
   }
   const answerFor = (card) => card.id === 'corner_market' && !card.market ? { choice: player.hp < player.maxHp * 0.5 ? 'G' : 'R' } : undefined;
   // A person who knows the Arcanist saves mana for Triple Cast, unless in danger.
@@ -724,7 +726,18 @@ async function play(seed, cls, o) {
             dropItem(id);
             it.use();
           }
-          if (cls === 'merchant' && !buyBlocked() && hand.length < 3 && player.gold >= cardFee() + (enemy.isBoss ? 0 : 60)) buyCard();
+          if (cls === 'merchant') {
+            const spare = enemy.isBoss ? 0 : 150;
+            if (!growBlocked() && player.gold >= growPrice(openMarket()) + spare / 2) growMarket();
+            // Combo is worth buying right before it is spent.
+            while (o.buyCombo !== false && hand.some((c) => c.id === 'buyout') && combo >= 4 && !comboBlocked() && player.gold >= comboFee() + spare + BUYOUT_GOLD * (combo + 1)) {
+              const had = comboBought;
+              buyCombo();
+              if (had === comboBought) break;   // not this moment
+              notes.bought = (notes.bought || 0) + 1;
+            }
+            if (transitioning || enemy.hp <= 0) break;
+          }
           await useCards();
           if (transitioning || enemy.hp <= 0) break;
           if (o.tricks)

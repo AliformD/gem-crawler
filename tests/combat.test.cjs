@@ -73,10 +73,10 @@ test('Thorn Armor hurts every attacker, the relic only one that gets past the sh
   assert.equal(run('enemy.hp'),27); // the shield reflects 5 more
 });
 
-test('Sharp Eye gives two extra gold per gem before the merchant delay calculation',()=>{
+test('Sharp Eye gives two extra gold per gem, and yellow gems never delay the enemy',()=>{
   const {run}=combat("classKey='merchant'; skillsTaken.add('m_goldbonus')");
   assert.equal(run('applyYellowGems({Y:4},1); player.gold'),12);
-  assert.equal(run('enemy.timer'),3);
+  assert.equal(run('enemy.timer'),1);
 });
 
 test('Overload applies once when playing a card from full mana, even for a triple cast',async ()=>{

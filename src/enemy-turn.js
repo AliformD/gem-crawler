@@ -107,6 +107,7 @@ async function enemyTurn(){
   let playerTookDmg = 0;
   enemy.timer-=PACE;
   while(enemy.timer<=0){   // a very fast foe attacks twice in one turn
+    enemy.waiting=0;
     const beforeHit=foeShow('photo');
     let dmg=enemy.atk;
     if(enemy.attack)dmg=enemy.attack(dmg);

@@ -19,7 +19,7 @@ function saveRun(){
     relics:relics.map(relic=>relic.id),
     skills:[...skillsTaken],powers:[...bpUnlocked],
     deck,classCards,cardGrowth,bag,campBoost,campRow,
-    maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady,
+    maxShield,pShield,frenzyCount,frenzyReady,
     supplies:pendingConsumables,found:heroesFound,stats:runStats,
     angelUsed,roped,baited,
     medals:runAchievements.map(({id})=>id)
@@ -40,7 +40,7 @@ function resumeRun(){
   daily=saved.daily??'';
   resetRun(saved.hero);
   ({world,score,killCount,currentNodeId,runShardPay,shardChange,deck,classCards,
-    maxShield,pShield,goldBank,goldDelays,frenzyCount,frenzyReady}=saved);
+    maxShield,pShield,frenzyCount,frenzyReady}=saved);
   // Saves from step 2 only knew plain and upgraded cards.
   for(const card of [...deck,...classCards])card.rank??=card.up?2:1;
   // Hero cards that were replaced since then.

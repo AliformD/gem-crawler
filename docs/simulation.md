@@ -1,5 +1,23 @@
 # Seeded combat study
 
+## The Merchant's gold, Dec 30, 2026
+
+Angel's log: 3,078 gold in World 4, and Buyout was about 4% of the damage in the Dryad fight. `planner`, World 4, rank 1 cards, some shard upgrades (gold 4). "Slow" is `"slop":0.5`, "expert" is without it:
+
+| | Slow, before (160 runs) | after (96) | Expert, before (64) | after (64) |
+| --- | ---: | ---: | ---: | ---: |
+| Moves per won fight, rows 4 to 11 | 56 | 33 | 35 | 19 |
+| Runs won | 21% | 13% | 45% | 36% |
+| Gold at the end | 2,984 | 204 | 4,766 | 208 |
+| Moves to beat the Dryad | 131 | 85 | 98 | 32 |
+
+- Without Buy a Card the slow bot won only 5 to 8%. Bribe draws a card now, which brought most of that back. More health (150) or more yellow damage changed little.
+- Bought combo did not raise the wins of the bots. They buy it only right before a Buyout, with 150 gold to spare.
+- A Bribe that starts at 30 gold killed bots by row 4, because there is little gold at the start.
+- Rank 4 cards (64 slow runs): 50% won, 10 moves in rows 4 to 11. Hired Blades: 27 moves instead of 33.
+- World 1, no upgrades: expert 52% before and after, slow 17% before and 9% after.
+- Levers: the damage of Buyout, `BUYOUT_GOLD`, `BRIBE_GOLD`, `COMBO_FEE` and `COMBO_LIMIT` in `src/cards.js`.
+
 ## New talents for every hero, Dec 29, 2026
 
 Every level of every hero now has one talent for damage, one for healing and one for utility. `planner` bots, 30 runs in each cell (before: 40 runs), share of runs won. One cell can be off by 9 to 18 points:

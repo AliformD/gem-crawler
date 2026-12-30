@@ -364,11 +364,12 @@ function buildBPList(){
     btn.onclick=rerollBoard;el.appendChild(btn);
   }
   if(classKey==='merchant'){
-    const btn=document.createElement('button');
-    btn.className='bp-btn';btn.id='buy-card';btn.onclick=buyCard;
-    btn.innerHTML=`<div class="bp-label"><span>${painted('gold','🪙')}Buy a Card</span><span class="bp-charge"></span></div>`;
-    btn.setAttribute('aria-description','Draw a card for gold. Each one costs more until the fight ends.');
-    el.appendChild(btn);
+    for(const [id,name,icon,buy] of [['buy-combo','Buy Combo','sign_combo',buyCombo],['grow-market','Grow Market','corner_market',growMarket]]){
+      const btn=document.createElement('button');
+      btn.className='bp-btn';btn.id=id;btn.onclick=buy;
+      btn.innerHTML=`<div class="bp-label"><span>${painted(icon)}${name}</span><span class="bp-charge"></span></div>`;
+      el.appendChild(btn);
+    }
   }
   for(const[id,bp]of Object.entries(BP_DATA)){
     if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
@@ -395,14 +396,22 @@ function purgeLabel(){
   if(deletePurgeAvail>0)return 'Ready';
   return classKey==='merchant'&&!purgeRest?`${PURGE_AGAIN.gold} gold`:purgeBlocked();
 }
+// A button that takes gold.
+function payButton(id,name,price,reason,does){
+  const btn=document.getElementById(id);
+  if(!btn)return;
+  btn.querySelector('.bp-charge').textContent=price;
+  btn.setAttribute('aria-disabled',!!reason);
+  btn.classList.toggle('ready',!reason);
+  btn.dataset.tip=`${name}|${does}${reason?` ${reason}.`:''}`;
+}
 function updateBPUI(){
-  const buy=document.getElementById('buy-card');
-  if(buy){
-    const reason=buyBlocked();
-    buy.querySelector('.bp-charge').textContent=`${cardFee()} gold`;
-    buy.setAttribute('aria-disabled',!!reason);
-    buy.classList.toggle('ready',!reason);
-    buy.dataset.tip=`Buy a Card|Draw a card for ${cardFee()} gold. Each one costs ${FEE_GROWS} more until the fight ends.${reason?` ${reason}.`:''}`;
+  if(classKey==='merchant'){
+    const market=openMarket(),full=market&&marketFull(market);
+    payButton('buy-combo','Buy Combo',`${comboFee()} gold`,comboBlocked(),
+      `Add 1 to your combo for ${comboFee()} gold, up to ${COMBO_LIMIT} each turn. Each one costs ${FEE_GROWS} more until the fight ends.`);
+    payButton('grow-market','Grow Market',!market?'':full?'Full':marketGrown?'Wait':`${growPrice(market)} gold`,growBlocked(market),
+      market&&!full?`Corner the Market goes from ${marketGems(market)} to ${marketAt(market,market.market.day+1)} gems right away.${marketGrown?'':' Once a turn.'}`:'Makes Corner the Market store more gems right away.');
   }
   for(const[id,bp]of Object.entries(BP_DATA)){
     const btn=document.getElementById('bp-'+id);if(!btn)continue;
