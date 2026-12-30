@@ -9,6 +9,11 @@ folder may load a script but may not read a sound file.
 The song plays from its start. At `end` it goes over into the sound at `start`
 and repeats from there. Without an entry in LOOPS the whole song repeats, with the
 echo of its last notes running on under its first ones.
+
+Some songs come ready to repeat: the end already runs on into the beginning. Add the
+word ready for those, and the tool leaves both ends as they are:
+
+    python tools/songs.py path/to/song.wav fight-w1-1 ready
 """
 import base64
 import subprocess
@@ -77,9 +82,12 @@ def echo(sound):
     return ring * .4 * np.sqrt((dry ** 2).mean() / (before ** 2).mean())
 
 
-def looped(sound, name):
+def looped(sound, name, ready):
     after, mix = AFTER * RATE, int(MIX * RATE)
-    if name in LOOPS:
+    if ready:
+        start, end = 0, len(sound)
+        again = sound[:after]
+    elif name in LOOPS:
         start, end = LOOPS[name]
         end = line_up(sound, start, end)
         start, end = round(start * RATE), round(end * RATE)
@@ -98,13 +106,27 @@ def looped(sound, name):
     return whole, (start + after) / RATE, (end - start) / RATE
 
 
-def main(source, name):
+def read_ready(source, wave):
+    """Change the rate with the neighbors in place, or both ends would get a tiny click."""
+    sound, rate = soundfile.read(source, always_2d=True)
+    soundfile.write(wave, np.concatenate([sound[-rate:], sound, sound[:rate]]), rate, subtype='FLOAT')
+    ffmpeg('-i', wave, '-ar', RATE, '-ac', 2, '-c:a', 'pcm_f32le', wave.with_name('turned.wav'))
+    turned, _ = soundfile.read(wave.with_name('turned.wav'))
+    sound = turned[RATE:RATE + round(len(sound) * RATE / rate)]
+    soundfile.write(wave, sound, RATE, subtype='FLOAT')
+    return sound
+
+
+def main(source, name, ready=''):
     with tempfile.TemporaryDirectory() as folder:
         wave, mp3 = Path(folder, 'song.wav'), Path(folder, 'song.mp3')
-        ffmpeg('-i', source, '-ar', RATE, '-ac', 2, wave)
-        sound, _ = soundfile.read(wave)
+        if ready:
+            sound = read_ready(source, wave)
+        else:
+            ffmpeg('-i', source, '-ar', RATE, '-ac', 2, wave)
+            sound, _ = soundfile.read(wave)
         change = LOUDNESS[name.split('-')[0]] - loudness(wave)
-        whole, intro, loop = looped(sound * 10 ** (change / 20), name)
+        whole, intro, loop = looped(sound * 10 ** (change / 20), name, ready)
         # Silence before the start, and a little more of the music after the turn.
         begin = round(intro * RATE)
         whole = np.concatenate([np.zeros((round(PAD * RATE), 2)), whole, whole[begin:begin + round(PAD * RATE)]])

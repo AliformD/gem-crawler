@@ -22,21 +22,31 @@ test('every song the game asks for exists and holds a whole loop',()=>{
   }
 });
 
-test('each fight keeps one song, and the next one gets another',()=>{
+test('each fight keeps one song, and most fights play a song of their world',()=>{
   const context=vm.createContext({Math,document:{}});
   vm.runInContext(`${read('src/music.js')}
     var world=1,enemy=null;
     const WORLDS={1:{strong:[{id:'orc'}]}};`,context);
   const run=code=>vm.runInContext(code,context);
   for(const [id,kind] of [['slime','fight'],['orc','hard']]){
-    let before='';
-    for(let fight=0;fight<30;fight++){
-      run(`enemy={id:'${id}'}`);
-      const song=run('songOfFight()');
-      assert.match(song,new RegExp(`^${kind}-`));
-      assert.notEqual(song,before);
-      assert.equal(run('songOfFight()'),song);
-      before=song;
+    for(let world=1;world<=8;world++){
+      run('world='+world);
+      let before='',own=0;
+      const heard=new Set();
+      for(let fight=0;fight<2000;fight++){
+        run(`enemy={id:'${id}'}`);
+        const song=run('songOfFight()');
+        assert.match(song,new RegExp(`^${kind}-(w${world}-)?\\d$`));
+        // A world has one song of its own for strong enemies, and that one may come again.
+        if(!song.startsWith('hard-w'))assert.notEqual(song,before);
+        assert.equal(run('songOfFight()'),song);
+        if(song.includes('-w'))own++;
+        heard.add(song);
+        before=song;
+      }
+      const ownSongs=world>4?0:kind==='hard'?1:2;
+      assert.equal(heard.size,3+ownSongs);
+      assert.ok(Math.abs(own/2000-(ownSongs?.7:0))<.05,`World ${world} played its own songs ${own} times of 2000`);
     }
   }
   run('enemy={isBoss:true}');

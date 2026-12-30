@@ -4,9 +4,11 @@
 // ═══════════════════════════════════════════════════════
 // Each song is a script in the music folder that adds itself to MUSIC. It is large, so
 // it is loaded when it is first needed. fight-1, fight-2 and so on are several songs for
-// the same moment. map-3 and boss-3 belong to World 3.
+// the same moment. map-3 and boss-3 belong to World 3, and so do fight-w3-1 and hard-w3-1.
 const SONGS=['title','village','shop','rest',
   'fight-1','fight-2','fight-3','hard-1','hard-2','hard-3',
+  'fight-w1-1','fight-w1-2','hard-w1-1','fight-w2-1','fight-w2-2','hard-w2-1',
+  'fight-w3-1','fight-w3-2','hard-w3-1','fight-w4-1','fight-w4-2','hard-w4-1',
   'map-1','map-2','map-3','map-4','map-5','map-6','map-7','map-8',
   'boss-1','boss-2','boss-3','boss-4','boss-5','boss-6','boss-7','boss-8'];
 const MUSIC={};
@@ -16,15 +18,24 @@ let songName='',songPlaying=null,songTimer=null;
 const readySongs=new Map();   // the last few songs, ready to play
 
 const songOfWorld=kind=>SONGS.includes(`${kind}-${world}`)?`${kind}-${world}`:`${kind}-1`;
-// One song for the whole fight, and another one the next time.
+// One song for the whole fight. Most fights play a song of their own world, the others
+// one of the songs that all worlds share.
+const OWN_SONG_CHANCE=.7;
 const fightSong={foe:null,kind:'',name:''},lastSongs={};
+function pickFightSong(kind){
+  const own=SONGS.filter(name=>name.startsWith(`${kind}-w${world}-`));
+  const shared=SONGS.filter(name=>/^[a-z]+-\d+$/.test(name)&&name.startsWith(kind+'-'));
+  const songs=own.length&&Math.random()<OWN_SONG_CHANCE?own:shared;
+  // Another song than last time, unless there is only one.
+  const fresh=songs.length>1?songs.filter(name=>name!==lastSongs[kind]):songs;
+  return fresh[Math.floor(Math.random()*fresh.length)];
+}
 function songOfFight(){
   if(enemy?.isBoss)return songOfWorld('boss');
   const strong=Object.values(WORLDS).some(place=>place.strong.some(foe=>foe.id===enemy?.id));
   const kind=strong?'hard':'fight';
   if(fightSong.foe!==enemy||fightSong.kind!==kind){
-    const fresh=SONGS.filter(name=>name.startsWith(kind+'-')&&name!==lastSongs[kind]);
-    const name=fresh[Math.floor(Math.random()*fresh.length)];
+    const name=pickFightSong(kind);
     Object.assign(fightSong,{foe:enemy,kind,name});
     lastSongs[kind]=name;
   }
