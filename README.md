@@ -16,6 +16,10 @@ From the repository root, run `python -m http.server 8765` and open http://local
 
 In Chrome or Edge, choose Install in the address bar to open the game in its own window with its own taskbar icon.
 
+## Make a release
+
+Open [Make a release](https://github.com/AliformD/gem-crawler/actions/workflows/release.yml), press **Run workflow**, pick how big the update is and press the green button. It picks the next version number, lists the merged pull requests as notes, packs the zip and publishes it. The code is in `tools/release.cjs`; running that by hand only practices.
+
 ## Logo
 
 `icons/logo.png` is the logo, `icons/cover.jpg` a wide picture for game launchers. The other sizes in `icons/` and `favicon.ico` are for the browser tab, the taskbar and phones, listed in `manifest.json`. `tools/logo.py` makes all of them.

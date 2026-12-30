@@ -1,0 +1,54 @@
+# The release button: Actions > Make a release > Run workflow.
+# It packs the game, writes the notes from the merged pull requests and publishes the release.
+name: Make a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: How big is this update?
+        type: choice
+        options:
+          - Small (1.0.1 to 1.0.2)
+          - Medium (1.0.1 to 1.1.0)
+          - Big (1.0.1 to 2.0.0)
+      message:
+        description: Your own words for the top of the notes (you can leave this empty)
+        type: string
+      beta:
+        description: This is a beta (pre-release)
+        type: boolean
+        default: true
+      draft:
+        description: Only make a draft, so I can check it before anyone sees it
+        type: boolean
+        default: false
+  # A practice run when these files change. It never publishes.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/release.cjs
+
+concurrency: make-a-release
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || '' }}
+          fetch-depth: 0
+      - name: Pack the game and publish it
+        run: node tools/release.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRACTICE: ${{ github.event_name != 'workflow_dispatch' }}
+          SIZE: ${{ inputs.size }}
+          MESSAGE: ${{ inputs.message }}
+          BETA: ${{ inputs.beta }}
+          DRAFT: ${{ inputs.draft }}
