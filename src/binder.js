@@ -46,7 +46,7 @@ function shortHint(id){
   if(earn)return allAchievements().find(item=>item.id===earn).desc;
   return from||boss||plan?planHint(id):'';
 }
-const cardBack=id=>`<span class="card-back"><b>?</b>${shortHint(id)?`<small>${shortHint(id)}</small>`:''}</span>`;
+const cardBack=id=>`<span class="card-back">${shortHint(id)?`<small>${shortHint(id)}</small>`:'<b>?</b>'}</span>`;
 function pocketHtml(card){
   if(!card)return '<span class="pocket bare"></span>';
   const {id,name,kind}=card,met=isMet(id),rank=ownRank(id);
