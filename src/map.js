@@ -252,7 +252,7 @@ function showNodePanel(node,available){
   let facts=`<p>${look.tip}</p>`;
   if(foe){
     const {hp,atk}=encounterStats(foe,node.type,node.layer);
-    facts=`<p class="boss-facts"><span>${art('health')} ${hp} health</span><span>${art('wins')} ${attackPart(atk)} damage</span><span>${art('time')} ${attackRate(foe.turns)}</span></p>
+    facts=`<p class="boss-facts"><span>${art('health')} ${hp} health</span><span>${art('sign_foe')} ${attackPart(atk)} damage</span><span>${art('time')} ${attackRate(foe.turns)}</span></p>
       <p>${foeTip(foe)||'No special tricks.'}</p>
       <p class="look-pays">${art('gold')} ${foe.gold} gold · ${art('xp')} ${foe.xp} XP${rare?`<br>Rare drop: ${CARDS[rare].name}`:''}</p>`;
   }
@@ -330,7 +330,7 @@ function renderMapSides(region){
   const {hp,atk}=encounterStats(boss.foe,'boss',BOSS_ROW);
   const next=currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1;
   document.getElementById('map-boss').innerHTML=`${foeFace(boss.foe)}<div><small>Boss of ${region.name}</small><h3>${boss.foe.name}</h3>
-    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('wins')} ${attackPart(atk)}</span><span>${art('time')} ${attackRate(boss.foe.turns)}</span></p>
+    <p class="boss-facts"><span>${art('health')} ${hp}</span><span>${art('sign_foe')} ${attackPart(atk)}</span><span>${art('time')} ${attackRate(boss.foe.turns)}</span></p>
     <p>${foeTip(boss.foe)}</p><p class="rows-left">${BOSS_ROW-next?`${BOSS_ROW-next} rows to go`:'The boss is next!'}</p></div>`;
 }
 

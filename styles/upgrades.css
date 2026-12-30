@@ -31,7 +31,7 @@
   box-shadow:0 0 0 5px #c88f2f,0 0 0 7px #ffe9a8,0 0 0 10px #59380b,0 0 44px color-mix(in srgb,var(--tone) 55%,#0000),inset 0 0 30px 8px #000c;
   margin:10px 0 12px;
 }
-.up-face .art{width:98px;height:98px;fill:color-mix(in srgb,var(--tone) 22%,#fffaf0);filter:drop-shadow(0 4px 4px #000) drop-shadow(0 0 14px color-mix(in srgb,var(--tone) 60%,#0000))}
+.up-face .art{width:128px;height:128px;fill:color-mix(in srgb,var(--tone) 22%,#fffaf0);filter:drop-shadow(0 4px 4px #000) drop-shadow(0 0 14px color-mix(in srgb,var(--tone) 60%,#0000))}
 .up-hero h2{font:700 1.7rem/1.1 'Cinzel Decorative',Georgia,serif;color:color-mix(in srgb,var(--tone) 55%,#fff);text-shadow:0 2px 6px #000}
 .up-rank{color:#e2e6fa;text-shadow:0 1px 4px #000}.up-rank b{color:#ffe2a5}
 .up-xp{position:relative;width:230px;height:22px;border:1px solid #6d56a0;border-radius:11px;background:#060914;overflow:hidden}
@@ -115,7 +115,7 @@
   #meta-grid{display:flex;flex-direction:column;gap:7px;padding:3px}
   .up-hero{flex:none;align-self:stretch;display:grid;grid-template-columns:78px 1fr auto;justify-items:start;gap:3px 14px;padding:10px 12px;text-align:left;border-radius:16px;background:#0a0d20d9}
   .up-face{grid-row:1/4;width:70px;height:70px;margin:4px;box-shadow:0 0 0 2px #c88f2f,0 0 0 3px #ffe9a8,0 0 0 5px #59380b,inset 0 0 14px 3px #000c}
-  .up-face .art{width:42px;height:42px}
+  .up-face .art{width:50px;height:50px}
   .up-hero h2{font-size:1.25rem}
   .up-rank{grid-column:2/4;font-size:.9rem}
   .up-xp{grid-column:2/4;width:100%;height:19px;text-align:center}.up-xp span{line-height:16px;font-size:.75rem}

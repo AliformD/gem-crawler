@@ -20,7 +20,7 @@
 .camp-tabs [data-view=village]::before{background-image:url(village/hall-3.webp);background-size:125%;background-position:50% 62%}
 .camp-tabs [data-view=people]::before{background:url(village/faces.webp) 0 0/500% 400%}
 .camp-head b{padding:1px 8px;border-radius:10px;font:700 .8rem system-ui;color:#2a1a10;background:#f0cf8c}
-.camp-head .art{width:18px;height:18px}
+.camp-head .art{width:24px;height:24px}
 .key-hint,#camp-regions kbd{padding:0 5px;border-radius:5px;font:700 .68rem/1.5 system-ui;color:#aab4dc;background:#0006;border:1px solid #59639180}
 @media(hover:none){.key-hint,#camp-regions kbd{display:none}}
 #camp-stock{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;font:700 1rem system-ui;color:#fff}
@@ -43,7 +43,7 @@
 #camp-menu #camp-regions button:disabled{opacity:.75;color:#98a2c8}
 #camp-regions b{min-width:18px;padding:0 5px;border-radius:9px;font-size:.76rem;line-height:18px;text-align:center;color:#1d1530;background:#ffd98c}
 #camp-regions b[data-rarity="2"]{background:#d9a8ff}#camp-regions b[data-rarity="3"]{background:#ffab4a}
-#camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:13px;height:13px}
+#camp-regions small{font-weight:600;font-size:.72rem}#camp-regions .art{width:18px;height:18px}
 #camp-find{gap:3px}
 #camp-menu #camp-find button{gap:2px;padding:2px 7px 2px 3px}
 #camp-menu #camp-find .find-all{padding:2px 11px}
@@ -105,9 +105,9 @@
 .stays,.lock{position:absolute;top:-6px;display:flex;align-items:center;gap:2px;padding:1px 6px;border-radius:9px;font:700 .8rem/1.4 system-ui}
 .stays{right:calc(100% - 20px);color:#fff3d8;background:#1c120ae8;border:1px solid #b98a4d}
 .stays.soon{color:#2a1a10;background:#ffb04d;border-color:#6d3a0c}
-.stays .art{width:13px;height:13px;fill:currentColor;filter:none}
+.stays .art{width:18px;height:18px;fill:currentColor;filter:none}
 .lock{left:calc(100% - 20px);color:#fff;background:#8f2f2b;border:1px solid #ffd2a8}
-.lock .art{width:16px;height:16px}.lock .pips{font-size:.55em;letter-spacing:0}
+.lock .art{width:22px;height:22px}.lock .pips{font-size:.55em;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:8px;color:#fff3d8;background:#1c120ae8;border:1px solid #b98a4d;font:700 .9rem system-ui}
 .chip .art{width:1.2em;height:1.2em;color:#f0cd96}
@@ -152,7 +152,7 @@
 #camp-info h3{display:flex;align-items:center;gap:9px;margin:0 26px 6px 0;font:700 1.25rem/1.15 Georgia,serif;color:#4a2411;text-align:left}
 #camp-info h3 .art{width:28px;height:28px;flex:none;color:#8a4b28}
 #camp-info h3 :is(.painted,.foe-face){width:48px;height:48px;flex:none}
-#camp-info h3 small{display:flex;align-items:center;gap:5px;margin-top:4px;font:600 .82rem system-ui;color:#6d4727}#camp-info h3 small .art{width:14px;height:14px}
+#camp-info h3 small{display:flex;align-items:center;gap:5px;margin-top:4px;font:600 .82rem system-ui;color:#6d4727}#camp-info h3 small .art{width:20px;height:20px}
 #camp-info .rarity{padding:0 8px;margin-right:5px;border-radius:7px;font-weight:700;color:#5b4427;background:#dcc08a}
 #camp-info .rarity:not([data-rarity="0"]){color:#fff;background:var(--deep)}
 #camp-info p{margin:4px 0;color:inherit}
@@ -161,7 +161,7 @@
 .facts .painted{width:20px;height:20px}.facts .goods{width:22px;height:22px}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px}
 .facts span,.pay{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
-.facts .art,.now .art{width:18px;height:18px;color:#8a4b28}
+.facts .art,.now .art{width:24px;height:24px;color:#8a4b28}
 .facts:empty{display:none}
 #camp-info .price{color:#3a2415}#camp-info .price .art{color:#8a4b28}#camp-info .price.short,#camp-info .need{color:#b3261e}#camp-info .need .art{color:#b3261e}
 .pay{font-weight:700}
@@ -177,14 +177,14 @@
 #camp-menu #camp-info .move{width:100%;margin-top:12px;padding:8px;border-radius:10px;font:600 .9rem system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d}
 .learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
 #camp-menu .learn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;font:600 .84rem system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d;text-align:left}
-.learn span{flex:1}.learn .art{width:19px;height:19px;color:#8a4b28}#camp-menu .learn:disabled{opacity:.5}
+.learn span{flex:1}.learn .art{width:27px;height:27px;color:#8a4b28}#camp-menu .learn:disabled{opacity:.5}
 .forget select{font:inherit;padding:2px 4px}
 .sale{display:grid;gap:5px;margin-top:12px}
 #camp-menu .sale button{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;color:#3a2415;background:#fff6df;border:1px solid #b98a4d;font:600 .88rem system-ui}
 .sale span{margin-left:auto;display:flex;gap:4px;align-items:center}.sale .art{width:18px;height:18px;color:#8a4b28}#camp-menu .sale button:disabled{opacity:.5}
 .team-table{width:100%;margin:6px 0;border-collapse:collapse;font:600 .86rem system-ui}
 .team-table :is(th,td){padding:3px 6px;border-top:1px solid #c9a86c;text-align:left;white-space:nowrap}
-.team-table .art{width:14px;height:14px;vertical-align:-2px;color:#8a4b28}
+.team-table .art{width:22px;height:22px;vertical-align:-6px;color:#8a4b28}
 .team-table .chip{padding:0 6px;font-size:.84rem}
 .team-table .now{background:#fff6dfcc}
 #camp-menu #camp-info .move{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -192,7 +192,7 @@
 .hands{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #camp-menu .hand-pick{display:grid;justify-items:center;gap:1px;width:64px;padding:5px 2px 3px;border-radius:10px;font:600 .74rem/1.25 system-ui;color:#3a2415;background:#fff6df;border:1px solid #b98a4d}
 .hand-pick>span:nth-child(2){max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.hand-pick small{display:flex;align-items:center;gap:1px;color:#7a5632;font-size:.7rem}.hand-pick small .art{width:11px;height:11px}
+.hand-pick small{display:flex;align-items:center;gap:1px;color:#7a5632;font-size:.7rem}.hand-pick small .art{width:16px;height:16px}
 .hand-pick .worker-face{width:40px;height:40px}
 #camp-menu .hand-pick.more{align-content:center;font-size:.95rem}
 #camp-menu .hand-pick.chosen{background:#cfe9b4;border-color:#3f6d31;box-shadow:0 0 0 2px #3f6d31}
@@ -217,9 +217,9 @@
 .worker-text small{font:500 .76rem system-ui;color:#d8cbb0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skills{display:flex;gap:4px}
 .skill{display:grid;justify-items:center;padding:3px 5px 1px;border-radius:8px;background:#0006;border:1px solid #7d6a4d;color:#d9ccb2;line-height:1}
-.skill .art{width:19px;height:19px}.skill .pips{font-size:.42rem;letter-spacing:0;margin-top:2px}
+.skill .art{width:23px;height:23px}.skill .pips{font-size:.42rem;letter-spacing:0;margin-top:2px}
 .skill[data-rank="2"]{border-color:#e0b469;color:#ffe2a5}.skill[data-rank="3"]{border-color:#ffd24d;color:#2a1a10;background:#ffd24d}
-.skills i{display:grid;justify-items:center;font-style:normal;color:#b9c0dc;line-height:1}.skills i .art{width:17px;height:17px;fill:currentColor}
+.skills i{display:grid;justify-items:center;font-style:normal;color:#b9c0dc;line-height:1}.skills i .art{width:21px;height:21px;fill:currentColor}
 .skills i[data-rank="2"]{color:#ffd98c}.skills i[data-rank="3"]{color:#ffb52e}
 .energy{display:flex;gap:2px;min-width:0}dd>.energy{flex:1;max-width:120px}
 .energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
@@ -268,7 +268,7 @@
 .skill-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
 .skill-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0005;border:1px solid #4c5680}
 .skill-list li>span{flex:1}.skill-list strong,.skill-list small{display:block}.skill-list small{color:#b9c0dc}
-.skill-list .art{width:26px;height:26px;fill:#ffe2a5}.skill-list .empty{border-style:dashed;color:#9aa4cc}.skill-list .seat{width:26px;border-color:#59639a;background:none}
+.skill-list .art{width:34px;height:34px;fill:#ffe2a5}.skill-list .empty{border-style:dashed;color:#9aa4cc}.skill-list .seat{width:26px;border-color:#59639a;background:none}
 #map-camp b{margin-left:8px;padding:1px 9px;border-radius:9px;font:700 12px system-ui;color:#1d1530;background:#ffd98c}
 #map-camp,#map-deck,#map-binder{width:100%}
 

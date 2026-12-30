@@ -1,18 +1,11 @@
 /* The symbols on cards. A round coin is something the hero or the enemy has, a gem is
-   a gem on the board. The drawings are in src/card-symbols.js. */
-.sym{
-  --size:1.42em;position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:var(--size);height:var(--size);margin:0 .06em;
-  vertical-align:middle;font-style:normal;line-height:1;border-radius:50%;color:#fff;
-  background:radial-gradient(circle at 35% 26%,color-mix(in srgb,var(--coin) 62%,#fff),var(--coin) 52%,color-mix(in srgb,var(--coin) 62%,#000));
-  box-shadow:0 0 0 .07em #1b1012,0 .08em .16em #000a,inset 0 0 0 .06em #ffffff70;
+   a gem on the board. The coins are painted (sheet `signs`). */
+i.sym{
+  --size:1.55em;position:relative;display:inline-block;box-sizing:border-box;width:var(--size);height:var(--size);margin:-.12em .04em;
+  vertical-align:middle;font-style:normal;line-height:1;border-radius:50%;box-shadow:0 .06em .14em #000a;
 }
-.sym>svg{width:66%;height:66%;fill:currentColor;filter:drop-shadow(0 .05em 0 #0009)}
-.sym[data-sym=damage]{--coin:#d0342c}.sym[data-sym=health]{--coin:#23924f}.sym[data-sym=shield]{--coin:#6f83a8}
-.sym[data-sym=mana]{--coin:#2f6fdc}.sym[data-sym=gold]{--coin:#c98a12}.sym[data-sym=xp]{--coin:#8646cf}
-.sym[data-sym=card]{--coin:#3a3363}.sym[data-sym=combo]{--coin:#e0701a}.sym[data-sym=turn]{--coin:#8a6a45}
-.sym[data-sym=move]{--coin:#12867f}.sym[data-sym=foe]{--coin:#4d0f1c;color:#ffb3a6}.sym[data-sym=poison]{--coin:#5c7a14}
 /* A small copy of the gem on the board. */
-.sym.gem-sign{--gs:1.55em;--size:1.55em;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;background:none;box-shadow:none;
+.sym.gem-sign{margin:0 .06em;--gs:1.55em;--size:1.55em;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;background:none;box-shadow:none;
   cursor:inherit;overflow:visible;animation:none;transform:none!important;font-size:1em;text-shadow:none;filter:drop-shadow(0 .06em .06em #0009)}
 .sym.gem-sign.gem{font-size:1em;line-height:1}
 .gem-sign.any{width:1.2em;height:1.2em;margin:0 .2em;rotate:45deg;border-radius:.2em;

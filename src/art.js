@@ -112,8 +112,14 @@ const ART={
   career:'histogram',trophy:'trophy',star:'laurels-trophy',settings:'cog',talents:'skills',relics:'gem-necklace',deck:'card-pickup',log:'scroll-unfurled',lock:'padlock'
 };
 
+// These sheets also stand in for the drawings, and a few drawings take a picture with another name.
+const SIGN_SHEETS=['signs','ui','cards-5'];
+const OTHER_FACE={health:'sign_health',shield:'sign_shield',mana:'sign_mana',gold:'sign_gold',xp:'sign_xp',chest:'open_chest',shards:'shards'};
 // A drawing as inline SVG, or the emoji when there is none.
 function art(id,fallback=''){
+  const face=OTHER_FACE[id]||id,sheet=(OTHER_FACE[id]?Object.keys(ICON_SHEETS):SIGN_SHEETS).find(name=>ICON_SHEETS[name].includes(face));
+  // Its own tag, because many styles speak to every <i> or <span> in their part.
+  if(sheet)return paintedIcon(sheet,face,'painted art').replace('<i','<art-icon').replace('</i>','</art-icon>');
   const shape=ICON_SHAPES[ART[id]];
   return shape?`<svg class="art" viewBox="0 0 512 512" aria-hidden="true"><path d="${shape}"/></svg>`:fallback;
 }
@@ -122,8 +128,8 @@ const itemArt=item=>painted(item.art||item.id,item.icon);
 
 // ── ICON_SHEETS ICONS ────────────────────────────────────
 // Sheets of 6 by 4, in the order of tools/ui_sheets.py. Their ground is see-through
-// and only looks right on something dark. The last four come from
-// tools/village_new_sheets.py and look right anywhere.
+// and only looks right on something dark. The others come from
+// tools/village_new_sheets.py and tools/symbol_sheets.py and look right anywhere.
 const ICON_SHEETS={
   effects:['frenzy','triple','reach','poison','drained','stuck','waiting','weak','strong','armored','cracked','charging',
     'countdown','healing','faded','angry','sack','watching','burning','frozen','rising','swarm','bomb_walk','powder_rain'],
@@ -138,13 +144,30 @@ const ICON_SHEETS={
   'hero-1':['wl_ready','wl_thirst','wl_scars','wl_finish','wl_grit','bs_wall','bs_quarry','bs_roots','bs_titan','bs_spikes','st_dawn','st_free',
     'st_sight','st_fire','st_warp','titan_slam','great_heart','shield_crush','blood_feast','mind_burst','harvest_feast','field_surgery','sparring','trade_route'],
   'hero-2':['th_purse','th_rebate','th_interest','th_blade','th_guard','hc_ace','hc_hand','hc_warm','hc_fury','hc_net','ch_prayer','ch_fire',
-    'ch_armor','ch_avenge','ch_angel','wild_harvest','holy_burst','call_to_arms','rune_blade','gem_cutter','second_draft','collectors_pride','masterwork','war_council']
+    'ch_armor','ch_avenge','ch_angel','wild_harvest','holy_burst','call_to_arms','rune_blade','gem_cutter','second_draft','collectors_pride','masterwork','war_council'],
+  signs:['sign_damage','sign_health','sign_shield','sign_mana','sign_gold','sign_xp','sign_card','sign_combo','sign_turn','sign_move','sign_foe','sign_poison',
+    'warlord','sentinel','arcanist','merchant','wildcard','templar','basic','elite','rest','shop','mystery','boss'],
+  ui:['detonate','gravity','lock','time','energy','hurt','worker','deck','trophy','leave','sk_wood','sk_farming',
+    'sk_fishing','sk_hunting','sk_mining','sk_building','sk_smithing','sk_leather','sk_jewels','sk_scribing','sk_healing','sk_charm','sk_scouting','sk_fighting'],
+  'cards-hero':['heavy_strike','war_cry','savage_swing','battle_trance','shield_bash','raise_shield','living_stone','second_wind','arcane_bolt','mana_weave','frost_ward','time_slip',
+    'buyout','bribe','corner_market','greedy_business','wild_touch','shuffle_up','lucky_shot','double_down','smite','holy_water','devote','radiance'],
+  'cards-1':['fireball','daggers','mend','iron_wall','focus','red_dye','green_dye','blue_dye','royal_dye','pickaxe','purify','coin_toss',
+    'battle_guard','quick_draw','small_bomb','bomb_kit','first_snow','wild_seed','finisher','lightning','haste','ambush','echo_screech','guardian_wall'],
+  'cards-2':['lizard_brew','deep_gulp','rampage','witch_brew','colossus_fist','crimson_feast','petrify','venom','hex','red_rally','green_gift','blue_insight',
+    'golden_deal','violet_vision','white_flurry','chain_reaction','big_haul','light_fuse','turntable','stir','dust_devil','magnet_pull','lodestone','avalanche'],
+  'cards-3':['follow_up','fresh_sap','undertow','golden_touch','violet_flame','snap_freeze','drawn_bow','deep_breath','siege_shot','crescendo','hungry_blade','young_oak',
+    'tide_pearl','sleeping_book','blood_ink','soul_bread','sleepless','golden_cannon','shield_throw','fester','old_tricks','care_package','dragon_breath','golden_scales'],
+  'cards-4':['crashing_tide','coral_armor','stone_throne','kings_wrath','wyrm_fang','bramble_cage','open_chest','bull_rush','hound_bite','magma_plate','phoenix_plume','genie_favor',
+    'forge_hammer','ink_cloud','eel_shock','shell_breaker','siren_song','blood_scent','heart_of_oak','wild_shape','falling_star','spring_bloom','fae_dust','bear_swipe'],
+  'cards-5':['blubber','wolf_pack','frost_breath','mammoth_stomp','snowball','yeti_roar','crushing_jaws','thunder_step','night_swarm','coffin_rest','storm_heart','moon_howl',
+    'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){
-  for(const [sheet,ids] of Object.entries(ICON_SHEETS)){
-    const at=ids.indexOf(id);
-    if(at>=0)return `<i class="painted" data-sheet="${sheet}" style="--x:${at%6};--y:${Math.floor(at/6)}" aria-hidden="true"></i>`;
-  }
-  return art(id,fallback);
+  const sheet=Object.keys(ICON_SHEETS).find(name=>ICON_SHEETS[name].includes(id));
+  return sheet?paintedIcon(sheet,id,'painted'):art(id,fallback);
+}
+function paintedIcon(sheet,id,kind,more=''){
+  const at=ICON_SHEETS[sheet].indexOf(id);
+  return `<i class="${kind}" data-sheet="${sheet}" style="--x:${at%6};--y:${Math.floor(at/6)}" ${more} aria-hidden="true"></i>`;
 }

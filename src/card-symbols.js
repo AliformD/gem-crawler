@@ -18,24 +18,24 @@
 //   needs:{combo:3}            a combo of 3
 // These fields are only for showing. `can` in the card holds the rule itself.
 const SYMBOLS={
-  damage:{name:'Damage',about:'Hurts the enemy',path:'M21 3l-.8 5-9.6 9.6-4.2-4.2L16 3.800ZM4.900 12.600l6.500 6.500-1.900 1.900-1.900-1.900-3.100 3.100-2.600-2.600 3.100-3.100-1.900-1.900Z'},
-  health:{name:'Health',about:'Your health',path:'M12 21C5 15.700 2.500 12.600 2.500 8.800A5 5 0 0 1 12 6.700a5 5 0 0 1 9.500 2.100C21.500 12.600 19 15.700 12 21Z'},
-  shield:{name:'Shield',about:'Takes hits before your health does',path:'M12 2l8.500 3v6.200c0 5.200-3.500 9-8.500 10.800-5-1.800-8.500-5.600-8.500-10.800V5Z'},
-  mana:{name:'Mana',about:'Pays for cards. The number top left is the price',path:'M12 2C7.500 8 5 11.500 5 15.200a7 7 0 0 0 14 0C19 11.500 16.500 8 12 2Z'},
-  gold:{name:'Gold',about:'Buys things in shops. Some cards cost gold',path:'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19Zm0 3.200a6.300 6.300 0 1 1 0 12.600 6.300 6.300 0 0 1 0-12.600Zm0 2.300-3 4 3 4 3-4Z'},
-  xp:{name:'XP',about:'Raises your level',path:'M11 6.300C8.600 4.500 5.500 4 2 4.500V19c3.500-.5 6.600 0 9 1.800Zm2 0c2.400-1.800 5.500-2.300 9-1.800V19c-3.500-.5-6.600 0-9 1.800Z'},
-  card:{name:'Card',about:'Draw that many cards',path:'M6.500 2h11A2.500 2.500 0 0 1 20 4.500v15a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500v-15A2.500 2.500 0 0 1 6.500 2ZM12 6l-5 5.500h3.200V18h3.600v-6.500H17Z'},
-  combo:{name:'Combo',about:'Added to your combo, which makes gems and cards stronger',path:'M12 2.500l9 7.500v4.600l-9-7.400-9 7.400V10Zm0 8.200 9 7.500v3.300h-2l-7-5.600-7 5.600H3v-3.300Z'},
-  turn:{name:'Turn',about:'One turn is 3 moves',path:'M5 2h14v3c0 3.200-2.200 5-4.500 7 2.300 2 4.500 3.800 4.500 7v3H5v-3c0-3.200 2.200-5 4.500-7C7.200 10 5 8.200 5 5Z'},
-  move:{name:'Move',about:'Swapping two gems uses one move',path:'M2 12l6-6v4h8V6l6 6-6 6v-4H8v4Z'},
-  foe:{name:'Enemy attack',about:'−40% means it hits 40% weaker. +1 turn means it attacks 1 turn later',path:'M3 3c4 2 6 8 5.500 18C5 16 3 10 3 3Zm7 0c4 2 6 8 5.500 18C12 16 10 10 10 3Zm7 0c4 2 5.500 7 5 15-3-4-5-9-5-15Z'},
-  poison:{name:'Poison',about:'Damage every turn',path:'M12 2C6.500 2 3 5.600 3 10.300c0 3.200 1.600 5.400 4 6.700v5h10v-5c2.400-1.300 4-3.500 4-6.700C21 5.600 17.500 2 12 2ZM8.500 8.500a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400Zm7 0a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400Z'}
+  damage:{name:'Damage',about:'Hurts the enemy'},
+  health:{name:'Health',about:'Your health'},
+  shield:{name:'Shield',about:'Takes hits before your health does'},
+  mana:{name:'Mana',about:'Pays for cards. The number top left is the price'},
+  gold:{name:'Gold',about:'Buys things in shops. Some cards cost gold'},
+  xp:{name:'XP',about:'Raises your level'},
+  card:{name:'Card',about:'Draw that many cards'},
+  combo:{name:'Combo',about:'Added to your combo, which makes gems and cards stronger'},
+  turn:{name:'Turn',about:'One turn is 3 moves'},
+  move:{name:'Move',about:'Swapping two gems uses one move'},
+  foe:{name:'Enemy attack',about:'−40% means it hits 40% weaker. +1 turn means it attacks 1 turn later'},
+  poison:{name:'Poison',about:'Damage every turn'}
 };
 const GEM_WORDS={red:'R',green:'G',blue:'B',yellow:'Y',purple:'P',white:'N',wild:'W'};
 const NEXT_MARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h9V3l10 9-10 9v-6H3Z"/></svg>';
 
 function coin(id,title=SYMBOLS[id].name){
-  return `<i class="sym" data-sym="${id}" title="${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYMBOLS[id].path}"/></svg></i>`;
+  return paintedIcon('signs','sign_'+id,'sym painted',`data-sym="${id}" title="${title}"`);
 }
 // `next` marks "the next match of this color".
 function gemSign(letter,next=false){

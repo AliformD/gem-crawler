@@ -24,6 +24,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Every card now has its own painted picture. The simple line drawings are gone.
+- New painted coins on cards, new painted signs for the heroes and new painted signs on the map.
+- Worker skills, time, energy and other small signs in the village are painted and a bit bigger.
 - Every level gives 15 health.
 - Damage keeps its full growth up to a combo of 10, not 9.
 - Your hero's own cards now cost 2, 5 and 10 Arcane Ink to upgrade.

@@ -11,6 +11,14 @@
 .painted[data-sheet=places]{--sheet:url(village/icons-places.webp)}
 .painted[data-sheet=hero-1]{--sheet:url(village/icons-hero-1.webp)}
 .painted[data-sheet=hero-2]{--sheet:url(village/icons-hero-2.webp)}
+.painted[data-sheet=signs]{--sheet:url(village/icons-signs.webp)}
+.painted[data-sheet=ui]{--sheet:url(village/icons-ui.webp)}
+.painted[data-sheet=cards-hero]{--sheet:url(village/icons-cards-hero.webp)}
+.painted[data-sheet=cards-1]{--sheet:url(village/icons-cards-1.webp)}
+.painted[data-sheet=cards-2]{--sheet:url(village/icons-cards-2.webp)}
+.painted[data-sheet=cards-3]{--sheet:url(village/icons-cards-3.webp)}
+.painted[data-sheet=cards-4]{--sheet:url(village/icons-cards-4.webp)}
+.painted[data-sheet=cards-5]{--sheet:url(village/icons-cards-5.webp)}
 :is(.card-art,.ri,.sk-icon,.build-card>span,.kit-tile,.stop-badge,.stop-art) .painted{display:block;margin:auto;width:1.4em;height:1.4em;filter:drop-shadow(0 2px 2px #000b)}
 
 /* ── Frames ── The corners keep their shape and the sides repeat. */
