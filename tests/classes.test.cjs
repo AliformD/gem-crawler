@@ -78,6 +78,8 @@ test('save slots and dev mode never touch each other',()=>{
   run("gcMeta.shards=999;profile.openAll=true;saveMeta()");
   assert.equal(run("isHeroUnlocked('templar')&&newestWorld()===8"),true);
   const reload=game(storage);
+  assert.equal(reload('devMode'),false,'every launch starts outside dev mode');
+  reload('openProfile(1,true)');
   assert.equal(reload('devMode&&activeSlot===1&&gcMeta.shards'),999);
   reload('openProfile(1,false)');
   assert.equal(reload('gcMeta.shards'),20);

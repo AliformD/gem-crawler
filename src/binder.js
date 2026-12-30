@@ -90,6 +90,17 @@ function closeLook(id){
       <div class="look-actions">${canGo?'<button type="button" class="main" data-look="workshop">Open the Card Workshop</button>':''}${back}</div></div>`;
 }
 
+// What to do before there is a card of one's own.
+function firstCardNote(){
+  const built=buildingLevel('workshop')>0,site=!built&&buildSite('workshop'),work=camp().sites.workshop;
+  const step=(done,text)=>`<li class="${done?'done':''}">${text}</li>`;
+  return `<section class="binder-note"><i class="note-art paint-workshop-1"></i><h3>Make your own cards</h3>
+    <p>They are yours for good, and you can bring them on your runs.</p>
+    <ol>${step(built,site?`The Card Workshop will be ready in ${daysText(site.left||postPlan(site,site.crew.map(workerById)).rows)}`:'Build the Card Workshop in your village')}
+      ${step(built&&work,'Pick a blueprint there')}${step(built&&work,'Send a worker to make the card')}</ol>
+    ${daily?'':`<button type="button" data-look="${built?'workshop':'village'}">${built?'Open the Card Workshop':'Go to the village'}</button>`}</section>`;
+}
+
 // ── THE BOOK ─────────────────────────────────────────
 function renderBinder(turn=0){
   const box=menuElement('binder-menu'),shown=pagesShown(),pages=pageCount();
@@ -102,7 +113,7 @@ function renderBinder(turn=0){
     return `<button type="button" role="tab" data-part="${id}" aria-selected="${id===binderTab}">${art(icon)}<span>${name}<small>${id==='mine'?list.length:`${list.filter(card=>isMet(card.id)).length} / ${list.length}`}</small></span></button>`;}).join('');
   const cards=binderCards(binderTab),place=menuElement('binder-pages');
   place.innerHTML=Array.from({length:shown},(_,i)=>pageHtml(cards,binderPage+i)).join('<i class="binder-rings" aria-hidden="true"></i>')
-    +(cards.length?'':'<p class="binder-note">Make a card in the Card Workshop and it gets a place here.</p>');
+    +(cards.length?'':firstCardNote());
   place.className=turn>0?'turn-next':turn<0?'turn-back':'';
   const last=Math.min(pages,binderPage+shown);
   menuElement('binder-page').textContent=`${binderPage+1===last?`Page ${last}`:`Pages ${binderPage+1} and ${last}`} of ${pages}`;
@@ -143,6 +154,12 @@ function pressBinder(event){
     menuElement('binder-menu').close();
     if(!menuElement('camp-menu').open)showCamp();
     showWorkshop(id);
+    return;
+  }
+  else if(look==='village'){
+    menuElement('binder-menu').close();
+    if(!campBox.open)showCamp();
+    openPage('village');
     return;
   }else return;
   playSound('click');

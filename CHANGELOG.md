@@ -2,6 +2,41 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.30] - 2026-12-30
+
+### Added
+
+- The village and the wilds have an All areas button that shows everything you own at once.
+- Hold a worker over the name of another area to go there.
+- The My cards page of the Card Binder now shows how to make your first own card.
+
+### Changed
+
+- One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
+- Everything in the village is bigger on large screens.
+- Village time is now counted in days. Every stop on the map is one day.
+- The hero page keeps your passive ability, cards and board powers in groups of their own.
+- The tutorial plays the calm village music from start to end.
+- Dev mode is always off when you start the game.
+- Enemies and bosses in Worlds 1 to 5 have 30% less health.
+- Worlds 1 to 3 pay fewer shards, but old worlds no longer pay less and less as you move on.
+- The village finds just as many shards in every world.
+- Maximum shield is now 70 for the Warlord, 85 for the Arcanist and 75 for the Templar.
+- Blue gems give the Templar and the Arcanist 4 mana each.
+- Ember Newt hits less hard and lights one gem a turn. Clear it within 2 turns, or it becomes a bomb.
+- Cinder Monkey sets rocks on fire. Clear gems beside a burning rock to break it.
+- Cinder Finch rests for a turn, then attacks twice. It no longer lights gems.
+- Wildfire Ants no longer bite. Their spreading fire does all the damage.
+- Hell Hound lights one gem a turn, and each fire makes it a little less strong than before.
+- Flame Genie turns gems red, and every red gem you clear burns some of your mana.
+- Cinder Imp stops at 4 burning gems, and no enemy but the ants lights more than 8.
+
+### Fixed
+
+- The music now starts right with your first click or key press. An installed game can start it by itself.
+- The scaffold now stands around a building that is being improved, not on top of its roof.
+- The name of the Achievements tab in the Card Binder fits on its tab.
+
 ## [2026.12.29] - 2026-12-29
 
 ### Added

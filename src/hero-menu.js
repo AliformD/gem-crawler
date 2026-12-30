@@ -42,22 +42,24 @@ function heroNumbers(key){
   return [
     ['health','Health',health(key),most(health)],
     ['mana','Mana',mp,most(hero=>CLASSES[hero].mp)],
-    ['shield','Most shield',shield(key),most(shield)],
+    ['shield','Maximum shield',shield(key),most(shield)],
     ['mana','Mana per blue gem',blueMana(key)+(upg.mana||0),most(hero=>blueMana(hero)+(heroSaved(hero).upg.mana||0))]
   ].map(([sign,name,value,top])=>`<li>${painted(sign)}<span>${name}</span><b>${value}</b><span class="guide-bar"><u style="width:${value/top*100}%"></u></span></li>`).join('')
     +`<li class="guide-gem"><span class="gem" data-t="${color}">${GEM_ICONS[color]}</span><span>Best gem</span><b>${guideColors[color]}</b></li>`;
 }
 
 function guideSkills(key){
-  const row=(face,name,note,text)=>`<li><span class="kit-tile" aria-hidden="true">${face}</span><div><strong>${name}</strong><em>${note}</em><p>${text}</p></div></li>`;
+  const row=(face,name,note,text)=>`<li><span class="kit-tile" aria-hidden="true">${face}</span><div><strong>${name}</strong>${note?`<em>${note}</em>`:''}<p>${text}</p></div></li>`;
   const guide=HERO_GUIDE[key],start=BP_DATA[CLASSES[key].startPower],later=BP_DATA[HERO_GEMS[key].power];
   const cards=Object.values(CARDS).filter(card=>card.hero===key).map(({id})=>{
     const card=newCard(id);
-    return row(itemArt(CARDS[id]),CARDS[id].name,`Card · ${basePrice(card)} mana`,plainly(()=>cardWords(card)));
+    return row(itemArt(CARDS[id]),CARDS[id].name,`${basePrice(card)} mana`,plainly(()=>cardWords(card)));
   });
-  return [row(painted(guide.habitArt),guide.habit,'Always on',guide.does()),
-    row(itemArt(start),start.name,'Board power',`${start.desc}.`),...cards,
-    row(itemArt(later),later.name,`From level ${POWER_LEVEL}`,`${later.desc}.`)].join('');
+  const group=(kind,title,rows)=>`<section class="guide-${kind}"><h3>${title}</h3><ul class="guide-skills">${rows.join('')}</ul></section>`;
+  return group('passive','Passive ability',[row(painted(guide.habitArt),guide.habit,'',guide.does())])
+    +group('cards','Cards',cards)
+    +group('powers','Board powers',[row(itemArt(start),start.name,'',`${start.desc}.`),
+      row(itemArt(later),later.name,`From level ${POWER_LEVEL}`,`${later.desc}.`)]);
 }
 // The price on the title screen, where no run changes it.
 const basePrice=({id,rank})=>[CARDS[id].cost].flat()[rank-1]??CARDS[id].cost;
@@ -71,7 +73,7 @@ function heroGuideHtml(key){
       <ul class="guide-stats">${heroNumbers(key)}</ul>
     </div>
     <div class="guide-words"><p>${story}</p><h3>How to play</h3><p>${tips}</p></div>
-    <div class="guide-kit"><h3>Abilities</h3><ul class="guide-skills">${guideSkills(key)}</ul></div>`;
+    <div class="guide-kit">${guideSkills(key)}</div>`;
 }
 
 // ── BESIDE THE HEROES ────────────────────────────────

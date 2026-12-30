@@ -50,7 +50,7 @@ const LAST_WORLD=8;   // harder versions of old worlds come later
 const SLOT_KEYS=['gc_classes_v1','gc_slot_2','gc_slot_3'];
 const SLOT_CHOICE_KEY='gc_active_slot';
 const DEV_KEY='gc_dev_profile';   // dev mode never touches a real save
-const DEV_CHOICE_KEY='gc_dev_mode';
+const DEV_CHOICE_KEY='gc_dev_mode';   // kept until the game is closed, so every launch starts as a normal game
 const UNLOCK_ROW=10;
 const UNLOCK_COMBO=20;
 const HERO_UNLOCKS={
@@ -150,7 +150,8 @@ function remember(key,value){
 }
 try{
   activeSlot=Math.max(0,SLOT_KEYS.indexOf(localStorage.getItem(SLOT_CHOICE_KEY)));
-  devMode=localStorage.getItem(DEV_CHOICE_KEY)==='on';
+  localStorage.removeItem(DEV_CHOICE_KEY);   // older versions kept it for good
+  devMode=sessionStorage.getItem(DEV_CHOICE_KEY)==='on';
 }catch{/* readProfile reports the problem. */}
 
 let profile=readProfile();
@@ -166,7 +167,8 @@ function openProfile(slot=activeSlot,dev=devMode){
   classKey='warlord';
   gcMeta=loadMeta();
   remember(SLOT_CHOICE_KEY,SLOT_KEYS[slot]);
-  remember(DEV_CHOICE_KEY,dev?'on':'off');
+  try{sessionStorage.setItem(DEV_CHOICE_KEY,dev?'on':'off');}
+  catch{/* Dev mode still works until the page is loaded again. */}
 }
 
 function saveMeta(){

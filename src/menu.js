@@ -25,7 +25,7 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,allAreas:false};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
 const SWITCHES=['motion','shake','hints'];
 function applyPreferences(){
