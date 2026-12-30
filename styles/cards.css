@@ -138,3 +138,4 @@
 .offer-tag .keep-tag{display:block;width:fit-content;margin:0 auto 5px;padding:2px 11px;border-radius:10px;font:700 .78rem system-ui;color:#dbe2f8;background:#3a4263;text-shadow:none}
 .offer-tag .ink-short{display:block;color:#ffb37a;font:700 .78rem system-ui}
 .offer-tag .keep-tag.mine{color:#2b1a05;background:linear-gradient(#ffe49a,#dba443)}
+.offer-tag .amount b{padding:0;border-radius:0;color:inherit;background:none!important}

@@ -131,7 +131,9 @@ const LESSONS=[
       {say:'You have ink, so upgrade a card.',press:()=>[...document.querySelectorAll('#ov-grid .reward-card')].find(card=>card.querySelector('.rn')?.textContent==='Upgrade a card')},
       {say:()=>hasBinder()?'Upgrades to your hero\'s own cards, and to cards you brought from your village, last <b>forever</b>. Cards you find on a run lose theirs when the run ends.'
         :'Upgrades to your hero\'s own cards last <b>forever</b>. Cards you find on a run lose theirs when the run ends.',show:'#ov-grid .game-card'},
-      {say:'So upgrade your own cards first. Pick <b>Heavy Strikes</b>.',press:cardNamed('Heavy Strikes'),done:()=>classCards.some(card=>card.rank>1)},
+      {say:'So upgrade your own cards first. Pick <b>Heavy Strikes</b>.',press:cardNamed('Heavy Strikes'),
+        done:()=>classCards.some(card=>card.rank>1)||!!document.querySelector('#up-confirm:enabled')},
+      {say:'Look at what gets better, then upgrade it.',press:'#up-confirm',when:()=>smallScreen(),done:()=>classCards.some(card=>card.rank>1)},
       {say:'Heavy Strikes hit harder now, in every run.',press:'#ov-btn'},
       {say:'You can look at your cards at any time on the map. Open them.',press:'#map-deck'},
       {say:'This is your deck. The stars show how far a card is upgraded.',show:'#ov-grid .card-rank'},

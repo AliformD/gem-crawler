@@ -56,6 +56,7 @@ const shots=process.argv[2];
     await page.evaluate(()=>{const node=mapData.nodes[0];node.type='rest';node.rewardClaimed=false;bag=Array(5).fill('ink');showStopScreen();});
     await page.locator('#ov-grid .reward-card',{hasText:'Upgrade a card'}).click();
     await page.locator('#ov-grid .reward-card').last().click();
+    if(phone)await page.click('#up-confirm');
     await shown('upgrade',1);
     assert.equal(await page.evaluate('deck.at(-1).rank'),2);
     await page.click('#ov-btn');

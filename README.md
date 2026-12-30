@@ -106,6 +106,7 @@ python tests/browser_gems.py
 node tests/browser_workshop.cjs
 node tests/browser_phone.cjs
 node tests/browser_ink.cjs
+node tests/browser_upgrade_list.cjs
 node tests/browser_taunts.cjs
 python tests/browser_storage.py
 python tests/browser_upgrades.py
