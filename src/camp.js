@@ -456,10 +456,10 @@ function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRat
 }
 
 // ── TIME ─────────────────────────────────────────────
-// A strong hero runs through an old world two or three times as fast. So that this
-// doesn't speed up the village, every world back from the newest asks for one more
-// map row per step. Rows that are left over count in the next run.
-const rowsPerStep=()=>1+(campRunning()?worldsBack(gcMeta,world):0);
+// A strong hero runs through an old world several times as fast. To make up for a part
+// of that, any world before the newest asks for two map rows per step. A row that is
+// left over counts in the next run.
+const rowsPerStep=()=>campRunning()&&worldsBack(gcMeta,world)?2:1;
 // How many map rows it takes until this many steps are done.
 const mapRows=steps=>Math.max(1,steps*rowsPerStep()-(campRunning()?camp().passed||0:0));
 function passRow(){

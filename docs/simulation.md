@@ -351,6 +351,8 @@ Goods (food, wood, stone, ore, hides and colored gems) per minute with a full vi
 
 Before, World 1 was the fastest place for the village at every stage. Now the newest world is. The bots spend one minute per run on the map and the village; a faster player gains a little more from old worlds.
 
+Since December 30, 2026 every old world takes 2 rows a step, not one more for each world back. Angel chose this. A hero with World 6 open passes about 5 times as many rows a minute in World 1 as in World 6, so the village now grows about 2.5 times as fast there. Arcane Ink and the better cards take longer in return.
+
 ## Campfires in the middle of the map
 
 20,000 maps on each side. The row before the boss always has campfires and is not counted here.

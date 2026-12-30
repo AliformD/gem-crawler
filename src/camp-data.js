@@ -299,7 +299,7 @@ const ORDERS={
   paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
   leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
   seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
-  ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:2,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
+  ink:{at:'scriptorium',name:'Brew Arcane Ink',skill:'scribing',rows:3,energy:2,cost:()=>({B:6,P:6}),item:'ink'},
   train:{at:'yard',name:'Training',rows:6,energy:2,cost:()=>TRAIN_COST},
   forget:{at:'yard',name:'Forget a skill',screen:true,rows:2,energy:1,cost:()=>FORGET_COST}
 };

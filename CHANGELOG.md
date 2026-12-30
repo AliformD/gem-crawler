@@ -20,6 +20,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Dev mode is always off when you start the game.
 - Enemies and bosses in Worlds 1 to 5 have 30% less health.
 - Worlds 1 to 3 pay fewer shards, but old worlds no longer pay less and less as you move on.
+- In older worlds a village day now takes 2 stops, however far you are. Before, it could take up to 8.
+- Brewing Arcane Ink takes 3 days. Silver cards take 1 day longer to make, gold and violet ones 2 days longer.
 - The village finds just as many shards in every world.
 - Maximum shield is now 70 for the Warlord, 85 for the Arcanist and 75 for the Templar.
 - Blue gems give the Templar and the Arcanist 4 mana each.
