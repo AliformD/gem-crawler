@@ -46,12 +46,12 @@
   background:linear-gradient(#0006,#0002);box-shadow:inset 0 2px 7px #000b,inset 0 0 0 1px #8d80b133,0 1px #fff2;container-type:size;
 }
 .pocket::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(118deg,#fff0 24%,#ffffff24 32%,#ffffff0d 42%,#fff0 43%,#fff0 70%,#ffffff17 76%,#fff0 82%)}
-.pocket :is(.deck-card,.card-back){--edge:5px;width:min(100%,calc(100cqh*5/7));height:auto;aspect-ratio:5/7}
+.pocket :is(.deck-card,.card-back){--edge:7px;width:min(100%,calc(100cqh*5/7));height:auto;aspect-ratio:5/7}
 .pocket.bare{opacity:.55}
 .pocket .deck-card .card-art{font-size:clamp(1.7rem,34cqh,4.4rem)}
-.pocket .deck-card .card-name{min-height:24px;padding:2px;font-size:clamp(.62rem,7.6cqh,.95rem)}
-.pocket .deck-card .card-rank{padding:3px 0;font-size:clamp(.6rem,6.5cqh,.85rem)}
-.pocket .deck-card .card-cost{min-width:26px;height:26px;font-size:14px;top:-6px;left:-6px}
+.pocket .deck-card .card-name{min-height:25px;padding:2px 4px;border-image:none;background:var(--strip) 50%/142% 100% no-repeat;font-size:clamp(.62rem,7.6cqh,.95rem)}
+.pocket .deck-card .card-rank{--star:clamp(9px,6.5cqh,13px);padding:3px 0 9px}
+.pocket .deck-card .card-cost{width:31px;height:31px;font-size:14px;top:-6px;left:-6px}
 .pocket.seen .deck-card{filter:saturate(.35) brightness(.72)}
 .pocket.own[data-rank="4"] .deck-card{box-shadow:0 0 0 2px #ffe29e,0 0 18px #ffcf69b0}
 .has-plan{position:absolute;z-index:1;right:5px;bottom:5px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#dff0ff;background:#2355c4;box-shadow:0 0 0 1.5px #bfe2ff,0 2px 5px #000}
@@ -80,9 +80,9 @@
 #binder-card{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,44px);padding:10px 18px;overflow:auto}
 #binder-card[hidden]{display:none}
 .look-big{flex:none;width:min(320px,34%);filter:drop-shadow(0 18px 26px #000)}
-.look-big .deck-card{--edge:11px}
+.look-big .deck-card{--edge:15px}
 .look-big .deck-card .card-art{font-size:6.4rem}.look-big .deck-card .card-name{font-size:1.3rem;min-height:38px}
-.look-big .deck-card .card-text{min-height:104px;font-size:1.02rem}.look-big .deck-card .card-rank{font-size:1.15rem}.look-big .deck-card .card-kind{font-size:.88rem;padding:7px 0}
+.look-big .deck-card .card-text{min-height:104px;font-size:1.02rem}.look-big .deck-card .card-rank{--star:20px}.look-big .deck-card .card-kind{font-size:.88rem;padding:7px 0 23px}
 .look-big .card-back{width:100%;aspect-ratio:5/7;container-type:size;border-radius:16px}
 .look-side{
   flex:0 1 500px;min-width:0;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 20px;text-align:left;color:#3a2415;border-radius:10px;
@@ -92,7 +92,7 @@
 #binder-menu .look-side p{margin:9px 0 0;color:#4a3220;font:500 .98rem/1.4 system-ui}#binder-menu .look-side .look-from{margin:0;font-weight:700;color:#7a4a22}
 .look-ranks{display:grid;gap:6px;margin-top:11px}
 #binder-menu .look-rank{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:8px 11px;text-align:left;font:500 .95rem/1.32 system-ui;color:#3a2415;background:#fff8e499;border:1.5px solid #b98a4d}
-.look-rank .card-rank{font-size:.95rem;color:#a8650c}.look-rank .card-rank i{color:#3a241538}
+.look-rank .card-rank{--star:17px;margin:0}
 .look-rank small{grid-column:2;font:600 .84rem system-ui;color:#6b4a2c}.look-rank small .art{width:14px;height:14px;vertical-align:-2px}.look-rank small b{color:#2f6a26}
 #binder-menu .look-rank.now{border-color:#3f7a31;background:#e6f3cf}
 #binder-menu .look-rank[aria-pressed=true]{box-shadow:0 0 0 3px #d08a1f}
@@ -110,15 +110,15 @@
   .binder-book{grid-row:2}.binder-foot{grid-row:3;grid-column:1;padding:9px 0 5px}
   .binder-page{gap:6px;padding:8px}
   #binder-menu .pocket{padding:7px 3px 4px}
-  .pocket .deck-card{--edge:4px}.pocket .deck-card .card-cost{min-width:22px;height:22px;font-size:12px}
+  .pocket .deck-card{--edge:5px}.pocket .deck-card .card-cost{width:26px;height:26px;font-size:12px}
   .pocket .deck-card .card-name{font-size:.66rem}
   .pocket .card-back b{font-size:2.3rem;min-height:0}
   .pocket .card-back small{margin:0 7% 9%;font-size:.62rem;line-height:1.2}
   .has-plan{width:24px;height:24px}.has-plan .art{width:15px;height:15px}
   #binder-card{flex-direction:column;justify-content:flex-start;gap:12px;padding:8px 2px}
   .look-big{width:min(196px,56%)}
-  .look-big .deck-card{--edge:8px}.look-big .deck-card .card-art{font-size:3.4rem}.look-big .deck-card .card-name{font-size:1rem;min-height:28px}
-  .look-big .deck-card .card-text{min-height:78px;font-size:.84rem}.look-big .deck-card .card-rank{font-size:.85rem}
+  .look-big .deck-card{--edge:11px}.look-big .deck-card .card-art{font-size:3.4rem}.look-big .deck-card .card-name{font-size:1rem;min-height:28px}
+  .look-big .deck-card .card-text{min-height:78px;font-size:.84rem}.look-big .deck-card .card-rank{--star:14px}
   .look-side{flex:none;width:100%;max-height:none;padding:13px 14px}
   #binder-menu .look-side h3{font-size:1.25rem}#binder-menu .look-rank{font-size:.88rem;padding:7px 9px}
 }

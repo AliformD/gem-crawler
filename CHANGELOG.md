@@ -24,6 +24,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Every card now has a painted frame. Each hero has their own, and so do boss, rare and handmade cards.
+- Cards you find on a run have a bronze, silver or gold frame. The better the card, the nicer the metal.
+- New painted mana badge, price badges, stars and paper on every card.
 - Every card now has its own painted picture. The simple line drawings are gone.
 - New painted coins on cards, new painted signs for the heroes and new painted signs on the map.
 - Worker skills, time, energy and other small signs in the village are painted and a bit bigger.
