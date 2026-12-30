@@ -43,6 +43,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The music now starts right with your first click or key press. An installed game can start it by itself.
 - The scaffold now stands around a building that is being improved, not on top of its roof.
 - The name of the Achievements tab in the Card Binder fits on its tab.
+- Upgrading a card without enough Arcane Ink now says that the card keeps its rank, and how much ink is missing.
+- A red bar now warns you when the game can't save because it is also open in another window.
 
 ## [2026.12.29] - 2026-12-29
 

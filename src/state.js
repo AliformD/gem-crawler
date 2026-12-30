@@ -61,6 +61,7 @@ const HERO_UNLOCKS={
   wildcard:`Reach a combo of ${UNLOCK_COMBO}`
 };
 let storageAvailable=true;
+let savedElsewhere=false;       // another window or tab saved after this one, so this one stopped
 let devMode=false;
 let inTutorial=false;          // the tutorial has a save of its own that is never kept
 let activeSlot=0;
@@ -126,6 +127,7 @@ function peekProfile(key){
 
 function readProfile(){
   storageAvailable=true;
+  savedElsewhere=false;
   try{
     lastProfileSave=localStorage.getItem(profileKey());
     if(lastProfileSave!=null)return peekProfile(profileKey());
@@ -175,11 +177,15 @@ function saveMeta(){
   if(!storageAvailable||inTutorial)return;
   try{
     // Never overwrite progress saved by a different game tab.
-    if(localStorage.getItem(profileKey())!==lastProfileSave)throw Error('Save changed');
+    savedElsewhere=localStorage.getItem(profileKey())!==lastProfileSave;
+    if(savedElsewhere)throw Error('Save changed');
     const next=JSON.stringify(profile);
     localStorage.setItem(profileKey(),next);
     lastProfileSave=next;
-  }catch{storageAvailable=false;}
+  }catch{
+    storageAvailable=false;
+    if(typeof showSaveStatus==='function')showSaveStatus();   // the tests load the rules without the screens
+  }
 }
 
 const everythingOpen=()=>devMode&&profile.openAll===true;
