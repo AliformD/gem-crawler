@@ -190,7 +190,7 @@ const movesUntilAttack=()=>Math.max(1,movesLeft)+3*(Math.max(1,turnsToAttack())-
 function attacksDue(){
   let timer=enemy.timer-PACE*Math.max(1,turnsToAttack()),count=0;
   for(;timer<=0;timer+=enemy.turns)count++;
-  return count;
+  return count*(enemy.volley||1);
 }
 const countMoves=count=>count===1?'1 move':count+' moves';
 function renderTurnTrack(damage){

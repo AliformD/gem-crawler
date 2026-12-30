@@ -428,7 +428,7 @@ function sellStock(key,amount){
 const saleValue=(key,amount)=>Math.floor(amount*GOOD_WORTH[key in CAMP_COLORS?'gems':key]*SALE_SHARE[buildingLevel('market')]);
 // Hands over what a job brought in and says what it was. Goods stay in the
 // village and the rest goes to the storage.
-function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=runShardPay){
+function payOut({kind,amount,color,size,rarities,rank},charm=0,foe=null,shardRate=villagePay()){
   const place=camp();
   if(kind in GOODS){place[kind]+=amount;return `${amount} ${GOODS[kind].toLowerCase()}`;}
   if(kind==='gems'||kind==='rainbow'){
@@ -608,12 +608,12 @@ function campStep(){
     }
     // Each row is worth what its run pays, so work done in an old world can't be
     // cashed in at full price in a newer one.
-    post.worth=(post.worth??(post.rows-post.left)*runShardPay)+runShardPay;
+    post.worth=(post.worth??(post.rows-post.left)*villagePay())+villagePay();
     if(--post.left<=0)finishPost(post,news);
   }
   for(const key of Object.keys(place.built)){
     const amount=growsNow(key),{kind}=GROWS[kindOf(key)]||{};
-    if(kind==='shards'&&amount)storeShards(amount*runShardPay);
+    if(kind==='shards'&&amount)storeShards(amount*villagePay());
     else if(amount)place[kind]+=amount;
   }
   recover(place,working,news);

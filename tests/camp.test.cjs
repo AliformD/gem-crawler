@@ -82,11 +82,16 @@ test('shards from village work follow the runs in which the work was done',()=>{
   assert.ok(rows>1);
   // The last row happens in a run that pays in full.
   run(`steps(${rows-2});runShardPay=1;steps(1)`);
-  assert.equal(run('Math.floor(store().shards)'),Math.floor(gain*(1+(rows-1)*.0625)/rows));
+  assert.equal(run('Math.floor(store().shards)'),Math.floor(gain*(1+(rows-1)*.0625/run('shardPay(1)'))/rows));
   assert.equal(run('gcMeta.shards'),0,'the hero gets them when they are packed');
   // Work from an older save has no record, so it counts at the current rate.
   run(start+`camp().food=50;for(const w of camp().workers){w.energy=9;w.hurt=0;}steps(1);delete mine.worth;runShardPay=1;steps(${rows-1})`);
   assert.equal(run('store().shards'),gain);
+});
+
+test('the village finds as many shards in the first worlds as anywhere',()=>{
+  const {run}=fixture();
+  assert.deepEqual([...run('[1,2,3,6].map(number=>{world=number;runShardPay=shardPay(number);return villagePay();})')],[1,1,1,1]);
 });
 
 test('an idle tired worker eats to recover, and is slower without food',()=>{

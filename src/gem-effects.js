@@ -184,7 +184,7 @@ function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
   const gems=worthOf(tally,'B');
   dmgMult*=gemBoost('B');
-  const manaGain = (gems * (BLUE_MANA + metaMana)
+  const manaGain = (gems * (blueMana(classKey) + metaMana)
     + (relics.some(r=>r.id==='fountain') ? gems * 2 : 0)) * gemBoost('B');
   bankMana(manaGain);
   if(skillsTaken.has('well'))healOver(TALENT.well);

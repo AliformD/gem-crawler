@@ -51,7 +51,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Three save slots hold separate games. The title screen can load, copy or erase them. Move to another device turns a save into a file or text, and Load a save file reads either one (`src/save-files.js`). Keep new save data in `profile`, so it moves along.
 - The Warlord is open from the start. Reach row 10 for the Sentinel, the boss for the Arcanist and beat the boss for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard.
 - Every run has a code in the pause menu and on the end screen. Enter it under Run code to play the same run. Each repeat pays half the shards of the one before. Daily run is one shared run per day.
-- Pick any open world before a run. Each world back from the newest halves the shards you earn. The first win over a boss pays a large prize.
+- Pick any open world before a run. Worlds 1, 2 and 3 pay 70, 80 and 90% of the shards, the others all of them. The first win over a boss pays a large prize.
 - Campsites let you rest, train or upgrade a card. Mystery squares offer a small choice with some risk, but can never end a run.
 - Mana carries across encounters. Choose one free reward after a fight or take a rare paid offer. Strong enemies offer a card instead. Shops sell cards, relics, supplies and one board power, and buy cards you do not want. Board powers stay hidden until learned.
 - Each hero has four cards that are always in hand, once per turn, and cannot be sold. The other cards are drawn from your deck: one every enemy turn, and one for clearing 4 gems of the hero's color. Cards cost mana and never a move. Talents arrive every two levels from 3 through 19.

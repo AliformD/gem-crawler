@@ -66,6 +66,34 @@ Each `planner` bot took random talents, so every choice of a level can be compar
 - Without Trophies the Warlord earns about 178 shards a run in World 3. The others earn 209 to 275.
 - These numbers are from before the new hero cards, 15 health per level and combo cap 10. Newer ones are above.
 
+## Less health in worlds 1 to 5, and shards by world
+
+The `smart` bots with all six heroes, whole campaigns. `fight-rows.cjs` in the balance lab prints how fights go by map row. This is World 2 before the change, normal enemies, 143 runs:
+
+| Map rows | Enemy health | Hero damage a move | Moves to win | Fights won |
+|---|---|---|---|---|
+| 1 to 3 | 1,715 | 190 | 9 | 98% |
+| 4 to 7 | 2,835 | 209 | 14 | 93% |
+| 8 to 11 | 4,269 | 255 | 17 | 82% |
+| 12 to 14 | 5,618 | 329 | 17 | 92% |
+
+Health grew 3.3 times over the map and damage 1.7 times, so late fights could be won but took twice as long. Heroes who reach the last rows are the stronger ones, so 92% is a little flattering.
+
+Enemies of worlds 1 to 5 now have 30% less health (`EASED_HEALTH`), bosses too. Worlds 6 to 8 are unchanged. Each step back no longer halves the shards. Worlds 1, 2 and 3 pay a fixed share (`WORLD_PAY`), the first boss prize always pays in full, and village shards do not depend on the world. Run on which half of 60 heroes had beaten each boss:
+
+| | Boss 1 | Boss 2 | Boss 3 |
+|---|---|---|---|
+| Before | 4 | 9 | 11 |
+| Less health, all shards | 3 | 6 | 10 |
+| Less health, 75, 85 and 95% | 3 | 7 | 12 |
+| Less health, 60, 70 and 80% | 3 | 8 | 13 |
+
+The game uses 70, 80 and 90%. Differences of one run are within the noise.
+
+A hero with World 6 open and upgrades around level 25 (24 runs a world, at 75, 85 and 95%) won World 1 every time and earned 40 shards a run there, about 13 a minute. World 6 gave about 180 a run without its first prize, about 12 a minute.
+
+Daily levels for worlds 1 to 5 went down with the health, so that bots still win about three quarters.
+
 ## The village and fight update, joined
 
 New village, trading and faster fights together, strengths unchanged from the section below. Median run of the first win:

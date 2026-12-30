@@ -177,7 +177,7 @@ function finishRun(won,title='You Fell...',news='',drop=null){
 // A run can end with no unlocks or with dozens, so the medal list starts short.
 const MEDALS_SHOWN=6;
 function runSummary({shards,xp,stats,heroes,medals,drop}){
-  const gains=[['shards',shards,runShardPay<1?`Shards (${Math.round(runShardPay*1000)/10}% pay)`:'Shards'],['xp',xp,'Career XP']];
+  const gains=[['shards',shards,runShardPay<shardPay(world)?`Shards (${Math.round(runShardPay*1000)/10}% pay)`:'Shards'],['xp',xp,'Career XP']];
   const facts=[['level',player.level,'Level'],['wins',killCount,'Wins'],['score',score.toLocaleString(),'Score'],
     ['fireball',number(stats.damage||0),'Damage'],['cascade',number(stats.bestCombo||0),'Best combo'],
     ['heavy_strike',number(stats.bestTurn||0),'Best turn'],['jewel',number(stats.gems||0),'Gems cleared']];

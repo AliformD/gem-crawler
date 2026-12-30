@@ -43,7 +43,7 @@ function heroNumbers(key){
     ['health','Health',health(key),most(health)],
     ['mana','Mana',mp,most(hero=>CLASSES[hero].mp)],
     ['shield','Most shield',shield(key),most(shield)],
-    ['mana','Mana per blue gem',BLUE_MANA+(upg.mana||0),most(hero=>BLUE_MANA+(heroSaved(hero).upg.mana||0))]
+    ['mana','Mana per blue gem',blueMana(key)+(upg.mana||0),most(hero=>blueMana(hero)+(heroSaved(hero).upg.mana||0))]
   ].map(([sign,name,value,top])=>`<li>${painted(sign)}<span>${name}</span><b>${value}</b><span class="guide-bar"><u style="width:${value/top*100}%"></u></span></li>`).join('')
     +`<li class="guide-gem"><span class="gem" data-t="${color}">${GEM_ICONS[color]}</span><span>Best gem</span><b>${guideColors[color]}</b></li>`;
 }

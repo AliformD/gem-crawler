@@ -50,7 +50,7 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day='',pack=null){
   runStartShards=gcMeta.shards;   // brought shards were not earned in this run
   runStartXP=gcMeta.lifetimeXP;
   world=day?chosenWorld:Math.min(newestWorld(),chosenWorld??newestWorld());
-  runShardPay=day?countDailyTry(day):shardPay(gcMeta,world)*countCodePlay(runCode(cls,world,seed));
+  runShardPay=day?countDailyTry(day):shardPay(world)*countCodePlay(runCode(cls,world,seed));
   shardChange=0;
   openDice('map');
   generateMap();

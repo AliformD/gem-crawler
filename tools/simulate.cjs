@@ -241,7 +241,7 @@ async function play(seed, cls, o) {
             hit += (lasting.heavy_strike?.value || 0) * grow;
             if (back && !depth) total += Math.min(player.maxHp - hp, hit / 2) * care;
           } else if (color === 'B') {
-            const got = Math.min(player.maxMp - mana, n * (BLUE_MANA + metaMana));
+            const got = Math.min(player.maxMp - mana, n * (blueMana(classKey) + metaMana));
             mana += got;
             total += got * 0.9;
             if (cls === 'templar') hit = n * blueHit() * grow;

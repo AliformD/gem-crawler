@@ -9,7 +9,7 @@ test('Grimoire gives mana once after a paid cast, even on a non-blue match', asy
   assert.equal(run("match('R'); player.mp"), 11);
   await run("cast('hex')"); // insufficient mana
   assert.equal(run("match('R'); player.mp"), 11);
-  assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),18);
+  assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),24);
 });
 
 test('Weaken lasts through the second enemy turn', async () => {
@@ -240,7 +240,7 @@ test('Brand and Conduit use the live combo and discounted mana actually paid',as
 test('Tidal Wall and Discharge use only real overflow and respect mana drain',()=>{
   const {run}=combat(`classKey='templar';classData={color:'B',manaRate:1};
     skillsTaken=new Set(['reservoir','t_discharge']);
-    player.mp=24;player.maxMp=25;match('B');`);
+    player.mp=21;player.maxMp=25;match('B');`);
   assert.equal(run('player.mp'),25);
   assert.equal(run('pShield'),4);
   assert.equal(run('enemy.hp'),100-16-18); // overflow, then the blue gems themselves

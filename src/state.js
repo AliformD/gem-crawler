@@ -201,8 +201,12 @@ function newestWorld(hero=gcMeta){
 
 const worldsBack=(hero,number)=>Math.max(0,Math.min(LAST_WORLD,hero.bestWorld+1)-number);
 
-// Older worlds stay open, but each step back from the newest halves the shards.
-const shardPay=(hero,number)=>.5**worldsBack(hero,number);
+// The first worlds are quick and safe, so they pay fewer shards. It makes no difference
+// how far the hero has come.
+const WORLD_PAY=[.7,.8,.9];
+const shardPay=number=>WORLD_PAY[number-1]??1;
+// Shards the village finds don't depend on the world, only on whether the run itself pays.
+const villagePay=()=>Math.min(1,runShardPay/shardPay(world));
 
 const payText=pay=>`${Math.round(pay*1000)/10}% shards`;
 
@@ -287,7 +291,8 @@ const attackPart=damage=>Math.round(damage/PACE);
 // enemy.timer goes down by PACE every enemy turn. The foe attacks at 0 or lower.
 const turnsToAttack=()=>Math.max(0,Math.ceil(enemy.timer/PACE));
 // How often a foe attacks, for the map: "every turn", "2 of 3 turns", "twice a turn".
-function attackRate(turns){
+function attackRate({turns,volley=1}){
+  if(volley>1)return `twice every ${turns/PACE} turns`;
   if(turns===PACE)return 'every turn';
   return turns<PACE?'twice a turn':`${PACE} of ${turns} turns`;
 }

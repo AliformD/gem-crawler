@@ -16,7 +16,7 @@
 [data-cave=world-2]{--art:url(caves/world-2.webp)}
 
 /* A burning gem: flames lick up from below and its edge glows. */
-.gem[data-mark=burning] .gem-mark{
+.gem:is([data-mark=burning],[data-mark=fuse2],[data-mark=fuse1]) .gem-mark{
   inset:-2px;
   background:
     radial-gradient(38% 58% at 24% 100%,#ffd34a 0 30%,#ff7a14d9 55%,transparent 72%),
@@ -25,6 +25,12 @@
   box-shadow:inset 0 0 0 2px #ff8a1c,0 0 9px 1px #ff5a10c0;
   animation:gem-burns 1.1s ease-in-out infinite alternate;
 }
+/* How many turns until this one is a bomb. */
+.gem:is([data-mark=fuse2],[data-mark=fuse1]) .gem-mark::after{
+  content:'2';position:absolute;right:-6%;top:-10%;width:1.25em;height:1.25em;display:grid;place-items:center;border-radius:50%;
+  background:#1c0d0a;color:#ffe28c;font:700 .5em/1 system-ui,sans-serif;box-shadow:0 0 0 1px #ff8a1c;
+}
+.gem[data-mark=fuse1] .gem-mark::after{content:'1';background:#c22a10;color:#fff}
 @keyframes gem-burns{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
 /* Lava lies over the lower squares. The gem on it stays easy to read. */
 .gem[data-cover=lava] .gem-cover{
@@ -35,3 +41,4 @@
 .low-graphics .gem-mark,.reduce-motion .gem-mark{animation:none}
 
 .gem[data-special=hot_coal]{background:radial-gradient(circle at 45% 40%,#ffb43c,#b5300c 48%,#1d0f0d 78%);border-color:#ff8a2c;box-shadow:0 0 12px #ff6a14b0}
+.gem[data-special=hot_coal] .egg-timer{display:none}

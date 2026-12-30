@@ -8,7 +8,17 @@
 
 ## Rules
 
-A burning gem moves and matches as normal. It costs 2 health each enemy turn. New fires start after the old ones burn, so there is always one turn to clear them. At most 10 burn at once.
+A burning gem moves and matches as normal. It costs 2 health each enemy turn. New fires start after the old ones burn, so there is always one turn to clear them. At most 8 burn at once.
+
+Since December 30, 2026 fewer enemies light gems, because they felt alike and the damage grew too fast:
+
+- Ember Newt: 20% weaker attack, one fire a turn that turns into a bomb after 2 turns, never past 5 bombs.
+- Cinder Finch: rests a turn, then attacks twice. No fire.
+- Cinder Imp: stops at 4 fires.
+- Wildfire Ants: no bite. The hit is their small attack times the burning gems, up to 24 of them.
+- Cinder Monkey: sets rocks on fire, up to 3. A burning rock costs 4 health a turn and breaks when gems beside it clear.
+- Hell Hound: one fire a turn, 4% attack for each.
+- Flame Genie: turns 3 gems red a turn, and each cleared red gem burns 3 mana.
 
 The boss pours 11 squares of lava on the board each turn, from the bottom up. Every 3 squares cost 1 health a turn, and clearing a gem cools its square. Above row 5 it erupts: a hit for 60% of its attack and 4 stones.
 
