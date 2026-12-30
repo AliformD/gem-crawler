@@ -12,6 +12,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The village and the wilds have an All areas button that shows everything you own at once.
 - Hold a worker over the name of another area to go there.
 - The My cards page of the Card Binder now shows how to make your first own card.
+- Worlds 1 to 4 have fight songs of their own: two for regular enemies and one for strong enemies.
 
 ### Changed
 
@@ -37,6 +38,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Hell Hound lights one gem a turn, and each fire makes it a little less strong than before.
 - Flame Genie turns gems red, and every red gem you clear burns some of your mana.
 - Cinder Imp stops at 4 burning gems, and no enemy but the ants lights more than 8.
+- In Worlds 1 to 4 most fights play a song of that world, and now and then one of the others.
 
 ### Fixed
 
