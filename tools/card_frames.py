@@ -71,6 +71,9 @@ SHEETS = {
     'parts': ('Badges, stars and parchment', tuple(PARTS), GREEN),
 }
 
+# The painted right half of this sheet has dark scratches.
+MIRRORED = ('frames-2',)
+
 TWO = """I attached two pictures:
 - The six painted frames show HOW to paint. They are finished frames of my game. The new pieces will stand right beside them, so they must look like the same artist painted them on the same day. Do not copy these six.
 - The picture with plain grey shapes shows WHERE everything goes and how big it is. Paint every piece exactly over its grey shape: same place, same size, same thickness. If I lay the new image over the grey one, they must line up."""
@@ -198,8 +201,13 @@ def cut(name, file, out=OUT):
     out.mkdir(parents=True, exist_ok=True)
     sheet = without_ground(Image.open(file).convert('RGB').resize((WIDE, HIGH), Image.LANCZOS), SHEETS[name][2])
     for piece, (left, top, right, bottom) in pieces(name):
+        if piece == 'name-warlord':   # its cloth hangs down, so the paper would not be in the middle
+            bottom = 782
         # A thorn or a leaf may reach a little past its shape, but never into the next piece.
         room = sheet.crop((max(left - 14, 0), max(top - 18, 0), min(right + 14, WIDE), min(bottom + 18, HIGH)))
+        if name in MIRRORED and piece.startswith('frame'):   # the right half gets the clean left half
+            half = room.crop((0, 0, room.width // 2, room.height))
+            room.paste(half.transpose(Image.FLIP_LEFT_RIGHT), (room.width - half.width, 0))
         image = room.crop(room.getchannel('A').point(lambda value: 255 * (value > 40)).getbbox())
         if piece == 'inside':   # only the even middle, without its edge
             image = image.crop((20, 20, image.width - 20, image.height - 20)).convert('RGB')
