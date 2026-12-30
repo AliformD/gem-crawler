@@ -45,15 +45,19 @@ test('gold pays for missing mana and buys cards, for the Merchant only',async()=
   assert.equal(other('cardBlocked(hand[0])+hand.length'),'Not enough mana1');
 });
 
-test('Shield Bash adds the whole shield, and each rank hits harder and gains more from the combo',async()=>{
+test('Shield Bash hits with the shield, 4 times as much when it is full, and all of it grows with the combo',async()=>{
   const run=game('sentinel');
-  const hit=async(rank,combo)=>{
-    run(`enemy.hp=enemy.maxHp;pShield=30;player.mp=30;movesLeft=3;resolving=false;combo=${combo};hand=[newCard('shield_bash',${rank})]`);
+  const hit=async(rank,combo,shield=30)=>{
+    run(`enemy.hp=enemy.maxHp;pShield=${shield};player.mp=30;movesLeft=3;resolving=false;combo=${combo};hand=[newCard('shield_bash',${rank})]`);
     await run('playCard(hand[0])');
     return run('totals().damage');
   };
   assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[50,80,140,230]);
-  assert.deepEqual([await hit(1,4),await hit(4,4)],[20*1.6+30,470]);
+  assert.deepEqual([await hit(1,4),await hit(4,4)],[110,506]);
+  assert.deepEqual([await hit(1,0,119),await hit(1,0,120),await hit(1,5,120)],[139,500,1250]);
+  assert.equal(await hit(1,0,170),550);   // shield over the maximum counts once
+  assert.ok(await hit(4,26.5,511)<29921*.3);   // Raise Shield and all: no one-hit boss in World 4
+  assert.equal(run('pShield'),511);
 });
 
 test('every hero card gets better with every rank, and says so',()=>{

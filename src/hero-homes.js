@@ -109,6 +109,7 @@ let fightCards=0;
 function startFightPerks(){
   scarred=0;
   keystoneUsed=false;
+  bashCharge=0;
   warped=netUsed=vengeful=false;
   fightCards=0;
   if(homeHas('wl_ready'))frenzyReady=true;

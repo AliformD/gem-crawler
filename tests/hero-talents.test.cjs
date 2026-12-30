@@ -135,6 +135,33 @@ test('broken stones pay with the right talents',()=>{
   run('startPlayerTurn()');
   assert.equal(run('keystoneUsed'),false);
 });
+test('Briar and Rockslide charge the next Shield Bash, up to a limit',async()=>{
+  const run=game('sentinel');
+  learn(run,'s_briar','s_quake');
+  run('pShield=119;applyGreenGems({G:3})');
+  assert.equal(run('bashCharge'),0);         // the shield was not full yet
+  run('pShield=120;applyGreenGems({G:3});stonesBroken([[0,0]])');
+  assert.equal(run('bashCharge'),70);
+  assert.equal(run("heroStates().find(({id})=>id==='charge').badge"),'+70');
+  run("enemy.hp=enemy.maxHp;pShield=10;combo=0;player.mp=9;hand=[newCard('shield_bash')]");
+  await run('playCard(hand[0])');
+  assert.equal(damage(run),20+70+10);
+  assert.equal(run('bashCharge'),0);
+  run('stonesBroken(Array.from({length:9},()=>[0,0]))');
+  assert.equal(run('bashCharge'),200);
+  run('startFightPerks()');
+  assert.equal(run('bashCharge'),0);
+});
+test('a broken stone leaves a green gem only for a Sentinel with a shield',async()=>{
+  for(const [hero,shield,want] of [['sentinel',1,'G'],['sentinel',0,null],['warlord',9,null]]){
+    const run=game(hero);
+    run(`pShield=${shield}`);
+    assert.equal(run('stoneLeaves()'),want);
+  }
+  const run=game('sentinel');
+  run("lay('RBSBR');pShield=5;settleAfterPower=async()=>{};bpCharges.smash=4;activateBP('smash');clickGem(ROWS-1,2)");
+  assert.equal(run('board[ROWS-1][2]'),'G');
+});
 test('late damage talents grow with the combo',()=>{
   const run=game('sentinel');
   run('combo=10;talentHit(20)');

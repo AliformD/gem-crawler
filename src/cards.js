@@ -42,7 +42,11 @@ const CARD_SALE=[0,7,11,16,30];
 
 // Attacks, healing and shields all grow with the combo you are holding.
 // `comboPower` is for cards that live from the combo: 2 gains twice as much from each point, 0 nothing.
-const comboShare=card=>card&&CARDS[card.id].hero?HERO_BOOST[card.rank-1]*(CARDS[card.id].comboPower??1):CARD_BOOST;
+// `comboEach` gives a point the same worth at every rank.
+const comboShare=card=>{
+  const {hero,comboPower=1,comboEach}=card?CARDS[card.id]:{};
+  return hero?comboEach??HERO_BOOST[card.rank-1]*comboPower:CARD_BOOST;
+};
 function cardBoost(card){
   return (1+comboShare(card)*(Math.min(combo,LONG_COMBO)+Math.max(0,combo-LONG_COMBO)/10))*cardPower();
 }
@@ -94,7 +98,7 @@ async function breakStones(count,into=null){
   const cells=[];
   board.forEach((row,r)=>row.forEach((gem,c)=>{if(gem==='S')cells.push([r,c]);}));
   const chosen=shuffle(cells).slice(0,count);
-  for(const [r,c] of chosen)board[r][c]=into;
+  for(const [r,c] of chosen)board[r][c]=into??stoneLeaves();
   cardEffect('smash',{cells:chosen});
   stonesBroken(chosen);
   if(enemy.hp<=0)return;   // the card's own check ends the fight
@@ -152,8 +156,13 @@ const CARDS={
     waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],
     play:(v,card)=>{drawCards(byRank(card,TRANCE_CARDS));}},
   // ── Sentinel ──
-  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[20,50,110,200],kind:'attack',
-    text:(v,card)=>`Deal ${cardDamage(v,card)} damage plus your shield.`,play:(v,card)=>dealEnemyDmg(bashDamage(v,card))},
+  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:5,v:[20,50,110,200],kind:'attack',comboEach:.3,ready:()=>shieldFull(),
+    text:(v,card)=>`Deal ${bashDamage(v,card)} damage. Your shield adds to it, ${BASH_FULL} times as much when full.`,
+    play:(v,card)=>{
+      const damage=bashDamage(v,card);
+      bashCharge=0;
+      dealEnemyDmg(damage);
+    }},
   raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:5,v:[20,33,55,87],kind:'guard',
     text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
   living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:5,v:[2,3,4,6],kind:'board',
@@ -352,7 +361,11 @@ const CARDS={
     text:()=>'If a hit would beat you, stay alive with 1 health. Works once.'}
 };
 for(const [id,card] of Object.entries(CARDS))card.id=id;
-const bashDamage=(v,card)=>cardDamage(v,card)+pShield;
+// Shield Bash: only the maximum shield is multiplied. What Raise Shield adds on top counts once,
+// or a top rank hero could stack it and beat a boss in one hit.
+const BASH_FULL=4;
+const shieldFull=()=>classKey==='sentinel'&&maxShield>0&&pShield>=maxShield;
+const bashDamage=(v,card)=>cardDamage(v+bashCharge+pShield+(shieldFull()?(BASH_FULL-1)*maxShield:0),card);
 const windHeal=v=>v*(1+WIND_MORE*Math.max(0,1-player.hp/player.maxHp/WIND_BELOW));   // more, the closer to 0 health
 const manaPart=v=>Math.round(player.maxMp*v/100);
 const touchCards=()=>Math.min(TOUCH_MOST,Math.floor(combo/TOUCH_COMBO));
@@ -450,7 +463,8 @@ function noteCleared(tally){
 }
 // True while a card is at its best, so it can glow in the hand.
 function cardPrimed(card){
-  const {after,holds,grow,glows,can}=CARDS[card.id];
+  const {after,holds,grow,glows,ready,can}=CARDS[card.id];
+  if(ready)return ready();
   if(glows)return can();
   if(after)return justCleared(after);
   if(holds)return heldTurns(card)>=HOLD_TURNS;

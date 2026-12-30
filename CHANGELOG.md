@@ -34,6 +34,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Shield Bash is the Sentinel's big hit now: when your shield is full, it counts 4 times.
+- Your combo now makes the whole Shield Bash stronger, not just a small part of it.
+- With a shield up, the Sentinel gets a green gem out of stones broken by Smash Stone or a Pickaxe.
+- Briar and Rockslide also charge up your next Shield Bash.
+- The Battle Focus relic now says that it doubles the damage of red gems. That is what it always did.
 - The screen after a fight now shows clearly what the enemy dropped. New things in your bag are marked.
 - The village makes items two at a time.
 - Higher building levels also cost gems: small ones from Great Hall 4, big ones from 6, giant ones from 8.

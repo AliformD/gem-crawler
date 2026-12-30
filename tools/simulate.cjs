@@ -9,6 +9,8 @@
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
 //   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
+//   "slop":0.5 makes that share of the moves at random. The planner is far quicker than a person, so use it for how long fights feel.
+//   "relic":"focus" starts every run with that relic.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, force (talents to pick when offered), patch (text swaps to try a number).
 // Prints one JSON line per hero. `boss` holds the run that first beat each world.
 const fs = require('fs'),
@@ -341,6 +343,7 @@ async function play(seed, cls, o) {
           }
         }
       }
+    if (o.slop && likely.length && Math.random() < o.slop) return likely[Math.floor(Math.random() * likely.length)].slice(1);
     if (planner) {
       top = -Infinity;
       for (const [, r, c, y, x] of likely.sort((p, q) => q[0] - p[0]).slice(0, 16)) {
@@ -457,14 +460,17 @@ async function play(seed, cls, o) {
       } else x =
         card.id === 'finisher'
           ? finisherDamage(v)
-          : cardDamage(d, card) + (card.id === 'shield_bash' ? pShield : 0);
+          : card.id === 'shield_bash' ? bashDamage(v, card) : cardDamage(d, card);
       if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
       // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
       if (card.id === 'buyout' && x < Math.max(30, enemy.hp * 0.2) && !due) return 0;
       if (card.id === 'finisher' && x < 40) return 0;
+      // Wait for a full shield and a combo, unless the hit is big anyway or mana goes to waste.
+      if (planner && card.id === 'shield_bash' && !(shieldFull() && combo >= 2) && x < enemy.hp * 0.25 && player.mp < player.maxMp * 0.95) return 0;
     } else if (i.kind === 'heal')
       x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
+    else if (planner && card.id === 'raise_shield' && combo >= 2 && pShield < maxShield && hand.some((c) => c.id === 'shield_bash')) x = boosted(v, card) * 2;
     else if (i.kind === 'guard') x = due && pShield < enemy.atk * 0.75 ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
     else if (i.kind === 'lasting')
       x =
@@ -578,6 +584,8 @@ async function play(seed, cls, o) {
     packAll(things, pack);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
+    if (o.relic) relics.push({ id: o.relic });
+    if (o.power) bpUnlocked.add(o.power);
     let maxCombo = 0,
       acts = 0,
       goldIn = 0,
@@ -665,7 +673,7 @@ async function play(seed, cls, o) {
         let a = 0;
         freshNotes();
         const ehp = enemy.maxHp;
-        while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 150) {
+        while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 400) {
           if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
             activateBP('rage');
           const heroGem = HERO_GEMS[cls].power;
@@ -699,7 +707,7 @@ async function play(seed, cls, o) {
             );
             if (s.length) {
               const [r, c] = planner ? s.map((cell) => [worth(null, [cell]) + (cell[0] + 1) * (cls === 'sentinel' ? 3 : 0.1), cell]).sort((x, y) => y[0] - x[0])[0][1] : pickOne(s);
-              board[r][c] = null;
+              board[r][c] = stoneLeaves();
               bpCharges.smash = 0;
               stonesBroken([[r, c]]);
               checkEnemyDead();

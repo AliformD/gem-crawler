@@ -130,10 +130,10 @@ function handleBPTarget(r,c){
   }
   if(mode==='smash'){
     if(board[r][c]!=='S'){addLog('Click a 🪨 Stone gem');return;}
-    board[r][c]=null;
+    board[r][c]=stoneLeaves();
     cardEffect('smash',{cells:[[r,c]]});playSound('bomb');
     commitPowerTarget();
-    addLog(`🔨 Stone smashed! Column dropped down.`,'sys');
+    addLog(board[r][c]?'🔨 Stone smashed! It leaves a green gem.':'🔨 Stone smashed! Column dropped down.','sys');
     stonesBroken([[r,c]]);
     checkEnemyDead();
     if(transitioning)return;
