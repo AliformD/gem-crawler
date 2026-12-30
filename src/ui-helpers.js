@@ -78,11 +78,8 @@ function saveLog(){
     `Relics: ${relics.map(item=>item.name).join(', ')||'none'}`,
     `Cards: ${[...classCards,...deck].map(card=>`${CARDS[card.id].name} ${card.rank}`).join(', ')}`,
     enemy?`Enemy: ${enemy.name} ${enemy.hp}/${enemy.maxHp}, attack ${attackPart(enemy.atk)}`:'',''];
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([[...facts,...logLines].join('\n')],{type:'text/plain'}));
-  link.download=`gem-crawler-log-row-${floor}.txt`;
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  const text=[...facts,...logLines].join('\n');
+  openMove('Battle Log',...exportParts(new File([text],`gem-crawler-log-row-${floor}.txt`,{type:'text/plain'}),text));
 }
 function addLog(msg,cls=''){
   logLines.push(msg);

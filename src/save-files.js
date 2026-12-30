@@ -127,29 +127,38 @@ async function sendFile(file){
   return `Look for ${file.name} in your downloads.`;
 }
 
+// The two ways to get a file out of the game, and a line that says how it went.
+function exportParts(file,letters){
+  const news=moveText('','status');
+  const box=document.createElement('textarea');
+  box.readOnly=true;
+  box.hidden=true;
+  box.setAttribute('aria-label','Text to copy');
+  return [
+    moveButton('Save as a file',async()=>{
+      news.textContent='Making the file…';
+      news.textContent=await sendFile(file);
+    },'main'),
+    moveButton('Copy as text',async()=>{
+      box.value=letters;
+      if(await copyText(letters)){news.textContent='Copied. Paste it into a message.';return;}
+      // Some browsers only let the player copy by hand.
+      box.hidden=false;
+      box.select();
+      news.textContent='Copy all of this text.';
+    }),
+    box,news];
+}
+
 async function showExport(slot,save){
   const now=new Date();
   const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
   const text=packSave(save);
   const letters=await squeeze(text);   // ready before the press, or a phone refuses to copy
   const file=new File([text],`Gem-Crawler-Save-${slot+1}-${day}.json`,{type:'application/json'});
-  const news=moveText('','status');
-  const box=document.createElement('textarea');
-  box.readOnly=true;
-  box.hidden=true;
-  box.setAttribute('aria-label','Save as text');
   openMove(`Move Save ${slot+1}`,
     moveText(saveLine(save)),
-    moveButton('Save as a file',async()=>{news.textContent=await sendFile(file);},'main'),
-    moveButton('Copy as text',async()=>{
-      box.value=letters;
-      if(await copyText(letters)){news.textContent='Copied. Paste it into a message to yourself.';return;}
-      // Some browsers only let the player copy by hand.
-      box.hidden=false;
-      box.select();
-      news.textContent='Copy all of this text.';
-    }),
-    box,news,
+    ...exportParts(file,letters),
     moveText('On the other device, open Saves and press Load a save file.'));
 }
 

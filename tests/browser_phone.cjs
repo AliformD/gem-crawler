@@ -33,7 +33,9 @@ async function device(browser,options){
       if(!rows)throw {code:'unavailable'};
       return {metadata:{fromCache:false},docs:rows.map(([id,data])=>({id,data:()=>data}))};
     };
+    window.savedFiles=[];
     const parts={
+      downloads:{save:async({filename,data})=>{savedFiles.push([filename,await data.text()]);}},
       user:{id:async()=>'someone'},
       db:{collection:()=>({get:answer,doc:id=>({set:data=>storeWrite(id,data)}),
         onSnapshot:next=>{setInterval(()=>answer().then(next,()=>{}),500);return()=>{};}})}
@@ -116,6 +118,20 @@ const copied=async page=>{
     await phone.locator('.map-node').nth(await phone.evaluate(()=>mapData.nodes.find(node=>node.layer===0).id)).tap();
     await phone.locator('#map-go').tap();
     await phone.locator('.gem[data-r="3"][data-c="3"]').tap();
+    // The battle log leaves the page through claude.ai, because plain downloads are blocked there.
+    await phone.evaluate(()=>{devMode=true;updateUI();addLog('A line for the test');});
+    await phone.locator('#save-log').tap();
+    await picture(phone,'log');
+    await phone.getByRole('button',{name:'Save as a file'}).tap();
+    await phone.locator('#move-body [role=status]').filter({hasText:'Done.'}).waitFor();
+    const [[name,log]]=await phone.evaluate(()=>savedFiles);
+    assert.match(name,/^gem-crawler-log-row-\d+\.txt$/);
+    assert.match(log,/^Gem Crawler battle log\n[^]*A line for the test/);
+    // When copying is blocked, the text is shown to copy by hand.
+    await phone.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject();document.execCommand=()=>false;});
+    await phone.getByRole('button',{name:'Copy as text'}).tap();
+    assert.equal(await phone.locator('#move-body textarea').inputValue(),log);
+    await phone.evaluate(()=>document.getElementById('move-menu').close());
     // Only the song that plays is loaded.
     await phone.waitForFunction(()=>songPlaying);
     assert.ok(await phone.evaluate(()=>Object.keys(MUSIC).length)<=3);
