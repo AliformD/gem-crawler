@@ -14,9 +14,9 @@ const HERO_GUIDE={
     story:'The Sentinel wins by refusing to fall. Every heal builds a thicker shield, and enemies hurt themselves when they hit it. Even the stones that block other heroes become weapons here.',
     tips:'Keep healing when your health is full, because the rest turns into shield. Play Shield Bash while your shield is high, since it adds your whole shield to the hit. Let stones sink to the bottom rows before you break them.'},
   arcanist:{motto:'Save your mana. Then let it all go.',habit:'Triple Cast',habitArt:'triple',
-    does:()=>`Purple gems deal damage. Hold full mana for ${CAST_WAIT} turns, and for the next ${CAST_TURNS} turns your cards play 3 times for the price of one.`,
+    does:()=>`Each purple gem also gives ${PURPLE_MANA} mana and deals ${PURPLE_HIT} damage. Hold full mana for ${CAST_WAIT} turns, and for the next ${CAST_TURNS} turns your cards play 3 times for the price of one.`,
     story:'The Arcanist looks harmless until the mana is full. Gather power quietly, then cast every spell three times and end the fight in a storm of magic.',
-    tips:'Match blue early and do not spend mana too soon. Keep Arcane Bolt in your hand until Triple Cast starts. Clear white gems for Frost Ward and purple gems for damage while you wait.'},
+    tips:'Purple gems give XP, mana and damage at once, so take them whenever you can. Match blue when you need a lot of mana. Keep Arcane Bolt in your hand until Triple Cast starts. Clear white gems for Frost Ward while you wait.'},
   merchant:{motto:'Everything has a price.',habit:'Deep Pockets',habitArt:'gold',
     does:()=>`Yellow gems deal damage. A group of 4 or more makes the enemy wait 1 more turn. Gold pays for missing mana, ${GOLD_PER_MANA} for each, and buys more cards in a fight.`,
     story:'The Merchant fights with a full purse. Pay the enemy to wait, buy the card you need, and store up gems like goods until the price is right. Greed wins fights here, but only if you know when to sell.',
@@ -36,14 +36,14 @@ const guideColors={R:'Red',G:'Green',P:'Purple',Y:'Yellow',W:'Wild',B:'Blue'};
 // Only looks. loadMeta() would write a new hero into the save.
 const heroSaved=key=>profile.heroes[key]||freshHero();
 function heroNumbers(key){
-  const {upg}=heroSaved(key),{mp,color,manaRate}=CLASSES[key];
+  const {upg}=heroSaved(key),{mp,color}=CLASSES[key];
   const health=hero=>startHealth(hero,heroSaved(hero).upg),shield=hero=>mostShield(hero,heroSaved(hero).upg);
   const most=read=>Math.max(...heroKeys.map(read));
   return [
     ['health','Health',health(key),most(health)],
     ['mana','Mana',mp,most(hero=>CLASSES[hero].mp)],
     ['shield','Most shield',shield(key),most(shield)],
-    ['mana','Mana per blue gem',manaRate*3+(upg.mana||0),most(hero=>CLASSES[hero].manaRate*3+(heroSaved(hero).upg.mana||0))]
+    ['mana','Mana per blue gem',BLUE_MANA+(upg.mana||0),most(hero=>BLUE_MANA+(heroSaved(hero).upg.mana||0))]
   ].map(([sign,name,value,top])=>`<li>${painted(sign)}<span>${name}</span><b>${value}</b><span class="guide-bar"><u style="width:${value/top*100}%"></u></span></li>`).join('')
     +`<li class="guide-gem"><span class="gem" data-t="${color}">${GEM_ICONS[color]}</span><span>Best gem</span><b>${guideColors[color]}</b></li>`;
 }

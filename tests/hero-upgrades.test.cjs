@@ -69,7 +69,7 @@ test('Vitality gives health at the start, and Fortitude a bigger shield',()=>{
   const run=game('sentinel');
   run("gcMeta.upg={vitality:2,fortitude:2};startGame('sentinel',1,'7KQ3XC')");
   assert.equal(run('player.maxHp'),run('CLASSES.sentinel.hp+2*VITALITY+4*TOUGHER_BODY'));
-  assert.equal(run('maxShield'),run('100+2*FORT_MAX'));
+  assert.equal(run('maxShield'),run('120+2*FORT_MAX'));
   run('travelToNode(reachableNodes()[0].id)');
   assert.equal(run('pShield'),run('2*FORT_START'));
 });

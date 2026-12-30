@@ -241,7 +241,7 @@ async function play(seed, cls, o) {
             hit += (lasting.heavy_strike?.value || 0) * grow;
             if (back && !depth) total += Math.min(player.maxHp - hp, hit / 2) * care;
           } else if (color === 'B') {
-            const got = Math.min(player.maxMp - mana, n * (3 * classData.manaRate + metaMana));
+            const got = Math.min(player.maxMp - mana, n * (BLUE_MANA + metaMana));
             mana += got;
             total += got * 0.9;
             if (cls === 'templar') hit = n * blueHit() * grow;
@@ -267,7 +267,12 @@ async function play(seed, cls, o) {
             }
           } else if (color === 'P') {
             total += n * 1.5;
-            if (cls === 'arcanist') hit = n * (pow('a_manaburn') ? 9 : 6.5) * grow;
+            if (cls === 'arcanist') {
+              hit = n * purpleHit() * cardPower() * grow;
+              const got = Math.min(player.maxMp - mana, n * purpleMana());
+              mana += got;
+              total += got * 0.9;
+            }
           } else if (breaksRow({ color, cells: line })) total += 14 * mult;
           if (!closed) dealt += hit;
         }
@@ -452,7 +457,7 @@ async function play(seed, cls, o) {
       } else x =
         card.id === 'finisher'
           ? finisherDamage(v)
-          : cardDamage(d + (/fireball|arcane_bolt/.test(card.id) ? boltBonus() : 0), card) + (card.id === 'shield_bash' ? pShield : 0);
+          : cardDamage(d, card) + (card.id === 'shield_bash' ? pShield : 0);
       if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
       // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
@@ -519,12 +524,15 @@ async function play(seed, cls, o) {
     return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss ? 0.01 : 0.05);
   }
   const answerFor = (card) => card.id === 'corner_market' && !card.market ? { choice: player.hp < player.maxHp * 0.5 ? 'G' : 'R' } : undefined;
+  // A person who knows the Arcanist saves mana for Triple Cast, unless in danger.
+  const lethal = (card) => CARDS[card.id].kind === 'attack' && cardScore(card) === 99;
   async function useCards() {
+    const saving = planner && cls === 'arcanist' && !o.spend && !tripleTurns && player.hp > player.maxHp * 0.4 && player.mp > player.maxMp * 0.5;
     for (let n = 0; n < 14 && !transitioning; n++) {
       let top = smart ? 1.1 : 0.9,
         pick;
       for (const card of hand) {
-        if (cardBlocked(card)) continue;
+        if (cardBlocked(card) || (saving && cardCost(card) && !lethal(card))) continue;
         if (!smart && player.mp < player.maxMp * 0.5 && cardCost(card)) continue;
         const s = cardScore(card);
         if (s > top) {

@@ -78,9 +78,8 @@ async function doSwap(r1,c1,r2,c2){
     resolving=false;
     if(transitioning){ setTurn('chain'); return; }
     startPlayerTurn();
-    if(classKey==='templar'&&skillsTaken.has('t_mana_surge')&&player.mp>=player.maxMp){
-      dealEnemyDmg(2);checkEnemyDead();addLog('⚡ Mana Surge: 2 dmg','atk');
-    }
+    checkEnemyDead();   // a meteor may have ended the fight
+    if(transitioning)return;
   }
   if(!transitioning){
     if(drawn)updateUI();

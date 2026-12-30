@@ -82,13 +82,13 @@ test('Sharp Eye gives two extra gold per gem before the merchant delay calculati
 test('Overload applies once when playing a card from full mana, even for a triple cast',async ()=>{
   const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleTurns=1");
   await run("cast('mend')");
-  assert.equal(run('enemy.hp'),92);
+  assert.equal(run('enemy.hp'),82);          // half of 36 mana
   assert.equal(run('player.mp'),28);         // the repeats are free
   run('tripleTurns=0');
   await run("cast('fireball')");
-  assert.equal(run('enemy.hp'),77);
+  assert.equal(run('enemy.hp'),67);
   await run("player.mp=36; cast('fireball')");
-  assert.equal(run('enemy.hp'),54);
+  assert.equal(run('enemy.hp'),34);
 });
 
 test('cards spend mana, never a move, and leave the combo alone',async()=>{
@@ -232,8 +232,8 @@ test('Brand and Conduit use the live combo and discounted mana actually paid',as
   const {run}=combat(`classKey='arcanist';combo=2;
     skillsTaken=new Set(['brand','conduit','a_discount']);`);
   await run("cast('fireball')");
-  assert.equal(run('player.mp'),12);
-  assert.equal(run('enemy.hp'),54);
+  assert.equal(run('player.mp'),14);
+  assert.equal(run('enemy.hp'),58);
   assert.equal(run('combo'),2);
 });
 

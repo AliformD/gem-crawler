@@ -408,8 +408,9 @@ function travelToNode(id){
     spellChainBonus=false;
     rerollAvail=true;
     goldArmorAvail=skillsTaken.has('m_goldarmor')?PACE:0;
-    colossusNoHitTurns=sentinelNoHitTurns=0;
+    colossusNoHitTurns=0;
     activateConsumables();
+    if(skillsTaken.has('a_mpbonus'))player.mp=player.maxMp;
     if(relics.some(r=>r.id==='bastion'))talentShield(12);
     talentShield(plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);

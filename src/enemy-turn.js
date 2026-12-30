@@ -26,6 +26,7 @@ async function showFoeWork(before){
   if(time&&!transitioning)await sleep(time);
 }
 
+const UNHURT=4;   // Unbreakable works on turns with less damage than this
 async function enemyTurn(){
   if(transitioning)return;
   watchForStuck(); // reset timer — enemy turn is legitimate activity
@@ -203,20 +204,10 @@ async function enemyTurn(){
   if(enemy.hp<=0){updateUI();checkEnemyDead();return;}
   // mana drain countdown
   if(manaDrainTurns>0)manaDrainTurns--;
-  // BUG FIX: implement Sentinel 'Unbreakable' passive (s_colossus_passive)
-  // "Every 3 turns without taking 4+ dmg: heal 8 HP"
-  if(classKey==='sentinel'&&skillsTaken.has('s_colossus_passive')){
-    if(playerTookDmg>=4){
-      sentinelNoHitTurns=0;
-    } else {
-      sentinelNoHitTurns++;
-      if(sentinelNoHitTurns>=3){
-        player.hp=Math.min(player.maxHp,player.hp+8);
-        sentinelNoHitTurns=0;
-        addLog('🛡️ Unbreakable: +8 HP (3 turns without major damage)','heal');
-        floatTxt('+8 HP','#4ecb71');
-      }
-    }
+  if(skillsTaken.has('s_colossus_passive')&&playerTookDmg<UNHURT){
+    const healed=Math.round(player.maxHp*TALENT.unbreakable);
+    healOver(healed);
+    addLog(`🛡️ Unbreakable: +${healed} HP`,'heal');
   }
   updateUI();
 }

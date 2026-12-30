@@ -30,7 +30,7 @@ const HOMES={
     {id:'bs_wall',tier:1,icon:'🧱',name:'Living Wall',values:LIVING_WALL,desc:v=>`Start every fight with shield worth ${v}% of your maximum health.`},
     {id:'bs_quarry',tier:2,icon:'⛏️',name:'Stone Breaker',desc:()=>`Broken stones hurt and heal ${QUARRY*100}% more.`},
     {id:'bs_roots',tier:2,icon:'🌳',name:'Deep Roots',desc:()=>`Healing above full health gives ${DEEP_ROOTS*100}% more shield.`},
-    {id:'bs_titan',tier:3,icon:'🗿',name:'Titan',desc:()=>`Red gems deal 1 more damage each for every ${TITAN_HEALTH} maximum health.`},
+    {id:'bs_titan',tier:3,icon:'🗿',name:'Titan',desc:()=>`Each red gem deals 1 more damage for every ${TITAN_HEALTH} maximum health. You start a run at +${titanFor(startHealth('sentinel',profile.heroes.sentinel?.upg||{}))}.`},
     {id:'bs_spikes',tier:3,icon:'🌵',name:'Spiked Shield',desc:()=>'When the enemy attacks, a sixth of your shield hits it first.'}]},
   arcanist:{name:'Star Tower',talents:[
     {id:'st_dawn',tier:1,icon:'🌟',name:'Morning Star',values:DAWN,desc:v=>`Gain ${v} mana at the start of every fight.`},
@@ -134,7 +134,8 @@ function firstHit(damage){
   scarred++;
   return Math.ceil(damage/2);
 }
-const titanDamage=()=>homeHas('bs_titan')?Math.floor(player.maxHp/TITAN_HEALTH):0;
+const titanFor=health=>Math.floor(health/TITAN_HEALTH);
+const titanDamage=()=>homeHas('bs_titan')?titanFor(player.maxHp):0;
 const goldenEdge=()=>homeHas('th_blade')?Math.min(GOLD_EDGE.most,Math.floor(player.gold/GOLD_EDGE.gold)):0;
 const isFreeCard=()=>fightCards%FREE_CARD===FREE_CARD-1&&homeHas('st_free');
 const starfire=()=>Math.min(STARFIRE.most,Math.floor(player.mp/STARFIRE.mana));

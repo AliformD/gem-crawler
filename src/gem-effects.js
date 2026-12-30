@@ -9,6 +9,17 @@ function talentMana(amount){
   if(manaDrainTurns<=0)player.mp=Math.min(player.maxMp,player.mp+amount);
 }
 
+// Mana from gems. What doesn't fit is not lost with the right talents.
+function bankMana(gain){
+  if(manaDrainTurns>0)return;
+  const banked=Math.min(gain,player.maxMp-player.mp),spare=gain-banked;
+  player.mp+=banked;
+  if(spare<=0)return;
+  if(skillsTaken.has('reservoir'))talentShield(Math.floor(spare/2));
+  if(skillsTaken.has('spill'))talentHeal(Math.round(spare*TALENT.spill));
+  if(skillsTaken.has('t_discharge'))dealEnemyDmg(Math.round(spare*TALENT.discharge));
+}
+
 function talentXp(amount){
   player.xp+=amount;
   recordClassXP(amount);
@@ -40,7 +51,8 @@ function talentHeal(amount){
   player.hp=Math.min(player.maxHp,player.hp+amount);
   countHeal(before);
 }
-// The Sentinel turns healing past full health into shield.
+// The Sentinel turns healing past full health into shield. Talents that several heroes
+// share heal with this one.
 function healOver(amount){
   const spare=Math.max(0,player.hp+amount-player.maxHp);
   talentHeal(amount);
@@ -62,9 +74,16 @@ const isStone=([r,c])=>board[r]?.[c]==='S';
 function stonesBroken(stones){
   if(classKey!=='sentinel'||!stones.length)return;
   const depth=stones.reduce((sum,[r])=>sum+r+1,0)*(homeHas('bs_quarry')?1+QUARRY:1);
-  const damage=boosted(depth*STONE_HIT),healing=boosted(depth*STONE_HEAL);
+  const has=id=>skillsTaken.has(id);
+  const damage=Math.round(boosted(depth*STONE_HIT)*(has('s_quake')?1+TALENT.quake:1));
+  const healing=boosted(depth*STONE_HEAL)+(has('s_moss')?TALENT.moss*stones.length:0);
   dealEnemyDmg(damage);
   healOver(healing);
+  if(has('s_prospect')){
+    player.gold+=TALENT.prospect*stones.length;
+    talentXp(TALENT.prospect*stones.length);
+  }
+  if(has('s_keystone'))drawCards(1);
   addLog(`🪨 ${stones.length>1?stones.length+' stones':'Stone'} broken: ${damage} dmg, +${healing} HP`,'heal');
   floatTxt(`🪨 ${damage} damage, +${healing} HP`,'#6fe08a');
   updateUI();
@@ -144,7 +163,7 @@ function applyRedGems(tally, dmgMult){
   if(drink){talentHeal(drink);addLog(`🧛 ${tally.R} red gems → +${drink} HP`,'heal');}
   if(homeHas('wl_thirst')&&tally.R>=5)talentHeal(Math.round(player.maxHp*THIRST));
   if(skillsTaken.has('s_ram'))dmg+=Math.floor(pShield/2);
-  if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)talentHeal(10);
+  if(skillsTaken.has('reversal')&&player.hp<player.maxHp/2)healOver(10);
   const before=enemy.hp+enemy.eShield;
   dealEnemyDmg(dmg);
   redDamage+=Math.max(0,before-enemy.hp-enemy.eShield);
@@ -158,13 +177,10 @@ function applyBlueGems(tally, dmgMult=1){
   if(!tally.B) return;
   const gems=worthOf(tally,'B');
   dmgMult*=gemBoost('B');
-  const manaGain = (gems * ((classData.manaRate || 1) * 3 + metaMana)
+  const manaGain = (gems * (BLUE_MANA + metaMana)
     + (relics.some(r=>r.id==='fountain') ? gems * 2 : 0)) * gemBoost('B');
-  const banked = manaDrainTurns > 0 ? 0 : Math.min(manaGain, player.maxMp - player.mp);
-  player.mp += banked;
-  const overflow=manaDrainTurns>0?0:manaGain-banked;
-  if(skillsTaken.has('reservoir'))talentShield(Math.floor(overflow/2));
-  if(skillsTaken.has('t_discharge'))dealEnemyDmg(overflow*2);
+  bankMana(manaGain);
+  if(skillsTaken.has('well'))healOver(TALENT.well);
   if(skillsTaken.has('t_grace'))talentHeal(5);
   if(classKey === 'templar'){
     const bd = Math.round(blueHit() * gems * dmgMult * avenge());
@@ -185,6 +201,7 @@ function applyGreenGems(tally, mult=1){
   if(homeHas('ch_fire'))dealEnemyDmg(Math.round(HOLY_FIRE*gems*mult*gemBoost('G')));
   if(skillsTaken.has('s_fortress'))talentShield(5);
   let heal = gems * ((skillsTaken.has('s_regen1') ? 9 : 6) + boostHeal) * gemBoost('G');
+  if(skillsTaken.has('s_worldtree'))heal+=Math.round(gems*player.maxHp*TALENT.worldtree);
   if(skillsTaken.has('s_desperation') && player.hp / player.maxHp < 0.3){ heal *= 2; }
   healOver(heal);
   // Each green gem removes one player poison stack, and a shiny one two
@@ -221,6 +238,7 @@ function applyYellowGems(tally, mult){
   if(skillsTaken.has('m_toll'))dealEnemyDmg(6);
   if(skillsTaken.has('m_credit'))talentMana(TALENT.credit);
   if(skillsTaken.has('m_business'))talentHeal(TALENT.business);
+  if(skillsTaken.has('m_harvest')&&tally.Y>=5)talentHeal(TALENT.goldharvest);
   if(skillsTaken.has('m_interest'))dealEnemyDmg(Math.min(40,Math.floor(player.gold/4)));
   addLog(`✨ ${tally.Y} Gold → +${gold}` + (mult > 1 ? ` ×${mult.toFixed(1)}` : '') + (consumableBonuses.goldBoost?' ✨':''), 'gold');
   score += gold * 6;
@@ -235,11 +253,10 @@ function applyPurpleGems(tally, dmgMult){
   if(consumableBonuses.xpBoost) xp = Math.floor(xp * 1.5);
   if(tally.P>=4&&skillsTaken.has('study'))xp+=6;
   if(tally.P>=5&&homeHas('st_sight'))drawCards(1);
-  if(skillsTaken.has('a_flux'))talentMana(4);
-  if(skillsTaken.has('a_siphon'))talentHeal(TALENT.siphon);
   if(classKey === 'arcanist'){
-    const burn = Math.round(gems * (skillsTaken.has('a_manaburn') ? 9 : 6.5) * cardPower() * dmgMult);
+    const burn = Math.round(gems * purpleHit() * cardPower() * dmgMult);
     dealEnemyDmg(burn); addLog(`💜 Purple: ${burn} dmg`,'atk');
+    purpleTalents(gems*gemBoost('P'),tally.P>=4);
   }
   player.xp += xp;
   if(typeof recordClassXP==='function')recordClassXP(xp);
@@ -261,6 +278,8 @@ function applyWhiteGems(tally, rowBreak){
 
 function applyWildGems(tally){
   if(!tally.W) return;
+  if(skillsTaken.has('wc_bite'))dealEnemyDmg(Math.round(TALENT.bite*comboBonus()));
+  if(skillsTaken.has('wc_patch'))talentHeal(TALENT.patch);
   if(skillsTaken.has('wc_fortune'))player.gold+=2*tally.W;
   if(homeHas('hc_fury'))dealEnemyDmg(Math.round(WILD_FURY*tally.W*comboBonus()));
   if(skillsTaken.has('wc_charm'))talentHeal(TALENT.charm*tally.W);
@@ -324,13 +343,8 @@ function applyHeroGems(count,comboMult,shiny=0){
     addLog(`${icon} ${count} Blood Gems take ${price} of your ${blocked===price?'shield':'health'}.`,'warn');
     return;
   }
-  let powered=count;
-  if(gem.mana){
-    powered=Math.min(count,Math.floor(player.mp/gem.mana));
-    player.mp-=powered*gem.mana;
-  }
-  // A shiny charged gem gives twice as much, for the price of one.
-  const damage=Math.round((powered+Math.min(shiny,powered))*gem.damage*comboMult);
+  // A shiny charged gem gives twice as much.
+  const damage=Math.round((count+shiny)*(gem.hoard?voidDamage(gem):gem.damage)*comboMult);
   dealEnemyDmg(damage);
   if(gem.shield)talentShield(gem.shield*(count+shiny));
   if(gem.gold)player.gold+=gem.gold*(count+shiny);
@@ -373,11 +387,14 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   applyEggClear  (tally);
   if(player.gold>startingGold)playSound('gold');
 
-  if(skillsTaken.has('attune')||skillsTaken.has('nova')||skillsTaken.has('sanctum')){
-    const signatureCount=tally[classData.color]||0;
-    if(signatureCount&&skillsTaken.has('attune'))talentMana(3);
-    if(signatureCount&&skillsTaken.has('nova'))dealEnemyDmg(8*signatureCount);
-    if(signatureCount&&skillsTaken.has('sanctum'))talentShield(6*signatureCount);
+  if(classKey==='arcanist')mixColors(tally);
+  const signatureCount=tally[classData?.color]||0;
+  if(signatureCount){
+    const worth=signatureCount*signWorth(classKey);
+    if(skillsTaken.has('attune'))talentMana(3);
+    if(skillsTaken.has('nova'))dealEnemyDmg(TALENT.nova*worth);
+    if(skillsTaken.has('bloom'))healOver(TALENT.bloom*worth);
+    if(skillsTaken.has('sanctum'))talentShield(TALENT.sanctum*worth);
   }
   if(bigMatch&&lasting.gem_heart){
     talentHeal(lasting.gem_heart.value);
@@ -388,7 +405,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   if(groups.length>=2&&skillsTaken.has('echo'))dealEnemyDmg(25);
   if(skillsTaken.has('mosaic')){
     const shapes=groups.filter(group=>group.shape).length;
-    talentHeal(10*shapes);
+    healOver(10*shapes);
     talentMana(5*shapes);
   }
 
