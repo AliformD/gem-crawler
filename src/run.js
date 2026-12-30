@@ -28,7 +28,8 @@ function resetRun(cls){
   campBoost={};campRow=-1;campNews=[];
   applyBoosts();
   maxShield=startShieldLimit(cls);
-  angelUsed=false;
+  angelUsed=roped=baited=false;
+  newInBag.clear();
   setupDeck();
 }
 
@@ -38,6 +39,7 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day='',pack=null){
   if(!day&&!isHeroUnlocked(cls))return;
   if(profile.run){   // a saved run ends when a new one starts
     recordDaily(profile.run);
+    if(!profile.run.daily)bringHome(profile.run.bag,profile.run.player.gold);
     bankRun(profile.run.stats??{},profile.run.score);
     profile.run=null;
   }

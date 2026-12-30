@@ -63,9 +63,9 @@ const growsChip=key=>`<span class="chip">${stockArt(GROWS[kindOf(key)].kind)}+${
 function plotHtml(plot,layout){
   const [x,y]=lotAt(plot,layout),id=buildingOn(plot),target=campMoving&&id!==campMoving&&plot!=='hall';
   if(id)return lotHtml(id,x,y,layout,target);
-  const key='plot:'+plot,open=plotOpen(plot),ready=open?unplaced().some(canBuild):canPay({gold:plotPrice(plot)});
+  const key='plot:'+plot,open=plotOpen(plot),ready=open?unplaced().some(canBuild):canPay(plotPrice());
   return `<button type="button" class="lot-label empty${target?' target':''}${campPick===key?' picked':''}${ready&&!campMoving?' ready':''}" data-post="${key}" style="${spotAt(x,y+16,layout)}">
-    <strong>${campMoving?'Move here':open?'Build':`${priceTag({gold:plotPrice(plot)})}`}</strong></button>`;
+    <strong>${campMoving?'Move here':open?'Build':`${priceTag(plotPrice())}`}</strong></button>`;
 }
 function lotHtml(id,x,y,layout,target){
   const site=camp().sites[id],building=buildSite(id),level=buildingLevel(id),kind=kindOf(id);
@@ -232,6 +232,9 @@ function renderCamp(){
   const trade=campPart('trade'),deals=typeof tradeNews==='function'?tradeNews():0;
   trade.hidden=typeof showTrade!=='function'||!buildingLevel('market');
   fill(trade,`${stockArt('gold')} <span>Trade</span>${deals?` <b>${deals}</b>`:''}${keyHint('trade')}`);
+  const big=campPart('order'),order=typeof orderNow==='function'?orderNow():null;
+  big.hidden=!order;
+  if(order)fill(big,`${art('page')} <span>Big order</span> <b class="${orderFull(order)?'':'waits'}">${orderFull(order)?'!':mapRows(order.left)}</b>`);
   fill(campPart('regions'),areaTabs());
   fill(campPart('find'),findHtml());
   board.hidden=campView==='people';

@@ -19,6 +19,8 @@ const TOUGHER={hp:1.12,atk:1.08};
 // The last three worlds are the endgame and keep their full health.
 const EASED_WORLDS=5,EASED_HEALTH=.7;
 
+// Monster Bait works on the next fight that is not a boss. The map shows it on the next row.
+const isBaited=(nodeType,depth)=>baited&&nodeType!=='boss'&&depth<=(currentNodeId===null?0:mapData.nodes[currentNodeId].layer+1);
 function encounterStats(template,nodeType,depth){
   const progress=depth/BOSS_ROW;
   const layerScale=1+progress*.96;
@@ -27,10 +29,10 @@ function encounterStats(template,nodeType,depth){
   // Attack grows far less than health, so tougher foes mean longer fights
   // more than sudden deaths.
   const attackScale=(1+progress*.16)*1.17**(world-1)*strength**.35;
-  const elite=nodeType==='elite';
+  const elite=nodeType==='elite',bait=isBaited(nodeType,depth)?BAIT:{hp:1,atk:1};
   return {
-    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)*TOUGHER.hp*(world<=EASED_WORLDS?EASED_HEALTH:1)),
-    atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1)*TOUGHER.atk)
+    hp:Math.floor(template.maxHp*layerScale*healthScale*(elite ? .6 : 1)*TOUGHER.hp*(world<=EASED_WORLDS?EASED_HEALTH:1)*bait.hp),
+    atk:Math.floor(template.atk*layerScale*attackScale*(elite ? .55 : 1)*TOUGHER.atk*bait.atk)
   };
 }
 
@@ -61,6 +63,7 @@ function spawnEnemy(nodeType, depth=0, specificId=null){
     eggBonus:0,
     weakenTurns:0,
   };
+  if(isBaited(nodeType,depth)){enemy.baited=true;baited=false;}
   if(enemy.mageShield)pickNewMageColor();
   colossusNoHitTurns=0;
 }

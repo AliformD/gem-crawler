@@ -462,6 +462,10 @@ function useBombMove(){
   if(--lasting.bomb_walk.value<=0)retireCard('bomb_walk');
 }
 
+// A foil card is finished in the Card Workshop, see foils.js. Every copy of it shines.
+const FOIL_COMBO=.5;
+const isFoil=id=>!daily&&!!profile.made?.foils?.includes(id);
+
 // Ink needed for the next rank. The ranks of a hero's own four cards and of the cards
 // brought from the village (`mine`) are kept forever, so those cost more. They can be
 // paid bit by bit, and what is paid is kept as well.
@@ -770,6 +774,7 @@ async function playCard(card,target){
   const used=newCard(card.id,card.rank),stored=!!card.market;
   playsThisTurn[card.id]=(playsThisTurn[card.id]||0)+1;
   drawMissed=false;
+  noteFoil(card.id,'now');
 
   for(let i=0;i<casts;i++){
     const price=i?0:cost;
@@ -794,6 +799,8 @@ async function playCard(card,target){
     if(transitioning||enemy.hp<=0)break;
   }
   recasting=false;
+  noteFoil(card.id,'after');
+  if(isFoil(card.id)&&!transitioning)addCombo(FOIL_COMBO);
   if(drawMissed)addLog('🃏 No cards left to draw.','sys');
   // Only now, so that a card that draws can't shuffle itself in and draw itself.
   if(card.market&&!stored)hand.splice(index,0,card);   // it stays until the gems are used

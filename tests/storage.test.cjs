@@ -59,10 +59,10 @@ test('a run can bring only so much, and never what is not there',()=>{
   const run=game();
   run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:[]};profile.made.cards={masterwork:1,gem_heart:1,fireball:2};
     const left=packable(),pack=freshStore();packAll(left,pack)`);
-  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,10,1');
-  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,4,2');
+  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,6,1');
+  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,8,2');
   assert.equal(run(`moveThing(left,pack,'items','herb',packRoom(pack,'items'))`),false);
-  assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),9);
+  assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),5);
   run(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),gold:900,items:['goblet','herb'],gear:['R']})`);
   assert.equal(run('[player.gold,bag.join(),metaAtk,store().gold,store().items.length].join()'),'100,herb,0,400,13');
 });

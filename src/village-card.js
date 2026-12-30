@@ -91,7 +91,7 @@ const newWork=(at,order,extra={})=>({key:order==='build'?'build:'+at:at,at,order
 function orderHtml(id,key){
   const order=ORDERS[id],post=newWork(key,id),rules=postRules(post),worker=workerFor(post);
   const item=order.item&&ITEMS[order.item],plan=postPlan(post,worker?[worker]:[]);
-  const text=item?item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(gain=>rewardText(gain)).join(', ')+(rules.crew?` more every ${everyDays()}`:''));
+  const text=item?(batchOf(order)>1?`Makes ${batchOf(order)}. `:'')+item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(gain=>rewardText(gain)).join(', ')+(rules.crew?` more every ${everyDays()}`:''));
   return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):stockArt(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({care:'infirmary',recruit:'worker'}[id]||GROWS[order.at]?.kind))}</span>
     <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${planFacts(plan,rules,rules.crew?0:jobXp(post))}${rules.crew?keeperFacts(post,rules):rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.(post))}</p></div>
     ${goButton(post,`data-order="${id}" data-key="${key}"`,rules.stay?'Send':'Start with',orderProblem(id,post))}</div>`;
@@ -148,7 +148,7 @@ function bedsHtml(key){
 // The key a new building of this kind would get, for everything that can still be built.
 const unplaced=()=>Object.keys(BUILDINGS).filter(kind=>!BUILDINGS[kind].hero||isHeroUnlocked(BUILDINGS[kind].hero)).map(nextCopy).filter(key=>key&&!camp().plots[key]);
 function plotInfo(plot){
-  if(!plotOpen(plot))return `<h3>${art('lock')} Empty plot</h3><button type="button" class="go" data-open="${plot}" ${canPay({gold:plotPrice(plot)})?'':'disabled'}>Clear the land ${priceTag({gold:plotPrice(plot)})}</button>`;
+  if(!plotOpen(plot))return `<h3>${art('lock')} Empty plot</h3><button type="button" class="go" data-open="${plot}" ${canPay(plotPrice())?'':'disabled'}>Clear the land ${priceTag(plotPrice())}</button>`;
   const post=key=>newWork(key,'build',{level:1}),keys=unplaced().sort((one,other)=>!!buildProblem(one)-!!buildProblem(other));
   if(!keys.length)return `<h3>${art('sk_building')} Empty plot</h3><p>Nothing more to build yet.</p>`;
   const worker=workerFor(post(keys[0])),rules=postRules(post(keys[0]));

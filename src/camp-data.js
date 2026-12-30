@@ -164,9 +164,9 @@ const BUILDINGS={
     {text:'Room for 10 workers. The Far Wilds and the Hillside open.',wood:30,stone:25},
     {text:'Room for 15 workers. The River Valley opens.',food:15,wood:80,stone:70,gold:10},
     {text:'Room for 20 workers. The High Peaks and the Old Square open.',food:30,wood:180,stone:160,hides:25,gold:25},
-    {text:'Room for 25 workers. The Lost Kingdom opens.',food:70,wood:320,stone:290,hides:50,ore:20,gold:60},
+    {text:'Room for 25 workers. The Lost Kingdom and Riverside open.',food:70,wood:320,stone:290,hides:50,ore:20,gold:60},
     {text:'Room for 30 workers.',food:190,wood:620,stone:580,hides:110,ore:70,gold:140},
-    {text:'Room for 35 workers.',food:390,wood:1000,stone:950,hides:200,ore:140,gold:280},
+    {text:'Room for 35 workers. The High Terrace opens.',food:390,wood:1000,stone:950,hides:200,ore:140,gold:280},
     {text:'Room for 40 workers.',food:700,wood:1550,stone:1500,hides:320,ore:240,gold:480},
     {text:'Room for 45 workers.',food:1100,wood:2250,stone:2200,hides:490,ore:390,gold:780},
     {text:'Room for 50 workers.',food:1700,wood:3200,stone:3200,hides:720,ore:620,gold:1250}]},
@@ -233,14 +233,35 @@ const BUILDINGS={
   crystal_spring:{name:'Crystal Spring',levels:[
     {text:'Shards form here, even without a worker.',wood:290,stone:380,ore:60,hall:4},
     {text:'More shards form.',wood:630,stone:800,ore:170,hall:6},
-    {text:'Many more shards form.',wood:1180,stone:1470,ore:380,hall:8}]}
+    {text:'Many more shards form.',wood:1180,stone:1470,ore:380,hall:8}]},
+  furnace:{name:'Shard Furnace',levels:[
+    {text:'Burn goods you have too much of. A few shards stay in the ashes.',wood:260,stone:420,ore:70,hall:4},
+    {text:'Burns bigger loads.',wood:560,stone:900,ore:180,hall:6},
+    {text:'Burns huge loads.',wood:1050,stone:1600,ore:360,hall:8}]},
+  monument:{name:'Great Monument',levels:[
+    {text:'Bring 1 more item on every run.',food:500,wood:900,stone:1800,hides:200,gold:200,hall:5},
+    {text:'Bring 2 more items on every run.',food:900,wood:1700,stone:3400,hides:450,gold:500,hall:6},
+    {text:'Bring 3 more items on every run.',food:1500,wood:2900,stone:5600,hides:800,gold:1000,hall:7},
+    {text:'Bring 4 more items on every run.',food:2400,wood:4500,stone:8600,hides:1300,gold:2000,hall:8},
+    {text:'Two thirds of the items you did not use come home from a run.',food:3600,wood:6800,stone:13000,hides:2000,gold:4000,hall:10}]}
 };
+// Higher levels also ask for gems, so somebody has to go and find them. The Great Hall
+// level a step needs decides how many. Each building has two colors of its own.
+const BUILD_COLORS={farm:'GY',sawmill:'RG',stoneyard:'BR',pasture:'YP',lodge:'PB',smithy:'RY',scriptorium:'BP',workshop:'PR',infirmary:'GB',
+  yard:'YR',market:'YG',watchtower:'BY',stables:'GP',crystal_spring:'PB',furnace:'RP'};
+const gemsFor=([one,two],hall)=>hall>=8?{[one+3]:1,[two+2]:4}:hall>=6?{[one+2]:4,[two]:12}:hall>=4?{[one]:10,[two]:6}:{};
+for(const [id,colors] of Object.entries(BUILD_COLORS))for(const level of BUILDINGS[id].levels)Object.assign(level,gemsFor(colors,level.hall||1));
+const HALL_GEMS={6:{R2:2,G2:2},7:{B2:3,Y2:3,P2:3},8:{R3:1,G3:1},9:{B3:1,Y3:1,P3:1},10:{R3:2,G3:2,B3:2,Y3:2,P3:2}};
+const MONUMENT_GEMS=[{R2:3,B2:3},{G2:5,Y2:5,P2:5},{R3:2,B3:2},{G3:3,Y3:3,P3:3},{rainbow:2}];
+for(const [level,gems] of Object.entries(HALL_GEMS))Object.assign(BUILDINGS.hall.levels[level-1],gems);
+MONUMENT_GEMS.forEach((gems,index)=>Object.assign(BUILDINGS.monument.levels[index],gems));
 // Gold for the later levels of a building. The hall and the homes have their own.
 const BUILD_GOLD=[0,0,6,20,60,140];
-for(const [id,{levels}] of Object.entries(BUILDINGS))if(id!=='hall')levels.forEach((level,index)=>{if(index)level.gold=BUILD_GOLD[index+1];});
-// Some buildings can stand in the village more than once. The Great Hall level for
+for(const [id,{levels}] of Object.entries(BUILDINGS))if(!['hall','monument'].includes(id))levels.forEach((level,index)=>{if(index)level.gold=BUILD_GOLD[index+1];});
+// Many buildings can stand in the village more than once, so more work goes on at a time. The Great Hall level for
 // each of them. The second farm has the key farm#2 in built, plots and sites.
-const COPIES={farm:[1,3,6],sawmill:[1,4],stoneyard:[1,4],pasture:[1,5],lodge:[1,5]};
+const COPIES={farm:[1,3,6],sawmill:[1,2,5],stoneyard:[1,2,5],pasture:[1,3,6],lodge:[1,5],tannery:[1,3],infirmary:[1,3],
+  smithy:[1,4],scriptorium:[1,4],yard:[1,5],prospector:[1,6],workshop:[1,5],crystal_spring:[4,7],furnace:[4,7]};
 const kindOf=key=>key.split('#')[0];
 const buildingOf=key=>BUILDINGS[kindOf(key)];
 const copyKey=(kind,number)=>number>1?kind+'#'+number:kind;
@@ -248,17 +269,19 @@ const copyKeys=kind=>(COPIES[kind]||[1]).map((hall,index)=>copyKey(kind,index+1)
 // Any building can stand on any plot. The first plots are named after the building
 // that stood there before players could choose. The hall never moves.
 const LOTS=['hall','scriptorium','lodge','market','farm','prospector','smithy','tannery','infirmary','yard'];
-// Parts of the village, with the Great Hall level that opens them. The other two
+// Parts of the village, with the Great Hall level that opens them. The others
 // have the same lots as the first, with their own names.
 const DISTRICTS=[
   {id:'village',name:'Village Green',hall:1,plots:LOTS},
   {id:'hillside',name:'Hillside',hall:2,plots:LOTS.map(lot=>'hillside-'+lot)},
-  {id:'square',name:'Old Square',hall:4,plots:LOTS.map(lot=>'square-'+lot)}
+  {id:'square',name:'Old Square',hall:4,plots:LOTS.map(lot=>'square-'+lot)},
+  {id:'riverside',name:'Riverside',hall:5,plots:LOTS.map(lot=>'riverside-'+lot)},
+  {id:'terrace',name:'High Terrace',hall:7,plots:LOTS.map(lot=>'terrace-'+lot)}
 ];
 const districtOf=plot=>DISTRICTS.find(district=>district.plots.includes(plot));
 // A plot has to be bought before something can stand on it. These come with the village.
 const FREE_PLOTS=['farm','lodge','prospector','scriptorium'];
-const PLOT_PRICE=[4,2];                      // and this much more for each one bought
+const PLOT_PRICE={gold:[4,2],wood:[5,6],stone:[5,6]};   // and this much more for each one bought
 // What a building makes on every step, without any worker, for each level. It stays below
 // what one worker brings, so sending somebody always pays.
 const GROWS={
@@ -296,10 +319,17 @@ const ORDERS={
     problem:()=>camp().workers.length>=workerRoom()?'The Great Hall is full':'',pay:()=>[{kind:'worker',amount:1}]},
   rest:{at:'lodge',name:'Rest at the inn',stay:true,energy:0},
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
-  tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
-  plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:buildingLevel('smithy')>1?3:5,wood:2,gold:4}),gear:'plate'},
+  tonic:{at:'infirmary',name:'Brew Healing Tonics',skill:'healing',rows:1,energy:1,cost:()=>({food:6,G:4}),item:'tonic'},
+  mpot:{at:'infirmary',name:'Mix Mana Potions',skill:'healing',rows:1,energy:1,cost:()=>({food:10,wood:6}),item:'mana_potion'},
+  bigpot:{at:'infirmary',level:2,name:'Brew Health Potions',skill:'healing',rows:2,energy:2,cost:()=>({food:24,G:6}),item:'hpot'},
+  plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:bestLevel('smithy')>1?3:5,wood:2,gold:4}),gear:'plate'},
   coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:8,gold:3}),gear:'coat'},
-  smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:4}),item:'smoke'},
+  smoke:{at:'tannery',name:'Pack Smoke Bombs',skill:'leather',rows:1,energy:1,cost:()=>({hides:8}),item:'smoke'},
+  rope:{at:'tannery',name:'Braid Trail Ropes',skill:'leather',rows:1,energy:1,cost:()=>({hides:7,wood:6}),item:'trail_rope'},
+  bait:{at:'tannery',name:'Mix Monster Bait',skill:'leather',rows:2,energy:1,cost:()=>({food:24,hides:8}),item:'monster_bait'},
+  ward:{at:'smithy',name:'Carve Stone Wards',skill:'smithing',rows:1,energy:1,cost:()=>({stone:18}),item:'stone_ward'},
+  coin:{at:'smithy',name:'Strike Lucky Coins',skill:'smithing',rows:1,energy:1,cost:()=>({stone:8,ore:3}),item:'lucky_coin'},
+  scroll:{at:'scriptorium',name:'Write Scholar\'s Scrolls',skill:'scribing',rows:1,energy:1,cost:()=>({wood:12,hides:3}),item:'scholar_scroll'},
   paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
   leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
   seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
@@ -307,6 +337,18 @@ const ORDERS={
   train:{at:'yard',name:'Training',rows:6,energy:2,cost:()=>TRAIN_COST},
   forget:{at:'yard',name:'Forget a skill',screen:true,rows:2,energy:1,cost:()=>FORGET_COST}
 };
+// How many items one job makes. Arcane Ink and gear come one at a time.
+const BATCH=2;
+const batchOf=order=>order.item&&order.item!=='ink'?BATCH:1;
+// The Shard Furnace: what one load burns at each level, and how much makes a shard. It is
+// a bad trade on purpose, about an eighth of what the goods are worth.
+const FURNACE_LOAD=[0,120,300,700],FURNACE_RATE=[0,40,36,32];
+for(const [key,name] of Object.entries({food:'food',wood:'wood',stone:'stone',hides:'hides'})){
+  const worth=GOOD_WORTH[key]/GOOD_WORTH.wood,level=post=>Math.max(1,buildingLevel(post?.at||'furnace'));
+  ORDERS['burn_'+key]={at:'furnace',name:`Burn ${name}`,skill:'smithing',rows:1,energy:1,flat:true,face:key,
+    cost:post=>({[key]:Math.round(FURNACE_LOAD[level(post)]/worth)}),
+    pay:post=>[{kind:'shards',amount:Math.round(FURNACE_LOAD[level(post)]/FURNACE_RATE[level(post)])}]};
+}
 // What a keeper adds on each step.
 for(const order of Object.values(ORDERS))if(order.crew)order.pay=post=>{
   const {kind}=GROWS[order.at],level=buildingLevel(post?.at||order.at);

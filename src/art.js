@@ -92,6 +92,7 @@ const ART={
   bastion:'gate',spring:'crystal-earrings',bounty_relic:'tied-scroll',scholar:'notebook',sleeve:'gauntlet',
   // Supplies and bag items
   hpot:'health-potion',mpot:'magic-potion',egreed:'round-potion',etome:'secret-book',ward_supply:'rune-stone',
+  mana_potion:'magic-potion',stone_ward:'rune-stone',scholar_scroll:'scroll-unfurled',lucky_coin:'two-coins',trail_rope:'rope-coil',monster_bait:'meat',
   herb:'herbs-bundle',tonic:'square-bottle',spark_dust:'sparkles',storm_vial:'fizzing-flask',smoke:'smoke-bomb',
   tooth:'saber-tooth',idol:'totem-head',goblet:'jeweled-chalice',ink:'quill-ink',
   ruby_elixir:'fire-bottle',sapphire_elixir:'water-flask',emerald_elixir:'heart-bottle',topaz_elixir:'honey-jar',amethyst_elixir:'potion-ball',diamond_elixir:'snow-bottle',
@@ -101,7 +102,7 @@ const ART={
   camp:'village',hall:'castle-ruins',farm:'barn',lodge:'tavern-sign',prospector:'gem-pendant',smithy:'anvil-impact',tannery:'leather-vest',
   scriptorium:'scroll-quill',infirmary:'bandage-roll',yard:'target-dummy',market:'shopping-bag',workshop:'card-pick',
   paper:'papers',leaf:'gold-bar',seal:'wax-seal',blueprint:'pencil-ruler',study:'pencil-ruler',cardcase:'briefcase',
-  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',
+  sawmill:'hand-saw',stoneyard:'stone-block',pasture:'cow',watchtower:'watchtower',stables:'stable',crystal_spring:'crystal-shrine',furnace:'fire-shrine',monument:'totem-head',
   wood:'wood-pile',stone:'stone-pile',food:'bread',ore:'ore',hides:'animal-hide',energy:'electric',hurt:'arm-bandage',time:'sands-of-time',
   forest:'forest',berries:'berry-bush',hunt:'deer-track',quarry:'stone-pile',iron:'gold-mine',gem_vein:'crystal-cluster',great_vein:'minerals',rainbow_cave:'crystal-shrine',old_mine:'mine-wagon',lake:'circling-fish',
   wreck:'ship-wreck',meadow:'wheat',caravan_job:'old-wagon',village:'village',ruins:'ancient-ruins',vault:'locked-chest',bandits:'bandit',

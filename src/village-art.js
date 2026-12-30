@@ -21,7 +21,7 @@ const BOARD_LAYOUTS={
 };
 function lotAt(plot,layout){
   const [district,lot]=plot.includes('-')?plot.split('-'):['village',plot],[x,y]=layout.lots[lot];
-  return [district==='hillside'?layout.w-x:x,y];
+  return [['hillside','terrace'].includes(district)?layout.w-x:x,y];
 }
 const boardShape=()=>matchMedia('(max-width:700px)').matches?'tall':'wide';
 
@@ -39,11 +39,12 @@ const MOVING_PARTS={
   farm:level=>level>2?partAt('sails',-48,-102):level>1?partAt('sails',-54,-62):'',
   lodge:level=>level>1?partAt('smoke',66,-134):partAt('smoke',34,-104),
   smithy:level=>level>1?partAt('smoke',-34,-132)+partAt('smoke',14,-138)+partAt('forge',-62,-12):partAt('smoke',44,-128)+partAt('forge',-46,0),
-  infirmary:()=>partAt('smoke',30,-107)
+  infirmary:()=>partAt('smoke',30,-107),
+  furnace:level=>partAt('smoke',level>1?22:14,level>1?-150:-118)
 };
 // How many pictures a building has. Levels above that keep the last one.
 const PICTURES={hall:5,farm:3,lodge:2,prospector:3,smithy:2,tannery:1,scriptorium:2,infirmary:1,yard:1,market:1,
-  sawmill:3,stoneyard:3,pasture:3,watchtower:2,stables:2,crystal_spring:3,workshop:3,
+  sawmill:3,stoneyard:3,pasture:3,watchtower:2,stables:2,crystal_spring:3,workshop:3,furnace:3,monument:5,
   home_warlord:3,home_sentinel:3,home_arcanist:3,home_merchant:3,home_wildcard:3,home_templar:3};
 // The Great Hall changes on every second level.
 const buildingLook=(kind,level)=>Math.min(kind==='hall'?Math.ceil(level/2):level,PICTURES[kind]||1);

@@ -548,15 +548,15 @@ test('a bigger hall allows a second farm, with its own plot, level and farmer',(
   assert.equal(run(`[buildingLevel('farm#2'),buildingLevel('farm'),nextCopy('farm'),nextCopy('market')].join()`),'1,1,,market');
   assert.equal(run(`startWork('farm','farm',1)&&startWork('farm#2','farm',b)`),true);
   assert.equal(run(`[camp().sites.farm.crew.join(),camp().sites['farm#2'].crew.join()].join()`),`1,${run('b')}`);
-  assert.equal(run(`Object.keys(COPIES).every(kind=>['crystal_spring','workshop','scriptorium','prospector'].indexOf(kind)<0)`),true);
+  assert.equal(run(`Object.entries(COPIES).every(([kind,halls])=>kind in BUILDINGS&&halls.every((hall,at)=>hall<=10&&hall>(halls[at-1]||0)))`),true);
 });
 
 test('a plot costs a little gold, more each time, and only where the hall reaches',()=>{
   const {run}=fixture();
-  run(board+'store().gold=11');
+  run(board+'store().gold=20;Object.assign(camp(),{wood:20,stone:20})');
   assert.equal(run(`[plotOpen('farm'),plotOpen('market'),openPlot('hillside-farm'),openPlot('farm')].join()`),'true,false,false,false');
   assert.equal(run(`startBuilding('market',1,'market')`),false);
-  assert.equal(run(`[openPlot('market'),store().gold,plotPrice(),openPlot('yard'),openPlot('smithy'),store().gold].join()`),'true,7,6,true,false,1');
+  assert.equal(run(`[openPlot('market'),store().gold,Object.values(plotPrice()).join('/'),openPlot('yard'),openPlot('smithy'),store().gold].join()`),'true,16,6/11/11,true,false,10');
   assert.equal(run(`freePlots().includes('yard')`),true);
 });
 

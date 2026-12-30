@@ -170,6 +170,7 @@ function leaveRun(){
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
   recordDaily({daily,score,row:floor});
+  if(!daily)bringHome(bag,player.gold);
   bankRun();
   forgetRun();
   leaveRun();

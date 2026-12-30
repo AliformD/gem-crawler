@@ -368,6 +368,7 @@
     </div>
     <div id="camp-stock"></div>
     <button type="button" id="camp-store" onclick="showStore()"></button>
+    <button type="button" id="camp-order" onclick="showOrder()" hidden></button>
     <button type="button" id="camp-trade" onclick="showTrade()" hidden></button>
     <button type="button" id="camp-close" onclick="closeCamp()"></button>
   </header>
@@ -463,6 +464,12 @@
       <div class="crates" id="trade-cart"></div>
     </section>
   </div>
+</dialog>
+
+<dialog id="order-menu" class="panel-menu" aria-labelledby="order-heading">
+  <header class="trade-head"><h2 id="order-heading">Big order</h2>
+    <button type="button" id="order-close" onclick="this.closest('dialog').close()">Back</button></header>
+  <div class="order-scene"><div id="order-keeper"></div><section id="order-letter" aria-live="polite"></section></div>
 </dialog>
 
 <dialog id="career-menu" class="panel-menu" aria-labelledby="career-heading">
@@ -580,7 +587,9 @@
 <script src="src/storage.js"></script>
 <script src="src/workshop.js"></script>
 <script src="src/binder.js"></script>
+<script src="src/foils.js"></script>
 <script src="src/trade.js"></script>
+<script src="src/orders.js"></script>
 <script src="src/village-art.js"></script>
 <script src="src/village-crew.js"></script>
 <script src="src/village-card.js"></script>
@@ -622,6 +631,7 @@
 <script src="src/storage-screen.js"></script>
 <script src="src/workshop-screen.js"></script>
 <script src="src/village-trade.js"></script>
+<script src="src/village-order.js"></script>
 <script src="src/dev.js"></script>
 <script src="src/controller.js"></script>
 <script src="src/controller-keys.js"></script>

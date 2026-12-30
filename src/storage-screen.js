@@ -32,13 +32,13 @@ function shelfHtml(title,box,from,empty){
     ${things.length?part(things.filter(({kind})=>kind!=='cards'),'things')+part(things.filter(({kind})=>kind==='cards'),'cards'):`<p class="shelf-empty">${empty}</p>`}</section>`;
 }
 function limitsHtml(pack){
-  const limits=[['items','Items',pack.items.length,BAG_SIZE],['cards','Cards',pack.cards.length,cardSlots()],['gold','Gold',pack.gold,PACK_GOLD]];
+  const limits=[['items','Items',pack.items.length,packItems()],['cards','Cards',pack.cards.length,cardSlots()],['gold','Gold',pack.gold,PACK_GOLD]];
   return limits.map(([,name,now,most])=>`<span class="${now>=most?'full':''}">${name} <b>${now} / ${most}</b></span>`).join('');
 }
 function renderStore(){
   storeMenu.classList.toggle('packing',!!packing);
   menuElement('store-heading').textContent=packing?'Pack for your run':'Storage';
-  menuElement('store-note').textContent=packing?'Items, gear and gold last for this run only. Your cards come back.':
+  menuElement('store-note').textContent=packing?`${homeShare()>.5?'Two thirds':'Half'} of the items you don't use come back, and a quarter of your gold. Gear is used up.`:
     profile.run?'🔒 Locked until your run ends':'';
   menuElement('pack-limits').innerHTML=packing?limitsHtml(packing.pack):'';
   // Drawing the shelves again must not scroll them back to the top.

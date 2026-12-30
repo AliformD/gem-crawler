@@ -75,6 +75,18 @@
 .paint-watchtower-2{background-image:url(village/watchtower-2.webp)}
 .paint-stables-1{background-image:url(village/stables-1.webp)}
 .paint-stables-2{background-image:url(village/stables-2.webp)}
+.ground-wide-riverside{background-image:url(village/ground-wide-river.webp);transform:scaleX(-1)}
+.ground-wide-terrace{background-image:url(village/ground-wide-hillside.webp);transform:scaleX(-1);filter:hue-rotate(-18deg) saturate(.75) brightness(1.08)}
+.ground-tall-riverside{background-image:url(village/ground-tall-river.webp);transform:scaleX(-1)}
+.ground-tall-terrace{background-image:url(village/ground-tall-hillside.webp);transform:scaleX(-1);filter:hue-rotate(-18deg) saturate(.75) brightness(1.08)}
+.paint-furnace-1{background-image:url(village/furnace-1.webp)}
+.paint-furnace-2{background-image:url(village/furnace-2.webp)}
+.paint-furnace-3{background-image:url(village/furnace-3.webp)}
+.paint-monument-1{background-image:url(village/monument-1.webp)}
+.paint-monument-2{background-image:url(village/monument-2.webp)}
+.paint-monument-3{background-image:url(village/monument-3.webp)}
+.paint-monument-4{background-image:url(village/monument-4.webp)}
+.paint-monument-5{background-image:url(village/monument-5.webp)}
 .paint-lot-1{background-image:url(village/lot-1.webp)}
 .paint-scaffold-1{background-image:url(village/scaffold-1.webp)}
 .paint-forest-1{background-image:url(village/forest-1.webp)}

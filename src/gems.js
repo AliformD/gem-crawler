@@ -19,7 +19,7 @@ function combinePrice(key){
 }
 // How many of these could be made right now.
 function canCombine(key){
-  if(!(GEMS[key]?.size>1)||buildingLevel('prospector')<COMBINE_LEVEL[GEMS[key].size-1])return 0;
+  if(!(GEMS[key]?.size>1)||bestLevel('prospector')<COMBINE_LEVEL[GEMS[key].size-1])return 0;
   return Math.min(...Object.entries(combinePrice(key)).map(([part,amount])=>Math.floor(inStock(part)/amount)));
 }
 function combineGems(key,times=1){

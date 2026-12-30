@@ -18,6 +18,8 @@ const WARM_UP=2,WILD_FURY=8;
 const HOLY_FIRE=3,SHINING=6,ANGEL_HEALTH=.3;
 const PRAYER=[4,7,10],LIVING_WALL=[5,8,12],READY=[10,15,20],DAWN=[6,12,18],PURSE=[20,35,50],ACES=[2,3,4];
 
+const HOME_COLORS={warlord:'RY',sentinel:'GR',arcanist:'PB',merchant:'YG',wildcard:'PY',templar:'BG'};   // the gems its higher levels ask for
+
 // tier is the level of the home that opens it. `values` has one number per level.
 const HOMES={
   warlord:{name:'War Lodge',talents:[
@@ -61,7 +63,7 @@ const HOME_TALENTS={};
 for(const [hero,{name,talents}] of Object.entries(HOMES)){
   const id='home_'+hero;
   for(const talent of talents)HOME_TALENTS[talent.id]={...talent,hero};
-  BUILDINGS[id]={name,hero,levels:HOME_COSTS.map((cost,index)=>({text:[`A new talent for the ${CLASSES[hero].name}.`,'Choose a second talent. The first one grows.','Choose a third talent. The first one grows.'][index],...cost}))};
+  BUILDINGS[id]={name,hero,levels:HOME_COSTS.map((cost,index)=>({text:[`A new talent for the ${CLASSES[hero].name}.`,'Choose a second talent. The first one grows.','Choose a third talent. The first one grows.'][index],...cost,...gemsFor(HOME_COLORS[hero],cost.hall)}))};
 }
 // The Templar's chapel can also turn gems into something for a run.
 ORDERS.transmute={at:'home_templar',name:'Transmute gems',text:'A rare item.',skill:'jewels',rows:2,energy:2,cost:()=>({B:12}),pay:()=>[{kind:'loot',amount:1}]};
