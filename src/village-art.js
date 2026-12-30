@@ -67,8 +67,8 @@ function villageArea(place,shape,working,district){
   const lots=district.plots.map(plot=>[plot,...lotAt(plot,layout)]).sort((a,b)=>a[2]-b[2]).map(([plot,x,y])=>{
     const id=Object.keys(place.plots).find(key=>place.plots[key]===plot),level=place.built[id]||0;
     const building=buildingArt(id,level,x,y,layout,1.08);
-    // A new building gets its scaffold on the plot, a growing one behind it, so it stays in view.
-    const scaffold=working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x+(level?18:0),y-(level?34:0),layout,1.08):'';
+    // A new building gets its scaffold on the plot. A growing one stands inside a wider one.
+    const scaffold=working[id]==='build'?pictureAt('scaffold-1',BUILDING_BOX,x,y,layout,level?1.28:1.08):'';
     return `<div class="lot${level?'':' empty'}">${level?scaffold+building:building+scaffold}</div>`;}).join('');
   return areaHtml(district,shape,`<div class="lots" data-shape="${shape}">${lots}<div class="token"></div></div>`);
 }

@@ -149,7 +149,7 @@ const LESSONS=[
       {say:'You also have a <b>village</b>. Open it.',press:'#map-camp',before:()=>{campView='wilds';}},
       {say:'These are your <b>workers</b>.',show:'#camp-crew'},
       {say:'Send them to places like these to bring back wood, stone, food and more. Each place shows what it pays.',show:'#camp-spots'},
-      {say:'They work while you climb the map.',show:'#camp-crew'},
+      {say:'They work while you climb the map. Every fight or other stop there takes one <b>day</b>.',show:'#camp-crew'},
       {say:'Now look at your buildings.',press:'#camp-menu [data-view=village]'},
       {say:'Spend what your workers bring to build more. Buildings give you new workers, new cards and help for your heroes.',show:'#camp-board'},
       {say:'Go back to the map.',press:'#camp-close'},

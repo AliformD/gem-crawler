@@ -34,6 +34,10 @@ const setup=()=>{
     await page.click('[data-part=mine]');
     assert.match(await page.textContent('.binder-note'),/Card Workshop/);
     await shot('empty');
+    await page.click('.binder-note [data-look=village]');
+    assert.equal(await page.evaluate('campBox.open&&campView'),'village');
+    await page.evaluate('closeCamp()');
+    await page.click('#open-binder');
     await page.click('#binder-close');
     await page.evaluate(setup);
     await page.click('#open-binder');

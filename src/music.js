@@ -11,7 +11,7 @@ const SONGS=['title','village','shop','rest',
   'boss-1','boss-2','boss-3','boss-4','boss-5','boss-6','boss-7','boss-8'];
 const MUSIC={};
 let songAddress=name=>`music/${name}.js`;
-const SONG_FADE=1.2;
+const SONG_FADE=1.2,FIRST_FADE=.3;
 let songName='',songPlaying=null,songTimer=null;
 const readySongs=new Map();   // the last few songs, ready to play
 
@@ -31,6 +31,7 @@ function songOfFight(){
   return fightSong.name;
 }
 function currentSong(){
+  if(inTutorial)return 'village';   // one calm song for all lessons
   const active=id=>document.getElementById(id).classList.contains('active');
   if(document.getElementById('camp-menu').open)return 'village';
   if(active('screen-title'))return 'title';
@@ -78,6 +79,7 @@ async function playSong(name){
   try{sound=await readSong(name);}
   catch{return;}
   if(songName!==name)return;     // the player has moved on
+  const fade=songPlaying?SONG_FADE:FIRST_FADE;
   if(songPlaying){
     fadeSong(songPlaying,0,SONG_FADE);
     songPlaying.source.stop(soundContext.currentTime+SONG_FADE);
@@ -90,7 +92,7 @@ async function playSong(name){
   level.connect(musicOutput);
   source.start(0,pad);
   songPlaying={source,level};
-  fadeSong(songPlaying,1,SONG_FADE);
+  fadeSong(songPlaying,1,fade);
 }
 function checkSong(){
   if(soundContext?.state!=='running'||!volumes.master||!volumes.music)return;
@@ -99,6 +101,19 @@ function checkSong(){
 }
 function startMusic(){
   songTimer??=setInterval(checkSong,250);
+}
+// The first song is made ready before the first press, so it starts right with it. Where the
+// browser allows sound without a press, such as an installed app, it starts by itself.
+function readyMusic(){
+  if(!volumes.master||!volumes.music||!openSound())return;
+  soundContext.addEventListener('statechange',checkSong);
+  if(document.hidden)soundContext.suspend();
+  startMusic();
+  readSong(currentSong()).catch(()=>{});
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+  if(document.readyState==='complete')setTimeout(readyMusic);
+  else window.addEventListener('load',readyMusic);
 }
 // Silence while the page is out of sight.
 document.addEventListener?.('visibilitychange',()=>{

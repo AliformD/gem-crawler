@@ -2,6 +2,29 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.30] - 2026-12-30
+
+### Added
+
+- The village and the wilds have an All areas button that shows everything you own at once.
+- Hold a worker over the name of another area to go there.
+- The My cards page of the Card Binder now shows how to make your first own card.
+
+### Changed
+
+- One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
+- Everything in the village is bigger on large screens.
+- Village time is now counted in days. Every stop on the map is one day.
+- The hero page keeps your passive ability, cards and board powers in groups of their own.
+- The tutorial plays the calm village music from start to end.
+- Dev mode is always off when you start the game.
+
+### Fixed
+
+- The music now starts right with your first click or key press. An installed game can start it by itself.
+- The scaffold now stands around a building that is being improved, not on top of its roof.
+- The name of the Achievements tab in the Card Binder fits on its tab.
+
 ## [2026.12.29] - 2026-12-29
 
 ### Added

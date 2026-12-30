@@ -12,8 +12,7 @@ function setVolume(group,value){
 }
 function setMasterVolume(value){setVolume('master',value);}
 
-function unlockSound(){
-  if(!volumes.master)return;
+function openSound(){
   if(!soundContext){
     try{
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -28,18 +27,27 @@ function unlockSound(){
       effectsOutput=group('effects',soundOutput);
       menusOutput=group('menus',soundOutput);
       soundContext=ctx;
-    }catch{return;}
+    }catch{/* This browser has no sound. */}
   }
+  return soundContext;
+}
+function unlockSound(){
+  if(!volumes.master||!openSound())return;
   if(soundContext.state==='suspended')soundContext.resume().catch(()=>{});
 }
 
 // Browsers only allow sound after a tap or key press. On mobile a delayed
 // match sound may fall outside that moment.
 if(typeof window!=='undefined' && window.addEventListener){
-  for(const type of ['pointerup','keydown'])window.addEventListener(type,()=>{
+  // A mouse counts when it goes down, a finger when it lets go. A finger that scrolls
+  // may not count, so this keeps trying until the sound really runs.
+  const presses=['pointerdown','pointerup','click','keydown'];
+  const firstPress=()=>{
     unlockSound();
     if(typeof startMusic==='function')startMusic();
-  },{once:true});
+    if(soundContext?.state==='running')for(const type of presses)window.removeEventListener(type,firstPress,true);
+  };
+  for(const type of presses)window.addEventListener(type,firstPress,true);
 }
 
 function soundNote(start,hz,duration,level,wave='sine',endHz=hz,output=effectsOutput){

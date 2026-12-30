@@ -126,7 +126,7 @@ document.addEventListener('keydown',event=>{
   if(event.repeat||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey)return;
   if(event.target.matches?.('textarea,input:not([type=range],[type=checkbox])'))return;
   const action=actionFor('key',keyName(event));
-  if(!action&&campOnTop()&&!openBoxes().some(box=>box!==campBox)&&/^[1-9]$/.test(event.key))openAreaNumber(Number(event.key));
+  if(!action&&campOnTop()&&!openBoxes().some(box=>box!==campBox)&&/^[0-9]$/.test(event.key))openAreaNumber(Number(event.key));
   if(!action)return;
   event.preventDefault();   // so the key is not typed into the screen it opens
   action.run();

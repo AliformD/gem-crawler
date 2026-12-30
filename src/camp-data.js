@@ -194,11 +194,11 @@ const BUILDINGS={
     {text:'Makes more hides.',wood:260,stone:190,ore:15,hall:4},
     {text:'Makes much more hides. Room for a third worker.',wood:950,stone:730,ore:110,hall:6}]},
   lodge:{name:'Hearth Inn',levels:[
-    {text:'3 beds. Guests recover 2 energy per row and eat nothing.',wood:20,stone:8},
-    {text:'5 beds. Guests recover 3 energy per row.',wood:55,stone:35,hides:5},
-    {text:'7 beds. Guests recover 3 energy per row.',wood:130,stone:90,hides:25,hall:4},
-    {text:'9 beds. Guests recover 4 energy per row.',wood:300,stone:230,hides:60,hall:6},
-    {text:'11 beds. Guests recover 5 energy per row.',wood:640,stone:520,hides:140,hall:8}]},
+    {text:'3 beds. Guests recover 2 energy per day and eat nothing.',wood:20,stone:8},
+    {text:'5 beds. Guests recover 3 energy per day.',wood:55,stone:35,hides:5},
+    {text:'7 beds. Guests recover 3 energy per day.',wood:130,stone:90,hides:25,hall:4},
+    {text:'9 beds. Guests recover 4 energy per day.',wood:300,stone:230,hides:60,hall:6},
+    {text:'11 beds. Guests recover 5 energy per day.',wood:640,stone:520,hides:140,hall:8}]},
   prospector:{name:'Jeweler',levels:[
     {text:'Set gems into your gear, sell them, or combine them into big gems.',wood:22,stone:18},
     {text:'Combine big gems into giant ones. Turn gems into shards and elixirs.',wood:60,stone:65},
@@ -224,10 +224,10 @@ const BUILDINGS={
     {text:'Sell goods and trade with neighbors. More workers look for a job in shops.',wood:40,stone:34},
     {text:'Everything sells for half as much again, and neighbors give better prices.',wood:130,stone:120,hides:25,hall:4}]},
   watchtower:{name:'Watchtower',levels:[
-    {text:'Places in the wilds wait 3 rows longer. One more is found.',wood:50,stone:60,hall:2},
-    {text:'Places wait 6 rows longer. Three more are found.',wood:180,stone:220,ore:25,hall:4}]},
+    {text:'Places in the wilds wait 3 days longer. One more is found.',wood:50,stone:60,hall:2},
+    {text:'Places wait 6 days longer. Three more are found.',wood:180,stone:220,ore:25,hall:4}]},
   stables:{name:'Stables',levels:[
-    {text:'Trips of 4 rows or more take 1 row less.',wood:90,stone:60,hides:15,hall:2},
+    {text:'Trips of 4 days or more take 1 day less.',wood:90,stone:60,hides:15,hall:2},
     {text:'Hard trips cost 1 energy less.',wood:260,stone:180,hides:50,hall:4}]},
   crystal_spring:{name:'Crystal Spring',levels:[
     {text:'Shards form here, even without a worker.',wood:290,stone:380,ore:60,hall:4},

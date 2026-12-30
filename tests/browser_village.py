@@ -77,7 +77,7 @@ with sync_playwright() as pw:
         spot('spot3').click()
         assert page.locator('#camp-info .go').inner_text() == 'Send Pip'
         assert page.locator('.team-table tr').count() == 2
-        assert 'Common' in info.inner_text() and 'Gone in 9 rows' in info.inner_text() and 'XP' in info.inner_text()
+        assert 'Common' in info.inner_text() and 'Gone in 9 days' in info.inner_text() and 'XP' in info.inner_text()
         shot(page, width, 'spot')
         page.locator('#camp-info .go').click()
         assert crew(page, 'spot3') == [1] and page.locator('#camp-info .go').inner_text() == 'Add Mora'
@@ -141,11 +141,11 @@ with sync_playwright() as pw:
         # The plan stays readable while the work goes on.
         spot('farm').click()
         text = info.inner_text()
-        for part in ('Under construction', 'Pip', 'Paid', '2 rows left', page.evaluate('BUILDINGS.farm.levels[0].text')):
+        for part in ('Under construction', 'Pip', 'Paid', '2 days left', page.evaluate('BUILDINGS.farm.levels[0].text')):
             assert part in text, (part, text)
         assert page.locator('#camp-info .price.short').count() == 0
         draw('campNews = campStep()')
-        assert '1 row left' in info.inner_text()
+        assert '1 day left' in info.inner_text()
         draw('campNews = campStep()')
         assert page.evaluate("buildingLevel('farm')") == 1
         close()
@@ -189,21 +189,31 @@ with sync_playwright() as pw:
         page.keyboard.press('Escape')
         assert page.evaluate('campMoving') is None and page.locator('#camp-menu').is_visible()
 
-        # A bigger hall opens more areas. They stand under each other, and the buttons jump there.
+        # A bigger hall opens more areas. One fills the board, and the buttons switch between them.
         assert page.locator('#camp-regions button').count() == 0
         draw('''window.kept = JSON.stringify(profile.camp); camp().built.hall = 5; camp();
           REGIONS.forEach((region, at) => camp().spots.push(spot(20 + at, 'gem_vein', region.from + region.lands.length - 1, 'gems', 3)))''')
-        assert page.locator('#camp-regions [role=tab]').count() == page.evaluate('DISTRICTS.filter(part => part.hall < 6).length')
+        assert page.locator('#camp-regions [role=tab]').count() == page.evaluate('DISTRICTS.filter(part => part.hall < 6).length + 1')
         page.locator('#camp-regions [data-area=hillside]').click()
         assert page.locator('#camp-regions [aria-selected=true]').get_attribute('data-area') == 'hillside'
-        assert page.locator('.area[data-area=hillside]').bounding_box()['y'] < height * .4
+        assert page.locator('.area').count() == 1
+        area, board = page.locator('.area[data-area=hillside]').bounding_box(), page.locator('#camp-board').bounding_box()
+        assert area['height'] > board['height'] - 8 and area['width'] > board['width'] - 8, (area, board)
         page.locator('.camp-tabs [data-view=wilds]').click()
-        assert page.locator('#camp-regions [role=tab]').count() == 5
+        assert page.locator('#camp-regions [role=tab]').count() == 6
         page.locator('#camp-regions [data-area=lost]').click()
         assert spot('spot24').bounding_box()['y'] < height
-        page.wait_for_timeout(300)
-        page.evaluate("campPart('board').scrollTop = 0")
-        page.wait_for_function("document.querySelector('#camp-regions [aria-selected=true]').dataset.area === 'land'")
+        assert page.locator('.area').count() == 1
+
+        # All areas at once is a choice that lasts. Picking one area ends it.
+        page.locator('#camp-regions [data-area=all]').click()
+        assert page.locator('.area').count() == 5
+        page.locator('.camp-tabs [data-view=village]').click()
+        assert page.locator('.area').count() == 3
+        page.locator('#camp-regions [data-area=square]').click()
+        page.locator('.camp-tabs [data-view=wilds]').click()
+        assert page.locator('.area').count() == 1 and page.evaluate("JSON.parse(localStorage.gc_settings).allAreas") is False
+        page.evaluate("openArea('all')")
 
         # Dragging to the edge scrolls along.
         if not touch:
@@ -213,6 +223,17 @@ with sync_playwright() as pw:
             page.mouse.move(board['x'] + 300, board['y'] + 200, steps=4)
             page.mouse.move(board['x'] + 300, board['y'] + board['height'] - 20, steps=4)
             page.wait_for_function("campPart('board').scrollTop > 100")
+            page.mouse.move(start['x'] + 40, start['y'] + 20, steps=3)
+            page.mouse.up()
+            page.wait_for_timeout(50)
+
+            # Holding a worker over the name of an area opens it.
+            page.evaluate("openArea('land')")
+            tab = page.locator('#camp-regions [data-area=lost]').bounding_box()
+            page.mouse.move(start['x'] + 40, start['y'] + 20)
+            page.mouse.down()
+            page.mouse.move(tab['x'] + 20, tab['y'] + 12, steps=5)
+            page.wait_for_function("campArea.wilds === 'lost' && document.querySelector('.area').dataset.area === 'lost'")
             page.mouse.move(start['x'] + 40, start['y'] + 20, steps=3)
             page.mouse.up()
             page.wait_for_timeout(50)

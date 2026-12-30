@@ -1,6 +1,6 @@
 # Village rules and numbers
 
-The lists are in `src/camp-data.js`, the rules in `src/camp.js`. One finished map row is one step.
+The lists are in `src/camp-data.js`, the rules in `src/camp.js`. One finished map row is one step, and the player sees it as one day.
 
 ## What work is worth
 
