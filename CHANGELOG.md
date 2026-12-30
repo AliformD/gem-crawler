@@ -75,6 +75,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Fixed
 
+- The battle log can be saved on an iPhone now. You can also copy it as text.
 - Cards that draw now always work with an empty deck: your used cards are shuffled back in first.
 - The Merchant can buy a card when the deck is empty but there are used cards.
 - The music now starts right with your first click or key press. An installed game can start it by itself.

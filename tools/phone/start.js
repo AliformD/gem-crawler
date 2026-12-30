@@ -79,7 +79,7 @@ const Cover={
   sendFile=async file=>{
     try{
       await (await downloads).save({filename:file.name,data:file});
-      return 'Done.';
+      return `Done. If you didn't pick a place, look for ${file.name} in your downloads.`;
     }catch(error){return error?.code==='declined'?'':'This device can\'t save the file. Use Copy as text.';}
   };
   const openSaves=showSaves;
