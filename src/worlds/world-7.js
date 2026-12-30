@@ -32,6 +32,7 @@ addWorld(7,{
       board[coffin[0]][coffin[1]]=randomGemColor();
       this.hp=share(.2);
       addLog(`⚰️ ${this.name} rises from a coffin with ${this.hp} HP!`,'shape');
+      foeShow('talk','rise');
       floatTxt('HE RISES!','#ff6a7d');
       if(!resolving)renderBoard();
       return true;
@@ -48,6 +49,7 @@ addWorld(7,{
        this.rose=true;
        this.hp=share(.35);
        addLog(`🧟 ${this.name} gets back up with ${this.hp} HP!`,'warn');
+       foeShow('talk','rise');
        floatTxt('IT GETS UP!','#a9d67c');
        return true;
      },
@@ -104,6 +106,7 @@ addWorld(7,{
        if(this.cracks>=SKIN_CRACKS||!groups.some(({cells})=>cells.length>=4))return;
        if(++this.cracks<SKIN_CRACKS)return;
        addLog(`🗿 The stone skin of ${this.name} breaks off!`,'shape');
+       foeShow('talk','foiled');
        floatTxt('SKIN BROKEN!','#ffe28c');
      },
      status(){return this.cracks<SKIN_CRACKS?`Cracks in its skin: ${this.cracks} of ${SKIN_CRACKS}`:'Skin broken: takes 20% more damage';}},
@@ -122,6 +125,7 @@ addWorld(7,{
        drawPile=shuffle([...drawPile,...this.buried]);
        this.buried=[];
        addLog('⚰️ You dig up your cards.','shape');
+       foeShow('talk','foiled');
      },
      status(){return this.buried.length?`Buried cards: ${this.buried.length}, attack +${this.buried.length*8}%`:'';}}
   ],
@@ -136,6 +140,7 @@ addWorld(7,{
        if(!this.charge||!groups.some(({color,cells})=>color==='B'&&cells.length>=4))return;
        this.charge=0;
        addLog(`⚡ The charge of ${this.name} runs into the ground.`,'shape');
+       foeShow('talk','foiled');
      },
      status(){return this.charge>=3?'Fully charged: double attack':`Charge: ${this.charge} of 3`;}},
     {id:'werewolf',name:'Werewolf',art:'🐺',maxHp:390,atk:70,turns:2,gold:28,xp:34,loot:'tonic',card:'moon_howl',

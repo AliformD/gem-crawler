@@ -150,6 +150,7 @@ addWorld(5,{
         if(!this.snow||!groups.some(({color,cells})=>color==='R'&&cells.length>=4))return;
         this.snow=0;
         addLog(`🔥 ${this.name} melts back down.`,'shape');
+        foeShow('talk','foiled');
         floatTxt('MELTED!','#ffb27a');
       },
       status(){return this.snow?`Attack +${this.snow*10}%`:'';}},
@@ -175,6 +176,7 @@ addWorld(5,{
       onAttack(damage){
         this.dazed=!damage;
         if(!damage)addLog(`🐂 ${this.name} is dazed!`,'shape');
+        if(!damage)foeShow('talk','foiled');
       },
       status(){return this.dazed?'Dazed: takes 50% more damage':'';}}
   ],

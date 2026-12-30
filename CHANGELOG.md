@@ -6,6 +6,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- Enemies talk! All 119 of them have their own taunts and react to what happens in the fight.
+- A beaten enemy says its last words on the reward screen, and one that beats you gloats.
+- You can switch the taunts off in the settings.
 - Opening a Card Pack now plays an animation: the pack bursts and your new cards turn over.
 - The glowing page of the Torn Spellbook turns into the card you got.
 - After upgrading a card at a campsite you see the upgraded card.

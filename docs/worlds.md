@@ -102,6 +102,10 @@ More parts a `look` can have:
 
 For the rest, call `foeShow` from the enemy's own function: `foeShow('say',words)`, `foeShow('drain',cells,to,color,words)`, `foeShow('slide',moves)`, `foeShow('creep')`, `foeShow('jolt',row)` and `foeShow('pulse',color)`. These only draw. They must never change the board or use luck, and `tests/browser_foe_effects.py` plays every enemy with and without them to check that.
 
+## What it says
+
+Every enemy needs lines in `src/taunts/world-N.js`, see [taunts.md](taunts.md). A test checks it. When the player beats its trick, call `foeShow('talk','foiled')` there, and `foeShow('talk','rise')` when it gets back up.
+
 ## Pictures
 
 How a portrait should look, and how to get one, is in [enemy-portraits.md](enemy-portraits.md).

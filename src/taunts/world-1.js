@@ -1,0 +1,230 @@
+'use strict';
+// How to write these: docs/taunts.md
+addTaunts({
+  dragon:{
+    start:["Another snack in a tin can.","You smell like the last hero. Slightly less burnt."],
+    again:["You again? I already used your bones as toothpicks."],
+    hurt:["Medium rare. My favorite.","Hold still, I'm still seasoning you."],
+    blocked:["Shields just keep the juice in."],
+    trick:["Meet the children. They bite.","More eggs! Family dinner tonight, and you're dinner."],
+    foiled:["That was my favorite egg!","You'll pay for that omelet!"],
+    big:["Ow! Do you know how long scales take to polish?"],
+    low:["I'm not dying. I'm... saving my fire."],
+    winning:["You look tired. Lie down. On this plate."],
+    wait:["I have lived nine hundred years. This turn feels longer."],
+    dead:["Tell the eggs... I was winning.","Slain by jewelry. How humiliating."],
+    win:["Next hero, please. This one's done.","Crunchy outside, disappointing inside."]
+  },
+  slime:{
+    start:["Blorp. That means you're ugly.","You're about to lose to a puddle."],
+    hurt:["You've been slimed. Good luck washing that out."],
+    blocked:["Fine. I'll just ooze around it."],
+    big:["Hey! Some of that was my face!"],
+    weak:["Tickles. Do it again."],
+    low:["Going a bit... runny..."],
+    winning:["Soon there'll be two puddles in here."],
+    dead:["Blorp... that one was a swear word.","Someone get... a mop..."],
+    win:["Beaten by goo. Put that on your gravestone."]
+  },
+  cave_rat:{
+    start:["Nice purse. Mine now.","Eek! A hero! Somebody get a broom!"],
+    hurt:["Yoink! Thanks for the coins.","Your money bites better than you do."],
+    blocked:["Tight-fisted AND tin-plated? Boo."],
+    big:["Not the tail! Not the tail!"],
+    low:["Okay, okay, half the cheese is yours!"],
+    winning:["Any last coins? I mean words?"],
+    dead:["Bury me... with my cheese...","Take it back, you cheapskate."],
+    win:["Broke AND dead. Rough day."]
+  },
+  skel_war:{
+    start:["I've got a bone to pick. It's yours.","No skin, no guts, still braver than you."],
+    hurt:["That one's going to leave a skeleton."],
+    blocked:["Rattled my own teeth on that one."],
+    big:["Give me back that rib!"],
+    weak:["Three little gems? You'll need more to crack me."],
+    low:["I'm falling apart. Professionally."],
+    winning:["Join us. The diet is amazing."],
+    dead:["Dying twice. How embarrassing.","Not... again..."],
+    win:["Welcome to the bony side."]
+  },
+  forest_troll:{
+    start:["Me smash. You splat. Good plan.","Small thing come to be lunch?"],
+    hurt:["Oops. Me sat on hero."],
+    blocked:["Shield crunchy. Me bite harder."],
+    big:["OW! Me telling mama!"],
+    weak:["That fly bite me? No, just hero."],
+    wait:["You think long. Me think never. Me happier."],
+    low:["Me not hurt. Me just leaking."],
+    dead:["Me... go nap now.","Lunch not supposed to win..."],
+    win:["Me hero now. Give hat."]
+  },
+  cave_spider:{
+    start:["Welcome to my parlor. You're the furniture.","Eight eyes, and not one is impressed."],
+    hurt:["All wrapped up. Is it your birthday?","Stop wriggling. You'll spoil the bow."],
+    blocked:["I'll wait. I'm very good at waiting."],
+    big:["Seven legs is still plenty!"],
+    combo:["You move too much. Let me fix that."],
+    low:["Without me, who'll eat the flies?"],
+    dead:["Curling up... like in the movies...","There are thousands of my babies in your boots."],
+    win:["I'll save you for later. Next to the moth."]
+  },
+  kobold:{
+    start:["Watch your step. Or don't. Please don't.","I hid three traps! Maybe four. I forgot."],
+    hurt:["That wasn't even one of the traps!"],
+    trick:["Nothing there. Go on. Step on it.","New trap! Fresh this morning!"],
+    big:["No fair! You're supposed to walk over THERE!"],
+    combo:["Stop doing well! It's bad for business!"],
+    low:["Wait! Let me show you this lovely floor tile!"],
+    winning:["You found them all! With your feet!"],
+    dead:["I stepped... on my own...","Snap. Heh. Classic."],
+    win:["Snap, crackle, hero!"]
+  },
+  jelly_cube:{
+    start:["Come on in. Plenty of room.","The last hero is still in here. Say hi, Kevin."],
+    hurt:["Mmm. You've got a nutty flavor."],
+    blocked:["I'll digest the shield first, then."],
+    weak:["Boing. Thank you, next."],
+    big:["You put a hole in me! I had a perfect shape!"],
+    low:["I'm losing my corners!"],
+    winning:["There's a spot for you right next to Kevin."],
+    dead:["Kevin... you're free...","From cube... to pudding..."],
+    win:["Scoot over, Kevin."]
+  },
+  gnoll:{
+    start:["Hehehe! Look at its little shoes!","Smells like fear. And cheap soap."],
+    hurt:["Hehehe! It squeaks when I bite it!"],
+    blocked:["Hehe... heh. Okay, that wasn't funny."],
+    weak:["No red? HAHA! Now I'm REALLY mad!"],
+    big:["Stop hitting! I'm still laughing!"],
+    low:["Why did I stop laughing?"],
+    winning:["Funniest corpse I ever met!"],
+    dead:["Heh... good one...","The joke... was me..."],
+    win:["HAHAHA! Oh. You were serious?"]
+  },
+  goblin:{
+    start:["Scouting report: hero is dumb. End of report.","Five gold says you trip before I hit you."],
+    hurt:["Ha! And I'm the SMALL one!","I hit it! Did everyone see? I hit it!"],
+    blocked:["You hide behind that thing at parties too?"],
+    big:["That was just luck, big-nose!"],
+    combo:["Show-off. Nobody likes a show-off."],
+    low:["I'm going to tell my very big brother!"],
+    winning:["They'll promote me for this!"],
+    dead:["Scouting report... hero is mean...","I was two days... from retirement."],
+    win:["Goblins one, heroes zero! Write that down!"]
+  },
+  bat:{
+    start:["I can't see you, but I can hear you're ugly.","SCREE! That's bat for 'get out'."],
+    hurt:["Didn't see that coming? Neither did I!"],
+    trick:["Rocks! From the ceiling! You're welcome!"],
+    blocked:["Who put a wall there?!"],
+    big:["My ears! Do you know how much I need these?"],
+    wait:["I could hang here all day. Literally."],
+    low:["Everything's upside down. Wait, that's normal."],
+    winning:["I hear your heartbeat. It sounds expensive."],
+    dead:["Lights out... as usual.","Should've stayed... hanging around."],
+    win:["Blind as a bat, and I still found your face."]
+  },
+  guardian:{
+    start:["You shall not pass. You shall barely stand.","A thousand years on guard, and THIS is who shows up?"],
+    hurt:["Stone fist. Soft hero. Simple math."],
+    blocked:["Hm. A smaller wall."],
+    weak:["Was that a hit, or a breeze?"],
+    big:["You chipped me. I was MINT condition."],
+    wait:["I am a statue, and even I am bored."],
+    low:["Cracks. Just decorative cracks."],
+    dead:["Finally... a day off.","Now who's guarding... the door..."],
+    win:["Rubble you came from, rubble you are."]
+  },
+  mage:{
+    start:["I read about heroes once. In the comedy section.","Magic goes in, hero goes out."],
+    hurt:["Page one: ouch. Shall I read on?"],
+    trick:["Wrong color, genius. Try again."],
+    foiled:["My shield! That took me an entire afterlife!"],
+    weak:["Your little hits don't even wrinkle my robe."],
+    big:["You can't do that! It's not in the book!"],
+    low:["I need a longer book."],
+    winning:["You're one spell away from being my assistant."],
+    dead:["To be... continued...","Should have studied... running."],
+    win:["The end. You were a very short story."]
+  },
+  lizard:{
+    start:["Lick me. I dare you.","I'm small, green and terrible for your health."],
+    hurt:["Feeling green? It suits you.","That tingling means it's working."],
+    blocked:["One drop. I only need one drop."],
+    big:["Fine, keep the tail! I'll grow another!"],
+    combo:["Your heart's racing. That helps the poison."],
+    low:["I'd shed my skin, but you've ruined it."],
+    winning:["Any second now... three... two..."],
+    dead:["Don't... wash your hands...","You'll feel me... tomorrow."],
+    win:["Told you not to lick me."]
+  },
+  orc:{
+    start:["ME ANGRY! Also, good evening.","I flipped a coin. Both sides said SMASH."],
+    hurt:["SMASH! And that was the polite one."],
+    blocked:["HOLD STILL! AND PUT THAT DOWN!"],
+    big:["Now I'm angry AND bleeding!"],
+    combo:["TOO MANY COLORS! HEAD HURTS!"],
+    wait:["HURRY UP! RAGE GETTING COLD!"],
+    low:["I'M NOT CRYING! IT'S WAR PAINT!"],
+    winning:["HERO SMALL NOW! HERO VERY SMALL!"],
+    dead:["Anger... all gone... feels nice.","Smash... you... later..."],
+    win:["ME WIN! ME STILL ANGRY!"]
+  },
+  witch:{
+    start:["Oh good, the last ingredient just walked in.","I'd curse your face, but someone beat me to it."],
+    hurt:["A pinch of pain, stirred gently."],
+    trick:["Red? Blue? Guess again, sweetie."],
+    foiled:["You broke my shield! I'll turn you into a coaster!"],
+    big:["My good hat! You'll croak for that!"],
+    card:["Card tricks? How adorable. Mine explode."],
+    low:["I need my broom. And a head start."],
+    winning:["Simmer for ten minutes, then serve."],
+    dead:["I curse you... with itchy socks...","Watch the cauldron... it's still on..."],
+    win:["Ribbit, darling. Ribbit."]
+  },
+  colossus:{
+    start:["I have stepped on better heroes. By accident.","Look up. Higher. There you go."],
+    hurt:["Did I hit something? I felt a crunch."],
+    blocked:["You blocked a finger. Congratulations."],
+    weak:["Take your time. I'm growing back."],
+    big:["Something bit my ankle."],
+    wait:["Mountains move faster than you."],
+    low:["I am not falling. The ground is rising."],
+    dead:["Timber... no, that's trees...","Look out... below..."],
+    win:["Oh. You were down there the whole time?"]
+  },
+  petrifier:{
+    start:["I'll make a lovely statue of you. From you.","Hold that pose. Forever."],
+    hurt:["Just chiseling off the ugly bits."],
+    trick:["Rocks. You'd be surprised how much I like rocks.","There. Much heavier now."],
+    big:["Careful! I'm a limited edition!"],
+    combo:["Stop clearing up my artwork!"],
+    low:["My masterpiece... unfinished..."],
+    winning:["One last touch, and you're garden decor."],
+    dead:["I'm... stoned...","Critics. Always so violent."],
+    win:["I call this piece 'Loser, in Granite'."]
+  },
+  mimic:{
+    start:["Hi! I'm a perfectly normal box!","Go ahead. Put your hand in."],
+    hurt:["Was that a card? Delicious!","Nom! You taste like bad decisions."],
+    foiled:["Bleh! Fine, have it back. It's a bit wet."],
+    big:["Mind the hinges!"],
+    card:["Ooh, are you going to finish that?"],
+    low:["No treasure in here! Just feelings!"],
+    winning:["Always check the box first. Too late!"],
+    dead:["Return... to sender...","Out of... the box..."],
+    win:["You opened me. This is on you."]
+  },
+  minotaur:{
+    start:["You found the exit! Just kidding. You found me.","I've got horns, and you've got a very soft middle."],
+    hurt:["Olé! Wait, that's my line now."],
+    blocked:["Who parks a wall in my hallway?"],
+    foiled:["I didn't trip. I was testing the floor."],
+    big:["Right in the beef!"],
+    wait:["Lost? Everyone gets lost here. Then they meet me."],
+    low:["I'm seeing red. Mostly my own."],
+    winning:["Next left, then straight into the wall."],
+    dead:["Even I... never found... the exit.","What a load of... bull..."],
+    win:["Dead end."]
+  }
+});

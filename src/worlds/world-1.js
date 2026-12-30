@@ -102,6 +102,7 @@ addWorld(1,{
        hand.push(...this.swallowed.map(card=>({...card,fresh:true})));
        this.swallowed=[];
        addLog(`🧰 ${this.name} spits out your cards!`,'shape');
+       foeShow('talk','foiled');
        floatTxt('CARDS BACK!','#ffe28c');
      },
      status(){
@@ -116,6 +117,7 @@ addWorld(1,{
      hurt(damage){
        if(this.charge>0&&(this.charge-=damage)<=0){
          addLog(`🐂 ${this.name} stumbles! Its next hit is halved.`,'shape');
+         foeShow('talk','foiled');
          floatTxt('STUMBLE!','#ffe28c');
        }
        return damage;

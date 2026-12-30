@@ -294,6 +294,7 @@ let FOE_SHOWS;
     const moved=slides||joltRow!==null||pulseColor;
     if(!moved&&!news.length&&!gone.length&&!saidText)return 0;
     if(!falling)renderBoard();
+    if(!falling&&!delay)FOE_SHOWS.talk?.('trick');
     if(delay)shot.gems=[];   // a new fight: the gems on screen were from the last one
 
     const words=saidText||(news.length&&!falling?said(news.map(id=>[lookOf(id),came[id].length])):'');

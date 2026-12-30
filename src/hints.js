@@ -35,7 +35,9 @@ function flashHint(){
   hintStep=null;
   const playing=document.getElementById('screen-game').classList.contains('active')&&
     document.getElementById('overlay').style.display==='none';
-  if(!playing||resolving||transitioning||baState.mode||inTutorial||!preferences.hints)return;
+  if(!playing||resolving||transitioning||baState.mode||inTutorial)return;
+  foeShow('talk','wait');
+  if(!preferences.hints)return;
   shownHint=findHint();
   if(!shownHint)return;
   shownHint.forEach(markHint);

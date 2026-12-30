@@ -25,9 +25,9 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,allAreas:false};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
-const SWITCHES=['motion','shake','hints'];
+const SWITCHES=['motion','shake','hints','taunts'];
 function applyPreferences(){
   changeVolume(preferences.volume);
   for(const [id,group] of Object.entries(SLIDERS)){
@@ -157,6 +157,7 @@ menuElement('resume').onclick=closeGameMenu;
 menuElement('leave-run').onclick=()=>showLeavePrompt(true);
 menuElement('keep-playing').onclick=()=>showLeavePrompt(false);
 function leaveRun(){
+  foeShow('hush');
   // Drop interrupted cascades and victory callbacks before the next run.
   pendingSteps.clear();
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');

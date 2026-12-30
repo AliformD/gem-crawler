@@ -121,6 +121,7 @@ addWorld(8,{
        if(this.cracked||combo<2)return;
        this.cracked=true;
        addLog(`🪼 The glass of ${this.name} cracks!`,'shape');
+       foeShow('talk','foiled');
      },
      hurt(damage){return this.cracked?damage:damage*.6;},
      status(){return this.cracked?'Cracked: takes full damage':'Glass bell: takes 40% less damage';}},
@@ -160,6 +161,7 @@ addWorld(8,{
        if(!this.swarm||!groups.some(({cells})=>cells.length>=5))return;
        this.swarm=0;
        addLog(`🦟 ${this.name} scatters!`,'shape');
+       foeShow('talk','foiled');
      },
      status(){return this.swarm?`Swarm: +${this.swarm*12}% attack`:'';}},
     {id:'zero_tumbler',name:'Zero Tumbler',art:'🙃',maxHp:165,atk:52,turns:2,gold:11,xp:14,
@@ -234,6 +236,7 @@ addWorld(8,{
        const card=this.taken.pop();
        (hand.length<handLimit()?hand:drawPile).push(card);
        addLog(`🎭 ${this.name} drops ${CARDS[card.id].name}.`,'shape');
+       foeShow('talk','foiled');
        renderHand();
      },
      status(){return this.taken.length?`Holds ${CARDS[this.taken[0].id].name}: deal ${Math.max(1,this.hp-this.owed)} damage`:'';}},
@@ -253,6 +256,7 @@ addWorld(8,{
        if(this.stopped||!groups.some(({cells})=>cells.length>=5))return;
        this.stopped=true;
        addLog('⏳ You stop the clock!','shape');
+       foeShow('talk','foiled');
        floatTxt('CLOCK STOPPED!','#ffe28c');
      },
      status(){return this.stopped?'Clock stopped':`Turns back time ${this.clock===1?'next turn':`in ${this.clock} turns`}: +${this.wins()} HP`;}}

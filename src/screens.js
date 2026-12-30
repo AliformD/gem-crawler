@@ -48,7 +48,7 @@ function renderHeroPanel(element,gain={}){
 }
 
 // Every choice screen shares one frame: art, title, hero panel and choices.
-function openScreen({mode,scene=mode,title,text='',button='',foe=null,hero=true}){
+function openScreen({mode,scene=mode,title,text='',button='',foe=null,words='',hero=true}){
   const part=id=>document.getElementById(id);
   const overlay=part('overlay');
   overlayMode=mode;
@@ -57,6 +57,9 @@ function openScreen({mode,scene=mode,title,text='',button='',foe=null,hero=true}
   part('ov-sub').textContent=text;
   part('ov-foe').innerHTML=foe?foeFace(foe):'';
   part('ov-foe').hidden=!foe;
+  part('ov-words').textContent=words;
+  part('ov-words').hidden=!words;
+  foeShow('hush');
   part('ov-hero').hidden=!hero;
   if(hero)renderHeroPanel(part('ov-hero'));
   part('ov-btn').textContent=button||'Continue';

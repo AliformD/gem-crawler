@@ -60,6 +60,7 @@
         this.tide--;
         flood(this.tide);
         addLog('🌊 You push the tide back.','sys');
+        foeShow('talk','foiled');
       },
       status(){return `Tide: ${this.tide} of ${HIGH_TIDE} rows`;}
     },
@@ -112,6 +113,7 @@
          uncover('sea_anchor');
          this.lifted=true;
          addLog('⚓ You lift the anchor.','shape');
+         foeShow('talk','foiled');
        },
        status(){return coveredBy('sea_anchor')?`Anchor: clear ${Math.max(0,ANCHOR_CLEARS-this.pulled)} more gems in its column`:'';}},
       {id:'giant_clam',name:'Giant Clam',art:'🦪',type:'Armored',maxHp:195,atk:52,turns:3,gold:8,xp:8,open:0,

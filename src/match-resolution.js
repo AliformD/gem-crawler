@@ -121,6 +121,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   }
   await sleep(350);
   for(const [kind,count] of Object.entries(cracked))TILES[kind].cracked?.(count);
+  if(_eggsToRemove.length)foeShow('talk','foiled');
 
   if(brokenStones.length){
     const damage=brokenStones.length*lasting.brittle.value;

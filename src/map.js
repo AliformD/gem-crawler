@@ -425,6 +425,7 @@ function travelToNode(id){
     hurtBefore=runStats.hurt||0;
     setTurn('your');
     restartHint();
+    foeShow('talk','start');
   }
 }
 
