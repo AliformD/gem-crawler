@@ -26,6 +26,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Monster Bait makes your next enemy much stronger for extra shards. It only works in your newest world.
 - After a run, half of your unused items and a quarter of your gold go home to your village.
 - Five new achievements for big orders, foil cards and the monument.
+- Painted pictures for everything in your bag, the Shard Furnace, the Great Monument and the two new village areas.
+- The Hearth Inn, Market, Healer's House and Training Yard look bigger when you upgrade them.
 
 ### Changed
 

@@ -15,8 +15,8 @@
 #order-keeper .trader{flex:none;width:min(24vw,360px);height:min(24vw,360px)}
 /* The letter hangs in front of the shelves. */
 #order-letter{
-  justify-self:center;display:grid;justify-items:center;gap:12px;width:min(100%,900px);padding:26px 34px 28px;border-radius:8px;text-align:center;color:#40250f;
-  background:radial-gradient(#fdf1cff2,#ecd09cf2 72%,#cda065f5);box-shadow:0 14px 30px #000c,inset 0 0 0 2px #8a5a2c,inset 0 0 46px #7a4a1c55;
+  justify-self:center;display:grid;justify-items:center;gap:12px;width:min(100%,940px);padding:62px 70px 54px;text-align:center;color:#40250f;
+  background:linear-gradient(#fff5be 0 0) center/calc(100% - 80px) calc(100% - 80px) no-repeat;border:0 solid;border-image:url(trade/letter.webp) 190 fill/118px stretch;filter:drop-shadow(0 12px 14px #000b);
 }
 #order-menu #order-letter h3{margin:0;font:700 1.7rem Georgia,serif;color:#40250f;text-shadow:none}
 #order-menu #order-letter p{margin:0;font:600 1.08rem Georgia,serif;color:#40250f}
@@ -62,7 +62,7 @@
   #order-keeper{align-self:start}#order-keeper .trader{grid-area:auto;width:150px;height:150px;background-size:300% 200%;background-position:var(--at,0) 0}
   #order-keeper :is(.trader-saltmere,.trader-emberfall){background-position-y:100%}#order-keeper .trader-emberfall{--at:50%}
   #order-keeper .trader-name{margin:-24px 0 0;font-size:1rem}
-  #order-letter{padding:18px 12px 20px;gap:10px}#order-menu #order-letter h3{font-size:1.3rem}
+  #order-letter{padding:38px 24px 42px;gap:10px;border-image-width:74px}#order-menu #order-letter h3{font-size:1.3rem}
   .order-goods{gap:10px}.order-good{width:98px}.order-good>i{width:86px}.order-good strong{font-size:1rem}.order-gem .goods{width:28px;height:28px}
   .order-pay{padding:8px 12px;gap:6px 14px}.order-pay span{font-size:.95rem}.order-pay :is(.goods,.art){width:28px;height:28px}
 }

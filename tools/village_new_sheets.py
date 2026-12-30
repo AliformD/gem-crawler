@@ -566,12 +566,12 @@ def prompt(name):
 
 
 # Dark cloth and dark rock would get holes, so only these icons lose their dark halo.
-GLOWING = 'rainbow', 'shards', 'mana_well', 'spellpower', 'zeal', 'polish', 'shrine'
+GLOWING = 'rainbow', 'shards', 'mana_well', 'spellpower', 'zeal', 'polish', 'shrine', 'monster_bait', 'spark_dust'
 # These shine so strongly that their light itself becomes see-through.
 SHINING = ('st_dawn', 'st_free', 'st_fire', 'mind_burst', 'th_blade', 'hc_warm', 'hc_fury', 'ch_prayer', 'ch_fire',
            'ch_avenge', 'ch_angel', 'holy_burst', 'rune_blade', 'harvest_feast')
 # Dark insides that are paint and not a gap to look through.
-FILLED = 'wl_ready', 'wl_scars', 'wl_grit', 'bs_titan', 'st_sight', 'sparring', 'hc_ace', 'ch_armor', 'harvest_feast'
+FILLED = 'wl_ready', 'wl_scars', 'wl_grit', 'bs_titan', 'st_sight', 'sparring', 'hc_ace', 'ch_armor', 'harvest_feast', 'smoke', 'idol', 'ink'
 
 
 def as_light(sheet):
@@ -633,6 +633,26 @@ def cut_icons(name, file):
         picture.save(ART / f'{sheet}.webp', quality=88, method=6)
 
 
+def cut_letter(file):
+    """The green goes away. styles/orders.css stretches the straight parts and keeps the corners."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    rgb = np.asarray(Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)).astype(np.float32)
+    red, green, blue = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    more = green - np.maximum(red, blue)
+    empty = (more > 60).astype(np.uint8)
+    # Nothing inside the letter is a hole.
+    _, spots = cv2.connectedComponents(empty, connectivity=4)
+    outside = np.isin(spots, np.unique(np.concatenate([spots[0], spots[-1], spots[:, 0], spots[:, -1]]))) & (empty > 0)
+    near = cv2.dilate(outside.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    alpha = np.where(outside, 0, np.where(near, 1 - np.clip(more / 90, 0, 1), 1))
+    rgb[..., 1] = np.where(near, np.minimum(green, np.maximum(red, blue)), green)
+    cut = Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8))
+    cut = cut.crop(cut.getchannel('A').point(lambda a: 255 * (a > 100)).getbbox()).resize((1200, 800), Image.LANCZOS)
+    cut.save(ART.parent / 'trade' / 'letter.webp', quality=88, method=6)
+
+
 def cut_ground(name, file):
     """The wide board takes nearly everything. The tall one joins the left and right part, so it keeps all four edges."""
     from PIL import Image
@@ -680,8 +700,8 @@ if __name__ == '__main__':
         print(prompt(rest[0]))
     elif task == 'guide' and len(rest) == 1:
         guide(rest[0])
-    elif task == 'cut' and rest[:1] == ['letter']:
-        sys.exit('The letter is cut like the parts of the trade screen, see tools/trade_sheets.py')
+    elif task == 'cut' and len(rest) == 2 and rest[0] == 'letter':
+        cut_letter(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] == 'towns':
         cut_towns(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] in everything:

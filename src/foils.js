@@ -68,4 +68,4 @@ ORDERS.foil={at:'workshop',screen:true,skill:'scribing',energy:2,
     :shopLevel(at)<FOIL_COST[CARDS[card].rarity].level?`Needs Card Workshop level ${FOIL_COST[CARDS[card].rarity].level}`:'',
   finish:({card})=>{(madeCards().foils??=[]).push(card);count('foils');return `made the foil card ${CARDS[card].name}`;}};
 const foilWork=id=>newShopWork(FOIL_COST[CARDS[id].rarity].level,'foil',{card:id});
-const foilBar=id=>`<p class="foil-test">${art('star')} ${foilText(id)}.</p><div class="foil-bar"><i style="width:${foilCount(id)/foilTest(id).goal*100}%"></i><span>${foilCount(id)} / ${foilTest(id).goal}</span></div>`;
+const foilBar=id=>`<p class="foil-test">${art('foil')} ${foilText(id)}.</p><div class="foil-bar"><i style="width:${foilCount(id)/foilTest(id).goal*100}%"></i><span>${foilCount(id)} / ${foilTest(id).goal}</span></div>`;

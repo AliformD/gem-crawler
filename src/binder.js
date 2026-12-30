@@ -86,7 +86,7 @@ function closeLook(id){
   return `<div class="look-big" data-own="${rank>=binderRank}">${plainly(()=>`<span class="deck-card" data-kind="${kind}" data-frame="${cardFrame(CARDS[id])}">${cardFace(big)}</span>`)}</div>
     <div class="look-side"><h3>${name}</h3><p class="look-from">${hero?`${CLASSES[hero].name} card`:rank?'Your card':'Not yours yet'}</p>
       <p class="look-words">${plainly(()=>cardWords(big))}</p>
-      <div class="look-ranks">${steps}</div>${step?`<p>${step}</p>`:''}${hero?'':isFoil(id)?`<p class="foil-test">${art('star')} Foil: adds ${FOIL_COMBO} to your combo when you play it.</p>`:`<p class="look-foil">Foil challenge</p>${foilBar(id)}`}
+      <div class="look-ranks">${steps}</div>${step?`<p>${step}</p>`:''}${hero?'':isFoil(id)?`<p class="foil-test">${art('foil')} Foil: adds ${FOIL_COMBO} to your combo when you play it.</p>`:`<p class="look-foil">Foil challenge</p>${foilBar(id)}`}
       <div class="look-actions">${canGo?'<button type="button" class="main" data-look="workshop">Open the Card Workshop</button>':''}${back}</div></div>`;
 }
 

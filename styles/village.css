@@ -26,6 +26,7 @@
 .paint-farm-2{background-image:url(village/farm-2.webp)}
 .paint-lodge-1{background-image:url(village/lodge-1.webp)}
 .paint-lodge-2{background-image:url(village/lodge-2.webp)}
+.paint-lodge-3{background-image:url(village/lodge-3.webp)}
 .paint-prospector-1{background-image:url(village/prospector-1.webp)}
 .paint-prospector-2{background-image:url(village/prospector-2.webp)}
 .paint-smithy-1{background-image:url(village/smithy-1.webp)}
@@ -34,8 +35,11 @@
 .paint-scriptorium-1{background-image:url(village/scriptorium-1.webp)}
 .paint-scriptorium-2{background-image:url(village/scriptorium-2.webp)}
 .paint-infirmary-1{background-image:url(village/infirmary-1.webp)}
+.paint-infirmary-2{background-image:url(village/infirmary-2.webp)}
 .paint-yard-1{background-image:url(village/yard-1.webp)}
+.paint-yard-2{background-image:url(village/yard-2.webp)}
 .paint-market-1{background-image:url(village/market-1.webp)}
+.paint-market-2{background-image:url(village/market-2.webp)}
 .paint-home_warlord-1{background-image:url(village/home_warlord-1.webp)}
 .paint-home_warlord-2{background-image:url(village/home_warlord-2.webp)}
 .paint-home_warlord-3{background-image:url(village/home_warlord-3.webp)}
@@ -75,10 +79,10 @@
 .paint-watchtower-2{background-image:url(village/watchtower-2.webp)}
 .paint-stables-1{background-image:url(village/stables-1.webp)}
 .paint-stables-2{background-image:url(village/stables-2.webp)}
-.ground-wide-riverside{background-image:url(village/ground-wide-river.webp);transform:scaleX(-1)}
-.ground-wide-terrace{background-image:url(village/ground-wide-hillside.webp);transform:scaleX(-1);filter:hue-rotate(-18deg) saturate(.75) brightness(1.08)}
-.ground-tall-riverside{background-image:url(village/ground-tall-river.webp);transform:scaleX(-1)}
-.ground-tall-terrace{background-image:url(village/ground-tall-hillside.webp);transform:scaleX(-1);filter:hue-rotate(-18deg) saturate(.75) brightness(1.08)}
+.ground-wide-riverside{background-image:url(village/ground-wide-riverside.webp)}
+.ground-wide-terrace{background-image:url(village/ground-wide-terrace.webp)}
+.ground-tall-riverside{background-image:url(village/ground-tall-riverside.webp)}
+.ground-tall-terrace{background-image:url(village/ground-tall-terrace.webp)}
 .paint-furnace-1{background-image:url(village/furnace-1.webp)}
 .paint-furnace-2{background-image:url(village/furnace-2.webp)}
 .paint-furnace-3{background-image:url(village/furnace-3.webp)}

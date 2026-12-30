@@ -116,7 +116,7 @@ const ART={
 };
 
 // These sheets also stand in for the drawings, and a few drawings take a picture with another name.
-const SIGN_SHEETS=['signs','ui','cards-5'];
+const SIGN_SHEETS=['signs','ui','cards-5','bag'];
 const OTHER_FACE={health:'sign_health',shield:'sign_shield',mana:'sign_mana',gold:'sign_gold',xp:'sign_xp',chest:'open_chest',shards:'shards'};
 // A drawing as inline SVG, or the emoji when there is none.
 function art(id,fallback=''){
@@ -163,7 +163,9 @@ const ICON_SHEETS={
   'cards-4':['crashing_tide','coral_armor','stone_throne','kings_wrath','wyrm_fang','bramble_cage','open_chest','bull_rush','hound_bite','magma_plate','phoenix_plume','genie_favor',
     'forge_hammer','ink_cloud','eel_shock','shell_breaker','siren_song','blood_scent','heart_of_oak','wild_shape','falling_star','spring_bloom','fae_dust','bear_swipe'],
   'cards-5':['blubber','wolf_pack','frost_breath','mammoth_stomp','snowball','yeti_roar','crushing_jaws','thunder_step','night_swarm','coffin_rest','storm_heart','moon_howl',
-    'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray']
+    'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray'],
+  bag:['herb','tonic','hpot','spark_dust','storm_vial','smoke','mana_potion','stone_ward','scholar_scroll','lucky_coin','trail_rope','monster_bait',
+    'tooth','idol','goblet','ink','ruby_elixir','sapphire_elixir','emerald_elixir','topaz_elixir','amethyst_elixir','diamond_elixir','foil','order']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){
