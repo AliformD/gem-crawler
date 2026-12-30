@@ -162,7 +162,7 @@ const CARDS={
     play:(v,card)=>heal(windHeal(v),card)},
   // ── Arcanist ──
   arcane_bolt:{hero:'arcanist',icon:'☄️',name:'Arcane Bolt',cost:20,v:[30,55,102,177],kind:'attack',comboPower:2,
-    text:(v,card)=>`Deal ${cardDamage(v+boltBonus(),card)} damage. Draw a card.`,play:(v,card)=>{deal(v+boltBonus(),card);drawCards(1);}},
+    text:(v,card)=>`Deal ${cardDamage(v,card)} damage. Draw a card.`,play:(v,card)=>{deal(v,card);drawCards(1);}},
   mana_weave:{hero:'arcanist',icon:'🕸️',name:'Mana Weave',cost:5,v:[33,45,60,80],kind:'trick',...afterClear({color:'BR',gems:4}),
     text:v=>`Gain ${v}% mana. Now: ${manaPart(v)}.`,play:v=>talentMana(manaPart(v))},
   frost_ward:{hero:'arcanist',icon:'❄️',name:'Frost Ward',cost:12,v:[50,63,79,97],kind:'guard',...afterClear({color:'N',gems:3}),
@@ -232,7 +232,7 @@ const CARDS={
 
   // ── Instant cards anyone can find ──
   fireball:{rarity:1,icon:'🔥',name:'Fireball',cost:10,v:[15,20,25,31],kind:'attack',
-    text:v=>`Deal ${cardDamage(v+boltBonus())} damage.`,play:v=>deal(v+boltBonus())},
+    text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   daggers:{rarity:1,icon:'🔪',name:'Twin Daggers',cost:6,v:[5,6,8,10],kind:'attack',
     text:v=>`Deal ${cardDamage(v)} damage twice.`,play:v=>{deal(v);deal(v);}},
   mend:{rarity:1,icon:'✨',name:'Mend',cost:8,v:[14,18,23,28],kind:'heal',
@@ -404,9 +404,8 @@ function cardCost(card){
   if(isFreeCard()||card.market)return 0;
   let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
   if(cheaper)cost=Math.max(1,cost-cheaper(card));
-  return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-2):cost;
+  return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-TALENT.savings):cost;
 }
-const boltBonus=()=>skillsTaken.has('a_bolt')?10:0;
 function weakenEnemy(turns){enemy.weakenTurns=(enemy.weakenTurns||0)+turns;}
 
 function addCombo(amount){
@@ -421,6 +420,7 @@ function comboGrew(before){
   for(const step of [5,10,20])if(before<step&&combo>=step)count(`combo${step}s`);
   if(combo>=UNLOCK_COMBO)unlockHero('wildcard');
   if(skillsTaken.has('omen')&&Math.floor(combo/5)>Math.floor(before/5))drawCards(1);
+  if(skillsTaken.has('wc_streak')&&Math.floor(combo/5)>Math.floor(before/5))talentHeal(TALENT.streak);
 }
 // The Anchor card saves a combo that is about to end.
 function comboSaved(){
@@ -578,14 +578,17 @@ function retireCard(id){
 // card plays 3 times for 2 turns.
 const CAST_WAIT=2,CAST_TURNS=2;
 const castTimes=()=>skillsTaken.has('a_quadcast')?4:3;
+const castWait=()=>skillsTaken.has('a_swift')?1:CAST_WAIT;
+const castTurns=()=>CAST_TURNS+(skillsTaken.has('a_eternal')?1:0);
 function chargeTripleCast(){
   if(tripleTurns>0&&--tripleTurns>0)return;
   manaFullTurns=player.mp>=player.maxMp?manaFullTurns+1:0;
-  if(manaFullTurns<CAST_WAIT)return;
+  if(manaFullTurns<castWait())return;
   manaFullTurns=0;
-  tripleTurns=CAST_TURNS;
-  addLog(`⚡ TRIPLE CAST! Every card plays ×${castTimes()} for ${CAST_TURNS} turns.`,'shape');
+  tripleTurns=castTurns();
+  addLog(`⚡ TRIPLE CAST! Every card plays ×${castTimes()} for ${tripleTurns} turns.`,'shape');
   floatTxt('TRIPLE CAST!','#c9a2ff');
+  tripleStarts();
 }
 
 // Runs after every enemy turn.
@@ -593,9 +596,14 @@ function startPlayerTurn(){
   startCareerTurn();
   movesLeft=3;
   cardsPlayedThisTurn=0;
+  keystoneUsed=false;
   if(bribeRest>0)bribeRest--;
   if(purgeRest>0)purgeRest--;
-  if(classKey==='arcanist')chargeTripleCast();
+  if(classKey==='arcanist'){
+    arcanistTurn();
+    chargeTripleCast();
+  }
+  if(skillsTaken.has('t_mana_surge')&&player.mp>=player.maxMp)drawCards(1);
   if(perk('renewal'))talentHeal(perk('renewal')*RENEWAL);
   warpTime();
   if(lasting.regrowth)talentHeal(lasting.regrowth.value);
@@ -620,7 +628,12 @@ const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next on
 let cardsBought=0;
 let bribeRest=0;             // turns until Bribe can be played again
 // All gold spent in a fight goes through here.
-const spendGold=amount=>{player.gold-=Math.max(0,amount);};
+function spendGold(amount){
+  if(amount<=0)return;
+  player.gold-=amount;
+  if(skillsTaken.has('m_healer'))talentHeal(Math.round(amount*TALENT.healer));
+  if(skillsTaken.has('m_blades'))talentHit(amount*TALENT.blades);
+}
 // What a card costs in gold by itself. A card that already holds gems is paid for.
 const cardGold=card=>card.market?0:CARDS[card.id].gold||0;
 // The same with what the card takes for each point of combo, for the corner of the card.
@@ -686,14 +699,15 @@ function cardBlocked(card){
 
 // Talents that react to a card. Free cards don't count, or they could loop.
 function applyCastTalents(cost){
-  if(skillsTaken.has('a_overload')&&player.mp===player.maxMp){dealEnemyDmg(8);addLog('💜 Overload: 8 dmg','atk');}
+  if(skillsTaken.has('a_overload')&&player.mp===player.maxMp){const extra=manaDamage(TALENT.overload);talentHit(extra);addLog(`💜 Overload: ${Math.round(extra*comboBonus())} dmg`,'atk');}
   if(skillsTaken.has('w_rally')&&cardsPlayedThisTurn===0)frenzyReady=true;
-  if(skillsTaken.has('brand')&&combo>=2)dealEnemyDmg(10);
+  if(skillsTaken.has('brand'))talentHit(TALENT.brand);
   if(skillsTaken.has('aegis'))talentShield(5);
   if(skillsTaken.has('toxin'))poisonStacks=Math.min(6,poisonStacks+1);
-  if(skillsTaken.has('conduit'))dealEnemyDmg(cost*2);
+  if(skillsTaken.has('conduit'))talentHit(cost*2);
   if(skillsTaken.has('t_halo'))talentHeal(8);
-  if(skillsTaken.has('w_rations'))talentHeal(TALENT.rations);
+  if(skillsTaken.has('w_rations'))healOver(TALENT.rations);
+  if(skillsTaken.has('a_runes'))talentHeal(Math.round(cost*TALENT.runes));
   if(skillsTaken.has('a_grimoire')){
     talentXp(3);
     spellChainBonus=true;

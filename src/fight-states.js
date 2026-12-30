@@ -27,10 +27,10 @@ function heroHabit(resting=false){
       left:ready?`Next red match: ${hits}`:`${missing} more red matches`,
       tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} ${frenzyPower()} times damage.`};
   }
-  if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleTurns?`×${castTimes()}`:CAST_WAIT-manaFullTurns,
+  if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleTurns?`×${castTimes()}`:castWait()-manaFullTurns,
     tone:tripleTurns?'good':'calm',loud:tripleTurns>0,
-    left:tripleTurns?`Cards ×${castTimes()}: ${turnsText(tripleTurns)}`:`Full mana: ${turnsText(CAST_WAIT-manaFullTurns)} more`,
-    tip:`Hold full mana for ${CAST_WAIT} turns. For the next ${CAST_TURNS} turns every card plays ${castTimes()} times for the price of one. Cards you aim at the board play once.`};
+    left:tripleTurns?`Cards ×${castTimes()}: ${turnsText(tripleTurns)}`:`Full mana: ${turnsText(castWait()-manaFullTurns)} more`,
+    tip:`Hold full mana for ${turnsText(castWait())}. For the next ${castTurns()} turns every card plays ${castTimes()} times for the price of one. Cards you aim at the board play once.`};
   if(classKey==='wildcard'){
     const range=getSwapRange(),need=reachCombo();
     return {id:'reach',art:'reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
@@ -61,6 +61,11 @@ function heroStates(){
   if(playerPoison>0)list.push({id:'poison',art:'poison',name:'Poisoned',badge:playerPoison,left:`-${playerPoison} health a turn`,tone:'bad',loud:true,
     tip:`You lose ${playerPoison} health after every enemy turn.`});
   if(vengeful&&homeHas('ch_avenge'))list.push({id:'avenge',art:'ch_avenge',name:'Avenger',badge:'+50%',left:'next blue match',tone:'good',loud:true,tip:'Your next blue group deals 50% more damage.'});
+  if(classKey==='arcanist'&&mixTalent()){
+    const talent=SKILL_TREES.arcanist.flat().find(({id})=>id===mixTalent()),done=mixed.has('done');
+    list.push({id:'mix',art:talent.id,icon:talent.icon,name:talent.name,badge:done?'✓':mixed.size?'1/2':'',tone:done?'calm':'good',
+      left:done?'next turn':mixed.has('R')?'clear blue':mixed.has('B')?'clear red':'clear red and blue',tip:talent.desc});
+  }
   if(manaDrainTurns>0)list.push({id:'drained',art:'drained',name:'No Mana',badge:manaDrainTurns,left:turnsText(manaDrainTurns),tone:'bad',loud:true,
     tip:'Blue gems give you no mana.'});
   for(const item of activeElixirs())

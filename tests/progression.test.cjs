@@ -92,7 +92,7 @@ test('late players can reach all nine talent tiers in order without repeats',()=
 test('a tier grants exactly one talent and the menu lists only that choice',()=>{
   const {run}=game();
   run(`classKey='templar';
-       pickSkill(SKILL_TREES.templar[0][1],0);
+       pickSkill(SKILL_TREES.templar[0][2],0);
        pickSkill(SKILL_TREES.templar[0][0],0);`);
   assert.equal(run('learnedTalents().map(t=>t.name).join()'),'Capacitor');
   assert.equal(run('player.maxMp'),45);

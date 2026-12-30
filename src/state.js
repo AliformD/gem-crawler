@@ -37,7 +37,6 @@ let deletePurgeAvail=1;
 let purgeRest=0;             // turns until the Merchant can pay for another Color Purge
 let baState={mode:null,extSrc:null};
 let goldArmorAvail=0;         // hits the merchant's Gold Armor still blocks
-let sentinelNoHitTurns=0;    // sentinel 'Unbreakable' passive — turns without taking 4+ dmg
 let pendingConsumables={};   // purchases awaiting the next combat node
 let consumableBonuses={};    // fight-scoped consumable flags: goldBoost, xpBoost, wardShield, fullMana
 let hurtBefore=0;          // damage taken this run when the fight began

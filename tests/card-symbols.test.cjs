@@ -49,3 +49,13 @@ test('every card, hero, map stop and coin has its own painted picture',()=>{
     .filter(id=>!Object.values(ICON_SHEETS).some(ids=>ids.includes(id))))`);
   assert.equal(missing,'[]');
 });
+
+test('every card has a painted frame',()=>{
+  const run=game(),fs=require('node:fs'),path=require('node:path'),styles=path.join(__dirname,'../styles');
+  const css=fs.readFileSync(path.join(styles,'cards.css'),'utf8');
+  for(const frame of new Set(JSON.parse(run('JSON.stringify(Object.values(CARDS).map(cardFrame))')))){
+    const files=css.match(new RegExp(`\\[data-frame=${frame}\\]\\{(.*)\\}`))?.[1].match(/cards\/[\w-]+\.webp/g);
+    assert.equal(files?.length,3,`${frame} has no frame, strip or crest`);
+    for(const file of files)assert.ok(fs.existsSync(path.join(styles,file)),file);
+  }
+});

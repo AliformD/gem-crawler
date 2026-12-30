@@ -48,7 +48,10 @@ test('each hero has a gem of their own that adds something new',()=>{
   const hit=hero=>run(`classKey='${hero}';enemy.hp=900;applyHeroGems(3,1);900-enemy.hp`);
   assert.equal(hit('sentinel'),30);
   assert.equal(run('pShield'),12);
-  assert.equal(hit('arcanist'),28);          // only enough mana for two
+  assert.equal(hit('arcanist'),33);          // 10 each, and 1 for every 5 mana held
+  assert.equal(run('player.mp'),5);
+  run('player.mp=40');
+  assert.equal(hit('arcanist'),54);
   assert.equal(hit('merchant'),24);
   assert.equal(run('player.gold'),9);
   assert.equal(hit('wildcard'),24);

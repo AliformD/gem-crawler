@@ -18,7 +18,7 @@ function resetRun(cls){
   bpCharges=freshCharges();
   bpUnlocked=new Set([classData.startPower]);
   deletePurgeAvail=1;purgeRest=0;goldArmorAvail=0;baState={mode:null,extSrc:null};
-  colossusNoHitTurns=0;sentinelNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
+  colossusNoHitTurns=0;pendingConsumables={};consumableBonuses={};killCount=0;
   mapData=null;currentNodeId=null;completedNodes=new Set();currentMapDepth=0;
   heroesFound=[];
   runStats={};runAchievements=[];lastGold=0;

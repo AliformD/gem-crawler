@@ -3,22 +3,34 @@
 :root{--card-scenes:url(card-scenes.webp)}
 [data-kind=attack]{--kind:#ff6b62;--scene-at:0%}[data-kind=guard]{--kind:#8fc4ff;--scene-at:20%}[data-kind=heal]{--kind:#53e2a0;--scene-at:40%}
 [data-kind=board]{--kind:#ffb14d;--scene-at:60%}[data-kind=trick]{--kind:#c78bff;--scene-at:80%}[data-kind=lasting]{--kind:#f2d36b;--scene-at:100%}
-/* Light, middle and dark tone of the metal frame. */
-[data-frame=hero]{--shine:#d9b878;--metal:#3b3f57;--shade:#12141f}
-[data-frame=bronze]{--shine:#f0b483;--metal:#9a5c34;--shade:#46240f}
-[data-frame=silver]{--shine:#fbfdff;--metal:#9aa7bd;--shade:#465069}
-[data-frame=gold]{--shine:#fff0b0;--metal:#d19a34;--shade:#6b430d}
-[data-frame=violet]{--shine:#f0c8ff;--metal:#a04be0;--shade:#421469}
+/* Every frame is painted: the border, the strip behind the name and the crest at the bottom.
+   tools/card_frames.py cuts them. --edge is how thick the straight sides are. */
+[data-frame=warlord]{--frame:url(cards/frame-warlord.webp);--strip:url(cards/name-warlord.webp);--crest:url(cards/crest-warlord.webp)}
+[data-frame=sentinel]{--frame:url(cards/frame-sentinel.webp);--strip:url(cards/name-sentinel.webp);--crest:url(cards/crest-sentinel.webp)}
+[data-frame=arcanist]{--frame:url(cards/frame-arcanist.webp);--strip:url(cards/name-arcanist.webp);--crest:url(cards/crest-arcanist.webp)}
+[data-frame=merchant]{--frame:url(cards/frame-merchant.webp);--strip:url(cards/name-merchant.webp);--crest:url(cards/crest-merchant.webp)}
+[data-frame=wildcard]{--frame:url(cards/frame-wildcard.webp);--strip:url(cards/name-wildcard.webp);--crest:url(cards/crest-wildcard.webp)}
+[data-frame=templar]{--frame:url(cards/frame-templar.webp);--strip:url(cards/name-templar.webp);--crest:url(cards/crest-templar.webp)}
+[data-frame=bronze]{--frame:url(cards/frame-bronze.webp);--strip:url(cards/name-bronze.webp);--crest:url(cards/crest-bronze.webp)}
+[data-frame=silver]{--frame:url(cards/frame-silver.webp);--strip:url(cards/name-silver.webp);--crest:url(cards/crest-silver.webp)}
+[data-frame=gold]{--frame:url(cards/frame-gold.webp);--strip:url(cards/name-gold.webp);--crest:url(cards/crest-gold.webp)}
+[data-frame=violet]{--frame:url(cards/frame-violet.webp);--strip:url(cards/name-violet.webp);--crest:url(cards/crest-violet.webp)}
+[data-frame=boss]{--frame:url(cards/frame-boss.webp);--strip:url(cards/name-boss.webp);--crest:url(cards/crest-boss.webp)}
+[data-frame=handmade]{--frame:url(cards/frame-handmade.webp);--strip:url(cards/name-handmade.webp);--crest:url(cards/crest-handmade.webp)}
 :is(.hand-card,.deck-card){
   --edge:5px;position:relative;box-sizing:border-box;aspect-ratio:5/7;padding:var(--edge);display:flex;flex-direction:column;align-items:stretch;text-align:center;
-  border:1.5px solid #07070d;border-radius:calc(var(--edge) + 4px);color:#2c1a0c;
-  background:
-    linear-gradient(color-mix(in srgb,var(--kind) 26%,#1b1626),color-mix(in srgb,var(--kind) 12%,#0d0b14)) content-box,
-    linear-gradient(135deg,var(--shine),var(--metal) 22%,var(--shade) 48%,var(--metal) 68%,var(--shine) 84%,var(--metal)) padding-box;
-  box-shadow:0 6px 14px #000a,inset 0 0 0 1px color-mix(in srgb,var(--shine) 70%,transparent);
+  border:0;border-radius:calc(var(--edge)*.75);color:#2c1a0c;
+  background:linear-gradient(color-mix(in srgb,var(--kind) 34%,#1b162699),color-mix(in srgb,var(--kind) 14%,#0d0b1499)),url(cards/inside.webp) 50%/cover #17131f;
+  box-shadow:0 6px 14px #000a;
 }
-/* A dark line where the metal meets the card. */
-:is(.hand-card,.deck-card)::after{content:"";position:absolute;inset:calc(var(--edge) - 1px);border:1px solid #07070dcc;border-radius:3px;pointer-events:none}
+/* The corners keep their shape, the sides stretch. */
+:is(.hand-card,.deck-card)::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border:calc(var(--edge)*3.2) solid transparent;border-image:var(--frame) 96 stretch;
+}
+:is(.hand-card,.deck-card)::before{
+  content:"";position:absolute;z-index:2;left:50%;bottom:calc(var(--edge)*-1.1);width:calc(var(--edge)*4.6);aspect-ratio:160/146;translate:-50% 0;pointer-events:none;
+  background:var(--crest) 50%/contain no-repeat;filter:drop-shadow(0 1px 1px #000c);
+}
 :is(.hand-card,.deck-card) .card-art{
   flex:1;min-height:0;display:grid;place-items:center;line-height:1;
   background:radial-gradient(circle,#05060fb0,#05060f30 72%),var(--card-scenes) var(--scene-at) 50%/600% 100%;
@@ -27,10 +39,10 @@
 :is(.hand-card,.deck-card) .card-art:has(.painted){position:relative;min-height:1em}
 :is(.hand-card,.deck-card) .card-art .painted{position:absolute;inset:0;height:min(100%,1.45em);width:auto;aspect-ratio:1}
 :is(.hand-card,.deck-card) .card-art .art{filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 7px color-mix(in srgb,var(--kind) 70%,transparent))}
-/* The name sits on a strip that is a little wider than the picture. */
+/* The name sits on a strip that is a little wider than the picture. A small card only shows its middle. */
 :is(.hand-card,.deck-card) .card-name{
-  position:relative;z-index:1;margin:-3px -3px 0;display:grid;place-items:center;border:1px solid var(--shade);border-radius:3px;
-  background:linear-gradient(#fff3d3,#dcbf8b);box-shadow:0 2px 4px #0009,inset 0 0 0 1px #fff8;font-family:Georgia,serif;font-weight:700;color:#2c1a0c;
+  position:relative;z-index:2;margin:-3px calc(var(--edge)*-.45) 0;display:grid;place-items:center;
+  background:var(--strip) 50%/142% 100% no-repeat;filter:drop-shadow(0 2px 2px #0009);font-family:Georgia,serif;font-weight:700;color:#2c1a0c;
 }
 .hand-area{width:100%;padding:12px 10px 8px;border:1px solid #394765;border-radius:14px;background:linear-gradient(130deg,#1d2944,#111931 68%,#10182a);box-shadow:inset 0 1px #ffffff12,0 5px 16px #0004}
 .hand-row{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -42,16 +54,18 @@
   transition:transform .14s,box-shadow .14s;
 }
 .hand-card .card-art{font-size:2.3rem}
-.hand-card .card-name{margin:-3px -4px 0;font-size:10.5px;line-height:1.1;min-height:26px;padding:1px}
+.hand-card .card-name{font-size:10.5px;line-height:1.1;min-height:26px;padding:1px}
 .hand-card .card-kind{font:600 10px/1 system-ui;padding-bottom:3px;color:color-mix(in srgb,var(--kind) 50%,#fff)}
-.card-rank{font:700 10px/1 system-ui;letter-spacing:1px;color:#ffd96b}
-.card-rank i{font-style:normal;color:#ffffff38}
+/* Four empty stars, and as many golden ones on top as the card has ranks. */
+.card-rank{--star:11px;display:block;flex:none;box-sizing:content-box;width:calc(var(--star)*4.8);height:var(--star);margin:0 auto;
+  background:url(cards/star-empty.webp) 0/calc(var(--star)*1.2) var(--star) repeat-x content-box}
+.card-rank::before{content:"";display:block;width:calc(var(--star)*1.2*var(--rank));height:100%;background:url(cards/star.webp) 0/calc(var(--star)*1.2) var(--star) repeat-x}
 .card-cost{
-  position:absolute;top:-8px;left:-7px;min-width:25px;height:25px;padding:0 4px;display:grid;place-items:center;border-radius:13px;z-index:2;
-  font:700 14px system-ui;color:#fff;background:radial-gradient(circle at 35% 30%,#74c5ff,#2355c4);border:1px solid #bfe2ff;box-shadow:0 0 0 1.5px #0a1230,0 2px 5px #0008;
+  position:absolute;top:-9px;left:-8px;width:30px;height:30px;display:grid;place-items:center;z-index:3;
+  font:800 14px system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #001a4d;background:url(cards/mana.webp) 50%/contain no-repeat;filter:drop-shadow(0 2px 2px #0009);
 }
 .hand-card:is(:hover,:focus-visible,.preview){transform:translateY(-12px) scale(1.09);outline:2px solid #ffe29e;box-shadow:0 14px 22px #000a,0 0 18px color-mix(in srgb,var(--kind) 60%,transparent);z-index:3}
-.hand-card.blocked>:not(.card-cost){filter:grayscale(.8) brightness(.62)}
+.hand-card.blocked:is(::before,::after),.hand-card.blocked>:not(.card-cost){filter:grayscale(.8) brightness(.62)}
 .hand-card.dealt{animation:draw-card .45s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes draw-card{from{opacity:0;transform:translate(-160px,10px) rotate(-14deg) rotateY(80deg)}}
 
@@ -74,16 +88,17 @@
 
 /* On choice screens the button is invisible: the card, then its price below. */
 #ov-grid .reward-card.game-card{--tone:var(--kind);min-height:0;padding:0;gap:8px;border:0;border-radius:12px;background:none;box-shadow:none}
-.deck-card{--edge:8px;width:100%;flex:none;transition:box-shadow .14s}
-.deck-card .card-cost{top:-7px;left:-7px;min-width:36px;height:36px;font-size:19px;border-radius:18px}
+.deck-card::before{width:calc(var(--edge)*3.5);bottom:calc(var(--edge)*-.7)}
+.deck-card{--edge:12px;width:100%;flex:none;transition:box-shadow .14s}
+.deck-card .card-cost{top:-11px;left:-11px;width:44px;height:44px;font-size:19px}
 .deck-card .card-art{font-size:4.2rem}
-.deck-card .card-name{min-height:28px;padding:3px 4px;font-size:1.02rem;line-height:1.1}
-.deck-card .card-rank{padding:4px 0;font-size:.85rem}
+.deck-card .card-name{min-height:32px;padding:3px 14px;border-image:var(--strip) 0 100 fill/0 36px;background:none;font-size:1.02rem;line-height:1.1}
+.deck-card .card-rank{--star:15px;padding:3px 0}
 .deck-card .card-text{
-  flex:none;min-height:86px;margin:0 5px;padding:5px 6px;display:grid;place-items:center;border-radius:4px;
-  font:500 .86rem/1.32 system-ui;color:#2c1a0c;background:radial-gradient(#f6e7c4,#dcc292);box-shadow:inset 0 0 0 1px #6b4a22,inset 0 0 9px #7d58297a;
+  flex:none;min-height:80px;margin:0 5px;padding:5px 6px;display:grid;place-items:center;position:relative;z-index:2;
+  font:500 .86rem/1.32 system-ui;color:#2c1a0c;border-image:url(cards/text.webp) 18 fill/6px;
 }
-.deck-card .card-kind{padding:4px 0 5px;font:600 .74rem/1 system-ui;color:color-mix(in srgb,var(--kind) 50%,#fff)}
+.deck-card .card-kind{position:relative;z-index:2;padding:4px 0 17px;text-shadow:0 1px 2px #000;font:600 .74rem/1 system-ui;color:color-mix(in srgb,var(--kind) 50%,#fff)}
 .game-card .offer-tag{margin-top:0;padding:0 4px;text-shadow:0 1px 3px #000,0 0 6px #000}
 #ov-grid .reward-card.game-card:enabled:not(.still):is(:hover,:focus-visible){box-shadow:none}
 #ov-grid .game-card:focus-visible{outline:none}
@@ -92,6 +107,15 @@
 #ov-grid:has(.game-card){align-items:flex-start;gap:20px 18px}
 #ov-grid:has(.game-card):has(.reward-card:not(.game-card)){align-items:center}
 #ov-grid .still{cursor:default}
+/* A small card gets a slimmer frame, so its text keeps the room. */
+:is(#ov-grid .game-card,.shop-tile,.thing-card,.run-drop){container:card/inline-size}
+@container card (max-width:215px){
+  .deck-card{--edge:9px}
+  .deck-card .card-name{min-height:28px;padding:2px 10px;border-image-width:0 30px}
+  .deck-card .card-rank{--star:13px;padding:2px 0}
+  .deck-card .card-text{margin:0 1px;padding:3px 6px;min-height:76px}
+  .deck-card .card-kind{padding:3px 0 12px}
+}
 @media(max-width:700px){
   .hand-area{padding:12px 6px 6px}
   .hand-row{gap:6px}
@@ -104,7 +128,7 @@
   #ov-grid:has(.game-card) .reward-card{width:min(186px,calc(50% - 8px))}
   .pile{width:32px;height:42px}.pile b{font-size:15px}.pile small{font-size:9.5px}
 }
-@media(max-width:370px){.deck-card .card-text{padding:5px 4px;font-size:.8rem}}
+@media(max-width:370px){.deck-card .card-text{padding:2px 4px;font-size:.78rem}.deck-card .card-name{font-size:.94rem}}
 
 /* A card at its best glows: its color was just cleared, or it is fully grown. */
 .hand-card.primed:not(.blocked){animation:card-primed 1.3s ease-in-out infinite alternate}

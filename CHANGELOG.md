@@ -21,9 +21,15 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - A card's extra gold, health or gem needs now sit in its top right corner.
 - The map shows your hero's passive next to your board powers. Point at it or tap it to read it.
 - The damage you deal pops up next to the enemy's face.
+- Every hero now picks between damage, healing and utility at every talent level.
+- Over 25 new talents. Broken stones can pay gold, spare mana can heal, and spent gold can hurt the enemy.
+- The Arcanist mixes colors: clear red and blue in one turn to hurt, heal or paint gems purple.
 
 ### Changed
 
+- Every card now has a painted frame. Each hero has their own, and so do boss, rare and handmade cards.
+- Cards you find on a run have a bronze, silver or gold frame. The better the card, the nicer the metal.
+- New painted mana badge, price badges, stars and paper on every card.
 - Every card now has its own painted picture. The simple line drawings are gone.
 - New painted coins on cards, new painted signs for the heroes and new painted signs on the map.
 - Worker skills, time, energy and other small signs in the village are painted and a bit bigger.
@@ -49,6 +55,17 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The damage you take stays on screen about a second longer.
 - Your hits land with a bigger flash, and the enemy flinches. Harder hits look harder.
 - The tutorial explains the card symbols.
+- The Arcanist's purple gems give XP, a little mana and a little damage. Blue gems give the usual 3 mana.
+- Void Gems no longer cost mana. They hit harder the more mana you hold.
+- Meteor now falls at the start of every turn with full mana, for 4 times your maximum mana.
+- Ice Lance, Brand, Aftershock, Supernova, Thunderstrike, Wild Power and Toll Collector hit harder.
+- Most damage talents now grow with your combo, so they still count late in a run.
+- Battering Ram uses your whole shield, Shield Burst deals back 3 times what it absorbs.
+- Thorn Armor grows with your maximum health.
+- Overload, Arcane Savings, Deep Reserves and Unbreakable are much stronger.
+- The Sentinel can hold 120 shield, not 100.
+- The Bastion's Titan talent shows how much damage you start a run with.
+- Mana Surge now draws a card when you start a turn with full mana.
 
 ### Removed
 

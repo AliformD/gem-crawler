@@ -4,15 +4,15 @@
 // ═══════════════════════════════════════════════════════
 // Players only need two types. The kind just picks the color of the frame.
 const cardType=card=>CARDS[card.id].kind==='lasting'?'Lasting':'Instant';
-const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX_RANK}">${'★'.repeat(card.rank)}<i>${'★'.repeat(MAX_RANK-card.rank)}</i></span>`;
+const rankStars=card=>`<span class="card-rank" title="Rank ${card.rank} of ${MAX_RANK}" style="--rank:${card.rank}"></span>`;
 function lastingNote(card){
   if(cardType(card)==='Instant')return '';
   const turns=cardTurns(card);
   return turns>1?` Lasts ${turns} turns.`:'';   // a card for one turn says so itself
 }
 
-// The metal of the frame shows where a card comes from: a hero, or how rare it is.
-const cardFrame=({hero,boss,rarity})=>hero?'hero':boss?'violet':['','bronze','silver','gold','violet'][rarity];
+// The frame shows where a card comes from: a hero, a boss, the workshop, or how rare it is.
+const cardFrame=({hero,only,boss,craft,rarity})=>hero||only||(boss?'boss':craft?'handmade':['','bronze','silver','gold','violet'][rarity]);
 function dressCard(tile,card){
   const info=CARDS[card.id];
   tile.dataset.kind=info.kind;
