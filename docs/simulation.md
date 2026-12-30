@@ -92,6 +92,8 @@ The game uses 70, 80 and 90%. Differences of one run are within the noise.
 
 A hero with World 6 open and upgrades around level 25 (24 runs a world, at 75, 85 and 95%) won World 1 every time and earned 40 shards a run there, about 13 a minute. World 6 gave about 180 a run without its first prize, about 12 a minute.
 
+With the final numbers, 18 heroes over whole campaigns beat bosses 1 to 8 on runs 3, 8, 14, 18, 26, 32, 44 and 59. Before, 24 heroes needed 4, 9, 12, 15, 27, 33, 39 and 52. So single fights are much shorter, but the number of tries is about the same: the smaller shard pay takes back what the lower health gives.
+
 Daily levels for worlds 1 to 5 went down with the health, so that bots still win about three quarters.
 
 ## The village and fight update, joined
