@@ -267,9 +267,11 @@ const GROWS={
   crystal_spring:{kind:'shards',amounts:[0,1,2,4]}
 };
 const growsNow=key=>GROWS[kindOf(key)]?.amounts[buildingLevel(key)]||0;
-// Workers who stay in one of them: how many fit at each level, what part of the wage in
-// the wilds each one brings, and how much more for every level of the building.
-const KEEPERS=[0,2,2,2,2,3],KEEPER_PAY=1,KEEPER_LEVEL=.1;
+// Workers who stay in one of them: how many fit at each level, what each one brings on a
+// step, how much more for every level of the building, and what each rank of the right
+// skill adds. The skill counts for more here than in the wilds.
+const KEEPERS=[0,2,2,2,2,3],KEEPER_PAY=3,KEEPER_LEVEL=.1;
+const KEEPER_SKILL=[0,1/3,2/3,1];
 const BUILD_ROWS=[0,2,3,4,5,6,7,8,9,10,12],BUILD_SEATS=4;
 const BUILD_ENERGY=2;
 const REST_ENERGY=[0,2,3,3,4,5];             // for each level of the inn
@@ -295,8 +297,8 @@ const ORDERS={
   care:{at:'infirmary',name:'Look after the hurt',skill:'healing',needs:{healing:1},stay:true,energy:0},
   tonic:{at:'infirmary',name:'Brew a Healing Tonic',skill:'healing',rows:1,energy:1,cost:()=>({food:2,G:4}),item:'tonic'},
   plate:{at:'smithy',name:'Battle Plate',text:'Start every fight with 8 shield.',skill:'smithing',rows:2,energy:2,cost:()=>({ore:buildingLevel('smithy')>1?3:5,wood:2,gold:4}),gear:'plate'},
-  coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:5,gold:3}),gear:'coat'},
-  smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:3}),item:'smoke'},
+  coat:{at:'tannery',name:'Padded Coat',text:'10 more health.',skill:'leather',rows:2,energy:2,cost:()=>({hides:10,gold:3}),gear:'coat'},
+  smoke:{at:'tannery',name:'Pack a Smoke Bomb',skill:'leather',rows:1,energy:1,cost:()=>({hides:6}),item:'smoke'},
   paper:{at:'scriptorium',name:'Press Card Paper',skill:'scribing',rows:1,energy:1,cost:()=>({hides:4,wood:12}),makes:['paper',2]},
   leaf:{at:'scriptorium',name:'Beat Gold Leaf',skill:'scribing',rows:2,energy:2,cost:()=>({ore:5,Y:8}),makes:['leaf',2]},
   seal:{at:'scriptorium',level:2,name:'Pour a Rune Seal',skill:'scribing',needs:{scribing:1},rows:2,energy:2,cost:()=>({B2:1,P2:1,stone:30}),makes:['seal',1]},
@@ -307,7 +309,7 @@ const ORDERS={
 // What a keeper adds on each step.
 for(const order of Object.values(ORDERS))if(order.crew)order.pay=post=>{
   const {kind}=GROWS[order.at],level=buildingLevel(post?.at||order.at);
-  return [{kind,amount:perStep(kind)*KEEPER_PAY*(1+KEEPER_LEVEL*Math.max(0,level-1))}];
+  return [{kind,amount:KEEPER_PAY*(1+KEEPER_LEVEL*Math.max(0,level-1))}];
 };
 for(const color of Object.keys(CAMP_COLORS)){
   ORDERS['boost'+color]={at:'prospector',name:`Set ${CAMP_COLORS[color]} gems`,skill:'jewels',rows:1,energy:1,color,

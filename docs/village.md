@@ -24,7 +24,7 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 ## Food and energy
 
 - A job costs each worker 1 food, or 2 when it takes 4 rows or more. Gathering food costs none, so a hungry village can always recover.
-- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. A new building pays each keeper as much as a common place in the wilds (2 food, wood or stone, 1.5 hides), and every level 10% more. Friends help each other as in the wilds.
+- A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. Each keeper brings 3 a step (`KEEPER_PAY`), and every level of the building 10% more. The right skill adds a third for each rank (`KEEPER_SKILL`), so 4, 5 or 6 at level 1. That is more than a common place in the wilds pays, on purpose: basic goods come from the village, and the wilds are for ore, gems, shards and rare finds. Friends help each other as in the wilds.
 - An idle tired worker eats 1 food for 1 energy per step. Without food it takes two steps. Inn guests eat nothing and recover 2 to 5.
 - Food can always be gathered in the Homelands, and wood or stone somewhere.
 
@@ -51,7 +51,7 @@ Great Hall 2 to 10 come at about run 5, 9, 15, 19, 26, 32, 39, 49 and 55. Worker
 
 The table is from a village without trade, and it piled up food from about run 13 (489 by run 13, 2,375 by run 30). A village that trades keeps 80 to 260 food from run 13 on: it sells the rest to neighbors and buys the wood or stone its next building is short of, about 420 wood and 220 stone per run at run 30. Great Hall 2 to 10 then come at about run 5, 9, 13, 17, 23, 29, 33, 40 and 45.
 
-The tables here are from before December 30, when keepers brought half as much and only one fit at first. In a shorter check with 6 villages and 26 runs, Great Hall 4 to 6 came one to three runs sooner with the new pay. Whole games with 48 heroes (seeds 100 to 103, policy as `tools/simulate.cjs` sets it) first won boss 1 on run 3 and boss 2 on run 8, the same before and after.
+The tables here are from before December 30, when keepers brought 1 and only one fit at first. With 3 each, 12 villages reached Great Hall 2 to 10 at about run 4, 7, 11, 14, 18, 24, 27, 33 and 37, trade included. Whole games with 48 heroes (seeds 104 to 107) first won boss 1 on run 3 and boss 2 on run 9, against 3 and 8 with a pay of 2.
 
 Whole games, policy `smart`, median run of the first win (goal for boss 1 and 2: run 5 to 6 and 13 to 14):
 

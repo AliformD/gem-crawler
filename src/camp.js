@@ -193,7 +193,7 @@ const bestRank=(crew,skill)=>Math.max(0,...crew.map(worker=>worker.skills[skill]
 const meetsNeeds=(crew,needs={})=>Object.entries(needs).every(([skill,rank])=>bestRank(crew,skill)>=rank);
 
 // What one worker adds, where 1 is somebody new to the work.
-const handWorth=(worker,skill)=>1+SKILL_SHARE[worker.skills[skill]||0]+(worker.level-1)*LEVEL_SHARE;
+const handWorth=(worker,skill,share=SKILL_SHARE)=>1+share[worker.skills[skill]||0]+(worker.level-1)*LEVEL_SHARE;
 const teamBonus=size=>1+TEAM_PAY*Math.max(0,size-1);
 const HELP_SPEED=.75,BUILDER_SPEED=.25;
 // What this group would do at this post. Everyone brings back a share of their own,
@@ -202,7 +202,7 @@ function postPlan(post,crew){
   const rules=postRules(post);
   const wild=!!post.type,building=post.order==='build';
   const extra=Math.max(0,crew.length-rules.need);
-  const hands=crew.map(worker=>handWorth(worker,rules.skill));
+  const hands=crew.map(worker=>handWorth(worker,rules.skill,rules.crew?KEEPER_SKILL:SKILL_SHARE));
   // Seats that still have to be filled count as somebody new.
   while(hands.length<rules.need)hands.push(1);
   // The pay of a place is meant for its smallest group.

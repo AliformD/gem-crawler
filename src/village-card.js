@@ -49,6 +49,11 @@ function crewHtml(post){
 function planFacts(plan,rules,xp=0){
   return `<p class="facts">${rules.stay?'':`<span data-tip="Days until it is done">${art('time')} ${daysText(plan.rows)}</span>`}${rules.energy?`<span data-tip="Energy for each worker">${art('energy')} ${rules.energy}</span>`:''}${rules.food?`<span data-tip="Food for each worker">${stockArt('food')} ${rules.food}</span>`:''}${xp?`<span data-tip="XP for each worker">${painted('xp')} ${xp} XP</span>`:''}${plan.risk>=.005?`<span data-tip="Chance to get hurt">${art('hurt')} ${Math.round(plan.risk*100)}%</span>`:''}</p>`;
 }
+// What each rank of the right skill adds for one worker who stays in a building.
+function keeperFacts(post,rules){
+  const [{amount}]=rules.pay(post),more=rank=>Math.round(amount*KEEPER_SKILL[rank]*10)/10;
+  return `<p class="facts">${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} ${[1,2,3].map(rank=>`<span>${pips(rank)} +${more(rank)}</span>`).join(' ')}</p>`;
+}
 function skillFacts(rules){
   const needs=Object.entries(rules.needs||{}).filter(([skill,rank])=>skill!==rules.everyone||rank>1).map(([skill,rank])=>`<span class="need">${rules.everyone?'One needs':'Needs'} ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
   const everyone=rules.everyone?`<span class="need">Everyone needs ${art('sk_'+rules.everyone)} ${SKILLS[rules.everyone].name}</span>`:'';
@@ -88,7 +93,7 @@ function orderHtml(id,key){
   const item=order.item&&ITEMS[order.item],plan=postPlan(post,worker?[worker]:[]);
   const text=item?item.desc():order.makes?materialText(order.makes[1],order.makes[0]):order.text||(order.gear?`+1 ${BOOST_TEXT[order.gear]} for every ${CAMP_COLORS[order.gear]} gem you clear.`:plan.gains.map(gain=>rewardText(gain)).join(', ')+(rules.crew?` more every ${everyDays()}`:''));
   return `<div class="order"><span class="order-art"${order.color?` data-gem="${order.color}"`:''}>${order.face||order.color?stockArt(order.face||order.color):stockArt(order.item||order.gear||order.makes?.[0]||(order.finish&&id)||({care:'infirmary',recruit:'worker'}[id]||GROWS[order.at]?.kind))}</span>
-    <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${planFacts(plan,rules,jobXp(post))}${rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.(post))}</p></div>
+    <div><strong>${rules.name}</strong>${text?`<p>${text}</p>`:''}${planFacts(plan,rules,jobXp(post))}${rules.crew?keeperFacts(post,rules):rules.needs?skillFacts(rules):''}<p class="facts">${priceTag(order.cost?.(post))}</p></div>
     ${goButton(post,`data-order="${id}" data-key="${key}"`,rules.stay?'Send':'Start with',orderProblem(id,post))}</div>`;
 }
 const chooserHtml=()=>{
@@ -162,7 +167,7 @@ function constructionHtml(key,site){
 function siteHtml(site){
   const rules=postRules(site),plan=site.plan||postPlan(site,site.crew.map(workerById)),room=!site.left&&site.crew.length<rules.seats;
   const each=everyDays(),what=site.skill?`: ${SKILLS[site.skill].name}`:'';
-  return `<p class="now"><b>${rules.name}${what}</b>${rules.stay?'':` · ${daysText(site.left||plan.rows)} left`}</p>${plan.gains.length?`<p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain)}</span>`).join(' ')}${rules.crew?` more every ${each}`:''}</p>`:''}${crewHtml(site)}
+  return `<p class="now"><b>${rules.name}${what}</b>${rules.stay?'':` · ${daysText(site.left||plan.rows)} left`}</p>${plan.gains.length?`<p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain)}</span>`).join(' ')}${rules.crew?` more every ${each}`:''}</p>`:''}${rules.crew?keeperFacts(site,rules):''}${crewHtml(site)}
     ${room?goButton(site,`data-send="${site.key}"`,'Add')+handsHtml(site,`data-send="${site.key}"`):''}`;
 }
 function lotInfo(key){

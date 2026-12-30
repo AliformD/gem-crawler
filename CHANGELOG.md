@@ -16,7 +16,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
-- Workers at the Farm, Lumber Yard, Stonecutter and Pasture bring in about as much as in the wilds.
+- Every worker at the Farm, Lumber Yard, Stonecutter and Pasture now brings at least 3 a day.
+- The right skill pays off there: up to 3 more a day for each worker. The building shows how much.
+- The Padded Coat now takes 10 hides and a Smoke Bomb 6, because hides are easier to get.
 - The Farm, Lumber Yard, Stonecutter and Pasture have room for two workers from the start.
 - One area of the village or the wilds now fills the whole screen. Switch with the buttons on top or the number keys.
 - Everything in the village is bigger on large screens.
