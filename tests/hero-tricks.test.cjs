@@ -31,18 +31,22 @@ test('wild gems in a group of 4 or more add combo for the Wildcard only',()=>{
   }
 });
 
-test('gold pays for missing mana and buys cards, for the Merchant only',async()=>{
+test('gold pays for missing mana and buys combo, for the Merchant only',async()=>{
   const run=game('merchant');
   run("player.mp=3;player.gold=9;movesLeft=3;hand=[newCard('mend')];drawPile=[newCard('focus'),newCard('focus')]");
   assert.equal(run('cardBlocked(hand[0])'),'Needs 15 gold or more mana');
   run('player.gold=46');
   await run('playCard(hand[0])');
   assert.equal(run('player.mp+":"+player.gold'),'0:31');
-  run('buyCard();buyCard();buyCard()');
-  assert.equal(run('hand.length+":"+player.gold'),'2:9');   // 9, then 13 gold
+  run('player.gold=150;combo=2;buyCombo();buyCombo();buyCombo()');
+  assert.equal(run('combo+":"+player.gold'),'4:50');   // 40, then 60 gold, and no third one this turn
+  run('startPlayerTurn();buyCombo()');
+  assert.equal(run('combo+":"+player.gold'),'4:50');   // 80 is too much
+  run('player.gold=80;buyCombo();startFightCards()');
+  assert.equal(run('combo+":"+player.gold+":"+comboFee()'),'5:0:40');
   const other=game('templar');
-  other("player.mp=3;player.gold=99;hand=[newCard('mend')];drawPile=[newCard('focus')];buyCard()");
-  assert.equal(other('cardBlocked(hand[0])+hand.length'),'Not enough mana1');
+  other("player.mp=3;player.gold=99;hand=[newCard('mend')];combo=0;buyCombo()");
+  assert.equal(other('cardBlocked(hand[0])+combo'),'Not enough mana0');
 });
 
 test('Shield Bash hits with the shield, 4 times as much when it is full, and all of it grows with the combo',async()=>{

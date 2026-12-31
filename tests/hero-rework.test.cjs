@@ -139,31 +139,58 @@ test('Lucky Shot gains three times as much from the combo, and the reach starts 
 });
 
 // ── Merchant ──
-test('Bribe costs 8 gold and rests for 2 turns',async()=>{
-  const run=await played('merchant','bribe',"player.gold=30;enemy.timer=2;hand.push(newCard('bribe'))");
-  assert.equal(run('player.gold+":"+player.mp+":"+enemy.timer'),'22:44:4');
+test('Bribe rests for 2 turns, gets dearer each time and shows when the attack comes',async()=>{
+  const run=await played('merchant','bribe',"player.gold=60;enemy.timer=enemy.turns=2;movesLeft=3;hand.push(newCard('bribe'))");
+  assert.equal(run('player.gold+":"+player.mp+":"+enemy.timer+":"+cardGold(hand[0])'),'50:44:4:20');
+  assert.match(run('cardText(hand[0])'),/Now: attack in 6 moves, then in 9\.$/);
+  const badge=()=>run("foeStates().find(({id})=>id==='waiting')?.badge");
+  assert.equal(badge(),6);
   assert.notEqual(run('cardBlocked(hand[0])'),'');
+  run('player.hp=999');
+  await run('enemyTurn()');
   run('startPlayerTurn()');
+  assert.equal(badge(),undefined);   // the extra turn is over
   assert.notEqual(run('cardBlocked(hand[0])'),'');
   run('startPlayerTurn()');
   assert.equal(run('cardBlocked(hand[0])'),'');
+  run("enemy.timer=2;enemy.waiting=0;skillsTaken.add('m_golddelay2')");
+  await run('playCard(hand[0])');
+  assert.equal(run('player.gold+":"+bribePrice()'),'35:20');   // Bribery: 10, 15, 20
+  assert.equal(badge(),6);           // it never counts bribes that are over
+  run('startFightCards()');
+  assert.equal(run('bribePrice()'),10);
 });
-test('Corner the Market is paid once, stays in the hand, grows, crashes and turns gems its color',async()=>{
+test('big yellow groups no longer make the enemy wait',async()=>{
   const run=game('merchant');
-  run("player.mp=20;player.gold=30;lay('RRRR');board=board.map(row=>row.map(()=>'P'));settleAfterPower=async()=>{};hand=[newCard('corner_market')]");
+  run('enemy.timer=2');
+  await run("lay('..Y.','YY.Y');doSwap(ROWS-2,2,ROWS-1,2)");
+  assert.equal(run('enemy.timer'),2);
+});
+test('Corner the Market is paid once, stays in the hand, grows to its limit and turns stones first',async()=>{
+  const run=game('merchant');
+  run("player.mp=20;player.gold=30;board=Array.from({length:ROWS},()=>Array(COLS).fill('P'));settleAfterPower=async()=>{};hand=[newCard('corner_market')]");
   await run("playCard(hand[0],{choice:'G'})");
   assert.equal(run('[player.gold,player.mp,hand.length,discardPile.length,cardCost(hand[0]),cardGold(hand[0]),marketGems(hand[0])].join()'),'15,15,1,0,0,0,4');
-  run('dice={luck:()=>.99};var nextDay=()=>hand.forEach(card=>CARDS[card.id].inHand?.(card));nextDay();nextDay()');
-  assert.equal(run('marketGems(hand[0])'),12);
-  assert.match(run('cardText(hand[0])'),/^Turn 12 random gems green\. Next turn: 16, or a 30% chance to crash to 4\.$/);
-  run('nextDay();nextDay()');
-  assert.equal(run('marketGems(hand[0])'),16);
-  run('dice.luck=()=>.4;nextDay()');
-  assert.equal(run('marketGems(hand[0])'),4);
-  run('dice.luck=()=>.99');
+  run('var nextDay=()=>hand.forEach(card=>CARDS[card.id].inHand?.(card));nextDay()');
+  assert.equal(run('cardText(hand[0])'),'Turn 8 random gems green. Next turn: 12. Stones change first.');
+  run('nextDay();nextDay();nextDay();nextDay()');
+  assert.equal(run('cardText(hand[0])'),'Turn 16 random gems green. Full. Stones change first.');
+  run("board[0][0]=board[5][5]=board[11][11]='S'");
   await run('playCard(hand[0])');
-  assert.equal(run("board.flat().filter(gem=>gem==='G').length+':'+hand.length+':'+discardPile.length"),'4:0:1');
+  assert.equal(run("board.flat().filter(gem=>gem==='G').length+':'+board.flat().filter(gem=>gem==='S').length+':'+hand.length+':'+discardPile.length"),'16:0:0:1');
   assert.equal(run('discardPile[0].market'),undefined);
+});
+test('gold grows the market one step, once a turn',async()=>{
+  const run=game('merchant');
+  run("player.mp=20;player.gold=100;growMarket();hand=[newCard('corner_market')]");
+  assert.equal(run('player.gold'),100);
+  await run("playCard(hand[0],{choice:'N'})");
+  run('growMarket();growMarket()');
+  assert.equal(run('marketGems(hand[0])+":"+player.gold'),'8:70');
+  run('startPlayerTurn();growMarket();growMarket()');
+  assert.equal(run('marketGems(hand[0])+":"+player.gold'),'16:25');   // 12 by itself, then 45 gold
+  run('startPlayerTurn();growMarket()');
+  assert.equal(run('growBlocked()+player.gold'),'It is full25');
 });
 test('Buyout spends gold and combo for one hit, as much of it as the gold can pay',async()=>{
   const buy=async(combo,gold,mana)=>{
@@ -174,9 +201,9 @@ test('Buyout spends gold and combo for one hit, as much of it as the gold can pa
     assert.equal(run('enemy.maxHp-enemy.hp'),shown);
     return run('[combo,player.gold,player.mp,enemy.maxHp-enemy.hp].join()');
   };
-  assert.equal(await buy(5,100,10),'0,80,6,70');
-  assert.equal(await buy(5,13,10),'2,1,6,42');       // gold for 3 points only
-  assert.equal(await buy(5,20,0),'3,0,0,28');        // 12 gold for the missing mana comes first
+  assert.equal(await buy(5,100,10),'0,25,6,280');
+  assert.equal(await buy(5,50,10),'2,5,6,168');      // gold for 3 points only
+  assert.equal(await buy(5,57,0),'2,0,0,168');       // 12 gold for the missing mana comes first
   assert.equal(await buy(0,100,10),'0,100,10,0');    // no combo, no Buyout
 });
 test('Greedy Business pays while it is held, and heals when it is played',async()=>{
@@ -220,7 +247,7 @@ test('costs and conditions are data, and words for screen readers',()=>{
   assert.equal(run("cardRules(newCard('savage_swing'))"),'Costs 12 health.');
   assert.equal(run("cardRules(newCard('mana_weave'))"),'Play after clearing 4 blue or red gems.');
   assert.equal(run("cardRules(newCard('double_down'))"),'Play after clearing a wild gem.');
-  assert.equal(run("cardRules(newCard('bribe'))"),'Costs 8 gold.');
+  assert.equal(run("cardRules(newCard('bribe'))"),'Costs 10 gold.');
   assert.equal(cost(run,'war_cry')+run("cardText(newCard('war_cry'))"),'12Turn 5 random gems red.');
 });
 

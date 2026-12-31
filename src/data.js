@@ -17,7 +17,7 @@ const CLASSES={
   arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,shield:85,blue:4,wildRate:.04,
     startPower:'recolor',passive:'Full mana for 2 turns → 2 turns of Triple Cast'},
   merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,shield:60,blue:3,wildRate:.04,colorBoost:.5,
-    startPower:'delete', passive:'Gold delays enemy attacks'},
+    startPower:'delete', passive:'Gold buys combo in a fight'},
   wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,shield:60,blue:3,wildRate:.055,
     startPower:'extend', passive:'Combo 3+ → extended swap range'},
   templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,shield:75,blue:4,wildRate:.04,
@@ -224,7 +224,7 @@ const SKILL_TREES={
       {id:'m_blades',icon:'🗡️',name:'Hired Blades',desc:`Each gold you spend in a fight deals ${TALENT.blades} damage, more with a combo.`},
       SHARED.feast,SHARED.mint),
     threeWays(SHARED.ice,SHARED.well,
-      {id:'m_golddelay2',icon:'⏱️',name:'Bribery',desc:'Bribe the enemy with every 8 gold from yellow groups of 4+, not 12.'}),
+      {id:'m_golddelay2',icon:'⏱️',name:'Bribery',desc:'Each Bribe makes the next one only 5 gold dearer, not 10.'}),
     threeWays(
       {id:'m_purge2',icon:'💥',name:'Double Purge',desc:`Color Purge removes the two most common colors and deals ${TALENT.purge} damage per gem.`},
       {id:'m_business',icon:'💚',name:'Healthy Business',desc:`Each yellow group heals ${TALENT.business} HP.`},

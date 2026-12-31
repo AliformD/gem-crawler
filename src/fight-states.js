@@ -36,8 +36,8 @@ function heroHabit(resting=false){
     return {id:'reach',art:'reach',name:'Long Reach',badge:range>1?range:`×${need}`,tone:range>1?'good':'calm',loud:range>1,
       left:range>1?`Swap ${range} squares away`:`At combo ${need}`,tip:`At combo ${need} or higher you can swap gems from further away. Each wild gem in a group of 4 or more adds ${WILD_COMBO} combo.`};
   }
-  if(classKey==='merchant')return !resting&&enemy.delayed?null:{id:'bribe',art:'waiting',name:'Bribe',badge:'4+',tone:'calm',left:'Match 4 yellow gems',
-    tip:`A group of 4 or more yellow gems makes the enemy wait 1 more turn. Once every ${delayRest()} attacks. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
+  if(classKey==='merchant')return {id:'purse',art:'gold',name:'Deep Pockets',badge:comboFee(),tone:resting||comboBlocked()?'calm':'good',left:`${comboFee()} gold: +1 combo`,
+    tip:`Buy up to ${COMBO_LIMIT} combo each turn. Each point costs ${FEE_GROWS} more gold until the fight ends. Each yellow gem deals ${MERCHANT_HIT} damage, more with a combo.`};
   if(classKey==='sentinel'){
     const hit=skillsTaken.has('s_briar')?6:3;
     return {id:'briar',art:'shield',name:'Living Shield',badge:hit,tone:'calm',left:`Green gems: ${hit} damage`,
@@ -115,8 +115,9 @@ function foeStates(){
     tip:`The enemy loses ${venom} health every turn.${lasting.venom?` Venom: ${turnsText(lasting.venom.turns)} left.`:''}`});
   if(enemy.weakenTurns>0)list.push({id:'weak',art:'weak',name:'Weakened',badge:enemy.weakenTurns,left:turnsText(enemy.weakenTurns),tone:'good',
     tip:'The enemy hits 40% weaker.'});
-  if(enemy.delayed&&enemy.restDue===delayRest())list.push({id:'waiting',art:'waiting',name:'Waiting',badge:`+${enemy.delayed}`,left:`${enemy.delayed} extra turn${enemy.delayed>1?'s':''}`,tone:'good',
-    tip:`Its next attack comes ${turnsText(enemy.delayed)} later. Once every ${delayRest()} attacks.`});
+  // The same count as the track above the board, for as long as a wait is still ahead.
+  if(Math.min(enemy.waiting||0,turnsToAttack()-1)>0)list.push({id:'waiting',art:'waiting',name:'Waiting',badge:movesUntilAttack(),left:`attacks in ${movesUntilAttack()} moves`,tone:'good',
+    tip:'It waits longer than usual before its next attack.'});
   if(lasting.marked)list.push(cardState('marked'));
   return list;
 }

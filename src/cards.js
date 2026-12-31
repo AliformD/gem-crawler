@@ -28,10 +28,11 @@ const HERO_INK=[2,5,10];     // Arcane Ink for the next rank of a hero's own car
 const MADE_INK=[1,2,4];      // the same for a card that was made in the village and brought along
 const TRANCE_CARDS=[1,2,2,3];     // cards Battle Trance draws, by rank
 const STRIKE_HIT=[12,39,89,169];  // what Heavy Strikes deals right away, by rank
-// Corner the Market: gems stored after 0, 1, 2 and 3 turns, and the chance that the market
-// crashes on the way to each of them. After that it stops growing but can still crash.
-const MARKET={gems:[4,8,12,16],risk:[0,0,.15,.3,.45]};
-const BUYOUT_GOLD=4;         // gold Buyout takes for each point of combo
+// Corner the Market: gems stored after 0, 1, 2 and 3 steps. It grows one step every turn,
+// and gold buys one more, once a turn. The price is for the first step and rises by itself.
+const MARKET={gems:[4,8,12,16],step:15};
+const BUYOUT_GOLD=15;        // gold Buyout takes for each point of combo
+const BRIBE_GOLD=10,BRIBE_CHEAP=5;   // price of the first Bribe and what each one adds. Bribery adds less
 const BRIBE_REST=2;         // turns before the next Bribe
 const TOUCH_COMBO=3,TOUCH_MOST=5;   // Wild Touch draws a card for every 3 combo, up to 5
 const WIND_BELOW=.3,WIND_MORE=.3;   // Second Wind heals up to 30% more below 30% health
@@ -182,7 +183,7 @@ const CARDS={
   time_slip:{hero:'arcanist',icon:'⏳',name:'Time Slip',cost:[24,16,16,8],v:[1,1,2,2],kind:'trick',
     text:waitText,can:()=>canDelay(),why:'Already delayed',play:v=>delayEnemy(v)},
   // ── Merchant ──
-  buyout:{hero:'merchant',was:['nepotism','golden_streak','coin_toss'],icon:'💰',name:'Buyout',cost:4,v:[14,25,45,75],kind:'attack',comboPower:0,
+  buyout:{hero:'merchant',was:['nepotism','golden_streak','coin_toss'],icon:'💰',name:'Buyout',cost:4,v:[56,100,180,300],kind:'attack',comboPower:0,
     pays:card=>buyoutPoints(card)*BUYOUT_GOLD,
     text:(v,card)=>`Deal ${cardDamage(v,card)} damage per combo point. Spend your combo, ${BUYOUT_GOLD} gold per point. Now: ${cardDamage(v*buyoutPoints(card),card)}.`,
     can:card=>buyoutPoints(card)>0,why:`Needs a combo and ${BUYOUT_GOLD} gold for each point`,
@@ -192,16 +193,16 @@ const CARDS={
       deal(v*points,card);
       addCombo(-points);
     }},
-  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,12,8,4],v:[1,1,1,1],kind:'trick',gold:8,
-    text:v=>`${waits(v)}. Once every ${BRIBE_REST} turns.`,can:()=>bribeRest<=0,why:`Once every ${BRIBE_REST} turns`,
-    play:v=>{bribeRest=BRIBE_REST;delayEnemy(v,true);}},
+  bribe:{hero:'merchant',icon:'🤝',name:'Bribe',cost:[16,12,8,4],v:[1,1,1,1],kind:'trick',gold:()=>bribePrice(),
+    text:v=>`${waits(v)}. Draw a card. Once every ${BRIBE_REST} turns. Costs ${bribeStep()} more gold each time.${attackAfter(v)}`,can:()=>bribeRest<=0,why:`Once every ${BRIBE_REST} turns`,
+    play:v=>{bribeRest=BRIBE_REST;bribes++;holdEnemy(v);drawCards(1);}},
   corner_market:{hero:'merchant',was:['appraise'],icon:'📈',name:'Corner the Market',cost:5,gold:15,v:[1,1.25,1.5,2],kind:'board',
     text:marketText,
     ask:{hint:'Which color do you store?',choices:card=>card.market?null:RECOLORS.map(color=>
       [`<span class="gem" data-t="${color}">${GEM_ICONS[color]}</span>`,tileNames[color],color])},
     inHand:marketDay,
     play:(v,card,target)=>{
-      if(card.market)return paintGems(card.market.color,marketGems(card));
+      if(card.market)return sellMarket(card);
       card.market={color:target.choice,day:0};
     }},
   greedy_business:{hero:'merchant',was:['side_deal'],icon:'🧴',name:'Greedy Business',cost:2,gold:15,v:[35,50,73,108],kind:'heal',
@@ -545,8 +546,9 @@ function startFightCards(){
   lastClear={};
   cardsPlayedThisTurn=0;
   playsThisTurn={};
-  cardsBought=0;
-  bribeRest=0;
+  comboBought=comboThisTurn=0;
+  bribes=bribeRest=0;
+  marketGrown=false;
   ownCleared=0;
   drawCards(HAND_SIZE+(enemy.isBoss?BOSS_CARDS:0)+(skillsTaken.has('quick_hands')?1:0)+(homeHas('hc_hand')?1:0)
     +(relics.some(relic=>relic.id==='sleeve')?1:0));
@@ -624,6 +626,8 @@ function startPlayerTurn(){
   movesLeft=3;
   cardsPlayedThisTurn=0;
   keystoneUsed=false;
+  comboThisTurn=0;
+  marketGrown=false;
   if(bribeRest>0)bribeRest--;
   if(purgeRest>0)purgeRest--;
   if(classKey==='arcanist'){
@@ -649,10 +653,13 @@ function startPlayerTurn(){
 }
 
 // ── THE MERCHANT'S GOLD ──────────────────────────────
-// Gold pays for the mana that is missing, and buys cards out of the deck.
+// Gold pays for the mana that is missing, and buys combo.
 const GOLD_PER_MANA=3;
-const CARD_FEE=9,FEE_GROWS=4;   // each card bought in a fight makes the next one cost more
-let cardsBought=0;
+const COMBO_FEE=40,FEE_GROWS=20;   // each point bought in a fight makes the next one cost more
+const COMBO_LIMIT=2;         // points that can be bought in one turn
+let comboBought=0,comboThisTurn=0;
+let marketGrown=false;       // gold already helped Corner the Market this turn
+let bribes=0;                // in this fight
 let bribeRest=0;             // turns until Bribe can be played again
 // All gold spent in a fight goes through here.
 function spendGold(amount){
@@ -662,55 +669,84 @@ function spendGold(amount){
   if(skillsTaken.has('m_blades'))talentHit(amount*TALENT.blades);
 }
 // What a card costs in gold by itself. A card that already holds gems is paid for.
-const cardGold=card=>card.market?0:CARDS[card.id].gold||0;
+function cardGold(card){
+  const {gold=0}=CARDS[card.id];
+  return card.market?0:typeof gold==='function'?gold():gold;
+}
+const bribeStep=()=>skillsTaken.has('m_golddelay2')?BRIBE_CHEAP:BRIBE_GOLD;
+const bribePrice=()=>BRIBE_GOLD+bribes*bribeStep();
+// The same count as the track above the board. Outside a fight there is no attack.
+const attackAfter=turns=>classKey==='merchant'&&enemy?.hp>0?` Now: attack in ${movesUntilAttack()} moves, then in ${movesUntilAttack()+turns*3}.`:'';
 // The same with what the card takes for each point of combo, for the corner of the card.
 const shownGold=card=>cardGold(card)+(CARDS[card.id].pays?.(card)||0);
 
-// Corner the Market stays in the hand after it is paid. Every turn it stores more gems,
-// or the market crashes and it starts over.
+// Corner the Market stays in the hand after it is paid and stores more gems every turn.
 const marketAt=(card,day)=>Math.round(MARKET.gems[Math.min(day,MARKET.gems.length-1)]*cardValue(card));
 const marketGems=card=>marketAt(card,card.market.day);
-const marketRisk=day=>MARKET.risk[Math.min(day,MARKET.risk.length-1)];
+const marketFull=card=>card.market.day>=MARKET.gems.length-1;
 function marketText(v,card){
   if(!card.market){
     const last=MARKET.gems.length-1;
-    return `Store ${marketAt(card,0)} gems of a color you pick. Grows each turn up to ${marketAt(card,last)}, or crashes. Play again to use them.`;
+    return `Store ${marketAt(card,0)} gems of a color you pick. Grows each turn up to ${marketAt(card,last)}. Play again to use them. Stones change first.`;
   }
-  const {color,day}=card.market,risk=Math.round(marketRisk(day+1)*100);
-  const grows=marketAt(card,day+1)>marketGems(card)?`Next turn: ${marketAt(card,day+1)}`:'Next turn: no more';
-  return `Turn ${marketGems(card)} random gems ${COLOR_NAMES[color]}. ${grows}${risk?`, or a ${risk}% chance to crash to ${marketAt(card,0)}`:''}.`;
+  const {color,day}=card.market;
+  return `Turn ${marketGems(card)} random gems ${COLOR_NAMES[color]}. ${marketFull(card)?'Full':`Next turn: ${marketAt(card,day+1)}`}. Stones change first.`;
 }
 function marketDay(card){
   if(!card.market)return;
-  const {market}=card;
-  market.day++;
-  if(chance()<marketRisk(market.day)){
-    market.day=0;
-    addLog(`📉 The market crashes! Only ${marketGems(card)} ${COLOR_NAMES[market.color]} gems are left.`,'sys');
-    floatTxt('MARKET CRASH!','#ff8a6b');
-    playSound('hurt');
-  }else addLog(`📈 Corner the Market holds ${marketGems(card)} ${COLOR_NAMES[market.color]} gems.`,'gold');
+  if(!marketFull(card))card.market.day++;
+  addLog(`📈 Corner the Market holds ${marketGems(card)} ${COLOR_NAMES[card.market.color]} gems.`,'gold');
+}
+function sellMarket(card){
+  const {color}=card.market,gems=marketGems(card);
+  const stones=shuffle(board.flatMap((row,r)=>row.flatMap((gem,c)=>gem==='S'?[[r,c]]:[]))).slice(0,gems);
+  for(const [r,c] of stones)board[r][c]=color;
+  if(stones.length)cardEffect('smash',{cells:stones,color});
+  return paintGems(color,gems-stones.length);
+}
+// Gold moves the stored gems one step on, once a turn.
+const openMarket=()=>hand.find(card=>card.market);
+const growPrice=card=>MARKET.step*(card.market.day+1);
+function growBlocked(card=openMarket()){
+  if(!card)return 'Play Corner the Market first';
+  if(marketFull(card))return 'It is full';
+  if(marketGrown)return 'Once a turn';
+  return player.gold<growPrice(card)?'Not enough gold':'';
+}
+function growMarket(){
+  if(classKey!=='merchant'||resolving||transitioning||movesLeft<=0)return;
+  const card=openMarket(),reason=growBlocked(card);
+  if(reason){addLog(reason+'.');return;}
+  spendGold(growPrice(card));
+  marketGrown=true;
+  card.market.day++;
+  playSound('gold');
+  addLog(`📈 You pay to grow the market. It holds ${marketGems(card)} ${COLOR_NAMES[card.market.color]} gems.`,'gold');
+  checkEnemyDead();
+  updateUI();
 }
 
 // Buyout uses as much of the combo as the gold left after missing mana can pay for.
 const affordable=gold=>Math.max(0,Math.min(Math.floor(combo),Math.floor(gold/BUYOUT_GOLD)));
 const buyoutPoints=card=>affordable(player.gold-goldForMana(card));
 const goldForMana=card=>classKey==='merchant'?Math.max(0,cardCost(card)-player.mp)*GOLD_PER_MANA:0;
-const cardFee=()=>CARD_FEE+cardsBought*FEE_GROWS;
-function buyBlocked(){
-  if(hand.length>=handLimit())return 'Your hand is full';
-  if(!canDraw())return 'No cards left to draw';
-  return player.gold<cardFee()?'Not enough gold':'';
+const comboFee=()=>COMBO_FEE+comboBought*FEE_GROWS;
+function comboBlocked(){
+  if(comboThisTurn>=COMBO_LIMIT)return `Only ${COMBO_LIMIT} each turn`;
+  return player.gold<comboFee()?'Not enough gold':'';
 }
-function buyCard(){
+function buyCombo(){
   if(classKey!=='merchant'||resolving||transitioning||movesLeft<=0)return;
-  const reason=buyBlocked();
+  const reason=comboBlocked();
   if(reason){addLog(reason+'.');return;}
-  spendGold(cardFee());
-  cardsBought++;
-  drawCards(1);
+  const fee=comboFee();
+  comboBought++;
+  comboThisTurn++;
+  addCombo(1);
+  spendGold(fee);
   playSound('gold');
-  addLog('🪙 You buy a card from your deck.','gold');
+  addLog(`🪙 You buy 1 combo for ${fee} gold.`,'gold');
+  checkEnemyDead();
   updateUI();
 }
 
