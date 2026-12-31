@@ -75,8 +75,8 @@ const EARNED_CARDS={
     text:v=>`Stones next to a clear break. Each deals ${v} damage.`},
   avalanche:{earn:'turn1000',rarity:2,icon:'🏔️',name:'Avalanche',cost:[19,26,31,38],v:[36,65,90,120],kind:'attack',
     can:()=>fallingStones()>0,why:'No stones on the board',
-    text:v=>`Break up to ${AVALANCHE_STONES} stones. Deal ${cardDamage(v)} damage for each. Now: ${cardDamage(v*fallingStones())}.`,
-    play:v=>{deal(v*fallingStones());if(enemy.hp>0)return breakStones(AVALANCHE_STONES);}},
+    text:v=>`Break up to ${AVALANCHE_STONES} stones. Deal ${cardDamage(v)} damage for each. Now: ${cardDamage(v)*fallingStones()}.`,
+    play:async v=>{await dealTimes(fallingStones(),v);if(enemy.hp>0)return breakStones(AVALANCHE_STONES);}},
 
   // ── More gems of one kind ──
   red_moon:falling('R','red',{earn:'move150',rarity:2,icon:'🌕',name:'Red Moon',cost:[13,15,18,20],v:[15,20,25,30]}),

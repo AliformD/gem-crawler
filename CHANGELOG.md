@@ -14,6 +14,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The game now opens on a simple title screen with Play, your save, Career and Settings.
 - Play leads to a menu with a new run, the tutorial, the daily run, your village, upgrades and run codes.
 - New players are asked if they want the tutorial, and can skip it.
+- Knife Storm: a new card that hits 2 to 5 times.
+- Whetstone: a new card that makes every hit of your cards stronger for 3 turns.
+- Battle Rhythm: a new card that draws a card every 9 hits.
+- The Warlord can learn to heal with every hit of a card, and the Templar to gain mana.
+- Three new relics give gold, shield or XP for every hit of a card.
 
 ### Changed
 
@@ -24,6 +29,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The Arcanist and the Templar have the most mana, the Sentinel and the Merchant the least.
 - Strength makes attack cards 13% stronger per level (was 17%). They also cost more mana, but only half as much more.
 - The first levels of Attunement give more mana per blue gem, later levels a little less. Each adds 4 maximum mana.
+- Twin Daggers adds to your combo with each hit, so the second dagger hits harder.
+- Avalanche, Masterwork Blade, Sparring and Rune Blade now hit several times, not once.
 - A card that costs more than all your mana now tells you what to do.
 - A hero now starts with two of its own cards. Cards you already upgraded stay yours.
 - A run needs a deck of at least 6 cards, and at least 8 from World 5 on.

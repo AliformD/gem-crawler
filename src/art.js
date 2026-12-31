@@ -20,7 +20,7 @@ const ART={
   wild_touch:'vortex',shuffle_up:'cycle',lucky_shot:'archery-target',double_down:'rolling-dices',
   smite:'hammer-drop',holy_water:'holy-water',devote:'prayer',radiance:'sun-radiations',
   // Deck cards
-  fireball:'fireball',daggers:'plain-dagger',mend:'healing',iron_wall:'stone-wall',focus:'meditation',
+  fireball:'fireball',daggers:'plain-dagger',knife_storm:'quick-slash',whetstone:'sword-smithing',battle_rhythm:'drum',mend:'healing',iron_wall:'stone-wall',focus:'meditation',
   red_dye:'paint-brush',green_dye:'vine-leaf',blue_dye:'droplets',royal_dye:'grapes',pickaxe:'war-pick',purify:'water-splash',
   anchor:'anchor',quick_draw:'card-draw',small_bomb:'unlit-bomb',bomb_kit:'rolling-bomb',first_snow:'snowflake-2',
   wild_seed:'sprout',finisher:'sword-slice',lightning:'heavy-lightning',haste:'wingfoot',
@@ -73,7 +73,7 @@ const ART={
   resolve:'heart-plus',reversal:'life-support',reservoir:'waves',nova:'star-swirl',well:'well',spill:'heart-beats',bloom:'flower-twirl',sanctum:'castle',conduit:'lightning-arc',
   w_dmg1:'sword-spade',w_frenzy2:'quick-slash',w_vanguard:'armor-upgrade',w_berserker:'mighty-force',w_splash:'axe-swing',w_blood:'heart-drop',
   w_execute:'guillotine',w_critmass:'on-target',w_rally:'trumpet-flag',w_bloodlust:'drop',w_lessons:'evil-book',w_plunder:'swap-bag',w_spoils:'locked-chest',
-  w_rations:'meat',w_harvest:'wheat',w_triumph:'laurel-crown',w_thirst:'goblin-head',w_council:'drum',
+  w_rations:'meat',w_drinker:'dripping-sword',t_fervor:'energy-sword',w_harvest:'wheat',w_triumph:'laurel-crown',w_thirst:'goblin-head',w_council:'drum',
   s_regen1:'leg-armor',s_shieldmax:'shield-echoes',s_briar:'thorny-vine',s_thorn:'spiked-armor',s_desperation:'broken-heart',s_fortress:'elven-castle',
   s_quake:'falling-rocks',s_moss:'mushroom-gills',s_prospect:'war-pick',s_keystone:'stone-block',s_worldtree:'tree-roots',
   s_colossus_passive:'stone-bust',s_shieldburst:'cracked-shield',s_ram:'ram',
@@ -89,7 +89,7 @@ const ART={
   // Relics
   power:'biceps',fountain:'fountain',greed:'coins-pile',wisdom:'bookshelf',cascade:'waterfall',magnet:'magnet',siphon:'fangs',
   volatile:'bright-explosion',focus_relic:'target-arrows',icepick:'ice-cube',poison_res:'medicines',thorn_relic:'heavy-thorny-triskelion',
-  bastion:'gate',spring:'crystal-earrings',bounty_relic:'tied-scroll',scholar:'notebook',sleeve:'gauntlet',
+  bastion:'gate',spring:'crystal-earrings',bounty_relic:'tied-scroll',scholar:'notebook',sleeve:'gauntlet',coin_knife:'cloak-dagger',spiked_glove:'boxing-glove',old_dummy:'target-dummy',
   // Supplies and bag items
   hpot:'health-potion',mpot:'magic-potion',egreed:'round-potion',etome:'secret-book',ward_supply:'rune-stone',
   mana_potion:'magic-potion',stone_ward:'rune-stone',scholar_scroll:'scroll-unfurled',lucky_coin:'two-coins',trail_rope:'rope-coil',monster_bait:'meat',

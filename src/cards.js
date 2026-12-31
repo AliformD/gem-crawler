@@ -55,11 +55,24 @@ function cardBoost(card){
 }
 const boosted=(amount,card)=>Math.round(amount*cardBoost(card));
 const cardDamage=(amount,card)=>Math.round(amount*cardBoost(card)*strongCards(metaAtk));   // Strength helps cards too
-const deal=(amount,card)=>dealEnemyDmg(cardDamage(amount,card));
+const deal=(amount,card)=>cardHit(cardDamage(amount,card));
+// Several hits, one after another. Each one counts for everything that works per hit.
+const HIT_GAP=170;           // milliseconds between two of them, so that each shows its own number
+const HIT_COMBO=.5;          // what a hit of Twin Daggers or Knife Storm adds to the combo
+async function dealTimes(times,amount,card,combos=0){
+  for(let hit=0;hit<times&&enemy.hp>0&&!transitioning;hit++){
+    if(hit){updateUI();await sleep(HIT_GAP);}
+    deal(amount,card);
+    if(combos)addCombo(combos);
+  }
+}
+const FLURRY=[2,5];          // least and most hits of Knife Storm
+const flurryHits=()=>FLURRY[0]+Math.floor(chance()*(FLURRY[1]-FLURRY[0]+1));
 const heal=(amount,card)=>healOver(boosted(amount,card));
 const guard=(amount,card)=>talentShield(boosted(amount,card));
 const guardOver=(amount,card)=>talentShield(boosted(amount,card),true);   // may go past the maximum shield
 const byRank=(card,list)=>list[card.rank-1];   // a second number that grows with the rank
+const RHYTHM=[9,8,7,6];     // hits that draw a card, by rank
 const cardsText=count=>count>1?`${count} cards`:'a card';
 const waits=turns=>`The enemy waits ${turns} more turn${turns>1?'s':''}`;
 const waitText=turns=>`${waits(turns)} (${turns*3} moves). Once every ${delayRest()} attacks.`;
@@ -179,7 +192,7 @@ const CARDS={
     play:(v,card)=>{
       const damage=bashDamage(v,card);
       bashCharge=0;
-      dealEnemyDmg(damage,bashLimit());
+      cardHit(damage,bashLimit());
     }},
   raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:[12,15,19,23],v:[34,50,70,92],kind:'guard',...afterClear({color:'G',gems:1}),
     text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
@@ -263,7 +276,10 @@ const CARDS={
   fireball:{starter:true,rarity:1,icon:'🔥',name:'Fireball',cost:[10,15,20,24],v:[80,130,170,225],kind:'attack',
     text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   daggers:{rarity:1,icon:'🔪',name:'Twin Daggers',cost:[12,17,22,27],v:[36,60,85,115],kind:'attack',
-    text:v=>`Deal ${cardDamage(v)} damage twice. Add 1 to your combo.`,play:v=>{deal(v);deal(v);addCombo(1);}},
+    text:v=>`Deal ${cardDamage(v)} damage twice. Each hit adds ${HIT_COMBO} to your combo.`,play:v=>dealTimes(2,v,null,HIT_COMBO)},
+  knife_storm:{rarity:2,icon:'🌪️',art:'daggers',name:'Knife Storm',cost:[14,20,26,31],v:[32,48,65,82],kind:'attack',
+    text:v=>`Hit ${FLURRY[0]} to ${FLURRY[1]} times for ${cardDamage(v)} damage each. Each hit adds ${HIT_COMBO} to your combo.`,
+    play:v=>dealTimes(flurryHits(),v,null,HIT_COMBO)},
   mend:{starter:true,rarity:1,icon:'✨',name:'Mend',cost:[13,19,25,30],v:[40,60,82,105],kind:'heal',
     text:v=>`Heal ${boosted(v)} health.`,play:v=>heal(v)},
   iron_wall:{starter:true,rarity:1,icon:'🧱',name:'Iron Wall',cost:[12,14,17,20],v:[36,45,55,70],kind:'guard',
@@ -312,7 +328,7 @@ const CARDS={
   finisher:{needs:{combo:1},rarity:2,icon:'🎆',name:'Finisher',cost:[12,17,22,27],v:[50,70,90,115],kind:'attack',
     text:v=>`Deal ${v} damage per combo point. Your combo ends. Now: ${finisherDamage(v)}.`,
     can:()=>combo>=1,why:'Needs a combo of 1 or more',
-    play:v=>{dealEnemyDmg(finisherDamage(v));combo=0;updateComboBadge();}},
+    play:v=>{cardHit(finisherDamage(v));combo=0;updateComboBadge();}},
   lightning:{rarity:3,icon:'🌩️',name:'Lightning',cost:[19,26,31,38],v:[175,255,335,430],kind:'attack',
     text:v=>`Deal ${cardDamage(v)} damage.`,play:v=>deal(v)},
   haste:{rarity:3,icon:'👢',name:'Haste',cost:[9,9,16,15],v:[1,1,2,2],kind:'trick',
@@ -345,7 +361,7 @@ const CARDS={
   // ── Cards that are only made in the Card Workshop ──
   // More of them are in made-cards.js. `plan` is the building that brings the blueprint, and its level.
   masterwork:{craft:true,plan:['smithy',1],rarity:3,icon:'🗡️',name:'Masterwork Blade',cost:[15,22,29,35],v:[50,75,100,130],kind:'attack',
-    text:v=>`Deal ${cardDamage(v)} damage for this card and each other card in your hand.`,play:v=>deal(v*(hand.length+1))},
+    text:v=>`Deal ${cardDamage(v)} damage for this card and each other card in your hand.`,play:v=>dealTimes(hand.length+1,v)},
   gem_heart:{craft:true,plan:['prospector',1],rarity:3,icon:'💖',name:'Gem Heart',cost:[17,23,29,35],v:[4,6,7,9],kind:'lasting',turns:4,
     text:v=>`Every clear of 4 or more heals ${v*3} health and gives ${v} mana.`},
   war_council:{craft:true,plan:['scriptorium',1],rarity:3,icon:'🏛️',name:'War Council',cost:[12,13,14,14],v:[6,8,10,13],kind:'trick',
@@ -372,6 +388,12 @@ const CARDS={
     text:v=>`Yellow gems give ${v} more gold each.`},
   candle:{rarity:1,icon:'🕯️',name:'Study Candle',cost:[9,12,14,20],v:[1,1.5,2,3],kind:'lasting',turns:3,
     text:v=>`Purple gems give ${v} more XP each.`},
+  whetstone:{rarity:2,icon:'🔪',art:'masterwork',name:'Whetstone',cost:[11,16,20,25],v:[20,30,40,52],kind:'lasting',turns:3,strong:true,
+    text:v=>`Every hit of your cards deals ${sharper(v)} more damage.`},
+  battle_rhythm:{rarity:2,icon:'🥁',art:'hide_drum',name:'Battle Rhythm',cost:[8,8,8,8],v:RHYTHM,kind:'lasting',turns:0,
+    can:()=>!lasting.battle_rhythm,why:'Already in play',
+    text:v=>`Draw a card every ${v} hits of your cards.`,
+    waiting:v=>[`${v-(lasting.battle_rhythm.hits||0)} more hits`]},
   domino:{rarity:3,icon:'🀄',name:'Domino',cost:[7,6,5,4],v:[1,1,1,1],kind:'lasting',turns:2,
     text:()=>'Groups of 3 that fall into place add 1 to your combo, not 0.25.'},
   war_banner:{rarity:3,icon:'🚩',name:'War Banner',cost:[13,18,23,26],v:[4,6,8,10],kind:'lasting',turns:3,
@@ -393,6 +415,7 @@ const greedXP=card=>Math.round(byRank(card,GREED.xp)*comboBonus());
 const devoted=v=>v*player.mp/player.maxMp;   // extra damage as a share
 const luckyLow=v=>Math.max(5,Math.round(v/3));   // the least Lucky Shot can deal
 const wardChill=card=>byRank(card,[0,0,1,2]);     // turns the enemy hits weaker after Frost Ward
+const sharper=v=>Math.round(v*strongCards(metaAtk));   // what Whetstone adds to a hit
 const rageBonus=()=>1+Math.max(0,1-player.hp/player.maxHp);
 const finisherDamage=v=>Math.round(v*combo*strongCards(metaAtk));
 const STARTERS=Object.keys(CARDS).filter(id=>CARDS[id].starter);
@@ -439,10 +462,10 @@ function cardTurns(card){
   return typeof turns==='function'?turns(cardValue(card)):turns;
 }
 function cardCost(card){
-  const {cost:costs,cheaper,kind}=CARDS[card.id];
+  const {cost:costs,cheaper,kind,strong}=CARDS[card.id];
   if(isFreeCard()||card.market)return 0;
   let cost=Array.isArray(costs)?costs[card.rank-1]:costs;
-  if(kind==='attack')cost=Math.round(cost*strongCost(metaAtk));   // stronger attacks cost more
+  if(kind==='attack'||strong)cost=Math.round(cost*strongCost(metaAtk));   // stronger attacks cost more
   if(cheaper)cost=Math.max(1,cost-cheaper(card));
   return cost&&skillsTaken.has('a_discount')?Math.max(1,cost-TALENT.savings):cost;
 }

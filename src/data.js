@@ -66,7 +66,7 @@ const BLOOD_PRICE=3;   // health per Blood Gem
 
 // The numbers of these talents, for their texts and for what they do.
 const TALENT={
-  honing:3,bloodlust:4,lessons:1,plunder:1,cleave:4,pact:12,spoils:6,rations:5,
+  honing:3,drinker:6,fervor:2,bloodlust:4,lessons:1,plunder:1,cleave:4,pact:12,spoils:6,rations:5,
   execute:20,harvest:20,triumph:8,thirst:2,council:1,
   siphon:5,purge:2,wildpower:6,jackpot:35,burstback:3,credit:5,thorns:.2,business:4,charm:2,thunder:20,absolve:8,tithe:4,
   ice:5,brand:20,echo:35,toll:9,nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
@@ -137,7 +137,9 @@ const SKILL_TREES={
       {id:'w_blood',icon:'🩸',name:'Blood Pact',desc:`Each Frenzy heals ${TALENT.pact} HP.`},
       {id:'w_spoils',icon:'💰',name:'Spoils of War',desc:`Each Frenzy gives ${TALENT.spoils} gold, XP and mana.`}),
     threeWays(
-      SHARED.brand,SHARED.rations,SHARED.hands),
+      SHARED.brand,
+      {id:'w_drinker',icon:'🩸',name:'Blood Drinker',desc:`Every hit of your cards heals ${TALENT.drinker} HP.`},
+      SHARED.hands),
     threeWays(
       SHARED.duelist,SHARED.mosaic,SHARED.omen),
     threeWays(
@@ -269,7 +271,8 @@ const SKILL_TREES={
       {id:'t_blueatkbonus',icon:'⚡',name:'Charged Blade',desc:'Blue gems now deal 9 damage each.'},
       {id:'t_grace',icon:'💙',name:'Grace',desc:'Each blue match heals 5 HP.'},
       {id:'t_mpbig',icon:'🔋',name:'Capacitor',desc:`Gain ${TALENT.capacitor} maximum mana.`}),
-    threeWays(SHARED.duelist,SHARED.feast,SHARED.study),
+    threeWays(SHARED.duelist,SHARED.feast,
+      {id:'t_fervor',icon:'⚡',name:'Holy Fervor',desc:`Every hit of your cards gives ${TALENT.fervor} mana.`}),
     threeWays(SHARED.ice,SHARED.reversal,SHARED.ward),
     threeWays(
       {id:'t_thunder',icon:'🌩️',name:'Thunderstrike',desc:`Blue groups of 4+ deal ${TALENT.thunder} extra damage, more with a combo.`},
@@ -287,6 +290,7 @@ const SKILL_TREES={
 };
 
 // ── RELIC POOL ────────────────────────────────────────
+const HIT_PAY={gold:1,shield:3,xp:2};   // what some relics give for each hit of a card
 const RELIC_POOL=[
   {id:'power',   icon:'💪',name:'Raw Power',    cost:26,desc:'⚔️ gems deal +2 bonus dmg each'},
   {id:'fountain',icon:'⛲',name:'Mana Fountain',cost:22,desc:'💧 gems give +2 extra mana each'},
@@ -299,6 +303,9 @@ const RELIC_POOL=[
   {id:'volatile',icon:'💥',name:'Volatile',     cost:32,desc:'Wild clears deal +7 bonus dmg'},
   {id:'focus',   art:'focus_relic',icon:'🎯',name:'Battle Focus', cost:50,desc:'Combo 3+: red gems deal double damage'},
   {id:'icepick', icon:'🧊',name:'Ice Pick',     cost:24,desc:'❄️ row-breaks deal dmg equal to gems cleared'},
+  {id:'coin_knife',icon:'🔪',name:'Coin Knife', cost:30,desc:`Every hit of your cards gives ${HIT_PAY.gold} gold`},
+  {id:'spiked_glove',icon:'🥊',name:'Spiked Glove',cost:32,desc:`Every hit of your cards gives ${HIT_PAY.shield} shield`},
+  {id:'old_dummy',icon:'🎯',name:'Training Dummy',cost:28,desc:`Every hit of your cards gives ${HIT_PAY.xp} XP`},
   {id:'poison_res',icon:'🧪',name:'Antidote',   cost:28,desc:'Reduce player poison stacks by 1 each turn'},
 ];
 
