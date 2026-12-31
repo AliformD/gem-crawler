@@ -4,6 +4,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ## [2026.12.31] - 2026-12-31
 
+### Added
+
+- Dev mode can move the village forward: one press builds what fits the next Great Hall and brings workers.
+- Dev mode can also fill all worker spots, upgrade one building or start the village over.
+
 ### Changed
 
 - Trade Caravans, Sunken Wrecks and Buried Hoards pay half as much gold.

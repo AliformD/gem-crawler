@@ -36,7 +36,14 @@ const numbers=(count,name)=>Array.from({length:count},(_,i)=>[i+1,`${name} ${i+1
 
 function showDevMenu(){
   const list=menuElement('dev-options');
-  const redraw=()=>{saveMeta();updateClassCards();showDevMenu();};
+  const redraw=()=>{
+    // Drawing again replaces the buttons. The keyboard and the controller stay on the same one.
+    const name=padName(document.activeElement);
+    saveMeta();
+    updateClassCards();
+    showDevMenu();
+    [...list.querySelectorAll('button')].find(button=>padName(button)===name&&!button.disabled)?.focus({preventScroll:true});
+  };
   list.replaceChildren();
 
   // The whole test save goes back to the state a new player sees.
@@ -82,6 +89,7 @@ function showDevMenu(){
   }
   list.append(
     devButton(`💎 Add 500 shards (has ${hero.shards})`,()=>{hero.shards+=500;redraw();}),
+    ...devVillage(redraw),
     devButton('▶ Start test run',()=>{devMenu.close();startTestRun();},'main')
   );
   if(!devMenu.open)devMenu.showModal();
@@ -126,7 +134,9 @@ const DEV_ACTIONS=[
   ['🃏 All achievement cards (deck)',()=>{deck.push(...Object.keys(EARNED_CARDS).map(id=>newCard(id)));}],
   ['🃏 All boss cards (deck)',()=>{deck.push(...Object.values(CARDS).filter(card=>card.boss).map(({id})=>newCard(id)));}],
   ['🎒 One of every item',()=>{bag=Object.keys(ITEMS);}],
-  ['⛺ Village supplies',()=>{const place=camp();for(const good in GOODS)place[good]+=300;store().gold+=300;for(const key in GEMS)place.gems[key]+=[20,6,3,1][GEMS[key].size-1];for(const key in MATERIALS)place[key]+=10;}],
+  ['⛺ Move the village forward',()=>{advanceVillage();}],
+  ['👷 Fill all worker spots',()=>{fillWorkers();}],
+  ['📦 Village supplies',()=>{devSupplies();}],
   ['👷 New worker',()=>{hire(camp(),newWorker(1));}],
   ['⏩ Village time',()=>{campNews=campStep();}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],

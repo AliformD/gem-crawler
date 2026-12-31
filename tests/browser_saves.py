@@ -97,6 +97,14 @@ def check(browser, width, mobile):
     page.locator('#dev-options select').nth(2).select_option('9')
     page.locator('#dev-options select').nth(3).select_option('5')
     page.get_by_role('button', name='Raise Strength').click()
+    # A village that is under way, without playing for it.
+    page.get_by_role('button', name='Move the village forward').click()
+    assert page.evaluate("[buildingLevel('hall'),buildingLevel('farm'),camp().workers.length].join()") == '2,2,10'
+    assert page.evaluate('document.activeElement.textContent') == '⛺ Move the village forward'
+    page.get_by_text('Upgrade one building').click()
+    page.get_by_role('button', name='Upgrade Farm', exact=True).click()
+    assert page.evaluate("buildingLevel('farm')") == 3
+    expect(page.get_by_role('button', name='Upgrade Smithy')).to_be_visible()
     page.get_by_role('button', name='Start test run').click()
     for _ in range(2):
         page.locator('.skill-card').first.click()
@@ -106,6 +114,10 @@ def check(browser, width, mobile):
     page.locator('#dev-tab').click()
     page.get_by_role('button', name='+100 gold').click()
     assert page.evaluate('player.gold') >= 100
+    page.keyboard.press('Escape')
+    page.locator('#dev-tab').click()
+    page.locator('#dev-tools').get_by_role('button', name='Move the village forward').click()
+    assert page.evaluate("[buildingLevel('hall'),camp().workers.length].join()") == '3,15'
     page.keyboard.press('Escape')
     page.locator('#save-quit').click()
     page.locator('#open-dev').click()

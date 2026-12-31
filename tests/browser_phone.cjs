@@ -113,6 +113,20 @@ const copied=async page=>{
     assert.equal(await shards(phone),170);
     assert.equal(await phone.evaluate(()=>replacedSave().save.heroes.warlord.shards),125);
 
+    // The dev save travels too, and never into a real save on either device.
+    const real=store.get('gc_classes_v1').save;
+    await phone.evaluate(()=>{openProfile(0,true);loadMeta('warlord').shards=999;saveMeta();});
+    for(let tries=0;tries<150&&!store.get('gc_dev_profile');tries++)await phone.waitForTimeout(100);
+    await computer.getByRole('button',{name:'Load the newest save'}).click();
+    await computer.waitForLoadState();
+    await ready(computer);
+    assert.equal(await shards(computer),170);
+    assert.equal(await computer.evaluate(()=>{openProfile(0,true);return loadMeta('warlord').shards;}),999);
+    assert.equal(await computer.evaluate(()=>{openProfile(0,false);return loadMeta('warlord').shards;}),170);
+    await phone.evaluate(()=>openProfile(0,false));
+    assert.equal(await shards(phone),170);
+    assert.equal(store.get('gc_classes_v1').save,real);
+
     // A fight can be started and a gem picked by touch.
     await phone.evaluate(()=>resumeRun());
     await phone.locator('.map-node').nth(await phone.evaluate(()=>mapData.nodes.find(node=>node.layer===0).id)).tap();
