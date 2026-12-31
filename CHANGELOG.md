@@ -6,7 +6,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
-- Trade Caravans, Sunken Wrecks and Buried Hoards pay a third less gold.
+- Trade Caravans, Sunken Wrecks and Buried Hoards pay half as much gold.
 
 ### Fixed
 
