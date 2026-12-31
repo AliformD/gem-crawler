@@ -55,6 +55,20 @@ Median run of the first win in those campaigns, at most 70 runs. 12 heroes, so o
 - The Arcanist is the strongest hero, the Merchant the weakest in World 8.
 - Levers: `mp` and `mpLevel` in `CLASSES`, `ATTUNED` in `src/upgrades.js`, `GOLD_PER_MANA`, `DECK_LEAST` and `DECK_LATE` in `src/cards.js`.
 
+## Daily runs with fewer upgrades, Dec 31, 2026
+
+The daily run lent far more than a player has. A World 6 daily gave 92 upgrade levels to the Wildcard, whose `smart` campaigns first reached World 6 with about 21. `DAILY_LEVEL` went from 4, 8, 12, 18, 25, 35, 38, 43 to 2, 3, 5, 8, 15, 20, 22, 30. The Wildcard gets 60% of that (`DAILY_HERO`), because it won all 16 of its daily runs before, and still nearly all of them in worlds 4 to 8 with the lower levels.
+
+Daily runs won on the new mana numbers, no village:
+
+| World | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Old levels, `planner` (96 runs) | 100% | 92% | 92% | 92% | 83% | 83% | 92% | 75% | 89% |
+| New levels, `planner` (480 runs) | 78% | 58% | 63% | 48% | 68% | 52% | 50% | 55% | 59% |
+| New levels, `planner`, `"slop":0.5` (192 runs) | 38% | 25% | 4% | 0% | 13% | 21% | 13% | 4% | 15% |
+
+By hero with the new levels, `planner`: Warlord 70%, Sentinel 68%, Merchant 66%, Wildcard 60%, Arcanist 46%, Templar 45%. The levels stay above those of a usual first visit, because the daily run has no village, no made cards and only rank 1 cards.
+
 ## Shield Bash with a cap and dearer cards, Dec 30, 2026
 
 Shield Bash costs 20 (was 6), needs a shield and takes at most 33% of the enemy's full health. Raise Shield costs 16 after a green gem, Living Stone 8 after 3 green gems for 1 stone (was 2), Second Wind 12, maximum mana 20 (was 18). Shield over the maximum counts 4 times too, because the cap now does the limiting. `planner` with rank 1 cards. "Slow" is `"slop":0.5`:
