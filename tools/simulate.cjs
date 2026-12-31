@@ -469,7 +469,7 @@ async function play(seed, cls, o) {
     const hits = (damage) => (closed ? 0 : damage / DAMAGE);
     // What a card does besides its damage.
     const more = {
-      daggers: 3, smite: health(boosted(v / 2, card)), arcane_bolt: 4, small_bomb: 8, wolf_pack: 3, avalanche: 8, forge_hammer: 6, mammoth_stomp: 6,
+      daggers: 3, knife_storm: 5, smite: health(boosted(v / 2, card)), arcane_bolt: 4, small_bomb: 8, wolf_pack: 3, avalanche: 8, forge_hammer: 6, mammoth_stomp: 6,
       bull_rush: weaker(2), petrify: wait(1), violet_flame: justCleared('P') ? weaker(2) : 0, snap_freeze: justCleared('N') ? wait(1) : 0,
       crimson_feast: health(cardDamage(v) / 2), wyrm_fang: justCleared('G') ? 6 : 0,
     }[card.id] || 0;
@@ -481,6 +481,7 @@ async function play(seed, cls, o) {
       else if (card.id === 'buyout') damage = cardDamage(v * buyoutPoints(card), card);
       else if (card.id === 'lucky_shot') damage = cardDamage((v + luckyLow(v)) / 2, card);
       else if (card.id === 'daggers') damage = 2 * cardDamage(v);
+      else if (card.id === 'knife_storm') damage = 3.5 * cardDamage(v);
       else if (i.hero) damage = cardDamage(v, card);
       else {
         // The text always shows what an attack would deal right now.
@@ -515,6 +516,7 @@ async function play(seed, cls, o) {
       x =
         {
           heavy_strike: () => hits(cardDamage(byRank(card, STRIKE_HIT), card) + v * (1 + combo * 0.3) * 2),
+          whetstone: () => hits(sharper(v) * 5) * long, battle_rhythm: () => 8 * long,
           savage_swing: () => (player.hp < 40 ? 0 : hits(cardDamage(v, card)) + health(50) - i.hp / HEALTH),
           battle_trance: () => 4 * byRank(card, TRANCE_CARDS) + v * 0.3,
           devote: () => (closed ? 0 : devoted(v) * 25 * strong * (combo >= 2 ? 1.5 : 1)),

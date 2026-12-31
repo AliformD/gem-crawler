@@ -119,7 +119,7 @@ const fight=`startGame('warlord',1,'7KQ3XC');enemy={hp:900,maxHp:900,turns:3,nam
   var play=(id,target)=>{const card=newCard(id);hand.push(card);return playCard(card,target);};`;
 test('the workshop cards do what they say',async()=>{
   const run=game();
-  run(fight);
+  run(fight+"sleep=async()=>{};");
   await run(`play('sparring')`);
   await run(`play('sparring')`);
   assert.equal(run('900-enemy.hp'),210,'70, then twice 70');

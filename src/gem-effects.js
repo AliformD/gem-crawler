@@ -455,6 +455,25 @@ function dealEnemyDmg(dmg,most=Infinity){
   countDamage(dmg);
 }
 
+// One hit of a card. Cards that hit several times get all of this for every hit.
+const hasRelic=id=>relics.some(relic=>relic.id===id);
+function cardHit(damage,most){
+  if(lasting.whetstone)damage+=sharper(lasting.whetstone.value);
+  dealEnemyDmg(damage,most);
+  if(skillsTaken.has('w_drinker'))talentHeal(TALENT.drinker);
+  if(skillsTaken.has('t_fervor'))talentMana(TALENT.fervor);
+  if(hasRelic('coin_knife'))player.gold+=HIT_PAY.gold;
+  if(hasRelic('spiked_glove'))talentShield(HIT_PAY.shield);
+  if(hasRelic('old_dummy')){player.xp+=HIT_PAY.xp;recordClassXP(HIT_PAY.xp);}
+  const rhythm=lasting.battle_rhythm;
+  if(!rhythm)return;
+  rhythm.hits=(rhythm.hits||0)+1;
+  if(rhythm.hits<rhythm.value)return;
+  rhythm.hits=0;
+  addLog('🥁 Battle Rhythm draws a card.','shape');
+  drawCards(1);
+}
+
 // A foe's own onDeath can return true to get back up.
 function foeDies(){
   if(enemy.hp>0)return false;

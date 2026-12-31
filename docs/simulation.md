@@ -719,3 +719,16 @@ The Sentinel's own cards cost 6, 6, 6 and 9 mana (before 5, 5, 5 and 7), and the
 | 5, rank 2, Warlord, planner (40 runs) | 6 | 7 | 48% | 40% |
 
 With half of the moves at random the Sentinel now gets about 2 rows less far in World 4.
+
+## Cards that hit several times
+
+Share of fights won by the planner bot, half of its moves at random, 14 runs per hero. World 4: Strength 5, Attunement 3, rank 2 cards. World 8: Strength 14, rank 3 cards.
+
+| | World 1 | World 4 | World 8 |
+| --- | ---: | ---: | ---: |
+| Before these cards | 85% | 54% | 13% |
+| With them in shops and rewards | 85% | 55% | 13% |
+| Bringing Twin Daggers, Knife Storm, Whetstone and Battle Rhythm, with Blood Drinker or Holy Fervor | 81% | 41% | 6% |
+| Bringing Coin Toss, Small Bomb, Ember Aura and Quick Draw | 83% | 44% | 5% |
+
+The bot does not plan to play Whetstone before the cards with many hits, so a person gets more out of them.
