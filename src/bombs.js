@@ -41,6 +41,8 @@ async function resolveBombs(initialPositions){
   const visitedBombs=new Set();
   const toBlast=new Set();
   const queue=[...initialPositions];
+  const clusters=[];
+  let round=0;
   queue.forEach(([r,c])=>visitedBombs.add(`${r},${c}`));
 
   while(queue.length){
@@ -63,7 +65,9 @@ async function resolveBombs(initialPositions){
       }
       const zone=bombBlastZone(cluster);
       zone.forEach(k=>toBlast.add(k));
+      clusters.push({bombs:cluster,round});
     }
+    round++;
     for(const key of toBlast){
       const[r,c]=key.split(',').map(Number);
       if(board[r][c]==='K'&&!visitedBombs.has(key)){
@@ -75,28 +79,33 @@ async function resolveBombs(initialPositions){
   if(toBlast.size===0)return;
   const el=document.getElementById('board');
   let blastCount=0;
+  const before=pace;
+  setPace(BOMB_PACE);
+  const extra=showBlast(clusters,[...toBlast].map(key=>key.split(',').map(Number)).filter(([r,c])=>board[r][c]!==null));
   const stones=[...toBlast].map(key=>key.split(',').map(Number)).filter(isStone);
   clearPieces([...toBlast].map(key=>key.split(',').map(Number)).filter(([r,c])=>board[r][c]!==null));
   for(const key of toBlast){
     const[r,c]=key.split(',').map(Number);
     if(board[r][c]!==null){
       const idx=r*COLS+c;const g=el.children[idx];
-      if(g){g.style.filter='brightness(4)';g.classList.add('clearing');}
+      if(g&&!g.classList.contains('blasted'))g.classList.add('clearing');
       board[r][c]=null;blastCount++;
     }
   }
   count('bombs',visitedBombs.size);
   playSound('bomb');
   addLog(`💣 BOOM! ${blastCount} cells blasted!`,'shape');
-  floatTxt('BOOM!','#ff6600');
+  if(noShow())floatTxt('BOOM!','#ff6600');
   stonesBroken(stones);
   checkEnemyDead();
-  await sleep(420);
+  await sleep(paced(BLAST_TIME+extra));
+  setPace(before);
 }
 
 // Bombs only detonate when gravity drops them adjacent to other bombs (cluster ≥ 2).
 // Chain reactions (a blast zone contains another bomb) are handled inside resolveBombs.
-async function detonateBombClusters(moved=new Set()){
+// Every bomb that touches another one.
+function bombPairs(){
   const visited=new Set(), toTrigger=[];
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
     const k=`${r},${c}`;
@@ -114,7 +123,19 @@ async function detonateBombClusters(moved=new Set()){
       if(cluster.length>=2)toTrigger.push(...cluster);
     }
   }
+  return toTrigger;
+}
+async function detonateBombClusters(moved=new Set()){
+  const toTrigger=bombPairs();
   if(!toTrigger.length)return;
+  if(typeof watchForStuck==='function')watchForStuck();
+  // First show where the bombs landed, then let them go off.
+  const before=pace;
+  setPace(BOMB_PACE);
+  if(fallen.size){drawFall();await sleep(paced(FALL_TIME));}
+  lightFuses(toTrigger);
+  await sleep(paced(FUSE_TIME));
+  setPace(before);
   await resolveBombs(toTrigger);
   dropGems(moved);
   checkEggsAtBottom(moved);

@@ -67,10 +67,13 @@ async function resolveMatches(groups, cascadeDepth=0){
   countClear(cells,groups);
   const ownCount=ownGems(tally,groups);   // while the gems are still there
 
+  const deep=isDeep(cascadeDepth);
+  setPace(deep?CASCADE_PACE:1);
   // Start the sound and visual cues together, before the tiles disappear.
   playSound('match',cascadeDepth,groups);
   if(typeof playClearEffects==='function')playClearEffects(groups,cascadeDepth);
-  if(typeof matchEffect==='function')matchEffect(groups,comboBefore);
+  if(deep)showDeepClear(groups,cascadeDepth);
+  if(typeof matchEffect==='function')matchEffect(groups,comboBefore,deep);
 
   wave={cells:[],marks:{}};
   clearPieces(cells);
@@ -78,7 +81,7 @@ async function resolveMatches(groups, cascadeDepth=0){
   const el=document.getElementById('board');
   for(const[r,c]of cells){
     const idx=r*COLS+c;const g=el.children[idx];
-    if(g)g.classList.add('clearing');
+    if(g)g.classList.add('clearing',...(deep?['lit']:[]));
     board[r][c]=null;
   }
   // Clearing gems beside a special tile, such as an egg, lowers its counter.
@@ -119,7 +122,7 @@ async function resolveMatches(groups, cascadeDepth=0){
     el.children[r2*COLS+c2]?.classList.add('clearing');
     board[r2][c2]=null;
   }
-  await sleep(350);
+  await sleep(paced(CLEAR_TIME));
   for(const [kind,count] of Object.entries(cracked))TILES[kind].cracked?.(count);
   if(_eggsToRemove.length)foeShow('talk','foiled');
 
@@ -142,7 +145,7 @@ async function resolveMatches(groups, cascadeDepth=0){
       for(const[k,v]of Object.entries(swept))sweepTally[k]=(sweepTally[k]||0)+v;
     }
     sweptCharged-=[...whiteBreakRows.keys()].reduce((sum,row)=>sum+board[row].filter(isCharged).length,0);
-    await sleep(200);
+    await sleep(paced(200));
     if(sweptBombs.length)await resolveBombs(sweptBombs);
   }
 
@@ -180,18 +183,23 @@ async function resolveMatches(groups, cascadeDepth=0){
 
 // Gravity, bombs, refill, then any cascade. Everything that empties tiles ends here.
 async function settleBoard(cascadeDepth){
+  fallen.clear();
   const movedByGravity=dropGems();
   checkEggsAtBottom(movedByGravity);
   if(transitioning)return;
   await detonateBombClusters(movedByGravity);
   if(transitioning)return;
-  fillBoard();
-  renderBoard();await sleep(260);
-
-  if(transitioning)return;
+  const spawned=fillBoard();
   // Every line clears, including one made only of new gems.
   const next=findMatchGroups();
+  // A chain that ends after two clears never slows down.
+  setPace(isDeep(cascadeDepth)&&next.length||cascadeDepth>SLOW_FROM?CASCADE_PACE:1);
+  drawFall(spawned);await sleep(paced(FALL_TIME));
+
+  if(transitioning)return;
   if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth);}
+  // A new bomb may have landed beside another one.
+  else if(bombPairs().length)await settleBoard(cascadeDepth);
 }
 
 // ── White gem row sweep ─────────────────────────────

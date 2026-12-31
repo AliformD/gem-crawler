@@ -18,7 +18,7 @@ function playClearEffects(groups, cascadeDepth=0){
     // Trace only actual connections. This outlines T, L and plus intersections
     // even when several shapes of different colors burst together.
     const trace=new Path2D();
-    if(shape){
+    if(shape||isDeep(cascadeDepth)){
       const byCell=new Map(points.map(p=>[p.r*COLS+p.c,p]));
       for(const p of points){
         for(const next of [byCell.get((p.r+1)*COLS+p.c),p.c+1<COLS&&byCell.get(p.r*COLS+p.c+1)]){
@@ -52,18 +52,18 @@ function playClearEffects(groups, cascadeDepth=0){
   ctx.lineCap='round';
   grid.appendChild(canvas);
 
-  const depth=Math.min(3,cascadeDepth);
+  const depth=Math.min(6,cascadeDepth);
   const density=Math.min(high?6+depth:3,Math.floor(135/points.length));
-  const start=performance.now();
+  const start=performance.now(),life=paced(CLEAR_TIME),deep=isDeep(cascadeDepth);
   function frame(time){
     if(!canvas.isConnected)return;
-    const t=Math.max(0,(time-start)/350);
+    const t=Math.max(0,(time-start)/life);
     if(t>=1){canvas.remove();return;}
     const spread=1-(1-t)**2;
     const pulse=Math.sin(Math.PI*t);
     ctx.clearRect(left,top,width,height);
     for(const {points,color,glow,shape,trace} of waves){
-      if(shape){
+      if(shape||deep){
         ctx.globalAlpha=pulse*.7;
         ctx.strokeStyle=glow;
         ctx.lineWidth=unit*.22*pulse;

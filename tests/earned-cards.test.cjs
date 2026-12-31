@@ -7,7 +7,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 const FILES=['seed','daily','data','map','upgrades','state','cards','aim','draw-cards','earned-cards','bag','career','saves','rewards','run','enemies','board-generation',
-  'board-input','bombs','matching','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
+  'board-input','cascade-show','bombs','matching','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 // No two neighbors match, and nothing can be matched by accident.
 const QUIET=Array.from({length:12},(_,r)=>Array.from({length:12},(_,c)=>'RYBGP'[(2*r+c)%5]));

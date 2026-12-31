@@ -16,6 +16,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- Gems now really fall into place, so you can see where they come from.
+- Long cascades slow down from the third clear on, with a dark board, a glowing frame and a counter.
+- Bombs flicker before they blow up, and a beam shows the row or column they hit.
 - Enemies talk! All 119 of them have their own taunts and react to what happens in the fight.
 - A beaten enemy says its last words on the reward screen, and one that beats you gloats.
 - You can switch the taunts off in the settings.
@@ -109,6 +112,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The Sentinel's page in the hero guide shows how much a full shield counts instead of a piece of code.
 - The Waiting sign on an enemy now shows the real number of moves until it attacks.
 - The battle log can be saved on an iPhone now. You can also copy it as text.
+- Two bombs that land next to each other now always blow up right away, not after your next move.
 - Cards that draw now always work with an empty deck: your used cards are shuffled back in first.
 - The Merchant can buy a card when the deck is empty but there are used cards.
 - The music now starts right with your first click or key press. An installed game can start it by itself.
