@@ -7,7 +7,7 @@
 // the village, new heroes and new worlds stay out of it.
 //
 // Careful test bots win a bit over half of their daily runs with these levels.
-const DAILY_LEVEL=[2,3,5,8,15,20,22,30];   // upgrade levels, by world
+const DAILY_LEVEL=[2,3,5,10,15,20,22,30];   // upgrade levels, by world
 const DAILY_HERO={wildcard:.6};   // a hero who wins far more often gets this share of them
 const DAILY_SHARE={atk:1,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
 const DAILY_UNIQUE=.3;   // the share of the hero's own two

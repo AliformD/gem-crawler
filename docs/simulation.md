@@ -57,17 +57,17 @@ Median run of the first win in those campaigns, at most 70 runs. 12 heroes, so o
 
 ## Daily runs with fewer upgrades, Dec 31, 2026
 
-The daily run lent far more than a player has. A World 6 daily gave 92 upgrade levels to the Wildcard, whose `smart` campaigns first reached World 6 with about 21. `DAILY_LEVEL` went from 4, 8, 12, 18, 25, 35, 38, 43 to 2, 3, 5, 8, 15, 20, 22, 30. The Wildcard gets 60% of that (`DAILY_HERO`), because it won all 16 of its daily runs before, and still nearly all of them in worlds 4 to 8 with the lower levels.
+The daily run lent far more than a player has. A World 6 daily gave 92 upgrade levels to the Wildcard, whose `smart` campaigns first reached World 6 with about 21. `DAILY_LEVEL` went from 4, 8, 12, 18, 25, 35, 38, 43 to 2, 3, 5, 10, 15, 20, 22, 30. The Wildcard gets 60% of that (`DAILY_HERO`), because it won all 16 of its daily runs before, and still nearly all of them in worlds 4 to 8 with the lower levels.
 
-Daily runs won on the new mana numbers, no village:
+Daily runs won, no village. The first row has the new mana numbers, the others also have the cards that hit several times:
 
 | World | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Old levels, `planner` (96 runs) | 100% | 92% | 92% | 92% | 83% | 83% | 92% | 75% | 89% |
-| New levels, `planner` (480 runs) | 78% | 58% | 63% | 48% | 68% | 52% | 50% | 55% | 59% |
-| New levels, `planner`, `"slop":0.5` (192 runs) | 38% | 25% | 4% | 0% | 13% | 21% | 13% | 4% | 15% |
+| New levels, `planner` (384 runs) | 85% | 58% | 67% | 63% | 54% | 56% | 29% | 38% | 56% |
+| New levels, `planner`, `"slop":0.5` (192 runs) | 42% | 13% | 17% | 17% | 21% | 8% | 4% | 8% | 16% |
 
-By hero with the new levels, `planner`: Warlord 70%, Sentinel 68%, Merchant 66%, Wildcard 60%, Arcanist 46%, Templar 45%. The levels stay above those of a usual first visit, because the daily run has no village, no made cards and only rank 1 cards.
+By hero with the new levels, `planner`: Sentinel 71%, Wildcard 66%, Merchant 63%, Warlord 55%, Templar 47%, Arcanist 38%. World 7 was won 50% of the time in two earlier sets of 60 and 30 runs, so single worlds are off by up to 10 to 20 points. The levels stay above those of a usual first visit, because the daily run has no village, no made cards and only rank 1 cards.
 
 ## Shield Bash with a cap and dearer cards, Dec 30, 2026
 
