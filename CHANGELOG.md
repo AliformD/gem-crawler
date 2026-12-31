@@ -17,7 +17,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Every card has a new mana cost and new strength, so the cost now fits what a card does.
 - Upgrading a card makes it much stronger and gives you more for each mana.
 - Rare cards and boss cards now give more for their mana than common ones.
-- Heroes have more mana. The Arcanist and the Templar have the most, the Warlord and the Sentinel the least.
+- Mana numbers are smaller and easier to add up: heroes start with about 20 and reach about 100 in World 8.
+- The Arcanist and the Templar have the most mana, the Sentinel and the Merchant the least.
+- Strength makes attack cards 13% stronger per level (was 17%). They also cost more mana, but only half as much more.
+- The first levels of Attunement give more mana per blue gem, later levels a little less. Each adds 4 maximum mana.
+- A card that costs more than all your mana now tells you what to do.
 - A hero now starts with two of its own cards. Cards you already upgraded stay yours.
 - A run needs a deck of at least 6 cards, and at least 8 from World 5 on.
 - The Card Case lets you bring 4 to 7 cards on a run.

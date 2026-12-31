@@ -5,10 +5,10 @@ const {combat}=require('./combat-fixture.cjs');
 test('Grimoire gives mana once after a paid cast, even on a non-blue match', async () => {
   const {run} = combat("classKey='arcanist'; skillsTaken.add('a_grimoire')");
   await run("cast('hex')");
-  assert.equal(run("match('R'); player.mp"), 8);
-  assert.equal(run("match('R'); player.mp"), 8);
+  assert.equal(run("match('R'); player.mp"), 10);
+  assert.equal(run("match('R'); player.mp"), 10);
   await run("cast('hex')"); // insufficient mana
-  assert.equal(run("match('R'); player.mp"), 8);
+  assert.equal(run("match('R'); player.mp"), 10);
   assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),24);
 });
 
@@ -83,7 +83,7 @@ test('Overload applies once when playing a card from full mana, even for a tripl
   const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleTurns=1;enemy.hp=enemy.maxHp=300");
   await run("cast('mend')");
   assert.equal(run('enemy.hp'),300-18);          // half of 36 mana
-  assert.equal(run('player.mp'),21);         // the repeats are free
+  assert.equal(run('player.mp'),23);         // the repeats are free
   run('tripleTurns=0');
   await run("cast('fireball')");
   assert.equal(run('enemy.hp'),300-18-80);
@@ -96,7 +96,7 @@ test('cards spend mana, never a move, and leave the combo alone',async()=>{
   await run("cast('hex')");
   assert.equal(run('player.mp'),0);
   await run("player.mp=23;cast('hex')");
-  assert.equal(run('player.mp'),8);
+  assert.equal(run('player.mp'),10);
   assert.equal(run('enemy.weakenTurns'),2);
   assert.equal(run('combo'),3);
   assert.equal(run('movesLeft'),2);
@@ -231,8 +231,8 @@ test('Brand and Conduit use the live combo and discounted mana actually paid',as
   const {run}=combat(`classKey='arcanist';combo=2;
     skillsTaken=new Set(['brand','conduit','a_discount']);enemy.hp=enemy.maxHp=300;`);
   await run("cast('fireball')");
-  assert.equal(run('player.mp'),14);
-  assert.equal(run('enemy.hp'),148);
+  assert.equal(run('player.mp'),15);
+  assert.equal(run('enemy.hp'),151);
   assert.equal(run('combo'),2);
 });
 

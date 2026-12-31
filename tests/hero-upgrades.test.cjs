@@ -194,7 +194,7 @@ test('Star Tower talents',async()=>{
   assert.equal(run('cardCost(hand[0])'),0);
   run('fightCards=4;player.mp=30;movesLeft=3;resolving=false;enemy.hp=enemy.maxHp;combo=0');
   await run('playCard(hand[0])');
-  assert.equal(run('totals().damage'),80+9);
+  assert.equal(run('totals().damage'),80+10);
   run("pickHomeTalent('st_warp');enemy.delayed=false;enemy.timer=2;player.maxHp=100;player.hp=30;warpTime();enemy.delayed=false;warpTime()");
   assert.equal(run('enemy.timer'),4);
   run("pickHomeTalent('st_sight');hand=[];drawPile=[newCard('mend')];applyPurpleGems({P:5},1)");

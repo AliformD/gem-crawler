@@ -1,8 +1,46 @@
 # Seeded combat study
 
+## Small mana numbers that grow with Strength, Dec 31, 2026
+
+Every hero starts with 18 to 25 maximum mana, plus 3 or 4 a level and 4 for each Attunement. All cards cost 15% less. Each level of Strength adds 13% to the damage of attack cards (`CARD_STRENGTH`, was 1/6) and half as much to their cost (`COST_SPEED`). Attunement gives 2 more mana per blue gem, then 1 for each level up to 5, then 1 every second level (`blueBonus`). `planner`, `"slop":0.5`, full health before each fight, 10 seeds, all six heroes, no cards from the village. Fights won:
+
+| | Before | Cost half as fast as damage | Just as fast |
+| --- | ---: | ---: | ---: |
+| World 1, no upgrades | 85% | 85% | 85% |
+| World 4, Strength 5, Attunement 3 | 54% | 55% | 52% |
+| World 6, Strength 7, Attunement 4 | 57% | 55% | 57% |
+| World 8, Strength 10, Attunement 5 | 30% | 24% | 26% |
+| World 8, Strength 14, Attunement 15 | 53% | 47% | 46% |
+| World 8, Strength 20, no Attunement | 25% | 24% | 24% |
+
+- Turns in which the bot could not pay for a card it held, World 8 with Strength 14 and Attunement 15: 3% before, 15% at half speed, 32% just as fast.
+- Average maximum mana in that World 8: 176 before, 112 now.
+- A start at 20 mana does not make the first three rows harder: bots won 100% of those fights.
+- Levers: `CARD_STRENGTH`, `COST_SPEED` and `ATTUNED` in `src/upgrades.js`, `mp` and `mpLevel` in `CLASSES`.
+
+What a hero usually has on the first visit to row 6 of each world, from `smart` campaigns with the village (12 heroes, the median). Fireball is rank 1 in World 1 and rank 2 later, its damage is before combo:
+
+| World | Enemy health | Strength | Maximum mana | Fireball costs | Fireball deals | Damage per mana | Fireballs in full mana | Full mana to beat the enemy with Fireballs alone |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,262 | 0 | 32 | 10 | 80 | 8.0 | 3.2 | 5 times |
+| 2 | 2,363 | 1 | 43 | 16 | 147 | 9.2 | 2.7 | 6 |
+| 3 | 4,011 | 2 | 53 | 17 | 164 | 9.6 | 3.1 | 8 |
+| 4 | 7,840 | 4 | 66 | 19 | 198 | 10.4 | 3.5 | 11 |
+| 5 | 11,539 | 5 | 69 | 20 | 215 | 10.8 | 3.5 | 16 |
+| 6 | 14,042 | 7 | 83 | 22 | 248 | 11.3 | 3.8 | 15 |
+| 7 | 14,378 | 9 | 85 | 24 | 282 | 11.8 | 3.5 | 14 |
+| 8 | 19,649 | 12 | 93 | 27 | 333 | 12.3 | 3.4 | 17 |
+
+Median run of the first win in those campaigns, at most 70 runs. 12 heroes, so off by a few runs:
+
+| | Boss 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 5 | 10 | 17 | 25 | 32 | 41 | 50 | 57 |
+| Now | 6 | 9 | 17 | 23 | 33 | 36 | 47 | 51 |
+
 ## New card prices, mana pools and starting deck, Dec 31, 2026
 
-1 mana buys about 8 damage, 3 health or 3 shield (printed number, before combo). Common cards start a little under that and are about even at rank 4, rare and boss cards start near it and end above it. Maximum mana is 40 for the Warlord, 36 for the Sentinel and Merchant, 50 for the Arcanist and Templar and 45 for the Wildcard, and grows by 4 to 6 a level. Enemies did not change. `planner`, 6 seeds, all six heroes, no cards from the village. World 1 has no upgrades, World 4 and 8 have some and rank 2 and 3 cards:
+1 mana buys about 8 damage, 3 health or 3 shield (printed number, before combo). Common cards start a little under that and are about even at rank 4, rare and boss cards start near it and end above it. Maximum mana was then 40 for the Warlord, 36 for the Sentinel and Merchant, 50 for the Arcanist and Templar and 45 for the Wildcard, and grows by 4 to 6 a level. Enemies did not change. `planner`, 6 seeds, all six heroes, no cards from the village. World 1 has no upgrades, World 4 and 8 have some and rank 2 and 3 cards:
 
 | | World 1 | World 4 | World 8 |
 | --- | ---: | ---: | ---: |

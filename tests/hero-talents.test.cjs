@@ -109,15 +109,15 @@ test('Deep Reserves gives more mana and starts fights full',()=>{
   const before=run('player.maxMp');
   learn(run,'a_mpbonus');
   run("applySkill('a_mpbonus');player.mp=0;completedNodes=new Set();travelToNode(currentNodeId)");
-  assert.equal(run('player.maxMp'),before+30);
-  assert.equal(run('player.mp'),before+30);
+  assert.equal(run('player.maxMp'),before+20);
+  assert.equal(run('player.mp'),before+20);
 });
 test('Healing Runes heals half of the mana a card costs',async()=>{
   const run=game('arcanist');
   learn(run,'a_runes');
   run("player.mp=30;hand=[newCard('fireball')]");
   await run('playCard(hand[0])');
-  assert.equal(run('totals().health'),6);
+  assert.equal(run('totals().health'),5);
 });
 
 // ── Sentinel ──

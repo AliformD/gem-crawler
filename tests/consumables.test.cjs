@@ -72,7 +72,7 @@ test('new runs discard active and pending bonuses', () => {
 test('Mana Draught fills the next combat and unspent mana crosses shops and fights', () => {
   const {run} = game();
   run("buy('mpot'); mapData.nodes[0].stock=[]; travelToNode(0)");
-  assert.equal(run('player.mp'), 20);
+  assert.equal(run('player.mp'), 10);
   run('travelToNode(1)');
   assert.equal(run('player.mp'), run('player.maxMp'));
   run('player.mp=9; travelToNode(0); travelToNode(2)');

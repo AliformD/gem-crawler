@@ -88,7 +88,7 @@ const LESSONS=[
       {say:'Side by side, two bombs blow up the <b>whole row</b>. On top of each other, they blow up the <b>whole column</b>. Bombs break stones too.'}
     ]},
   {id:'fight',name:'Fighting',about:'Turns, cards and board powers',
-    start:()=>{lessonFight({hp:100,cards:['heavy_strike','war_cry'],deck:['fireball','mend']});player.mp=22;layLesson('lastmove');},
+    start:()=>{lessonFight({hp:100,cards:['heavy_strike','war_cry'],deck:['fireball','mend']});player.mp=20;layLesson('lastmove');},
     steps:[
       {say:'You have <b>3 moves</b> each turn, one for each green mark. Then the enemy gets a turn. The red box shows how hard it will hit.',show:'#turn-track'},
       {say:'This is your last move this turn. Match the green gems.',swap:true,board:'lastmove',moves:1,

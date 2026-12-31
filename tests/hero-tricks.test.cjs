@@ -34,10 +34,10 @@ test('wild gems in a group of 4 or more add combo for the Wildcard only',()=>{
 test('gold pays for missing mana and buys combo, for the Merchant only',async()=>{
   const run=game('merchant');
   run("player.mp=3;player.gold=9;movesLeft=3;hand=[newCard('mend')];drawPile=[newCard('focus'),newCard('focus')]");
-  assert.equal(run('cardBlocked(hand[0])'),'Needs 24 gold or more mana');
+  assert.equal(run('cardBlocked(hand[0])'),'Needs 20 gold or more mana');
   run('player.gold=46');
   await run('playCard(hand[0])');
-  assert.equal(run('player.mp+":"+player.gold'),'0:22');
+  assert.equal(run('player.mp+":"+player.gold'),'0:26');
   run('player.gold=150;combo=2;buyCombo();buyCombo();buyCombo()');
   assert.equal(run('combo+":"+player.gold'),'4:50');   // 40, then 60 gold, and no third one this turn
   run('startPlayerTurn();buyCombo()');
