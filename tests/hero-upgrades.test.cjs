@@ -194,7 +194,7 @@ test('Star Tower talents',async()=>{
   assert.equal(run('cardCost(hand[0])'),0);
   run('fightCards=4;player.mp=30;movesLeft=3;resolving=false;enemy.hp=enemy.maxHp;combo=0');
   await run('playCard(hand[0])');
-  assert.equal(run('totals().damage'),15+10);
+  assert.equal(run('totals().damage'),80+9);
   run("pickHomeTalent('st_warp');enemy.delayed=false;enemy.timer=2;player.maxHp=100;player.hp=30;warpTime();enemy.delayed=false;warpTime()");
   assert.equal(run('enemy.timer'),4);
   run("pickHomeTalent('st_sight');hand=[];drawPile=[newCard('mend')];applyPurpleGems({P:5},1)");
@@ -262,7 +262,7 @@ test('cards built on health, shield and healing use the live numbers',async()=>{
     return run('totals().damage');
   };
   assert.equal(await play('titan_slam','player.maxHp=300;player.hp=100'),run("Math.round(300*CARDS.titan_slam.v[0]/100)"));
-  assert.equal(await play('shield_crush','pShield=40'),60);
+  assert.equal(await play('shield_crush','pShield=40'),120);
   assert.equal(run('pShield'),0);
   await play('great_heart','player.hp=100');
   assert.equal(run('player.hp'),run("100+Math.round(300*CARDS.great_heart.v[0]/100)"));

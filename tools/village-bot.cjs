@@ -110,7 +110,7 @@ function villageBot(want, color, craft = true) {
       .filter((work) => recipeLevel(work.card, work.rank) <= buildingLevel(shop) && !inTheWorks(work));
     works.push(...makeable().filter((card) => foilReady(card.id) && madeRank(card.id) && !madeCards().foils?.includes(card.id)).map((card) => foilWork(card.id)).filter((work) => !inTheWorks(work) && FOIL_COST[CARDS[work.card].rarity].level <= buildingLevel(shop)));
     const owned = Object.keys(madeCards().cards).length;
-    if (cardSlots() < MOST_SLOTS && owned >= cardSlots() + 1 && CASES[cardSlots() + 1].level <= buildingLevel('workshop')) works.push(caseWork());
+    if (cardCase() < MOST_CASES && owned >= cardSlots() + 1 && CASES[cardCase() + 1].level <= buildingLevel('workshop')) works.push(caseWork());
     const value = (work) => (work.order === 'cardcase' ? 60 : work.order === 'foil' ? 15 : { attack: 30, lasting: 12, trick: 12 }[CARDS[work.card].kind] || 5) + (work.card ? (owned < 4 ? -8 : 4) * CARDS[work.card].rarity - (work.rank > 1 && owned < 4 ? 20 : 0) : 0);
     // Gems come in one color at a time, so a card whose gems are there goes first.
     const hasGems = (work) => Object.entries(ORDERS[work.order].cost(work)).every(([key, amount]) => (key === 'rainbow' ? inStock(key) >= amount : !(key in GEMS)) || GEM_SIZES.reduce((sum, size) => sum + (GEMS[key].size >= size && GEMS[key].color ? inStock(gemKey(GEMS[key].color, size)) * GEM_WORTH[size - 1] : 0), 0) >= amount * GEM_WORTH[GEMS[key].size - 1]);
@@ -131,7 +131,7 @@ function villageBot(want, color, craft = true) {
     }
     if (inStock('paper') > 5 && inStock('leaf') > 3) order('study');
   }
-  if (craft && cardSlots() === 3 && !inStock('rainbow')) combineGems('rainbow');
+  if (craft && cardCase() === 3 && !inStock('rainbow')) combineGems('rainbow');
   // The furnace burns what lies around, down to a good reserve.
   if (buildingLevel('furnace')) for (const key of ['food', 'wood', 'stone', 'hides'])
     if (inStock(key) > 2 * ORDERS['burn_' + key].cost({ at: 'furnace' })[key] + (price[key] || 0) + (big?.want[key] || 0) && order('burn_' + key)) madeCount.burns = (madeCount.burns || 0) + 1;
@@ -146,7 +146,7 @@ function villageBot(want, color, craft = true) {
     while (place.gems[c] > 21 && combineGems(c + 2));
     while (place.gems[c + 2] > 6 && combineGems(c + 3));
     // The giant gems of the next Card Case are kept.
-    if (craft && buildingLevel('workshop') > 1 && (cardSlots() === 3 || (cardSlots() === 2 && c === 'G'))) continue;
+    if (craft && buildingLevel('workshop') > 1 && (cardCase() === 3 || (cardCase() === 2 && c === 'G'))) continue;
     if (!order('grand' + c) && place.gems[c + 2] > 3) order(buildingLevel('prospector') > 1 && Math.random() < 0.3 ? 'elixir' + c : 'cut' + c);
   }
   const value = ({ kind, amount, color, size = 1, chance = 1 }) =>

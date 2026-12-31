@@ -23,7 +23,7 @@ function game(saved={}){
   return run;
 }
 const FULL=`profile.store={shards:30,gold:150,items:['tonic','ink','tonic'],cards:[],gear:['R','coat','plate']};profile.made.cards={masterwork:2};`;
-const inRun='[player.gold,bag.join(" "),deck.map(card=>card.id+card.rank).join(" "),metaAtk,plateShield(),gcMeta.shards].join()';
+const inRun='[player.gold,bag.join(" "),deck.filter(card=>!CARDS[card.id].starter).map(card=>card.id+card.rank).join(" "),metaAtk,plateShield(),gcMeta.shards].join()';
 
 test('village rewards wait in the storage and leave the hero and the run alone',()=>{
   const run=game();
@@ -46,12 +46,12 @@ test('a run gets what was packed and the storage keeps the rest',()=>{
   assert.equal(run('gcMeta.shards-runStartShards'),0,'brought shards were not earned in this run');
 });
 
-test('a new run without a pack brings nothing, and so does a daily run',()=>{
+test('a new run without a pack brings only the simple cards, and so does a daily run',()=>{
   const run=game();
   run(FULL+`startGame('warlord',1)`);
   assert.equal(run(inRun),'0,,,0,0,0');
   run(`{const {hero,world,seed,day}=dailyPlan('2026-12-26');startGame(hero,world,seed,day,structuredClone(store()));}`);
-  assert.equal(run('[player.gold,bag.length,deck.length,Object.keys(campBoost).length].join()'),'0,0,0,0');
+  assert.equal(run('[player.gold,bag.length,deck.filter(card=>!CARDS[card.id].starter).length,Object.keys(campBoost).length].join()'),'0,0,0,0');
   assert.equal(run('store().items.length'),3);
 });
 
@@ -59,7 +59,7 @@ test('a run can bring only so much, and never what is not there',()=>{
   const run=game();
   run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:[]};profile.made.cards={masterwork:1,gem_heart:1,fireball:2};
     const left=packable(),pack=freshStore();packAll(left,pack)`);
-  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,6,1');
+  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,6,4');
   assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,8,2');
   assert.equal(run(`moveThing(left,pack,'items','herb',packRoom(pack,'items'))`),false);
   assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),5);
@@ -113,5 +113,5 @@ test('sold goods turn into gold in the storage',()=>{
 test('things that are the same are shown together',()=>{
   const run=game();
   run(FULL);
-  assert.equal(run(`thingsIn(packable()).map(({key,amount})=>key+':'+amount).join()`),'shards:30,gold:150,tonic:2,ink:1,R:1,coat:1,plate:1,masterwork 2:1');
+  assert.equal(run(`thingsIn(packable()).map(({key,amount})=>key+':'+amount).join()`),'shards:30,gold:150,tonic:2,ink:1,R:1,coat:1,plate:1,masterwork 2:1,fireball 1:1,mend 1:1,iron_wall 1:1,focus 1:1');
 });

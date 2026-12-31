@@ -410,7 +410,7 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
     if(skillsTaken.has('sanctum'))talentShield(TALENT.sanctum*worth);
   }
   if(bigMatch&&lasting.gem_heart){
-    talentHeal(lasting.gem_heart.value);
+    talentHeal(lasting.gem_heart.value*3);
     talentMana(lasting.gem_heart.value);
   }
   if(bigMatch&&lasting.ember_aura)dealEnemyDmg(lasting.ember_aura.value);

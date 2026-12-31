@@ -101,8 +101,8 @@ test('an aimed card is free until a place is picked',async()=>{
   assert.equal(run('hand.length'),1);
   run('playCard(fuse)');
   await run('aimAt(3,3)');
-  assert.equal(run('player.mp'),26);
-  assert.equal(run('lost()'),6);
+  assert.equal(run('player.mp'),16);
+  assert.equal(run('lost()'),60);
   assert.equal(run("board.flat().includes('K')"),false);
   assert.equal(run("cardBlocked(newCard('light_fuse'))"),'No bombs on the board');
 });
@@ -150,7 +150,7 @@ test('Brittle Stone breaks stones beside a clear, but no others',async()=>{
   const run=fixture(`board[11].splice(0,5,'N','N','R','N','S');board[10][2]='N';board[11][8]='S';`);
   await run("playCard(deal1('brittle'))");
   await run('doSwap(10,2,11,2)');
-  assert.equal(run('lost()'),4);
+  assert.equal(run('lost()'),32);
   assert.equal(run('board[11][8]'),'S');
 });
 
@@ -158,43 +158,43 @@ test('a color that was just cleared makes its card better, until the next move',
   const run=fixture();
   assert.equal(run("cardPrimed(newCard('follow_up'))"),false);
   await run("playCard(deal1('follow_up'))");
-  assert.equal(run('lost()'),9);
+  assert.equal(run('lost()'),50);
   run('noteCleared({R:3})');
   assert.equal(run("cardPrimed(newCard('follow_up'))"),true);
   await run("playCard(deal1('follow_up'))");
-  assert.equal(run('lost()'),27);
+  assert.equal(run('lost()'),150);
   run("noteCleared({G:3});enemy.hp=900;board[11].splice(0,4,'N','N','R','S');board[10][2]='N'");
   await run('doSwap(10,2,11,2)');
   assert.equal(run("justCleared('R')||justCleared('G')"),false);
   assert.equal(run("justCleared('N')"),true);
-  await run("playCard(deal1('snap_freeze'))");
+  await run("player.mp=30;playCard(deal1('snap_freeze'))");
   assert.equal(run('enemy.delayed'),1);
 });
 
 test('held cards grow each turn, stop at four, and start over once played',async()=>{
   const run=fixture("var bow=deal1('drawn_bow'),siege=deal1('siege_shot');");
-  assert.equal(run('cardCost(siege)'),22);
+  assert.equal(run('cardCost(siege)'),34);
   run('startPlayerTurn();startPlayerTurn()');
-  assert.equal(run('cardCost(siege)'),12);
-  assert.match(run('cardText(bow)'),/Deal 16 damage/);
+  assert.equal(run('cardCost(siege)'),26);
+  assert.match(run('cardText(bow)'),/Deal 111 damage/);
   run('for(let i=0;i<5;i++)startPlayerTurn()');
-  assert.equal(run('cardCost(siege)'),2);
+  assert.equal(run('cardCost(siege)'),18);
   assert.equal(run('cardPrimed(bow)'),true);
   await run('playCard(bow)');
-  assert.equal(run('lost()'),24);
+  assert.equal(run('lost()'),55+4*28);
   assert.equal(run('[...discardPile,...drawPile].find(({id})=>id==="drawn_bow").held'),undefined);
 });
 
 test('growing cards count gems for the whole run, and the save keeps the count',()=>{
   const run=fixture("deck=[newCard('hungry_blade'),newCard('sleeping_book')];mapData={nodes:[]};");
-  assert.match(run("cardText(deck[0])"),/Deal 8 damage.*21.*\(0\/40\)/);
+  assert.match(run("cardText(deck[0])"),/Deal 53 damage.*150.*\(0\/40\)/);
   assert.equal(run('cardBlocked(deck[1])'),'Still asleep');
   run('noteCleared({R:39,P:40})');
   assert.equal(run('cardBlocked(deck[1])'),'');
   run('saveRun()');
   assert.equal(run('profile.run.cardGrowth.hungry_blade'),39);
   run('noteCleared({R:3})');
-  assert.equal(run('cardText(deck[0])'),'Deal 21 damage.');
+  assert.equal(run('cardText(deck[0])'),'Deal 150 damage.');
   run("deck=[];cardGrowth={};noteCleared({R:50})");
   assert.equal(run('Object.keys(cardGrowth).length'),0,'only cards you own grow');
 });
@@ -206,28 +206,28 @@ test('Encore repeats one instant card for free and skips aimed cards',async()=>{
   assert.ok(run('!!lasting.encore'));
   run('enemy.hp=900;player.mp=30');
   await run("playCard(deal1('fireball'))");
-  assert.equal(run('lost()'),30);
-  assert.equal(run('player.mp'),20);
+  assert.equal(run('lost()'),160);
+  assert.equal(run('player.mp'),18);
   assert.equal(run('!!lasting.encore'),false);
   // The second half of a repeated card can't take health that is not there.
   await run("player.mp=30;playCard(deal1('encore'))");
-  await run("player.hp=12;player.mp=0;playCard(deal1('blood_ink'))");
-  assert.equal(run('player.hp'),4);
+  await run("player.hp=20;player.mp=0;playCard(deal1('blood_ink'))");
+  assert.equal(run('player.hp'),5);
 });
 
 test('cards that trade one thing for another take exactly what they say',async()=>{
   const run=fixture('pShield=50;');
   await run("playCard(deal1('shield_throw'))");
-  assert.equal(run('[pShield,lost()].join()'),'10,40');
+  assert.equal(run('[pShield,lost()].join()'),'10,160');
   await run("enemy.hp=900;playCard(deal1('golden_cannon'))");
   assert.equal(run('player.gold'),5);
-  assert.ok(Math.abs(run('lost()')-22.5)<=.5);
+  assert.equal(run('lost()'),150);
   await run("player.mp=20;player.hp=50;playCard(deal1('soul_bread'))");
-  assert.equal(run('[player.mp,player.hp].join()'),'0,70');
+  assert.equal(run('[player.mp,player.hp].join()'),'0,100');
   await run("player.mp=10;playCard(deal1('sleepless'))");
-  assert.equal(run('[player.hp,player.xp].join()'),'62,8');
-  await run("player.mp=30;poisonStacks=3;playCard(deal1('fester'))");
-  assert.equal(run('poisonStacks'),6);
+  assert.equal(run('[player.hp,player.xp].join()'),'85,12');
+  await run("player.mp=30;enemy.hp=900;poisonStacks=10;playCard(deal1('fester'))");
+  assert.equal(run('[poisonStacks,lost()].join()'),'20,40','doubled, and it hurts right away');
   await run("playCard(deal1('care_package'))");
   assert.equal(run('bag.length'),1);
 });
@@ -259,7 +259,7 @@ test('a card that draws takes back the used cards when the deck is empty',async(
   }
 });
 test('two cards that draw each other rest after a few plays, until the next turn',async()=>{
-  const run=fixture("lastClear={B:3};hand=[];drawPile=[newCard('blue_insight')];deal1('blue_insight');");
+  const run=fixture("player.mp=player.maxMp=99;lastClear={B:3};hand=[];drawPile=[newCard('blue_insight')];deal1('blue_insight');");
   let plays=0;
   while(run('hand.length')&&plays<20){await run('playCard(hand[0])');plays++;}
   assert.ok(plays<6,'they never go around forever');

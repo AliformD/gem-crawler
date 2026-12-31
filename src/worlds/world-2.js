@@ -250,15 +250,15 @@ addWorld(2,{
      }}
   ],
   cards:{
-    hound_bite:{from:'hell_hound',rarity:4,icon:'🐺',name:'Hound Bite',cost:10,v:[15,19,24,30],kind:'attack',after:'R',
+    hound_bite:{from:'hell_hound',rarity:4,icon:'🐺',name:'Hound Bite',cost:[15,22,28,35],v:[80,130,175,235],kind:'attack',after:'R',
       text:v=>`Deal ${cardDamage(v)} damage. Double if you just cleared red gems.`,play:v=>deal(justCleared('R')?v*2:v)},
-    magma_plate:{from:'magma_golem',rarity:4,icon:'🌋',name:'Magma Plate',cost:13,v:[16,21,26,32],kind:'guard',
+    magma_plate:{from:'magma_golem',rarity:4,icon:'🌋',name:'Magma Plate',cost:[20,24,28,32],v:[50,60,75,95],kind:'guard',
       text:v=>`Gain ${boosted(v)} shield. Deal ${cardDamage(v)} damage.`,play:v=>{guard(v);deal(v);}},
-    phoenix_plume:{from:'phoenix',rarity:4,icon:'🪶',name:'Phoenix Plume',cost:12,v:[18,23,29,36],kind:'heal',
+    phoenix_plume:{from:'phoenix',rarity:4,icon:'🪶',name:'Phoenix Plume',cost:[17,25,32,39],v:[37,60,80,105],kind:'heal',
       text:v=>`Heal ${boosted(v)} health. Double if you are below half health.`,play:v=>heal(player.hp<player.maxHp/2?v*2:v)},
-    genie_favor:{from:'fire_genie',rarity:4,icon:'🧞',name:'Genie Favor',cost:5,v:[6,8,10,13],kind:'trick',
+    genie_favor:{from:'fire_genie',rarity:4,icon:'🧞',name:'Genie Favor',cost:[16,19,21,24],v:[10,14,19,25],kind:'trick',
       text:v=>`Draw 2 cards. Gain ${v} gold.`,play:v=>{drawCards(2);player.gold+=v;}},
-    forge_hammer:{from:'forge_giant',rarity:4,icon:'🔨',name:'Forge Hammer',cost:15,v:[26,33,41,51],kind:'attack',
+    forge_hammer:{from:'forge_giant',rarity:4,icon:'🔨',name:'Forge Hammer',cost:[19,28,36,44],v:[105,200,300,410],kind:'attack',
       text:v=>`Break 2 stones. Deal ${cardDamage(v)} damage.`,
       play:async v=>{await breakStones(2);if(!transitioning)deal(v);}}
   }

@@ -9,8 +9,8 @@ function checkLevelUp(){
     const hpGain=15;
     player.maxHp+=hpGain;
     player.hp=Math.min(player.maxHp,player.hp+hpGain);
-    player.maxMp+=5;
-    addLog(`⬆️ Level ${player.level}! +${hpGain} HP +5 MP`,'xp');
+    player.maxMp+=classData.mpLevel;
+    addLog(`⬆️ Level ${player.level}! +${hpGain} HP +${classData.mpLevel} MP`,'xp');
     floatTxt(`Level ${player.level}!`,'#b06ef3');
     const tier=TALENT_LEVELS.indexOf(player.level);
     if(tier>=0)pendingSkillTiers.push(tier);

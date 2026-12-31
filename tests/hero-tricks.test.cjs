@@ -34,10 +34,10 @@ test('wild gems in a group of 4 or more add combo for the Wildcard only',()=>{
 test('gold pays for missing mana and buys combo, for the Merchant only',async()=>{
   const run=game('merchant');
   run("player.mp=3;player.gold=9;movesLeft=3;hand=[newCard('mend')];drawPile=[newCard('focus'),newCard('focus')]");
-  assert.equal(run('cardBlocked(hand[0])'),'Needs 15 gold or more mana');
+  assert.equal(run('cardBlocked(hand[0])'),'Needs 24 gold or more mana');
   run('player.gold=46');
   await run('playCard(hand[0])');
-  assert.equal(run('player.mp+":"+player.gold'),'0:31');
+  assert.equal(run('player.mp+":"+player.gold'),'0:22');
   run('player.gold=150;combo=2;buyCombo();buyCombo();buyCombo()');
   assert.equal(run('combo+":"+player.gold'),'4:50');   // 40, then 60 gold, and no third one this turn
   run('startPlayerTurn();buyCombo()');
@@ -52,12 +52,12 @@ test('gold pays for missing mana and buys combo, for the Merchant only',async()=
 test('Shield Bash hits with the shield, 4 times as much when it is full, and all of it grows with the combo',async()=>{
   const run=game('sentinel');
   const hit=async(rank,combo,shield=30)=>{
-    run(`enemy.hp=enemy.maxHp;pShield=${shield};player.mp=30;movesLeft=3;resolving=false;combo=${combo};hand=[newCard('shield_bash',${rank})]`);
+    run(`enemy.hp=enemy.maxHp;pShield=${shield};player.mp=40;movesLeft=3;resolving=false;combo=${combo};hand=[newCard('shield_bash',${rank})]`);
     await run('playCard(hand[0])');
     return run('totals().damage');
   };
-  assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[50,80,140,230]);
-  assert.deepEqual([await hit(1,4),await hit(4,4)],[110,506]);
+  assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[50,75,105,140]);
+  assert.deepEqual([await hit(1,4),await hit(4,4)],[110,308]);
   assert.deepEqual([await hit(1,0,119),await hit(1,0,120),await hit(1,5,120)],[139,500,1250]);
   assert.equal(await hit(1,0,170),700);   // what Raise Shield adds over the maximum counts 4 times too
   assert.equal(run('pShield'),170);
@@ -92,7 +92,7 @@ test('a delay of 2 turns moves the attack by 2 and works once every two attacks'
 
 test('Frost Ward also weakens the enemy from rank 3',()=>{
   const run=game('arcanist');
-  for(const [rank,turns] of [[2,0],[3,2],[4,3]]){
+  for(const [rank,turns] of [[2,0],[3,1],[4,2]]){
     run(`enemy.weakenTurns=0;CARDS.frost_ward.play(42,newCard('frost_ward',${rank}))`);
     assert.equal(run('enemy.weakenTurns'),turns);
   }

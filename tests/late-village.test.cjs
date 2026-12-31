@@ -122,8 +122,9 @@ test('a foil card needs its challenge, the card itself, and then adds to the com
   assert.equal(run(`[foilCount('fireball'),foilReady('fireball')].join()`),'2,true');
   run(`Object.assign(camp(),{wood:5000,stone:5000,hides:5000,food:5000,gems:Object.fromEntries(Object.keys(GEMS).map(key=>[key,50]))});store().gold=5000;addStock('leaf',50);
     camp().built.workshop=3;camp().plots.workshop='farm';const id=hire(camp(),{name:'Mora',skills:{scribing:3}}).id`);
-  assert.equal(run(`delete madeCards().cards.fireball;startCardWork(foilWork('fireball'),id)`),false,'the card comes first');
-  assert.equal(run(`madeCards().cards.fireball=1;startCardWork(foilWork('fireball'),id)`),true);
+  run(`profile.made.tests.hex=2`);
+  assert.equal(run(`startCardWork(foilWork('hex'),id)`),false,'the card comes first');
+  assert.equal(run(`startCardWork(foilWork('fireball'),id)`),true);
   run('for(let i=0;i<6;i++)campStep()');
   assert.equal(run(`isFoil('fireball')`),true);
   run('combo=1');await run('play()');

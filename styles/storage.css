@@ -10,7 +10,7 @@
 .store-shelf[data-shelf=pack]{border-color:#f0c36c;background:#2a214566}
 #store-menu .store-shelf h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 10px;font-size:1.15rem}
 #pack-limits{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;margin-bottom:10px;font:600 .92rem system-ui;color:#c3cdee}
-#pack-limits b{color:#fff1d7}#pack-limits .full b{color:#ffb35c}
+#pack-limits b{color:#fff1d7}#pack-limits .full b{color:#ffb35c}#pack-limits .short,#pack-limits .short b,#store-note strong{color:#ff9d8a}
 #store-menu .shelf-empty{margin:10px 0;text-align:center;color:#b9c5e6}
 .shelf.things{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px}
 .shelf.cards{display:flex;flex-wrap:wrap;gap:16px 14px;padding:10px 6px 2px}

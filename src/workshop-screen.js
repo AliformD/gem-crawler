@@ -7,7 +7,7 @@ const workshopMenu=menuElement('workshop-menu');
 let shopTab='plans',shopPick=null,shopWorker=null;   // shopPick is a card id or 'cardcase'
 
 const workFor=pick=>pick==='cardcase'?caseWork():shopTab==='foils'?foilWork(pick):cardWork(pick);
-const caseDone=()=>cardSlots()>=MOST_SLOTS;
+const caseDone=()=>cardCase()>=MOST_CASES;
 const rankDone=id=>madeRank(id)>=VILLAGE_RANK;
 const canMake=pick=>!inTheWorks(workFor(pick))&&(pick==='cardcase'?!caseDone():shopTab==='foils'||!rankDone(pick))&&!orderProblem(workFor(pick).order,workFor(pick));
 // What can be made comes first, then what costs least.
@@ -75,7 +75,7 @@ function renderWorkshop(){
   }
   menuElement('workshop-now').innerHTML=shopWork().map(site=>`<span>${art('time')} ${site.crew.map(id=>workerById(id).name).join(' and ')}: <b>${postRules(site).name}</b>${site.left?`, ${daysText(site.left)} left`:', starts with your next step on the map'}</span>`).join(' ');
   const list=shopCards(shopTab);
-  cards.innerHTML=`<button type="button" class="shop-case${shopPick==='cardcase'?' picked':''}${canMake('cardcase')?' ready':''}" data-pick="cardcase">${painted('cardcase')}<span><strong>Card Case</strong><small>Cards you can bring on a run</small></span><b>${cardSlots()} / ${MOST_SLOTS}</b></button>
+  cards.innerHTML=`<button type="button" class="shop-case${shopPick==='cardcase'?' picked':''}${canMake('cardcase')?' ready':''}" data-pick="cardcase">${painted('cardcase')}<span><strong>Card Case</strong><small>Cards you can bring on a run</small></span><b>${cardSlots()} / ${MOST_CASES+3}</b></button>
     ${list.length?`<div class="shop-grid">${list.map(shopTile).join('')}</div>`:`<p class="shop-empty">${{plans:'You have made every card you have a blueprint for.',made:'No cards yet. Make one from a blueprint.',foils:'Make a card first. Then its foil challenge shows up here.'}[shopTab]}</p>`}`;
   cards.scrollTop=scrolled;
   menuElement('workshop-pick').innerHTML=pickHtml();

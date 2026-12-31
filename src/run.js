@@ -47,11 +47,13 @@ function startGame(cls,chosenWorld,seed=freshSeed(),day='',pack=null){
   daily=day;
   resetRun(cls);
   const hp=startHealth(cls,runUpgrades());
-  player={hp,maxHp:hp,mp:Math.min(10,classData.mp),maxMp:classData.mp,xp:0,xpNext:20,level:1,gold:homeValue('th_purse')};
+  const maxMp=mostMana(cls,runUpgrades());
+  player={hp,maxHp:hp,mp:Math.round(maxMp/2),maxMp,xp:0,xpNext:20,level:1,gold:homeValue('th_purse')};
   if(pack&&!day)unpack(pack);
   runStartShards=gcMeta.shards;   // brought shards were not earned in this run
   runStartXP=gcMeta.lifetimeXP;
   world=day?chosenWorld:Math.min(newestWorld(),chosenWorld??newestWorld());
+  fillDeck();
   runShardPay=day?countDailyTry(day):shardPay(world)*countCodePlay(runCode(cls,world,seed));
   shardChange=0;
   openDice('map');

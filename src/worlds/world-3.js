@@ -187,15 +187,15 @@
        status(){return this.hunts()?'Smells blood: hits 40% harder':'';}}
     ],
     cards:{
-      ink_cloud:{from:'ink_octopus',rarity:4,icon:'🐙',name:'Ink Cloud',cost:11,v:[8,11,14,18],kind:'guard',
+      ink_cloud:{from:'ink_octopus',rarity:4,icon:'🐙',name:'Ink Cloud',cost:[22,27,31,36],v:[31,55,75,105],kind:'guard',
         text:v=>`The enemy hits 40% weaker for 2 turns. Gain ${boosted(v)} shield.`,play:v=>{weakenEnemy(2);guard(v);}},
-      eel_shock:{from:'storm_eel',rarity:4,icon:'⚡',name:'Eel Shock',cost:9,v:[14,18,22,28],kind:'attack',after:'B',
+      eel_shock:{from:'storm_eel',rarity:4,icon:'⚡',name:'Eel Shock',cost:[15,22,28,35],v:[80,130,175,235],kind:'attack',after:'B',
         text:v=>`Deal ${cardDamage(v)} damage. After blue: ${cardDamage(v*2)}.`,play:v=>deal(justCleared('B')?v*2:v)},
-      shell_breaker:{from:'mantis_shrimp',rarity:4,icon:'🦐',name:'Shell Breaker',cost:13,v:[25,32,40,50],kind:'attack',
+      shell_breaker:{from:'mantis_shrimp',rarity:4,icon:'🦐',name:'Shell Breaker',cost:[18,26,34,41],v:[140,230,325,425],kind:'attack',
         text:v=>`Break all of the enemy's armor. Then deal ${cardDamage(v)} damage.`,play:v=>{enemy.eShield=0;deal(v);}},
-      siren_song:{from:'siren',rarity:4,icon:'🎶',name:'Siren Song',cost:7,v:[5,6,7,9],kind:'board',
+      siren_song:{from:'siren',rarity:4,icon:'🎶',name:'Siren Song',cost:[13,15,17,19],v:[5,7,9,11],kind:'board',
         text:v=>`Turn ${v} random gems blue. Draw a card.`,play:v=>{drawCards(1);return paintGems('B',v);}},
-      blood_scent:{from:'reef_shark',rarity:4,icon:'🦈',name:'Blood Scent',cost:10,v:[17,22,27,34],kind:'attack',
+      blood_scent:{from:'reef_shark',rarity:4,icon:'🦈',name:'Blood Scent',cost:[15,22,28,35],v:[90,140,190,250],kind:'attack',
         text:v=>`Deal ${cardDamage(v)} damage. Double if the enemy is below half health.`,play:v=>deal(enemy.hp<enemy.maxHp/2?v*2:v)}
     },
     icons:{ink_cloud:'octopus',eel_shock:'electric',shell_breaker:'fist',siren_song:'musical-notes',blood_scent:'shark-jaws'},

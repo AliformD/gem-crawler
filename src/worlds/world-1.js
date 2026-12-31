@@ -126,9 +126,9 @@ addWorld(1,{
      status(){return this.charge>0?`Charging: deal ${this.charge} damage to halve its hit`:'Stumbling: its next hit is halved';}}
   ],
   cards:{
-    open_chest:{from:'mimic',rarity:4,icon:'🧰',name:'Open Chest',cost:5,v:[4,6,8,11],kind:'trick',
+    open_chest:{from:'mimic',rarity:4,icon:'🧰',name:'Open Chest',cost:[14,17,19,22],v:[8,12,16,22],kind:'trick',
       text:v=>`Draw 2 cards. Gain ${v} gold.`,play:v=>{drawCards(2);player.gold+=v;}},
-    bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:13,v:[20,25,31,38],kind:'attack',
+    bull_rush:{from:'minotaur',rarity:4,icon:'🐂',name:'Bull Rush',cost:[26,35,44,53],v:[115,220,330,460],kind:'attack',
       text:v=>`Deal ${cardDamage(v)} damage. The enemy hits 40% weaker for 2 turns.`,play:v=>{deal(v);weakenEnemy(2);}}
   },
   covers:{trap:{icon:'<b></b><b></b>',tip:'<b>Trap</b>Clearing this gem hurts you.',

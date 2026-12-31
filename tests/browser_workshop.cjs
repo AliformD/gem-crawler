@@ -60,29 +60,37 @@ const setup=()=>{
     await page.click('#workshop-go');
     await pass();
     await shot('my-cards');
-    assert.equal(await page.evaluate('[madeRank("drawn_bow"),cardSlots()].join()'),'2,2');
+    assert.equal(await page.evaluate('[madeRank("drawn_bow"),cardSlots()].join()'),'2,5');
     // Cards without a blueprint are in the binder.
     assert.equal(await page.locator('[data-pick=stir]').count(),0);
     assert.ok(await page.evaluate('workshopMenu.scrollWidth<=workshopMenu.clientWidth+1'));
     await page.click('#workshop-menu > button');
     await page.click('#camp-close');
-    // Two cards fit, a third does not.
+    // The simple cards are packed already. A better card takes the place of the last one.
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
     const pick=key=>page.click(`[data-shelf=left] .thing[data-key="${key}"]`);
     await pick('drawn_bow 2');
-    await pick('fireball 2');
-    assert.ok(await page.isDisabled('[data-shelf=left] .thing[data-key="mend 1"]'));
+    await pick('masterwork 1');
+    assert.equal(await page.evaluate('packing.pack.cards.map(card=>card.id).join()'),'fireball,mend,iron_wall,drawn_bow,masterwork');
+    // Too few cards: the button says what to do.
+    await page.click('[data-shelf=pack] .thing[data-key="mend 1"]');
+    await page.click('[data-shelf=pack] .thing[data-key="masterwork 1"]');
+    assert.ok(await page.isDisabled('#pack-start'));
+    assert.match(await page.textContent('#pack-start'),/Pick 1 more card/);
+    assert.match(await page.textContent('#store-note'),/World 1 needs a deck of at least 6 cards/);
+    await shot('too-few');
+    await pick('masterwork 1');
     await shot('packing');
     await page.click('#pack-start');
-    assert.equal(await page.evaluate('deck.map(card=>card.id+card.rank).join()'),'drawn_bow2,fireball2');
+    assert.equal(await page.evaluate('deck.map(card=>card.id+card.rank).join()'),'fireball2,iron_wall1,drawn_bow2,masterwork1');
     // After a reload both sides still have them, and next time they are packed already.
     await page.reload();
-    assert.equal(await page.evaluate('[profile.run.deck.length,madeRank("fireball")].join()'),'2,2');
+    assert.equal(await page.evaluate('[profile.run.deck.length,madeRank("fireball")].join()'),'4,2');
     await page.evaluate('forgetRun()');
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
-    assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),2);
+    assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),4);
     assert.deepEqual(errors,[]);
     console.log(name,'ok');
   }));

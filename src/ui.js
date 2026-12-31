@@ -293,7 +293,8 @@ function updateShardUI(){
 function heroKit(key){
   const power=BP_DATA[CLASSES[key].startPower];
   const cards=Object.values(CARDS).filter(card=>card.hero===key);
-  return [power,...cards].map(item=>`<span class="kit-tile" title="${item.name}">${itemArt(item)}</span>`).join('');
+  const shut=item=>!!item.hero&&!isHeroCardOpen(item.id,heroSaved(key));
+  return [power,...cards].map(item=>`<span class="kit-tile${shut(item)?' shut':''}" title="${item.name}${shut(item)?`. Beat World ${item.opens} to get it`:''}">${itemArt(item)}</span>`).join('');
 }
 
 function updateClassCards(){

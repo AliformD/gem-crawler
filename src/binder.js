@@ -17,7 +17,7 @@ const PLACES_OF_CARDS=[
 ];
 let binderTab='mine',binderPage=0,binderPick=null,binderRank=1;   // page counts single pages
 
-const ownRank=id=>CARDS[id].hero?(isMet(id)?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
+const ownRank=id=>CARDS[id].hero?(isMet(id)&&isHeroCardOpen(id,loadMeta(CARDS[id].hero))?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
 const inkWaiting=id=>(CARDS[id].hero?keptOf('ink',id,loadMeta(CARDS[id].hero)):madeCards().ink?.[id])||0;
 function binderCards(tab){
   if(tab==='mine')return Object.values(CARDS).filter(({id,hero})=>!hero&&madeRank(id))
@@ -36,7 +36,10 @@ function plainly(read){
 }
 const narrowBinder=()=>matchMedia('(max-width:820px)').matches;
 const pagesShown=()=>narrowBinder()?1:2;
-const pageCount=()=>Math.max(1,Math.ceil(binderCards(binderTab).length/PAGE_POCKETS));
+const pageCount=()=>Math.max(noOwnMade()?2:1,Math.ceil(binderCards(binderTab).length/PAGE_POCKETS));
+// Only the simple cards that everyone has: the second page tells how to get more.
+const madeOwn=()=>binderCards('mine').some(card=>!card.starter);
+const noOwnMade=()=>binderTab==='mine'&&!madeOwn();
 
 // ── POCKETS ──────────────────────────────────────────
 // Where to find it, as short as it fits in a pocket.
@@ -63,7 +66,8 @@ function pageHtml(cards,number){
 
 // ── A CLOSE LOOK ─────────────────────────────────────
 function wayForward(id,rank){
-  const {hero}=CARDS[id];
+  const {hero,opens}=CARDS[id];
+  if(hero&&!rank)return `Beat World ${opens} with the ${CLASSES[hero].name} to get this card.`;
   if(hero)return rank<MAX_RANK?'Upgrade it with Arcane Ink at a campsite.':'';
   if(!rank)return hasPlan(id)?'You have the blueprint. Make this card in the Card Workshop to keep it.':planHint(id)+'.';
   if(rank<VILLAGE_RANK)return 'Improve it in the Card Workshop, or bring it on a run and use Arcane Ink at a campsite.';
@@ -90,11 +94,11 @@ function closeLook(id){
       <div class="look-actions">${canGo?'<button type="button" class="main" data-look="workshop">Open the Card Workshop</button>':''}${back}</div></div>`;
 }
 
-// What to do before there is a card of one's own.
+// What to do before there is a card of one's own making.
 function firstCardNote(){
   const built=bestLevel('workshop')>0,site=!built&&buildSite('workshop'),work=shopWork().length;
   const step=(done,text)=>`<li class="${done?'done':''}">${text}</li>`;
-  return `<section class="binder-note"><i class="note-art paint-workshop-1"></i><h3>Make your own cards</h3>
+  return `<section class="binder-note"><i class="note-art paint-workshop-1"></i><h3>Make more cards</h3>
     <p>They are yours for good, and you can bring them on your runs.</p>
     <ol>${step(built,site?`The Card Workshop will be ready in ${daysText(site.left||postPlan(site,site.crew.map(workerById)).rows)}`:'Build the Card Workshop in your village')}
       ${step(built&&work,'Pick a blueprint there')}${step(built&&work,'Send a worker to make the card')}</ol>
@@ -113,7 +117,7 @@ function renderBinder(turn=0){
     return `<button type="button" role="tab" data-part="${id}" aria-selected="${id===binderTab}">${art(icon)}<span>${name}<small>${id==='mine'?list.length:`${list.filter(card=>isMet(card.id)).length} / ${list.length}`}</small></span></button>`;}).join('');
   const cards=binderCards(binderTab),place=menuElement('binder-pages');
   place.innerHTML=Array.from({length:shown},(_,i)=>pageHtml(cards,binderPage+i)).join('<i class="binder-rings" aria-hidden="true"></i>')
-    +(cards.length?'':firstCardNote());
+    +(noOwnMade()&&binderPage+shown>1?firstCardNote():'');
   place.className=turn>0?'turn-next':turn<0?'turn-back':'';
   const last=Math.min(pages,binderPage+shown);
   menuElement('binder-page').textContent=`${binderPage+1===last?`Page ${last}`:`Pages ${binderPage+1} and ${last}`} of ${pages}`;
@@ -184,7 +188,7 @@ function showBinder(){
     },{passive:true});
     matchMedia('(max-width:820px)').addEventListener('change',()=>{if(box.open)renderBinder();});
   }
-  binderTab=binderCards('mine').length?'mine':'heroes';
+  binderTab=madeOwn()?'mine':'heroes';
   binderPage=0;
   binderPick=null;
   renderBinder();

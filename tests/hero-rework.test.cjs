@@ -19,23 +19,23 @@ test('every level gives 15 health',()=>{
 });
 
 // ── Templar ──
-test('Smite waits for blue, then hurts and heals the same, both with the combo',async()=>{
+test('Smite waits for blue, then hurts and heals half as much, both with the combo',async()=>{
   const early=await played('templar','smite','lastClear={R:3}');
   assert.equal(early('hand.length'),1);
   const run=await played('templar','smite','lastClear={B:3}');
-  assert.equal(run('totals().damage+":"+player.hp'),'25:125');
+  assert.equal(run('totals().damage+":"+player.hp'),'54:127');
   const more=await played('templar','smite','lastClear={B:3};combo=4');
-  assert.equal(more('totals().damage+":"+player.hp'),'40:140');
+  assert.equal(more('totals().damage+":"+player.hp'),'86:143');
 });
-test('Holy Water costs 3, heals 12 and cures poison',async()=>{
+test('Holy Water heals and cures poison',async()=>{
   const run=await played('templar','holy_water','playerPoison=5');
-  assert.equal(run('player.hp+":"+player.mp+":"+playerPoison'),'112:57:0');
+  assert.equal(run('player.hp+":"+player.mp+":"+playerPoison'),'138:48:0');
 });
 test('Devote adds the share of mana that is full to all damage, for 2 turns',async()=>{
   const run=await played('templar','devote','player.mp=69;lastClear={B:3}');
-  assert.equal(run('player.mp'),50);
+  assert.equal(run('player.mp'),47);
   run('dealEnemyDmg(100)');
-  assert.equal(run('totals().damage'),150);
+  assert.equal(run('totals().damage'),147);
   run('startPlayerTurn()');
   assert.equal(run('!!lasting.devote'),true);
   run('startPlayerTurn()');
@@ -43,14 +43,14 @@ test('Devote adds the share of mana that is full to all damage, for 2 turns',asy
 });
 test('Templar talents and Radiance',()=>{
   const run=game('templar');
-  assert.equal(cost(run,'radiance'),35);
+  assert.equal(cost(run,'radiance'),22);
   run("player.hp=100;applyBlueGems({B:3},1);skillsTaken=new Set(['t_blueatkbonus','t_grace']);applyBlueGems({B:3},1)");
   assert.equal(run('totals().damage+":"+player.hp'),18+27+':105');
 });
 
 // ── Sentinel ──
 test('Raise Shield and Frost Ward go over the maximum, and hits bring it back',async()=>{
-  for(const [hero,id,amount] of [['sentinel','raise_shield',20],['arcanist','frost_ward',50]]){
+  for(const [hero,id,amount] of [['sentinel','raise_shield',34],['arcanist','frost_ward',48]]){
     const run=await played(hero,id,'pShield=maxShield;lastClear={N:3,G:1}');
     assert.equal(run('pShield-maxShield'),amount);
     assert.equal(run('shieldLimit()===pShield'),true);
@@ -61,17 +61,17 @@ test('Raise Shield and Frost Ward go over the maximum, and hits bring it back',a
   }
 });
 test('Second Wind heals more when nearly dead, and what is spare becomes shield',async()=>{
-  assert.equal((await played('sentinel','second_wind'))('player.hp'),130);
-  assert.equal((await played('sentinel','second_wind','player.hp=45'))('player.hp'),45+Math.round(30*1.15));
+  assert.equal((await played('sentinel','second_wind'))('player.hp'),136);
+  assert.equal((await played('sentinel','second_wind','player.hp=45'))('player.hp'),45+Math.round(36*1.15));
   const full=await played('sentinel','second_wind','player.hp=290;pShield=0');
-  assert.equal(full('player.hp+":"+pShield'),'300:20');
+  assert.equal(full('player.hp+":"+pShield'),'300:26');
 });
 test('Living Stone turns the lowest stone and up to 4 gems around each green, but no wild gems or bombs',async()=>{
   const run=game('sentinel');
   run(`settleAfterPower=async()=>{};board=Array.from({length:ROWS},()=>Array(COLS).fill('G'));
     [['R','W','K'],['B','S','Y'],['P','N','R']].forEach((row,r)=>row.forEach((gem,c)=>{board[r+4][c+4]=gem;}));
     board[0][0]=board[1][9]='S';
-    player.mp=9;lastClear={G:2};hand=[newCard('living_stone')]`);
+    player.mp=player.maxMp;lastClear={G:2};hand=[newCard('living_stone')]`);
   assert.equal(run('cardBlocked(hand[0])'),'Clear 3 green gems first');
   run('lastClear={G:3}');
   await run('playCard(hand[0])');
@@ -91,18 +91,18 @@ test('Raise Shield waits for a green gem and Shield Bash for a shield',()=>{
 });
 test('a new Sentinel has enough maximum mana for every card of its own',()=>{
   const run=game('sentinel');
-  assert.equal(run("Object.values(CARDS).filter(card=>card.hero==='sentinel').every(card=>card.cost<=CLASSES.sentinel.mp)"),true);
+  assert.equal(run("Object.values(CARDS).filter(card=>card.hero==='sentinel').every(card=>[card.cost].flat()[0]<=CLASSES.sentinel.mp)"),true);
 });
 
 // ── Arcanist ──
-test('Mana Weave gives a third of all mana after 4 blue or red gems',async()=>{
-  for(const [clear,mana] of [["{B:3,R:3}",60],["{B:4}",88],["{R:4}",88]]){
+test('Mana Weave gives a part of all mana after 4 blue or red gems',async()=>{
+  for(const [clear,mana] of [["{B:3,R:3}",60],["{B:4}",80],["{R:4}",80]]){
     assert.equal((await played('arcanist','mana_weave',`lastClear=${clear}`))('player.mp'),mana);
   }
 });
-test('Arcane Bolt costs 20, draws a card and gains twice as much from the combo',async()=>{
+test('Arcane Bolt draws a card and gains twice as much from the combo',async()=>{
   const run=await played('arcanist','arcane_bolt','combo=2');
-  assert.equal(run('totals().damage+":"+hand.length+":"+player.mp'),'48:1:40');
+  assert.equal(run('totals().damage+":"+hand.length+":"+player.mp'),'160:1:40');
 });
 test('full mana for 2 turns gives 2 turns in which every card plays 3 times for one price',async()=>{
   const run=game('arcanist');
@@ -112,9 +112,9 @@ test('full mana for 2 turns gives 2 turns in which every card plays 3 times for 
   assert.equal(run('tripleTurns'),2);
   run("enemy.timer=2;hand=[newCard('mend'),newCard('time_slip')];drawPile=[];discardPile=[];player.hp=100");
   await run('playCard(hand[0])');
-  assert.equal(run('player.hp+":"+player.mp'),'142:52');
+  assert.equal(run('player.hp+":"+player.mp'),'220:45');
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.timer+":"+player.mp'),'8:28');    // all three waits count
+  assert.equal(run('enemy.timer+":"+player.mp'),'8:27');    // all three waits count
   run('player.mp=0;startPlayerTurn()');
   assert.equal(run('tripleTurns'),1);
   run('startPlayerTurn()');
@@ -122,8 +122,8 @@ test('full mana for 2 turns gives 2 turns in which every card plays 3 times for 
 });
 
 // ── Wildcard ──
-test('Wild Touch draws a card for every 3 combo, up to 5',async()=>{
-  for(const [combo,cards] of [[2,0],[7,2],[30,5]]){
+test('Wild Touch draws a card for every 3 combo, up to 3',async()=>{
+  for(const [combo,cards] of [[2,0],[7,2],[30,3]]){
     const run=game('wildcard');
     run(`combo=${combo};player.mp=30;drawPile=Array.from({length:9},()=>newCard('mend'));hand=[newCard('wild_touch')]`);
     await run('playCard(hand[0])');
@@ -134,7 +134,7 @@ test('Shuffle Up turns the stones and bombs in its square wild and touches nothi
   const run=game('wildcard');
   run(`settleAfterPower=async()=>{};board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>'RBGYPN'[(r*2+c)%6]));
     board[5][5]='S';board[5][6]='K';board[0][0]='S';board[4][4]={special:'egg',counter:3};
-    before=board.map(row=>row.slice());player.mp=9;hand=[newCard('shuffle_up')]`.replace('before=','globalThis.before='));
+    before=board.map(row=>row.slice());player.mp=player.maxMp;hand=[newCard('shuffle_up')]`.replace('before=','globalThis.before='));
   await run('playCard(hand[0],{r:5,c:5,choice:0})');
   const square='blockCells(5,5,4)';
   assert.equal(run(`${square}.length`),16);
@@ -157,7 +157,7 @@ test('Lucky Shot gains three times as much from the combo, and the reach starts 
 // ── Merchant ──
 test('Bribe rests for 2 turns, gets dearer each time and shows when the attack comes',async()=>{
   const run=await played('merchant','bribe',"player.gold=60;enemy.timer=enemy.turns=2;movesLeft=3;hand.push(newCard('bribe'))");
-  assert.equal(run('player.gold+":"+player.mp+":"+enemy.timer+":"+cardGold(hand[0])'),'50:44:4:20');
+  assert.equal(run('player.gold+":"+player.mp+":"+enemy.timer+":"+cardGold(hand[0])'),'50:46:4:20');
   assert.match(run('cardText(hand[0])'),/Now: attack in 6 moves, then in 9\.$/);
   const badge=()=>run("foeStates().find(({id})=>id==='waiting')?.badge");
   assert.equal(badge(),6);
@@ -186,7 +186,7 @@ test('Corner the Market is paid once, stays in the hand, grows to its limit and 
   const run=game('merchant');
   run("player.mp=20;player.gold=30;board=Array.from({length:ROWS},()=>Array(COLS).fill('P'));settleAfterPower=async()=>{};hand=[newCard('corner_market')]");
   await run("playCard(hand[0],{choice:'G'})");
-  assert.equal(run('[player.gold,player.mp,hand.length,discardPile.length,cardCost(hand[0]),cardGold(hand[0]),marketGems(hand[0])].join()'),'15,15,1,0,0,0,4');
+  assert.equal(run('[player.gold,player.mp,hand.length,discardPile.length,cardCost(hand[0]),cardGold(hand[0]),marketGems(hand[0])].join()'),'15,8,1,0,0,0,4');
   run('var nextDay=()=>hand.forEach(card=>CARDS[card.id].inHand?.(card));nextDay()');
   assert.equal(run('cardText(hand[0])'),'Turn 8 random gems green. Next turn: 12. Stones change first.');
   run('nextDay();nextDay();nextDay();nextDay()');
@@ -217,18 +217,18 @@ test('Buyout spends gold and combo for one hit, as much of it as the gold can pa
     assert.equal(run('enemy.maxHp-enemy.hp'),shown);
     return run('[combo,player.gold,player.mp,enemy.maxHp-enemy.hp].join()');
   };
-  assert.equal(await buy(5,100,10),'0,25,6,280');
-  assert.equal(await buy(5,50,10),'2,5,6,168');      // gold for 3 points only
-  assert.equal(await buy(5,57,0),'2,0,0,168');       // 12 gold for the missing mana comes first
+  assert.equal(await buy(5,100,10),'0,25,4,375');
+  assert.equal(await buy(5,50,10),'2,5,4,225');      // gold for 3 points only
+  assert.equal(await buy(5,57,0),'2,0,0,225');       // 12 gold for the missing mana comes first
   assert.equal(await buy(0,100,10),'0,100,10,0');    // no combo, no Buyout
 });
 test('Greedy Business pays while it is held, and heals when it is played',async()=>{
   const run=game('merchant');
   run("combo=0;player.hp=100;player.maxHp=300;player.mp=player.gold=0;player.maxMp=50;hand=[newCard('greedy_business')];startPlayerTurn()");
   assert.equal(run('[player.gold,player.hp,player.mp,player.xp].join()'),'4,103,2,1');
-  run('player.gold=15;combo=4');
+  run('player.gold=15;player.mp=9;combo=4');
   await run('playCard(hand[0])');
-  assert.equal(run('[player.gold,player.hp,player.mp].join()'),`0,${103+Math.round(35*1.6)},0`);
+  assert.equal(run('[player.gold,player.hp,player.mp].join()'),`0,${103+Math.round(35*1.6)},2`);
 });
 test('Color Purge shows its color first, and only the Merchant can pay for another one',async()=>{
   for(const hero of ['merchant','warlord']){
@@ -251,9 +251,9 @@ test('Color Purge shows its color first, and only the Merchant can pay for anoth
 // ── Warlord ──
 test('Heavy Strikes hits and makes every red match stronger for 2 turns',async()=>{
   const run=await played('warlord','heavy_strike');
-  assert.equal(run('totals().damage'),12);
+  assert.equal(run('totals().damage'),45);
   await run("clear('R')");
-  assert.equal(run('totals().damage'),12+18+35);
+  assert.equal(run('totals().damage'),45+18+20);
   run('startPlayerTurn();startPlayerTurn();enemy.hp=enemy.maxHp');
   await run("clear('R')");
   assert.equal(run('totals().damage'),18);
@@ -264,7 +264,7 @@ test('costs and conditions are data, and words for screen readers',()=>{
   assert.equal(run("cardRules(newCard('mana_weave'))"),'Play after clearing 4 blue or red gems.');
   assert.equal(run("cardRules(newCard('double_down'))"),'Play after clearing a wild gem.');
   assert.equal(run("cardRules(newCard('bribe'))"),'Costs 10 gold.');
-  assert.equal(cost(run,'war_cry')+run("cardText(newCard('war_cry'))"),'12Turn 5 random gems red.');
+  assert.equal(cost(run,'war_cry')+run("cardText(newCard('war_cry'))"),'12Turn 7 random gems red.');
 });
 
 // ── Board powers ──

@@ -173,10 +173,10 @@ test('the boss cards break armor and crush stones, but leave bombs and shard gem
   const run=fight('clubtail');
   run("player.mp=player.maxMp=50;hand=[newCard('crushing_jaws')]");
   await run('playCard(hand[0])');
-  assert.equal(run('enemy.eShield+":"+(1000-enemy.hp)'),'0:16');
+  assert.equal(run('enemy.eShield+":"+(1000-enemy.hp)'),'0:125');
   run(`enemy.hp=1000;board=structuredClone(QUIET);board[5][5]='S';board[4][4]='K';board[6][6]='D';settleAfterPower=async()=>{};
     hand=[newCard('thunder_step')]`);
   await run("playCard(hand[0],{r:5,c:5,choice:0})");
-  assert.equal(run('1000-enemy.hp'),8+4);
+  assert.equal(run('1000-enemy.hp'),70+35);
   assert.equal(run("board[4][4]+board[6][6]+board.flat().filter(gem=>gem===null).length"),'KD7');
 });

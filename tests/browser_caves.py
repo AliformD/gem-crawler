@@ -61,6 +61,7 @@ with sync_playwright() as pw:
         expect(scene).to_have_css("opacity", "1")
         page.keyboard.press('Enter')
         page.locator('.world-card').first.click()
+        page.locator('#pack-start').click()   # dev mode owns all four hero cards, so there is a choice
         check_cave(page.locator('#screen-map'), 'warlord', '::before')
         page.locator('.map-node.open').first.click()
         check_dungeon(page, '#screen-game')

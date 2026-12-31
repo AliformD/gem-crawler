@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         thing = lambda side, key: page.locator(f'[data-shelf={side}] .thing[data-key="{key}"]')
         fits = lambda: page.evaluate("(()=>{const d=document.querySelector('#store-menu'),b=document.querySelector('#store-body');return d.scrollWidth<=d.clientWidth+1&&b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth;})()")
 
-        # With nothing in the storage a run starts right away.
+        # With only the simple cards a run starts right away.
         page.locator('.cc[data-c=R]').first.click()
         if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
             page.locator('#hero-play').click()
@@ -77,20 +77,20 @@ with sync_playwright() as pw:
         page.locator('#pack-start').click()
         expect(page.locator('#screen-map')).to_be_visible()
         got = '[bag.join(), player.gold, gcMeta.shards, deck.map(card => card.id + card.rank).join(), metaAtk, player.maxHp - CLASSES.warlord.hp].join(" ")'
-        assert page.evaluate(got) == 'tonic,smoke 100 46 masterwork2,war_council1 1 10'
+        assert page.evaluate(got) == 'tonic,smoke 100 46 fireball2,mend1,iron_wall1,masterwork2,war_council1 1 10'
         assert page.evaluate("[store().gold, store().shards, store().gear.join(), store().items.length].join(' ')") == '30 0.5 R,plate 11'
 
         # It is all still there after a reload, on both sides.
         page.reload()
         page.locator('#continue-run').click()
-        assert page.evaluate(got) == 'tonic,smoke 100 46 masterwork2,war_council1 1 10'
+        assert page.evaluate(got) == 'tonic,smoke 100 46 fireball2,mend1,iron_wall1,masterwork2,war_council1 1 10'
         assert page.evaluate('store().items.length') == 11
 
         # "Pack all that fits" stops at the limits, for a run code and a run played again too.
         page.evaluate('finishRun(false)')
         page.locator('.run-again button', has_text='Play this run again').click()
         page.locator('#pack-all').click()
-        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '6,2,55'
+        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '6,5,55'
         expect(thing('left', 'herb')).to_be_disabled()
         page.keyboard.press('Escape')
         expect(page.locator('.run-again')).to_be_visible()

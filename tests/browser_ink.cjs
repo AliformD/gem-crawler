@@ -38,7 +38,8 @@ const GAME='http://127.0.0.1:8765/';
     await page.evaluate(hero=>startGame(hero,1),hero);
     return page.evaluate(()=>Object.fromEntries(classCards.map(card=>[card.id,[card.rank,card.ink]])));
   };
-  await page.evaluate(()=>{profile.unlocked=Object.keys(CLASSES);saveMeta();});
+  // Every hero has beaten two worlds, so all four cards of each are open.
+  await page.evaluate(()=>{profile.unlocked=Object.keys(CLASSES);for(const hero of profile.unlocked)loadMeta(hero).bestWorld=2;saveMeta();});
   const heroes=await page.evaluate(()=>Object.keys(CLASSES).map(hero=>[hero,Object.values(CARDS).filter(card=>card.hero===hero).map(({id,name})=>({id,name}))]));
   for(const [hero,cards] of heroes){
     for(const {id,name} of cards){
@@ -49,7 +50,7 @@ const GAME='http://127.0.0.1:8765/';
     }
   }
   // One ink is not enough: the card keeps it and says so.
-  await page.evaluate(()=>{profile.heroes={};profile.run=null;startGame('warlord',1);});
+  await page.evaluate(()=>{profile.heroes={};loadMeta('warlord').bestWorld=2;profile.run=null;startGame('warlord',1);});
   await upgrade('Savage Swing',1);
   assert.match(await page.textContent('#ov-sub'),/Savage Swing is still rank 1\. It has 1 of the 2 ink/);
   await shot('half-paid');

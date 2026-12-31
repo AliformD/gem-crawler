@@ -11,7 +11,7 @@ async function paid(setup=''){
 
 test('Savage Swing hurts both sides, then the next red match heals half its damage',async()=>{
   const run=await paid();
-  assert.equal(run('player.hp+":"+totals().damage'),'88:20');
+  assert.equal(run('player.hp+":"+totals().damage'),'88:45');
   await run("clear('B')");
   assert.equal(run('player.hp'),88);         // it waits for red
   await run("clear('R')");
