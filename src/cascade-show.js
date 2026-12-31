@@ -6,14 +6,16 @@
 const SLOW_FROM=2;        // the third clear of a chain: 0 is the move itself
 const CASCADE_PACE=.7;    // 1 is normal speed
 const BOMB_PACE=.8;
-const CLEAR_TIME=350,FALL_TIME=260,BLAST_TIME=420,FUSE_TIME=240;
+const CLEAR_TIME=350,FALL_TIME=260,BLAST_TIME=420,FUSE_TIME=520,FLICKERS=7;
 const HEAT=['#7fc4ff','#b48bff','#ff7be0','#ff9a3c','#ffd84a'];   // clear 3, 4, 5, 6, 7 and up
 let pace=1;
 const paced=ms=>ms/pace;
+// Also true where there is no page to draw on, as in the tests.
+const noShow=()=>typeof calmScreen!=='function'||calmScreen();
 const isDeep=depth=>depth>=SLOW_FROM;
 function setPace(value){
   pace=value;
-  if(typeof document!=='undefined')document.getElementById('board')?.style.setProperty('--clear-time',paced(CLEAR_TIME)+'ms');
+  if(typeof document!=='undefined')document.getElementById('board')?.style?.setProperty?.('--clear-time',paced(CLEAR_TIME)+'ms');
 }
 const heatOf=depth=>HEAT[Math.min(HEAT.length-1,depth-SLOW_FROM)];
 
@@ -26,7 +28,7 @@ function drawFall(spawned=new Set()){
   for(const key of spawned){const c=key.split(',')[1];added[c]=(added[c]||0)+1;}
   for(const key of spawned)drops.set(key,added[key.split(',')[1]]);
   renderBoard();
-  if(calmScreen()||!drops.size)return;
+  if(noShow()||!drops.size)return;
   const grid=document.getElementById('board');
   const step=grid.children[COLS].offsetTop-grid.children[0].offsetTop;
   const time=paced(FALL_TIME);
@@ -48,7 +50,7 @@ function drawFall(spawned=new Set()){
 // From the third clear on: the rest of the board goes dark, the frame glows
 // hotter each time and a number counts the clears.
 function showDeepClear(groups,depth){
-  if(calmScreen())return;
+  if(noShow())return;
   const grid=document.getElementById('board'),color=heatOf(depth),time=paced(CLEAR_TIME);
   const shade=document.createElement('div');
   shade.className='cascade-shade';
@@ -72,17 +74,23 @@ function showDeepClear(groups,depth){
 
 // The bombs that are about to blow up swell and glow first.
 function lightFuses(bombs){
-  if(calmScreen())return;
+  if(typeof calmScreen!=='function')return;
   const grid=document.getElementById('board');
+  if(calmScreen()){   // without animations, a still frame marks them
+    for(const [r,c] of bombs)grid.children[r*COLS+c]?.classList.add('fuse-lit');
+    return;
+  }
   for(const [r,c] of bombs){
     const gem=grid.children[r*COLS+c];
     gem.style.zIndex=5;
-    gem.animate([
-      {transform:'none',filter:'none',boxShadow:'0 0 0 0 #ff7a2c'},
-      {transform:'scale(1.22)',filter:'brightness(2)',boxShadow:'0 0 18px 6px #ff7a2c',offset:.35},
-      {transform:'scale(1.05)',filter:'brightness(1.2)',boxShadow:'0 0 8px 3px #ff7a2c',offset:.6},
-      {transform:'scale(1.32)',filter:'brightness(2.8)',boxShadow:'0 0 24px 9px #ffd06a'}
-    ],{duration:paced(FUSE_TIME),fill:'forwards'});
+    // Dark, bright, dark, bright: one bright moment for each flicker, a little bigger each time.
+    const frames=[{transform:'none',filter:'none',boxShadow:'0 0 0 0 #ff7a2c'}];
+    for(let i=1;i<=FLICKERS;i++){
+      const grow=i/FLICKERS;
+      frames.push({transform:`scale(${1+grow*.3})`,filter:`brightness(${1.7+grow})`,boxShadow:`0 0 ${10+grow*14}px ${3+grow*6}px #ffb04a`});
+      if(i<FLICKERS)frames.push({transform:`scale(${1+grow*.2})`,filter:'brightness(.75)',boxShadow:'0 0 5px 1px #ff7a2c'});
+    }
+    gem.animate(frames,{duration:paced(FUSE_TIME),fill:'forwards'});
   }
 }
 
@@ -90,8 +98,8 @@ function lightFuses(bombs){
 // each with the round of the chain reaction it went off in.
 const ROUND_WAIT=130,STEP_WAIT=20;
 function showBlast(clusters,cells){
+  if(noShow())return 0;
   const grid=document.getElementById('board'),rounds=Math.max(...clusters.map(({round})=>round));
-  if(calmScreen())return 0;
   const spots=clusters.flatMap(({bombs,round})=>bombs.map(([r,c])=>({r,c,round})));
   for(const [r,c] of cells){
     const gem=grid.children[r*COLS+c];

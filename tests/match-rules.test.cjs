@@ -22,7 +22,7 @@ function fixture(rows,refill=''){
     updateBPUI:noop,playSound:noop,checkEggsAtBottom:noop,checkEggClusters:noop,checkForDeadBoard:noop,
     applyEffects:(_,groups)=>game.waves.push(groups.map(g=>[g.color,g.cells.length,g.shape?.name??null]))
   });
-  for(const name of ['seed','matching','bombs','match-resolution','board-input','board-powers']){
+  for(const name of ['seed','cascade-show','matching','bombs','match-resolution','board-input','board-powers']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'),game);
   }
   return game;
@@ -141,4 +141,41 @@ test('charged gems match as their own color and are counted once',async()=>{
   const prism=fixture(['RwB','RSB']);
   assert.equal(prism.findMatchGroups(1).length,0);
   assert.equal(fixture(['RwR']).findMatchGroups().length,1);
+});
+
+const booms=game=>{
+  const heard=[];
+  game.playSound=type=>heard.push(type);
+  return ()=>heard.filter(type=>type==='bomb').length;
+};
+test('a new bomb that lands beside another one blows up in the same move',async()=>{
+  const game=fixture(['RBRK','.R..'],'..K'),count=booms(game);
+  await game.doSwap(1,1,0,1);
+  assert.equal(count(),1);
+  assert.ok(!game.board.flat().includes('K'));
+  assert.equal(game.movesLeft,2);
+});
+test('a new bomb with no bomb beside it stays',async()=>{
+  const game=fixture(['RBR.K','.R...'],'..K'),count=booms(game);
+  await game.doSwap(1,1,0,1);
+  assert.equal(count(),0);
+  assert.equal(game.board.flat().filter(gem=>gem==='K').length,2);
+});
+test('a chain of two clears keeps its speed to the end',async()=>{
+  const game=fixture(['RBR','.R.'],'GGG'),waits=[];
+  game.sleep=async ms=>{waits.push(Math.round(ms));};
+  await game.doSwap(1,1,0,1);
+  assert.deepEqual(waits.slice(1),[350,260,350,260]);
+});
+test('only the third clear and later ones are slower, bombs always a little',async()=>{
+  const game=fixture(['RBR','.R.'],'GGGBBBYYY'),waits=[];
+  game.sleep=async ms=>{waits.push(Math.round(ms));};
+  await game.doSwap(1,1,0,1);
+  assert.equal(game.waves.length,4);
+  // The swap, then a clear and a fall for every wave. The gems that make the third clear already fall slowly.
+  assert.deepEqual(waits.slice(1),[350,260,350,371,500,371,500,371]);
+  const bombs=fixture(['RBRK','.R..'],'..K'),fuse=[];
+  bombs.sleep=async ms=>{fuse.push(Math.round(ms));};
+  await bombs.doSwap(1,1,0,1);
+  assert.deepEqual(fuse.slice(3,5),[650,525]);
 });

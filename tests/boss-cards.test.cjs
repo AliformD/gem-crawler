@@ -8,7 +8,7 @@ const vm=require('node:vm');
 
 const FILES=['seed','daily','data','map','upgrades','state','cards','aim','earned-cards','boss-cards','matching','bag','worlds','worlds/world-1','worlds/world-2','worlds/world-3','worlds/world-4','worlds/world-5','worlds/world-6','worlds/world-7','worlds/world-8',
   'career','saves','rewards','run','enemies',
-  'board-generation','board-input','bombs','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
+  'board-generation','board-input','cascade-show','bombs','match-resolution','gem-effects','enemy-turn','board-powers','ui-helpers'];
 
 function game(raw=null){
   const noop=()=>{};

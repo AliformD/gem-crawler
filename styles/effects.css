@@ -96,6 +96,7 @@ html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed
   30%{transform:scale(1.25);filter:brightness(3) sepia(.6) saturate(3)}
   100%{transform:scale(.1) rotate(40deg);filter:brightness(1) sepia(1) saturate(4);opacity:0}
 }
+.board .gem.fuse-lit{outline:3px solid #ffb04a;outline-offset:-1px;border-radius:18%;z-index:4}
 .blast-beam,.blast-flash{position:absolute;z-index:6;pointer-events:none;mix-blend-mode:screen}
 .blast-beam.across{background:linear-gradient(#0000,#ff7a2c 22%,#fff3c4 50%,#ff7a2c 78%,#0000)}
 .blast-beam.down{background:linear-gradient(90deg,#0000,#ff7a2c 22%,#fff3c4 50%,#ff7a2c 78%,#0000)}

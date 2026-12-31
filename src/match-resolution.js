@@ -183,20 +183,23 @@ async function resolveMatches(groups, cascadeDepth=0){
 
 // Gravity, bombs, refill, then any cascade. Everything that empties tiles ends here.
 async function settleBoard(cascadeDepth){
+  fallen.clear();
   const movedByGravity=dropGems();
   checkEggsAtBottom(movedByGravity);
   if(transitioning)return;
   await detonateBombClusters(movedByGravity);
   if(transitioning)return;
-  setPace(isDeep(cascadeDepth)?CASCADE_PACE:1);
-  drawFall(fillBoard());await sleep(paced(FALL_TIME));
-
-  if(transitioning)return;
+  const spawned=fillBoard();
   // Every line clears, including one made only of new gems.
   const next=findMatchGroups();
+  // A chain that ends after two clears never slows down.
+  setPace(isDeep(cascadeDepth)&&next.length||cascadeDepth>SLOW_FROM?CASCADE_PACE:1);
+  drawFall(spawned);await sleep(paced(FALL_TIME));
+
+  if(transitioning)return;
   if(next.length){addLog('🌊 Cascade!','sys');await resolveMatches(next,cascadeDepth);}
   // A new bomb may have landed beside another one.
-  else if(bombPairs().length)await settleBoard(cascadeDepth+1);
+  else if(bombPairs().length)await settleBoard(cascadeDepth);
 }
 
 // ── White gem row sweep ─────────────────────────────

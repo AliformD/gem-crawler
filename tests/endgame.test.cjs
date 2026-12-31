@@ -44,7 +44,7 @@ async function swapIntoBombPair(hp) {
       ctx.movesLeft = 3;
     }
   });
-  for (const file of ['seed','matching', 'board-input', 'match-resolution', 'gem-effects', 'bombs']) {
+  for (const file of ['seed','cascade-show','matching', 'board-input', 'match-resolution', 'gem-effects', 'bombs']) {
     const source = fs.readFileSync(path.join(__dirname, '../src', file + '.js'), 'utf8');
     vm.runInContext(source, ctx);
   }

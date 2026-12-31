@@ -95,7 +95,7 @@ async function resolveBombs(initialPositions){
   count('bombs',visitedBombs.size);
   playSound('bomb');
   addLog(`💣 BOOM! ${blastCount} cells blasted!`,'shape');
-  if(calmScreen())floatTxt('BOOM!','#ff6600');
+  if(noShow())floatTxt('BOOM!','#ff6600');
   stonesBroken(stones);
   checkEnemyDead();
   await sleep(paced(BLAST_TIME+extra));
@@ -128,6 +128,7 @@ function bombPairs(){
 async function detonateBombClusters(moved=new Set()){
   const toTrigger=bombPairs();
   if(!toTrigger.length)return;
+  if(typeof watchForStuck==='function')watchForStuck();
   // First show where the bombs landed, then let them go off.
   const before=pace;
   setPace(BOMB_PACE);

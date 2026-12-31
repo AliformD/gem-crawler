@@ -14,10 +14,10 @@ async function wave(rows, relics=[], talents=[]){
     relics,transitioning:false,document:{getElementById:()=>({children:[]})},
     watchForStuck:noop,sleep:noop,setTimeout:noop,clearTimeout:noop,updateComboBadge:noop,
     showShape:noop,addLog:noop,count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,saveMeta:noop,updateShardUI:noop,updateUI:noop,
-    checkEggsAtBottom:noop,detonateBombClusters:noop,randGem:()=>'S',renderBoard:noop,
+    checkEggsAtBottom:noop,detonateBombClusters:noop,bombPairs:()=>[],randGem:()=>'S',renderBoard:noop,
     sounds:[],playSound:name=>ctx.sounds.push(name)
   });
-  for(const file of ['seed','matching','match-resolution','gem-effects']){
+  for(const file of ['seed','cascade-show','matching','match-resolution','gem-effects']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   }
   ctx.rolls=0;
@@ -70,7 +70,7 @@ test('Cascade only boosts qualifying attack groups',async()=>{
 
 test('Contagion converts only adjacent ordinary gems, preserving hazards',()=>{
   const ctx=vm.createContext({...require('./no-homes.cjs'),...require('./data-fixture.cjs'),board:[['B','K','P'],['S',null,'D'],['G','Y','R']],addLog(){}});
-  for(const file of ['seed','matching','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
+  for(const file of ['seed','cascade-show','matching','gem-effects'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),ctx);
   vm.runInContext('Math.random=()=>0;spreadContagion(1,1)',ctx);
   assert.deepEqual(ctx.board,[['B','K','P'],['S',null,'D'],['G','R','R']]);
 });
