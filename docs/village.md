@@ -13,6 +13,7 @@ One untrained worker is worth 6 gold for one step in the wilds (`WORK_GOLD`). `G
 `spotPay` turns that into the pay of a place:
 
 - Each friend makes everybody in the group bring 15% more. Two workers bring 2.3 times as much as one, three 3.9 times, four 5.8 times and five 8 times. The trip takes the same time.
+- Gold places (Trade Caravan, Sunken Wreck, Buried Hoard) pay half of that (`GOLD_PLACE_PAY`). Fights pay their gold in full, because they are risky.
 - Uncommon places pay 15% more, rare ones 45%, epic ones 90%. Places that ask for a skill pay 25% more.
 - Regions pay 1, 1.05, 1.1, 1.15 and 1.25 times. The goods a region is good for pay 25% more on top. The Homelands are the safest and best for food.
 - Two goods from one place are rare and take three workers: the Great Hunt and the rich version of a common place. A Bandit Camp, which is a fight, takes two.

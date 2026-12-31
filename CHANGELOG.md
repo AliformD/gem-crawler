@@ -2,6 +2,16 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2026.12.31] - 2026-12-31
+
+### Changed
+
+- Trade Caravans, Sunken Wrecks and Buried Hoards pay half as much gold.
+
+### Fixed
+
+- A place in the wilds now shows the right pay for one or two workers after three have been picked.
+
 ## [2026.12.30] - 2026-12-30
 
 ### Added

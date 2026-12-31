@@ -653,7 +653,7 @@ function spotPay(type,{region=REGIONS[0],rich=false}={}){
   let color;   // all gems of one place have the same color
   const gem=(kind,size)=>kind==='gems'?{color:color??=pickOne(Object.keys(CAMP_COLORS)),...(size?{size}:{})}:{};
   return [...goods.map(([kind,share])=>{
-    const amount=wage*share/GOOD_WORTH[kind]*(region.best.includes(kind)?BEST_PAY:1);
+    const amount=wage*share/GOOD_WORTH[kind]*(region.best.includes(kind)?BEST_PAY:1)*(kind==='gold'&&!job.tier?GOLD_PLACE_PAY:1);
     return {kind,amount:Math.max(1,Math.round(amount*(.88+Math.random()*.24))),...gem(kind)};
   }),...(job.pay||[]).map(([kind,low,high,chance,size])=>({kind,amount:between(low,high),...(chance?{chance}:{}),...gem(kind,size)}))];
 }

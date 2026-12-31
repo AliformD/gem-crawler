@@ -76,6 +76,7 @@ const SHIFT=3;                   // keepers eat, and learn a little, once in thi
 const RARITY_NAMES=['Common','Uncommon','Rare','Epic'];
 const RARITY_PAY=[1,1.15,1.45,1.9];
 const NEEDS_PAY=1.25;            // for places that turn away workers without the skill
+const GOLD_PLACE_PAY=.5;        // gold buys anything at the market, so places that hand it out pay less
 const TEAM_PAY=.15;              // each worker brings this much more for every friend
 const JOB_TYPES={
   forest:{name:'Old Forest',land:'forest',skill:'wood',rows:3,energy:1,risk:.03,seats:2,weight:16,goods:{wood:1}},

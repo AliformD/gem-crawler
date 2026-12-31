@@ -63,7 +63,7 @@ function skillFacts(rules){
 function teamHtml(post,rules){
   const crew=post.crew.map(workerById),helpers=handsFor(post),rows=[];
   for(let size=Math.max(rules.need,1);size<=rules.seats;size++){
-    const team=[...crew,...helpers].slice(0,Math.max(size,crew.length));
+    const team=[...crew,...helpers].slice(0,size);
     while(team.length<size)team.push({skills:{},level:1});
     const {gains,rows:steps}=postPlan(post,team);
     rows.push(`<tr class="${size===crew.length?'now':''}"><th>${art('worker')} ${size}</th><td>${gains.map(gain=>rewardChip(gain)).join(' ')}</td><td>${art('time')} ${daysText(steps)}</td></tr>`);
