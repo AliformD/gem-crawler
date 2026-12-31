@@ -67,6 +67,7 @@ with sync_playwright() as pw:
 
     # The first player starts normally and reads the code in the pause menu.
     one = open_game(browser, errors)
+    one.evaluate("showTitlePage('heroes')")
     one.locator('.cc[data-c=R]').click()
     if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         one.locator('#hero-play').click()
@@ -82,6 +83,7 @@ with sync_playwright() as pw:
 
     # The second player types it, in small letters.
     two = open_game(browser, errors, 390, 844, 1, True)
+    two.evaluate("showTitlePage('play')")
     two.get_by_role('button', name='Run code').click()
     expect(two.locator('#code-play')).to_be_disabled()
     for wrong, reason in [('hello', 'not right'), ('T1-7KQ3XC', 'needs the Templar'), ('W2-7KQ3XC', 'Beat World 1')]:
@@ -108,6 +110,7 @@ with sync_playwright() as pw:
     one.locator('#continue-run').click()
     assert fight(one, 9) == first, 'the fight starts over the same after a reload'
     one.evaluate('leaveRun()')
+    one.evaluate("showTitlePage('heroes')")
     one.locator('.cc[data-c=R]').click()
     if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         one.locator('#hero-play').click()
@@ -119,6 +122,7 @@ with sync_playwright() as pw:
     # The daily run asks before it ends the saved run, and works for a locked hero.
     for page in (one, two):
         page.evaluate("leaveRun();dailyPlan=(plan=>()=>plan)(dailyPlan('2026-12-29'))")
+        page.evaluate("showTitlePage('play')")
         page.get_by_role('button', name='Daily run').click()
         fits(page, '#daily-menu')
     shot(one, 'daily')
@@ -140,6 +144,7 @@ with sync_playwright() as pw:
         fits(page, '#overlay')
     shot(two, 'daily-end-phone')
     two.locator('#ov-btn').click()
+    two.evaluate("showTitlePage('play')")
     two.get_by_role('button', name='Daily run').click()
     expect(two.locator('#daily-body')).to_contain_text('Best today')
     assert not errors, errors

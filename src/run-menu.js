@@ -69,7 +69,7 @@ function checkRunCode(text){
   const run=readRunCode(text);
   if(!run)return {text:'This code is not right yet. It looks like W1-7KQ3XC.'};
   const name=CLASSES[run.hero].name;
-  if(!isHeroUnlocked(run.hero))return {text:`This run needs the ${name}. ${HERO_UNLOCKS[run.hero]} to unlock this hero.`};
+  if(!isHeroUnlocked(run.hero))return {text:`This run needs the ${name}. ${heroHint(run.hero)}${profile.unlocked.length>1?' to unlock it':''}.`};
   if(run.world>newestWorld(loadMeta(run.hero)))return {text:`This run is in World ${run.world}. Beat World ${run.world-1} with the ${name} first.`};
   return {text:`${name} · World ${run.world}, ${WORLDS[run.world].name} · ${payText(nextPay(run.hero,run.world,run.seed))}`,ready:run};
 }

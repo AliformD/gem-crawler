@@ -85,13 +85,16 @@ def check(browser, width, height, shots):
     assert page.evaluate("padOn&&document.querySelector('#screen-title.active')!==null")
     expect(page.locator('#pad-guide')).to_be_visible()
     settle()
+    page.evaluate("showTitlePage('heroes')")
+    settle()
     for card in ['R', 'G', 'P', 'Y', 'W', 'B']:
         go_to(f'.cc[data-c={card}]')
+    page.evaluate("showTitlePage('start')")
     go_to('#open-saves')
     shot('title')
 
     # Settings: sliders, lists and switches.
-    go_to('[onclick="openGameMenu()"]')
+    go_to('nav[data-page=start] [onclick="openGameMenu()"]')
     press('a')
     settle()
     assert here('#resume')
@@ -163,6 +166,8 @@ def check(browser, width, height, shots):
     settle()
 
     # Start a run and walk to the first fight.
+    page.evaluate("showTitlePage('heroes')")
+    settle()
     go_to('.cc[data-c=R]')
     press('a')
     settle()
@@ -351,6 +356,8 @@ def check(browser, width, height, shots):
     press('a')
     settle()
     assert here('#screen-title *')
+    page.evaluate("showTitlePage('heroes')")
+    settle()
     go_to('.cc[data-c=G]')
     press('a')
     settle()

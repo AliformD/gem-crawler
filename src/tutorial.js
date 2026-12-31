@@ -68,7 +68,7 @@ async function startTutorial(first=0){
     }
     keepLesson(chapter.id);
   }
-  leaveTutorial();
+  leaveTutorial(true);
 }
 // A finished chapter is written to the player's own save right away.
 function keepLesson(id){
@@ -80,7 +80,7 @@ function keepLesson(id){
   inTutorial=true;
   profile=practice;
 }
-function leaveTutorial(){
+function leaveTutorial(finished=false){
   const {kept,box}=tutorial;
   for(const [type,guard] of TUTORIAL_GUARDS)removeEventListener(type,guard,true);
   for(const step of [...pendingSteps])cancelStep(step);
@@ -101,10 +101,10 @@ function leaveTutorial(){
   menuElement('overlay').style.display='none';
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');
   hideTip();
-  returnToTitle();
+  returnToTitle(finished?'heroes':'play');
   syncDialogs();
   scrollTo(0,0);
-  menuElement('open-tutorial').focus({preventScroll:true});
+  if(!finished)menuElement('open-tutorial').focus({preventScroll:true});
 }
 async function askToLeave(){
   if(menuElement('ask-menu').open||!await ask('Quit the tutorial?','Quit')||!tutorial)return;

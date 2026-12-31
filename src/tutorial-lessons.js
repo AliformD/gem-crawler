@@ -158,7 +158,7 @@ const LESSONS=[
       {say:'Spend what your workers bring to build more. Buildings give you new workers, new cards and help for your heroes.',show:'#camp-board'},
       {say:'Go back to the map.',press:'#camp-close'},
       {say:'There are <b>6 heroes</b>, and each one plays in its own way. You start with the Warlord and unlock the others as you play.',show:'.class-grid',before:lessonTitle},
-      {say:'Spend shards on <b>Upgrades</b>. They make a hero stronger in every run.',show:'button[onclick="showMetaScreen()"]'},
+      {say:'Spend shards on <b>Upgrades</b>. They make a hero stronger in every run.',show:'#hero-upgrades'},
       {say:'You are ready. Pick the Warlord to start your first run. Good luck!',button:'Done'}
     ]}
 ];
@@ -167,4 +167,5 @@ function lessonTitle(){
   profile.run=null;
   updateClassCards();
   titleScreen.classList.add('active');
+  showTitlePage('heroes');
 }

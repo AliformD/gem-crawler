@@ -85,7 +85,7 @@ function firstTarget(layer,targets){
     const same=targets.filter(element=>padName(element)===padSpot.name);
     return nearest(same.length?same:targets,padSpot);
   }
-  const wanted={'screen-map':'.map-node.open','screen-title':'#continue-run,.cc','camp-menu':'#camp-spots button','overlay':'.reward-card:enabled,.skill-card'}[layer.id];
+  const wanted={'screen-map':'.map-node.open','screen-title':'#continue-run,#open-play,#new-run,.cc','camp-menu':'#camp-spots button','overlay':'.reward-card:enabled,.skill-card'}[layer.id];
   return targets.find(element=>wanted&&element.matches(wanted))||targets[0];
 }
 // Puts the highlight back whenever the page lost it.
@@ -192,6 +192,7 @@ function backAction(layer=padLayer()){
     // The same event Escape sends. Some dialogs handle it themselves.
     if(layer.dispatchEvent(new Event('cancel',{cancelable:true})))layer.close();
   };
+  if(layer===titleScreen)return canTitleBack()?titleBack:null;
   if(layer.id==='meta-overlay')return ()=>{layer.style.display='none';};
   if(layer.id==='overlay')return ['deck','world','pack'].includes(overlayMode)?()=>menuElement('ov-btn').click():null;
   if(!fightLayer(layer))return null;
@@ -340,7 +341,7 @@ function padFrame(time){
   if(!padOn)return;
   let layer=padLayer();
   if(!layer)return;
-  const screen=layer.id+layer.className+(layer.id==='overlay'?overlayMode:'');
+  const screen=layer.id+layer.className+(layer.id==='overlay'?overlayMode:'')+(layer===titleScreen?layer.dataset.page:'');
   if(screen!==padScreen){
     // Someone still pressing A at the end of a fight must not take a reward.
     padScreen=screen;

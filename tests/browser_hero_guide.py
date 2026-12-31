@@ -11,6 +11,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1366, "height": 768})
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(URL)
+    page.evaluate("profile.unlocked=heroKeys;preferences.heroDetails=true;savePreferences();updateClassCards();showTitlePage('heroes')")
     for hero in HEROES:
         page.locator(f'.cc[onclick*="{hero}"]').hover(force=True)
         side = page.locator("#hero-side")
@@ -26,6 +27,7 @@ with sync_playwright() as p:
     phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     phone.on("pageerror", lambda error: errors.append(str(error)))
     phone.goto(URL)
+    phone.evaluate("showTitlePage('heroes')")
     assert not phone.locator("#hero-side").is_visible()
     # A locked hero can be read, but not played.
     phone.locator('.cc[onclick*="templar"]').tap(force=True)

@@ -11,6 +11,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - You own four simple cards from the start: Fireball, Mend, Iron Wall and Focus. Upgrades to them last.
 - Beating the bosses of World 1 and World 2 gives each hero its third and fourth own card.
 - The packing screen shows how big your deck is and how many cards are missing.
+- The game now opens on a simple title screen with Play, your save, Career and Settings.
+- Play leads to a menu with a new run, the tutorial, the daily run, your village, upgrades and run codes.
+- New players are asked if they want the tutorial, and can skip it.
 
 ### Changed
 
@@ -25,6 +28,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Twin Daggers, Avalanche, Fester, Powder Rain, Golden Scales and other cards do something new.
 - The tutorial explains the new starting deck.
 - Trade Caravans, Sunken Wrecks and Buried Hoards pay half as much gold.
+- Heroes have a screen of their own with a short description. One button shows all cards and powers.
+- Locked heroes are only a dark shape, so what they can do stays a surprise.
+- Beating the World 1 boss now unlocks the Arcanist. Reaching it is no longer enough.
+- Beating 3 strong enemies in World 2 now unlocks the Templar. Heroes you already have stay yours.
+- The Card Binder moved into the settings of the title screen.
 
 ### Fixed
 

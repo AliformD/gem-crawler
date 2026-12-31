@@ -4,6 +4,7 @@ from playwright.sync_api import sync_playwright
 
 
 def enter_fight(page):
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc').first.click()
     if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         page.locator('#hero-play').click()

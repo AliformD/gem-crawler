@@ -31,6 +31,7 @@ const HERO_GUIDE={
     tips:'Match blue whenever you can. Play Smite right after a blue match to hurt the enemy and heal yourself. Play Devote while your mana is nearly full, and use Radiance before a boss hits hard.'}
 };
 const heroKeys=Object.keys(CLASSES);
+let heroDetails=false;   // cards, powers and numbers too. Kept with the settings
 const guideColors={R:'Red',G:'Green',P:'Purple',Y:'Yellow',W:'Wild',B:'Blue'};
 
 // Only looks. loadMeta() would write a new hero into the save.
@@ -48,7 +49,7 @@ function heroNumbers(key){
     +`<li class="guide-gem"><span class="gem" data-t="${color}">${GEM_ICONS[color]}</span><span>Best gem</span><b>${guideColors[color]}</b></li>`;
 }
 
-function guideSkills(key){
+function guideSkills(key,more){
   const row=(face,name,note,text)=>`<li><span class="kit-tile" aria-hidden="true">${face}</span><div><strong>${name}</strong>${note?`<em>${note}</em>`:''}<p>${text}</p></div></li>`;
   const guide=HERO_GUIDE[key],start=BP_DATA[CLASSES[key].startPower],later=BP_DATA[HERO_GEMS[key].power];
   const cards=Object.values(CARDS).filter(card=>card.hero===key).map(({id})=>{
@@ -56,8 +57,8 @@ function guideSkills(key){
     return row(itemArt(CARDS[id]),CARDS[id].name,isHeroCardOpen(id,heroSaved(key))?`${basePrice(card)} mana`:`🔒 Beat World ${CARDS[id].opens}`,plainly(()=>cardWords(card)));
   });
   const group=(kind,title,rows)=>`<section class="guide-${kind}"><h3>${title}</h3><ul class="guide-skills">${rows.join('')}</ul></section>`;
-  return group('passive','Passive ability',[row(painted(guide.habitArt),guide.habit,'',guide.does())])
-    +group('cards','Cards',cards)
+  const passive=group('passive','Passive ability',[row(painted(guide.habitArt),guide.habit,'',guide.does())]);
+  return !more?passive:passive+group('cards','Cards',cards)
     +group('powers','Board powers',[row(itemArt(start),start.name,'',`${start.desc}.`),
       row(itemArt(later),later.name,`From level ${POWER_LEVEL}`,`${later.desc}.`)]);
 }
@@ -65,15 +66,31 @@ function guideSkills(key){
 const basePrice=({id,rank})=>[CARDS[id].cost].flat()[rank-1]??CARDS[id].cost;
 
 function heroGuideHtml(key){
-  const {name}=CLASSES[key],{motto,story,tips}=HERO_GUIDE[key],open=isHeroUnlocked(key),{bestWorld,shards}=heroSaved(key);
+  const {name}=CLASSES[key],{motto,story,tips}=HERO_GUIDE[key],{bestWorld,shards}=heroSaved(key);
+  // What a locked hero can do stays a surprise.
+  if(!isHeroUnlocked(key))return `<div class="guide-who guide-locked">
+      <div class="guide-face" data-cave="${key}">${art(key)}</div>
+      <h2>${name}</h2><p class="guide-save">🔒 ${heroHint(key)}</p></div>`;
+  const more=heroDetails;
   return `<div class="guide-who">
       <div class="guide-face" data-cave="${key}">${art(key)}</div>
       <h2>${name}</h2><p class="guide-motto">${motto}</p>
-      <p class="guide-save">${open?`💎 ${shards}${bestWorld?` · World ${bestWorld} cleared`:''}`:`🔒 ${HERO_UNLOCKS[key]}`}</p>
-      <ul class="guide-stats">${heroNumbers(key)}</ul>
+      <p class="guide-save">💎 ${shards}${bestWorld?` · World ${bestWorld} cleared`:''}</p>
+      ${more?`<ul class="guide-stats">${heroNumbers(key)}</ul>`:''}
     </div>
     <div class="guide-words"><p>${story}</p><h3>How to play</h3><p>${tips}</p></div>
-    <div class="guide-kit">${guideSkills(key)}</div>`;
+    <div class="guide-kit">${guideSkills(key,more)}
+      <button type="button" class="guide-more" onclick="toggleHeroDetails(this,'${key}')">${more?'Show less':'Show cards and powers'}</button></div>`;
+}
+
+// New players see the short version. The choice is kept with the settings.
+function toggleHeroDetails(button,key){
+  const beside=button.closest('#hero-side');
+  preferences.heroDetails=!heroDetails;
+  savePreferences();
+  if(beside)showBeside(key);
+  else showHero(key);
+  document.querySelector(`${beside?'#hero-side':'#hero-page'} .guide-more`).focus();
 }
 
 // ── BESIDE THE HEROES ────────────────────────────────
@@ -85,6 +102,7 @@ function showBeside(key){
   guideHero=key;
   panel.dataset.c=CLASSES[key].color;
   panel.innerHTML=heroGuideHtml(key);
+  panel.classList.toggle('short',!heroDetails);
   for(const card of document.querySelectorAll('.cc'))card.classList.toggle('chosen',card.dataset.c===CLASSES[key].color);
 }
 
