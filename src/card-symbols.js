@@ -59,7 +59,7 @@ const SYMBOL_RULES=[
   [`The enemy takes ${N}% more damage`,'+$1% {damage}'],
   [`next ${N} attacks`,'next $1 {foe}'],
   // Changing gems
-  [`[Tt]urn (up to )?${N} (?:random )?stones? into ${COLOR} gems?`,(_,upTo,count,color)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}`],
+  [`[Tt]urn (up to )?${N} (?:random )?stones? into (?:a )?${COLOR} gems?`,(_,upTo,count,color)=>`${upTo||''}${count}{S} {to} {${GEM_WORDS[color]}}`],
   [`([Tt]urn|Convert) (up to )?${N} (?:random )?(?:gems?|of them) (?:into )?${COLOR}(?: gems?)?`,(_,verb,upTo,count,color)=>`${upTo||''}${count}{any} {to} {${GEM_WORDS[color.toLowerCase()]}}`],
   [`Next turn: ${N}`,'Next: $1'],
   [`Stones change first`,'{S} first'],

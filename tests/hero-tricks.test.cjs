@@ -59,9 +59,17 @@ test('Shield Bash hits with the shield, 4 times as much when it is full, and all
   assert.deepEqual([await hit(1,0),await hit(2,0),await hit(3,0),await hit(4,0)],[50,80,140,230]);
   assert.deepEqual([await hit(1,4),await hit(4,4)],[110,506]);
   assert.deepEqual([await hit(1,0,119),await hit(1,0,120),await hit(1,5,120)],[139,500,1250]);
-  assert.equal(await hit(1,0,170),550);   // shield over the maximum counts once
-  assert.ok(await hit(4,26.5,511)<29921*.3);   // Raise Shield and all: no one-hit boss in World 4
-  assert.equal(run('pShield'),511);
+  assert.equal(await hit(1,0,170),700);   // what Raise Shield adds over the maximum counts 4 times too
+  assert.equal(run('pShield'),170);
+});
+
+test('Shield Bash never takes more than 33% of the full health of an enemy, and the card shows it',async()=>{
+  const run=game('sentinel');
+  run("enemy.hp=enemy.maxHp=600;pShield=120;player.mp=30;combo=5;lasting.marked={value:50};hand=[newCard('shield_bash')]");
+  assert.match(run('cardText(hand[0])'),/^Deal 198 damage/);
+  assert.match(run("cardText(newCard('shield_bash'))"),/^Deal 1250 damage/);   // not in the hand: no enemy to limit it
+  await run('playCard(hand[0])');
+  assert.equal(run('enemy.hp'),402);
 });
 
 test('every hero card gets better with every rank, and says so',()=>{
