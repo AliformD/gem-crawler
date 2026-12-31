@@ -9,14 +9,14 @@ function game(raw=null){
   const context=vm.createContext({...require('./no-homes.cjs'),
     localStorage:{getItem:()=>raw,setItem:(key,value)=>{raw=value}},
     document:{getElementById:()=>({style:{}})},
-    addLog:noop,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
+    addLog:noop,cardOpenedBy:()=>null,rollLoot:()=>({}),count:noop,best:noop,countHeal:noop,countDamage:noop,startAction:noop,newColorDraw:noop,startCareerTurn:noop,countGold:noop,bankRun:noop,checkAchievements:noop,runAchievements:[],runStats:{},lastGold:0,number:String,logLines:[],art:()=>'',itemArt:()=>'',kitTile:()=>'',floatTxt:noop,renderHand:noop,saveRun:noop,announceHero:noop,openScreen:noop,buildBPList:noop,
     updateUI:noop,playSound:noop,stuckTimer:null,clearTimeout:noop,setTimeout:fn=>fn()
   });
   const run=code=>vm.runInContext(code,context);
   for(const name of ['seed','daily','data','upgrades','state','progression','rewards']){
     run(fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8'));
   }
-  run(`player={level:1,xp:103,xpNext:20,maxHp:100,hp:100,maxMp:10,gold:0};
+  run(`classKey='warlord';classData=CLASSES.warlord;player={level:1,xp:103,xpNext:20,maxHp:100,hp:100,maxMp:10,gold:0};
        showRewardScreen=()=>overlayMode='reward';showNextSkillTier=()=>{};var showMapScreen=()=>{};`);
   return {run,stored:()=>raw};
 }

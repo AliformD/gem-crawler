@@ -88,7 +88,8 @@
 .binder-note li{counter-increment:step;display:flex;align-items:center;gap:12px}
 .binder-note li::before{content:counter(step);flex:none;width:30px;height:30px;border-radius:50%;font:700 1rem/30px Georgia,serif;text-align:center;color:#fff3d0;background:#8a4b28;box-shadow:0 0 0 2px #d9a441}
 .binder-note li.done{color:#5a6b3a}.binder-note li.done::before{content:'✓';background:#3f7a31}
-#binder-pages:has(.binder-note)>.binder-page{filter:brightness(.62)}
+#binder-pages:has(.binder-note)>.binder-page:last-of-type{filter:brightness(.62)}
+@media(min-width:821px){.binder-note{left:51%}}
 .binder-foot{display:flex;align-items:center;justify-content:center;gap:18px;min-height:52px;font:700 1rem Georgia,serif;color:#ffe9c4;text-shadow:0 1px 3px #000}
 /* Buttons of old brass. */
 #binder-menu :is(.binder-head button,.binder-foot button,.look-actions button,.look-back,.binder-note button){

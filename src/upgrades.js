@@ -8,10 +8,11 @@
 //   face         its painted icon, when that is not its id
 //   total        what this many levels give together
 // The effects are the functions below. They are called from the fight code.
+const ATTUNED=6;               // maximum mana that comes with every level of Attunement
 const SHARED_UPGRADES=[
   {id:'atk',face:'strength',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,grow:22.5,total:n=>`+${n} damage`},
   {id:'xp',face:'learning',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,grow:15,total:n=>`+${n} XP`},
-  {id:'mana',face:'mana_well',art:'mana',icon:'💧',name:'Attunement',desc:'+1 mana per blue gem',cost:35,grow:17.5,total:n=>`+${n} mana`},
+  {id:'mana',face:'mana_well',art:'mana',icon:'💧',name:'Attunement',desc:`+1 mana per blue gem, +${ATTUNED} maximum mana`,cost:35,grow:17.5,total:n=>`+${n} mana, +${n*ATTUNED} maximum`},
   {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,grow:15,total:n=>`+${n} gold`}
 ];
 const UNIQUE_PRICE={cost:120,grow:120};
@@ -72,6 +73,7 @@ const perk=id=>perks[id]||0;
 const cardPower=()=>1+perk('spellpower')*CARD_POWER;
 const upgradeHealth=levels=>Object.values(levels).reduce((sum,level)=>sum+level,0)*TOUGHER_BODY+(levels.vitality||0)*VITALITY;
 const startHealth=(hero,levels)=>CLASSES[hero].hp+upgradeHealth(levels);
+const mostMana=(hero,levels)=>CLASSES[hero].mp+(levels.mana||0)*ATTUNED;
 const mostShield=(hero,levels)=>CLASSES[hero].shield+(levels.fortitude||0)*FORT_MAX+(levels.gilded||0)*GILDED_MAX;
 const startShieldLimit=hero=>mostShield(hero,perks);
 

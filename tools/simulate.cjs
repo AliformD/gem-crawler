@@ -6,6 +6,7 @@
 //   "tricks":true lets the bot use Recolor, Inject and Extended Swap, and value each hero's own color. Older tables in docs/simulation.md did not.
 //   "audit":true adds where damage, health and shield came from in every fight.
 //   "ranks":3 starts the hero's own four cards at that rank. "byCard":true splits the audit by card.
+//   "starters":2 gives the four simple cards that rank.
 //   "heroInk":true spends Arcane Ink on the hero's own cards first.
 //   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
@@ -81,6 +82,7 @@ async function play(seed, cls, o) {
   if (o.earned) profile.career = { stats: {}, done: allAchievements().map((item) => item.id) };
   const hero = loadMeta(cls);
   Object.assign(hero.upg, o.upg || {});
+  if (o.starters) for (const id of STARTERS) madeCards().cards[id] = o.starters;
   if (o.ranks) hero.ranks = Object.fromEntries(Object.keys(CARDS).filter((id) => CARDS[id].hero === cls).map((id) => [id, o.ranks]));
   if (o.home) {
     camp().built['home_' + cls] = o.home;
@@ -413,6 +415,14 @@ async function play(seed, cls, o) {
       const [r, c] = colored.sort((x, y) => w(baseGem(y[2])) - w(baseGem(x[2])))[0];
       return { r, c };
     }
+    if (card.id === 'pocket_star') {
+      const [r, c] = colored.sort((x, y) => sameColor(y[0], y[1]).length - sameColor(x[0], x[1]).length)[0];
+      return { r, c, choice: 0 };
+    }
+    if (['thunder_step', 'grave_lantern', 'dragon_breath', 'gem_cutter', 'twin_stars'].includes(card.id)) {
+      const [r, c] = pickOne(colored.filter(([y, x]) => y > 0 && y < ROWS - 1 && x > 0 && x < COLS - 1));
+      return { r, c, choice: CARDS[card.id].aim.choices?.[0]?.[2] ?? 0 };
+    }
     let top = -1, best;
     if (card.id === 'magnet_pull')
       for (const [r, c, g] of colored)
@@ -437,107 +447,116 @@ async function play(seed, cls, o) {
         }
     return best;
   }
+  // What a card is worth right now, counted in mana. 1 mana buys about 8 printed damage or 3 health,
+  // which is 11.6 damage or 4.35 health at a combo of 3. Then it is divided by what the card costs.
+  const DAMAGE = 11.6,
+    HEALTH = 4.35;
+  const GEM_MANA = { R: 1.5, G: 1.25, B: 2, P: 1.5, Y: 1.2, N: 2, W: 5.8, K: 3.4 };
   function cardScore(card) {
     const i = CARDS[card.id],
       v = cardValue(card),
-      cost = cardCost(card),
       miss = player.maxHp - player.hp,
       low = player.hp < player.maxHp * 0.55;
     const closed = enemy.mageShield && !enemy.mageShieldOpen,
       due = turnsToAttack() <= 1;
+    // Gems hit harder with Strength, so cards for the board are worth more too.
+    const strong = (6 + metaAtk) / 6,
+      gems = (color, count) => count * GEM_MANA[color] * (0.5 + strong / 2) * (color === classData.color ? 1.3 : 1);
+    const health = (amount) => (Math.min(miss, amount) / HEALTH) * (low ? 1.5 : 0.7);
+    const shield = (amount) => (due ? Math.min(maxShield - pShield, amount) / HEALTH : 0);
+    const weaker = (turns) => ((attackPart(enemy.atk) * 0.4 * turns) / HEALTH) * 0.6,
+      wait = (turns) => (due ? (attackPart(enemy.atk) * turns) / HEALTH / 1.5 : 0);
+    const hits = (damage) => (closed ? 0 : damage / DAMAGE);
+    // What a card does besides its damage.
+    const more = {
+      daggers: 3, smite: health(boosted(v / 2, card)), arcane_bolt: 4, small_bomb: 8, wolf_pack: 3, avalanche: 8, forge_hammer: 6, mammoth_stomp: 6,
+      bull_rush: weaker(2), petrify: wait(1), violet_flame: justCleared('P') ? weaker(2) : 0, snap_freeze: justCleared('N') ? wait(1) : 0,
+      crimson_feast: health(cardDamage(v) / 2), wyrm_fang: justCleared('G') ? 6 : 0,
+    }[card.id] || 0;
     let x = 0;
     if (i.kind === 'attack') {
-      if (closed) return 0;
-      const d =
-        {
-          daggers: 2 * v,
-          lucky_shot: (v + luckyLow(v)) / 2,
-          smite: v + Math.min(miss, v) * 0.7,
-        }[card.id] ?? v;
-      if (CARDS[card.id].earn || CARDS[card.id].craft || CARDS[card.id].only) {
+      let damage;
+      if (card.id === 'finisher') damage = finisherDamage(v);
+      else if (card.id === 'shield_bash') damage = Math.min(bashDamage(v, card), bashLimit());
+      else if (card.id === 'buyout') damage = cardDamage(v * buyoutPoints(card), card);
+      else if (card.id === 'lucky_shot') damage = cardDamage((v + luckyLow(v)) / 2, card);
+      else if (card.id === 'daggers') damage = 2 * cardDamage(v);
+      else if (i.hero) damage = cardDamage(v, card);
+      else {
         // The text always shows what an attack would deal right now.
-        const all = [...cardText(card).matchAll(/Now: (\d+)|(\d+) damage/g)].map((m) => +(m[1] || m[2]));
-        x = card.id === 'follow_up' && justCleared('R') ? cardDamage(2 * v) : (cardText(card).match(/Now: (\d+)/) ? +cardText(card).match(/Now: (\d+)/)[1] : all[0]);
-      } else x =
-        card.id === 'finisher'
-          ? finisherDamage(v)
-          : card.id === 'shield_bash' ? Math.min(bashDamage(v, card), bashLimit()) : cardDamage(d, card);
-      if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
-      if (x >= enemy.hp + enemy.eShield) return 99;
+        const text = cardText(card),
+          now = text.match(/Now: (\d+)/);
+        damage = now ? +now[1] : +(text.match(/(\d+) damage/) || [0, cardDamage(v)])[1];
+        if (i.after && justCleared(i.after) && /ouble| 2x|or \d+|: \d+/.test(text)) damage = Math.max(damage, cardDamage(v * 2));
+      }
+      if (!closed && damage >= enemy.hp + enemy.eShield) return 99;
       // Spending the combo costs the bonus of every later gem, so it has to be a real hit.
-      if (card.id === 'buyout' && combo < 5 && x < enemy.hp) return 0;
-      if (card.id === 'buyout' && x < Math.max(30, enemy.hp * 0.2) && !due) return 0;
-      if (card.id === 'finisher' && x < 40) return 0;
+      if (card.id === 'buyout' && (combo < 3 || (damage < enemy.hp * 0.2 && !due))) return 0;
+      if (card.id === 'finisher' && combo < 3) return 0;
       // Wait for a full shield and a combo, unless the hit is big anyway or mana goes to waste.
-      if (planner && card.id === 'shield_bash' && !(shieldFull() && combo >= 2) && x < enemy.hp * 0.25 && player.mp < player.maxMp * 0.95) return 0;
-    } else if (i.kind === 'heal')
-      x = card.id === 'purify' ? 5 : card.id === 'great_heart' ? Math.min(miss, boosted(maxHealthPart(v))) * (low ? 1.5 : 0.7) : card.id === 'soul_bread' ? (low ? Math.min(miss, player.mp * v) : 0) : card.id === 'deep_breath' ? Math.min(miss, boosted(heldPower(v, card))) * (low ? 1.5 : 0.7) : card.id === 'young_oak' ? Math.min(miss, boosted(grownPower(card.id, v))) * (low ? 1.5 : 0.7) : Math.min(miss, boosted(v, card)) * (low ? 1.5 : 0.7);
-    else if (planner && card.id === 'raise_shield' && combo >= 2 && pShield < maxShield && hand.some((c) => c.id === 'shield_bash')) x = boosted(v, card) * 2;
-    else if (i.kind === 'guard') x = due && pShield < enemy.atk * 0.75 ? Math.min(maxShield - pShield, boosted(v, card)) * 1.15 : 0;
-    else if (i.kind === 'lasting')
+      if (planner && card.id === 'shield_bash' && !(shieldFull() && combo >= 2) && damage < enemy.hp * 0.25 && player.mp < player.maxMp * 0.95) return 0;
+      x = hits(damage) + more;
+    } else if (i.kind === 'heal') {
+      const text = cardText(card),
+        now = text.match(/Now: (\d+)/) || text.match(/Heal (\d+) health/);
+      x = card.id === 'purify' ? 4 * v : now ? health(+now[1]) : health(boosted(v, card));
+      if (card.id === 'soul_bread' && !low) x = 0;
+      // Held, it pays every turn. So it is only played to stay alive.
+      if (card.id === 'greedy_business' && !low) x = 0;
+    } else if (i.kind === 'guard') {
+      const over = card.id === 'raise_shield' && combo >= 2 && hand.some((c) => c.id === 'shield_bash');
+      x = planner && over ? boosted(v, card) / HEALTH : shield(boosted(v, card));
+      if (card.id === 'ink_cloud' || card.id === 'yeti_roar') x += weaker(2);
+      if (card.id === 'heart_of_oak' || card.id === 'blubber') x += health(boosted(v));
+      if (card.id === 'magma_plate') x += hits(cardDamage(v));
+    } else {
+      // Lasting damage pays off only while the enemy lives long enough.
+      const long = enemy.hp > enemy.maxHp * 0.3 ? 1 : 0.3;
       x =
         {
-          regrowth: Math.min(miss, v * 4),
-          heavy_strike: closed ? 0 : cardDamage(byRank(card, STRIKE_HIT), card) + v * comboBonus() * 2,
-          devote: closed ? 0 : devoted(v) * 130 * (combo >= 2 ? 1.5 : 1),
-          battle_trance: v * 0.8,
-          blood_feast: Math.min(miss, v * 10) * 0.7,
-          // Worth most right before a big red match.
-          savage_swing: closed || player.hp < 40 ? 0 : (cardDamage(v, card) + Math.min(miss, 40) * 0.7) * (frenzyCount % 4 === 3 || frenzyReady || combo >= 2 ? 1 : 0.5) - CARDS.savage_swing.hp,
-          mana_spring: v * 3, gem_heart: v * 6, warm_hearth: 9 * v, hide_drum: v * 3,
-          stone_skin: v,
-          hex: attackPart(enemy.atk) * 0.4 * v,
-          radiance: attackPart(enemy.atk) * 0.4 * v,
-          thorn_coat: v * 2,
-          anchor: combo >= 2 ? 15 : 0,
-          domino: 25,
-          last_stand: player.hp < enemy.atk * 0.8 ? 90 : 0,
-          golden_hour: 10,
-          candle: 10,
-          encore: 15, puppet_strings: due ? enemy.atk * v / 60 : 0, marked: v, brittle: v * 3,
-          red_moon: v * 1.5, green_season: v * 0.7, high_tide: v * 0.7, gold_rush: v * 0.6, violet_dusk: v * 0.6, wild_wind: v * 3, powder_rain: 8,
-        }[card.id] ??
-        (enemy.hp > enemy.maxHp * 0.3
-          ? { venom: v * 12, ember_aura: v * 5, rain_dance: v * 4, war_banner: v * 15 }[card.id] || 0
-          : 0);
-    else if (i.kind === 'board')
-      x = CARDS[card.id].aim
-        ? { lodestone: 9 * (v + 1), magnet_pull: 18, turntable: 24, stir: 12, dust_devil: 12, light_fuse: 12 + v, shuffle_up: 16 + 5 * v }[card.id]
-        : /shuffle/.test(card.id)
-        ? 7 * v
-        : /pickaxe|living_stone/.test(card.id)
-          ? 8
-          : v * (/^wild/.test(card.id) ? 7 : 4);
-    else
-      x =
-        {
-          time_slip: due ? attackPart(enemy.atk) * v : 0,
-          bribe: due ? attackPart(enemy.atk) * v : 0,
-          mana_weave: Math.min(player.maxMp - player.mp, manaPart(v)),
-          double_down: 8 + (combo >= 2 ? 7 * v : 3 * v),
-          focus: 9, war_council: 18, second_draft: 10, trade_route: hand.length > 2 ? 0 : 8,
-          quick_draw: 14, red_rally: 14 + v, green_gift: 14 + Math.min(miss, v), blue_insight: 14 + v, golden_deal: 15, violet_vision: 15, white_flurry: 14 + v / 2,
-          chain_reaction: 7 * v, big_haul: 7 * v,
-          haste: 20 * v,
-          undertow: justCleared('B') ? 7 * v : 7, golden_touch: 8, blood_ink: player.hp > 60 && player.mp < 8 ? 9 : 0, sleepless: player.hp > 70 ? 10 : 0,
-          tide_pearl: 9, sleeping_book: 14 * v, fester: poisonStacks ? 25 : 14, old_tricks: discardPile.length > 3 ? 9 : 0, care_package: 10,
-        }[card.id] || 0;
-    // Buy early, sell after 2 steps.
-    if (card.id === 'corner_market') x = !card.market ? (player.gold >= 25 ? 14 : 0) : marketFull(card) || card.market.day >= 2 || due && low ? 4 * marketGems(card) : 0;
-    if (card.id === 'wild_touch') x += 6 * touchCards();
-    // Held, it pays every turn. So it is only played to stay alive.
-    if (card.id === 'greedy_business' && !low) x = 0;
-    if (card.id === 'savage_swing' && enemy.hp + enemy.eShield <= cardDamage(v, card) && !closed) return 99;
+          heavy_strike: () => hits(cardDamage(byRank(card, STRIKE_HIT), card) + v * (1 + combo * 0.3) * 2),
+          savage_swing: () => (player.hp < 40 ? 0 : hits(cardDamage(v, card)) + health(50) - i.hp / HEALTH),
+          battle_trance: () => 4 * byRank(card, TRANCE_CARDS) + v * 0.3,
+          devote: () => (closed ? 0 : devoted(v) * 25 * strong * (combo >= 2 ? 1.5 : 1)),
+          radiance: () => weaker(v), hex: () => weaker(v), final_act: () => weaker(v) + 8,
+          time_slip: () => wait(v), bribe: () => wait(v) + 4,
+          mana_weave: () => Math.min(player.maxMp - player.mp, manaPart(v)) * 1.5,
+          double_down: () => 4 + v * (combo >= 2 ? 3 : 1.5),
+          living_stone: () => v * 11, wild_touch: () => gems('W', v) + 4 * touchCards(), shuffle_up: () => 12 + 5.8 * v, war_cry: () => gems('R', v),
+          // Buy early, sell after 2 steps.
+          corner_market: () => !card.market ? (player.gold >= 25 ? 14 : 0) : marketFull(card) || card.market.day >= 2 || (due && low) ? 2 * marketGems(card) : 0,
+          focus: () => Math.min(player.maxMp - player.mp, v), deep_gulp: () => Math.min(player.maxMp - player.mp, v), tide_pearl: () => Math.min(player.maxMp - player.mp, grownPower(card.id, v)),
+          blood_ink: () => (player.hp > 80 && player.mp < player.maxMp * 0.5 ? v : 0), sleepless: () => (player.hp > 90 ? v : 0),
+          mana_spring: () => v * 4, regrowth: () => (Math.min(miss, v * 4) / HEALTH), stone_skin: () => (v / 40) * weaker(3), thorn_coat: () => hits(v * 2),
+          anchor: () => (combo >= 2 ? 4 + 2 * v : 0), domino: () => 8, last_stand: () => (player.hp < enemy.atk * 0.8 ? 40 : 0), golden_hour: () => 6 * v, candle: () => 6 * v,
+          venom: () => hits(v * 12) * long, ember_aura: () => v * 0.4 * long, rain_dance: () => v * 0.77 * long, war_banner: () => v * 3.75 * long, brittle: () => 5 + hits(v * 2) * long,
+          lizard_brew: () => hits(v * 9) * long, fester: () => hits((festered(v) - poisonStacks) * 9 + festered(v) * 2) * long, bone_ward: () => (v * 3) / HEALTH, gem_heart: () => v * 5,
+          blood_feast: () => (Math.min(miss, v * 12) / HEALTH), hide_drum: () => (v * 4) / HEALTH, warm_hearth: () => 4 * v, encore: () => 14, marked: () => v * 0.4 * strong * long,
+          puppet_strings: () => (due ? ((enemy.atk * v) / 100) * (1 / HEALTH + 1 / DAMAGE) : 0), bomb_walk: () => 7 * v, powder_rain: () => 7 + v * 1.8,
+          red_moon: () => gems('R', v * 0.6), green_season: () => gems('G', v * 0.4), high_tide: () => gems('B', v * 0.5), gold_rush: () => v * 0.4, violet_dusk: () => v * 0.5, wild_wind: () => v * 4.9,
+          red_dye: () => gems('R', v), green_dye: () => gems('G', v), blue_dye: () => gems('B', v), royal_dye: () => gems('P', v), bomb_kit: () => gems('K', v), first_snow: () => gems('N', v),
+          wild_seed: () => gems('W', v), pickaxe: () => 4 * Math.min(v, stoneCount()), witch_brew: () => 8 * Math.min(v, stoneCount()), frost_breath: () => 5.5 * Math.min(v, stoneCount()), stone_throne: () => 7 * stoneCount(),
+          light_fuse: () => 5 + hits(cardDamage(v)), turntable: () => 18, stir: () => 13, dust_devil: () => 3 + 3 * v, magnet_pull: () => 16, lodestone: () => 5.5 * v, gem_cutter: () => 1 + 5 * v, polishing_cloth: () => v,
+          dragon_breath: () => 13 + hits(cardDamage(v)), thunder_step: () => 10 + hits(cardDamage(v)), grave_lantern: () => 10 + hits(cardDamage(v)), pocket_star: () => 16 + hits(cardDamage(v * 22)), twin_stars: () => 3 + 5 * v,
+          bramble_cage: () => gems('G', v) + shield(boosted(v * 5)), spring_bloom: () => gems('G', v) + health(boosted(v * 4)), siren_song: () => gems('B', v) + 4, fae_dust: () => gems('W', v) + 3,
+          haste: () => 11 * v, moon_howl: () => 11 + 3 * v, echo_screech: () => 4 + 3 * v, sleeping_book: () => 8 + 3 * v, golden_touch: () => v, care_package: () => 9,
+          quick_draw: () => 4 * v, chain_reaction: () => 4 * v, big_haul: () => 4 * v, undertow: () => 4 * (justCleared('B') ? v : 1), trade_route: () => (hand.length > 2 ? 0 : 4 * v + 2),
+          red_rally: () => 8 + hits(cardDamage(v)), green_gift: () => 8 + health(boosted(v)), white_flurry: () => 8 + shield(boosted(v)), blue_insight: () => 8 + v, golden_deal: () => 8 + v * 0.6, violet_vision: () => 8 + v * 0.6,
+          open_chest: () => 8 + v * 0.6, genie_favor: () => 8 + v * 0.6, war_council: () => 8 + v, second_draft: () => 9, old_tricks: () => (discardPile.length > 3 ? 6 : 0),
+        }[card.id]?.() || 0;
+    }
     x *= tripleTurns > 0 && !i.aim ? castTimes() : 1;
-    return x / (cost + 2 + (i.hp || 0) / 3) - (shownGold(card) + goldForMana(card)) * (enemy.isBoss || cls === 'merchant' && player.gold > 80 ? 0.01 : 0.05);
+    return x / (cardCost(card) + 2 + (i.hp || 0) / HEALTH) - ((shownGold(card) + goldForMana(card)) / 150) * (enemy.isBoss || player.gold > 80 ? 0.3 : 1);
   }
+  const stoneCount = () => board.flat().filter((gem) => gem === 'S').length;
   const answerFor = (card) => card.id === 'corner_market' && !card.market ? { choice: player.hp < player.maxHp * 0.5 ? 'G' : 'R' } : undefined;
   // A person who knows the Arcanist saves mana for Triple Cast, unless in danger.
   const lethal = (card) => CARDS[card.id].kind === 'attack' && cardScore(card) === 99;
   async function useCards() {
     const saving = planner && cls === 'arcanist' && !o.spend && !tripleTurns && player.hp > player.maxHp * 0.4 && player.mp > player.maxMp * 0.5;
     for (let n = 0; n < 14 && !transitioning; n++) {
-      let top = smart ? 1.1 : 0.9,
+      // A nearly full pool goes to waste, so then a weaker card will do.
+      let top = player.mp > player.maxMp * 0.8 ? 0.25 : 0.45,
         pick;
       for (const card of hand) {
         if (cardBlocked(card) || (saving && cardCost(card) && !lethal(card))) continue;

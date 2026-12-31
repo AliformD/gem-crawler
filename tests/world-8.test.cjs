@@ -176,7 +176,7 @@ test('Pocket Star swallows one color and Twin Stars copies a column to both side
   const greens=QUIET.flat().filter(gem=>gem==='G').length;
   await run("playCard(hand[0],{r:0,c:QUIET[0].indexOf('G'),choice:0})");
   assert.equal(run('board.flat().filter(gem=>gem===null).length'),greens);
-  assert.equal(run('enemy.hp'),1000-run(`cardDamage(${greens})`));
+  assert.equal(run('enemy.hp'),1000-run(`cardDamage(4*${greens})`));
   run("board=structuredClone(QUIET);player.mp=40;hand=[newCard('twin_stars')]");
   await run('playCard(hand[0],{r:11,c:0,choice:0})');
   for(const r of [10,11])assert.deepEqual(json(run,`board[${r}].slice(0,3)`),Array(3).fill(QUIET[r][1]));

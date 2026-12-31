@@ -87,13 +87,13 @@ test('Meteor and Stillness come with every turn at full mana, Moonlight with Tri
   const run=game('arcanist');
   learn(run,'a_bolt','a_haven','a_still');
   run('player.maxMp=player.mp=80;player.maxHp=100;startPlayerTurn()');
-  assert.equal(damage(run),320);
+  assert.equal(damage(run),240);
   assert.equal(run('totals().health'),12);
   run('startPlayerTurn()');
-  assert.equal(damage(run),640);
+  assert.equal(damage(run),480);
   assert.equal(run('totals().health'),12+12+20);
   run('player.mp=79;startPlayerTurn()');
-  assert.equal(damage(run),640);
+  assert.equal(damage(run),480);
   run('enemy.hp=50;player.mp=80;startPlayerTurn();checkEnemyDead()');
   assert.equal(run('transitioning'),true);
 });
@@ -117,7 +117,7 @@ test('Healing Runes heals half of the mana a card costs',async()=>{
   learn(run,'a_runes');
   run("player.mp=30;hand=[newCard('fireball')]");
   await run('playCard(hand[0])');
-  assert.equal(run('totals().health'),5);
+  assert.equal(run('totals().health'),6);
 });
 
 // ── Sentinel ──

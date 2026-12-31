@@ -205,16 +205,16 @@ addWorld(7,{
   ],
   cards:{
     // Only from the boss
-    night_swarm:{boss:'vampire',rarity:3,icon:'🦇',name:'Night Swarm',cost:11,v:[.9,1.1,1.4,1.7],kind:'attack',
+    night_swarm:{boss:'vampire',rarity:3,icon:'🦇',name:'Night Swarm',cost:[16,23,30,37],v:[6,9.5,13,17.5],kind:'attack',
       text:v=>`Deal ${v} damage for each purple gem on the board. Now: ${cardDamage(v*purpleGems())}.`,play:v=>deal(v*purpleGems())},
-    coffin_rest:{boss:'vampire',rarity:3,icon:'⚰️',name:'Coffin Rest',cost:9,v:[12,15,19,24],kind:'heal',
+    coffin_rest:{boss:'vampire',rarity:3,icon:'⚰️',name:'Coffin Rest',cost:[16,23,30,37],v:[35,55,75,100],kind:'heal',
       text:v=>`Heal ${boosted(v)} health, or ${boosted(v*2)} below half health.`,play:v=>heal(player.hp<player.maxHp/2?v*2:v)},
     // Rare drops
-    storm_heart:{from:'stitched_giant',rarity:4,icon:'⚡',name:'Storm Heart',cost:11,v:[16,21,26,32],kind:'attack',after:'B',
+    storm_heart:{from:'stitched_giant',rarity:4,icon:'⚡',name:'Storm Heart',cost:[16,23,30,37],v:[90,135,190,250],kind:'attack',after:'B',
       text:v=>`Deal ${cardDamage(v)} damage. After blue: deal double.`,play:v=>deal(justCleared('B')?v*2:v)},
-    moon_howl:{from:'werewolf',rarity:4,icon:'🐺',name:'Moon Howl',cost:15,v:[.5,1,1.5,2],kind:'trick',
+    moon_howl:{from:'werewolf',rarity:4,icon:'🐺',name:'Moon Howl',cost:[14,14,14,15],v:[1,1.5,2,3],kind:'trick',
       text:v=>`Get 1 extra move this turn. Add ${v} to your combo.`,play:v=>{movesLeft++;addCombo(v);}},
-    grave_lantern:{from:'headless_rider',rarity:4,icon:'🎃',name:'Thrown Pumpkin',cost:12,v:[14,18,23,29],kind:'board',
+    grave_lantern:{from:'headless_rider',rarity:4,icon:'🎃',name:'Thrown Pumpkin',cost:[21,29,36,43],v:[95,185,275,375],kind:'board',
       aim:{hint:'Pick where it lands.',area:(r,c)=>blockCells(r,c,3)},
       text:v=>`Pick a 3×3 square and clear it. Deal ${cardDamage(v)} damage.`,
       play:async(v,card,{r,c})=>{
@@ -225,9 +225,9 @@ addWorld(7,{
         deal(v);
         if(enemy.hp>0)await settleAfterPower();
       }},
-    final_act:{from:'phantom',rarity:4,icon:'🎭',name:'Final Act',cost:[11,9,11,9],v:[2,2,3,3],kind:'trick',
+    final_act:{from:'phantom',rarity:4,icon:'🎭',name:'Final Act',cost:[20,19,23,21],v:[2,2,3,3],kind:'trick',
       text:v=>`The enemy hits 40% weaker for ${v} turns. Draw 2 cards.`,play:v=>{weakenEnemy(v);drawCards(2);}},
-    mirror_image:{from:'haunted_mirror',rarity:4,icon:'🪞',name:'Mirror Image',cost:11,v:[25,32,40,50],kind:'guard',
+    mirror_image:{from:'haunted_mirror',rarity:4,icon:'🪞',name:'Mirror Image',cost:[16,20,23,26],v:[60,80,95,115],kind:'guard',
       text:v=>`Gain shield worth 2 attacks of the enemy, up to ${boosted(v)}.`,play:v=>talentShield(Math.min(boosted(v),enemy.atk))}
   },
   icons:{night_swarm:'moon-bats',coffin_rest:'coffin',storm_heart:'lightning-tree',moon_howl:'wolf-howl',grave_lantern:'pumpkin-lantern',

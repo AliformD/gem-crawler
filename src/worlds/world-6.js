@@ -234,10 +234,10 @@ addWorld(6,{
      status(){return this.anger()?`💢 Anger: +${this.anger()*20}% attack`:'';}}
   ],
   cards:{
-    crushing_jaws:{boss:'tyrant',rarity:3,icon:'🦷',name:'Crushing Jaws',cost:12,v:[16,21,26,32],kind:'attack',
+    crushing_jaws:{boss:'tyrant',rarity:3,icon:'🦷',name:'Crushing Jaws',cost:[17,25,32,39],v:[125,210,300,395],kind:'attack',
       text:v=>`Break all of the enemy's armor, then deal ${cardDamage(v)} damage.`,
       play:v=>{enemy.eShield=0;deal(v);}},
-    thunder_step:{boss:'tyrant',rarity:3,icon:'🦶',name:'Thunder Step',cost:12,v:[8,11,14,18],kind:'board',
+    thunder_step:{boss:'tyrant',rarity:3,icon:'🦶',name:'Thunder Step',cost:[22,30,37,45],v:[70,130,190,265],kind:'board',
       aim:{hint:'Pick a square to crush.',area:(r,c)=>blockCells(r,c,3),choices:[['🦶','Crush',0]]},
       text:v=>`Crush a 3×3 square, stones too. Deal ${cardDamage(v)} damage, plus ${cardDamage(v/2)} for each stone.`,
       play:async(v,card,{r,c})=>{

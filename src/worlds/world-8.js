@@ -262,7 +262,7 @@ addWorld(8,{
      status(){return this.stopped?'Clock stopped':`Turns back time ${this.clock===1?'next turn':`in ${this.clock} turns`}: +${this.wins()} HP`;}}
   ],
   cards:{
-    pocket_star:{boss:'hollow_star',rarity:3,icon:'🌟',name:'Pocket Star',cost:15,v:[1,1.2,1.5,1.9],kind:'board',
+    pocket_star:{boss:'hollow_star',rarity:3,icon:'🌟',name:'Pocket Star',cost:[30,41,51,61],v:[4,9,14.5,21],kind:'board',
       aim:{hint:'Pick a gem.',fits:gem=>isColored(gem),why:'Pick a colored gem.',area:sameColor,choices:[['🌟','Swallow',0]]},
       text:v=>`Pick a gem. Swallow every gem of its color. Deal ${v} damage for each.`,
       play:async(v,card,{r,c})=>{
@@ -272,7 +272,7 @@ addWorld(8,{
         deal(v*cells.length);
         if(enemy.hp>0)await settleAfterPower();
       }},
-    twin_stars:{boss:'hollow_star',rarity:3,icon:'✨',name:'Twin Stars',cost:12,v:[2,3,4,5],kind:'board',
+    twin_stars:{boss:'hollow_star',rarity:3,icon:'✨',name:'Twin Stars',cost:[12,15,18,21],v:[2,3,4,5],kind:'board',
       aim:{hint:'Pick a gem.',fits:gem=>isColored(gem),why:'Pick a colored gem.',area:twinCells,choices:[['✨','Copy',0]]},
       text:v=>`Pick a gem. In ${v} rows, its column is copied to the left and right.`,
       play:async(v,card,{r,c})=>{

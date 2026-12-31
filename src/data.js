@@ -10,17 +10,17 @@ const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, s
 // ── CLASSES ──────────────────────────────────────────
 // `shield` is the maximum shield, `blue` the mana of each blue gem.
 const CLASSES={
-  warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:125,mp:24,shield:70,blue:3,wildRate:.04,
+  warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:125,mp:40,mpLevel:4,shield:70,blue:3,wildRate:.04,
     startPower:'rage', passive:'Frenzy every 4th ⚔️ match'},
-  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:20,shield:120,blue:3,wildRate:.04,
+  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:36,mpLevel:4,shield:120,blue:3,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
-  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,shield:85,blue:4,wildRate:.04,
+  arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:50,mpLevel:6,shield:85,blue:4,wildRate:.04,
     startPower:'recolor',passive:'Full mana for 2 turns → 2 turns of Triple Cast'},
-  merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:22,shield:60,blue:3,wildRate:.04,colorBoost:.5,
+  merchant:{name:'Merchant',color:'Y',badge:'💰 Merchant',hp:120,mp:36,mpLevel:4,shield:60,blue:3,wildRate:.04,colorBoost:.5,
     startPower:'delete', passive:'Gold buys combo in a fight'},
-  wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:22,shield:60,blue:3,wildRate:.055,
+  wildcard:{name:'Wildcard',color:'W',badge:'🌀 Wildcard',hp:120,mp:45,mpLevel:5,shield:60,blue:3,wildRate:.055,
     startPower:'extend', passive:'Combo 3+ → extended swap range'},
-  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:30,shield:75,blue:4,wildRate:.04,
+  templar: {name:'Templar', color:'B',badge:'⚡ Templar', hp:145,mp:50,mpLevel:6,shield:75,blue:4,wildRate:.04,
     startPower:'inject', passive:'Blue gems deal 6 dmg each, more with a combo'},
 };
 
@@ -71,7 +71,7 @@ const TALENT={
   siphon:5,purge:2,wildpower:6,jackpot:35,burstback:3,credit:5,thorns:.2,business:4,charm:2,thunder:20,absolve:8,tithe:4,
   ice:5,brand:20,echo:35,toll:9,nova:8,bloom:4,sanctum:6,well:8,spill:1,discharge:2,
   quake:.5,quakeCharge:40,briarCharge:10,chargeMost:200,moss:10,prospect:8,unbreakable:.06,worldtree:.01,
-  manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,meteor:4,still:12,runes:.5,savings:4,
+  manaburn:3,flux:1,spark:25,balm:15,dye:4,overload:.5,meteor:3,still:12,runes:.5,savings:6,
   burst:.25,drink:12,violet:3,haven:.2,reserves:30,
   healer:.5,blades:1,goldharvest:20,bite:10,patch:5,streak:15
 };

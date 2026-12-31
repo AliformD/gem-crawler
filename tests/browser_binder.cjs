@@ -29,9 +29,11 @@ const setup=()=>{
     const fits=()=>page.evaluate(()=>{const box=document.getElementById('binder-menu');return box.scrollWidth<=box.clientWidth+1&&box.scrollHeight<=box.clientHeight+1;});
     // A new player knows only the Warlord's cards.
     await page.click('#open-binder');
-    assert.equal(await page.locator('.pocket.own').count(),4,name);
+    assert.equal(await page.locator('.pocket.own').count(),2,name);
     assert.ok(await page.locator('.pocket.unknown').count()>=5);
     await page.click('[data-part=mine]');
+    assert.equal(await page.locator('.pocket.own').count(),4,'the simple cards');
+    if(phone)await page.click('#binder-next');
     assert.match(await page.textContent('.binder-note'),/Card Workshop/);
     await shot('empty');
     await page.click('.binder-note [data-look=village]');
@@ -41,7 +43,7 @@ const setup=()=>{
     await page.click('#binder-close');
     await page.evaluate(setup);
     await page.click('#open-binder');
-    assert.equal(await page.locator('.pocket.own').count(),5);
+    assert.equal(await page.locator('.pocket.own').count(),8);
     assert.ok(await fits(),name);
     await shot('mine');
     await page.click('[data-pocket=drawn_bow]');
@@ -84,15 +86,16 @@ const setup=()=>{
     // A brought card is upgraded for good, a found one for this run.
     await page.evaluate(()=>{
       startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:[newCard('drawn_bow',2)]});
-      deck.push(newCard('mend'));
+      deck.push(newCard('hex'));
       bag=Array(2).fill('ink');
       saveRun();
       showDeckScreen('upgrade',()=>showMapScreen());
     });
-    assert.equal(await page.locator('.keep-tag.mine').count(),5);
-    assert.equal(await page.locator('.keep-tag:not(.mine)').count(),1);
+    assert.equal(await page.locator('.keep-tag.mine:visible').count(),6);
+    assert.equal(await page.locator('.keep-tag:not(.mine):visible').count(),1);
     await shot('campsite');
     await page.locator('#ov-grid .game-card',{hasText:'Drawn Bow'}).click();
+    if(await page.locator('#up-confirm').isVisible())await page.click('#up-confirm');
     assert.equal(await page.evaluate('[madeRank("drawn_bow"),bag.length].join()'),'3,1');
     await shot('map');
     await page.click('#map-binder');

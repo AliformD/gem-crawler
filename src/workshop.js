@@ -12,7 +12,7 @@
 //   achievement and boss cards the achievement, or the boss that drops the card
 //   rare cards                 taken from that enemy in a run or in the wilds
 //   workshop cards             a village building (`plan`)
-const MOST_SLOTS=4;          // cards one run can bring, once every case is made
+const MOST_CASES=4;          // the biggest Card Case
 const VILLAGE_RANK=3;        // rank 4 is only reached with ink, at a campsite
 const KIND_COLOR={attack:'R',heal:'G',guard:'B',board:'Y',trick:'P',lasting:'B'};
 const makeable=()=>Object.values(CARDS).filter(card=>!card.hero);
@@ -57,11 +57,12 @@ function findPlan(foe){
 
 // ── THE COLLECTION ───────────────────────────────────
 const madeRank=id=>madeCards().cards[id]||0;
-const cardSlots=()=>madeCards().slots;
+const cardCase=()=>madeCards().slots;   // the size of the Card Case, from 1
+const cardSlots=()=>cardCase()+3;       // cards it holds. The smallest one has room for the four simple cards
 // Cards that came along last time stand first, then the best ones.
 function madeList(){
   const {cards,last}=madeCards();
-  const place=id=>last.includes(id)?last.indexOf(id)-MOST_SLOTS:0;
+  const place=id=>last.includes(id)?last.indexOf(id)-last.length:CARDS[id].starter?1:0;   // simple cards last
   return Object.entries(cards).map(([id,rank])=>newCard(id,rank))
     .sort((a,b)=>place(a.id)-place(b.id)||b.rank-a.rank||CARDS[b.id].rarity-CARDS[a.id].rarity);
 }
@@ -133,8 +134,8 @@ ORDERS.card={at:'workshop',screen:true,skill:'scribing',energy:2,
 ORDERS.cardcase={at:'workshop',screen:true,skill:'leather',energy:3,
   about:({slots})=>({name:'Make a bigger Card Case',rows:slots+1}),
   cost:({slots})=>CASES[slots].cost,
-  problem:({slots,at})=>slots!==cardSlots()+1||slots>MOST_SLOTS?'Already made':shopLevel(at)<CASES[slots].level?`Needs Card Workshop level ${CASES[slots].level}`:'',
-  finish:({slots})=>{madeCards().slots=slots;return `made a bigger Card Case. You can bring ${slots} cards on a run`;}};
+  problem:({slots,at})=>slots!==cardCase()+1||slots>MOST_CASES?'Already made':shopLevel(at)<CASES[slots].level?`Needs Card Workshop level ${CASES[slots].level}`:'',
+  finish:({slots})=>{madeCards().slots=slots;return `made a bigger Card Case. You can bring ${cardSlots()} cards on a run`;}};
 ORDERS.study={at:'scriptorium',level:2,name:'Draw a new blueprint',text:'A random silver or gold card you have no blueprint for.',
   skill:'scribing',needs:{scribing:1},rows:3,energy:2,cost:()=>({paper:3,leaf:1}),
   problem:()=>unknownPlans().length?'':'You have them all',finish:()=>`drew ${findPlan()}`};
@@ -147,7 +148,7 @@ function shopFor(level){
 }
 const newShopWork=(level,order,choice)=>{const at=shopFor(level);return {key:at,at,order,crew:[],left:0,...choice};};
 const cardWork=id=>newShopWork(recipeLevel(id,madeRank(id)+1),'card',{card:id,rank:madeRank(id)+1});
-const caseWork=()=>newShopWork(CASES[cardSlots()+1]?.level||1,'cardcase',{slots:cardSlots()+1});
+const caseWork=()=>newShopWork(CASES[cardCase()+1]?.level||1,'cardcase',{slots:cardCase()+1});
 // Two workshops never make the same thing at the same time.
 const inTheWorks=({order,card})=>shopWork().some(site=>site.order===order&&site.card===card);
 // `work` is one of those above.

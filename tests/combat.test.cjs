@@ -5,10 +5,10 @@ const {combat}=require('./combat-fixture.cjs');
 test('Grimoire gives mana once after a paid cast, even on a non-blue match', async () => {
   const {run} = combat("classKey='arcanist'; skillsTaken.add('a_grimoire')");
   await run("cast('hex')");
-  assert.equal(run("match('R'); player.mp"), 11);
-  assert.equal(run("match('R'); player.mp"), 11);
+  assert.equal(run("match('R'); player.mp"), 8);
+  assert.equal(run("match('R'); player.mp"), 8);
   await run("cast('hex')"); // insufficient mana
-  assert.equal(run("match('R'); player.mp"), 11);
+  assert.equal(run("match('R'); player.mp"), 8);
   assert.equal(run("player.mp=0; classData={}; match('B'); match('B'); player.mp"),24);
 });
 
@@ -80,22 +80,22 @@ test('Sharp Eye gives two extra gold per gem, and yellow gems never delay the en
 });
 
 test('Overload applies once when playing a card from full mana, even for a triple cast',async ()=>{
-  const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleTurns=1");
+  const {run}=combat("classKey='arcanist'; skillsTaken.add('a_overload'); player.mp=player.maxMp=36; tripleTurns=1;enemy.hp=enemy.maxHp=300");
   await run("cast('mend')");
-  assert.equal(run('enemy.hp'),82);          // half of 36 mana
-  assert.equal(run('player.mp'),28);         // the repeats are free
+  assert.equal(run('enemy.hp'),300-18);          // half of 36 mana
+  assert.equal(run('player.mp'),21);         // the repeats are free
   run('tripleTurns=0');
   await run("cast('fireball')");
-  assert.equal(run('enemy.hp'),67);
+  assert.equal(run('enemy.hp'),300-18-80);
   await run("player.mp=36; cast('fireball')");
-  assert.equal(run('enemy.hp'),34);
+  assert.equal(run('enemy.hp'),300-18-80-18-80);
 });
 
 test('cards spend mana, never a move, and leave the combo alone',async()=>{
   const {run}=combat("combo=3;player.mp=0;movesLeft=2");
   await run("cast('hex')");
   assert.equal(run('player.mp'),0);
-  await run("player.mp=20;cast('hex')");
+  await run("player.mp=23;cast('hex')");
   assert.equal(run('player.mp'),8);
   assert.equal(run('enemy.weakenTurns'),2);
   assert.equal(run('combo'),3);
@@ -176,11 +176,11 @@ test('bosses, talents and a relic deal more cards',async()=>{
 test('attack, heal and shield cards grow with the combo and with their rank',async()=>{
   const {run}=combat("player.mp=player.maxMp=90;enemy.hp=900;combo=4");
   await run("cast('fireball')");
-  assert.equal(run('enemy.hp'),900-24);      // 15 at x1.6
+  assert.equal(run('enemy.hp'),900-128);      // 80 at x1.6
   await run("(async()=>{const card=newCard('fireball',4);hand.push(card);await playCard(card)})()");
-  assert.equal(run('enemy.hp'),900-24-50);   // 31 at x1.6
+  assert.equal(run('enemy.hp'),900-128-360);   // 225 at x1.6
   await run("cast('iron_wall')");
-  assert.equal(run('pShield'),21);
+  assert.equal(run('pShield'),58);
 });
 
 test('every card has four ranks and a clear type',()=>{
@@ -193,7 +193,7 @@ test('lasting cards run out, and a delay counts once every two attacks',async()=
   const {run}=combat("player.mp=player.maxMp=60;player.hp=50;enemy.timer=2;enemy.turns=2");
   await run("cast('regrowth')");
   assert.equal(run('discardPile.length'),0);
-  for(const hp of [56,62,68,74]){
+  for(const hp of [64,78,92,106]){
     run('startPlayerTurn()');
     assert.equal(run('player.hp'),hp);
   }
@@ -229,10 +229,10 @@ test('long combos keep growing, but far more slowly',()=>{
 
 test('Brand and Conduit use the live combo and discounted mana actually paid',async()=>{
   const {run}=combat(`classKey='arcanist';combo=2;
-    skillsTaken=new Set(['brand','conduit','a_discount']);`);
+    skillsTaken=new Set(['brand','conduit','a_discount']);enemy.hp=enemy.maxHp=300;`);
   await run("cast('fireball')");
   assert.equal(run('player.mp'),14);
-  assert.equal(run('enemy.hp'),32);
+  assert.equal(run('enemy.hp'),148);
   assert.equal(run('combo'),2);
 });
 

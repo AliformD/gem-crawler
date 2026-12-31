@@ -34,7 +34,7 @@ def openings(browser):
     })""")
     page.close()
     # The Merchant, fourth in the list, starts with two powers.
-    assert states == [dict(own=True, cards=4, hand=2, tiles=2, powers=powers, moves=3, legal=True, face=True) for powers in (1, 1, 1, 3, 1, 1)], states
+    assert states == [dict(own=True, cards=2, hand=2, tiles=2, powers=powers, moves=3, legal=True, face=True) for powers in (1, 1, 1, 3, 1, 1)], states
 
 
 def smoke(browser, width, height, mobile):

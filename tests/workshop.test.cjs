@@ -47,16 +47,18 @@ test('an achievement gives a blueprint, making the card opens it for shops, and 
   assert.ok(run('camp().paper')<paper);
   assert.equal(run(`[madeRank('drawn_bow'),deckPool().includes('drawn_bow')].join()`),'1,true');
   run(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()})`);
-  assert.equal(run(`deck.map(card=>card.id+card.rank).join()`),'drawn_bow1');
+  assert.equal(run(`deck.map(card=>card.id+card.rank).join()`),'drawn_bow1,fireball1,mend1,iron_wall1');
   run('saveRun();forgetRun()');
-  assert.equal(game(saved)(`[madeRank('drawn_bow'),madeCards().last.join()].join()`),'1,drawn_bow','it comes back after the run');
+  assert.equal(game(saved)(`[madeRank('drawn_bow'),madeCards().last[0]].join()`),'1,drawn_bow','it comes back after the run');
 });
 
 test('ranks and rarer cards need a better workshop',()=>{
   const run=game();
   run('rich();worker();camp().built.workshop=1');
-  assert.match(run(`make('fireball')`),/Fireball/);
-  assert.equal(run(`make('fireball')`),false,'rank 2 needs level 2');
+  run(`profile.career={stats:{},done:['wins1']}`);
+  assert.match(run(`make('drawn_bow')`),/Drawn Bow/);
+  assert.equal(run(`make('drawn_bow')`),false,'rank 2 needs level 2');
+  assert.equal(run(`make('fireball')`),false,'everyone has rank 1 of the simple cards');
   run(`profile.made.plans=['hex','haste']`);
   assert.equal(run(`make('hex')`),false,'silver needs level 2');
   run('camp().built.workshop=2');
@@ -66,15 +68,15 @@ test('ranks and rarer cards need a better workshop',()=>{
   assert.equal(run(`[madeRank('fireball'),madeRank('haste'),make('fireball')].join()`),'3,1,false','rank 3 is the last one');
 });
 
-test('a run brings one card, and one more for each case',()=>{
+test('a run brings four cards, and one more for each case',()=>{
   const run=game();
-  run(`rich();worker();camp().built.workshop=3;profile.made.cards={fireball:1,mend:1,focus:2,anchor:1,hex:1}`);
+  run(`rich();worker();camp().built.workshop=3;profile.made.cards={fireball:1,mend:1,focus:2,anchor:1,hex:1,stir:1,haste:1}`);
   const brought=`(startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()}),deck.length)`;
-  assert.equal(run(brought),1);
-  assert.deepEqual([1,2,3,4].map(()=>(run(`make('cardcase')`),run('cardSlots()'))),[2,3,4,4]);
   assert.equal(run(brought),4);
+  assert.deepEqual([1,2,3,4].map(()=>(run(`make('cardcase')`),run('cardSlots()'))),[5,6,7,7]);
+  assert.equal(run(brought),7);
   run(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:[{id:'haste',rank:3}]})`);
-  assert.equal(run('deck.length'),0,'never a card that is not owned');
+  assert.equal(run('deck.map(card=>card.id).join()'),'fireball,mend,iron_wall,focus','never a card that is not owned');
 });
 
 test('the wilds bring blueprints, and gold leaf once all are known',()=>{
@@ -111,7 +113,7 @@ test('an older save keeps its stored cards, its open cards and work that was und
   assert.equal(game(saved)(`profile.career.done.push('cards100');[madeRank('hex'),deckPool().includes('stir')].join()`),'1,false','only once');
 });
 
-const fight=`startGame('warlord',1,'7KQ3XC');enemy={hp:900,maxHp:900,turns:3,name:'Dummy'};player.mp=player.maxMp=99;player.hp=50;combo=0;movesLeft=3;
+const fight=`startGame('warlord',1,'7KQ3XC');enemy={hp:900,maxHp:900,turns:3,name:'Dummy'};player.mp=player.maxMp=999;player.hp=50;combo=0;movesLeft=3;
   checkEnemyDead=()=>{};settleAfterPower=async()=>{};board=Array.from({length:12},(_,r)=>Array.from({length:12},(_,c)=>'RYBGP'[(2*r+c)%5]));
   hand=[];drawPile=[];discardPile=[];lasting={};lastClear={};cardsPlayedThisTurn=0;transitioning=resolving=false;
   var play=(id,target)=>{const card=newCard(id);hand.push(card);return playCard(card,target);};`;
@@ -120,16 +122,16 @@ test('the workshop cards do what they say',async()=>{
   run(fight);
   await run(`play('sparring')`);
   await run(`play('sparring')`);
-  assert.equal(run('900-enemy.hp'),27,'9, then twice 9');
+  assert.equal(run('900-enemy.hp'),210,'70, then twice 70');
   await run(`play('hide_drum')`);
   assert.equal(run('pShield'),0,'not for itself');
   await run(`play('rune_blade')`);
-  assert.equal(run('[900-enemy.hp,pShield].join()'),'55,4','one lasting card doubles it');
+  assert.equal(run('[900-enemy.hp,pShield].join()'),'380,12','one lasting card doubles it');
   run('lastClear={R:3,G:4,B:0}');
   await run(`play('harvest_feast')`);
-  assert.equal(run('player.hp'),60);
+  assert.equal(run('player.hp'),76);
   await run(`play('field_surgery')`);
-  assert.equal(run('player.hp'),60+Math.round((run('player.maxHp')-60)*.25));
+  assert.equal(run('player.hp'),76+Math.round((run('player.maxHp')-76)*.45));
   // The last used card comes back, never Second Draft itself.
   await run(`play('second_draft')`);
   assert.equal(run('hand.map(card=>card.id).join()'),'field_surgery');
@@ -141,12 +143,12 @@ test('the workshop cards do what they say',async()=>{
   await run(`play('warm_hearth')`);
   run('hand=[];drawPile=[newCard("mend"),newCard("mend"),newCard("mend")];startPlayerTurn();startPlayerTurn();startPlayerTurn()');
   assert.equal(run('hand.length'),2,'two turns');
-  run(`profile.made.cards={fireball:1,mend:1,focus:1};enemy.hp=900`);
+  run(`profile.made.cards={fireball:1,mend:1,focus:1,iron_wall:1};enemy.hp=900`);
   await run(`play('collectors_pride')`);
-  assert.equal(run('900-enemy.hp'),3);
+  assert.equal(run('900-enemy.hp'),4*7);
   run('enemy.hp=900');
   await run(`play('call_to_arms')`);
-  assert.equal(run('900-enemy.hp'),3*run('camp().workers.length'));
+  assert.equal(run('900-enemy.hp'),14*run('camp().workers.length'));
 });
 
 test('a building on the plot that is gone moves to a free one',()=>{
@@ -160,22 +162,22 @@ test('a hero home brings the blueprints of cards only that hero can take along',
   run('rich();worker();Object.assign(camp().built,{workshop:2,home_sentinel:1})');
   assert.equal(run(`[hasPlan('titan_slam'),hasPlan('great_heart'),hasPlan('blood_feast')].join()`),'true,false,false');
   assert.match(run(`make('titan_slam')`),/Titan Slam/);
-  assert.equal(run(`[packable('sentinel').cards.length,packable('warlord').cards.length].join()`),'1,0');
+  assert.equal(run(`[packable('sentinel').cards.length,packable('warlord').cards.length].join()`),'5,4');
 });
 
 test('ink makes a brought card better for good, and a found card only for the run',()=>{
   const saved={},run=game(saved);
-  run(`camp();profile.made.cards={fireball:1};startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()});deck.push(newCard('fireball'),newCard('mend'))`);
+  run(`camp();profile.made.cards={fireball:1};startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()});deck=deck.slice(0,1);deck.push(newCard('fireball'),newCard('hex'))`);
   assert.equal(run('deck.map(inkPrice).join()'),'1,1,1');
   run(`bag=Array(3).fill('ink');deck.forEach(addInk)`);
-  assert.equal(run(`[deck.map(card=>card.rank).join(''),madeRank('fireball'),madeRank('mend')].join()`),'222,2,0');
+  assert.equal(run(`[deck.map(card=>card.rank).join(''),madeRank('fireball'),madeRank('hex')].join()`),'222,2,0');
   // The next ranks take 2 and 4, and ink that is not enough waits in the card.
   run(`bag=['ink'];addInk(deck[0])`);
   assert.equal(run(`[deck[0].rank,madeCards().ink.fireball,inkLeft(deck[0])].join()`),'2,1,1');
   run('saveRun();forgetRun()');
   const later=game(saved);
   later(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),cards:madeList()})`);
-  assert.equal(later('[deck.length,deck[0].rank,inkLeft(deck[0])].join()'),'1,2,1');
+  assert.equal(later('[deck.length,deck[0].rank,inkLeft(deck[0])].join()'),'4,2,1');
   later(`bag=Array(9).fill('ink');addInk(deck[0]);addInk(deck[0])`);
   assert.equal(later(`[madeRank('fireball'),bag.length].join()`),'4,4');
 });
@@ -198,13 +200,13 @@ test('the workshop and ink work on the same card without losing anything',()=>{
 test('the binder knows which cards the player has met',()=>{
   const run=game();
   run('camp()');
-  assert.equal(run(`['heavy_strike','shield_bash','mend','hex','stir','ambush'].filter(isMet).join()`),'heavy_strike');
-  run(`startGame('warlord',1,'7KQ3XC');deck.push(newCard('mend'));saveRun();offerCard({card:newCard('hex')})`);
+  assert.equal(run(`['heavy_strike','shield_bash','mend','hex','stir','ambush'].filter(isMet).join()`),'heavy_strike,mend');
+  run(`startGame('warlord',1,'7KQ3XC');saveRun();offerCard({card:newCard('hex')})`);
   assert.equal(run(`['mend','hex','haste'].filter(isMet).join()`),'mend,hex');
   run(`profile.career={stats:{},done:['cards100']};learnPlan('haste')`);
   assert.equal(run(`['haste','stir','avalanche'].filter(isMet).join()`),'haste,stir');
   run('delete profile.made.seen;delete profile.made.ink');
-  assert.equal(run(`[isMet('mend'),isMet('haste')].join()`),'false,true','a save from before the binder');
+  assert.equal(run(`[isMet('hex'),isMet('haste')].join()`),'false,true','a save from before the binder');
   // Every card has exactly one place in it.
   assert.equal(run(`Object.values(CARDS).filter(card=>PLACES_OF_CARDS.filter(([,,,fits])=>fits(card)).length!==1).length`),0);
 });

@@ -33,9 +33,9 @@ const LESSON_MAP=[
   '2 boss'
 ];
 function lessonShop(){
-  const fire=newCard('fireball'),relic=RELIC_POOL.find(({id})=>id==='power');
+  const dye=newCard('red_dye'),relic=RELIC_POOL.find(({id})=>id==='power');
   return [
-    {card:fire,name:CARDS.fireball.name,cost:CARD_PRICE[1],grant:()=>{deck.push(fire);}},
+    {card:dye,name:CARDS.red_dye.name,cost:CARD_PRICE[1],grant:()=>{deck.push(dye);}},
     bagOffer('ink'),bagOffer('tonic'),
     {...relic,tone:'relic',look:'relic',tag:'Relic',grant:()=>equipRelic(relic)}
   ];
@@ -88,7 +88,7 @@ const LESSONS=[
       {say:'Side by side, two bombs blow up the <b>whole row</b>. On top of each other, they blow up the <b>whole column</b>. Bombs break stones too.'}
     ]},
   {id:'fight',name:'Fighting',about:'Turns, cards and board powers',
-    start:()=>{lessonFight({hp:100,cards:['heavy_strike','savage_swing'],deck:['war_cry','battle_trance']});player.mp=14;layLesson('lastmove');},
+    start:()=>{lessonFight({hp:100,cards:['heavy_strike','war_cry'],deck:['fireball','mend']});player.mp=22;layLesson('lastmove');},
     steps:[
       {say:'You have <b>3 moves</b> each turn, one for each green mark. Then the enemy gets a turn. The red box shows how hard it will hit.',show:'#turn-track'},
       {say:'This is your last move this turn. Match the green gems.',swap:true,board:'lastmove',moves:1,
@@ -109,7 +109,8 @@ const LESSONS=[
   {id:'map',name:'The map',about:'Roads, shops, campsites and your cards',
     start:()=>{
       freshHeroForLesson();
-      Object.assign(player,{hp:70,gold:70,mp:12});
+      Object.assign(player,{hp:70,gold:70,mp:20});
+      fillDeck();
       bag=['ink'];
       mapData.nodes.find(node=>node.type==='shop').stock=lessonShop();
       currentMapDepth=mapData.nodes[currentNodeId].layer;
@@ -123,7 +124,7 @@ const LESSONS=[
       {say:'Purple circles are <b>strong enemies</b>. They are harder to beat, but you win a card.',show:mapButtons('elite')},
       {say:'A <b>mystery</b> can be good or bad. You choose what to risk.',show:mapButtons('mystery')},
       {say:'The <b>shop</b> sells cards, items and more. Try to have gold before you get there. You have 70, so go in.',press:mapStop('shop'),done:()=>overlayMode==='shop'},
-      {say:'New cards join your deck for this run. Buy <b>Fireball</b>.',press:cardNamed('Fireball'),done:()=>deck.length>0},
+      {say:'New cards join your deck for this run. Buy <b>Red Dye</b>.',press:cardNamed('Red Dye'),done:()=>deck.some(card=>card.id==='red_dye')},
       {say:'<b>Arcane Ink</b> upgrades cards. You have 1 and need 2, so buy another.',press:'#ov-grid [data-item=ink]',done:()=>holding('ink')>1},
       {say:'Now leave the shop.',press:'#ov-btn'},
       {say:'You are hurt, and the next stop is a <b>campsite</b>. There is always one right before the boss too.',press:mapStop('rest'),done:()=>overlayMode==='stop'},
@@ -137,6 +138,7 @@ const LESSONS=[
       {say:'Heavy Strikes hit harder now, in every run.',press:'#ov-btn'},
       {say:'You can look at your cards at any time on the map. Open them.',press:'#map-deck'},
       {say:'This is your deck. The stars show how far a card is upgraded.',show:'#ov-grid .card-rank'},
+      {say:'Every hero has <b>4 cards of its own</b>. You start with 2 of them. The bosses of World 1 and World 2 bring the others.',show:'#ov-grid .game-card'},
       {say:'Symbols tell what a card does. Point at them, or press and hold, to read it in words.',show:'#ov-grid .card-text'},
       {say:'Go back to the map.',press:'#ov-btn'},
       {say:'The <b>Card Binder</b> shows every card you own, and how to get the others.',show:'#map-binder',when:hasBinder},

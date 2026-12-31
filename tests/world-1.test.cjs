@@ -59,7 +59,7 @@ test('their rare cards work and stay out of normal rewards',async()=>{
   assert.equal(run("deckPool().some(id=>id==='open_chest'||id==='bull_rush')"),false);
   run("player.mp=40;player.gold=0;drawPile=[newCard('mend'),newCard('focus')]");
   await run("cast('open_chest')");
-  assert.equal(run('hand.length+":"+player.gold'),'2:4');
+  assert.equal(run('hand.length+":"+player.gold'),'2:8');
   await run("cast('bull_rush')");
   assert.ok(run('enemy.hp<200&&enemy.weakenTurns===2'));
 });

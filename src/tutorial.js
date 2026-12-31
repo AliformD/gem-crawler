@@ -307,7 +307,7 @@ function freshHeroForLesson(){
   for(const id of ['screen-map','screen-title'])menuElement(id).classList.remove('active');
   menuElement('overlay').style.display='none';
   if(campBox.open)campBox.close();
-  player={hp:80,maxHp:125,mp:4,maxMp:24,xp:0,xpNext:100,level:1,gold:0};
+  player={hp:80,maxHp:125,mp:4,maxMp:CLASSES.warlord.mp,xp:0,xpNext:100,level:1,gold:0};
   runStartShards=gcMeta.shards;
   runStartXP=0;
   runShardPay=1;

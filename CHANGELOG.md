@@ -8,9 +8,22 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 - Dev mode can move the village forward: one press builds what fits the next Great Hall and brings workers.
 - Dev mode can also fill all worker spots, upgrade one building or start the village over.
+- You own four simple cards from the start: Fireball, Mend, Iron Wall and Focus. Upgrades to them last.
+- Beating the bosses of World 1 and World 2 gives each hero its third and fourth own card.
+- The packing screen shows how big your deck is and how many cards are missing.
 
 ### Changed
 
+- Every card has a new mana cost and new strength, so the cost now fits what a card does.
+- Upgrading a card makes it much stronger and gives you more for each mana.
+- Rare cards and boss cards now give more for their mana than common ones.
+- Heroes have more mana. The Arcanist and the Templar have the most, the Warlord and the Sentinel the least.
+- A hero now starts with two of its own cards. Cards you already upgraded stay yours.
+- A run needs a deck of at least 6 cards, and at least 8 from World 5 on.
+- The Card Case lets you bring 4 to 7 cards on a run.
+- The Merchant turns gold into more mana.
+- Twin Daggers, Avalanche, Fester, Powder Rain, Golden Scales and other cards do something new.
+- The tutorial explains the new starting deck.
 - Trade Caravans, Sunken Wrecks and Buried Hoards pay half as much gold.
 
 ### Fixed

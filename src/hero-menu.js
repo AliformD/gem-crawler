@@ -36,12 +36,12 @@ const guideColors={R:'Red',G:'Green',P:'Purple',Y:'Yellow',W:'Wild',B:'Blue'};
 // Only looks. loadMeta() would write a new hero into the save.
 const heroSaved=key=>profile.heroes[key]||freshHero();
 function heroNumbers(key){
-  const {upg}=heroSaved(key),{mp,color}=CLASSES[key];
-  const health=hero=>startHealth(hero,heroSaved(hero).upg),shield=hero=>mostShield(hero,heroSaved(hero).upg);
+  const {upg}=heroSaved(key),{color}=CLASSES[key];
+  const health=hero=>startHealth(hero,heroSaved(hero).upg),mana=hero=>mostMana(hero,heroSaved(hero).upg),shield=hero=>mostShield(hero,heroSaved(hero).upg);
   const most=read=>Math.max(...heroKeys.map(read));
   return [
     ['health','Health',health(key),most(health)],
-    ['mana','Mana',mp,most(hero=>CLASSES[hero].mp)],
+    ['mana','Mana',mana(key),most(mana)],
     ['shield','Maximum shield',shield(key),most(shield)],
     ['mana','Mana per blue gem',blueMana(key)+(upg.mana||0),most(hero=>blueMana(hero)+(heroSaved(hero).upg.mana||0))]
   ].map(([sign,name,value,top])=>`<li>${painted(sign)}<span>${name}</span><b>${value}</b><span class="guide-bar"><u style="width:${value/top*100}%"></u></span></li>`).join('')
@@ -53,7 +53,7 @@ function guideSkills(key){
   const guide=HERO_GUIDE[key],start=BP_DATA[CLASSES[key].startPower],later=BP_DATA[HERO_GEMS[key].power];
   const cards=Object.values(CARDS).filter(card=>card.hero===key).map(({id})=>{
     const card=newCard(id);
-    return row(itemArt(CARDS[id]),CARDS[id].name,`${basePrice(card)} mana`,plainly(()=>cardWords(card)));
+    return row(itemArt(CARDS[id]),CARDS[id].name,isHeroCardOpen(id,heroSaved(key))?`${basePrice(card)} mana`:`🔒 Beat World ${CARDS[id].opens}`,plainly(()=>cardWords(card)));
   });
   const group=(kind,title,rows)=>`<section class="guide-${kind}"><h3>${title}</h3><ul class="guide-skills">${rows.join('')}</ul></section>`;
   return group('passive','Passive ability',[row(painted(guide.habitArt),guide.habit,'',guide.does())])

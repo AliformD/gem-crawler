@@ -28,6 +28,7 @@
   border:1px solid color-mix(in srgb,var(--tone) 75%,#20284a);
   background:radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--tone) 48%,#1a2040),#0b0f22 85%);
 }
+.kit-tile.shut{filter:grayscale(1) brightness(.55)}
 .kit-tile[data-tone=relic]{--tone:#e8bd6b}.kit-tile[data-tone=power]{--tone:#ff9f43}.kit-tile[data-tone=item]{--tone:#5fd6b0}
 .kit-tile:is(:hover,:focus-visible){border-color:#ffe29e;outline:none;box-shadow:0 0 12px color-mix(in srgb,var(--tone) 60%,transparent)}
 

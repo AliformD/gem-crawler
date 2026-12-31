@@ -1,5 +1,22 @@
 # Seeded combat study
 
+## New card prices, mana pools and starting deck, Dec 31, 2026
+
+1 mana buys about 8 damage, 3 health or 3 shield (printed number, before combo). Common cards start a little under that and are about even at rank 4, rare and boss cards start near it and end above it. Maximum mana is 40 for the Warlord, 36 for the Sentinel and Merchant, 50 for the Arcanist and Templar and 45 for the Wildcard, and grows by 4 to 6 a level. Enemies did not change. `planner`, 6 seeds, all six heroes, no cards from the village. World 1 has no upgrades, World 4 and 8 have some and rank 2 and 3 cards:
+
+| | World 1 | World 4 | World 8 |
+| --- | ---: | ---: | ---: |
+| Fights won, before | 86% | 60% | 39% |
+| Fights won, after | 83% | 55% | 30% |
+| Cards played a turn, after | 2.4 | 2.8 | 3.1 |
+| Mana full, before | 23% | 43% | 54% |
+| Mana full, after | 14% | 31% | 36% |
+
+- The Heavy Strikes of the Warlord went up a little after this table was made.
+- Median run of the first win, 2 seeds for each hero: boss 1, 2 and 3 on run 5, 11 and 17 (before: 3, 10 and 16). Few seeds, so off by a run or two.
+- The Arcanist is the strongest hero, the Merchant the weakest in World 8.
+- Levers: `mp` and `mpLevel` in `CLASSES`, `ATTUNED` in `src/upgrades.js`, `GOLD_PER_MANA`, `DECK_LEAST` and `DECK_LATE` in `src/cards.js`.
+
 ## Shield Bash with a cap and dearer cards, Dec 30, 2026
 
 Shield Bash costs 20 (was 6), needs a shield and takes at most 33% of the enemy's full health. Raise Shield costs 16 after a green gem, Living Stone 8 after 3 green gems for 1 stone (was 2), Second Wind 12, maximum mana 20 (was 18). Shield over the maximum counts 4 times too, because the cap now does the limiting. `planner` with rank 1 cards. "Slow" is `"slop":0.5`:

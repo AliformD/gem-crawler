@@ -249,16 +249,16 @@ addWorld(4,{
     look:{color:'#ffe27a',enter:'splash',quiet:true,freed:'foe',says:'Lights up gems'}}},
   icons:{heart_of_oak:'oak',wild_shape:'deer-track',falling_star:'star-formation',spring_bloom:'berry-bush',fae_dust:'sparkles'},
   cards:{
-    heart_of_oak:{from:'walking_oak',rarity:4,icon:'🌳',name:'Heart of Oak',cost:13,v:[14,18,22,28],kind:'heal',
+    heart_of_oak:{from:'walking_oak',rarity:4,icon:'🌳',name:'Heart of Oak',cost:[20,24,28,32],v:[33,40,55,65],kind:'heal',
       text:v=>`Heal ${boosted(v)} health. Gain ${boosted(v)} shield.`,play:v=>{heal(v);guard(v);}},
-    wild_shape:{from:'grove_druid',rarity:4,icon:'🐻',name:'Wild Shape',cost:11,v:[22,28,34,42],kind:'attack',
+    wild_shape:{from:'grove_druid',rarity:4,icon:'🐻',name:'Wild Shape',cost:[17,25,32,39],v:[90,145,195,255],kind:'attack',
       text:v=>`Deal ${cardDamage(v)} damage. Below half health, also heal ${boosted(Math.round(v*.6))}.`,
       play:v=>{if(player.hp<player.maxHp/2)heal(Math.round(v*.6));deal(v);}},
-    falling_star:{from:'star_weaver',rarity:4,icon:'🌟',name:'Falling Star',cost:12,v:[1.5,1.9,2.3,2.8],kind:'attack',
+    falling_star:{from:'star_weaver',rarity:4,icon:'🌟',name:'Falling Star',cost:[17,25,32,39],v:[6.5,10.5,14,18.5],kind:'attack',
       text:v=>`Deal damage for every purple gem on the board. Now: ${cardDamage(starPower(v))} damage.`,play:v=>deal(starPower(v))},
-    spring_bloom:{from:'dryad',rarity:4,icon:'🌸',name:'Spring Bloom',cost:9,v:[5,6,8,10],kind:'board',
-      text:v=>`Turn ${v} random gems green. Heal ${boosted(v)} health.`,play:v=>{heal(v);return paintGems('G',v);}},
-    fae_dust:{from:'fae_drake',rarity:4,icon:'🦋',name:'Fae Dust',cost:10,v:[1,1,2,2],kind:'board',
+    spring_bloom:{from:'dryad',rarity:4,icon:'🌸',name:'Spring Bloom',cost:[14,18,21,23],v:[6,8,10,12],kind:'board',
+      text:v=>`Turn ${v} random gems green. Heal ${boosted(v*4)} health.`,play:v=>{heal(v*4);return paintGems('G',v);}},
+    fae_dust:{from:'fae_drake',rarity:4,icon:'🦋',name:'Fae Dust',cost:[13,17,21,24],v:[2,3,4,5],kind:'board',
       text:v=>`Turn ${v} random gem${v>1?'s':''} wild. Add 1 to your combo.`,play:v=>{addCombo(1);return paintGems('W',v);}}
   }
 });
