@@ -28,11 +28,6 @@
     --veil:linear-gradient(#06091a48,#06091ac4 55%,#06091a48);
   }
 }
-#screen-title .class-grid+div{color:#fff1cb!important;text-align:center;font-size:.94rem!important}
-.run-options,#screen-title .class-grid+div,#screen-title>div:last-child{
-  background:#070919cc;border-radius:10px;padding:5px 12px;
-}
-#screen-title button{background:#131733!important;color:#e4ddff!important}
 
 /* Subdued facets and reflected light at the edges leave the play area quiet.
    Anchor the backdrop to the viewport so taking a hit shakes only the game. */

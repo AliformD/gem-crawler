@@ -25,7 +25,6 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
   background:linear-gradient(135deg,#f5c842 0%,#e84545 40%,#b06ef3 80%);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   letter-spacing:.1em;margin-bottom:6px}
-.game-sub{color:#abb8d6;font-style:italic;font-size:.95rem;letter-spacing:.2em;margin-bottom:40px}
 .class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
   max-width:780px;width:100%;padding:0 16px;margin-bottom:24px}
 .cc{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 12px;
@@ -344,7 +343,6 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
   text-transform:uppercase;font-weight:900;filter:drop-shadow(0 3px 1px #321d2d);
   text-align:center;font-size:clamp(1.55rem,7vw,3.65rem)
 }
-.game-sub{margin-bottom:24px;color:#e2c995}
 .title-gems{margin-bottom:14px;gap:clamp(4px,1vw,10px);align-items:center}
 .tg{position:relative;width:clamp(27px,6vw,38px);height:auto;aspect-ratio:1;font-size:1.1rem}
 .tg:nth-child(4){width:clamp(36px,8vw,49px);box-shadow:0 0 25px #ffca575c}
@@ -367,9 +365,6 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
 .cc-name{font-size:.96rem;font-weight:700}
 .cc-desc{font-size:.92rem;line-height:1.32;margin-bottom:10px;color:#dee4fa}
 .cc-passive{margin-top:auto;width:100%;font-size:.81rem;font-style:normal;color:#c1c9ec}
-.class-grid + div{color:#c1c9ec!important}
-#screen-title>div:last-child{flex-wrap:wrap;justify-content:center;margin-top:12px!important}
-#screen-title button,#title-shards{font-size:.86rem!important;color:#e2ceff!important}
 :focus-visible{outline:3px solid #ffde93;outline-offset:3px}
 .top-bar{justify-content:center;max-width:1080px;gap:6px}
 .ts,.turn-badge,.combo-disp{font-variant-numeric:tabular-nums}
@@ -430,12 +425,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
 
 .card-title span{color:#bec9e7!important}
 .card-title span{display:block;letter-spacing:.04em;font-size:.66rem!important;margin-top:4px}
-.run-options,.run-options label{display:flex;align-items:center;justify-content:center}
-.run-options{gap:16px;flex-wrap:wrap;color:#d9def8;margin:-10px 0 16px}
-.run-options label{gap:7px;min-height:32px;cursor:pointer}
-.run-options input{accent-color:#ffd08d;width:18px;height:18px}
-.run-options select{font:inherit;background:var(--panel2);color:#fff0cc;
-  border:1px solid #756481;border-radius:6px;padding:6px 10px;cursor:pointer}
 .board:focus-visible .cursor{
   outline:3px solid #fff;outline-offset:1px;z-index:5;
   box-shadow:0 0 0 6px #070719,0 0 14px 6px #ffe0ab

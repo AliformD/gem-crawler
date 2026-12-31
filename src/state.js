@@ -54,10 +54,11 @@ const DEV_KEY='gc_dev_profile';   // dev mode never touches a real save
 const DEV_CHOICE_KEY='gc_dev_mode';   // kept until the game is closed, so every launch starts as a normal game
 const UNLOCK_ROW=10;
 const UNLOCK_COMBO=20;
+const UNLOCK_STRONG=3;          // strong enemies of World 2, over all runs and heroes
 const HERO_UNLOCKS={
   sentinel:`Reach row ${UNLOCK_ROW} of World 1`,
-  arcanist:'Reach the boss of World 1',
-  templar:'Beat the boss of World 1',
+  arcanist:'Beat the boss of World 1',
+  templar:`Beat ${UNLOCK_STRONG} strong enemies in World 2`,
   merchant:'Hire the Merchant in a shop',
   wildcard:`Reach a combo of ${UNLOCK_COMBO}`
 };
@@ -193,6 +194,8 @@ const everythingOpen=()=>devMode&&profile.openAll===true;
 function isHeroUnlocked(key){
   return everythingOpen()||profile.unlocked.includes(key);
 }
+// A new player only hears that there is more to come. The first new hero brings the hints.
+const heroHint=key=>profile.unlocked.length>1?HERO_UNLOCKS[key]:'Keep playing to unlock';
 // Returns true the first time a hero is earned.
 function unlockHero(key){
   if(daily||inTutorial||profile.unlocked.includes(key))return false;

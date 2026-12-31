@@ -49,7 +49,8 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - Under Upgrades, select a hero to buy or refund its bonuses. An existing shared save becomes a one-time claim for one unlocked hero, including the original cost of purchased upgrades. The previous save stays in browser storage.
 - Each hero has four shared upgrades and two of their own (`upgrades.js`). Every level also adds 8 health. Each hero has a home in the village with talents (`hero-homes.js`), and cards only that hero finds (`hero-stat-cards.js`).
 - Three save slots hold separate games. The title screen can load, copy or erase them. Move to another device turns a save into a file or text, and Load a save file reads either one (`src/save-files.js`). Keep new save data in `profile`, so it moves along.
-- The Warlord is open from the start. Reach row 10 for the Sentinel, the boss for the Arcanist and beat the boss for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard.
+- The Warlord is open from the start. Reach row 10 of World 1 for the Sentinel, beat its boss for the Arcanist, and beat 3 strong enemies in World 2 for the Templar. Hire the Merchant in a shop, and reach a combo of 20 for the Wildcard. A new player only reads "Keep playing to unlock" until the second hero is open.
+- The title screen has three pages (`src/title-menu.js`): start, play and heroes. A new save is offered the tutorial once. `profile.lessons` remembers the answer.
 - Every run has a code in the pause menu and on the end screen. Enter it under Run code to play the same run. Each repeat pays half the shards of the one before. Daily run is one shared run per day.
 - Pick any open world before a run. Worlds 1, 2 and 3 pay 70, 80 and 90% of the shards, the others all of them. The first win over a boss pays a large prize.
 - Campsites let you rest, train or upgrade a card. Mystery squares offer a small choice with some risk, but can never end a run.
@@ -73,7 +74,7 @@ Choose a class and follow the glowing map nodes. Click or tap two neighboring ti
 - The Card Workshop in the village makes cards from blueprints (`src/workshop.js`). Made cards stay for good, and 4 to 7 cards come along on a run, the simple ones included. Cards only made there are in `src/made-cards.js`.
 - Cards show symbols (`src/card-symbols.js`). Write a card's `text` in plain words and the game turns them into symbols; what a card takes besides mana goes in `gold`, `hp` or `needs`. The words still show under the hand and in the log. "What the symbols mean" on the deck screen opens the key.
 - On a touch screen, a tap on a map square opens a panel with what waits there and a button to go in. A mouse shows it by pointing.
-- The Card Binder (`src/binder.js`) has a pocket for every card, sorted by where it comes from. It hides cards the player never met: `isMet()` in `src/workshop.js` decides, and `profile.made.seen` remembers. Open it from the title screen, the map, the Card Workshop or with B.
+- The Card Binder (`src/binder.js`) has a pocket for every card, sorted by where it comes from. It hides cards the player never met: `isMet()` in `src/workshop.js` decides, and `profile.made.seen` remembers. Open it from Settings on the title screen, the map, the Card Workshop or with B.
 - 41 achievements each give the blueprint of a card (`src/earned-cards.js`). Once made, it can also turn up in shops, packs and rewards. A card with `aim` lets you pick a place on the board first (`src/aim.js`).
 - Each boss drops its own cards (`src/boss-cards.js`). A card with `boss: 'dragon'` stays closed until the boss with that id drops it.
 - After 45 seconds without input, a good move flashes.

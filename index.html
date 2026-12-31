@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="styles/fight-art.css">
 <link rel="stylesheet" href="styles/controller.css">
 <link rel="stylesheet" href="styles/tutorial.css">
+<link rel="stylesheet" href="styles/title.css">
 <link rel="stylesheet" href="styles/world-1.css">
 <link rel="stylesheet" href="styles/world-2.css">
 <link rel="stylesheet" href="styles/world-3.css">
@@ -55,7 +56,7 @@
 <div class="hit-vignette" id="hit-vignette"></div>
 
 <!-- ══ TITLE ══ -->
-<div id="screen-title" class="screen active">
+<div id="screen-title" class="screen active" data-page="start">
   <div class="title-gems">
     <div class="tg" style="background:linear-gradient(135deg,#5a0d0d,#e84545)">⚔️</div>
     <div class="tg" style="background:linear-gradient(135deg,#082810,#4ecb71)">💚</div>
@@ -66,21 +67,35 @@
     <div class="tg" style="background:linear-gradient(135deg,#1a2840,#d0e8ff)">❄️</div>
   </div>
   <div class="game-title">Gem Crawler</div>
-  <div class="game-sub">— choose your path —</div>
-  <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
-  <div class="run-options">
-    <button type="button" class="pause-button" id="open-tutorial" onclick="showTutorialMenu()">Tutorial</button>
-    <button type="button" class="pause-button" onclick="showDaily()">Daily run</button>
-    <button type="button" class="pause-button" onclick="showCodeMenu()">Run code</button>
-    <button type="button" class="pause-button" onclick="showMetaScreen()">Upgrades</button>
-    <button type="button" class="pause-button" id="open-saves" onclick="showSaves()">💾 Saves</button>
-    <button type="button" class="pause-button" onclick="showCamp()">Village</button>
-    <button type="button" class="pause-button" id="open-binder" onclick="showBinder()">Card Binder</button>
-    <button type="button" class="pause-button" onclick="showCareer()">Career</button>
-    <button type="button" class="pause-button" onclick="openGameMenu()">Settings</button>
-    <button type="button" class="pause-button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
+  <nav class="title-page" data-page="start" aria-label="Main menu">
+    <button type="button" id="continue-run" onclick="resumeRun()" hidden></button>
+    <button type="button" id="open-play" class="big" onclick="pressPlay()">Play</button>
+    <button type="button" id="open-saves" onclick="showSaves()">💾 Saves</button>
+    <button type="button" id="open-career" onclick="showCareer()">Career</button>
+    <button type="button" onclick="openGameMenu()">Settings</button>
+    <button type="button" id="open-dev" onclick="showDevMenu()" hidden>🧪 Dev tools</button>
+  </nav>
+  <nav class="title-page" data-page="play" aria-label="Play">
+    <button type="button" id="new-run" class="big play-choice" data-art="basic" onclick="showTitlePage('heroes')"><span><strong>New run</strong><small>Pick a hero and fight your way to the boss.</small></span></button>
+    <button type="button" id="open-tutorial" class="play-choice" data-art="follow_up" onclick="showTutorialMenu()"><span><strong>Tutorial</strong><small>Learn the game step by step.</small></span></button>
+    <button type="button" id="open-daily" class="play-choice" data-art="golden_hour" onclick="showDaily()"><span><strong>Daily run</strong><small>One run a day, the same for everyone.</small></span></button>
+    <button type="button" id="open-village" class="play-choice" data-art="village" onclick="showCamp()"><span><strong>Village</strong><small>Send out workers and build.</small></span></button>
+    <button type="button" id="open-upgrades" class="play-choice" data-art="shards" onclick="showMetaScreen()"><span><strong>Upgrades</strong><small>Spend shards to make a hero stronger.</small></span></button>
+    <button type="button" id="open-code" class="play-choice" data-art="second_draft" onclick="showCodeMenu()"><span><strong>Run code</strong><small>Play a run a friend shared, or repeat one.</small></span></button>
+    <div class="title-row">
+      <button type="button" onclick="titleBack()">Back</button>
+      <button type="button" onclick="openGameMenu()">Settings</button>
+    </div>
+  </nav>
+  <div class="title-page" data-page="heroes">
+  <header class="title-row">
+    <button type="button" onclick="titleBack()">Back</button>
+    <h1>Choose your hero</h1>
+    <button type="button" id="hero-upgrades" onclick="showMetaScreen()">Upgrades</button>
+    <button type="button" onclick="showCamp()">Village</button>
+    <button type="button" onclick="openGameMenu()">Settings</button>
     <span id="title-shards" hidden></span>
-  </div>
+  </header>
   <div class="hero-stage">
   <div class="class-grid">
     <div class="cc" tabindex="0" role="button" data-c="R" onclick="pickHero('warlord')">
@@ -128,7 +143,8 @@
   </div>
   <section id="hero-side" aria-label="About this hero"></section>
   </div>
-  <div>Each run explores one world. Beat its boss to open the next.</div>
+  <p class="title-note">Each run explores one world. Beat its boss to open the next.</p>
+  </div>
 </div>
 
 <!-- META UPGRADE OVERLAY -->
@@ -347,6 +363,7 @@
       <h3>Help</h3>
       <label>Show a move after 45 seconds <input type="checkbox" id="set-hints"></label>
       <button type="button" class="pause-button" id="open-keys" onclick="showButtons()">Buttons and keys</button>
+      <button type="button" class="pause-button" id="open-binder" onclick="closeGameMenu();showBinder()">Card Binder</button>
       <label id="dev-setting">Dev mode, for testing <input type="checkbox" id="dev-mode"></label>
       <p class="credits">Icons by Lorc, Delapouite and others at game-icons.net, CC BY 3.0. Orchestra recordings: VSCO 2 Community Edition by Versilian Studios.</p>
     </div>
@@ -544,6 +561,13 @@
   </form>
 </dialog>
 
+<dialog id="welcome-menu" class="panel-menu" aria-labelledby="welcome-heading">
+  <h2 id="welcome-heading">First time here?</h2>
+  <p>Match gems to beat monsters and climb to the boss. The tutorial shows you how, one step at a time.</p>
+  <button type="button" class="main" id="welcome-learn">Start the tutorial</button>
+  <button type="button" id="welcome-skip">Skip it</button>
+</dialog>
+
 <dialog id="tutorial-menu" class="panel-menu" aria-labelledby="tutorial-heading">
   <h2 id="tutorial-heading">Tutorial</h2>
   <div id="tutorial-list"></div>
@@ -643,6 +667,7 @@
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
+<script src="src/title-menu.js"></script>
 <script src="src/run-menu.js"></script>
 <script src="src/save-files.js"></script>
 <script src="src/storage-screen.js"></script>

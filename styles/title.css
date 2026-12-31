@@ -1,0 +1,81 @@
+/* ── The pages of the title screen ── */
+.title-page{display:none}
+#screen-title[data-page=start] [data-page=start],#screen-title[data-page=play] [data-page=play]{display:grid}
+#screen-title[data-page=heroes] [data-page=heroes]{display:flex;flex-direction:column;align-items:center;width:100%}
+#screen-title .game-title{margin-bottom:26px}
+#screen-title[data-page=start] .game-title{font-size:clamp(2rem,9.4vw,5.4rem);margin-bottom:34px}
+#screen-title[data-page=heroes] :is(.title-gems,.game-title){display:none}
+
+/* Buttons in one column */
+.title-page button{
+  padding:11px 18px;border:1px solid #857255;border-radius:12px;cursor:pointer;
+  font:600 1.05rem/1.3 system-ui;color:#f5e8bf;background:linear-gradient(#293554f2,#171e38f2);
+}
+.title-page button:hover{border-color:#f3ce83;filter:brightness(1.17)}
+.title-page[data-page=start]{gap:12px;width:min(330px,86vw)}
+.title-page[data-page=start] button{min-height:52px;font:700 1.2rem Georgia,serif}
+.title-page button.big,.title-page #continue-run{border-color:#ffe2a5;background:linear-gradient(#f5d99d,#cf9a4e);color:#2a1a2c}
+.title-page[data-page=start] #open-play{min-height:68px;font-size:1.7rem;letter-spacing:.06em}
+.title-page #continue-run{display:grid;gap:3px;justify-items:center}
+.title-page #continue-run[hidden]{display:none}
+.title-page #continue-run span{font:600 .92rem system-ui}
+/* With a run waiting, Continue is the gold one. */
+.title-page[data-page=start] #continue-run:not([hidden])+#open-play{min-height:52px;font-size:1.3rem;border-color:#857255;background:linear-gradient(#293554f2,#171e38f2);color:#f5e8bf}
+
+/* What to play */
+.title-page[data-page=play]{grid-template-columns:1fr 1fr;gap:12px;width:min(760px,94vw)}
+.play-choice:nth-child(6){grid-column:1/-1}
+.title-page .play-choice{display:flex;align-items:center;gap:14px;min-height:78px;text-align:left}
+.play-choice.big{grid-column:1/-1;min-height:96px}
+.play-choice>i{flex:none;width:50px;height:50px;display:grid;place-items:center;border-radius:12px;background:#0b0f22;border:1px solid #a88a57}
+.play-choice>i .painted{width:44px;height:44px}
+.play-choice>i .art{width:34px;height:34px;fill:#ffe2a5}
+.play-choice>span{display:grid;gap:2px}
+.play-choice strong{font:700 1.2rem Georgia,serif;color:#fff1d7}
+.play-choice small{font:500 .95rem/1.3 system-ui;color:#d3dbf5}
+.play-choice.big strong{font-size:1.55rem;color:#2a1a2c}
+.play-choice.big small{font-size:1rem;color:#3d2838}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav[data-page=play] .title-row{grid-column:1/-1;justify-content:space-between}
+
+/* The heroes */
+.title-page header.title-row{width:min(1240px,96vw);margin-bottom:14px}
+.title-row h1{flex:1;text-align:center;font:700 clamp(1.3rem,3vw,2rem)/1.2 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px #000}
+.title-note{margin:0;padding:5px 12px;border-radius:10px;background:#070919cc;color:#fff1cb;text-align:center;font-size:.94rem}
+.cc[aria-disabled=true] :is(.cc-desc,.cc-kit){display:none}
+.cc[aria-disabled=true] .cc-name{opacity:.8}
+/* A locked hero is only a dark shape. */
+.cc[aria-disabled=true] .cc-icon,.guide-locked .guide-face .art,.up-tab:disabled .art{filter:brightness(0) drop-shadow(0 0 5px #a9b8ff)}
+.guide-more{justify-self:start}
+/* With a mouse, a click on a hero starts the run. */
+@media(hover:hover) and (min-width:1000px){
+  .cc.chosen[aria-disabled=false] .hero-progress::after{
+    content:"▶ Play";display:block;margin-top:9px;padding:5px 16px;border-radius:9px;
+    background:linear-gradient(#f5d99d,#cf9a4e);color:#2a1a2c;font:700 1rem system-ui;
+  }
+}
+#hero-side .guide-locked{grid-column:1/-1;grid-row:1/-1;justify-content:center}
+#hero-page .guide-locked{padding:12vh 0}
+
+@media(hover:hover) and (min-width:1000px){
+  #hero-side.short{grid-template-columns:260px minmax(0,1fr);align-content:center;gap:16px 34px;padding:26px 34px}
+  #hero-side.short .guide-who{align-self:center}
+  #hero-side.short .guide-face{width:170px;height:170px}
+  #hero-side.short .guide-face .art{width:134px;height:134px}
+  #hero-side.short h2{font-size:1.9rem}
+  #hero-side.short :is(.guide-motto,.guide-save){font-size:1.15rem}
+  #hero-side.short :is(.guide-words p,.guide-skills p){font-size:1.12rem;line-height:1.5}
+  #hero-side.short .guide-words h3{margin:14px 0 4px;font-size:1.15rem}
+}
+#welcome-menu{text-align:center}
+#welcome-menu p{font-size:1.1rem;line-height:1.5}
+
+@media(max-width:700px){
+  .title-page[data-page=play]{grid-template-columns:1fr;gap:9px}
+  .title-page .play-choice{min-height:64px;padding:8px 14px}
+  .play-choice.big{min-height:78px}
+  .title-row h1{order:-1;flex-basis:100%}
+  header.title-row{justify-content:center}
+  .title-page header.title-row button{padding:9px 13px;font-size:.95rem}
+}
+@media(max-width:380px){.title-page header.title-row{gap:6px}.title-page header.title-row button{padding:8px 9px;font-size:.86rem}}

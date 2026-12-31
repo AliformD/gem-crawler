@@ -3,7 +3,6 @@
 :is(#hero-side,#hero-menu,#hero-tabs button)[data-c=B]{--tone:#58b4ff}:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=Y]{--tone:#ffd04a}
 :is(#hero-side,#hero-menu,#hero-tabs button)[data-c=P]{--tone:#c78bff}:is(#hero-side,#hero-menu,#hero-tabs button)[data-c=W]{--tone:#ff9f43}
 #hero-side{display:none}
-#screen-title .hero-stage+div{color:#fff1cb;text-align:center;font-size:.94rem;background:#070919cc;border-radius:10px;padding:5px 12px}
 
 /* What it says */
 .guide-face{

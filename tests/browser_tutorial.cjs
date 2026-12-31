@@ -41,6 +41,7 @@ const look=()=>{
       return JSON.stringify(profile);
     });
     const go=({at})=>phone?page.touchscreen.tap(...at):page.mouse.click(...at);
+    await page.click('#open-play');
     await page.click('#open-tutorial');
     await page.click('#tutorial-list button');
     const seen=[];
@@ -94,6 +95,7 @@ const look=()=>{
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.click('#ask-yes');
+    await page.evaluate(()=>showTitlePage('start'));
     await page.click('#continue-run');
     await page.evaluate(()=>travelToNode(reachableNodes()[0].id));
     assert.deepEqual(await page.evaluate(()=>[inTutorial,resolving,movesLeft,enemy.hp===enemy.maxHp]),[false,false,3,true]);

@@ -18,6 +18,7 @@ def check(browser, width, mobile):
     # A new player owns the Warlord only.
     assert page.locator('.cc[aria-disabled=false]').count() == 1
     expect(page.locator('#continue-run')).to_be_hidden()
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc[data-c=B]').click(force=True)
     if page.locator('#hero-menu').is_visible():
         expect(page.locator('#hero-play')).to_be_disabled()
@@ -87,7 +88,7 @@ def check(browser, width, mobile):
     real = page.evaluate('localStorage.gc_classes_v1')
 
     # Dev mode: everything open, a test run high up, then one press back to nothing.
-    page.locator('.run-options button', has_text='Settings').click()
+    page.locator('nav[data-page=start] button', has_text='Settings').click()
     page.locator('#dev-mode').check()
     page.locator('#resume').click()
     assert page.locator('.cc[aria-disabled=false]').count() == 6
@@ -125,7 +126,7 @@ def check(browser, width, mobile):
     page.locator('#dev-menu > button').click()
     assert page.locator('.cc[aria-disabled=false]').count() == 1
     assert page.evaluate('gcMeta.shards===0 && !profile.run && !everythingOpen()')
-    page.locator('.run-options button', has_text='Settings').click()
+    page.locator('nav[data-page=start] button', has_text='Settings').click()
     page.locator('#dev-mode').uncheck()
     page.locator('#resume').click()
     assert page.evaluate('localStorage.gc_classes_v1') == real

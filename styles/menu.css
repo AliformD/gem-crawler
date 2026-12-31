@@ -1,7 +1,5 @@
 .paused :is(.screen,.overlay) *,.paused .screen{animation-play-state:paused!important}
 #title-shards{flex-basis:100%;text-align:center;color:#ffdfa3;order:1}
-.run-options{padding:6px 12px;row-gap:6px}
-.run-options label{font-size:15px}
 .pause-button,#game-menu button,#game-menu select{
   font:600 14px/1.35 system-ui;color:#f5e8bf;
   background:linear-gradient(#293554,#171e38);border:1px solid #857255;

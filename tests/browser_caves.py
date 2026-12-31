@@ -41,14 +41,17 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8765/')
     previews = page.locator('.cave-previews')
     check_cave(previews, 'arcanist')
-    page.locator('button[onclick="showMetaScreen()"]').click()
+    page.evaluate("showTitlePage('heroes')")
+    page.locator('#hero-upgrades').click()
     check_cave(page.locator('#meta-overlay'), 'warlord', '::before')
     page.get_by_role('button', name='Close').click()
 
     # Dev mode opens every hero and world.
-    page.locator('.run-options .pause-button', has_text='Settings').click()
+    page.evaluate("showTitlePage('start')")
+    page.locator('nav[data-page=start] button', has_text='Settings').click()
     page.locator('#dev-mode').check()
     page.locator('#resume').click()
+    page.evaluate("showTitlePage('heroes');document.activeElement.blur()")
     for name in page.evaluate('Object.keys(CLASSES)'):
         card = page.locator(f'.cc[onclick*="{name}"]')
         scene = previews.locator(f'[data-cave="{name}"]')
@@ -69,15 +72,19 @@ with sync_playwright() as pw:
         page.get_by_role('button', name='Main Menu').click()
         page.mouse.move(1, 1)
         expect(previews).to_be_visible()
+        assert page.evaluate("titleScreen.dataset.page==='heroes'")
+        page.evaluate('document.activeElement.blur()')   # the hero screen opens with a hero in focus
         expect(previews.locator('.visible')).to_have_count(0)
         print(name, 'passed')
 
     page.emulate_media(reduced_motion='reduce')
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc').first.hover()
     expect(previews.locator('.visible')).to_have_css('transition-duration', '0s')
     phone = browser.new_page(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True)
     phone.route('https://**', lambda route: route.abort())
     phone.goto('http://127.0.0.1:8765/')
+    phone.evaluate("showTitlePage('heroes')")
     phone.locator('.cc').first.tap()
     if phone.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         phone.locator('#hero-play').tap()

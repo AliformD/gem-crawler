@@ -304,10 +304,10 @@ function updateClassCards(){
     const locked=!isHeroUnlocked(key);
     card.setAttribute('aria-disabled',String(locked));
     card.querySelector('.cc-icon').innerHTML=art(key);
-    card.querySelector('.cc-kit').innerHTML=heroKit(key);
+    card.querySelector('.cc-kit').innerHTML=locked?'':heroKit(key);
     const info=card.querySelector('.hero-progress');
     if(locked){
-      info.textContent=`🔒 ${HERO_UNLOCKS[key]}`;
+      info.textContent=`🔒 ${heroHint(key)}`;
     }else{
       const heroSave=loadMeta(key);
       const progress=heroSave.bestWorld?` · World ${heroSave.bestWorld} cleared`:'';
@@ -324,8 +324,6 @@ function updateClassCards(){
   document.getElementById('open-saves').textContent=devMode?'💾 Saves':`💾 Save ${activeSlot+1}`;
   document.getElementById('open-dev').hidden=!devMode;
   document.getElementById('screen-title').classList.toggle('dev',devMode);
-  // Someone who has not played yet sees the tutorial first.
-  document.getElementById('screen-title').classList.toggle('new-player',!inTutorial&&!profile.lessons&&!profile.run&&!profile.career);
   updateShardUI();
 }
 

@@ -28,6 +28,7 @@ const setup=()=>{
     const shot=async part=>{if(shots){await page.waitForTimeout(400);await page.screenshot({path:`${shots}/${part}-${name}.png`});}};
     const fits=()=>page.evaluate(()=>{const box=document.getElementById('binder-menu');return box.scrollWidth<=box.clientWidth+1&&box.scrollHeight<=box.clientHeight+1;});
     // A new player knows only the Warlord's cards.
+    await page.evaluate(()=>{if(!gameMenu.open)openGameMenu();showMenuTab('settings');});
     await page.click('#open-binder');
     assert.equal(await page.locator('.pocket.own').count(),2,name);
     assert.ok(await page.locator('.pocket.unknown').count()>=5);
@@ -39,9 +40,11 @@ const setup=()=>{
     await page.click('.binder-note [data-look=village]');
     assert.equal(await page.evaluate('campBox.open&&campView'),'village');
     await page.evaluate('closeCamp()');
+    await page.evaluate(()=>{if(!gameMenu.open)openGameMenu();showMenuTab('settings');});
     await page.click('#open-binder');
     await page.click('#binder-close');
     await page.evaluate(setup);
+    await page.evaluate(()=>{if(!gameMenu.open)openGameMenu();showMenuTab('settings');});
     await page.click('#open-binder');
     assert.equal(await page.locator('.pocket.own').count(),8);
     assert.ok(await fits(),name);

@@ -67,6 +67,7 @@ const setup=()=>{
     await page.click('#workshop-menu > button');
     await page.click('#camp-close');
     // The simple cards are packed already. A better card takes the place of the last one.
+    await page.evaluate(()=>showTitlePage('heroes'));
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
     const pick=key=>page.click(`[data-shelf=left] .thing[data-key="${key}"]`);
@@ -88,6 +89,7 @@ const setup=()=>{
     await page.reload();
     assert.equal(await page.evaluate('[profile.run.deck.length,madeRank("fireball")].join()'),'4,2');
     await page.evaluate('forgetRun()');
+    await page.evaluate(()=>showTitlePage('heroes'));
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
     assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),4);

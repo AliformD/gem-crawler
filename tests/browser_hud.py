@@ -46,6 +46,7 @@ def check(browser, width, mobile, offline):
         item.tap() if mobile else item.click()
 
     page.evaluate("unlockHero('sentinel');updateClassCards()")
+    page.evaluate("showTitlePage('heroes')")
     press('.cc[data-c=G]')
     if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         press('#hero-play')
