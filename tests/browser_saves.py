@@ -38,7 +38,7 @@ def check(browser, width, mobile):
         expect(page.locator('#hand-hint')).to_contain_text('Fireball')
         card.tap()
     page.wait_for_function('enemy.hp===20 && !resolving')
-    assert page.evaluate('player.mp===6 && movesLeft===3 && combo===0')
+    assert page.evaluate('player.mp===8 && movesLeft===3 && combo===0')
     expect(page.locator('.hand-card')).to_have_count(1)
     expect(page.locator('#used-pile b')).to_have_text('1')
 

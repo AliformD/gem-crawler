@@ -8,11 +8,17 @@
 //   face         its painted icon, when that is not its id
 //   total        what this many levels give together
 // The effects are the functions below. They are called from the fight code.
-const ATTUNED=6;               // maximum mana that comes with every level of Attunement
+const ATTUNED=4;               // maximum mana that comes with every level of Attunement
+const CARD_STRENGTH=.13;        // how much stronger every level of Strength makes damage cards
+const COST_SPEED=.5;            // how fast their mana cost grows with it: 0 never, .5 half as fast as the damage, 1 just as fast
+// More mana for each blue gem: +2 for the first level, +1 for each up to level 5, then +1 every second level.
+const blueBonus=n=>n?Math.min(n,5)+1+Math.floor(Math.max(0,n-5)/2):0;
+const strongCards=levels=>1+levels*CARD_STRENGTH;             // times the damage
+const strongCost=levels=>1+levels*CARD_STRENGTH*COST_SPEED;   // times the mana cost
 const SHARED_UPGRADES=[
-  {id:'atk',face:'strength',art:'wins',icon:'⚔️',name:'Strength',desc:'+1 damage per red gem',cost:45,grow:22.5,total:n=>`+${n} damage`},
+  {id:'atk',face:'strength',art:'wins',icon:'⚔️',name:'Strength',desc:`+1 damage per red gem. Attack cards hit ${Math.round(CARD_STRENGTH*100)}% harder and cost more mana`,cost:45,grow:22.5,total:n=>`+${n} damage`},
   {id:'xp',face:'learning',art:'xp',icon:'🔮',name:'Insight',desc:'+1 XP per purple gem',cost:30,grow:15,total:n=>`+${n} XP`},
-  {id:'mana',face:'mana_well',art:'mana',icon:'💧',name:'Attunement',desc:`+1 mana per blue gem, +${ATTUNED} maximum mana`,cost:35,grow:17.5,total:n=>`+${n} mana, +${n*ATTUNED} maximum`},
+  {id:'mana',face:'mana_well',art:'mana',icon:'💧',name:'Attunement',desc:`More mana per blue gem, +${ATTUNED} maximum mana`,cost:35,grow:17.5,total:n=>`+${blueBonus(n)} per blue gem, +${n*ATTUNED} maximum`},
   {id:'gold',art:'gold',icon:'✨',name:'Fortune',desc:'+1 gold per yellow gem',cost:30,grow:15,total:n=>`+${n} gold`}
 ];
 const UNIQUE_PRICE={cost:120,grow:120};

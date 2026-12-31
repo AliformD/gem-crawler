@@ -754,7 +754,7 @@ function applyBoosts(){
   perks={...runUpgrades()};
   const every=campBoost.rainbow_setting||0;
   metaAtk=perk('atk')+(campBoost.R||0)+every;
-  metaMana=perk('mana')+(campBoost.B||0)+every;
+  metaMana=blueBonus(perk('mana'))+(campBoost.B||0)+every;
   metaGold=perk('gold')+(campBoost.Y||0)+every;
   metaXp=perk('xp')+(campBoost.P||0)+every;
   boostHeal=(campBoost.G||0)+every;

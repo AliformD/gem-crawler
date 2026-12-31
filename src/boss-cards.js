@@ -18,7 +18,7 @@ const allStones=()=>board.flat().filter(gem=>gem==='S').length;
 
 const DROPPED_CARDS={
   // ── Dragon ──
-  dragon_breath:{boss:'dragon',rarity:3,icon:'🐲',name:'Dragon Breath',cost:[24,33,41,49],v:[100,200,300,415],kind:'board',
+  dragon_breath:{boss:'dragon',rarity:3,icon:'🐲',name:'Dragon Breath',cost:[20,28,35,42],v:[100,200,300,415],kind:'board',
     aim:{hint:'Pick a gem in the row or column.',area:lineCells,choices:LINE_CHOICES},
     text:v=>`Pick a row or column and burn it away. Deal ${cardDamage(v)} damage.`,
     play:async(v,card,{r,c,choice})=>{
@@ -31,7 +31,7 @@ const DROPPED_CARDS={
       deal(v);
       if(enemy.hp>0)await settleAfterPower();
     }},
-  golden_scales:{boss:'dragon',rarity:3,icon:'🐉',name:'Golden Scales',cost:[17,19,20,22],v:[60,70,80,95],kind:'guard',
+  golden_scales:{boss:'dragon',rarity:3,icon:'🐉',name:'Golden Scales',cost:[14,16,17,19],v:[60,70,80,95],kind:'guard',
     can:()=>player.gold>0,why:'You have no gold',
     text:v=>`Gain 2 shield for each gold you hold, up to ${v}. Now: ${boosted(Math.min(v,player.gold*2))}.`,
     play:v=>guard(Math.min(v,player.gold*2))},
@@ -41,25 +41,25 @@ const DROPPED_CARDS={
     can:()=>player.mp>=5,why:'Needs 5 mana or more',
     text:v=>`Spend all your mana. Deal ${v} damage for each. Now: ${cardDamage(v*player.mp)}.`,
     play:v=>{const mana=player.mp;player.mp=0;deal(v*mana);}},
-  coral_armor:{boss:'tide_queen',rarity:3,icon:'🪸',name:'Coral Armor',cost:[13,16,17,19],v:[2,2.5,3,3.5],kind:'guard',
+  coral_armor:{boss:'tide_queen',rarity:3,icon:'🪸',name:'Coral Armor',cost:[11,14,14,16],v:[2,2.5,3,3.5],kind:'guard',
     text:v=>`Gain ${v} shield for each blue gem on the board. Now: ${boosted(v*countGems('B'))}.`,
     play:v=>guard(v*countGems('B'))},
 
   // ── Basalt King ──
-  stone_throne:{boss:'basalt_king',rarity:3,icon:'🪨',name:'Stone Throne',cost:[24,26,28,30],v:[8,11,14,18],kind:'board',
+  stone_throne:{boss:'basalt_king',rarity:3,icon:'🪨',name:'Stone Throne',cost:[20,22,24,26],v:[8,11,14,18],kind:'board',
     can:()=>allStones()>0,why:'No stones on the board',
     text:v=>`Break every stone. Gain ${v} shield for each. Now: ${boosted(v*allStones())}.`,
     play:v=>{const stones=allStones();guard(v*stones);return breakStones(stones);}},
-  kings_wrath:{boss:'basalt_king',rarity:3,icon:'👑',name:'King\'s Wrath',cost:[18,26,34,41],v:[115,175,245,315],kind:'attack',
+  kings_wrath:{boss:'basalt_king',rarity:3,icon:'👑',name:'King\'s Wrath',cost:[15,22,29,35],v:[115,175,245,315],kind:'attack',
     text:v=>enemy?.turnsAlive>=WRATH_TURNS?`Deal ${cardDamage(v*2)} damage.`
       :`Deal ${cardDamage(v)} damage, or ${cardDamage(v*2)} after ${WRATH_TURNS} turns of a fight.`,
     play:v=>deal(enemy.turnsAlive>=WRATH_TURNS?v*2:v)},
 
   // ── Briar Wyrm ──
-  wyrm_fang:{boss:'briar_wyrm',rarity:3,icon:'🦷',name:'Wyrm Fang',cost:[16,23,30,37],v:[95,170,255,350],kind:'attack',after:'G',
+  wyrm_fang:{boss:'briar_wyrm',rarity:3,icon:'🦷',name:'Wyrm Fang',cost:[14,20,26,31],v:[95,170,255,350],kind:'attack',after:'G',
     text:v=>`Deal ${cardDamage(v)} damage. After green: ${FANG_POISON*2} more poison damage each turn.`,
     play:v=>{deal(v);if(justCleared('G'))poisonStacks+=FANG_POISON;}},
-  bramble_cage:{boss:'briar_wyrm',rarity:3,icon:'🥀',name:'Bramble Cage',cost:[16,20,23,26],v:[6,8,10,12],kind:'board',
+  bramble_cage:{boss:'briar_wyrm',rarity:3,icon:'🥀',name:'Bramble Cage',cost:[14,17,20,22],v:[6,8,10,12],kind:'board',
     text:v=>`Turn ${v} random gems green. Gain ${boosted(v*5)} shield.`,
     play:v=>{guard(v*5);return paintGems('G',v);}}
 };

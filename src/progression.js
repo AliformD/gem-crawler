@@ -99,7 +99,7 @@ function pickSkill(sk,tier){
 }
 
 function applySkill(id){
-  if(id==='t_mpbig')player.maxMp+=35;
+  if(id==='t_mpbig')player.maxMp+=TALENT.capacitor;
   if(id==='a_mpbonus')player.maxMp+=TALENT.reserves;
   if(id==='s_shieldmax')maxShield+=40;
   if(id==='m_goldarmor')goldArmorAvail=PACE;

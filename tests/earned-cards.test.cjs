@@ -101,7 +101,7 @@ test('an aimed card is free until a place is picked',async()=>{
   assert.equal(run('hand.length'),1);
   run('playCard(fuse)');
   await run('aimAt(3,3)');
-  assert.equal(run('player.mp'),16);
+  assert.equal(run('player.mp'),18);
   assert.equal(run('lost()'),60);
   assert.equal(run("board.flat().includes('K')"),false);
   assert.equal(run("cardBlocked(newCard('light_fuse'))"),'No bombs on the board');
@@ -173,12 +173,12 @@ test('a color that was just cleared makes its card better, until the next move',
 
 test('held cards grow each turn, stop at four, and start over once played',async()=>{
   const run=fixture("var bow=deal1('drawn_bow'),siege=deal1('siege_shot');");
-  assert.equal(run('cardCost(siege)'),34);
+  assert.equal(run('cardCost(siege)'),29);
   run('startPlayerTurn();startPlayerTurn()');
-  assert.equal(run('cardCost(siege)'),26);
+  assert.equal(run('cardCost(siege)'),21);
   assert.match(run('cardText(bow)'),/Deal 111 damage/);
   run('for(let i=0;i<5;i++)startPlayerTurn()');
-  assert.equal(run('cardCost(siege)'),18);
+  assert.equal(run('cardCost(siege)'),13);
   assert.equal(run('cardPrimed(bow)'),true);
   await run('playCard(bow)');
   assert.equal(run('lost()'),55+4*28);
@@ -207,7 +207,7 @@ test('Encore repeats one instant card for free and skips aimed cards',async()=>{
   run('enemy.hp=900;player.mp=30');
   await run("playCard(deal1('fireball'))");
   assert.equal(run('lost()'),160);
-  assert.equal(run('player.mp'),18);
+  assert.equal(run('player.mp'),20);
   assert.equal(run('!!lasting.encore'),false);
   // The second half of a repeated card can't take health that is not there.
   await run("player.mp=30;playCard(deal1('encore'))");
