@@ -300,7 +300,9 @@ test('every friend makes the others better, in the same time and with less dange
 test('places pay a fair wage: rare ones, big groups and asked skills more, two goods only for a group',()=>{
   const {run}=fixture();
   run(board+`camp().built.hall=5;const rate=type=>{const job={need:1,...JOB_TYPES[type]};
-    return spotPay(type).reduce((sum,{kind,amount})=>sum+amount*GOOD_WORTH[kind]/(REGIONS[0].best.includes(kind)?BEST_PAY:1),0)/job.need/job.rows;}`);
+    return spotPay(type).reduce((sum,{kind,amount})=>sum+amount*GOOD_WORTH[kind]/(REGIONS[0].best.includes(kind)?BEST_PAY:1)/(kind==='gold'?GOLD_PLACE_PAY:1),0)/job.need/job.rows;}`);
+  // Gold places hand out less than the fair wage, because gold buys anything.
+  assert.ok(run('GOLD_PLACE_PAY<1'));
   const plain=JSON.parse(run(`JSON.stringify(Object.entries(JOB_TYPES).filter(([,job])=>job.goods&&!job.pay&&!job.tier).map(([id,job])=>[id,rate(id),job.rarity||0,job.need||1,Object.keys(job.goods).length,!!job.needs]))`));
   assert.ok(plain.length>12);
   for(const [id,wage,rarity,need,goods,needs] of plain){
