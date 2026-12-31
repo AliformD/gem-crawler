@@ -51,7 +51,7 @@ test('Templar talents and Radiance',()=>{
 // ── Sentinel ──
 test('Raise Shield and Frost Ward go over the maximum, and hits bring it back',async()=>{
   for(const [hero,id,amount] of [['sentinel','raise_shield',20],['arcanist','frost_ward',50]]){
-    const run=await played(hero,id,'pShield=maxShield;lastClear={N:3}');
+    const run=await played(hero,id,'pShield=maxShield;lastClear={N:3,G:1}');
     assert.equal(run('pShield-maxShield'),amount);
     assert.equal(run('shieldLimit()===pShield'),true);
     run('talentShield(10)');
@@ -66,16 +66,32 @@ test('Second Wind heals more when nearly dead, and what is spare becomes shield'
   const full=await played('sentinel','second_wind','player.hp=290;pShield=0');
   assert.equal(full('player.hp+":"+pShield'),'300:20');
 });
-test('Living Stone turns 2 stones and up to 4 gems around each green, but no wild gems or bombs',async()=>{
+test('Living Stone turns the lowest stone and up to 4 gems around each green, but no wild gems or bombs',async()=>{
   const run=game('sentinel');
   run(`settleAfterPower=async()=>{};board=Array.from({length:ROWS},()=>Array(COLS).fill('G'));
     [['R','W','K'],['B','S','Y'],['P','N','R']].forEach((row,r)=>row.forEach((gem,c)=>{board[r+4][c+4]=gem;}));
-    player.mp=9;hand=[newCard('living_stone')]`);
+    board[0][0]=board[1][9]='S';
+    player.mp=9;lastClear={G:2};hand=[newCard('living_stone')]`);
+  assert.equal(run('cardBlocked(hand[0])'),'Clear 3 green gems first');
+  run('lastClear={G:3}');
   await run('playCard(hand[0])');
+  assert.equal(run('board[0][0]+board[1][9]'),'SS');
   const square=run('squareAround(5,5).map(([r,c])=>board[r][c]).join("")');
   assert.equal(square[4],'G');
   assert.equal(square[1]+square[2],'WK');
   assert.equal([...square].filter(gem=>gem==='G').length,5);
+});
+
+test('Raise Shield waits for a green gem and Shield Bash for a shield',()=>{
+  const run=game('sentinel');
+  run("player.mp=60;pShield=0;lastClear={R:3};hand=[newCard('raise_shield'),newCard('shield_bash')]");
+  assert.equal(run('cardBlocked(hand[0])+"/"+cardBlocked(hand[1])'),'Clear 1 green gem first/You have no shield');
+  run('pShield=1;lastClear={G:1}');
+  assert.equal(run('[cardBlocked(hand[0]),cardBlocked(hand[1])].some(Boolean)'),false);
+});
+test('a new Sentinel has enough maximum mana for every card of its own',()=>{
+  const run=game('sentinel');
+  assert.equal(run("Object.values(CARDS).filter(card=>card.hero==='sentinel').every(card=>card.cost<=CLASSES.sentinel.mp)"),true);
 });
 
 // ── Arcanist ──

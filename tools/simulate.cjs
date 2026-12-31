@@ -114,9 +114,9 @@ async function play(seed, cls, o) {
     applyYellowGems = from('yellow', applyYellowGems);
     applyPurpleGems = from('purple', applyPurpleGems);
     const hit = dealEnemyDmg;
-    dealEnemyDmg = (amount) => {
+    dealEnemyDmg = (amount, most) => {
       const before = enemy.hp + enemy.eShield;
-      hit(amount);
+      hit(amount, most);
       note('damage', before - enemy.hp - enemy.eShield);
     };
     const healed = countHeal;
@@ -125,9 +125,9 @@ async function play(seed, cls, o) {
       note('heal', player.hp - before);
     };
     const shielded = talentShield;
-    talentShield = (amount) => {
+    talentShield = (amount, over) => {
       const before = pShield;
-      shielded(amount);
+      shielded(amount, over);
       if (source !== 'green') note('shield', pShield - before);
     };
     const play1 = playCard;
@@ -461,7 +461,7 @@ async function play(seed, cls, o) {
       } else x =
         card.id === 'finisher'
           ? finisherDamage(v)
-          : card.id === 'shield_bash' ? bashDamage(v, card) : cardDamage(d, card);
+          : card.id === 'shield_bash' ? Math.min(bashDamage(v, card), bashLimit()) : cardDamage(d, card);
       if (card.id === 'buyout') x = cardDamage(v * buyoutPoints(card), card);
       if (x >= enemy.hp + enemy.eShield) return 99;
       // Spending the combo costs the bonus of every later gem, so it has to be a real hit.

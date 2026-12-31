@@ -45,7 +45,12 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Shield Bash is the Sentinel's big hit now: when your shield is full, it counts 4 times.
 - Your combo now makes the whole Shield Bash stronger, not just a small part of it.
 - With a shield up, the Sentinel gets a green gem out of stones broken by Smash Stone or a Pickaxe.
-- The Sentinel's own cards cost about a quarter more mana.
+- The Sentinel's own cards cost more mana: Shield Bash 20, Raise Shield 16, Living Stone 8, Second Wind 12.
+- The Sentinel starts with 20 maximum mana instead of 18.
+- Shield Bash needs a shield, and one hit takes at most a third of an enemy's full health.
+- Shield you have over your maximum now also counts 4 times in Shield Bash.
+- Raise Shield can only be played after you clear a green gem.
+- Living Stone needs 3 cleared green gems and turns only the lowest stone at first. Higher ranks turn more.
 - Briar and Rockslide also charge up your next Shield Bash.
 - The Battle Focus relic now says that it doubles the damage of red gems. That is what it always did.
 - The screen after a fight now shows clearly what the enemy dropped. New things in your bag are marked.
@@ -91,6 +96,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Fixed
 
+- The Sentinel's page in the hero guide shows how much a full shield counts instead of a piece of code.
 - The Waiting sign on an enemy now shows the real number of moves until it attacks.
 - The battle log can be saved on an iPhone now. You can also copy it as text.
 - Cards that draw now always work with an empty deck: your used cards are shuffled back in first.

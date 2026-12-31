@@ -106,12 +106,13 @@ async function breakStones(count,into=null){
   await settleAfterPower();
 }
 
-// Living Stone: each stone turns green, and so do some gems of any other color around it.
-const BLOOM_GEMS=4;
+// Living Stone: the lowest stones turn green, and so do some gems of any other color around each.
+const BLOOM_GEMS=4,BLOOM_NEEDS={color:'G',gems:3};
+const hasStones=()=>board.some(row=>row.includes('S'));
 async function bloomStones(count){
   const stones=[];
   board.forEach((row,r)=>row.forEach((gem,c)=>{if(gem==='S')stones.push([r,c]);}));
-  const chosen=shuffle(stones).slice(0,count),painted=[];
+  const chosen=shuffle(stones).sort(([a],[b])=>b-a).slice(0,count),painted=[];   // stones in the same row: any of them
   for(const [r,c] of chosen){
     board[r][c]='G';
     const near=squareAround(r,c).filter(([y,x])=>isColored(board[y][x])&&baseGem(board[y][x])!=='G');
@@ -157,19 +158,21 @@ const CARDS={
     waiting:v=>['this turn',`${v}% of new gems are red, on top of the usual ones.`],
     play:(v,card)=>{drawCards(byRank(card,TRANCE_CARDS));}},
   // ── Sentinel ──
-  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:6,v:[20,50,110,200],kind:'attack',comboEach:.3,ready:()=>shieldFull(),
-    text:(v,card)=>`Deal ${bashDamage(v,card)} damage. Your shield adds to it, ${BASH_FULL} times as much when full.`,
+  shield_bash:{hero:'sentinel',icon:'🔰',name:'Shield Bash',cost:20,v:[20,50,110,200],kind:'attack',comboEach:.3,ready:()=>shieldFull(),
+    can:()=>pShield>0,why:'You have no shield',
+    // In the hand the card shows what this enemy would take. Elsewhere, such as in the binder, there is no enemy.
+    text:(v,card)=>`Deal ${hand.includes(card)?Math.min(bashDamage(v,card),bashLimit()):bashDamage(v,card)} damage. Your shield adds to it, ${BASH_FULL} times as much when full.`,
     play:(v,card)=>{
       const damage=bashDamage(v,card);
       bashCharge=0;
-      dealEnemyDmg(damage);
+      dealEnemyDmg(damage,bashLimit());
     }},
-  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:6,v:[20,33,55,87],kind:'guard',
+  raise_shield:{hero:'sentinel',icon:'🛡️',name:'Raise Shield',cost:16,v:[20,33,55,87],kind:'guard',...afterClear({color:'G',gems:1}),
     text:(v,card)=>`Gain ${boosted(v,card)} shield.`,play:(v,card)=>guardOver(v,card)},
-  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:6,v:[2,3,4,6],kind:'board',
-    text:v=>`Turn up to ${v} stones into green gems, and up to ${BLOOM_GEMS} gems around each.`,
-    can:()=>board.some(row=>row.includes('S')),why:'No stones on the board',play:v=>bloomStones(v)},
-  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:9,v:[30,45,67,102],kind:'heal',
+  living_stone:{hero:'sentinel',icon:'🌱',name:'Living Stone',cost:8,v:[1,2,3,5],kind:'board',...afterClear(BLOOM_NEEDS),
+    text:v=>`Turn ${v>1?`up to ${v} stones into green gems`:'1 stone into a green gem'}, and up to ${BLOOM_GEMS} gems around ${v>1?'each':'it'}. The lowest go first.`,
+    can:()=>needsMet(BLOOM_NEEDS)&&hasStones(),why:()=>hasStones()?`Clear ${needsText(BLOOM_NEEDS)} first`:'No stones on the board',play:v=>bloomStones(v)},
+  second_wind:{hero:'sentinel',icon:'💚',name:'Second Wind',cost:12,v:[30,45,67,102],kind:'heal',
     text:(v,card)=>`Heal ${boosted(windHeal(v),card)} health. Up to ${WIND_MORE*100}% more while below ${WIND_BELOW*100}% health.`,
     play:(v,card)=>heal(windHeal(v),card)},
   // ── Arcanist ──
@@ -362,11 +365,12 @@ const CARDS={
     text:()=>'If a hit would beat you, stay alive with 1 health. Works once.'}
 };
 for(const [id,card] of Object.entries(CARDS))card.id=id;
-// Shield Bash: only the maximum shield is multiplied. What Raise Shield adds on top counts once,
-// or a top rank hero could stack it and beat a boss in one hit.
-const BASH_FULL=4;
+// Shield Bash: a full shield counts 4 times, with everything Raise Shield adds over the maximum.
+// One hit never takes more than a third of the enemy's full health, so nothing else has to hold it back.
+const BASH_FULL=4,BASH_MOST=.33;
+const bashLimit=()=>Math.floor(enemy.maxHp*BASH_MOST);
 const shieldFull=()=>classKey==='sentinel'&&maxShield>0&&pShield>=maxShield;
-const bashDamage=(v,card)=>cardDamage(v+bashCharge+pShield+(shieldFull()?(BASH_FULL-1)*maxShield:0),card);
+const bashDamage=(v,card)=>cardDamage(v+bashCharge+pShield*(shieldFull()?BASH_FULL:1),card);
 const windHeal=v=>v*(1+WIND_MORE*Math.max(0,1-player.hp/player.maxHp/WIND_BELOW));   // more, the closer to 0 health
 const manaPart=v=>Math.round(player.maxMp*v/100);
 const touchCards=()=>Math.min(TOUCH_MOST,Math.floor(combo/TOUCH_COMBO));
@@ -756,7 +760,7 @@ function cardBlocked(card){
   if(player.mp<cardCost(card)&&classKey!=='merchant')return 'Not enough mana';
   const gold=cardGold(card)+goldForMana(card);
   if(player.gold<gold)return goldForMana(card)?`Needs ${gold} gold or more mana`:'Not enough gold';
-  if(info.can&&!info.can(card))return info.why;
+  if(info.can&&!info.can(card))return typeof info.why==='function'?info.why():info.why;
   return '';
 }
 

@@ -143,7 +143,7 @@ test('Briar and Rockslide charge the next Shield Bash, up to a limit',async()=>{
   run('pShield=120;applyGreenGems({G:3});stonesBroken([[0,0]])');
   assert.equal(run('bashCharge'),70);
   assert.equal(run("heroStates().find(({id})=>id==='charge').badge"),'+70');
-  run("enemy.hp=enemy.maxHp;pShield=10;combo=0;player.mp=9;hand=[newCard('shield_bash')]");
+  run("enemy.hp=enemy.maxHp;pShield=10;combo=0;player.mp=20;hand=[newCard('shield_bash')]");
   await run('playCard(hand[0])');
   assert.equal(damage(run),20+70+10);
   assert.equal(run('bashCharge'),0);

@@ -441,11 +441,13 @@ function applyEffects(tally, groups, sweepTally, bigMatch, wildOrigins=[], charg
   checkEnemyDead();
 }
 
-function dealEnemyDmg(dmg){
+// `most` is a limit for the whole hit, after everything that makes it stronger.
+function dealEnemyDmg(dmg,most=Infinity){
   if(lasting.devote)dmg=Math.round(dmg*(1+devoted(lasting.devote.value)));
   if(lasting.marked)dmg=Math.round(dmg*(1+lasting.marked.value/100));
   if(enemy.mageShield&&!enemy.mageShieldOpen&&dmg>0){addLog('🔵 Shield blocks all damage!','sys');return;}
   if(enemy.hurt&&dmg>0)dmg=Math.max(0,Math.round(enemy.hurt(dmg)));
+  dmg=Math.min(dmg,most);
   if(enemy.eShield>0){const a=Math.min(enemy.eShield,dmg);enemy.eShield-=a;dmg-=a;if(a)addLog(`🛡 Armor absorbed ${a}`,'sys');}
   if(dmg>0&&typeof popDamage==='function')popDamage(dmg);
   enemy.hp=Math.max(0,enemy.hp-dmg);

@@ -12,7 +12,7 @@ const GEM_COLORS=['R','B','G','Y','P','W','N']; // playable colors (S = stone, s
 const CLASSES={
   warlord: {name:'Warlord',color:'R',badge:'🗡️ Warlord',hp:125,mp:24,shield:70,blue:3,wildRate:.04,
     startPower:'rage', passive:'Frenzy every 4th ⚔️ match'},
-  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:18,shield:120,blue:3,wildRate:.04,
+  sentinel:{name:'Sentinel',color:'G',badge:'🛡️ Sentinel',hp:140,mp:20,shield:120,blue:3,wildRate:.04,
     startPower:'smash', passive:'Overheal → shield'},
   arcanist:{name:'Arcanist',color:'P',badge:'🔮 Arcanist',hp:130,mp:30,shield:85,blue:4,wildRate:.04,
     startPower:'recolor',passive:'Full mana for 2 turns → 2 turns of Triple Cast'},

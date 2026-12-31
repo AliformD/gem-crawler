@@ -1,5 +1,21 @@
 # Seeded combat study
 
+## Shield Bash with a cap and dearer cards, Dec 30, 2026
+
+Shield Bash costs 20 (was 6), needs a shield and takes at most 33% of the enemy's full health. Raise Shield costs 16 after a green gem, Living Stone 8 after 3 green gems for 1 stone (was 2), Second Wind 12, maximum mana 20 (was 18). Shield over the maximum counts 4 times too, because the cap now does the limiting. `planner` with rank 1 cards. "Slow" is `"slop":0.5`:
+
+| | Runs | Won, before | after | Moves per won fight, before | after | Usual Bash, after | Hits held back by the cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| World 1, slow | 160 | 19% | 12% | 10 | 13 | 299 | 43% |
+| World 1, expert | 96 | 64% | 55% | 6 | 8 | 418 | 61% |
+| World 2, slow | 128 | 3% | 4% | 16 | 20 | 394 | 35% |
+| World 3, slow | 128 | 0% | 0% | 21 | 27 | 504 | 23% |
+| World 4, slow, some upgrades | 128 | 1% | 2% | 27 | 32 | 345 | 11% |
+| World 4, expert, some upgrades | 64 | 22% | 16% | 15 | 17 | 866 | 22% |
+
+- Before this, the simulator dropped the part of Raise Shield and Frost Ward that goes over the maximum. Both columns are measured with that fixed, older tables are not.
+- Levers: `BASH_MOST`, `BASH_FULL` and the costs in `src/cards.js`.
+
 ## The Merchant's gold, Dec 30, 2026
 
 Angel's log: 3,078 gold in World 4, and Buyout was about 4% of the damage in the Dryad fight. `planner`, World 4, rank 1 cards, some shard upgrades (gold 4). "Slow" is `"slop":0.5`, "expert" is without it:

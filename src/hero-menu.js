@@ -12,7 +12,7 @@ const HERO_GUIDE={
   sentinel:{motto:'Let them break on your shield.',habit:'Living Shield',habitArt:'shield',
     does:()=>`Green gems also deal damage. Healing past full health becomes shield. Stones you break deal ${STONE_HIT} damage and heal ${STONE_HEAL} for each row they are down.`,
     story:'The Sentinel wins by refusing to fall. Every heal builds a thicker shield, and enemies hurt themselves when they hit it. Even the stones that block other heroes become weapons here.',
-    tips:'Keep healing when your health is full, because the rest turns into shield. Break stones while you have a shield, and they leave green gems. Build a combo, fill your shield all the way, then play Shield Bash: a full shield counts ${BASH_FULL} times.'},
+    tips:`Keep healing when your health is full, because the rest turns into shield. Break stones while you have a shield, and they leave green gems. Build a combo, fill your shield all the way, then play Shield Bash: a full shield counts ${BASH_FULL} times.`},
   arcanist:{motto:'Save your mana. Then let it all go.',habit:'Triple Cast',habitArt:'triple',
     does:()=>`Each purple gem also gives ${PURPLE_MANA} mana and deals ${PURPLE_HIT} damage. Hold full mana for ${CAST_WAIT} turns, and for the next ${CAST_TURNS} turns your cards play 3 times for the price of one.`,
     story:'The Arcanist looks harmless until the mana is full. Gather power quietly, then cast every spell three times and end the fight in a storm of magic.',
