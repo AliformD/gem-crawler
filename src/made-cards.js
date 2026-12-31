@@ -44,7 +44,7 @@ const MADE_CARDS={
     play:async(v,card,{r,c,choice})=>{
       const color=baseGem(board[r][c]),cells=cutCells(r,c,v,choice).slice(1);
       for(const [y,x] of cells)board[y][x]=repaint(board[y][x],color);
-      cardEffect('paint',{cells,color});
+      await showChange(cells);
       await settleAfterPower();
     }},
   second_draft:{plan:['scriptorium',2],rarity:3,icon:'📝',name:'Second Draft',cost:[11,10,9,8],v:[1,1,1,1],kind:'trick',
@@ -56,10 +56,11 @@ const MADE_CARDS={
     play:v=>deal(v*prideCards())}
 };
 const missingShare=v=>Math.round((player.maxHp-player.hp)*v/100);
-// The picked gem first, then the nearest ones on its line, up to a stone or bomb.
+// The picked gem first, then the nearest ones of other colors on its line, up to a stone or bomb.
 function cutCells(r,c,v,choice){
   if(!choice)return [...cutCells(r,c,v,'row'),...cutCells(r,c,v,'column')];
   const far=([y,x])=>Math.abs(y-r)+Math.abs(x-c);
-  return slideCells(r,c,v,choice).filter(([y,x])=>board[y][x]!=='D').sort((a,b)=>far(a)-far(b)).slice(0,v+1);
+  const color=baseGem(board[r][c]);
+  return slideCells(r,c,v,choice).filter(([y,x])=>board[y][x]!=='D'&&(!far([y,x])||baseGem(board[y][x])!==color)).sort((a,b)=>far(a)-far(b)).slice(0,v+1);
 }
 for(const [id,card] of Object.entries(MADE_CARDS))CARDS[id]={craft:true,...card,id};

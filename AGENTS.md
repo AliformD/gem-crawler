@@ -35,6 +35,9 @@ What the owner explains about how the game works is for the builder. Never turn 
 ## Luck
 Anything random that affects a run uses `chance()` (or `gemChance()` for new gems) from `src/seed.js`, never `Math.random()`. Otherwise the same run code stops giving the same run. Looks and the village may use `Math.random()`.
 
+## Gems that change
+A card, power or talent that puts new gems on the board never picks a gem that already is that kind. After writing `board`, it awaits `showChange(cells)` from `src/matching.js`, so the player sees the spots before the swap. `node tests/browser_gem_change.cjs` checks it.
+
 ## Agent coordination
 Use dedicated subagents if the environment actually supports them. Lead agent owns integration and resolves shared contracts. Suggested roles: architecture, matching/board rules, combat/progression, balance/simulation, visual/UI, and independent QA. Parallelize read-only audits first and implementation only across disjoint file ownership. Give each agent its exact base SHA, scope, dependencies, tests, expected deliverables and prohibited edits. Agents report evidence, risks and changed files; do not allow parallel edits to the same path. If subagents are unavailable, disclose and execute sequentially.
 

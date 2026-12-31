@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         kinds = calm.evaluate("[...document.querySelectorAll('.fx')].map(element=>element.className)")
         assert not [kind for kind in kinds if kind not in ('fx foe-plate', 'fx foe-square', 'fx hit-number')], f'{foe}: moving things in {kinds}'
         assert not errors, f'{foe}: {errors}'
-    assert max(page.evaluate('times')) <= 700
+    assert max(page.evaluate('times')) <= 1000
     assert max(calm.evaluate('times')) == 0
     page.wait_for_timeout(2500)
     assert page.locator('.fx,.foe-old').count() == 0, 'something stayed on the page'

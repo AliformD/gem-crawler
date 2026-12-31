@@ -278,8 +278,9 @@ addWorld(8,{
       play:async(v,card,{r,c})=>{
         const cells=twinCells(r,c,v);
         const middle=cells[0][1]+1;
-        for(const [y,x] of cells)if(x!==middle&&isColored(board[y][middle])&&canSlide([y,x]))board[y][x]=repaint(board[y][x],baseGem(board[y][middle]));
-        cardEffect('paint',{cells,color:baseGem(board[r][c])});
+        const copied=cells.filter(([y,x])=>isColored(board[y][middle])&&canSlide([y,x])&&baseGem(board[y][x])!==baseGem(board[y][middle]));
+        for(const [y,x] of copied)board[y][x]=repaint(board[y][x],baseGem(board[y][middle]));
+        await showChange(copied);
         await settleAfterPower();
       }}
   },

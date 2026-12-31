@@ -37,6 +37,26 @@ const repaint=(tile,gem)=>gem+(isShiny(tile)?SHINE:'');
 const addMark=(tile,sign)=>repaint(tile,tile.charAt(0)+sign);
 const withoutMark=tile=>repaint(tile,tile.charAt(0));
 
+// ── GEMS THAT CHANGE ─────────────────────────────────
+// Every card, power or talent that puts new gems on the board calls one of these right
+// after it changed `board`, and before anything draws the board again. The player then
+// sees the squares light up first and the swap after that. Never change a gem into what
+// it already is. src/effects/gem-change.js draws it. Tests and bots leave that file out.
+async function showSpots(cells){
+  if(typeof spotGems==='undefined')return;
+  resolving=true;
+  const time=spotGems(cells);
+  if(time)await sleep(time);
+}
+async function showChange(cells){
+  if(typeof swapGems==='undefined'||!cells.length)return;
+  await showSpots(cells);
+  const time=swapGems(cells);
+  if(time)await sleep(time);
+}
+// Gems that a talent changes in the middle of a clear. They are shown when it is over.
+let changedLate=[];
+
 // ── PIECES THE WORLDS ADD ────────────────────────────
 // Filled by the files in src/worlds/, explained in docs/worlds.md.
 const GEM_MARKS={};   // by sign: marks that travel with a gem

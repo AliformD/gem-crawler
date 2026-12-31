@@ -82,7 +82,6 @@ function handSpot(){return centerOf(byId('hand'))||centerOf(byId('board'));}
 function cardEffect(kind,{cells=[],moves=[],color,card}={}){
   if(calmScreen())return;
   const hero=byId('p-class-badge')?.closest('.card');
-  const tint=GLOW[color]||'#ffdf9a';
   if(card){
     // The card's own symbol lifts out of the hand first.
     const from=handSpot();
@@ -106,15 +105,11 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
     glowBox(hero,'#ff4a3d');
     glowBox(byId('board'),'#ff4a3d');
     risingSigns(hero,'🔥','#ff7a4d');
-  }else if(kind==='paint'||kind==='smash'){
+  }else if(kind==='smash'){
     cells.slice(0,40).forEach(([r,c],i)=>{
       const point=centerOf(byId(`cell-${r}-${c}`));
       if(!onScreen(point))return;
-      if(kind==='smash')setTimeout(()=>burst(point,GLOW[color]||'#aab6dd',cells.length>9?4:9,point.size*1.1),i*12);
-      else{
-        fly(handSpot(),point,tint,{size:12,delay:i*35,time:300});
-        setTimeout(()=>burst(point,tint,6,point.size),300+i*35);
-      }
+      setTimeout(()=>burst(point,GLOW[color]||'#aab6dd',cells.length>9?4:9,point.size*1.1),i*12);
     });
   }else if(kind==='slide'){
     // The board is already in its new order, so each gem glides in from its old place.

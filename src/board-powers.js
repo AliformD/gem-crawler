@@ -37,6 +37,13 @@ async function settleAfterPower(){
   renderAll();setTurn('your');
 }
 
+// For a power that changed some gems. The board is locked while the player sees which.
+function settleAfterChange(cells){
+  if(!cells.length||typeof swapGems==='undefined')return settleAfterPower();
+  resolving=true;
+  return showChange(cells).then(settleAfterPower);
+}
+
 function activateBP(id){
   if(resolving||transitioning)return;
   if(!bpUnlocked.has(id))return;
@@ -71,15 +78,16 @@ function activateBP(id){
     if((bpCharges[id]||0)<BP_DATA[id].threshold)return;
     const {color}=classData;
     const wild=color==='W';   // there are too few wild gems, so these are made from any color
-    const cells=looseGems(gem=>!isCharged(gem)&&(wild||isPlain(gem)&&baseGem(gem)===color)).slice(0,HERO_GEMS[classKey].count);
+    const cells=looseGems(gem=>!isCharged(gem)&&(wild?baseGem(gem)!=='W':isPlain(gem)&&baseGem(gem)===color)).slice(0,HERO_GEMS[classKey].count);
     if(!cells.length){addLog('There are no gems of your color to charge.');return;}
     setPowerTarget(null);
     powerUsed();
     bpCharges[id]=0;
+    renderBoard();
     for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color.toLowerCase());
-    cardEffect('paint',{cells,color});playSound('spell');
+    playSound('spell');
     addLog(`${BP_DATA[id].icon} ${cells.length} gems became ${BP_DATA[id].name}!`,'shape');
-    settleAfterPower();return;
+    return settleAfterChange(cells);
   }
   if(baState.mode===id){
     setPowerTarget(null);
@@ -137,7 +145,7 @@ function handleBPTarget(r,c){
     stonesBroken([[r,c]]);
     checkEnemyDead();
     if(transitioning)return;
-    settleAfterPower();return;
+    return settleAfterChange(board[r][c]?[[r,c]]:[]);
   }
 }
 
@@ -207,24 +215,27 @@ function paintPicked(color){
     const middle=([y,x])=>y===r&&x===c;
     cells=[...cells.filter(middle),...shuffle(cells.filter(cell=>!middle(cell)))].slice(0,INJECT_GEMS);
   }
-  for(const [nr,nc] of cells)board[nr][nc]=repaint(board[nr][nc],color);
-  cardEffect('paint',{cells,color});playSound('spell');
   commitPowerTarget();
+  renderBoard();   // the color picker goes, the old gems stay for now
+  for(const [nr,nc] of cells)board[nr][nc]=repaint(board[nr][nc],color);
+  playSound('spell');
   if(mode==='inject')addLog(`💉 Injected ${cells.length} ${GEM_ICONS[color]} gem${cells.length!==1?'s':''}!`,'shape');
   else addLog(`🎨 Recolored to ${GEM_ICONS[color]}!`,'sys');
-  return settleAfterPower();
+  return settleAfterChange(cells);
 }
 
 function rerollBoard(){
   if(resolving||transitioning||!rerollAvail||!skillsTaken.has('wc_reroll'))return;
   rerollAvail=false;
   setPowerTarget(null);
-  for(const row of board){
+  const cells=[];
+  board.forEach((row,r)=>{
     for(let c=0;c<row.length;c++){
-      if(typeof row[c]==='string'&&row[c]!=='S'&&row[c]!=='K')row[c]=randGem();
+      if(typeof row[c]==='string'&&row[c]!=='S'&&row[c]!=='K'){row[c]=randGem();cells.push([r,c]);}
     }
-  }
-  renderBoard();
+  });
   buildBPList();
-  checkForDeadBoard();
+  const ready=()=>{resolving=false;renderBoard();checkForDeadBoard();};
+  if(typeof swapGems==='undefined')return ready();
+  return showChange(cells).then(ready);
 }

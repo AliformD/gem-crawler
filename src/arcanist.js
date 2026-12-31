@@ -42,7 +42,7 @@ function mixColors(tally){
 function dyeGems(color,count){
   const cells=looseGems(gem=>isPlain(gem)&&baseGem(gem)!==color).slice(0,count);
   for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color);
-  cardEffect('paint',{cells,color});
+  changedLate.push(...cells);
 }
 
 // ── THE TURN ─────────────────────────────────────────

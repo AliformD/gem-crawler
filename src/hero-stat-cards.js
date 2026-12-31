@@ -21,10 +21,10 @@ Object.assign(CARDS,{
     text:v=>`Deal ${v}% of your maximum mana as damage. Now: ${cardDamage(player.maxMp*v/100)}.`,play:v=>deal(player.maxMp*v/100)},
   polishing_cloth:{only:'merchant',art:'polish',plan:['home_merchant',1],rarity:2,icon:'✨',name:'Polishing Cloth',cost:[8,12,15,18],v:[8,12,16,20],kind:'board',
     text:v=>`Make ${v} random gems shiny. Shiny gems count double.`,
-    play:v=>{
+    play:async v=>{
       const cells=looseGems(gem=>!isShiny(gem)).slice(0,v);
       for(const [r,c] of cells)board[r][c]+=SHINE;
-      cardEffect('paint',{cells,color:'Y'});
+      await showChange(cells);
       renderBoard();
     }},
   wild_harvest:{only:'wildcard',plan:['home_wildcard',1],rarity:2,icon:'🌾',name:'Wild Harvest',cost:[14,20,26,32],v:[25,37,50,65],kind:'attack',

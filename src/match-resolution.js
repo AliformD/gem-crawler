@@ -167,9 +167,11 @@ async function resolveMatches(groups, cascadeDepth=0){
   noteCleared(allTally);
   drawForColor(ownCount+ownGems(sweepTally,[]));
   if(cascadeDepth&&lasting.rain_dance)dealEnemyDmg(lasting.rain_dance.value);
+  changedLate=[];
   applyEffects(allTally,groups,sweepTally,bigMatch,wildOrigins,charged+sweptCharged,sweptShine,shinyCharged+(sweptShine.charged||0));
   // A terminal wave must not schedule gravity or blasts in the next encounter.
   if(transitioning)return;
+  await showChange(changedLate);
   if(enemy?.onClear){
     const before=foeShow('photo');
     await enemy.onClear({tally:allTally,groups,...wave});

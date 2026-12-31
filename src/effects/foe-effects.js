@@ -10,7 +10,8 @@
 // piece looks is the `look` beside it in src/worlds/. docs/worlds.md lists the parts.
 let FOE_SHOWS;
 {   // keeps the helpers below out of the other files
-  const FOE_WAIT=700;        // the longest a turn ever waits for an entrance, in ms
+  const FOE_WAIT=1000;       // the longest a turn ever waits for an entrance, in ms
+  const FOE_SPOT=400;        // squares light up this long before their gem is replaced
   const DRAIN_TIME=260;      // new things wait this long when old ones hurt you first
   const SLIDE_TIME=560;
   const MOST_FLYING=6;       // things in the air at once
@@ -265,7 +266,8 @@ let FOE_SHOWS;
     const gap=Math.min(55,260/cells.length);
     const origin=originFor(id,look);
     const thrown=look.thing&&cells.length<=MOST_FLYING&&origin===foeSpot;
-    const air=thrown?320:look.enter==='flip'||look.from?0:200;
+    const replaces=!id.startsWith('cover:')&&!id.startsWith('mark:');   // the gem itself goes
+    const air=replaces?FOE_SPOT:thrown?320:look.from?0:200;
     // Without a thing to throw, a few lights still lead the eye from the foe to the squares.
     if(!thrown&&!look.from){
       const step=Math.max(1,cells.length/4);
@@ -277,7 +279,7 @@ let FOE_SHOWS;
       if(!piece)return;
       if(thrown)throwThing(cell,look.thing,look.color,delay,air);
       if(piece===gem)keepOld(cell,delay+air);
-      if(cells.length<=12)outline(cell,look.color,delay+air);
+      if(cells.length<=12)outline(cell,look.color,replaces?delay:delay+air,replaces?air+420:620);
       if(look.dust&&cells.length<=12)dust(cell,look.color,delay+air+190);
       // Last, because the lines above measure where the gem is.
       piece.animate(ENTRANCES[look.enter],{duration:300,delay:delay+air,fill:'backwards',easing:'ease-out'});
