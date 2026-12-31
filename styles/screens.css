@@ -253,6 +253,8 @@
 #dev-options label,.dev-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #94a2ce33}
 #dev-options input{width:20px;height:20px}
 .dev-step span{flex:1}.dev-step b{min-width:26px;text-align:center}.dev-step button{padding:6px 15px}
+.dev-step button:disabled{opacity:.4;cursor:default}
+#dev-options details{margin-top:12px}#dev-options summary{padding:9px 0;font:600 15px system-ui;cursor:pointer}
 #game-menu #save-quit{background:linear-gradient(#3b5a86,#24375c)}
 
 /* ── Effects ── */
