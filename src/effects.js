@@ -186,7 +186,7 @@ function shinyPop(r,c){
     {transform:'translate(-50%,-160%) scale(.9)',opacity:0}
   ],{duration:900,easing:'ease-out'}).textContent='×2';
 }
-function matchEffect(groups,comboBefore=combo){
+function matchEffect(groups,comboBefore=combo,counted=false){
   if(calmScreen())return;
   for(const [r,c] of uniqueCells(groups))if(isShiny(board[r][c]))shinyPop(r,c);
   groups.slice(0,6).forEach(({color,cells},index)=>{
@@ -204,7 +204,7 @@ function matchEffect(groups,comboBefore=combo){
   const push=Math.min(7,combo-1);
   if(preferences.shake)byId('board').animate([{transform:'none'},{transform:`translate(${push}px,${-push/2}px)`},
     {transform:`translate(${-push}px,${push/2}px)`},{transform:'none'}],{duration:230});
-  if(Math.floor(combo/5)>Math.floor(comboBefore/5)){
+  if(!counted&&Math.floor(combo/5)>Math.floor(comboBefore/5)){   // one big number at a time
     const point=centerOf(byId('board'));
     if(onScreen(point))spark('combo-call',point,{},[
       {transform:'translate(-50%,-50%) scale(.4) rotate(-4deg)',opacity:0},

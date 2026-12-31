@@ -134,6 +134,8 @@ function findMatches(){
 }
 
 // ── DROP & FILL ───────────────────────────────────────
+// How many rows each gem fell since the board was last drawn.
+const fallen=new Map();
 function dropGems(moved=new Set()){
   // Carry provenance through consecutive drops. A blast may have destroyed
   // an earlier fall, so forget empty positions before compacting each column.
@@ -143,6 +145,7 @@ function dropGems(moved=new Set()){
       const from=`${r},${c}`;
       if(board[r][c]===null){
         moved.delete(from);
+        fallen.delete(from);
       }else{
         if(w!==r){
           board[w][c]=board[r][c];
@@ -150,6 +153,8 @@ function dropGems(moved=new Set()){
           const to=`${w},${c}`;
           moved.delete(from);
           moved.add(to);
+          fallen.set(to,(fallen.get(from)||0)+w-r);
+          fallen.delete(from);
         }
         w--;
       }

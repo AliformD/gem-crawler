@@ -81,3 +81,23 @@ html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed
 @keyframes shine-star{0%,50%,100%{transform:scale(.8);opacity:.8}72%{transform:scale(1.1) rotate(45deg);opacity:1}}
 .low-graphics .gem-shine::before,.low-graphics .gem-shine::after{animation:none}
 .fx.shiny-pop{font:900 1.5rem Georgia,serif;color:#fff;text-shadow:0 2px 0 #24406a,0 0 12px #9fdcff}
+
+/* Cascades and bombs, see src/cascade-show.js */
+.cascade-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:#04061299;border-radius:inherit}
+.board .gem.clearing{animation-duration:var(--clear-time,.34s)}
+.board .gem.clearing.lit{animation-name:lit-shatter}
+@keyframes lit-shatter{
+  28%{transform:scale(1.2);filter:brightness(1.8);box-shadow:0 0 20px 4px #fff2cf}
+  48%{transform:scale(1.14);filter:brightness(1.5);box-shadow:0 0 14px 2px #fff2cf}
+  100%{transform:scale(.18) rotate(26deg);opacity:0}
+}
+.board .gem.blasted{animation:blasted var(--blast-time,.3s) ease-in var(--wait,0s) forwards;z-index:4}
+@keyframes blasted{
+  30%{transform:scale(1.25);filter:brightness(3) sepia(.6) saturate(3)}
+  100%{transform:scale(.1) rotate(40deg);filter:brightness(1) sepia(1) saturate(4);opacity:0}
+}
+.blast-beam,.blast-flash{position:absolute;z-index:6;pointer-events:none;mix-blend-mode:screen}
+.blast-beam.across{background:linear-gradient(#0000,#ff7a2c 22%,#fff3c4 50%,#ff7a2c 78%,#0000)}
+.blast-beam.down{background:linear-gradient(90deg,#0000,#ff7a2c 22%,#fff3c4 50%,#ff7a2c 78%,#0000)}
+.blast-flash{border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd06a 28%,#ff6a1f99 48%,#0000 70%)}
+.fx.cascade-call{z-index:261;font:900 2rem/1 Georgia,serif;white-space:nowrap;color:#fff;-webkit-text-stroke:5px #1a1030;paint-order:stroke fill;text-shadow:0 0 18px var(--glow),0 0 34px var(--glow)}
