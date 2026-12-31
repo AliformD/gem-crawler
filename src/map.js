@@ -398,7 +398,6 @@ function travelToNode(id){
   document.getElementById('screen-game').classList.add('active');
   floor=currentMapDepth+1;
   if(floor>=UNLOCK_ROW)unlockHero('sentinel');
-  if(node.type==='boss')unlockHero('arcanist');
 
   if(node.type==='shop'||node.type==='rest'||node.type==='mystery'){
     node.completed=true;completedNodes.add(id);

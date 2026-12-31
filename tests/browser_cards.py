@@ -22,6 +22,7 @@ def check(browser, size, folder):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.route('https://**', lambda route: route.abort())
     page.goto('http://127.0.0.1:8765/')
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc').first.click()
     if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         page.locator('#hero-play').click()

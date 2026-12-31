@@ -20,7 +20,13 @@ function enemyDefeated(){
   }
   addLog(`🏆 ${enemy.name} defeated!`,'xp');
   const elite=node?.type==='elite'||node?.type==='boss';
-  if(node?.type==='elite')count('strongWins');
+  if(node?.type==='elite'){
+    count('strongWins');
+    if(world===2&&!daily){
+      count('strongWins2');
+      if(careerStats().strongWins2>=UNLOCK_STRONG)unlockHero('templar');
+    }
+  }
   if(node?.type==='boss')count('bossWins');
   const xp=enemy.xp+(relics.some(r=>r.id==='scholar')?12:0);
   player.xp+=xp;
@@ -54,7 +60,7 @@ function winWorld(){
   // The first prize can only be won once, so a repeated code still pays it in full.
   const prize=firstWin?earnShards(BOSS_PRIZE.first*world,1):earnShards(BOSS_PRIZE.repeat*world);
   recordBossWin(world);
-  unlockHero('templar');
+  if(world===1)unlockHero('arcanist');
   const card=firstWin&&!everythingOpen()&&cardOpenedBy(classKey,world);
   const opened=firstWin&&world<LAST_WORLD?` World ${world+1} is now open!`:'';
   finishRun(true,`World ${world} cleared`,`Boss prize: ${prize} shards.${opened}`,dropBossCard(bossForWorld(world).id),card);

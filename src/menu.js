@@ -25,7 +25,7 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
 const SWITCHES=['motion','shake','hints','taunts'];
 function applyPreferences(){
@@ -41,6 +41,7 @@ function applyPreferences(){
   page.toggle('no-particles',preferences.graphics==='low');
   page.toggle('low-graphics',preferences.graphics==='low');
   applyMotion();
+  heroDetails=preferences.heroDetails;
 }
 function savePreferences(){
   applyPreferences();
@@ -124,7 +125,7 @@ function openGameMenu(){
   menuElement('menu-heading').textContent=atTitle?'Settings':'Run paused';
   menuElement('resume').textContent=atTitle?'Done':'Resume';
   menuElement('leave-run').hidden=menuElement('save-quit').hidden=atTitle;
-  menuElement('dev-setting').hidden=!atTitle;
+  menuElement('dev-setting').hidden=menuElement('open-binder').hidden=!atTitle;
   menuElement('dev-mode').checked=devMode;
   menuElement('dev-tab').hidden=atTitle||!devMode;
   // The run is saved on the map, so a fight left early starts over.
@@ -166,7 +167,6 @@ function leaveRun(){
   returnToTitle();
   closeGameMenu();
   syncDialogs();
-  titleScreen.querySelector('.pause-button').focus();
 }
 menuElement('save-quit').onclick=leaveRun;
 menuElement('end-run').onclick=()=>{
@@ -186,10 +186,13 @@ document.addEventListener('keydown',event=>{
   if(baState.mode==='aim'){cancelAim();return;}
   const meta=menuElement('meta-overlay');
   if(meta.style.display==='flex')meta.style.display='none';
+  else if(canTitleBack())titleBack();
   else openGameMenu();
 });
-function returnToTitle(){
+// A saved run waits on the first page. After a finished run the next hero is one press away.
+function returnToTitle(place=profile.run?'start':'heroes'){
   closeDice();
   updateClassCards();
   titleScreen.classList.add('active');
+  showTitlePage(place);
 }

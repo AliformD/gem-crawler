@@ -31,6 +31,7 @@ SWAP = """() => {
 
 
 def play(page, expected_outcome):
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc').first.click()
     if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         page.locator('#hero-play').click()
@@ -98,7 +99,7 @@ def play(page, expected_outcome):
             page.locator('#ov-btn').click()
     if expected_outcome == 'victory':
         assert stops and fights + shops + stops == 15
-        assert page.evaluate("overlayMode === 'victory' && isHeroUnlocked('templar') && isHeroUnlocked('arcanist') && isHeroUnlocked('sentinel')")
+        assert page.evaluate("overlayMode === 'victory' && isHeroUnlocked('arcanist') && isHeroUnlocked('sentinel')")
         assert page.locator('#ov-title').inner_text() == 'World 1 cleared'
         page.locator('#ov-btn').click()
     else:
@@ -113,6 +114,7 @@ def death_and_persistence(page):
     assert save['lifetimeXP'] > 0
     page.reload()
     assert page.evaluate('gcMeta') == save
+    page.evaluate("showTitlePage('heroes')")
     page.locator('.cc').first.click()
     if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         page.locator('#hero-play').click()

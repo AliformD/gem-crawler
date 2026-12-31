@@ -33,6 +33,7 @@ with sync_playwright() as pw:
         fits = lambda: page.evaluate("(()=>{const d=document.querySelector('#store-menu'),b=document.querySelector('#store-body');return d.scrollWidth<=d.clientWidth+1&&b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth;})()")
 
         # With only the simple cards a run starts right away.
+        page.evaluate("showTitlePage('heroes')")
         page.locator('.cc[data-c=R]').first.click()
         if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
             page.locator('#hero-play').click()
@@ -56,6 +57,7 @@ with sync_playwright() as pw:
 
         # Going back from packing keeps the old run.
         page.evaluate('leaveRun()')
+        page.evaluate("showTitlePage('heroes')")
         page.locator('.cc[data-c=R]').first.click()
         if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
             page.locator('#hero-play').click()
@@ -65,6 +67,7 @@ with sync_playwright() as pw:
         assert page.evaluate('!!profile.run && JSON.stringify([bag, store()])') == before
 
         # Pack a few things, put one back, and start.
+        page.evaluate("showTitlePage('heroes')")
         page.locator('.cc[data-c=R]').first.click()
         if page.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
             page.locator('#hero-play').click()
@@ -95,6 +98,7 @@ with sync_playwright() as pw:
         page.keyboard.press('Escape')
         expect(page.locator('.run-again')).to_be_visible()
         page.evaluate("leaveEndScreen();document.getElementById('overlay').style.display='none'")
+        page.evaluate("showTitlePage('play')")
         page.locator('button', has_text='Run code').first.click()
         page.locator('#code-input').fill('W1-7KQ3XC')
         page.locator('#code-play').click()
@@ -111,10 +115,12 @@ with sync_playwright() as pw:
         # Between runs the Upgrades screen sends stored shards to a hero. A run in progress locks it.
         page.evaluate("leaveRun();Object.assign(store(),{shards:46.5});loadMeta('warlord').shards=0;saveMeta()")
         send = page.locator('.hero-claim', has_text='storage')
+        page.evaluate("showTitlePage('play')")
         page.locator('button', has_text='Upgrades').first.click()
         expect(send).to_be_disabled()
         page.locator('#meta-overlay > button').click()
         page.evaluate('forgetRun()')
+        page.evaluate("showTitlePage('play')")
         page.locator('button', has_text='Upgrades').first.click()
         assert page.evaluate("document.getElementById('meta-grid').scrollWidth<=innerWidth")
         shot(page, f'send-{name}')

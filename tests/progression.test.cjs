@@ -41,7 +41,7 @@ test('beating a boss ends the run, saves the clear and pays a first-time prize',
   assert.equal(run('ended.length'),1);
   assert.equal(run('ended[0][0]'),true);
   assert.match(run('ended[0][2]'),/World 2 is now open/);
-  assert.equal(run("isHeroUnlocked('templar')"),true);
+  assert.equal(run("isHeroUnlocked('arcanist')"),true);
   assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first'));
   run(win);
   assert.equal(run('gcMeta.shards'),run('BOSS_PRIZE.first+BOSS_PRIZE.repeat'));

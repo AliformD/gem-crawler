@@ -54,9 +54,11 @@ def smoke(browser, width, height, mobile):
         else:
             control.click()
 
-    page.locator('button[onclick="showMetaScreen()"]').focus()
+    page.evaluate("showTitlePage('heroes')")
+    page.locator('#hero-upgrades').focus()
     page.keyboard.press("Enter")
     activate('#meta-overlay button:has-text("Close")')
+    page.evaluate("showTitlePage('heroes')")
     activate(".cc")
     if page.locator("#hero-play").is_visible():   # a touch or narrow screen shows the hero first
         activate("#hero-play")
@@ -96,9 +98,10 @@ def keyboard_run(browser, size):
     page.route("https://**", lambda route: route.abort())
     page.add_init_script(SEED)
     page.goto(BASE)
-    page.locator(".run-options button", has_text="Settings").click()
+    page.locator("nav[data-page=start] button", has_text="Settings").click()
     page.locator("#motion").check()
     page.locator("#resume").click()
+    page.evaluate("showTitlePage('heroes')")
     page.locator(".cc").first.press("Enter")
     page.keyboard.press("Enter")   # the hero's own screen starts on Play
     page.locator(".map-node.open").first.press("Space")
