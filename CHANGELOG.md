@@ -37,6 +37,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Beating the World 1 boss now unlocks the Arcanist. Reaching it is no longer enough.
 - Beating 3 strong enemies in World 2 now unlocks the Templar. Heroes you already have stay yours.
 - The Card Binder moved into the settings of the title screen.
+- When a card, power or enemy changes gems, their spots light up first. Then you see the swap, a bit slower.
+- New gems never replace a gem that is already the same kind. They can replace stones and bombs.
 
 ### Fixed
 

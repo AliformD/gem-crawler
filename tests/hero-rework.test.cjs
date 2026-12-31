@@ -125,7 +125,7 @@ test('full mana for 2 turns gives 2 turns in which every card plays 3 times for 
 test('Wild Touch draws a card for every 3 combo, up to 3',async()=>{
   for(const [combo,cards] of [[2,0],[7,2],[30,3]]){
     const run=game('wildcard');
-    run(`combo=${combo};player.mp=30;drawPile=Array.from({length:9},()=>newCard('mend'));hand=[newCard('wild_touch')]`);
+    run(`settleAfterPower=async()=>{};combo=${combo};player.mp=30;drawPile=Array.from({length:9},()=>newCard('mend'));hand=[newCard('wild_touch')]`);
     await run('playCard(hand[0])');
     assert.equal(run('hand.length'),cards);
   }

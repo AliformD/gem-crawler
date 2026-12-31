@@ -90,18 +90,31 @@ function looseGems(filter=()=>true){
   }));
   return shuffle(places);
 }
+// Squares that can turn into `color`: other gems, stones and bombs. Never one that has
+// that color already, and wild and shard gems are too good to lose.
+function paintable(color){
+  const places=[];
+  board.forEach((row,r)=>row.forEach((gem,c)=>{
+    if(typeof gem==='string'&&![color,'W','D'].includes(baseGem(gem)))places.push([r,c]);
+  }));
+  return shuffle(places);
+}
 // Repaint some gems. Any line this makes clears right away.
-async function paintGems(color,count){
-  const cells=looseGems(gem=>baseGem(gem)!==color&&baseGem(gem)!=='W').slice(0,count);
+const paintGems=(color,count)=>paintCells(paintable(color).slice(0,count),color);
+async function paintCells(cells,color){
+  const stones=cells.filter(isStone);
   for(const [r,c] of cells)board[r][c]=repaint(board[r][c],color);
-  cardEffect('paint',{cells,color});
+  await showChange(cells);
+  stonesBroken(stones);
+  if(enemy.hp<=0)return;   // the card's own check ends the fight
   await settleAfterPower();
 }
 async function breakStones(count,into=null){
   const cells=[];
   board.forEach((row,r)=>row.forEach((gem,c)=>{if(gem==='S')cells.push([r,c]);}));
-  const chosen=shuffle(cells).slice(0,count);
-  for(const [r,c] of chosen)board[r][c]=into??stoneLeaves();
+  const chosen=shuffle(cells).slice(0,count),leaves=into??stoneLeaves();
+  for(const [r,c] of chosen)board[r][c]=leaves;
+  await (leaves?showChange:showSpots)(chosen);
   cardEffect('smash',{cells:chosen});
   stonesBroken(chosen);
   if(enemy.hp<=0)return;   // the card's own check ends the fight
@@ -123,20 +136,19 @@ async function bloomStones(count){
       painted.push([y,x]);
     }
   }
-  cardEffect('smash',{cells:chosen,color:'G'});
-  if(painted.length)cardEffect('paint',{cells:painted,color:'G'});
+  await showChange([...chosen,...painted]);
   stonesBroken(chosen);
   if(enemy.hp<=0)return;   // the card's own check ends the fight
   await settleAfterPower();
 }
 // Shuffle Up: stones and bombs in the square turn wild before everything in it is mixed.
 const SHUFFLE_SIZE=4;
-function shuffleSquare(cells,extra){
+async function shuffleSquare(cells,extra){
   const changed=cells.filter(([r,c])=>board[r][c]==='S'||board[r][c]==='K');
   const more=shuffle(cells.filter(([r,c])=>isColored(board[r][c]))).slice(0,extra);
   for(const [r,c] of changed)board[r][c]='W';
   for(const [r,c] of more)board[r][c]=repaint(board[r][c],'W');
-  cardEffect('paint',{cells:[...changed,...more],color:'W'});
+  await showChange([...changed,...more]);
   return mixCells(cells);
 }
 
@@ -285,6 +297,7 @@ const CARDS={
       for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(typeof board[y][x]==='string')cells.push([y,x]);
       const stones=cells.filter(isStone);
       for(const [y,x] of cells)board[y][x]=null;
+      await showSpots(cells);
       cardEffect('smash',{cells});
       stonesBroken(stones);
       deal(v);
@@ -725,10 +738,8 @@ function marketDay(card){
 }
 function sellMarket(card){
   const {color}=card.market,gems=marketGems(card);
-  const stones=shuffle(board.flatMap((row,r)=>row.flatMap((gem,c)=>gem==='S'?[[r,c]]:[]))).slice(0,gems);
-  for(const [r,c] of stones)board[r][c]=color;
-  if(stones.length)cardEffect('smash',{cells:stones,color});
-  return paintGems(color,gems-stones.length);
+  const cells=paintable(color).sort((a,b)=>isStone(b)-isStone(a));   // stones first
+  return paintCells(cells.slice(0,gems),color);
 }
 // Gold moves the stored gems one step on, once a turn.
 const openMarket=()=>hand.find(card=>card.market);

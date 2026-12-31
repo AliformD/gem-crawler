@@ -82,6 +82,11 @@ html.reduce-motion #board .bomb-ready,html.reduce-motion #hand .hand-card.primed
 .low-graphics .gem-shine::before,.low-graphics .gem-shine::after{animation:none}
 .fx.shiny-pop{font:900 1.5rem Georgia,serif;color:#fff;text-shadow:0 2px 0 #24406a,0 0 12px #9fdcff}
 
+/* Gems that change, see src/effects/gem-change.js */
+.gem-spot{position:absolute;z-index:6;box-sizing:border-box;pointer-events:none;border-radius:20%;border:3px solid #fff;
+  box-shadow:0 0 0 2px var(--glow),0 0 16px 5px var(--glow),inset 0 0 10px var(--glow)}
+.gem.gem-gone{position:absolute;z-index:4;pointer-events:none}
+
 /* Cascades and bombs, see src/cascade-show.js */
 .cascade-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:#04061299;border-radius:inherit}
 .board .gem.clearing{animation-duration:var(--clear-time,.34s)}

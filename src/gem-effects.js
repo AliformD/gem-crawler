@@ -332,6 +332,7 @@ function spreadContagion(r,c){
   const [y,x]=neighbors[Math.floor(chance()*neighbors.length)];
   const choices=colors.filter(color=>color!==baseGem(board[y][x]));
   board[y][x]=repaint(board[y][x],choices[Math.floor(chance()*choices.length)]);
+  changedLate.push([y,x]);
   addLog('🌀 Wild contagion spreads!','shape');
 }
 
