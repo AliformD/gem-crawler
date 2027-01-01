@@ -64,6 +64,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Signs for the skill a spot needs are visible again.
 - Some villagers had a face that did not fit their name.
 - Big cascades run much smoother, most of all on large screens.
+- The words that tell you how much ink a card still needs are easy to read again on the upgrade screen.
+- The gold labels and numbers below a card no longer get a button painted over them.
+- On a phone, the title of the upgrade screen no longer hides behind the Menu button.
 
 ## [2026.12.31] - 2026-12-31
 

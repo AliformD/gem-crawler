@@ -140,8 +140,8 @@
 }
 #ov-grid .reward-card:not(.game-card,.world-card) .ri::after{content:"";position:absolute;inset:-4px;background:url(fight/portrait.webp) center/100% no-repeat;pointer-events:none}
 #ov-grid .reward-card .rn{color:#ffe2a5;font-size:1.14rem}
-.offer-tag b{padding:5px 14px;margin:5px 0 0 3px;border-radius:6px;background:none;border-image:var(--btn-main);color:#fff6dc;text-shadow:0 1px 2px #3a1c00,0 0 5px #3a1c00}
-#ov-grid .reward-card:disabled .offer-tag b{background:none;filter:saturate(.25) brightness(.7)}
+.offer-tag .offer-price{padding:5px 14px;margin:5px 0 0 3px;border-radius:6px;background:none;border-image:var(--btn-main);color:#fff6dc;text-shadow:0 1px 2px #3a1c00,0 0 5px #3a1c00}
+#ov-grid .reward-card:disabled .offer-tag .offer-price{background:none;filter:saturate(.25) brightness(.7)}
 #ov-grid .reward-card:not(.game-card) .offer-tag{display:grid;justify-items:center}
 
 /* For the bag: a leather slot like the ones of the bag itself. */
@@ -187,7 +187,7 @@
 #ov-grid [data-look=hero] .rd{font-size:1.04rem;color:#fff1d6}
 .hire-kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #ov-grid [data-look=hero] .offer-tag{font-size:1rem;color:#ffe9bd}
-#ov-grid [data-look=hero] .offer-tag b{font-size:1.15rem;padding:7px 20px}
+#ov-grid [data-look=hero] .offer-tag .offer-price{font-size:1.15rem;padding:7px 20px}
 
 @media(max-width:900px){.overlay[data-scene=world] #ov-grid{grid-template-columns:1fr 1fr;gap:12px 10px}}
 @media(max-width:700px){
