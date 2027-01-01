@@ -50,6 +50,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The Card Binder moved into the settings of the title screen.
 - When a card, power or enemy changes gems, their spots light up first. Then you see the swap, a bit slower.
 - New gems never replace a gem that is already the same kind. They can replace stones and bombs.
+- Daily runs lend fewer upgrades, so they are a real challenge again. The Wildcard gets the fewest.
 
 ### Fixed
 

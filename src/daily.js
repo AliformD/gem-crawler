@@ -6,8 +6,9 @@
 // world and the seed. Everyone gets the upgrades below instead of their own, and
 // the village, new heroes and new worlds stay out of it.
 //
-// Test bots win about three quarters of their daily runs with these levels.
-const DAILY_LEVEL=[4,8,12,18,25,35,38,43];   // upgrade levels, by world
+// Careful test bots win a bit over half of their daily runs with these levels.
+const DAILY_LEVEL=[2,3,5,10,15,20,22,30];   // upgrade levels, by world
+const DAILY_HERO={wildcard:.6};   // a hero who wins far more often gets this share of them
 const DAILY_SHARE={atk:1,mana:.4,xp:.4,gold:.2};   // gold gets a fifth of that level, and so on
 const DAILY_UNIQUE=.3;   // the share of the hero's own two
 
@@ -25,7 +26,8 @@ function dailyPlan(day=today()){
   return {day,hero:heroes[number%heroes.length],world:(number+Math.floor(number/24))%LAST_WORLD+1,seed:`daily ${day}`};
 }
 function dailyUpgrades(number,hero){
-  return Object.fromEntries(upgradesFor(hero).map(({id})=>[id,Math.round(DAILY_LEVEL[number-1]*(DAILY_SHARE[id]??DAILY_UNIQUE))]));
+  const levels=DAILY_LEVEL[number-1]*(DAILY_HERO[hero]??1);
+  return Object.fromEntries(upgradesFor(hero).map(({id})=>[id,Math.round(levels*(DAILY_SHARE[id]??DAILY_UNIQUE))]));
 }
 // The upgrades that count in this run.
 function runUpgrades(){
