@@ -119,11 +119,11 @@ function drawScene(now){
     pen.drawImage(glowSpot(spark.color),spark.x*scale-reach,spark.y*scale-reach,reach*2,reach*2);
   }
   if(scenePicture){
-    // The same crop as the css: 10% from the left, middle of the height, filling the window.
+    // The same crop as the css: the middle, or the left side on a tall phone, filling the window.
     const {naturalWidth,naturalHeight}=scenePicture,fill=Math.max(width/naturalWidth,height/naturalHeight);
     pen.globalCompositeOperation='source-atop';
     pen.globalAlpha=.62;
-    pen.drawImage(scenePicture,(width-naturalWidth*fill)*.1,(height-naturalHeight*fill)*.5,naturalWidth*fill,naturalHeight*fill);
+    pen.drawImage(scenePicture,(width-naturalWidth*fill)*(width>height?.5:.08),(height-naturalHeight*fill)*.5,naturalWidth*fill,naturalHeight*fill);
   }
   pen.globalCompositeOperation='lighter';
   for(const {x,y,size,age,turn,across,down,color} of sceneSparks){

@@ -416,6 +416,7 @@ def prompt(name):
 # light, its outline follows, as points on the painted cell of 256 by 256.
 ALL = None
 LIGHT = {
+    'nova': ALL, 'a_manaburn': ALL, 'a_spark': ALL, 'a_flux': ALL, 'a_burst': ALL, 'a_quadcast': ALL, 'a_swift': ALL, 't_mana_surge': ALL, 'w_critmass': ALL,
     'energy': ALL, 'elite': ALL, 'mystery': ALL, 'arcane_bolt': ALL, 'mana_weave': ALL, 'time_slip': ALL,
     'shuffle_up': ALL, 'devote': ALL, 'radiance': ALL, 'fireball': ALL, 'focus': ALL, 'coin_toss': ALL, 'finisher': ALL,
     'wild_seed': ALL, 'white_flurry': ALL, 'chain_reaction': ALL, 'light_fuse': ALL, 'stir': ALL, 'undertow': ALL,
@@ -452,7 +453,7 @@ LIGHT = {
 }
 # You really look through the gaps of these. Every other gap is dark paint.
 OPEN = ('lock', 'trophy', 'sk_fishing', 'sk_hunting', 'sk_leather', 'buyout', 'big_haul', 'basic', 'magnet_pull', 'daggers',
-        'spring_bloom', 'eel_shock', 'first_snow', 'purify')
+        'spring_bloom', 'eel_shock', 'first_snow', 'purify', 'a_eternal', 'thorn_relic', 'magnet', 'wc_charm', 't_halo')
 # Big dark paint, so big gaps are closed too.
 DARK = ('hound_bite', 'old_tricks', 'colossus_fist', 'witch_brew', 'small_bomb', 'blubber', 'sk_fighting', 'blood_ink', 'wolf_pack',
         'siege_shot', 'deep_gulp', 'blood_scent', 'crushing_jaws', 'ink_cloud', 'battle_trance', 'rampage', 'detonate')

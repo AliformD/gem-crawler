@@ -136,7 +136,7 @@
 .bp-label{width:100%;gap:3px;text-align:left}
 .bp-charge{white-space:nowrap;color:#ebcf91}
 .bp-progress{height:3px;background:linear-gradient(90deg,#c69544,#ffe296)}
-#screen-game .log-box{height:155px;gap:0;background:#0a1122;border:1px solid #2d3953;padding:0 9px}
+#screen-game .log-box{height:155px;gap:0;background:#0a1122a8;border:1px solid #2d3953;padding:0 9px}
 .log-box .ll{font:normal 13px/1.45 system-ui;padding:6px 0;border-bottom:1px solid #ffffff0e;overflow-wrap:anywhere}
 .log-box .ll.mana{color:#aab8ff}
 .log-box .ll.atk{color:#ff918b}

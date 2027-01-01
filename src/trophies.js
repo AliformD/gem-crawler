@@ -7,7 +7,7 @@
 // They stand in the corners, where no building ever is.
 const TROPHY_SPOTS={
   wide:[[78,112],[1122,112],[166,108],[1034,108],[74,508],[1128,508],[142,578],[1058,578]],
-  tall:[[76,920],[684,920],[166,920],[594,920],[76,1030],[684,1030],[166,1030],[594,1030]]
+  tall:[[76,965],[684,965],[166,965],[594,965],[76,1064],[684,1064],[166,1064],[594,1064]]
 };
 const whenText=at=>at?new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Long ago';
 // Every beaten boss. Wins from before the monuments have no date, and a hero only when it
@@ -23,7 +23,7 @@ function trophies(){
 const trophyText=({hero,at})=>`${hero?`Beaten by the ${CLASSES[hero].name}`:'Beaten'}${at?'':' long ago'}`;
 // The monuments stay out of the village until their painted sheet is there. Wins are written down anyway.
 // "python tools/village_new_sheets.py cut trophies sheet.png" makes the sheet and turns this on.
-let trophiesPainted=false;
+let trophiesPainted=true;
 const trophyFace=index=>`<i class="trophy-face" style="background-position:${index%4/3*100}% ${(index>>2)*100}%"></i>`;
 function trophiesHtml(shape){
   if(!trophiesPainted)return '';

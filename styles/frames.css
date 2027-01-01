@@ -7,9 +7,10 @@
      .tile         something to pick, which lights up (.on = picked)
      .ring         a round holder for a face or an icon
    Every window (.panel-menu) and .pause-button already look like this.
-   Change --fill to change the color inside all boxes. */
+   Change --one, --two and --three to change the color inside all boxes. */
 :root{
-  --fill:linear-gradient(130deg,#1d2944f5,#111931f5 68%,#10182af5);
+  --see:96%;
+  --one:#1d2944;--two:#111931;--three:#10182a;
   --frame:url(fight/panel.webp) 48/16px round;
   --frame-grand:url(fight/board.webp) 72/26px round;
   --plate:url(fight/heading.webp) 0 80 fill/0 1.6em stretch;
@@ -20,9 +21,12 @@
 }
 
 /* The player's choice in Settings. */
-[data-panels=purple]{--fill:linear-gradient(130deg,#2e2147f5,#1b1331f5 68%,#1d1535f5)}
-[data-panels=dark]{--fill:linear-gradient(130deg,#1d1e24f5,#101116f5 68%,#14151bf5)}
-[data-panels=hero]{--hue:#6d7fb5;--fill:linear-gradient(130deg,color-mix(in srgb,var(--hue) 24%,#121523f5),color-mix(in srgb,var(--hue) 10%,#0d101df5) 68%,color-mix(in srgb,var(--hue) 13%,#0f1220f5))}
+[data-panels=purple]{--one:#2e2147;--two:#1b1331;--three:#1d1535}
+[data-panels=dark]{--one:#1d1e24;--two:#101116;--three:#14151b}
+[data-panels=hero]{--hue:#6d7fb5;--one:color-mix(in srgb,var(--hue) 24%,#121523);--two:color-mix(in srgb,var(--hue) 10%,#0d101d);--three:color-mix(in srgb,var(--hue) 13%,#0f1220)}
+/* In a fight the panels let some of the place behind them through. */
+:root,#screen-game{--fill:linear-gradient(130deg,color-mix(in srgb,var(--one) var(--see),#0000),color-mix(in srgb,var(--two) var(--see),#0000) 68%,color-mix(in srgb,var(--three) var(--see),#0000))}
+#screen-game{--see:68%}
 [data-hero=R]{--hue:#ff6b62!important}[data-hero=G]{--hue:#53e2a0!important}[data-hero=B]{--hue:#58b4ff!important}
 [data-hero=Y]{--hue:#ffd04a!important}[data-hero=P]{--hue:#c78bff!important}[data-hero=W]{--hue:#ff9f43!important}
 

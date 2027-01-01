@@ -165,7 +165,17 @@ const ICON_SHEETS={
   'cards-5':['blubber','wolf_pack','frost_breath','mammoth_stomp','snowball','yeti_roar','crushing_jaws','thunder_step','night_swarm','coffin_rest','storm_heart','moon_howl',
     'grave_lantern','final_act','mirror_image','pocket_star','twin_stars','pack','backpack','page','burn','camp','tablet','pray'],
   bag:['herb','tonic','hpot','spark_dust','storm_vial','smoke','mana_potion','stone_ward','scholar_scroll','lucky_coin','trail_rope','monster_bait',
-    'tooth','idol','goblet','ink','ruby_elixir','sapphire_elixir','emerald_elixir','topaz_elixir','amethyst_elixir','diamond_elixir','foil','order']
+    'tooth','idol','goblet','ink','ruby_elixir','sapphire_elixir','emerald_elixir','topaz_elixir','amethyst_elixir','diamond_elixir','foil','order'],
+  'talents-red':['w_dmg1','w_bloodlust','w_lessons','w_frenzy2','w_execute','w_plunder','w_berserker','reversal','attune','w_splash','w_blood','w_spoils',
+    'brand','w_drinker','quick_hands','duelist','mosaic','omen','w_critmass','w_harvest','w_triumph','nova','resolve','w_vanguard'],
+  'talents-green':['w_rally','w_thirst','w_council','s_briar','s_regen1','s_shieldmax','s_quake','s_moss','s_prospect','ice','well','s_thorn',
+    's_desperation','s_fortress','w_rations','echo','s_shieldburst','s_colossus_passive','s_keystone','s_ram','reservoir','s_worldtree','sanctum','t_mana_surge'],
+  'talents-purple':['a_manaburn','a_siphon','a_flux','a_spark','a_balm','a_dye','t_discharge','spill','a_overload','a_still','a_grimoire','conduit',
+    'a_runes','a_discount','a_burst','a_drink','a_violet','a_bolt','a_haven','a_swift','a_mpbonus','a_quadcast','bloom','a_eternal'],
+  'talents-gold':['m_toll','m_healer','m_goldbonus','m_blades','mint','m_golddelay2','m_purge2','m_business','m_credit','m_interest','m_harvest','m_treasure',
+    'm_goldarmor','t_blueatkbonus','t_grace','t_mpbig','t_fervor','ward','t_thunder','t_absolve','t_tithe','t_halo','coat','plate'],
+  'talents-wild':['wc_bite','wc_patch','wc_wildrate','wc_fortune','wc_comboless','wc_wildpower','wc_charm','wc_contagion','wc_jackpot','wc_streak','wc_range3','wc_reroll',
+    'power','fountain','thorn_relic','greed','wisdom','cascade','magnet','siphon','volatile','focus_relic','icepick','coin_knife']
 };
 // A painted icon, or the drawing when there is none.
 function painted(id,fallback=''){
