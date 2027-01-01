@@ -8,8 +8,8 @@
 .pause-button:hover,#game-menu button:hover{border-color:#f3ce83;filter:brightness(1.17)}
 .sound-dial .pause-button{font:700 17px Georgia;padding:5px 10px;margin-left:5px}
 #game-menu{
-  margin:auto;width:min(760px,96vw);max-height:94dvh;overflow:auto;
-  padding:clamp(14px,3vw,28px);border:1px solid #a38b63;border-radius:20px;
+  margin:auto;width:min(760px,calc(96vw/var(--ui)));max-height:calc(94dvh/var(--ui));overflow:auto;
+  padding:clamp(14px,calc(3vw/var(--ui)),28px);border:1px solid #a38b63;border-radius:20px;
   color:#e2e6fa;background:linear-gradient(#0c1127b8,#0c1127f2 230px),url(caves/arcanist.webp) 10% top/cover;
   box-shadow:0 25px 90px #000c,inset 0 0 0 5px #101329;
   font:15px/1.45 system-ui;accent-color:#edca86;color-scheme:dark;
@@ -27,7 +27,7 @@
 #game-menu input[type=range]{flex:0 1 300px;min-width:0;margin-left:auto}
 #game-menu output{min-width:44px;text-align:right}
 #game-menu input[type=checkbox]{width:22px;height:22px}
-.menu-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px calc(-1*clamp(14px,3vw,28px)) calc(-1*clamp(14px,3vw,28px));padding:14px clamp(14px,3vw,28px);position:sticky;bottom:calc(-1*clamp(14px,3vw,28px));background:#0c1127f5;border-top:1px solid #a38b6366}
+.menu-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px calc(-1*clamp(14px,calc(3vw/var(--ui)),28px)) calc(-1*clamp(14px,calc(3vw/var(--ui)),28px));padding:14px clamp(14px,calc(3vw/var(--ui)),28px);position:sticky;bottom:calc(-1*clamp(14px,calc(3vw/var(--ui)),28px));background:#0c1127f5;border-top:1px solid #a38b6366}
 #confirm-leave{display:grid;gap:10px}
 #game-menu button{padding:11px 16px}
 #game-menu :is(#resume,#keep-playing){background:linear-gradient(#f5d99d,#d5a55e);color:#241727}
@@ -47,7 +47,7 @@
 .build-card p{font-size:.88rem;line-height:1.35;color:#d3dbf5}
 .build-card[data-tone=relic]{--tone:#e8bd6b}.build-card[data-tone=power]{--tone:#ff9f43}
 .build-empty,.build-next{color:#c0c9e6}.build-next{margin-top:8px}
-#career-menu{width:min(860px,96vw)}
+#career-menu{width:min(860px,calc(96vw/var(--ui)))}
 .stat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:0 22px}
 .stat-list div{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #94a2ce33}
 .stat-list dt{color:#d3dbf5}.stat-list dd{font:700 1.05rem Georgia,serif;color:#ffe2a5}

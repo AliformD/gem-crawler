@@ -4,7 +4,7 @@
 #trade-menu{
   --wood:linear-gradient(#170a0373,#170a0333 30%,#120702a6),url(trade/wood.webp) 50% 0/max(100%,900px) auto;
   --paper:url(trade/speech.webp) center/100% 100% no-repeat;
-  width:100vw;max-width:none;height:100dvh;max-height:none;padding:0 10px 10px;border:0;border-radius:0;
+  width:calc(100vw/var(--ui));max-width:none;height:calc(100dvh/var(--ui));max-height:none;padding:0 10px 10px;border:0;border-radius:0;
   background:linear-gradient(#0b102acc,#0b102af2),url(village/backdrop.webp) center/cover;
 }
 #trade-menu[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px}
@@ -58,7 +58,7 @@
 #trade-menu #trade-steps [aria-pressed=true]{color:#40250f;background:radial-gradient(#fdf0cc,#e6cb93);border-color:#ffd477;text-shadow:none}
 .crates{display:grid;gap:4px 10px;min-height:0}
 
-#trade-menu .crate{position:relative;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;align-items:center;gap:0 4px;justify-self:center;width:min(100%,clamp(150px,21vh,230px));min-width:0;min-height:0;padding:0 4px;color:#ffeccb;background:none;border:0;transition:translate .12s,filter .12s}
+#trade-menu .crate{position:relative;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;align-items:center;gap:0 4px;justify-self:center;width:min(100%,clamp(150px,calc(21vh/var(--ui)),230px));min-width:0;min-height:0;padding:0 4px;color:#ffeccb;background:none;border:0;transition:translate .12s,filter .12s}
 #trade-menu .crate:enabled:hover{translate:0 -3px;filter:brightness(1.12)}
 #trade-menu .crate:focus-visible{outline:3px solid #ffe29e;outline-offset:1px;border-radius:10px}
 #trade-menu .crate:disabled{opacity:1;filter:saturate(.45) brightness(.72)}
@@ -82,7 +82,7 @@
 
 /* The deal lies on the scales. */
 #trade-table{grid-area:table;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:22px;margin:4px 0 6px}
-.scales{grid-column:2;position:relative;width:clamp(320px,58vh,560px);aspect-ratio:660/230;background:url(trade/scales.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 8px #000a)}
+.scales{grid-column:2;position:relative;width:clamp(320px,calc(58vh/var(--ui)),560px);aspect-ratio:660/230;background:url(trade/scales.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 8px #000a)}
 .pan{position:absolute;left:0;bottom:10.5%;width:40.2%;height:84%;display:flex;flex-direction:column;justify-content:flex-end}
 .pan:nth-child(2){left:auto;right:0}
 #trade-menu .pan h4{margin:0;height:16.5%;display:grid;place-items:center;font:800 .84rem/1 Georgia,serif;color:#fff0c4;text-shadow:0 0 3px #2b1403,0 1px 2px #2b1403,0 0 5px #2b1403}

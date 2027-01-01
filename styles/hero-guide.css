@@ -37,7 +37,7 @@
 
 /* On its own screen */
 #hero-menu{
-  width:min(760px,96vw);height:min(940px,97dvh);max-height:none;padding:12px;overflow:hidden;color:#eef1ff;border:2px solid var(--tone);
+  width:min(760px,calc(96vw/var(--ui)));height:min(940px,calc(97dvh/var(--ui)));max-height:none;padding:12px;overflow:hidden;color:#eef1ff;border:2px solid var(--tone);
   background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--tone) 24%,#0000),#0000 60%),#0b0f24;
 }
 #hero-menu[open]{display:flex;flex-direction:column;gap:10px}
@@ -53,7 +53,7 @@
 
 /* Beside the heroes */
 @media(hover:hover) and (min-width:1000px){
-  .hero-stage{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;width:min(1240px,96vw);margin-bottom:15px;align-items:stretch}
+  .hero-stage{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;width:min(1240px,calc(96vw/var(--ui)));margin-bottom:15px;align-items:stretch}
   .hero-stage .class-grid{grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;max-width:none;width:100%}
   .hero-stage .cc{justify-content:center;padding:12px 6px}
   .hero-stage :is(.cc-desc,.cc-kit){display:none}
@@ -78,7 +78,7 @@
 
 /* On a phone the face stands beside the name. */
 @media(max-width:600px){
-  #hero-menu{width:100vw;max-width:none;height:100dvh;border-radius:0;border-width:0 0 2px;padding:10px}
+  #hero-menu{width:calc(100vw/var(--ui));max-width:none;height:calc(100dvh/var(--ui));border-radius:0;border-width:0 0 2px;padding:10px}
   #hero-page .guide-who{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;justify-items:start}
   #hero-page .guide-face{grid-row:1/4;width:84px;height:84px}
   #hero-page .guide-face .art{width:62px;height:62px}

@@ -1,5 +1,5 @@
 /* ── Card Workshop ── */
-#workshop-menu{width:min(1180px,97vw);height:min(840px,96dvh);background:linear-gradient(#2b1c10,#150d07);border:2px solid #b98a4d}
+#workshop-menu{width:min(1180px,calc(97vw/var(--ui)));height:min(840px,calc(96dvh/var(--ui)));background:linear-gradient(#2b1c10,#150d07);border:2px solid #b98a4d}
 #workshop-menu[open]{display:flex;flex-direction:column;gap:10px}
 .shop-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 #workshop-menu h2{margin:0}
@@ -44,12 +44,12 @@
 /* The plain drawings of materials next to the painted goods. */
 .price>.art,.chip>.art{flex:none}
 @media(max-width:700px){
-  #workshop-menu{width:100vw;height:100dvh;padding:10px 8px}
+  #workshop-menu{width:calc(100vw/var(--ui));height:calc(100dvh/var(--ui));padding:10px 8px}
   #workshop-stock{margin:0;gap:3px 10px;font-size:.86rem}
   .workshop-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
   .shop-grid{grid-template-columns:1fr 1fr;gap:18px 12px;padding:12px 4px}
   #workshop-stock .none,#workshop-pick.empty{display:none}
-  #workshop-pick{max-height:42dvh;padding:10px 12px}
+  #workshop-pick{max-height:calc(42dvh/var(--ui));padding:10px 12px}
   .shop-workers{grid-template-columns:1fr 1fr}
   #workshop-menu .tab-row button{padding:8px 4px;font-size:.86rem}
   #workshop-menu h2{font-size:1.3rem}

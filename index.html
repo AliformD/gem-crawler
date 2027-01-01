@@ -351,6 +351,8 @@
       <label>Music <input id="set-music" type="range" min="0" max="100"><output id="set-music-value"></output></label>
       <label>Battle sounds <input id="set-effects" type="range" min="0" max="100"><output id="set-effects-value"></output></label>
       <label>Menu sounds <input id="set-menus" type="range" min="0" max="100"><output id="set-menus-value"></output></label>
+      <h3>Screen</h3>
+      <label>Size of everything <select id="set-size"></select></label>
       <h3>Picture</h3>
       <label>Graphics <select id="set-graphics">
         <option value="high">High</option>
@@ -580,6 +582,7 @@
   <div id="dev-options"></div>
   <button onclick="this.closest('dialog').close()">Done</button>
 </dialog>
+<script src="src/screen-size.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/music.js"></script>
 <script src="src/icons.js"></script>
