@@ -168,6 +168,30 @@ function drawMap(){
   return nodes;
 }
 
+// ── A LOOK AT THE MAP FROM THE SHOP ──────────────────
+// Nothing can be walked to or used, and the shop is still there afterwards.
+let peeking=false;
+function setPeeking(on){
+  peeking=on;
+  const screen=id=>document.getElementById('screen-'+id).classList;
+  screen('map').toggle('peek',on);
+  screen('map').toggle('active',on);
+  screen('game').toggle('active',!on);
+}
+function peekMap(){
+  document.getElementById('overlay').style.display='none';
+  setPeeking(true);
+  renderMap();
+  document.getElementById('map-back').focus({preventScroll:true});
+}
+function endPeek(){
+  if(!peeking)return;
+  setPeeking(false);
+  document.getElementById('map-tooltip').style.display='none';
+  showShopScreen();
+  document.getElementById('shop-map').focus?.();
+}
+
 function showMapScreen(){
   document.getElementById('screen-game').classList.remove('active');
   document.getElementById('overlay').style.display='none';
@@ -177,6 +201,7 @@ function showMapScreen(){
   openDice(`road ${currentNodeId}`);
   saveRun();
   renderMap();
+  if(typeof tellDeaths==='function')tellDeaths();
 }
 
 // Tooltip descriptions for each map node type
@@ -266,9 +291,9 @@ function showNodePanel(node,available){
   panel.innerHTML=`<button type="button" class="look-shut" aria-label="Close">✕</button>
     ${foe?foeFace(foe):`<span class="stop-badge">${art(node.type)}</span>`}
     <div class="look-facts"><small>${foe?look.name:`Row ${node.layer+1}`}</small><h3>${foe?foe.name:look.name}</h3>${facts}</div>
-    ${available?`<button type="button" id="map-go">${foe?'Fight':'Go in'}</button>`:state?`<p class="look-state">${state}</p>`:''}`;
+    ${available&&!peeking?`<button type="button" id="map-go">${foe?'Fight':'Go in'}</button>`:state?`<p class="look-state">${state}</p>`:''}`;
   panel.querySelector('.look-shut').onclick=hideNodePanel;
-  if(available)panel.querySelector('#map-go').onclick=()=>travelToNode(node.id);
+  if(available&&!peeking)panel.querySelector('#map-go').onclick=()=>travelToNode(node.id);
   panel.hidden=false;
   for(const other of document.querySelectorAll('.map-node.looked'))other.classList.remove('looked');
   document.querySelector(`.map-node[data-node="${node.id}"]`)?.classList.add('looked');
@@ -300,7 +325,7 @@ function drawNode(node,available){
   // A finger can't hover, so there a tap opens a panel with a button to go.
   let touch=false;
   place.onclick=()=>{
-    if(touch)showNodePanel(node,available);
+    if(touch||peeking)showNodePanel(node,available);
     else if(available)travelToNode(node.id);
   };
   const hide=()=>{document.getElementById('map-tooltip').style.display='none';};
@@ -328,7 +353,7 @@ function renderMapSides(region){
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
   document.getElementById('map-binder').innerHTML=`${art('page')} Card Binder`;
   renderBag(document.getElementById('map-bag'));
-  const idle=camp().workers.filter(freeWorker).length;
+  const idle=camp().workers.filter(worker=>freeWorker(worker)&&worker.energy>maxEnergy(worker)/3).length;
   document.getElementById('map-camp').hidden=!!daily;
   document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);
@@ -345,7 +370,7 @@ function renderMap(){
   hideNodePanel();
   document.getElementById('screen-map').dataset.cave=region.cave;
   document.getElementById('world-title').textContent=region.name;
-  document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
+  document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:'';
   renderMapSides(region);
   const container=document.getElementById('map-graph');
   container.innerHTML='';
@@ -421,6 +446,7 @@ function travelToNode(id){
     talentShield(plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
+    if(typeof showScene==='function'){showScene();clearEnd();}
     buildBoard();
     const before=foeShow('photo');
     startFightPerks();
@@ -478,7 +504,7 @@ const SHOP_OFFERS={
     const {name,rarity}=CARDS[card.id];
     return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
   },
-  pack:()=>({id:'pack',icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+  pack:()=>({id:'pack',icon:'🎴',tone:'card',look:'pack',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
@@ -491,15 +517,13 @@ const SHOP_OFFERS={
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
       desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
-  hire:()=>isHeroUnlocked('merchant')||daily?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+  hire:()=>isHeroUnlocked('merchant')||daily?null:{id:'hire',art:'merchant',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
     desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
   worker:()=>{
     if(daily||camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
-    const skills=skillList(recruit).map(([skill,rank])=>`${RANK_NAMES[rank].toLowerCase()} ${SKILLS[skill].name.toLowerCase()}`).join(', ');
-    const quirk=recruit.quirk?` ${QUIRKS[recruit.quirk].name}.`:'';
-    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker',cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
-      desc:`${skills[0].toUpperCase()+skills.slice(1)}.${quirk}`,grant:()=>{hire(camp(),recruit);}};
+    return {id:'worker_hire',icon:'👷',tone:'gold',look:'worker',worker:recruit,name:recruit.name,tag:'Worker for hire',cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
+      desc:recruit.quirk?QUIRKS[recruit.quirk].name:'',grant:()=>{hire(camp(),recruit);return `${recruit.name} moved into your village.`;}};
   },
   gamble:()=>{
     const bet=genMysteryBag();
@@ -562,6 +586,11 @@ function showShopScreen(news=''){
     };
     grid.appendChild(card);
   }
+  const look=document.createElement('button');
+  look.className='pause-button';
+  look.id='shop-map';
+  look.innerHTML=`${art('map')} Look at the map`;
+  look.onclick=peekMap;
   const loose=deck.filter(card=>!card.mine).length;
   const sell=document.createElement('button');
   sell.className='pause-button';
@@ -573,5 +602,5 @@ function showShopScreen(news=''){
   items.innerHTML=`${art('backpack')} Sell items (${bag.length} in your bag)`;
   items.disabled=!bag.length;
   items.onclick=()=>showBagSale();
-  document.getElementById('ov-extra').append(sell,items);
+  document.getElementById('ov-extra').append(look,sell,items);
 }

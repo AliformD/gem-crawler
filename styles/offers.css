@@ -1,114 +1,29 @@
-/* Each kind of offer has its own shape: relics stand in a stone alcove, things
-   that get used up come in a leather pouch, and the Merchant has a poster. */
-
-/* ── Relics ── */
-#ov-grid .reward-card[data-look=relic]{
-  padding:20px 14px 13px;min-height:232px;border:1.5px solid #0a0a12;border-radius:93px 93px 10px 10px;color:#efe6d2;
-  background:
-    linear-gradient(#0000 62%,#0b0d18e6 82%) padding-box,
-    radial-gradient(ellipse 46% 40% at 50% 34%,#ffd97a88,#c987302e 60%,#0000) padding-box,
-    conic-gradient(from 180deg at 50% -6%,#0000 -16deg,#ffe9a52e 0 16deg,#0000 0) padding-box,
-    linear-gradient(#171a2b,#0c0e1a) padding-box;
-  box-shadow:inset 0 0 0 5px #6b6f80,inset 0 0 0 6.5px #11131f,inset 0 0 0 9px #d8a848,inset 0 0 0 10px #4c3209,inset 0 14px 34px 8px #000b,0 10px 20px #0009;
-}
-#ov-grid [data-look=relic] .ri{
-  position:relative;width:96px;height:92px;aspect-ratio:auto;margin:4px 0 16px;border:0;border-radius:0;background:none;font-size:4.1rem;
-}
-[data-look=relic] .ri .art{fill:#ffdf8e;filter:drop-shadow(0 1px 0 #7a4a08) drop-shadow(0 3px 2px #000) drop-shadow(0 0 12px #ffb93c)}
-/* The stone it stands on. */
-[data-look=relic] .ri::after{
-  content:"";position:absolute;left:4px;right:4px;bottom:-12px;height:16px;border-radius:3px 3px 5px 5px;
-  background:linear-gradient(#b9bccb,#6c7085 28%,#383b4e 34%,#5a5e73 60%,#2a2c3c);box-shadow:0 5px 8px #000c,0 -1px 9px #ffc85a66;
-}
-#ov-grid [data-look=relic] .rn{color:#ffdc8c}
-
-/* ── Things that get used up ── */
-[data-look=pouch],.bag-item{--fill:#5fd6b0}
-:is([data-look=pouch],.bag-item):is([data-item=hpot],[data-item=tonic]){--fill:#ff4f5e}
-:is([data-look=pouch],.bag-item):is([data-item=herb]){--fill:#63d661}
-:is([data-look=pouch],.bag-item):is([data-item=storm_vial],[data-item=mpot]){--fill:#4da6ff}
-:is([data-look=pouch],.bag-item):is([data-item=ink],[data-item=etome]){--fill:#b36bff}
-:is([data-look=pouch],.bag-item):is([data-item=smoke],[data-item=tooth],[data-item=ward]){--fill:#aebbd4}
-:is([data-look=pouch],.bag-item):is([data-item=spark_dust],[data-item=egreed],[data-item=idol],[data-item=goblet]){--fill:#ffbe3d}
-:is([data-look=pouch],.bag-item,.state)[data-item=ruby_elixir]{--fill:#ff3b3b}
-:is([data-look=pouch],.bag-item,.state)[data-item=sapphire_elixir]{--fill:#3f9bff}
-:is([data-look=pouch],.bag-item,.state)[data-item=emerald_elixir]{--fill:#3fdc74}
-:is([data-look=pouch],.bag-item,.state)[data-item=topaz_elixir]{--fill:#ffc93d}
-:is([data-look=pouch],.bag-item,.state)[data-item=amethyst_elixir]{--fill:#b45cff}
-:is([data-look=pouch],.bag-item,.state)[data-item=diamond_elixir]{--fill:#e4f6ff}
-#ov-grid .reward-card[data-look=pouch]{
-  margin-top:12px;padding:30px 16px 18px;min-height:214px;border:1.5px solid #160b05;border-radius:20px 20px 46px 46px;
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 48%,#8a5530,#0000),
-    repeating-linear-gradient(97deg,#0000 0 9px,#0002 9px 10px,#fff1 10px 11px),
-    linear-gradient(#5b361d,#3a2010 60%,#251308);
-  box-shadow:inset 0 0 22px #120703,inset 0 -10px 16px #0007,0 10px 18px #0009;
-}
-/* Stitches around the edge. */
-[data-look=pouch]::before{content:"";position:absolute;inset:18px 7px 7px;border:2px dashed #d8a66a;border-top:0;border-radius:0 0 40px 40px;opacity:.75;pointer-events:none}
-/* The gathered neck, tied with a cord. */
-[data-look=pouch]::after{
-  content:"";position:absolute;top:-13px;left:13px;right:13px;height:34px;pointer-events:none;
-  clip-path:polygon(0 12%,9% 0,20% 16%,32% 2%,44% 15%,56% 1%,68% 15%,80% 2%,91% 14%,100% 4%,94% 60%,100% 100%,0 100%,6% 60%);
-  background:linear-gradient(#0000 52%,#f0cd8c 52% 58%,#a87a35 58% 72%,#3d240c 72% 76%,#0000 76%),repeating-linear-gradient(90deg,#80502c 0 9px,#4a2912 15px,#6b4021 21px);
-}
-/* A round glass bottle, filled to the middle. */
-#ov-grid [data-look=pouch] .ri{
-  position:relative;width:84px;margin:2px 0 6px;font-size:3.1rem;border:2px solid #e9f6ffb0;overflow:hidden;
-  background:
-    radial-gradient(ellipse 26% 15% at 32% 20%,#fffd,#fff0),
-    radial-gradient(ellipse 62% 9% at 50% 47%,color-mix(in srgb,var(--fill) 55%,#fff),#0000 98%),
-    linear-gradient(#0c1424d0 46%,color-mix(in srgb,var(--fill) 88%,#000) 48%,color-mix(in srgb,var(--fill) 42%,#08040c));
-  box-shadow:0 0 16px color-mix(in srgb,var(--fill) 50%,transparent),0 5px 8px #000a,inset 0 0 12px #000a;
-}
-[data-look=pouch] .ri .art{fill:#fffaf0;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 3px #000)}
-#ov-grid [data-look=pouch] :is(.rn,.rd,.offer-tag){position:relative;z-index:1;text-shadow:0 1px 3px #1a0a02}
-#ov-grid [data-look=pouch] .rn{color:#ffe7bd}
-#ov-grid [data-look=pouch] :is(.rd,.offer-tag){color:#f4dfc0}
-
-#ov-grid .reward-card:is([data-look=relic],[data-look=pouch]):enabled:is(:hover,:focus-visible){filter:drop-shadow(0 0 2px #ffe29e) drop-shadow(0 0 12px color-mix(in srgb,var(--fill,#ffcf69) 65%,transparent));outline:none}
-
-/* ── The Merchant ── */
-#ov-grid .reward-card[data-look=hero]{
-  order:-1;width:min(100%,600px);margin-inline:max(0px,(100% - 600px)/2);   /* a row of its own */
-  min-height:214px;display:grid;grid-template:auto auto 1fr/236px 1fr;gap:4px 18px;justify-items:start;text-align:left;
-  padding:24px 26px 20px 12px;border:2px solid #1b0f02;border-radius:12px;isolation:isolate;overflow:hidden;
-  background:linear-gradient(90deg,#0b071000 25%,#120b12e0 52%),url(caves/merchant.webp) 0 40%/125%;
-  box-shadow:inset 0 0 0 5px #c88f2f,inset 0 0 0 6.5px #ffe9a8,inset 0 0 0 9px #59380b,0 0 34px #ffb43c59,0 14px 28px #000b;
-}
-#ov-grid [data-look=hero] .ri{
-  grid-area:auto;position:absolute;z-index:-1;left:8px;bottom:7px;width:236px;height:calc(100% - 14px);margin:0;border:0;border-radius:6px;aspect-ratio:auto;
-  background:url(merchant.webp) center bottom/contain no-repeat;
-  mask:linear-gradient(90deg,#000 84%,#0000);
-}
-[data-look=hero] .ri .art{display:none}
-[data-look=hero]>*{grid-column:2}
-#ov-grid [data-look=hero] .rn{font:900 1.55rem/1.15 'Cinzel Decorative',Georgia,serif;color:#ffdf8a;text-shadow:0 2px 0 #4a2a04,0 0 18px #ffb43c88}
-#ov-grid [data-look=hero] .rd{font-size:1rem;color:#fff1d6}
-.hire-kit{display:flex;gap:6px;margin-top:10px}
-#ov-grid [data-look=hero] .offer-tag{align-self:end;font-size:1rem;color:#ffe9bd}
-#ov-grid [data-look=hero] .offer-tag b{font-size:1.15rem;padding:5px 16px}
-#ov-grid .reward-card[data-look=hero]:enabled:is(:hover,:focus-visible){box-shadow:inset 0 0 0 5px #e8b04a,inset 0 0 0 6.5px #fff3c8,inset 0 0 0 9px #59380b,0 0 46px #ffb43ca0,0 14px 28px #000b}
+/* Each kind of offer has its own shape: a relic stands in a ring, something for the bag
+   lies in a leather slot, a worker shows a face, a pack shows its cards, and a new hero
+   fills a row. The boxes themselves come from frames.css. */
+/* ── The color of each thing that gets used up ── */
+[data-look=pouch],.bag-item{--brew:#5fd6b0}
+:is([data-look=pouch],.bag-item):is([data-item=hpot],[data-item=tonic]){--brew:#ff4f5e}
+:is([data-look=pouch],.bag-item):is([data-item=herb]){--brew:#63d661}
+:is([data-look=pouch],.bag-item):is([data-item=storm_vial],[data-item=mpot]){--brew:#4da6ff}
+:is([data-look=pouch],.bag-item):is([data-item=ink],[data-item=etome]){--brew:#b36bff}
+:is([data-look=pouch],.bag-item):is([data-item=smoke],[data-item=tooth],[data-item=ward]){--brew:#aebbd4}
+:is([data-look=pouch],.bag-item):is([data-item=spark_dust],[data-item=egreed],[data-item=idol],[data-item=goblet]){--brew:#ffbe3d}
+:is([data-look=pouch],.bag-item,.state)[data-item=ruby_elixir]{--brew:#ff3b3b}
+:is([data-look=pouch],.bag-item,.state)[data-item=sapphire_elixir]{--brew:#3f9bff}
+:is([data-look=pouch],.bag-item,.state)[data-item=emerald_elixir]{--brew:#3fdc74}
+:is([data-look=pouch],.bag-item,.state)[data-item=topaz_elixir]{--brew:#ffc93d}
+:is([data-look=pouch],.bag-item,.state)[data-item=amethyst_elixir]{--brew:#b45cff}
+:is([data-look=pouch],.bag-item,.state)[data-item=diamond_elixir]{--brew:#e4f6ff}
+:is([data-look=pouch],.bag-item):is([data-item=mana_potion]){--brew:#4da6ff}
+:is([data-look=pouch],.bag-item):is([data-item=stone_ward]){--brew:#aebbd4}
+:is([data-look=pouch],.bag-item):is([data-item=scholar_scroll]){--brew:#c98bff}
+:is([data-look=pouch],.bag-item):is([data-item=lucky_coin]){--brew:#ffbe3d}
+:is([data-look=pouch],.bag-item):is([data-item=trail_rope]){--brew:#d9a86a}
+:is([data-look=pouch],.bag-item):is([data-item=monster_bait]){--brew:#ff7d5c}
 
 /* The same looks, small: relics you own and the things in your bag. */
 .kit-tile[data-tone=relic]{border:1.5px solid #d8a848;border-radius:21px 21px 5px 5px;background:radial-gradient(circle at 50% 40%,#ffd97a70,#0000 70%),linear-gradient(#1b1f33,#0c0e1a 78%,#6c7085 79%,#383b4e)}
 .kit-tile[data-tone=relic] .art{fill:#ffdf8e}
-.bag-item{border:1.5px solid #1c0e06;border-radius:9px 9px 17px 17px;background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--fill) 75%,#180c06),#0000 68%),linear-gradient(#6e4425,#2c180b);box-shadow:inset 0 0 0 1px #c9955a66}
+.bag-item{border:1.5px solid #1c0e06;border-radius:9px 9px 17px 17px;background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--brew) 75%,#180c06),#0000 68%),linear-gradient(#6e4425,#2c180b);box-shadow:inset 0 0 0 1px #c9955a66}
 
-@media(max-width:700px){
-  #ov-grid .reward-card[data-look=relic]{min-height:214px;padding:16px 13px 12px}
-  #ov-grid [data-look=relic] .ri{width:84px;height:76px;font-size:3.4rem}
-  #ov-grid .reward-card[data-look=pouch]{padding:28px 13px 18px}
-  #ov-grid [data-look=pouch] .ri{width:74px;font-size:2.7rem}
-  #ov-grid:has(.game-card) .reward-card[data-look=hero]{width:100%;grid-template-columns:41% 1fr;gap:4px 10px;padding:20px 16px 16px 8px}
-  #ov-grid [data-look=hero] .ri{width:43%;background-size:auto 88%}
-  #ov-grid [data-look=hero] .rn{font-size:1.2rem}
-  .hire-kit{flex-wrap:wrap;gap:4px}
-  .hire-kit .kit-tile{width:30px;height:30px;font-size:1.15rem}
-}
-:is([data-look=pouch],.bag-item):is([data-item=mana_potion]){--fill:#4da6ff}
-:is([data-look=pouch],.bag-item):is([data-item=stone_ward]){--fill:#aebbd4}
-:is([data-look=pouch],.bag-item):is([data-item=scholar_scroll]){--fill:#c98bff}
-:is([data-look=pouch],.bag-item):is([data-item=lucky_coin]){--fill:#ffbe3d}
-:is([data-look=pouch],.bag-item):is([data-item=trail_rope]){--fill:#d9a86a}
-:is([data-look=pouch],.bag-item):is([data-item=monster_bait]){--fill:#ff7d5c}

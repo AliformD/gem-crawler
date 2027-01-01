@@ -61,6 +61,15 @@ const nextPress=()=>{
       return JSON.stringify(profile);
     });
     const go=({at})=>phone?page.touchscreen.tap(...at):page.mouse.click(...at);
+    // The spots of a step that is ready. While the board or the box still moves, there are none.
+    const spotsNow=async()=>{
+      for(let tries=0;tries<200;tries++){
+        const {spots}=await page.evaluate(look);
+        if(spots)return spots;
+        await page.waitForTimeout(50);
+      }
+      throw new Error(`${name}: the step never got ready`);
+    };
     await page.click('#open-play');
     await page.click('#open-tutorial');
     await page.click(`#tutorial-list button:nth-child(${first+1})`);
@@ -119,7 +128,7 @@ const nextPress=()=>{
       else for(const spot of step.spots){await go(spot);await page.waitForTimeout(40);}
       // On a phone a stop on the map opens a panel first, with a button to go there.
       if(phone&&await page.isVisible('#map-go'))await page.tap('#map-go');
-      if(phone&&/Heavy Strikes once/.test(step.text)){await page.waitForTimeout(100);await go((await page.evaluate(look)).spots[0]);}
+      if(phone&&/Heavy Strikes once/.test(step.text)){await page.waitForTimeout(100);await go((await spotsNow())[0]);}
     }
     const total=await page.evaluate(first=>LESSONS.slice(first).reduce((sum,{steps})=>sum+steps.filter(step=>!step.when||step.when()).length,0),first);
     assert.equal(seen.length,total,`${name} stopped after ${seen.at(-1)}`);
@@ -132,9 +141,7 @@ const nextPress=()=>{
     // Leaving in the middle of a cascade, then playing the real run.
     await page.evaluate(()=>{startTutorial(1);});
     await page.click('#coach .next');
-    let {spots}=await page.evaluate(look);
-    for(let i=0;!spots&&i<60;i++){await page.waitForTimeout(50);({spots}=await page.evaluate(look));}   // the box is still moving
-    for(const spot of spots)await go(spot);
+    for(const {at} of await spotsNow())await go({at});
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.click('#ask-yes');

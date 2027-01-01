@@ -8,6 +8,7 @@ URL = 'http://127.0.0.1:8765/'
 
 SETUP = '''startGame('warlord');
 const c = camp();
+Object.assign(c.workers[0], {name: 'Pip', face: 0});
 hire(c, {name: 'Mora', skills: {scouting: 2}});
 c.lands = REGIONS.flatMap(region => region.lands);
 window.spot = (key, type, slot, kind, amount, more) => ({key: 'spot' + key, type, slot, pay: [{kind, amount}], stay: 9, most: 9, crew: [], left: 0, ...more});
@@ -103,8 +104,14 @@ with sync_playwright() as pw:
 
         # A fight shows the enemy, its danger and the chance of a reward. Rarity has its own mark.
         draw("camp().spots.push(spot(5, 'rare_foe', 4, 'gold', 18, {foe: 'fish', stay: 2})); workerById(2).skills.fighting = 1")
-        assert spot('spot5').locator('.foe-face').count() == 1 and spot('spot5').locator('.stays.soon').count() == 1
+        assert spot('spot5').locator('.foe-face').count() == 1 and spot('spot5').locator('.stays.last').count() == 1
         assert '%' in spot('spot5').locator('.danger').inner_text() and spot('spot5').locator('.rarity').inner_text() == 'Rare'
+
+        # Every spot shows a clock, and its color says how long the spot is still there.
+        draw("postByKey('spot1').stay = 4")
+        assert spot('spot1').locator('.stays.soon').count() == 1 and spot('spot3').locator('.stays:not(.soon, .last)').count() == 1
+        sizes = page.evaluate("[...document.querySelectorAll('#camp-spots :is(.stays, .lock) .art')].map(icon => icon.getBoundingClientRect().width)")
+        assert len(sizes) > 4 and min(sizes) > 12, sizes
 
         # Looking for one thing hides the rest.
         page.locator('[data-find="stone"]').click()
@@ -163,8 +170,8 @@ with sync_playwright() as pw:
         assert page.evaluate("camp().sites.lodge.crew.length") == 2
         page.locator('#camp-info [data-build="lodge"]').click()
         assert page.evaluate("[camp().sites.lodge.crew.length, buildSite('lodge').crew.length].join()") == '2,1'
+        # Time passes, and the last tired worker finds the free bed alone.
         draw('campStep()')
-        page.locator('.bed.empty').first.click()
         assert page.locator('.bed.empty').count() == 0
         shot(page, width, 'inn')
         page.locator('.bed[data-back]').first.click()
@@ -188,6 +195,34 @@ with sync_playwright() as pw:
         move()
         page.keyboard.press('Escape')
         assert page.evaluate('campMoving') is None and page.locator('#camp-menu').is_visible()
+
+        # A beaten boss has a monument, which tells who won and when.
+        assert page.locator('.trophy').count() == 0
+        draw("recordBossWin(1)")
+        page.locator('.trophy').click()
+        text = info.inner_text()
+        for part in ('Dragon', 'Beaten by the Warlord', page.evaluate('whenText(Date.now())').split(',')[0]):
+            assert part in text, (part, text)
+        shot(page, width, 'monument')
+        close()
+        draw("profile.trophies = {}; gcMeta.bestWorld = 0")
+
+        # A death is told on the map, stays in the village until it is closed, and is remembered on the Workers page.
+        draw("window.kept = JSON.stringify(profile.camp); hire(camp(), {name: 'Bram', skills: {}}); closeCamp(); bury(camp().workers.at(-1), {type: 'den', slot: 0, foe: 'vampire'}); showMapScreen()")
+        dialog = page.locator('#fallen-menu')
+        assert dialog.is_visible() and 'Bram is dead' in page.locator('#fallen-heading').text_content()
+        assert 'Killed by the Vampire Lord in the Homelands' in dialog.inner_text()
+        dialog.locator('button').click()
+        page.evaluate('showMapScreen()')
+        assert dialog.is_hidden()
+        page.locator('#map-camp').click()
+        page.evaluate("openPage('village')")
+        assert page.locator('.crew-mourn').is_visible()
+        page.locator('[data-mourn]').click()
+        assert page.locator('.crew-mourn').count() == 0
+        page.evaluate("openPage('people')")
+        assert 'Bram' in page.locator('.fallen-list').inner_text()
+        page.evaluate("profile.camp = JSON.parse(kept); openPage('village')")
 
         # A bigger hall opens more areas. One fills the board, and the buttons switch between them.
         assert page.locator('#camp-regions button').count() == 0

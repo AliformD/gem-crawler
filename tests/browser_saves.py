@@ -57,7 +57,7 @@ def check(browser, width, mobile):
     page.locator('#continue-run').click()
     assert page.evaluate('runAchievements.map(item=>item.id).sort().join()') == ','.join(sorted(medals.split(',')))
     assert page.evaluate('JSON.stringify([player,deck,currentNodeId,mapData.nodes.map(n=>n.type)])') == before
-    page.locator('.map-head .pause-button').click()
+    page.locator('.map-head .pause-button:not(#map-back)').click()
     page.locator('#save-quit').click()
 
     # The other slots are separate games.

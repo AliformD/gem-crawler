@@ -25,7 +25,7 @@ function freshCamp(){
   const place={v:3,food:8,wood:10,stone:8,ore:0,hides:0,paper:0,leaf:0,seal:0,gems:noGems(),
     built:{hall:1},plots:{hall:'hall'},cleared:[...FREE_PLOTS],workers:[],nextId:1,nextSpot:1,spots:[],sites:{},
     lands:REGIONS.flatMap(region=>shuffle(region.lands)),seed:Math.floor(Math.random()*1e6)};
-  hire(place,{name:WORKER_NAMES[0],skills:{farming:1},quirk:'tireless'});
+  hire(place,{skills:{farming:1},quirk:'tireless'});
   return place;
 }
 // The first version of the camp had one trait per worker and a plain job list.
@@ -57,6 +57,7 @@ function openCamp(){
   const plots=profile.camp.plots,moved=Object.keys(plots).find(id=>!districtOf(plots[id]));
   if(moved)plots[moved]=DISTRICTS.flatMap(district=>district.plots).find(plot=>!Object.values(plots).includes(plot));
   if(profile.camp.v===2)growCamp(profile.camp);
+  for(const worker of profile.camp.workers)if(worker.face===undefined)keepFace(profile.camp,worker);
   openPlaces(profile.camp);
   return profile.camp;
 }
@@ -111,8 +112,6 @@ const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
 // ── WORKERS ──────────────────────────────────────────
 function newWorker(charm=0){
   const place=camp();
-  const used=place.workers.map(worker=>worker.name);
-  const names=WORKER_NAMES.filter(name=>!used.includes(name));
   const skills={};
   const known=shuffle(Object.keys(SKILLS));
   // A village where nobody can fight finds a fighter next.
@@ -121,11 +120,32 @@ function newWorker(charm=0){
   const level=1+Math.floor(buildingLevel('hall')/3)+(chance()<.25+charm*.1?SKILL_LEVELS:0);
   const count=pickWeighted(Array.from({length:roomAt(level)},(_,index)=>[index+1,1/(index+1)]));
   for(const skill of known.slice(0,count))skills[skill]=chance()<.15+charm*.1?2:1;
-  return {name:pickOne(names),skills,quirk:chance()<.6?pickOne(Object.keys(QUIRKS)):null,level};
+  const kind=pickKind();
+  return {name:newName(place,kind),face:newFace(place,kind),skills,quirk:chance()<.6?pickOne(Object.keys(QUIRKS)):null,level};
 }
-// The look is only used to pick a face for a name that has none of its own.
-function hire(place,{name,skills,quirk=null,level=1}){
-  const worker={id:place.nextId++,name,skills,quirk,level,done:0,hurt:0,look:Math.floor(Math.random()*1e6)};
+const pickKind=()=>chance()<.5?'men':'women';
+const kindOfName=name=>Object.keys(WORKER_NAMES).find(kind=>WORKER_NAMES[kind].includes(name));
+// Nobody is named after somebody who lives here or who died here.
+function newName(place,kind){
+  const used=new Set([...place.workers,...(place.fallen||[])].map(({name})=>name)),free=WORKER_NAMES[kind].filter(name=>!used.has(name));
+  return pickOne(free.length?free:WORKER_NAMES[kind]);
+}
+// Any face of this kind, but one that the fewest people here have.
+function newFace(place,kind){
+  const faces=Array.from({length:FACES},(_,face)=>face).filter(face=>faceKind(face)===kind);
+  const uses=face=>place.workers.filter(worker=>worker.face===face).length,least=Math.min(...faces.map(uses));
+  const rare=faces.filter(face=>uses(face)===least);
+  return pickOne(rare);
+}
+// Workers from before keep their face, unless it never fitted their name.
+function keepFace(place,worker){
+  const own=OLD_FACES.indexOf(worker.name),face=own<0?(worker.look||0)%OLD_FACES.length:own,kind=kindOfName(worker.name);
+  worker.face=kind&&faceKind(face)!==kind?newFace(place,kind):face;
+  delete worker.look;
+}
+function hire(place,{name,face,skills,quirk=null,level=1}){
+  const kind=kindOfName(name)||(face===undefined?pickKind():faceKind(face));
+  const worker={id:place.nextId++,name:name||newName(place,kind),face:face??newFace(place,kind),skills,quirk,level,done:0,hurt:0};
   worker.energy=maxEnergy(worker);
   place.workers.push(worker);
   best('bestCrew',place.workers.length);
@@ -149,7 +169,8 @@ function workerMood(worker){
 }
 function dismissWorker(id){
   const place=camp();
-  if(place.workers.length<2||postOf(id))return false;
+  if(place.workers.length<2||(postOf(id)&&postOf(id).order!=='rest'))return false;
+  takeBack(id);
   place.helper=true;
   place.workers=place.workers.filter(worker=>worker.id!==id);
   return true;
@@ -158,7 +179,7 @@ const skillList=worker=>Object.entries(worker.skills).sort((a,b)=>b[1]-a[1]);
 
 // ── POSTS ────────────────────────────────────────────
 // A post is a spot on the land or a building with work in it. Its crew can be
-// taken back for free until time moves for the first time.
+// taken back or sent elsewhere for free until time moves for the first time.
 const allPosts=place=>[...place.spots,...Object.values(place.sites)];
 const postOf=id=>allPosts(profile.camp).find(post=>post.crew.includes(id));
 const postByKey=key=>allPosts(profile.camp).find(post=>post.key===key);
@@ -251,9 +272,14 @@ function foodPlan(){
   const round=amount=>Math.round(amount*10)/10;
   return {made:round(made),eaten:round(eaten)};
 }
+// What a worker who has not left yet gets back when called away: energy and food.
+function costBack(worker){
+  const post=postOf(worker.id);
+  return post&&!post.left?postRules(post):{energy:0,food:0};
+}
 // Why this worker can't go there, or an empty string.
 function placeProblem(worker,post){
-  const rules=postRules(post);
+  const rules=postRules(post),back=costBack(worker);
   if(worker.hurt)return `${worker.name} is hurt`;
   if(postOf(worker.id)?.left)return `${worker.name} is away`;
   if(post.left)return 'Work has already started';
@@ -262,8 +288,8 @@ function placeProblem(worker,post){
   if(post.order==='rest'&&worker.energy>=maxEnergy(worker))return `${worker.name} is not tired`;
   if(post.order==='train'&&skillProblem(worker,post.skill))return skillProblem(worker,post.skill);
   if(rules.everyone&&!worker.skills[rules.everyone])return `Everyone needs ${SKILLS[rules.everyone].name.toLowerCase()}`;
-  if(worker.energy<rules.energy)return `${worker.name} is too tired`;
-  if(!canPay({food:rules.food}))return 'Not enough food';
+  if(worker.energy+back.energy<rules.energy)return `${worker.name} is too tired`;
+  if(!canPay({food:rules.food-back.food}))return 'Not enough food';
   // Someone without the skill may join only when a friend can still bring it.
   const crew=[...post.crew.map(workerById),worker];
   const helpers=crew.length<rules.seats?camp().workers:crew;
@@ -325,7 +351,7 @@ function startWork(at,orderId,workerId,extra={}){
   if(!worker||placeProblem(worker,post))return false;
   const cost=orderId==='build'?buildPrice(at):ORDERS[orderId].cost?.(post);
   // Goods for the work and a meal for the worker.
-  if(!canPay({...cost,food:(cost?.food||0)+postRules(post).food}))return false;
+  if(!canPay({...cost,food:(cost?.food||0)+postRules(post).food-costBack(worker).food}))return false;
   takeBack(workerId);
   if(cost){pay(cost);post.paid=cost;}
   place.sites[key]=post;
@@ -482,7 +508,11 @@ function finishPost(post,news){
   if(post.type)place.spots.splice(place.spots.indexOf(post),1);
   else delete place.sites[post.key];
   const at=placeOf(post);
-  const hurt=crew.filter(worker=>Math.random()<risk*(worker.quirk==='careful'?.5:1));
+  // Somebody always stays alive to look after the village.
+  const dead=isDeadly(rules)?crew.filter(()=>Math.random()<DEATH_RISK).slice(0,place.workers.length-1):[];
+  const back=crew.filter(worker=>!dead.includes(worker));
+  const hurt=back.filter(worker=>Math.random()<risk*(worker.quirk==='careful'?.5:1));
+  for(const worker of dead)news.push(bury(worker,post));
   if(post.order==='build'){
     finishBuilding(at);
     news.push(`${names} finished the ${buildingOf(at).name}.`);
@@ -505,7 +535,7 @@ function finishPost(post,news){
     for(let made=1;made<batchOf(rules);made++)storeItem(rules.item);
     const name=storeItem(rules.item);
     news.push(`${names} made ${batchOf(rules)>1?batchOf(rules)+' × ':''}${name}.`);
-  }else if(rules.tier&&hurt.length===crew.length){
+  }else if(rules.tier&&hurt.length===back.length){
     // Nobody was left standing to carry anything home.
     news.push(`${names} lost the fight: ${rules.name}.`);
   }else{
@@ -538,8 +568,19 @@ function finishPost(post,news){
     }
   }
   if(!['build','train','forget'].includes(post.order))count(rules.finish||rules.makes||rules.item||rules.gear?'crafted':'jobs');
-  for(const worker of crew)learn(worker,rules.skill,news,jobXp(post));
+  for(const worker of back)learn(worker,rules.skill,news,jobXp(post));
 }
+// ── DEATH ──
+const isDeadly=rules=>!!rules.tier&&rules.rarity===RARITY_NAMES.length-1;
+// Takes a worker out of the village for good. `told` is false until the player has seen it on
+// the map, and `mourned` until it was closed in the village.
+function bury(worker,post){
+  const place=profile.camp,foe=foeOf(post)?.name||postRules(post).name,region=regionAt(post.slot||0).name;
+  place.workers=place.workers.filter(other=>other!==worker);
+  place.fallen=[...(place.fallen||[]),{name:worker.name,face:worker.face,level:worker.level,skills:worker.skills,foe,region,at:Date.now(),told:false,mourned:false}].slice(-FALLEN_KEPT);
+  return `${worker.name} died in the fight against the ${foe}.`;
+}
+const fallenText=({foe,region})=>`Killed by the ${foe} in the ${region}.`;
 function learn(worker,skill,news,xp){
   if(worker.level>=WORKER_TOP)return;
   worker.done+=xp*(worker.quirk==='quick'?2:1);
@@ -551,13 +592,22 @@ function learn(worker,skill,news,xp){
   if(grows)worker.skills[skill]++;
   news.push(`${worker.name} is now level ${worker.level}${grows?` and ${RANK_NAMES[worker.skills[skill]].toLowerCase()} at ${SKILLS[skill].name.toLowerCase()}`:''}.`);
 }
+// Everybody at home who is not fully rested takes a free bed, the most tired first. They can be
+// called out of it at any time.
+function goToBed(place){
+  const beds=copyKeys('lodge').filter(buildingLevel),left=worker=>worker.energy/maxEnergy(worker)+(worker.quirk==='light'?1:0);
+  for(const worker of place.workers.filter(worker=>!worker.hurt&&worker.energy<maxEnergy(worker)&&!postOf(worker.id)).sort((a,b)=>left(a)-left(b)))
+    if(!beds.some(key=>startWork(key,'rest',worker.id)))return;
+}
+const healSpeed=(worker,carer)=>(1+bestLevel('infirmary')+carer)*(worker.quirk==='hardy'?2:1);
+const bestCarer=place=>Math.max(0,...copyKeys('infirmary').map(key=>place.sites[key]).filter(site=>site?.order==='care').map(site=>1+bestRank(site.crew.map(workerById),'healing')));
+const healSteps=worker=>Math.ceil(worker.hurt/healSpeed(worker,bestCarer(camp())));
 function recover(place,working,news){
-  const carer=Math.max(0,...copyKeys('infirmary').map(key=>place.sites[key]).filter(site=>site?.order==='care').map(site=>1+bestRank(site.crew.map(workerById),'healing')));
+  const carer=bestCarer(place);
   for(const worker of place.workers){
     if(working.has(worker.id))continue;
     if(worker.hurt){
-      const speed=(1+bestLevel('infirmary')+carer)*(worker.quirk==='hardy'?2:1);
-      worker.hurt=Math.max(0,worker.hurt-speed);
+      worker.hurt=Math.max(0,worker.hurt-healSpeed(worker,carer));
       if(!worker.hurt)news.push(`${worker.name} is healthy again.`);
       continue;
     }
@@ -573,10 +623,7 @@ function recover(place,working,news){
       else gain=(worker.hungry=!worker.hungry)?0:1;
     }
     worker.energy+=Math.min(room,gain);
-    if(post&&worker.energy>=maxEnergy(worker)){
-      takeBack(worker.id);
-      news.push(`${worker.name} is well rested.`);
-    }
+    if(post&&worker.energy>=maxEnergy(worker))takeBack(worker.id);
   }
 }
 // Keepers bring in a little on every step. Once in a shift they eat and learn. Somebody
@@ -604,6 +651,7 @@ function tend(post,news){
 function campStep(){
   const place=camp(),news=[];
   const working=new Set();
+  goToBed(place);
   for(const post of allPosts(place)){
     const rules=postRules(post);
     if(rules.crew){tend(post,news);continue;}
@@ -629,6 +677,7 @@ function campStep(){
     }
   }
   recover(place,working,news);
+  goToBed(place);
   for(const tick of villageClocks)tick(place,news);
   // Free places move on in the end. One that was cleared makes room for another at once.
   const cleared=place.spots.filter(spot=>spot.leaving).map(spot=>spot.slot);

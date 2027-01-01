@@ -489,7 +489,7 @@ function checkEnemyDead(){
     resolving=false; // clear immediately so no concurrent chain races enemyDefeated
     clearTimeout(stuckTimer);
     const btn=document.getElementById('unlock-btn');if(btn)btn.style.display='none';
-    (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,350);
+    (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,typeof finishFight==='function'?finishFight():350);
   }
 }
 

@@ -446,6 +446,10 @@ let FOE_SHOWS;
     photo,changes,clearing,chipped,landed,drain,
     // For the plate, when the words beside the piece do not fit.
     say(text){saidText=text;},
+    // The same plate, but right now.
+    words(text){if(!quietScreen())namePlate(text);},
+    // The number of a hit moves out of the way early, because something else happens on the board.
+    park(){hitPanel?.classList.add('parked');},
     // [[from,to],...]. `all` is for a move of the whole board, covers too.
     slide(moves,all=false){
       const before=slides?.moves??new Map();   // two slides in one turn add up

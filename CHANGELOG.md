@@ -2,7 +2,7 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
-## [2027.01.01] - 2027-01-01
+## [2027.1.1] - 2027-01-01
 
 ### Added
 
@@ -10,6 +10,21 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Settings has a new group called Screen, where you can make everything smaller or bigger.
 - Pick how a fight looks: a big board, cards below the board, or the battle log along the bottom.
 - Build your own fight screen: click a panel title three times, then drag the panels where you want them.
+- The packing screen shows your bag with six slots and your whole deck, also the hero's own cards.
+- Pick cards for a run straight from your Card Binder on the packing screen.
+- Things you pack now fly from your storage to your bag, and cards from the binder to your deck.
+- The Card Binder has a search box. It finds a card by name or by what it does, even with a typo.
+- Look at the map from a shop without leaving it, to see what comes next.
+- Choose the color of the panels in Settings: blue, purple, dark or the color of your hero.
+- Villagers have many more names and faces, mixed by chance, so every village has its own people.
+- Each world boss you beat for the first time gets a monument in your village. Press it to see who won and when.
+- Epic fights in the wilds can kill a worker for good. The chance is 1% for each worker you send.
+- When a worker dies, the map and the village tell you who it was, what killed them and where.
+- The Workers page remembers everybody who died.
+- Every fight now takes place in its world: a fortress, a volcano, a drowned cathedral and five more.
+- Matches, bombs and cascades light up the place behind the board, and sparks fall off the board into it.
+- A switch in Settings turns off the light and sparks behind the board.
+- The Dragon Boss breathes fire: every second attack burns away a row or column and hurts you a little.
 
 ### Changed
 
@@ -17,6 +32,35 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Enemy and hero panels, cards and the battle log are wider and easier to read.
 - The Card Binder fills the height of the screen.
 - Card pictures are sharper when shown big.
+- Bring as much gold on a run as you like. A slider sets how much.
+- Every screen now has the stone frames, signs and buttons of the fight screen.
+- Choosing a world shows big picture cards with the boss of each world.
+- Worlds go by their name on the map, in messages and in your run history.
+- The level up screen got new talent cards, a clearer level track and the talents you already know.
+- A worker for hire now shows a face, a level and skill icons. Card packs and items look new too.
+- The Merchant has a proper offer in the shop, with the powers you would get.
+- The Card Binder has new metal rings that no longer cover the cards, and table corners that fit.
+- Every spot in the wilds shows an hourglass with its days left: bronze, then orange, then red just before it goes.
+- Tired workers go to the Hearth Inn on their own when a bed is free, and you can send them to work from there.
+- Energy a worker will spend on a trip looks paler until the trip begins.
+- Hurt workers show how many days they still need to heal.
+- The shard gem has a new look: purple shards inside a clear prism, with a faint rainbow running through it.
+- The last blow against a boss plays in slow motion, and the boss breaks apart.
+- Fights no longer end all at once: you see the enemy fall before the next screen comes up.
+- The Dragon Breath card now sends real fire along the row or column you pick.
+
+### Removed
+
+- The button that packed everything at once is gone.
+
+### Fixed
+
+- Cards at the edge of your mouse no longer jump up and down.
+- The Menu button on the map is back in place on a phone.
+- A worker with little energy or food left can move to another spot before leaving, for free.
+- Signs for the skill a spot needs are visible again.
+- Some villagers had a face that did not fit their name.
+- Big cascades run much smoother, most of all on large screens.
 
 ## [2026.12.31] - 2026-12-31
 

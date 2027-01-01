@@ -138,6 +138,8 @@ const DEV_ACTIONS=[
   ['👷 Fill all worker spots',()=>{fillWorkers();}],
   ['📦 Village supplies',()=>{devSupplies();}],
   ['👷 New worker',()=>{hire(camp(),newWorker(1));}],
+  ['☠️ A worker dies',()=>{const [worker]=camp().workers.slice(-1);if(camp().workers.length>1){takeBack(worker.id);if(!postOf(worker.id))bury(worker,{type:'den',slot:0,foe:'vampire'});renderCamp();tellDeaths();}}],
+  ['🏛️ Boss monuments',()=>{profile.trophies=Object.fromEntries(Object.values(WORLDS).map(({boss},i)=>[boss.id,{hero:Object.keys(CLASSES)[i%6],at:Date.now()}]));saveMeta();}],
   ['⏩ Village time',()=>{campNews=campStep();}],
   ['🎯 Learn a board power',()=>{if(unlearned().length)learnPower();}],
   ['✨ Learn hero gems',()=>{learnHeroPower();}],

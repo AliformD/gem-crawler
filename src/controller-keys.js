@@ -83,7 +83,7 @@ function openBoxes(){
 }
 function canOpen(id){
   if(id==='settings')return true;
-  const atTitle=isActive('screen-title'),free=menuElement('overlay').style.display!=='flex';
+  const atTitle=isActive('screen-title'),free=menuElement('overlay').style.display!=='flex'&&!peeking;
   if(id==='code')return !atTitle||free;   // during a run the menu shows its code
   return free&&(atTitle||(id==='village'||id==='binder')&&isActive('screen-map'));
 }

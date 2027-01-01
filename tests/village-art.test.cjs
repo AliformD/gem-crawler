@@ -8,7 +8,6 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 const css=read('styles/village.css');
 const camp=read('src/camp-data.js');
-const names=eval(camp.match(/const WORKER_NAMES=(\[.*?\])/s)[1]);
 const vm=require('node:vm');
 const game=vm.createContext({stockArt:key=>key,matchMedia:()=>({matches:false}),shuffle:list=>list,profile:{},ITEMS:{},document:{getElementById:()=>({addEventListener(){}})}});
 for(const file of ['camp-data','camp','village-art'])vm.runInContext(read(`src/${file}.js`),game);
@@ -51,13 +50,13 @@ test('every good has its own picture on the sheet',()=>{
   assert.equal(new Set(spots).size,goods.length);
 });
 
-test('the first 20 names have their own face, and a hurt worker looks different',()=>{
-  assert.equal(new Set(names).size,60);
-  const faces=names.map(name=>face({name,look:3}));
-  assert.equal(new Set(faces).size,20);
-  assert.equal(faces[0],face({name:names[0],look:99}));
-  for(const name of names)assert.notEqual(face({name}),face({name,hurt:2}));
-  assert.ok(faces.includes(face({name:'Somebody',look:999999})));
+test('every face has a place of its own on a sheet, and a hurt worker looks different',()=>{
+  const faces=Array.from({length:run('FACES')},(_,at)=>face({face:at}));
+  assert.equal(new Set(faces).size,35);
+  assert.equal(faces.filter(html=>html.includes('second')).length,15);
+  for(let at=0;at<35;at++)assert.notEqual(faces[at],face({face:at,hurt:2}));
+  for(const file of ['faces.webp','faces-2.webp'])assert.ok(fs.existsSync(path.join(root,'styles/village',file)));
+  assert.equal(run('new Set(Object.values(WORKER_NAMES).flat()).size'),run('Object.values(WORKER_NAMES).flat().length'));
 });
 
 test('every wild place and every shard upgrade has a painted icon, each in one sheet only',()=>{

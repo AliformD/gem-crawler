@@ -1,4 +1,4 @@
-"""Verify the class previews, the map's cave art and the quiet fight backdrop."""
+"""Verify the class previews, the map's cave art and the picture behind a fight."""
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
@@ -22,16 +22,17 @@ def check_cave(locator, name, pseudo=None):
 
 
 def check_dungeon(page, selector):
+    """The world's own picture, darkened, lies behind the fight and never in front of it."""
     assert not page.locator('.cave-previews').is_visible()
     screen = page.locator(selector)
     expect(screen).to_be_visible()
-    assert screen.evaluate("""element => {
-        const backdrop = getComputedStyle(document.body, '::before').backgroundImage;
-        return backdrop.includes('gradient') && !backdrop.includes('url(')
-            && [element, document.body].every(el =>
-                [null, '::before', '::after'].every(pseudo =>
-                    !getComputedStyle(el, pseudo).backgroundImage.includes('/caves/')));
+    scene = page.locator('#fight-scene')
+    assert scene.evaluate("""element => {
+        const style = getComputedStyle(element);
+        return style.display === 'block' && style.zIndex === '-1' && style.pointerEvents === 'none'
+            && style.backgroundImage.startsWith('radial-gradient') | style.backgroundImage.startsWith('linear-gradient');
     }""")
+    check_cave(scene, 'warlord')
 
 
 with sync_playwright() as pw:

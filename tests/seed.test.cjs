@@ -30,6 +30,8 @@ function game(noise){
     openScreen=()=>({appendChild(){},append(){}});
     sleep=async()=>{};
     profile.unlocked=Object.keys(CLASSES);
+    // A shop never offers a worker with a name that lives here, so both villages start alike.
+    Object.assign(camp().workers[0],{name:'Pip',face:0});
     // Always the first move that clears something. Cards are played when there is mana.
     async function playFight(moves){
       const seen=[];
@@ -188,7 +190,7 @@ test('the first boss prize is paid in full, also on a repeated code',()=>{
 
 test('the rules never use Math.random directly',()=>{
   // Looks, music and the village may. Everything else would make two equal runs differ.
-  const free=/seed\.js|music\.js|camp\.js|^trade\.js|^orders\.js|effects\.js$|village-|icons/;
+  const free=/seed\.js|music\.js|camp\.js|^trade\.js|^orders\.js|effects\.js$|village-|icons|effects\/fight-scene/;
   for(const file of fs.readdirSync(path.join(root,'src'),{recursive:true}).filter(name=>name.endsWith('.js'))){
     if(free.test(file)&&file!=='gem-effects.js')continue;
     const lines=read('src/'+file).split('\n').filter(line=>line.includes('Math.random')&&!line.includes('.style.'));

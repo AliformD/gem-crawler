@@ -25,9 +25,10 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100,fightLayout:'big'};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',panels:'blue',motion:motion.checked,shake:true,lights:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100,fightLayout:'big'};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
-const SWITCHES=['motion','shake','hints','taunts'];
+const PICKS={graphics:['high','medium','low'],panels:['blue','purple','dark','hero']};
+const SWITCHES=['motion','lights','shake','hints','taunts'];
 // Only the sizes that change something in this window. 100 always fits it.
 function listSizes(){
   const at=size=>scaleFor(innerWidth,innerHeight,size);
@@ -42,12 +43,15 @@ function applyPreferences(){
   for(const [id,group] of Object.entries(SLIDERS)){
     if(group!=='master')setVolume(group,preferences[id]/100);
     menuElement(`set-${id}`).value=preferences[id];
+    menuElement(`set-${id}`).style.setProperty('--value',preferences[id]+'%');
     menuElement(`set-${id}-value`).value=preferences[id]+'%';
   }
   for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).checked=preferences[id];
   menuElement('set-graphics').value=preferences.graphics;
   sizeScreen(preferences.size);
   listSizes();
+  menuElement('set-panels').value=preferences.panels;
+  document.documentElement.dataset.panels=preferences.panels;
   if(typeof placePanels==='function'){placePanels();listLayouts();}   // from the next script
   const page=document.documentElement.classList;
   page.toggle('no-particles',preferences.graphics==='low');
@@ -64,7 +68,7 @@ try{
   const saved=JSON.parse(localStorage.getItem('gc_settings')||'{}');
   if(saved.particles===false)saved.graphics='low';   // the old particles switch
   for(const [id,value] of Object.entries(preferences)){
-    if(typeof saved[id]===typeof value&&(id!=='graphics'||['high','medium','low'].includes(saved[id])))preferences[id]=saved[id];
+    if(typeof saved[id]===typeof value&&(!PICKS[id]||PICKS[id].includes(saved[id])))preferences[id]=saved[id];
   }
 }catch{/* Use the defaults. */}
 applyPreferences();
@@ -76,8 +80,8 @@ for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).onchang
   preferences[id]=event.target.checked;
   savePreferences();
 };
-menuElement('set-graphics').onchange=event=>{
-  preferences.graphics=event.target.value;
+for(const id of Object.keys(PICKS))menuElement(`set-${id}`).onchange=event=>{
+  preferences[id]=event.target.value;
   savePreferences();
 };
 menuElement('set-size').onchange=event=>{
@@ -146,11 +150,11 @@ function openGameMenu(){
   menuElement('dev-mode').checked=devMode;
   menuElement('dev-tab').hidden=atTitle||!devMode;
   // The run is saved on the map, so a fight left early starts over.
-  const onMap=menuElement('screen-map').classList.contains('active');
+  const onMap=menuElement('screen-map').classList.contains('active')&&!peeking;
   menuElement('save-quit').textContent=onMap?'Save and quit':'Save and quit (this stop starts over)';
   menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
   showMenuTab(atTitle?'settings':'build');
-  menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
+  menuElement('menu-stats').textContent=atTitle?'':`${WORLDS[world].name} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
   menuElement('menu-code').hidden=atTitle;
   if(!atTitle){
     showRunCode(menuElement('menu-code'));
@@ -179,6 +183,7 @@ function leaveRun(){
   foeShow('hush');
   // Drop interrupted cascades and victory callbacks before the next run.
   pendingSteps.clear();
+  setPeeking(false);
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');
   menuElement('overlay').style.display='none';
   menuElement('unlock-btn').style.display='none';

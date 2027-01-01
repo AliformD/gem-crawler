@@ -17,7 +17,7 @@ function schedulePlayerDeath(){
   resolving=false;
   clearTimeout(stuckTimer);
   updateUI();
-  (typeof gameDelay==='function'?gameDelay:setTimeout)(playerDied,350);
+  (typeof gameDelay==='function'?gameDelay:setTimeout)(playerDied,typeof finishHero==='function'?finishHero():350);
 }
 
 // Shows what the foe changed on the board and waits until the player has seen it.
@@ -44,7 +44,7 @@ async function enemyTurn(){
     enemy.hp-=venom;countDamage(venom);if(typeof popDamage==='function')popDamage(venom,'#a6e34f');addLog(`☠️ Poison: -${venom} HP to enemy`,'atk');
     if(foeDies()){
       enemy.hp=0;transitioning=true;resolving=false;clearTimeout(stuckTimer);
-      (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,200);
+      (typeof gameDelay==='function'?gameDelay:setTimeout)(enemyDefeated,typeof finishFight==='function'?finishFight():200);
       return;
     }
   }
@@ -192,6 +192,10 @@ async function enemyTurn(){
     if(player.hp<=0){schedulePlayerDeath();if(!transitioning)drawForTurn();return;}
     await showFoeWork(beforeHit);
     if(enemy.hp<=0)break;   // its own hit came back at it
+  }
+  if(enemy.afterAttack&&enemy.hp>0){
+    await enemy.afterAttack();
+    if(transitioning)return;
   }
   drawForTurn();
   // player poison tick

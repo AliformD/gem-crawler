@@ -217,7 +217,7 @@ const LESSONS=[
       // Enough to send one worker out and let the other one build.
       profile.camp=freshCamp();
       Object.assign(camp(),{wood:40,stone:25});
-      hire(camp(),{name:WORKER_NAMES[1],skills:{building:1}});
+      hire(camp(),{skills:{building:1}});
     },
     steps:[
       {say:'You also have a <b>village</b>. Open it.',press:'#map-camp',before:()=>{campView='wilds';}},

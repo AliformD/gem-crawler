@@ -6,6 +6,7 @@ function playClearEffects(groups, cascadeDepth=0){
       document.documentElement.classList.contains('reduce-motion')||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
+  sceneClear(groups,cascadeDepth);
   const grid=document.getElementById('board');
   const unit=grid.firstElementChild?.offsetWidth;
   if(!unit)return;

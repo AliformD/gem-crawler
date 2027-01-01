@@ -79,7 +79,7 @@ function showNextSkillTier(){
   if(chosen.length){
     const build=document.createElement('div');
     build.className='talent-build';
-    build.textContent='Learned · '+chosen.map(skill=>skill.name).join(' · ');
+    build.innerHTML='Learned '+chosen.map(skill=>kitTile(skill,'talent')).join('');
     grid.appendChild(build);
   }
 }
