@@ -55,18 +55,18 @@ function keeperFacts(post,rules){
   return `<p class="facts">${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} ${[1,2,3].map(rank=>`<span>${pips(rank)} +${more(rank)}</span>`).join(' ')} <span>${painted('xp')} ${HOME_XP} XP every ${daysText(SHIFT)}</span></p>`;
 }
 function skillFacts(rules){
-  const needs=Object.entries(rules.needs||{}).filter(([skill,rank])=>skill!==rules.everyone||rank>1).map(([skill,rank])=>`<span class="need">${rules.everyone?'One needs':'Needs'} ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
+  const needs=Object.entries(rules.needs||{}).filter(([skill,rank])=>skill!==rules.everyone||rank>1).map(([skill,rank])=>`<span class="need">${rules.everyone?'The first needs':rules.seats>1?'The first worker needs':'Needs'} ${art('sk_'+skill)} ${SKILLS[skill].name}${rank>1?` ${pips(rank,rank)}`:''}</span>`).join('');
   const everyone=rules.everyone?`<span class="need">Everyone needs ${art('sk_'+rules.everyone)} ${SKILLS[rules.everyone].name}</span>`:'';
-  return `<p class="facts">${everyone}${needs||everyone?needs:(rules.skill?`<span>${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} helps</span>`:'')}${rules.need>1?`<span class="need">${art('worker')} At least ${rules.need}</span>`:''}</p>`;
+  return `<p class="facts">${everyone}${needs||everyone?needs:(rules.skill?`<span>${art('sk_'+rules.skill)} ${SKILLS[rules.skill].name} helps</span>`:'')}${rules.need>1?`<span class="need">Needs ${rules.everyone||rules.needs?'':'any '}${rules.need} workers</span>`:''}</p>`;
 }
 // What each size of the group would bring, with the workers who would really go.
 function teamHtml(post,rules){
-  const crew=post.crew.map(workerById),helpers=handsFor(post),rows=[];
+  const team=post.crew.map(workerById),rows=[];
   for(let size=Math.max(rules.need,1);size<=rules.seats;size++){
-    const team=[...crew,...helpers].slice(0,size);
-    while(team.length<size)team.push({skills:{},level:1});
+    // Who may join can change with each worker who is there.
+    while(team.length<size)team.push(handsFor({...post,crew:team.filter(({id})=>id).map(({id})=>id)})[0]||{skills:{},level:1});
     const {gains,rows:steps}=postPlan(post,team);
-    rows.push(`<tr class="${size===crew.length?'now':''}"><th>${art('worker')} ${size}</th><td>${gains.map(gain=>rewardChip(gain)).join(' ')}</td><td>${art('time')} ${daysText(steps)}</td></tr>`);
+    rows.push(`<tr class="${size===post.crew.length?'now':''}"><th>${size} worker${size>1?'s':''}</th><td>${gains.map(gain=>rewardChip(gain)).join(' ')}</td><td>${art('time')} ${daysText(steps)}</td></tr>`);
   }
   return rows.length>1?`<table class="team-table"><tbody>${rows.join('')}</tbody></table>`:'';
 }
@@ -76,12 +76,12 @@ function spotInfo(post){
   const rules=postRules(post),crew=post.crew.map(workerById),rarity=spotRarity(post);
   const next=post.left||crew.length>=rules.need?null:workerFor(post);
   const plan=post.plan||postPlan(post,next?[...crew,next]:crew),open=!post.left&&crew.length<rules.seats;
-  const missing=rules.need-crew.length;
+  const lacks=crew.length&&!post.left?crewLacks(post):'';
   return `<h3>${spotArt(post)} <span>${rules.name}<small><em class="rarity" data-rarity="${rarity}">${RARITY_NAMES[rarity]}</em>${post.crew.length?'':` <span class="gone-in${leaveTone(post)}">${clockSign} Gone in ${daysText(post.stay)}</span>`}</small></span></h3>
     <p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain,post.foe)}</span>`).join(' ')}</p>
     ${planFacts(plan,rules,jobXp(post))}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${isDeadly(rules)&&!post.left?`<p class="facts"><span class="need">${painted('kills')} Each worker has a ${Math.round(DEATH_RISK*100)}% chance to die</span></p>`:''}${skillFacts(rules)}
     ${post.left?`<p class="now"><b>Back in ${daysText(post.left)}</b></p>`:teamHtml(post,rules)}${crewHtml(post)}
-    ${crew.length&&missing>0?`<p class="facts"><span class="need">${art('worker')} ${missing} more needed</span></p>`:''}
+    ${lacks?`<p class="lacks">Can't leave yet: needs ${lacks}</p>`:crew.length&&!post.left?`<p class="now"><b>Ready to go. Back in ${daysText(plan.rows)}</b></p>`:''}
     ${open?goButton(post,`data-send="${post.key}"`,crew.length?'Add':'Send')+handsHtml(post,`data-send="${post.key}"`):''}
     ${!crew.length&&!post.leaving?`<button type="button" class="move" data-clear="${post.key}" ${canPay({gold:clearPrice(post)})?'':'disabled'}>Clear this spot ${priceTag({gold:clearPrice(post)})}</button>`:''}`;
 }

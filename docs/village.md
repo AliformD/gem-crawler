@@ -34,6 +34,12 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 - Energy and food are taken when a worker is placed and come back in full until time moves, also when the worker goes straight to another place (`costBack`).
 - Food can always be gathered in the Homelands, and wood or stone somewhere.
 
+## Who can stand at a place
+
+- A place that asks for a skill first takes somebody who has it (`placeProblem`). After that anyone may join, unless `everyone` is set.
+- `need` counts workers of any kind. `crewLacks` says what a group is still missing; the spot, its card and the worker list show it, and those workers count as Waiting, not Working.
+- A group that can't leave is sent home with its energy and food when the player leaves the village, and at the latest when a day passes (`sendShortHome`).
+
 ## Names, faces and death
 
 - `WORKER_NAMES` has a list for men and one for women. Even faces are men and odd ones women. A new worker gets any free name and any of the least used faces of that kind.

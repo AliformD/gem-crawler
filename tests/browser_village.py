@@ -102,6 +102,40 @@ with sync_playwright() as pw:
         assert worker(2).get_attribute('data-mood') == 'tired' and worker(1).get_attribute('data-mood') == 'free'
         draw('workerById(2).energy = 5')
 
+        # A place that asks for a skill takes only those who have it, until one is there.
+        draw("window.kept = JSON.stringify(profile.camp); camp().food = 50; for (const name of ['Bram', 'Tilly']) hire(camp(), {name, skills: {}}); camp().spots.push(spot(6, 'lake', 4, 'food', 8), spot(7, 'berries', 1, 'food', 20, {rare: true})); workerById(2).skills.fishing = 1")
+        drag(page, worker(1), spot('spot6'))
+        assert crew(page, 'spot6') == [] and 'Quiet Lake: First send a worker with fishing.' in page.locator('#camp-news').inner_text()
+        drag(page, worker(2), spot('spot6'))
+        drag(page, worker(1), spot('spot6'))
+        assert crew(page, 'spot6') == [2, 1] and page.locator('#camp-news').is_hidden()
+        draw("takeBack(1); takeBack(2)")
+
+        # Too few workers are told apart from a group that is ready, and come home when the village closes.
+        spot('spot7').click()
+        assert 'Needs any 3 workers' in info.inner_text()
+        page.locator('#camp-info .go').click()
+        page.locator('#camp-info .go').click()
+        assert "Can't leave yet: needs 1 more worker" in info.inner_text() and spot('spot7').locator('.lacks').inner_text() == 'Needs 1 more worker'
+        assert page.locator('.worker[data-mood=wait]').count() == 2
+        shot(page, width, 'too-few')
+        page.locator('#camp-info .go').click()
+        assert 'Ready to go' in info.inner_text() and page.locator('.worker[data-mood=wait]').count() == 0
+        # The spot itself shows how long the work takes, then how much of it is left.
+        days = page.evaluate("postPlan(postByKey('spot7'), postByKey('spot7').crew.map(workerById)).rows")
+        assert spot('spot7').locator('.clock').inner_text().strip() == f'{days} days'
+        draw("window.before = JSON.stringify(profile.camp); campStep()")
+        assert spot('spot7').locator('.clock').inner_text().strip() == ('1 day left' if days == 2 else f'{days - 1} days left')
+        assert spot('spot7').locator('.clock i.done').count() == 1
+        draw("profile.camp = JSON.parse(before)")
+        page.locator('#camp-info [data-back]').first.click()
+        assert spot('spot7').locator('.clock').count() == 0
+        close()
+        page.locator('#camp-close').click()
+        assert crew(page, 'spot7') == [] and 'came home. Rich Berry Grove needs 1 more worker.' in page.locator('.toast').inner_text()
+        page.locator('#map-camp').click()
+        draw("profile.camp = JSON.parse(kept)")
+
         # A fight shows the enemy, its danger and the chance of a reward. Rarity has its own mark.
         draw("camp().spots.push(spot(5, 'rare_foe', 4, 'gold', 18, {foe: 'fish', stay: 2})); workerById(2).skills.fighting = 1")
         assert spot('spot5').locator('.foe-face').count() == 1 and spot('spot5').locator('.stays.last').count() == 1

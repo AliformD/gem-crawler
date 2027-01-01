@@ -20,6 +20,7 @@ function game(saved={}){
   const run=code=>vm.runInContext(code,context);
   for(const file of files)run(fs.readFileSync(path.join(root,file),'utf8'));
   run(`renderMap=renderBoard=renderAll=renderHand=setHandHint=updateUI=updateBPUI=updateComboBadge=setTurn=floatTxt=toast=addLog=()=>{};
+    camp().workers[0].name='Pip';   // never a second Mora
     var worker=()=>hire(camp(),{name:'Mora',skills:{scribing:1}}).id,rich=()=>{for(const key of [...Object.keys(GOODS),...Object.keys(MATERIALS)])camp()[key]=999;for(const key in camp().gems)camp().gems[key]=999;store().gold=999;};
     var steps=count=>{const news=[];while(count--)news.push(...campStep());return news.join(' ');};
     var make=id=>{const work=id==='cardcase'?caseWork():cardWork(id),mora=camp().workers.find(({name})=>name==='Mora');mora.energy=9;mora.hurt=0;return startCardWork(work,mora.id)&&steps(9);};`);

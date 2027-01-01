@@ -160,11 +160,11 @@ const xpNeeded=worker=>worker.level<WORKER_TOP?XP_FIRST+XP_MORE*worker.level:0;
 // What the next level adds, for the worker's page.
 const levelGains=level=>({share:LEVEL_SHARE,energy:Math.floor(level/2)-Math.floor((level-1)/2),skills:roomAt(level)-roomAt(level-1)});
 const workerById=id=>workerIn(camp(),id);
-// How a worker is doing: hurt, rest, work, tired, low or free.
+// How a worker is doing: hurt, rest, wait (for the rest of the group), work, tired, low or free.
 function workerMood(worker){
   if(worker.hurt)return 'hurt';
   const post=postOf(worker.id);
-  if(post)return post.order==='rest'?'rest':'work';
+  if(post)return post.order==='rest'?'rest':post.left||postRules(post).stay||crewReady(post)?'work':'wait';
   return worker.energy<1?'tired':worker.energy<=maxEnergy(worker)/3?'low':'free';
 }
 function dismissWorker(id){
@@ -290,13 +290,8 @@ function placeProblem(worker,post){
   if(rules.everyone&&!worker.skills[rules.everyone])return `Everyone needs ${SKILLS[rules.everyone].name.toLowerCase()}`;
   if(worker.energy+back.energy<rules.energy)return `${worker.name} is too tired`;
   if(!canPay({food:rules.food-back.food}))return 'Not enough food';
-  // Someone without the skill may join only when a friend can still bring it.
-  const crew=[...post.crew.map(workerById),worker];
-  const helpers=crew.length<rules.seats?camp().workers:crew;
-  if(!meetsNeeds(helpers,rules.needs)){
-    const [[skill,rank]]=Object.entries(rules.needs);
-    return `Needs ${SKILLS[skill].name.toLowerCase()}${rank>1?` rank ${rank}`:''}`;
-  }
+  // The skill comes first. Friends without it may join once somebody who has it is there.
+  if(!meetsNeeds([...post.crew.map(workerById),worker],rules.needs))return `First send ${skilledWorker(rules.needs)}`;
   return '';
 }
 function placeWorker(id,key){
@@ -323,11 +318,28 @@ function takeBack(id){
   }
   return true;
 }
-// Can the group leave on the next step?
-const crewReady=post=>{
-  const rules=postRules(post);
-  return post.crew.length>=rules.need&&meetsNeeds(post.crew.map(workerById),rules.needs);
+const skilledWorker=needs=>{
+  const [[skill,rank]]=Object.entries(needs);
+  return `a worker with ${SKILLS[skill].name.toLowerCase()}${rank>1?` rank ${rank}`:''}`;
 };
+// What a group still needs before it can leave, or an empty string when it is ready.
+function crewLacks(post){
+  const rules=postRules(post),missing=rules.need-post.crew.length;
+  if(!meetsNeeds(post.crew.map(workerById),rules.needs))return skilledWorker(rules.needs);
+  return missing>0?`${missing} more worker${missing>1?'s':''}`:'';
+}
+const crewReady=post=>!crewLacks(post);
+// Nobody stands at a place where nothing happens: groups that can't leave come home.
+function sendShortHome(){
+  const news=[];
+  for(const post of allPosts(camp())){
+    if(post.left||!post.crew.length||postRules(post).stay||crewReady(post))continue;
+    const names=post.crew.map(id=>workerById(id).name).join(' and '),lacks=crewLacks(post);
+    for(const id of [...post.crew])takeBack(id);
+    news.push(`${names} came home. ${postRules(post).name} needs ${lacks}.`);
+  }
+  return news;
+}
 
 // ── WORK IN THE VILLAGE ──────────────────────────────
 const gearLimit=order=>order.limit||(order.gear in CAMP_COLORS?BOOST_LIMIT:GEAR_LIMIT);
@@ -496,7 +508,7 @@ const mapRows=steps=>Math.max(1,steps*rowsPerStep()-(campRunning()?camp().passed
 function passRow(){
   const place=camp();
   place.passed=(place.passed||0)+1;
-  if(place.passed<rowsPerStep())return [];
+  if(place.passed<rowsPerStep())return sendShortHome();
   place.passed=0;
   return campStep();
 }
@@ -649,13 +661,13 @@ function tend(post,news){
 }
 // One step of time. Returns what happened in the village.
 function campStep(){
-  const place=camp(),news=[];
+  const place=camp(),news=sendShortHome();
   const working=new Set();
   goToBed(place);
   for(const post of allPosts(place)){
     const rules=postRules(post);
     if(rules.crew){tend(post,news);continue;}
-    if(rules.stay||!post.crew.length||(!post.left&&!crewReady(post)))continue;
+    if(rules.stay||!post.crew.length)continue;
     post.crew.forEach(id=>working.add(id));
     if(!post.left){
       post.plan=postPlan(post,post.crew.map(workerById));
