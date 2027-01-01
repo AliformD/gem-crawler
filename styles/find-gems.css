@@ -1,0 +1,15 @@
+/* One kind of gem stands out and the rest is calm, see src/effects/find-gems.js.
+   Nothing here moves, and the gems that are not meant also stop shining. */
+#board.finding>.gem{transition:transform .1s,opacity .25s}
+#board.finding:not(:has(.color-picker,.smash-target))>.gem[id]:not([data-found],.sel,.hinted,.aimed){opacity:.8;filter:grayscale(.5)}
+#board.finding>.gem[id]:not([data-found],.sel,.hinted,.inrange,.aimed),
+#board.finding>.gem[id]:not([data-found]) :is(.gem-shine,.gem-mark,.gem-cover,.mage-shield-gem),
+#board.finding>.gem[id]:not([data-found])::after{animation-play-state:paused!important}
+#board.finding>.gem[id]:not([data-found]) .gem-shine::before{display:none}
+#board.finding>.gem[id]:not([data-found]) .gem-shine::after{animation:none;transform:scale(.8)}
+#board.finding>.gem[data-charged]:not([data-found])::after{display:none}
+#board.finding>.gem[data-found]{z-index:2}
+#board.finding>.gem[data-found]:not([data-special])::before{
+  filter:brightness(1.18) saturate(1.15) drop-shadow(0 0 1px #fff) drop-shadow(0 0 calc(var(--gs)*.1) #fff8dc)}
+#board.finding>.gem[data-found]:is([data-special],[data-mark=masked],[data-cover=sea_ink]){
+  outline:max(2px,calc(var(--gs)*.05)) solid #fff8dc;border-radius:18%}
