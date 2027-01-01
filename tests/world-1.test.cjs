@@ -63,3 +63,51 @@ test('their rare cards work and stay out of normal rewards',async()=>{
   await run("cast('bull_rush')");
   assert.ok(run('enemy.hp<200&&enemy.weakenTurns===2'));
 });
+
+// ── The dragon's fire ──
+const {game}=require('./fight-fixture.cjs');
+function dragonFight(){
+  const run=game();
+  run(`spawnEnemy('boss',14);enemy.atk=100;enemy.hp=enemy.maxHp=99999;enemy.eggTimer=999;enemy.berserk=false;lessDamage=Math.round;
+    player.hp=player.maxHp=9999;relics=[];hand=[];drawPile=[];
+    board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>'RBGYP'[(c+2*r)%5]));resolving=transitioning=false;
+    var burned=[];cardEffect=(kind,{cells}={})=>{if(kind==='fire')burned.push(cells);};`);
+  return run;
+}
+test('the dragon burns a whole row or column with its third attack, then with every second one',async()=>{
+  const run=dragonFight(),fires=[];
+  for(let turn=0;turn<7;turn++){
+    await run('enemyTurn()');
+    fires.push(run('burned.length'));
+    run("board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>'RBGYP'[(c+2*r)%5]))");
+  }
+  assert.deepEqual(fires,[0,0,1,1,2,2,3]);
+  assert.ok(run('burned.every(cells=>cells.length===12&&(cells.every(([r])=>r===cells[0][0])||cells.every(([,c])=>c===cells[0][1])))'));
+});
+test('dragon fire hurts a little, warns first and fills the board again',async()=>{
+  const run=dragonFight();
+  await run('enemyTurn()');
+  assert.equal(run('enemy.status()'),'');
+  await run('enemyTurn()');
+  assert.match(run('enemy.status()'),/burns a row or column/);
+  const before=run('player.hp');
+  await run('enemyTurn()');
+  assert.equal(before-run('player.hp'),65,'50 for the hit and 15 for the fire');
+  assert.ok(run('board.flat().every(tile=>tile!==null)'));
+});
+test('dragon fire spares eggs and shard gems, and never drops an egg onto the last row',()=>{
+  const run=dragonFight();
+  run("board[10][4]={special:'egg',type:'Y',counter:2};board[3][7]={special:'egg',type:'Y',counter:2};board[5][5]='D'");
+  const lines=JSON.parse(run('JSON.stringify(fireLines())'));
+  assert.equal(lines.length,11+10);
+  assert.ok(!lines.some(line=>line.every(([r])=>r===11)));
+  assert.ok(!lines.some(line=>line.every(([,c])=>c===4)||line.every(([,c])=>c===7)));
+  assert.equal(run('canBurn([5,5])||canBurn([3,7])'),false);
+});
+test('a hero who falls to the fire stays down, and nothing falls into place after that',async()=>{
+  const run=dragonFight();
+  await run('enemyTurn()');await run('enemyTurn()');
+  run('player.hp=60');
+  await run('enemyTurn()');
+  assert.equal(run('player.hp+":"+transitioning'),'0:true');
+});

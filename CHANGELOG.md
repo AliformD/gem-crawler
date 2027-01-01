@@ -17,6 +17,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Epic fights in the wilds can kill a worker for good. The chance is 1% for each worker you send.
 - When a worker dies, the map and the village tell you who it was, what killed them and where.
 - The Workers page remembers everybody who died.
+- Every fight now takes place in its world: a fortress, a volcano, a drowned cathedral and five more.
+- Matches, bombs and cascades light up the place behind the board, and sparks fall off the board into it.
+- A switch in Settings turns off the light and sparks behind the board.
+- The Dragon Boss breathes fire: every second attack burns away a row or column and hurts you a little.
 
 ### Changed
 
@@ -32,6 +36,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Tired workers go to the Hearth Inn on their own when a bed is free, and you can send them to work from there.
 - Energy a worker will spend on a trip looks paler until the trip begins.
 - Hurt workers show how many days they still need to heal.
+- The shard gem has a new look: purple shards inside a clear prism, with a faint rainbow running through it.
+- The last blow against a boss plays in slow motion, and the boss breaks apart.
+- Fights no longer end all at once: you see the enemy fall before the next screen comes up.
+- The Dragon Breath card now sends real fire along the row or column you pick.
 
 ### Removed
 
@@ -44,6 +52,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - A worker with little energy or food left can move to another spot before leaving, for free.
 - Signs for the skill a spot needs are visible again.
 - Some villagers had a face that did not fit their name.
+- Big cascades run much smoother, most of all on large screens.
 
 ## [2026.12.31] - 2026-12-31
 

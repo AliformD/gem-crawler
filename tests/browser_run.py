@@ -73,7 +73,7 @@ def play(page, expected_outcome):
                 page.wait_for_function("!resolving && !selected")
                 if page.evaluate("transitioning || player.hp<=0"):
                     break
-            page.wait_for_selector('#overlay:visible')
+            page.wait_for_selector('#overlay:visible', timeout=8000)
             print(layer, page.evaluate('[enemy.name, enemy.hp, player.hp, player.level, overlayMode]'))
             if page.evaluate('overlayMode') == 'death':
                 assert expected_outcome == 'death'
@@ -88,7 +88,7 @@ def play(page, expected_outcome):
                 break
             while page.evaluate('overlayMode') == 'skill':
                 page.locator('.skill-card').first.click()
-                page.wait_for_selector('#overlay:visible')
+                page.wait_for_selector('#overlay:visible', timeout=8000)
             assert page.evaluate('overlayMode') == 'reward'
             assert page.locator('#ov-grid .reward-card').count() >= 2
         assert page.evaluate('mapData.nodes[currentNodeId].completed')
@@ -138,7 +138,7 @@ def death_and_persistence(page):
         movesLeft=1;
     }""")
     page.evaluate(SWAP)
-    page.wait_for_selector('#overlay:visible')
+    page.wait_for_selector('#overlay:visible', timeout=8000)
     assert page.evaluate('player.hp===0 && overlayMode==="death" && transitioning')
     page.locator('#ov-btn').click()
     page.wait_for_selector('#screen-title.active')

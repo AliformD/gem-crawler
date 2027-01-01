@@ -5,13 +5,45 @@
 const CHARGE_SHARE=.1;
 const TRAP_LIMIT=6;
 
+// The dragon's fire.
+const FIRE_EVERY=2;     // attacks
+const FIRE_WAIT=550;    // ms
+const FIRE_SHARE=.15;   // of its attack number. A normal hit is half of that number
+// Rows and columns it may burn. None that would drop an egg onto the last row, because
+// the player could do nothing about that.
+function fireLines(){
+  const eggs=cellsWhere(tile=>tile?.special),last=ROWS-1;
+  const rows=Array.from({length:ROWS},(_,r)=>lineCells(r,0,0,'row')).filter((_,r)=>r<last||!eggs.some(([y])=>y===last-1));
+  const columns=Array.from({length:COLS},(_,c)=>lineCells(0,c,0,'column')).filter((_,c)=>!eggs.some(([,x])=>x===c));
+  return [...rows,...columns];
+}
+
 addWorld(1,{
   name:'Ember Hollow',
   cave:'warlord',
   strength:3.7,
   boss:{id:'dragon',   name:'Dragon Boss',    art:'🐉',type:'BOSS',     maxHp:330,  atk:45, turns:2,gold:90, xp:72,
    isBoss:true,eggEvery:2,berserk:true,berserkAt:6,berserkBonus:50,
-   tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster.'},
+   tip:'Lays eggs every two turns. Break eggs with adjacent matches before they cluster. Every second attack also burns away a row or column.',
+   breath:-1,   // attacks since the last fire. The first fire comes with the third attack, between two nests
+   onAttack(){this.breath++;},
+   async afterAttack(){
+     if(this.breath<FIRE_EVERY)return;
+     this.breath=0;
+     const lines=fireLines();
+     if(!lines.length)return;
+     const line=pickOne(lines),cells=line.filter(canBurn);
+     await sleep(FIRE_WAIT);   // the hit itself is seen first
+     if(transitioning)return;
+     foeShow('park');
+     foeShow('words','Breathes fire');
+     addLog(`🔥 ${this.name} burns away a ${line[0][0]===line[1][0]?'row':'column'}!`,'warn');
+     for(const [r,c] of cells)board[r][c]=null;
+     await showFire(cells);
+     hurtPlayer(Math.round(this.atk*FIRE_SHARE),'🔥 Dragon fire:');
+     if(!transitioning)await settleBoard(1);
+   },
+   status(){return this.breath===FIRE_EVERY-1?'Its next attack burns a row or column':'';}},
   basic:[
     {id:'slime',       name:'Green Slime',      art:'🟢',type:'Basic',  maxHp:105, atk:60, turns:3,gold:4, xp:5,
      feedsOn:'G',feedHeal:.008,tip:'Feeds on green. Every green gem you clear also heals it a little.'},

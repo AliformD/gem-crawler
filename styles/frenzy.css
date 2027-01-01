@@ -17,8 +17,8 @@
 /* Red gems glow like coals while the next red match sets it off. */
 #board[data-frenzy] .gem[data-t=R]:not(.sel){animation:frenzy-coal .7s ease-in-out infinite alternate}
 @keyframes frenzy-coal{
-  from{outline-color:#ff6a3a;box-shadow:0 0 6px 1px #ff3a1e90}
-  to{outline-color:#ffb765;box-shadow:0 0 12px 3px #ff6a1ed0}
+  from{filter:none}
+  to{filter:brightness(1.35)}
 }
 @media(prefers-reduced-motion:reduce){#screen-game .state[data-heat="3"],#board[data-frenzy] .gem[data-t=R]:not(.sel){animation:none}}
 html:is(.reduce-motion,.no-particles) #screen-game .state[data-heat="3"],

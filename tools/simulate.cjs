@@ -21,7 +21,7 @@ const fs = require('fs'),
 const G = (process.env.GAME || require('path').join(__dirname, '..')) + '/';
 const src = [...fs.readFileSync(G + 'index.html', 'utf8').matchAll(/<script src="(src\/[^"]+)"/g)]
   .map((m) => m[1])
-  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|audio|music|tips|hints|village-|storage-screen|workshop-screen/.test(f) || /gem-effects/.test(f))
+  .filter((f) => !/bootstrap|hud|menu|controller|dev|effects\.js$|effects\/fight-|audio|music|tips|hints|village-|storage-screen|workshop-screen/.test(f) || /gem-effects/.test(f))
   .map((f) => fs.readFileSync(G + f, 'utf8'))
   .join('\n');
 const { wantWithHome, villageBot } = require('./village-bot.cjs');

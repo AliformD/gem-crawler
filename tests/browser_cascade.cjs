@@ -27,7 +27,7 @@ const shots=process.argv[2];
       lightFuses=bombs=>{fuses(bombs);seen.fuse+=bombs.length;seen.still+=document.querySelectorAll('.fuse-lit').length;
         const [r,c]=bombs[0],flicker=byId(`cell-${r}-${c}`).getAnimations().find(item=>item.effect.getKeyframes().length>5);
         seen.flickers=flicker?.effect.getKeyframes().filter(({filter})=>Number(filter.match(/brightness\((.+)\)/)?.[1])>1).length??0;};
-      drawFall=spawned=>{falls(spawned);if(document.querySelector('#board').getAnimations().length)seen.falls++;};
+      drawFall=spawned=>{falls(spawned);if(document.querySelector('#board').classList.contains('falling'))seen.falls++;};
       showBlast=(...args)=>{const extra=blast(...args);seen.blasted+=document.querySelectorAll('.gem.blasted').length;return extra;};
       board=rows.map(row=>[...row]);waitingGems=board[0].map((_,c)=>[...(above[c]||'')]);
       enemy.hp=enemy.maxHp=99999;movesLeft=3;combo=0;resolving=transitioning=false;renderAll();

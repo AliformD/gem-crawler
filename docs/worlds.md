@@ -49,7 +49,7 @@ Traits that already work: `shield`, `petrify`, `berserk`, `poisonPlayer`, `manaD
 
 ## Rules for one enemy
 
-Write these as functions on the enemy. Inside, `this` and `enemy` are the live foe, so keep its own numbers there, such as `this.charge`. Any of them may be left out. `onTurn`, `onClear` and `onMove` may be async.
+Write these as functions on the enemy. Inside, `this` and `enemy` are the live foe, so keep its own numbers there, such as `this.charge`. Any of them may be left out. `onTurn`, `afterAttack`, `onClear` and `onMove` may be async.
 
 | Function | When it runs |
 |---|---|
@@ -58,6 +58,7 @@ Write these as functions on the enemy. Inside, `this` and `enemy` are the live f
 | `attack(damage)` | Returns the damage of its attack. Also used for the number on screen, so it must not change anything |
 | `onAttack(damage)` | After an attack. `damage` is what got past the shield, maybe 0 |
 | `onHit(damage)` | After an attack that took health |
+| `afterAttack()` | At the end of every enemy turn, when all hits have landed. May be async, such as the dragon's fire |
 | `hurt(damage)` | Returns how much damage it really takes. Poison skips this |
 | `onClear({tally,groups,cells,marks})` | After every wave of cleared gems. `tally` counts colors, `marks` counts marks by sign |
 | `onMove()` | After each move of the player, once the board is still |

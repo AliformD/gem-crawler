@@ -116,6 +116,7 @@ python tests/browser_recolor.py
 python tests/browser_seed.py
 python tests/browser_aim.py
 python tests/browser_states.py
+node tests/browser_fight_show.cjs
 node tools/simulate.cjs
 ```
 
