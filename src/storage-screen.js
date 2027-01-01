@@ -64,7 +64,7 @@ function renderPack(){
     +thingsIn({...pack,gold:0,items:[],cards:[]}).map(entry=>thingHtml(entry,'pack')).join('')
     +(all.items.length||gold?`<p>What you don't use: ${homeShare()>.5?'two thirds':'half'} of the items and a quarter of the gold come back.</p>`:'');
   const missing=cardsMissing();
-  menuElement('pack-size').textContent=`${deckSize()} cards`;
+  menuElement('pack-size').textContent=missing>0?`${deckSize()} of at least ${deckLeast(packing.number)} cards`:`${deckSize()} cards`;
   menuElement('pack-cards').innerHTML=heroCards(hero).map(id=>{
     const card=newCard(id,keptOf('ranks',id,loadMeta(hero))||1);
     return `<div class="thing-card own" tabindex="0" ${thingData('hero','hero',id,cardSay(card))}>${packCard(card)}</div>`;}).join('')

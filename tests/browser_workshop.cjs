@@ -79,7 +79,7 @@ const setup=()=>{
     await page.click('[data-from=pack][data-key="masterwork 1"]');
     assert.ok(await page.isDisabled('#pack-start'));
     assert.match(await page.textContent('#pack-start'),/Pick 1 more card/);
-    assert.match(await page.textContent('#store-note'),/World 1 needs a deck of at least 6 cards/);
+    assert.match(await page.textContent('#pack-size'),/5 of at least 6 cards/);
     await shot('too-few');
     await pick('masterwork 1');
     await shot('packing');
