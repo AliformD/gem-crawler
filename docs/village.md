@@ -39,7 +39,7 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 - `WORKER_NAMES` has a list for men and one for women. Even faces are men and odd ones women. A new worker gets any free name and any of the least used faces of that kind.
 - Only a fight of the highest rarity (`isDeadly`, now the Monster Den) can kill: `DEATH_RISK`, 1% for each worker. The last worker of a village never dies. The dead are kept in `camp().fallen`.
 - With three level 6 fighters a Monster Den pays about 37 gold worth of shards per worker and day in the Homelands and 57 in the Lost Kingdom, plus a sure rare item. The best safe place for shards, the Old Mine, pays 23 and 35. Dens start at Great Hall 7 and are 4 of 100 fights there.
-- `src/trophies.js` shows a monument for each boss in `profile.trophies`. A win from before January 2027 has no date.
+- `src/trophies.js` shows a monument for each boss in `profile.trophies`, once the painted sheet is cut (`python tools/village_new_sheets.py cut trophies sheet.png`). A win from before January 2027 has no date.
 
 ## Places come and go
 

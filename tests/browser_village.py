@@ -199,13 +199,16 @@ with sync_playwright() as pw:
         # A beaten boss has a monument, which tells who won and when.
         assert page.locator('.trophy').count() == 0
         draw("recordBossWin(1)")
+        painted = page.evaluate("trophiesPainted")
+        assert page.locator('.trophy').count() == painted   # none without the painted sheet
+        draw("trophiesPainted = true")
         page.locator('.trophy').click()
         text = info.inner_text()
         for part in ('Dragon', 'Beaten by the Warlord', page.evaluate('whenText(Date.now())').split(',')[0]):
             assert part in text, (part, text)
         shot(page, width, 'monument')
         close()
-        draw("profile.trophies = {}; gcMeta.bestWorld = 0")
+        draw(f"trophiesPainted = {str(painted).lower()}; profile.trophies = {{}}; gcMeta.bestWorld = 0")
 
         # A death is told on the map, stays in the village until it is closed, and is remembered on the Workers page.
         draw("window.kept = JSON.stringify(profile.camp); hire(camp(), {name: 'Bram', skills: {}}); closeCamp(); bury(camp().workers.at(-1), {type: 'den', slot: 0, foe: 'vampire'}); showMapScreen()")

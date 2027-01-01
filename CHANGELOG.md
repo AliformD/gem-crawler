@@ -13,7 +13,6 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Look at the map from a shop without leaving it, to see what comes next.
 - Choose the color of the panels in Settings: blue, purple, dark or the color of your hero.
 - Villagers have many more names and faces, mixed by chance, so every village has its own people.
-- Each world boss you beat for the first time gets a monument in your village. Press it to see who won and when.
 - Epic fights in the wilds can kill a worker for good. The chance is 1% for each worker you send.
 - When a worker dies, the map and the village tell you who it was, what killed them and where.
 - The Workers page remembers everybody who died.
