@@ -21,12 +21,12 @@ const shots=process.argv[2];
   const fits=page=>page.waitForFunction(()=>document.documentElement.scrollHeight<=document.documentElement.clientHeight+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth,null,{timeout:4000}).then(()=>true,()=>false);
   await Promise.all([[3823,2123],[2549,1415],[1920,950],[1366,768]].map(async([width,height])=>{
     const {page,errors}=await open(width,height);
-    for(const layout of ['big','cards','log']){
+    for(const layout of ['big','cards','log','small']){
       await page.evaluate(layout=>chooseLayout(layout),layout);
       if(shots)await page.screenshot({path:`${shots}/${layout}-${width}.png`});
-      if(height>900||layout==='big')assert.ok(await fits(page),`${layout} at ${width}`);
+      assert.ok(await fits(page),`${layout} at ${width}`);
       const used=await page.evaluate(()=>document.querySelector('.main-area').getBoundingClientRect().width/innerWidth);
-      assert.ok(used>.85,`${layout} at ${width} uses ${used}`);
+      assert.ok(used>.85||layout==='small',`${layout} at ${width} uses ${used}`);
     }
     // Tips stand at the gem they explain.
     await page.evaluate(()=>{chooseLayout('big');scrollTo(0,0);});
@@ -49,11 +49,34 @@ const shots=process.argv[2];
       return page.evaluate(()=>preferences.fightLayout);
     };
     assert.equal(await drag('log',1900,2100),'enemy,hero,relics/powers,cards/log');
-    assert.equal(await drag('cards',300,180),'cards,enemy,hero,relics/powers/log');
-    assert.equal(await drag('enemy',1900,2000),'cards,enemy,hero,relics/powers/log','too tall for below');
+    assert.equal(await drag('cards',500,180),'cards,enemy,hero,relics/powers/log');
+    // At the side of another panel both become small and share the row.
+    const hero=await page.locator('[data-panel-id=hero]').boundingBox();
+    assert.equal(await drag('enemy',hero.x+hero.width*.95,hero.y+hero.height/2),'cards,hero.s+enemy.s,relics/powers/log');
+    await page.click('[data-resize=log]');
+    await page.click('[data-step="-1"]');
     await page.click('#move-bar .main');
     await page.reload();
-    assert.equal(await page.evaluate(()=>layoutText(readLayout(preferences.fightLayout))),'cards,enemy,hero,relics/powers/log');
+    assert.equal(await page.evaluate(()=>layoutText(readLayout(preferences.fightLayout))),'cards,hero.s+enemy.s,relics/powers/log.s');
+    assert.equal(await page.evaluate(()=>preferences.boardSize),90);
+    assert.deepEqual(errors,[]);
+  }
+  {
+    // A corner of the board changes its size in steps, and the cards below grow.
+    const {page,errors}=await open(3823,2123);
+    await page.evaluate(()=>chooseLayout('cards'));
+    const look=()=>page.evaluate(()=>({share:preferences.boardSize,board:boardElement.getBoundingClientRect().width,card:document.querySelector('.hand-card').getBoundingClientRect().width}));
+    const big=await look(),corner=await page.locator('[data-corner=br]').boundingBox(),x=corner.x+corner.width/2,y=corner.y+corner.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x-130,y-200,{steps:5});
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    const small=await look();
+    assert.ok(small.share<100&&small.board<big.board&&small.card>big.card,JSON.stringify([big,small]));
+    assert.ok(await fits(page));
+    await page.mouse.move(x+300,y+300);
+    assert.equal((await look()).share,small.share,'the drag has ended');
     assert.deepEqual(errors,[]);
   }
   {

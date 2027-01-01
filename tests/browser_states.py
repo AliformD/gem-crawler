@@ -50,6 +50,7 @@ with sync_playwright() as pw:
         # The combo sign never covers the damage of the next attack.
         for wide, high in (size['width'], size['height']), (1366, 768), (1000, 800), (320, 640), (390, 844):
             page.set_viewport_size(dict(width=wide, height=high))
+            page.wait_for_timeout(150)   # the board takes its new size a moment later
             page.evaluate('enemy.timer=3;movesLeft=3;combo=12;updateUI()')
             room = page.evaluate("document.querySelector('#combo-disp').getBoundingClientRect().left-document.querySelector('.strike').getBoundingClientRect().right")
             assert room >= 0, (wide, high, room)

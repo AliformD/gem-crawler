@@ -10,6 +10,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Settings has a new group called Screen, where you can make everything smaller or bigger.
 - Pick how a fight looks: a big board, cards below the board, or the battle log along the bottom.
 - Build your own fight screen: click a panel title three times, then drag the panels where you want them.
+- Drag a corner of the board in a fight to make it bigger or smaller. Everything else fills the room that is left.
+- Every fight panel has a small and a big version, and two small ones fit next to each other.
+- The enemy and hero panels can now stand below the board too.
+- A new ready-made fight screen with small panels, close to how fights looked before.
 - The packing screen shows your bag with six slots and your whole deck, also the hero's own cards.
 - Pick cards for a run straight from your Card Binder on the packing screen.
 - Things you pack now fly from your storage to your bag, and cards from the binder to your deck.
@@ -32,6 +36,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Enemy and hero panels, cards and the battle log are wider and easier to read.
 - The Card Binder fills the height of the screen.
 - Card pictures are sharper when shown big.
+- Cards in your hand grow when their panel has more room.
+- Panels below the board share the space instead of stretching across the whole screen.
+- The size of everything now goes down to 50%, and a bit higher than before on big screens.
 - Bring as much gold on a run as you like. A slider sets how much.
 - Every screen now has the stone frames, signs and buttons of the fight screen.
 - Choosing a world shows big picture cards with the boss of each world.

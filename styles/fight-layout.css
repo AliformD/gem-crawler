@@ -1,31 +1,42 @@
 /* ── The fight screen on a computer: panels stand left, right or below the board ──
    src/fight-layout.js puts .free-layout on #screen-game when the window is wide
-   enough, and .has-below when something stands below the board. */
+   enough, and .has-below when something stands below the board. It also sets the sizes:
+   --gs (one gem), --board-wide, --left, --right and --strip (the least height below). */
 #fight-below{width:100%}
-.free-layout #fight-below{max-width:var(--game-width)}
 #screen-game.free-layout{
-  --below:0px;--frame-room:46px;
-  /* The board is as big as the window allows after the bars above it and the panels below it. */
-  --gs:max(30px,min(70px,
-    calc((100dvh/var(--ui) - 226px - var(--below))/var(--columns,12) - var(--gap)),
-    calc((100vw/var(--ui) - 560px - var(--frame-room))/var(--columns,12) - var(--gap))));
-  --board-wide:calc((var(--gs) + var(--gap))*var(--columns,12) - var(--gap) + var(--frame-room));
-  --side:max(232px,min(500px,calc((100vw/var(--ui) - 64px - var(--board-wide))/2)));
-  --game-width:calc(var(--board-wide) + 2*var(--side) + 32px);
-  padding-block:12px;gap:10px;
+  --game-width:calc(var(--left) + var(--right) + var(--board-wide) + 32px);
+  padding-block:12px;gap:10px;min-height:calc(100dvh/var(--ui));
 }
-#screen-game.free-layout.has-below{--below:204px}
-#screen-game.free-layout.has-below:not(:has(#fight-below .hand-area)){--below:180px}
-.free-layout .board-col{flex:0 0 var(--board-wide)}
-.free-layout :is(.left-col,.right-col){position:relative;z-index:1;container:side/inline-size}
-.free-layout #fight-below{display:flex;gap:12px;height:calc(var(--below) - 10px)}
+.free-layout #fight-below{max-width:var(--game-width)}
+#screen-game.free-layout .main-area{justify-content:center}
+.free-layout:not(.has-below) .main-area{flex:1}
+.free-layout .board-col{position:relative;flex:0 0 var(--board-wide);margin-block:auto}
+#screen-game.free-layout .left-col{width:var(--left)}
+#screen-game.free-layout .right-col{width:var(--right)}
+.free-layout :is(.left-col,.right-col){position:relative;z-index:1}
+.free-layout :is(.left-col,.right-col)[hidden]{display:none}
+
+/* A row holds one big panel or two small ones. A small one alone in a wide column takes half of it. */
+.panel-row{display:flex;gap:12px;flex:1 0 auto;min-width:0}
+.slot{container:side/inline-size;flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+#screen-game .slot>[data-panel-id]{flex:1 0 auto;width:100%}
+.free-layout :is(.left-col,.right-col) .slot.small:only-child{flex:0 1 270px}
+.right-col .panel-row{justify-content:flex-end}
+/* The battle log takes the height that is left. Without it, all panels share it. */
+:is(.left-col,.right-col):has(.log-card) .panel-row:not(:has(.log-card)){flex-grow:0}
+#screen-game.free-layout .log-card{flex:1 1 0;min-height:150px}
+#screen-game.free-layout .log-box{min-height:60px}
+
+/* ── The strip below ── It is as high as the board and the columns leave it. */
+.free-layout #fight-below{display:flex;justify-content:center;gap:12px;flex:1 0 var(--strip);min-height:0}
 .free-layout:not(.has-below,.moving-panels) #fight-below{display:none}
-.free-layout #fight-below>*{flex:1 1 0;min-width:0}
-.free-layout #fight-below>.card{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
-#screen-game.free-layout #fight-below>.log-card{min-height:0;overflow:hidden}
-#screen-game.free-layout #fight-below .log-box{min-height:0}
-#screen-game.free-layout :is(.left-col,.right-col) .log-card{min-height:150px}
-#screen-game.free-layout :is(.left-col,.right-col) .log-box{min-height:60px}
+#fight-below .panel-row{flex:2 1 0;max-width:67%}
+#fight-below .panel-row:has(.small){flex-grow:1;max-width:34%}
+#fight-below .slot{position:relative}
+#screen-game #fight-below .slot>[data-panel-id]{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:thin}
+#screen-game #fight-below .slot>.log-card{overflow:hidden}
+#screen-game #fight-below .slot>[data-panel-id=enemy]{overflow:visible}
+.free-layout #fight-below .hand-area{display:flex;flex-direction:column;justify-content:center;overflow:visible!important}
 .free-layout .hand-area .hand-foot{margin-top:6px}
 
 /* ── Cards beside the board: as many rows as needed ── */
@@ -34,6 +45,10 @@
 .free-layout :is(.left-col,.right-col) #hand{flex-wrap:wrap;gap:13px 10px;justify-content:flex-start;container-type:normal}
 .free-layout :is(.left-col,.right-col) .hand-card{flex:0 0 86px;margin:0!important}
 .free-layout :is(.left-col,.right-col) .empty-hand{align-self:center}
+.free-layout :is(.left-col,.right-col) .small .hand-row{flex-direction:column;align-items:center;gap:12px}
+.free-layout :is(.left-col,.right-col) .small .piles{flex-direction:row}
+.free-layout :is(.left-col,.right-col) .small #hand{justify-content:center;width:100%;gap:12px 7px}
+.free-layout :is(.left-col,.right-col) .small .hand-card{flex-basis:80px}
 
 /* ── Wide columns: the face stands beside the words ── */
 @container side (min-width:270px){
@@ -45,6 +60,37 @@
   /* It speaks over its name, so its next hit and its health stay in sight. */
   #enemy-card .portrait .foe-bubble{left:calc(100% + 12px);top:12px;translate:none;max-width:max(150px,calc(100cqw - 190px));transform-origin:0 24px}
   #enemy-card .portrait .foe-bubble p::before{left:-8px;top:16px;margin:0;border-width:0 0 2px 2px}
+}
+/* The hero's mana and XP share a line, so the bars are not longer than they need to be. */
+@container side (min-width:340px){
+  [data-panel-id=hero]{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
+  [data-panel-id=hero]>*{grid-column:1/-1;min-width:0}
+  [data-panel-id=hero]>:nth-child(6){grid-area:6/1}[data-panel-id=hero]>:nth-child(7){grid-area:7/1}
+  [data-panel-id=hero]>:nth-child(8){grid-area:6/2}[data-panel-id=hero]>:nth-child(9){grid-area:7/2}
+  [data-panel-id=hero]>.states{grid-row:8}
+}
+/* Small panels, and all of them when the window is low. */
+#screen-game .slot.small .card,#screen-game.tight .card{padding:5px 7px}
+#screen-game .slot.small .portrait,#screen-game.tight .portrait{width:78px;height:78px;padding:10px;margin-bottom:0}
+#screen-game .slot.small .bar-track,#screen-game.tight .bar-track{height:18px;margin-bottom:3px;background-size:calc(100% - 16px) 12px;background-position:8px 3px}
+#screen-game .slot.small .bar-fill,#screen-game.tight .bar-fill{height:12px;margin-top:3px}
+#screen-game .slot.small .card-title,#screen-game.tight .card-title{margin-bottom:4px}
+#screen-game .slot.small .e-tip,#screen-game.tight .e-tip{font-size:12.5px;margin-block:2px}
+/* In a small or tight panel the words and the number stand on the bar itself. */
+#screen-game .slot.small .bar-row,#screen-game.tight .bar-row{position:relative;z-index:3;height:20px;margin:3px 0 -20px;padding:0 13px 0 9px;align-items:center;font-size:13px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#screen-game .slot.small .bar-track,#screen-game.tight .bar-track{height:20px;margin-bottom:5px;background-size:calc(100% - 16px) 14px}
+#screen-game .slot.small .bar-fill,#screen-game.tight .bar-fill{height:14px}
+/* A small board has less room for the turn bar above it. */
+.free-layout .board-col{container:board/inline-size}
+@container board (max-width:520px){
+  #screen-game .turn-row{gap:6px;padding-inline:2px}
+  #screen-game .turn-row .turn-badge{min-width:0;font-size:12px;padding-inline:12px}
+  #screen-game .turn-track{gap:3px}#screen-game .turn-track i{width:9px;height:9px}
+  #screen-game .combo-disp{min-width:0;padding-inline:12px}
+}
+@container board (max-width:430px){
+  #screen-game #combo-label,#screen-game .combo-sparks{display:none}
+  #screen-game .turn-row .turn-badge{padding-inline:8px;letter-spacing:0}
 }
 /* With enough height too, words and pictures grow. */
 @container side (min-width:330px){
@@ -65,7 +111,7 @@
   .roomy .hand-card{flex-basis:96px!important;height:142px}
   .roomy .hand-card .card-name{font-size:11.5px}.roomy .card-brief{font-size:12.5px}
 }
-.free-layout:not(.moving-panels) [data-panel-id=relics]:has(.relics:empty){display:none}
+.free-layout:not(.moving-panels) .slot:has(.relics:empty),.free-layout:not(.moving-panels) .panel-row:not(:has(.slot+.slot)):has(.relics:empty){display:none}
 
 /* ── Moving the panels ── */
 .free-layout .card-title{user-select:none}
@@ -82,7 +128,30 @@
 }
 .moving-panels [data-panel-id]:is(:hover,:focus-visible){outline-style:solid}
 .moving-panels .dragged{z-index:20;cursor:grabbing;opacity:.85;pointer-events:none;filter:drop-shadow(0 14px 22px #000)}
+.moving-panels .panel-size{pointer-events:auto;opacity:1}
+.moving-panels .slot:has(.dragged),.moving-panels .main-area>:has(.dragged),#fight-below:has(.dragged){z-index:20;position:relative}
 .moving-panels .board{opacity:.45;pointer-events:none}
 .moving-panels:not(.has-below) #fight-below{position:fixed;bottom:6px;height:56px;width:calc(97vw/var(--ui));z-index:2;border:2px dashed #ffdf9388;border-radius:8px;background:#0b1024d9}
 .drop-line{flex:none;height:6px;border-radius:3px;background:#ffe29e;box-shadow:0 0 14px 3px #ffcf69}
-#fight-below .drop-line{flex:0 0 6px;height:auto}
+.panel-row .drop-line,#fight-below .drop-line{flex:0 0 6px;height:auto}
+#move-bar{flex-wrap:wrap}
+.board-size{display:flex;align-items:center;gap:6px;margin-inline:10px}
+.board-size output{min-width:3.2em;text-align:center}
+.panel-size{display:none}
+#screen-game .moving-panels .panel-size,.moving-panels .panel-size{display:block;position:absolute!important;z-index:6;left:50%;bottom:10px;translate:-50% 0;padding:3px 10px;font:600 13px system-ui;width:max-content}
+
+/* ── The corners of the board change its size ── */
+#board-corners{display:none}
+.free-layout #board-corners{display:block;position:absolute;left:0;bottom:0;width:100%;height:var(--board-wide);pointer-events:none;z-index:6}
+#board-corners i{position:absolute;width:32px;height:32px;border-radius:8px;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+#board-corners :is([data-corner=tr],[data-corner=bl]){cursor:nesw-resize}
+#board-corners [data-corner^=t]{top:-6px}#board-corners [data-corner^=b]{bottom:-6px}
+#board-corners [data-corner$=l]{left:-6px}#board-corners [data-corner$=r]{right:-6px}
+#board-corners i:hover,.sizing-board #board-corners i,.moving-panels #board-corners i{box-shadow:0 0 14px 4px #d69bff,inset 0 0 8px #e9c8ff}
+.sizing-board{user-select:none}
+
+/* ── A low window ── The names of the enemy and the hero are enough, and the strip gets lower. */
+#screen-game.tight:not(.moving-panels) :is([data-panel-id=enemy],[data-panel-id=hero])>.card-title{display:none}
+#screen-game.free-layout.tight #fight-below:not(:has([data-panel-id=enemy],[data-panel-id=hero])){flex-basis:158px}
+#screen-game.free-layout.tight #fight-below .hand-area{padding-block:8px 2px}
+.tight .hand-area .hand-foot{margin-top:2px}
