@@ -106,7 +106,7 @@
 #screen-game .bag h3 .painted{width:26px;height:26px;margin-right:4px;vertical-align:-7px}
 #screen-game .bag-item{
   width:48px;height:48px;border:0;border-radius:6px;box-shadow:none;
-  background:url(fight/item.webp) center/100% 100% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--fill) 60%,#180c06),#160d0a 65%) center/76% 76% no-repeat;
+  background:url(fight/item.webp) center/100% 100% no-repeat,radial-gradient(circle,color-mix(in srgb,var(--brew) 60%,#180c06),#160d0a 65%) center/76% 76% no-repeat;
 }
 #screen-game .bag-item .art{width:27px;height:27px}
 

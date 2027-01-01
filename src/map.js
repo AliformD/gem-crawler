@@ -344,7 +344,7 @@ function renderMap(){
   hideNodePanel();
   document.getElementById('screen-map').dataset.cave=region.cave;
   document.getElementById('world-title').textContent=region.name;
-  document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:`World ${world}`;
+  document.getElementById('world-summary').textContent=daily?`Daily run · ${dayName(daily)}`:'';
   renderMapSides(region);
   const container=document.getElementById('map-graph');
   container.innerHTML='';
@@ -477,7 +477,7 @@ const SHOP_OFFERS={
     const {name,rarity}=CARDS[card.id];
     return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
   },
-  pack:()=>({id:'pack',icon:'🎴',tone:'card',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+  pack:()=>({id:'pack',icon:'🎴',tone:'card',look:'pack',face:'<div class="pack-offer" aria-hidden="true"><i></i><i></i><i></i></div><div class="rn">Card Pack</div>',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
@@ -490,15 +490,16 @@ const SHOP_OFFERS={
     return power&&{...BP_DATA[power],tone:'power',tag:'Board power',cost:POWER_PRICE[power],
       desc:BP_DATA[power].desc.replace(' (1 use)','')+'.',grant:()=>learnPower(power)};
   },
-  hire:()=>isHeroUnlocked('merchant')||daily?null:{id:'hire',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
+  hire:()=>isHeroUnlocked('merchant')||daily?null:{id:'hire',art:'merchant',icon:'💰',tone:'gold',look:'hero',hero:'merchant',name:'Hire the Merchant',tag:'New hero',cost:HIRE_PRICE,
     desc:'A new hero to play.',grant:()=>{unlockHero('merchant');}},
   worker:()=>{
     if(daily||camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
-    const skills=skillList(recruit).map(([skill,rank])=>`${RANK_NAMES[rank].toLowerCase()} ${SKILLS[skill].name.toLowerCase()}`).join(', ');
-    const quirk=recruit.quirk?` ${QUIRKS[recruit.quirk].name}.`:'';
-    return {id:'worker_hire',icon:'👷',tone:'gold',name:`Hire ${recruit.name}`,tag:'Worker',cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
-      desc:`${skills[0].toUpperCase()+skills.slice(1)}.${quirk}`,grant:()=>{hire(camp(),recruit);}};
+    const skills=skillList(recruit).map(([skill,rank])=>skillChip(skill,rank)).join('');
+    const quirk=recruit.quirk?`<small data-tip="${QUIRKS[recruit.quirk].name}|${QUIRKS[recruit.quirk].desc}">${QUIRKS[recruit.quirk].name}</small>`:'';
+    return {id:'worker_hire',icon:'👷',tone:'gold',look:'worker',name:recruit.name,tag:'Worker for hire',
+      face:`<div class="worker-offer">${faceBox(recruit)}<div class="rn">${recruit.name}</div><span class="skills">${skills}</span></div>`,cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
+      desc:quirk,grant:()=>{hire(camp(),recruit);return `${recruit.name} moved into your village.`;}};
   },
   gamble:()=>{
     const bet=genMysteryBag();

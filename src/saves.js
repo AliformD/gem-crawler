@@ -76,7 +76,7 @@ function resumeRun(){
 
 function describeRun(run){
   const row=run.currentNodeId===null?1:run.nodes[run.currentNodeId].layer+2;
-  return `${run.daily?'Daily run · ':''}${CLASSES[run.hero].name} · World ${run.world} · Row ${row} · Level ${run.player.level}`;
+  return `${run.daily?'Daily run · ':''}${CLASSES[run.hero].name} · ${WORLDS[run.world].name} · Row ${row} · Level ${run.player.level}`;
 }
 
 // ── SAVE SLOTS ───────────────────────────────────────

@@ -33,6 +33,7 @@ function applyPreferences(){
   for(const [id,group] of Object.entries(SLIDERS)){
     if(group!=='master')setVolume(group,preferences[id]/100);
     menuElement(`set-${id}`).value=preferences[id];
+    menuElement(`set-${id}`).style.setProperty('--value',preferences[id]+'%');
     menuElement(`set-${id}-value`).value=preferences[id]+'%';
   }
   for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).checked=preferences[id];
@@ -133,7 +134,7 @@ function openGameMenu(){
   menuElement('save-quit').textContent=onMap?'Save and quit':'Save and quit (this stop starts over)';
   menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
   showMenuTab(atTitle?'settings':'build');
-  menuElement('menu-stats').textContent=atTitle?'':`World ${world} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
+  menuElement('menu-stats').textContent=atTitle?'':`${WORLDS[world].name} · Row ${floor} · ${killCount} win${killCount===1?'':'s'} · Score ${score.toLocaleString()}`;
   menuElement('menu-code').hidden=atTitle;
   if(!atTitle){
     showRunCode(menuElement('menu-code'));

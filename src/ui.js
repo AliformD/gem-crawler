@@ -311,7 +311,7 @@ function updateClassCards(){
     }else{
       const heroSave=loadMeta(key);
       const progress=heroSave.bestWorld?` · World ${heroSave.bestWorld} cleared`:'';
-      info.textContent=`💎 ${heroSave.shards}${progress}`;
+      info.innerHTML=`${art('shards')} ${heroSave.shards}${progress}`;
     }
   }
   showBeside(guideHero||'warlord');
