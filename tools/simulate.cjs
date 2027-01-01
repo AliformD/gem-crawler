@@ -11,6 +11,7 @@
 //   "bring":[["fireball",3]] brings these cards every run, "craft":false leaves the Card Workshop unbuilt.
 //   "home":2 gives the hero a home of that level, with "picks":["wl_grit"] or else the first of each pair.
 //   "slop":0.5 makes that share of the moves at random. The planner is far quicker than a person, so use it for how long fights feel.
+//   "bringGold":500 is the most gold the bot takes along from the village (100 if left out).
 //   "relic":"focus" starts every run with that relic.
 //   "buyCombo":false keeps the Merchant from buying combo.
 //   "earned":true opens every achievement card. Other options: classes, policies, world, level, upg, fights, force (talents to pick when offered), patch (text swaps to try a number).
@@ -593,7 +594,8 @@ async function play(seed, cls, o) {
   for (let run = 1; run <= (o.max || 1); run++) {
     const sh0 = hero.shards,
       gems0 = campGems();
-    // The bot takes everything from the storage that fits.
+    // The bot takes everything from the storage that fits, but leaves most gold for the village.
+    const BRING_GOLD = o.bringGold ?? 100;
     if (o.bring) {
       // Try fixed cards from the collection, without the village work for them.
       madeCards().slots = o.bring.length;
@@ -604,7 +606,8 @@ async function play(seed, cls, o) {
     const things = packable(cls);
     const cardWorth = ({ id, rank }) => ({ attack: 3, trick: 1, lasting: 1 }[CARDS[id].kind] || 0) * 10 + CARDS[id].rarity * 4 + rank * 5;
     if (!o.bring) things.cards.sort((x, y) => cardWorth(y) - cardWorth(x));
-    packAll(things, pack);
+    for (const { kind, key, amount } of thingsIn(things))
+      for (let i = 0; i < amount && moveThing(things, pack, kind, key, kind === 'gold' ? BRING_GOLD - pack.gold : packRoom(pack, kind)); i++);
     startGame(cls, o.world, undefined, '', pack);
     profile.run = { shardsSince: 0 };
     if (o.relic) relics.push({ id: o.relic });

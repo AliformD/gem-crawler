@@ -195,6 +195,7 @@ function backAction(layer=padLayer()){
   if(layer===titleScreen)return canTitleBack()?titleBack:null;
   if(layer.id==='meta-overlay')return ()=>{layer.style.display='none';};
   if(layer.id==='overlay')return ['deck','world','pack'].includes(overlayMode)?()=>menuElement('ov-btn').click():null;
+  if(peeking)return endPeek;
   if(!fightLayer(layer))return null;
   if(baState.mode==='aim')return cancelAim;
   if(baState.mode)return ()=>{setPowerTarget(null);renderBoard();updateBPUI();};

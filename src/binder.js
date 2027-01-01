@@ -16,6 +16,7 @@ const PLACES_OF_CARDS=[
   ['handmade','workshop','Village',card=>card.plan]
 ];
 let binderTab='mine',binderPage=0,binderPick=null,binderRank=1;   // page counts single pages
+let binderSearch='';
 
 const ownRank=id=>CARDS[id].hero?(isMet(id)&&isHeroCardOpen(id,loadMeta(CARDS[id].hero))?keptOf('ranks',id,loadMeta(CARDS[id].hero))||1:0):madeRank(id);
 const inkWaiting=id=>(CARDS[id].hero?keptOf('ink',id,loadMeta(CARDS[id].hero)):madeCards().ink?.[id])||0;
@@ -34,12 +35,39 @@ function plainly(read){
   try{return read().replace(/ Now: .*?\.(?=\s|<|$)/g,'');}
   finally{[combo,metaAtk]=before;hideNow=false;}
 }
+
+// ── FINDING A CARD ───────────────────────────────────
+// Every word has to be somewhere in the name, the rules or the kind of card. Cards with the
+// words in their name come first. Only when nothing fits, a name with a typo counts too.
+const typoRoom=word=>word.length>5?2:word.length>2?1:0;
+function typos(word,other){
+  let row=Array.from({length:other.length+1},(_,i)=>i);
+  for(let i=1;i<=word.length;i++){
+    const next=[i];
+    for(let j=1;j<=other.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(word[i-1]!==other[j-1]));
+    row=next;
+  }
+  // The end of a long name may still be missing.
+  return Math.min(...row.slice(Math.max(1,word.length-1)));
+}
+function findCards(text,cards){
+  const words=text.toLowerCase().split(/\s+/).filter(Boolean);
+  const all=cards.map(card=>{
+    const {id,kind,hero,boss,name}=CARDS[card.id];
+    return {card,name:name.toLowerCase(),rules:`${name} ${kind} ${hero?CLASSES[hero].name:''} ${boss?'boss':''} ${plainly(()=>cardWords(newCard(id,card.rank||1)))}`.replace(/<.*?>/g,'').toLowerCase()};
+  });
+  const has=part=>all.filter(one=>words.every(word=>one[part].includes(word)));
+  const named=has('name'),found=[...named,...has('rules').filter(one=>!named.includes(one))];
+  return (found.length?found:all.filter(({name})=>words.every(word=>name.split(' ').some(other=>typos(word,other)<=typoRoom(word))))).map(({card})=>card);
+}
+const shownCards=()=>binderSearch.trim()?findCards(binderSearch,Object.values(CARDS).filter(({id})=>isMet(id))):binderCards(binderTab);
+
 const narrowBinder=()=>matchMedia('(max-width:820px)').matches;
 const pagesShown=()=>narrowBinder()?1:2;
-const pageCount=()=>Math.max(noOwnMade()?2:1,Math.ceil(binderCards(binderTab).length/PAGE_POCKETS));
+const pageCount=()=>Math.max(noOwnMade()?2:1,Math.ceil(shownCards().length/PAGE_POCKETS));
 // Only the simple cards that everyone has: the second page tells how to get more.
 const madeOwn=()=>binderCards('mine').some(card=>!card.starter);
-const noOwnMade=()=>binderTab==='mine'&&!madeOwn();
+const noOwnMade=()=>!binderSearch.trim()&&binderTab==='mine'&&!madeOwn();
 
 // ── POCKETS ──────────────────────────────────────────
 // Where to find it, as short as it fits in a pocket.
@@ -114,10 +142,10 @@ function renderBinder(turn=0){
   menuElement('binder-count').innerHTML=`<span>Yours <b>${all.filter(ownRank).length}</b></span><span>Met <b>${all.filter(isMet).length} / ${all.length}</b></span>`;
   menuElement('binder-tabs').innerHTML=[['mine','star','My cards'],...PLACES_OF_CARDS].map(([id,icon,name])=>{
     const list=binderCards(id);
-    return `<button type="button" role="tab" data-part="${id}" aria-selected="${id===binderTab}">${art(icon)}<span>${name}<small>${id==='mine'?list.length:`${list.filter(card=>isMet(card.id)).length} / ${list.length}`}</small></span></button>`;}).join('');
-  const cards=binderCards(binderTab),place=menuElement('binder-pages');
+    return `<button type="button" role="tab" data-part="${id}" aria-selected="${id===binderTab&&!binderSearch.trim()}">${art(icon)}<span>${name}<small>${id==='mine'?list.length:`${list.filter(card=>isMet(card.id)).length} / ${list.length}`}</small></span></button>`;}).join('');
+  const cards=shownCards(),place=menuElement('binder-pages');
   place.innerHTML=Array.from({length:shown},(_,i)=>pageHtml(cards,binderPage+i)).join('<i class="binder-rings" aria-hidden="true"></i>')
-    +(noOwnMade()&&binderPage+shown>1?firstCardNote():'');
+    +(noOwnMade()&&binderPage+shown>1?firstCardNote():'')+(cards.length||!binderSearch.trim()?'':'<section class="binder-note no-card"><h3>No card found</h3></section>');
   place.className=turn>0?'turn-next':turn<0?'turn-back':'';
   const last=Math.min(pages,binderPage+shown);
   menuElement('binder-page').textContent=`${binderPage+1===last?`Page ${last}`:`Pages ${binderPage+1} and ${last}`} of ${pages}`;
@@ -149,7 +177,7 @@ function pressBinder(event){
   if(!button||button.disabled)return;
   const {part,pocket,rankOf,look}=button.dataset;
   if(button.id==='binder-prev'||button.id==='binder-next'){turnPage(button.id==='binder-next'?1:-1);return;}
-  if(part){binderTab=part;binderPage=0;binderPick=null;}
+  if(part){clearSearch();binderTab=part;binderPage=0;binderPick=null;}
   else if(pocket){binderPick=pocket;binderRank=ownRank(pocket)||1;}
   else if(rankOf)binderRank=Number(rankOf);
   else if(look==='close'){playSound('click');closePocket();return;}
@@ -172,6 +200,7 @@ function pressBinder(event){
   const box=menuElement('binder-menu');
   box.querySelector(part?`[data-part=${part}]`:rankOf?`[data-rank-of="${rankOf}"]`:'.look-back')?.focus({preventScroll:true});
 }
+function clearSearch(){binderSearch=menuElement('binder-search').value='';}
 function showBinder(){
   const box=menuElement('binder-menu');
   if(!box.dataset.ready){
@@ -179,6 +208,10 @@ function showBinder(){
     box.addEventListener('click',pressBinder);
     // Escape or B goes back to the page first.
     box.addEventListener('cancel',event=>{if(binderPick){event.preventDefault();closePocket();}});
+    const search=menuElement('binder-search');
+    search.addEventListener('input',()=>{binderSearch=search.value;binderPage=0;binderPick=null;renderBinder();});
+    // Escape empties the box before it closes the book.
+    search.addEventListener('keydown',event=>{if(event.key==='Escape'&&search.value){event.preventDefault();clearSearch();renderBinder();}});
     let from=null;
     const pages=menuElement('binder-pages');
     pages.addEventListener('touchstart',event=>{from=event.touches[0].clientX;},{passive:true});
@@ -188,6 +221,7 @@ function showBinder(){
     },{passive:true});
     matchMedia('(max-width:820px)').addEventListener('change',()=>{if(box.open)renderBinder();});
   }
+  clearSearch();
   binderTab=madeOwn()?'mine':'heroes';
   binderPage=0;
   binderPick=null;

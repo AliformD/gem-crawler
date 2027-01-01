@@ -149,7 +149,7 @@ function openGameMenu(){
   menuElement('dev-mode').checked=devMode;
   menuElement('dev-tab').hidden=atTitle||!devMode;
   // The run is saved on the map, so a fight left early starts over.
-  const onMap=menuElement('screen-map').classList.contains('active');
+  const onMap=menuElement('screen-map').classList.contains('active')&&!peeking;
   menuElement('save-quit').textContent=onMap?'Save and quit':'Save and quit (this stop starts over)';
   menuElement('menu-tabs').hidden=menuElement('menu-hero').hidden=atTitle;
   showMenuTab(atTitle?'settings':'build');
@@ -181,6 +181,7 @@ function leaveRun(){
   foeShow('hush');
   // Drop interrupted cascades and victory callbacks before the next run.
   pendingSteps.clear();
+  setPeeking(false);
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');
   menuElement('overlay').style.display='none';
   menuElement('unlock-btn').style.display='none';

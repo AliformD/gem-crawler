@@ -2,6 +2,24 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2027.1.1] - 2027-01-01
+
+### Added
+
+- The packing screen shows your bag with six slots and your whole deck, also the hero's own cards.
+- Pick cards for a run straight from your Card Binder on the packing screen.
+- Things you pack now fly from your storage to your bag, and cards from the binder to your deck.
+- The Card Binder has a search box. It finds a card by name or by what it does, even with a typo.
+- Look at the map from a shop without leaving it, to see what comes next.
+
+### Changed
+
+- Bring as much gold on a run as you like. A slider sets how much.
+
+### Removed
+
+- The button that packed everything at once is gone.
+
 ## [2026.12.31] - 2026-12-31
 
 ### Added

@@ -110,3 +110,7 @@
 #screen-map .look-shut{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;border:0;background:none;color:#dbe2fb;font:700 1.15rem system-ui;cursor:pointer}
 .map-node.looked{outline:3px solid #fff;outline-offset:5px}
 .kit-pair{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:12px}
+
+/* A look at the map from the shop: nothing to press but the way back. */
+#screen-map:not(.peek) #map-back,#screen-map.peek :is(.map-head .pause-button:not(#map-back),#map-deck,#map-binder,#map-camp,#map-bag){display:none}
+#screen-map.peek .map-node{cursor:help}

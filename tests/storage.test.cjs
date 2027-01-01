@@ -58,13 +58,14 @@ test('a new run without a pack brings only the simple cards, and so does a daily
 test('a run can bring only so much, and never what is not there',()=>{
   const run=game();
   run(`profile.store={...freshStore(),gold:500,items:Array(14).fill('herb'),cards:[]};profile.made.cards={masterwork:1,gem_heart:1,fireball:2};
-    const left=packable(),pack=freshStore();packAll(left,pack)`);
-  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'100,6,4');
-  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'400,8,2');
+    const left=packable(),pack=freshStore();
+    for(const {kind,key,amount} of thingsIn(left))for(let i=0;i<amount;i++)moveThing(left,pack,kind,key,packRoom(pack,kind))`);
+  assert.equal(run('[pack.gold,pack.items.length,pack.cards.length].join()'),'500,6,4');
+  assert.equal(run('[left.gold,left.items.length,left.cards.length].join()'),'0,8,2');
   assert.equal(run(`moveThing(left,pack,'items','herb',packRoom(pack,'items'))`),false);
   assert.equal(run(`moveThing(pack,left,'items','herb')&&pack.items.length`),5);
   run(`startGame('warlord',1,'7KQ3XC','',{...freshStore(),gold:900,items:['goblet','herb'],gear:['R']})`);
-  assert.equal(run('[player.gold,bag.join(),metaAtk,store().gold,store().items.length].join()'),'100,herb,0,400,13');
+  assert.equal(run('[player.gold,bag.join(),metaAtk,store().gold,store().items.length].join()'),'500,herb,0,0,13');
 });
 
 test('a saved run keeps what it brought, and nothing is handed out twice',()=>{
@@ -75,7 +76,7 @@ test('a saved run keeps what it brought, and nothing is handed out twice',()=>{
   const later=game(saved);
   later('resumeRun()');
   assert.equal(later(inRun),state);
-  assert.equal(later('[store().gold,store().items.length,store().shards].join()'),'50,0,0');
+  assert.equal(later('[store().gold,store().items.length,store().shards].join()'),'0,0,0');
 });
 
 test('a save from before the storage opens, with its run and village as they were',()=>{

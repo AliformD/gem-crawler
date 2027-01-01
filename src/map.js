@@ -168,6 +168,30 @@ function drawMap(){
   return nodes;
 }
 
+// ── A LOOK AT THE MAP FROM THE SHOP ──────────────────
+// Nothing can be walked to or used, and the shop is still there afterwards.
+let peeking=false;
+function setPeeking(on){
+  peeking=on;
+  const screen=id=>document.getElementById('screen-'+id).classList;
+  screen('map').toggle('peek',on);
+  screen('map').toggle('active',on);
+  screen('game').toggle('active',!on);
+}
+function peekMap(){
+  document.getElementById('overlay').style.display='none';
+  setPeeking(true);
+  renderMap();
+  document.getElementById('map-back').focus({preventScroll:true});
+}
+function endPeek(){
+  if(!peeking)return;
+  setPeeking(false);
+  document.getElementById('map-tooltip').style.display='none';
+  showShopScreen();
+  document.getElementById('shop-map').focus?.();
+}
+
 function showMapScreen(){
   document.getElementById('screen-game').classList.remove('active');
   document.getElementById('overlay').style.display='none';
@@ -266,9 +290,9 @@ function showNodePanel(node,available){
   panel.innerHTML=`<button type="button" class="look-shut" aria-label="Close">✕</button>
     ${foe?foeFace(foe):`<span class="stop-badge">${art(node.type)}</span>`}
     <div class="look-facts"><small>${foe?look.name:`Row ${node.layer+1}`}</small><h3>${foe?foe.name:look.name}</h3>${facts}</div>
-    ${available?`<button type="button" id="map-go">${foe?'Fight':'Go in'}</button>`:state?`<p class="look-state">${state}</p>`:''}`;
+    ${available&&!peeking?`<button type="button" id="map-go">${foe?'Fight':'Go in'}</button>`:state?`<p class="look-state">${state}</p>`:''}`;
   panel.querySelector('.look-shut').onclick=hideNodePanel;
-  if(available)panel.querySelector('#map-go').onclick=()=>travelToNode(node.id);
+  if(available&&!peeking)panel.querySelector('#map-go').onclick=()=>travelToNode(node.id);
   panel.hidden=false;
   for(const other of document.querySelectorAll('.map-node.looked'))other.classList.remove('looked');
   document.querySelector(`.map-node[data-node="${node.id}"]`)?.classList.add('looked');
@@ -300,7 +324,7 @@ function drawNode(node,available){
   // A finger can't hover, so there a tap opens a panel with a button to go.
   let touch=false;
   place.onclick=()=>{
-    if(touch)showNodePanel(node,available);
+    if(touch||peeking)showNodePanel(node,available);
     else if(available)travelToNode(node.id);
   };
   const hide=()=>{document.getElementById('map-tooltip').style.display='none';};
@@ -560,6 +584,11 @@ function showShopScreen(news=''){
     };
     grid.appendChild(card);
   }
+  const look=document.createElement('button');
+  look.className='pause-button';
+  look.id='shop-map';
+  look.innerHTML=`${art('map')} Look at the map`;
+  look.onclick=peekMap;
   const loose=deck.filter(card=>!card.mine).length;
   const sell=document.createElement('button');
   sell.className='pause-button';
@@ -571,5 +600,5 @@ function showShopScreen(news=''){
   items.innerHTML=`${art('backpack')} Sell items (${bag.length} in your bag)`;
   items.disabled=!bag.length;
   items.onclick=()=>showBagSale();
-  document.getElementById('ov-extra').append(sell,items);
+  document.getElementById('ov-extra').append(look,sell,items);
 }
