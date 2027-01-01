@@ -289,6 +289,7 @@
     <small id="world-summary">World 1</small>
     <h1 id="world-title">Choose Your Path</h1>
     <button class="pause-button" onclick="openGameMenu()">Ⅱ Menu</button>
+    <button class="pause-button" id="map-back" onclick="endPeek()">Back to the shop</button>
   </header>
   <div class="map-layout">
     <aside class="map-side" aria-label="Your hero">
@@ -411,11 +412,18 @@
 <dialog id="store-menu" class="panel-menu" aria-labelledby="store-heading">
   <h2 id="store-heading">Storage</h2>
   <p id="store-note"></p>
-  <div id="pack-limits"></div>
-  <div id="store-body"></div>
+  <div id="store-body">
+    <section class="pack-box store-shelf"><h3>Storage</h3><div id="store-things"></div></section>
+    <section class="pack-box pack-bag"><h3>Your bag</h3><div id="pack-slots"></div><div id="pack-extras"></div></section>
+    <section class="pack-box store-cards">
+      <header><h3>Card Binder</h3><input type="search" id="store-search" placeholder="Find a card" aria-label="Find a card" autocomplete="off" spellcheck="false"></header>
+      <div id="store-pockets"></div>
+    </section>
+    <section class="pack-box pack-deck"><h3>Your deck <small id="pack-size"></small></h3><div id="pack-cards"></div></section>
+  </div>
+  <p id="store-look" role="status"></p>
   <div class="store-actions">
     <button type="button" onclick="this.closest('dialog').close()">Back</button>
-    <button type="button" id="pack-all">Pack all that fits</button>
     <button type="button" class="main" id="pack-start">Start run</button>
   </div>
 </dialog>
@@ -452,6 +460,7 @@
   <header class="binder-head">
     <h2 id="binder-heading">Card Binder</h2>
     <p id="binder-count"></p>
+    <input type="search" id="binder-search" placeholder="Find a card" aria-label="Find a card" autocomplete="off" spellcheck="false">
     <button type="button" id="binder-symbols" onclick="showSymbolKey()">Symbols</button>
     <button type="button" id="binder-close" onclick="this.closest('dialog').close()">Back</button>
   </header>
