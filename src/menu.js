@@ -25,7 +25,7 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',panels:'blue',motion:motion.checked,shake:true,lights:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100,fightLayout:'big'};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',panels:'blue',motion:motion.checked,shake:true,lights:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100,fightLayout:'big',boardSize:100};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
 const PICKS={graphics:['high','medium','low'],panels:['blue','purple','dark','hero']};
 const SWITCHES=['motion','lights','shake','hints','taunts'];

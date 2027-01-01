@@ -42,7 +42,7 @@ A card, power or talent that puts new gems on the board never picks a gem that a
 The whole page is enlarged on big screens (`src/screen-size.js`).
 - In styles write a part of the window as `calc(50vw/var(--ui))`, never plain `vw`, `vh` or `dvh`, except inside `@media`. A test checks it.
 - In scripts, a place from `getBoundingClientRect`, `clientX`, `innerWidth` or `innerHeight` goes through `boxOnPage()`, `pointOnPage()`, `viewWidth()` or `viewHeight()` before it is used in `style.left`, `style.top` or `translate()`.
-- Panels of a fight can stand anywhere (`src/fight-layout.js`). Find them by `data-panel-id`, not by their column.
+- Panels of a fight can stand anywhere (`src/fight-layout.js`). Find them by `data-panel-id`, not by their column. Each has a big and a small version, and its width is that of the container `side`, so write `@container side (min-width:…)`, not `@media`. `fitFight()` decides how big the board, the columns and the strip below are.
 - Look at 3823 by 2123 pixels, 1366 by 768 and 390 by 844.
 
 ## Agent coordination

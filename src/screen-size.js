@@ -11,8 +11,8 @@
 //    in style.left, style.top or translate(). Use boxOnPage(), pointOnPage(),
 //    viewWidth() and viewHeight() below.
 const DESIGN={width:1440,height:900};   // the window size the screens were drawn for
-const LEAST_ROOM={width:1180,height:750};   // enlarging stops when the game would get less room than this
-const SIZES=[80,90,100,110,120,130,150];
+const LEAST_ROOM={width:1060,height:660};   // enlarging stops when the game would get less room than this
+const SIZES=[50,60,70,80,90,100,110,120,130,140,150];
 let uiScale=1;
 
 // `size` is the player's choice in percent of what fits the window.
@@ -20,7 +20,7 @@ function scaleFor(width,height,size=100){
   const fits=(room)=>Math.min(width/room.width,height/room.height);
   const auto=Math.max(1,fits(DESIGN));
   // Smaller may go below 1 on a computer. A phone has nothing to spare.
-  const least=width>1000?.75:1,most=Math.max(1,fits(LEAST_ROOM));
+  const least=width>1000?.5:1,most=Math.max(1,fits(LEAST_ROOM));
   return Math.round(Math.max(least,Math.min(most,auto*size/100))*100)/100;
 }
 const viewWidth=()=>innerWidth/uiScale;
