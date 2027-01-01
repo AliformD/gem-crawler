@@ -73,7 +73,7 @@ function peopleHtml(){
     <label>Skill <select data-skill><option value="">Any</option>${Object.keys(SKILLS).filter(skill=>known.has(skill)).map(skill=>`<option value="${skill}"${skill===peopleSkill?' selected':''}>${SKILLS[skill].name}</option>`).join('')}</select></label>
     <label>Sort <select data-sort>${Object.entries(PEOPLE_SORTS).map(([id,[name]])=>`<option value="${id}"${id===peopleSort?' selected':''}>${name}</option>`).join('')}</select></label></div>
     <div class="people">${people.map(worker=>`<button type="button" class="person${worker.id===campWorker?' chosen':''}" data-choose="${worker.id}" data-mood="${workerMood(worker)}" aria-pressed="${worker.id===campWorker}">
-      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}${pips(rank)}</i>`).join('')}</span>${energyHtml(worker)}<small>${workerState(worker)}</small></span>${xpHtml(worker)}</button>`).join('')}</div>${fallenHtml()}`;
+      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}${pips(rank)}</i>`).join('')}</span>${energyHtml(worker)}<small>${workerState(worker)}</small></span>${xpHtml(worker)}</button>`).join('')}${fallenHtml()}</div>`;
 }
 // ── THE DEAD ─────────────────────────────────────────
 const fallenCard=lost=>`<div class="fallen"><span class="worker-face">${faceArt(lost)}<b>${lost.level}</b></span><div><strong>${lost.name}</strong><p>${fallenText(lost)}</p><small>${whenText(lost.at)}</small></div></div>`;

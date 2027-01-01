@@ -33,7 +33,7 @@ const chosenWorker=()=>camp().workers.find(worker=>worker.id===campWorker);
 // Days until a spot is gone: bronze, then orange, then red.
 const LEAVES_SOON=5,LEAVES_NOW=2;
 const clockSign=`<svg class="art" viewBox="0 0 512 512" aria-hidden="true"><path d="${ICON_SHAPES[ART.time]}"/></svg>`;
-const leaveTone=(post,days=mapRows(post.stay))=>days<=LEAVES_NOW?' now':days<=LEAVES_SOON?' soon':'';
+const leaveTone=(post,days=mapRows(post.stay))=>days<=LEAVES_NOW?' last':days<=LEAVES_SOON?' soon':'';
 const pawn=worker=>`<span class="pawn" data-worker="${worker.id}" title="${worker.name}">${faceArt(worker)}</span>`;
 function seatsHtml(post,rules){
   return `<span class="seats">${Array.from({length:Math.max(rules.seats,post.crew.length)},(_,i)=>{

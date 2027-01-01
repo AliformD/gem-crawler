@@ -622,7 +622,7 @@ test('only an epic fight can kill, the dead are remembered, and somebody always 
     const news=steps(4);`);
   assert.equal(go('camp().workers.length'),1,'even on the worst day one comes home');
   assert.equal(go('camp().fallen.length'),2);
-  assert.match(go('news'),/^Pip died in the fight against Vampire Lord\./);
+  assert.match(go('news'),/^Pip died in the fight against the Vampire Lord\./);
   assert.equal(go(`camp().fallen.every(({at,told,mourned,foe})=>at&&!told&&!mourned&&foe==='Vampire Lord')`),true);
   assert.equal(go(`newName(camp(),'men')!=='Pip'`),true);
 });

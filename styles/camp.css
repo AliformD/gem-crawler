@@ -96,9 +96,9 @@
 .medal .art{fill:#fff6e0;filter:drop-shadow(0 2px 2px #0008)}
 .stays,.lock{position:absolute;top:-6px;width:max-content;display:flex;align-items:center;gap:2px;padding:1px 6px;border-radius:9px;font:700 .8rem/1.4 system-ui}
 .stays{right:calc(100% - 20px);color:#fff3d8;background:#1c120ae8;border:1px solid #b98a4d}
-.stays.soon{border-color:#ff9a2e;color:#ffd9a3}.stays.now{border-color:#ff5a4a;color:#fff;background:#6b1512f2}
+.stays.soon{border-color:#ffa53d;color:#ffe3bd;background:#6b3503f2}.stays.last{border-color:#ff5a4a;color:#fff;background:#6b1512f2}
 .stays .art{flex:none;width:17px;height:17px;filter:none}
-.stays .art,.gone-in .art{fill:#d9a05b}.stays.soon .art{fill:#ff9a2e}.stays.now .art{fill:#ff7566}
+.stays .art,.gone-in .art{fill:#c98f52}.stays.soon .art{fill:#ffa53d}.stays.last .art{fill:#ff8475}
 .lock{left:calc(100% - 20px);color:#fff;background:#8f2f2b;border:1px solid #ffd2a8}
 .lock .art{flex:none;width:22px;height:22px}.lock .pips{font-size:.55em;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
@@ -146,7 +146,7 @@
 #camp-info h3 .art{width:28px;height:28px;flex:none;color:#8a4b28}
 #camp-info h3 :is(.painted,.foe-face){width:48px;height:48px;flex:none}
 #camp-info h3 small{display:flex;align-items:center;gap:5px;margin-top:4px;font:600 .82rem system-ui;color:#6d4727}#camp-info h3 small .art{width:20px;height:20px}
-#camp-info h3 .gone-in{display:flex;align-items:center;gap:4px}#camp-info .gone-in .art{width:17px;height:17px;fill:#96602b}#camp-info .gone-in.soon{color:#a34d00}#camp-info .gone-in.soon .art{fill:#d96a00}#camp-info .gone-in.now{color:#b3261e}#camp-info .gone-in.now .art{fill:#c9261c}
+#camp-info h3 .gone-in{display:flex;align-items:center;gap:4px}#camp-info .gone-in .art{width:17px;height:17px;fill:#96602b}#camp-info .gone-in.soon{color:#a34d00}#camp-info .gone-in.soon .art{fill:#d96a00}#camp-info .gone-in.last{color:#b3261e}#camp-info .gone-in.last .art{fill:#c9261c}
 #camp-info .rarity{padding:0 8px;margin-right:5px;border-radius:7px;font-weight:700;color:#5b4427;background:#dcc08a}
 #camp-info .rarity:not([data-rarity="0"]){color:#fff;background:var(--deep)}
 #camp-info p{margin:4px 0;color:inherit}
@@ -263,17 +263,20 @@
 .skill-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0005;border:1px solid #4c5680}
 .skill-list li>span{flex:1}.skill-list strong,.skill-list small{display:block}.skill-list small{color:#b9c0dc}
 .skill-list .art{width:34px;height:34px;fill:#ffe2a5}.skill-list .empty{border-style:dashed;color:#9aa4cc}.skill-list .seat{width:26px;border-color:#59639a;background:none}
+/* What lies on the land or in a list keeps its own look and size among the stone buttons. */
+#camp-menu button:not(.crew-buttons button):enabled:is(:hover,:focus-visible){border-image:none}
+#camp-menu :is(.spot,.lot-label,.trophy,.worker-main,.person,.hand-pick,.bed,.crew-group h4 button,.close){min-height:auto;text-shadow:none}
 /* Workers who died. */
 .crew-mourn,.fallen-list,#fallen-menu{--edge:#a8453d}
 .crew-mourn{position:relative;flex:none;padding:10px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(#3a1216,#1d0b12);max-height:45%;overflow:auto}
 .crew-mourn h3,.fallen-list h3{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#ffc2b5;font:700 1.05rem Georgia,serif}
-#camp-menu .crew-mourn .close{position:absolute;top:2px;right:3px;color:#ffc2b5}
+#camp-crew .crew-mourn .close{display:block;position:absolute;top:2px;right:3px;color:#ffc2b5}
 .fallen{display:flex;align-items:center;gap:11px;padding:6px 0;text-align:left}
 .fallen .worker-face{flex:none;width:52px;height:52px;--mood:#8d8796}.fallen .face-art{filter:grayscale(1) brightness(.85)}
 .fallen strong{font:700 1.05rem Georgia,serif;color:#ffe9dc}.fallen p{margin:1px 0;color:#e3cdd0;font-size:.9rem;line-height:1.35}.fallen small{color:#b39aa2}
-.fallen-list{margin:14px 10px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:#1d0b12cc}
+.fallen-list{grid-column:1/-1;margin:14px 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:#1d0b12cc}
 .fallen-list>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px}
-#fallen-menu{width:min(480px,92vw);border:2px solid var(--edge);background:linear-gradient(#3a1216,#150911 70%);box-shadow:0 0 60px #a8453d88}
+#fallen-menu{width:min(480px,calc(92vw/var(--ui)));border:2px solid var(--edge);background:linear-gradient(#3a1216,#150911 70%);box-shadow:0 0 60px #a8453d88}
 #fallen-menu h2{color:#ffc2b5}#fallen-menu .fallen{padding:10px 4px;gap:16px}#fallen-menu .fallen .worker-face{width:104px;height:104px}
 #fallen-menu .fallen strong{font-size:1.3rem}#fallen-menu .fallen p{font-size:1.02rem}#fallen-menu form button{width:100%;margin-top:12px}
 

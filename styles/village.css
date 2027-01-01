@@ -140,7 +140,7 @@
 .sale .goods{width:26px;height:26px;margin:-3px 0}
 .order-art :is(.goods,.painted){width:44px;height:44px}
 /* Painted icons of places and materials */
-.medal .painted{width:82%;height:82%;filter:drop-shadow(0 2px 2px #0009)}
+.medal>.painted{width:82%;height:82%;filter:drop-shadow(0 2px 2px #0009)}
 :is(.chip,.price) .painted{width:1.65em;height:1.65em;margin:-.25em 0 -.25em -.2em;flex:none}
 
 /* Bigger gems, from a sheet of the same size: big ones and the rainbow gem above, giant ones and the setting below */

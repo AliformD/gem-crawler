@@ -2,6 +2,29 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2027.1.1] - 2027-01-01
+
+### Added
+
+- Villagers have many more names and faces, mixed by chance, so every village has its own people.
+- Each world boss you beat for the first time gets a monument in your village. Press it to see who won and when.
+- Epic fights in the wilds can kill a worker for good. The chance is 1% for each worker you send.
+- When a worker dies, the map and the village tell you who it was, what killed them and where.
+- The Workers page remembers everybody who died.
+
+### Changed
+
+- Every spot in the wilds shows an hourglass with its days left: bronze, then orange, then red just before it goes.
+- Tired workers go to the Hearth Inn on their own when a bed is free, and you can send them to work from there.
+- Energy a worker will spend on a trip looks paler until the trip begins.
+- Hurt workers show how many days they still need to heal.
+
+### Fixed
+
+- A worker with little energy or food left can move to another spot before leaving, for free.
+- Signs for the skill a spot needs are visible again.
+- Some villagers had a face that did not fit their name.
+
 ## [2026.12.31] - 2026-12-31
 
 ### Added

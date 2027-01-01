@@ -578,9 +578,9 @@ function bury(worker,post){
   const place=profile.camp,foe=foeOf(post)?.name||postRules(post).name,region=regionAt(post.slot||0).name;
   place.workers=place.workers.filter(other=>other!==worker);
   place.fallen=[...(place.fallen||[]),{name:worker.name,face:worker.face,level:worker.level,skills:worker.skills,foe,region,at:Date.now(),told:false,mourned:false}].slice(-FALLEN_KEPT);
-  return `${worker.name} died in the fight against ${foe}.`;
+  return `${worker.name} died in the fight against the ${foe}.`;
 }
-const fallenText=({foe,region})=>`Killed by ${foe} in the ${region}.`;
+const fallenText=({foe,region})=>`Killed by the ${foe} in the ${region}.`;
 function learn(worker,skill,news,xp){
   if(worker.level>=WORKER_TOP)return;
   worker.done+=xp*(worker.quirk==='quick'?2:1);
