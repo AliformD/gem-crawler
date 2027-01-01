@@ -234,7 +234,14 @@ function earnShards(amount,pay=runShardPay){
   return whole;
 }
 
+// The first win over each boss, by any hero of the save. The village shows a monument for it.
+function recordTrophy(world){
+  const {id}=bossForWorld(world);
+  if(daily||profile.trophies?.[id]||Object.values(profile.heroes).some(hero=>hero.bestWorld>=world))return;
+  profile.trophies={...profile.trophies,[id]:{hero:classKey,at:Date.now(),fresh:true}};
+}
 function recordBossWin(world){
+  recordTrophy(world);
   if(daily||world<=gcMeta.bestWorld)return;
   gcMeta.bestWorld=world;
   saveMeta();

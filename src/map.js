@@ -201,6 +201,7 @@ function showMapScreen(){
   openDice(`road ${currentNodeId}`);
   saveRun();
   renderMap();
+  if(typeof tellDeaths==='function')tellDeaths();
 }
 
 // Tooltip descriptions for each map node type
@@ -352,7 +353,7 @@ function renderMapSides(region){
   document.getElementById('map-deck').innerHTML=`${art('deck')} Cards · ${classCards.length+deck.length}`;
   document.getElementById('map-binder').innerHTML=`${art('page')} Card Binder`;
   renderBag(document.getElementById('map-bag'));
-  const idle=camp().workers.filter(freeWorker).length;
+  const idle=camp().workers.filter(worker=>freeWorker(worker)&&worker.energy>maxEnergy(worker)/3).length;
   document.getElementById('map-camp').hidden=!!daily;
   document.getElementById('map-camp').innerHTML=`${art('camp')} Village${idle?` <b>${idle} free</b>`:''}`;
   const boss=mapData.nodes.at(-1);

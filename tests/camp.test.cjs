@@ -19,7 +19,7 @@ function fixture(){
     run(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'));
   run(`classKey='warlord';classData=CLASSES.warlord;gcMeta=loadMeta();setupDeck();
        player={hp:50,maxHp:100,mp:5,maxMp:30,gold:0,level:1};Math.random=()=>.5;
-       camp().helper=true;
+       camp().helper=true;Object.assign(camp().workers[0],{name:'Pip',face:0});
        mapData={nodes:Array.from({length:12},(_,i)=>({id:i,layer:i,type:'basic'}))};profile.run={shardsSince:0};`);
   return {run,context};
 }
@@ -107,10 +107,9 @@ test('an idle tired worker eats to recover, and is slower without food',()=>{
 test('the inn takes anyone while a bed is free, costs no food, and guests can leave early',()=>{
   const {run}=fixture();
   run(board+`camp().built.lodge=1;camp().plots.lodge='lodge';put('forest',[]);const ids=[1,add(),add(),add()];for(const id of ids)workerById(id).energy=0;camp().food=0`);
-  assert.equal(run(`startWork('lodge','rest',1)`),true);
-  run('steps(1)');
-  assert.equal(run(`startWork('lodge','rest',ids[1])&&placeWorker(ids[2],'lodge')`),true,'others come while the first one sleeps');
+  assert.equal(run(`startWork('lodge','rest',1)&&startWork('lodge','rest',ids[1])&&placeWorker(ids[2],'lodge')`),true,'one bed for each');
   assert.equal(run(`placeProblem(workerById(ids[3]),postByKey('lodge'))`),'No free bed');
+  run('steps(1)');
   assert.equal(run('[workerById(1).energy,camp().food].join()'),'2,0');
   assert.equal(run('takeBack(ids[1])&&placeWorker(ids[3],"lodge")'),true,'a bed is free again');
   run('steps(3)');
@@ -585,4 +584,68 @@ test('an older village keeps its buildings where they stood',()=>{
   const {run}=fixture();
   run(board+`Object.assign(camp(),{wood:190,stone:190});camp().built.yard=1;camp().built.farm=2;camp().sites.smithy={key:'smithy',order:'build',level:1,crew:[1],left:0,paid:{}};profile.camp.v=2;delete profile.camp.plots;profile.camp=JSON.parse(JSON.stringify(profile.camp))`);
   assert.equal(run('Object.entries(camp().plots).map(pair=>pair.join(":")).sort().join()'),'farm:farm,hall:hall,smithy:smithy,yard:yard');
+});
+
+test('tired workers find a free bed on their own, the most tired first, and can go to work from there',()=>{
+  const {run}=fixture();
+  run(board+`camp().built.lodge=1;camp().plots.lodge='lodge';camp().spots=[];const ids=[1,add(),add(),add(),add()];
+    ids.forEach((id,at)=>{workerById(id).energy=at;workerById(id).quirk=null;});workerById(ids[4]).energy=5;camp().food=9;steps(1)`);
+  assert.equal(run(`ids.map(id=>postOf(id)?.order||'home').join()`),'rest,rest,rest,home,home');
+  assert.equal(run('ids.map(id=>workerById(id).energy).join()'),'2,3,4,4,5','guests gain 2, the one at home ate for 1');
+  assert.equal(run('camp().food'),8);
+  run(`put('forest',[{kind:'wood',amount:4}])`);
+  assert.equal(run(`placeWorker(1,'forest')&&postOf(1).key+postByKey('lodge').crew.length`),'forest2');
+  // Somebody hurt stays at home and heals without being told.
+  run(`workerById(ids[1]).hurt=2;steps(2)`);
+  assert.equal(run('workerById(ids[1]).hurt'),0);
+});
+
+test('moving a worker to another place before leaving costs nothing',()=>{
+  const {run}=fixture();
+  run(board+`camp().food=1;workerById(1).energy=1;workerById(1).quirk=null;put('forest',[]);camp().spots.push({key:'q',type:'quarry',slot:2,pay:[],stay:9,crew:[],left:0},{key:'i',type:'iron',slot:3,pay:[],stay:9,crew:[],left:0});placeWorker(1,'forest')`);
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'0,0');
+  assert.equal(run(`placeWorker(1,'q')&&postOf(1).key`),'q','the last energy and the last meal go along');
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'0,0');
+  assert.equal(run(`placeProblem(workerById(1),postByKey('i'))`).includes('too tired'),true,'a harder place still needs more');
+  run('takeBack(1)');
+  assert.equal(run('[workerById(1).energy,camp().food].join()'),'1,1');
+  run(`Object.assign(camp(),{wood:99,stone:99});placeWorker(1,'q');workerById(1).energy+=1;camp().built.farm=0;delete camp().built.farm`);
+  assert.equal(run(`startBuilding('farm',1)`),true,'building counts what comes back too');
+});
+
+test('only an epic fight can kill, the dead are remembered, and somebody always lives on',()=>{
+  const {run}=fixture();
+  assert.equal(run(`Object.keys(JOB_TYPES).filter(type=>isDeadly(postRules({type,slot:0}))).join()`),'den');
+  const go=run;
+  go(board+`const ids=[1,add({fighting:3}),add({fighting:3})];camp().food=50;camp().spots=[];for(const id of ids)workerById(id).energy=9;
+    const den=put('den',[{kind:'shards',amount:9}],{foe:'vampire'});for(const id of ids)placeWorker(id,'den');runShardPay=1;steps(1);Math.random=()=>0;fillSpots=()=>{};
+    const news=steps(4);`);
+  assert.equal(go('camp().workers.length'),1,'even on the worst day one comes home');
+  assert.equal(go('camp().fallen.length'),2);
+  assert.match(go('news'),/^Pip died in the fight against the Vampire Lord\./);
+  assert.equal(go(`camp().fallen.every(({at,told,mourned,foe})=>at&&!told&&!mourned&&foe==='Vampire Lord')`),true);
+  assert.equal(go(`newName(camp(),'men')!=='Pip'`),true);
+});
+
+test('names and faces are mixed, but always fit together',()=>{
+  const {run}=fixture();
+  run(`{let seed=7;Math.random=()=>(seed=(seed*48271)%2147483647)/2147483647;}camp().built.hall=10;while(camp().workers.length<50)hire(camp(),newWorker())`);
+  assert.equal(run(`camp().workers.every(({name,face})=>WORKER_NAMES[faceKind(face)].includes(name))`),true);
+  assert.equal(run(`new Set(camp().workers.map(({name})=>name)).size`),50);
+  assert.ok(run(`Math.max(...camp().workers.map(({face})=>camp().workers.filter(other=>other.face===face).length))`)<=3);
+  // Older workers keep their face, unless it did not fit the name.
+  run(`camp().workers=[{id:1,name:'Mora',skills:{},level:1,energy:3,done:0,hurt:0,look:4},{id:2,name:'Bodo',skills:{},level:1,energy:3,done:0,hurt:0,look:6},{id:3,name:'Bodo',skills:{},level:1,energy:3,done:0,hurt:0,look:7}]`);
+  assert.equal(run('camp().workers.map(({face})=>face).slice(0,2).join()'),'1,6');
+  assert.equal(run('faceKind(camp().workers[2].face)'),'men');
+});
+
+test('the first win over a boss is written down once, with the hero and the time',()=>{
+  const {run}=fixture();
+  run(`var bossForWorld=number=>WORLDS[number].boss;daily='';recordBossWin(1)`);
+  const first=run('JSON.stringify(profile.trophies)');
+  assert.equal(run(`profile.trophies.dragon?.hero||Object.values(profile.trophies)[0].hero`),'warlord');
+  run(`classKey='sentinel';gcMeta=loadMeta('sentinel');recordBossWin(1)`);
+  assert.equal(run('JSON.stringify(profile.trophies)'),first);
+  run(`daily='2027-01-01';recordBossWin(2)`);
+  assert.equal(run('Object.keys(profile.trophies).length'),1);
 });

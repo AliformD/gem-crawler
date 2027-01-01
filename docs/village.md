@@ -29,7 +29,17 @@ To add a place, give it rows, need, seats, rarity and `goods` with shares that a
 - A job costs each worker 1 food, or 2 when it takes 4 rows or more. Gathering food costs none, so a hungry village can always recover.
 - A keeper stays at a farm, yard or pasture, uses no energy, and eats 1 food in 3 steps (none on a farm). Two fit from level 1, three at level 5. Each keeper brings what a common place in the wilds pays, and every level of the building 10% more. The village is steady and needs no energy, the wilds teach more and have the rich places. What a building makes by itself (`GROWS`) stays at or below what one worker brings; a test checks it. Friends help each other as in the wilds.
 - An idle tired worker eats 1 food for 1 energy per step. Without food it takes two steps. Inn guests eat nothing and recover 2 to 5.
+- At the start and the end of every step, everybody at home who is not fully rested takes a free bed in an inn, the most tired first (`goToBed`). Guests count as free workers and can be sent to work at any time.
+- Hurt workers heal at home on their own, 1 of 4 parts per step, faster with a Healer's House.
+- Energy and food are taken when a worker is placed and come back in full until time moves, also when the worker goes straight to another place (`costBack`).
 - Food can always be gathered in the Homelands, and wood or stone somewhere.
+
+## Names, faces and death
+
+- `WORKER_NAMES` has a list for men and one for women. Even faces are men and odd ones women. A new worker gets any free name and any of the least used faces of that kind.
+- Only a fight of the highest rarity (`isDeadly`, now the Monster Den) can kill: `DEATH_RISK`, 1% for each worker. The last worker of a village never dies. The dead are kept in `camp().fallen`.
+- With three level 6 fighters a Monster Den pays about 37 gold worth of shards per worker and day in the Homelands and 57 in the Lost Kingdom, plus a sure rare item. The best safe place for shards, the Old Mine, pays 23 and 35. Dens start at Great Hall 7 and are 4 of 100 fights there.
+- `src/trophies.js` shows a monument for each boss in `profile.trophies`. A win from before January 2027 has no date.
 
 ## Places come and go
 

@@ -13,7 +13,7 @@ function handsFor(post){
   const lacks=needs&&!meetsNeeds(post.crew.map(workerById),needs);
   const fit=worker=>resting?-worker.energy:(worker.skills[skill]||0)*10+worker.level+(workerMood(worker)==='free'?6:0)+worker.energy/20+
     (lacks&&meetsNeeds([worker],needs)?100:0)-(worker.skills[skill]?0:Object.keys(worker.skills).length);
-  return camp().workers.filter(worker=>freeWorker(worker)&&!placeProblem(worker,post)).sort((a,b)=>fit(b)-fit(a));
+  return camp().workers.filter(worker=>freeWorker(worker)&&!post.crew.includes(worker.id)&&!(resting&&postOf(worker.id))&&!placeProblem(worker,post)).sort((a,b)=>fit(b)-fit(a));
 }
 // The worker the player chose, or the best one for this when nobody is chosen or can't go.
 function workerFor(post){
@@ -77,9 +77,9 @@ function spotInfo(post){
   const next=post.left||crew.length>=rules.need?null:workerFor(post);
   const plan=post.plan||postPlan(post,next?[...crew,next]:crew),open=!post.left&&crew.length<rules.seats;
   const missing=rules.need-crew.length;
-  return `<h3>${spotArt(post)} <span>${rules.name}<small><em class="rarity" data-rarity="${rarity}">${RARITY_NAMES[rarity]}</em>${post.crew.length?'':` ${art('time')} Gone in ${daysText(post.stay)}`}</small></span></h3>
+  return `<h3>${spotArt(post)} <span>${rules.name}<small><em class="rarity" data-rarity="${rarity}">${RARITY_NAMES[rarity]}</em>${post.crew.length?'':` <span class="gone-in${leaveTone(post)}">${clockSign} Gone in ${daysText(post.stay)}</span>`}</small></span></h3>
     <p class="pay">${plan.gains.map(gain=>`<span class="gain">${rewardChip(gain)} ${rewardText(gain,post.foe)}</span>`).join(' ')}</p>
-    ${planFacts(plan,rules,jobXp(post))}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${skillFacts(rules)}
+    ${planFacts(plan,rules,jobXp(post))}${rules.tier&&!post.left?`<p class="facts"><span class="need">${art('hurt')} No reward if everyone gets hurt</span></p>`:''}${isDeadly(rules)&&!post.left?`<p class="facts"><span class="need">${painted('kills')} Each worker has a ${Math.round(DEATH_RISK*100)}% chance to die</span></p>`:''}${skillFacts(rules)}
     ${post.left?`<p class="now"><b>Back in ${daysText(post.left)}</b></p>`:teamHtml(post,rules)}${crewHtml(post)}
     ${crew.length&&missing>0?`<p class="facts"><span class="need">${art('worker')} ${missing} more needed</span></p>`:''}
     ${open?goButton(post,`data-send="${post.key}"`,crew.length?'Add':'Send')+handsHtml(post,`data-send="${post.key}"`):''}
@@ -197,7 +197,7 @@ function lotInfo(key){
 function drawCard(){
   const info=campPart('info'),spot=campView==='wilds'&&camp().spots.find(({key})=>key===campPick),plot=pickedPlot();
   if(campPick&&campView==='wilds'&&!spot)campPick=null;
-  const html=spot?spotInfo(spot):campView!=='village'||campMoving?'':plot?plotInfo(plot):campPick&&buildingOf(campPick)?lotInfo(campPick):'';
+  const html=spot?spotInfo(spot):campView!=='village'||campMoving?'':plot?plotInfo(plot):campPick?.startsWith('trophy:')?trophyInfo(campPick.slice(7)):campPick&&buildingOf(campPick)?lotInfo(campPick):'';
   const same=info.dataset.of===campPick,scrolled=info.scrollTop;
   info.hidden=!html;
   info.dataset.of=campPick;

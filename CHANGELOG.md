@@ -12,6 +12,11 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The Card Binder has a search box. It finds a card by name or by what it does, even with a typo.
 - Look at the map from a shop without leaving it, to see what comes next.
 - Choose the color of the panels in Settings: blue, purple, dark or the color of your hero.
+- Villagers have many more names and faces, mixed by chance, so every village has its own people.
+- Each world boss you beat for the first time gets a monument in your village. Press it to see who won and when.
+- Epic fights in the wilds can kill a worker for good. The chance is 1% for each worker you send.
+- When a worker dies, the map and the village tell you who it was, what killed them and where.
+- The Workers page remembers everybody who died.
 
 ### Changed
 
@@ -23,6 +28,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - A worker for hire now shows a face, a level and skill icons. Card packs and items look new too.
 - The Merchant has a proper offer in the shop, with the powers you would get.
 - The Card Binder has new metal rings that no longer cover the cards, and table corners that fit.
+- Every spot in the wilds shows an hourglass with its days left: bronze, then orange, then red just before it goes.
+- Tired workers go to the Hearth Inn on their own when a bed is free, and you can send them to work from there.
+- Energy a worker will spend on a trip looks paler until the trip begins.
+- Hurt workers show how many days they still need to heal.
 
 ### Removed
 
@@ -32,6 +41,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 - Cards at the edge of your mouse no longer jump up and down.
 - The Menu button on the map is back in place on a phone.
+- A worker with little energy or food left can move to another spot before leaving, for free.
+- Signs for the skill a spot needs are visible again.
+- Some villagers had a face that did not fit their name.
 
 ## [2026.12.31] - 2026-12-31
 

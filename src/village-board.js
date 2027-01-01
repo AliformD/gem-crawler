@@ -25,11 +25,15 @@ const rewardChip=({kind,amount,color,size,chance},raised)=>`<span class="chip${r
 const daysText=steps=>{const days=mapRows(steps);return days===1?'1 day':days+' days';};
 const everyDays=()=>rowsPerStep()===1?'day':rowsPerStep()+' days';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
-const freeWorker=worker=>worker&&!worker.hurt&&!postOf(worker.id);
+// Somebody in bed can go to work at any time.
+const freeWorker=worker=>worker&&!worker.hurt&&(postOf(worker.id)?.order??'rest')==='rest';
 const chosenWorker=()=>camp().workers.find(worker=>worker.id===campWorker);
 
 // ── SPOTS ────────────────────────────────────────────
-const LEAVES_SOON=2;
+// Days until a spot is gone: bronze, then orange, then red.
+const LEAVES_SOON=5,LEAVES_NOW=2;
+const clockSign=`<svg class="art" viewBox="0 0 512 512" aria-hidden="true"><path d="${ICON_SHAPES[ART.time]}"/></svg>`;
+const leaveTone=(post,days=mapRows(post.stay))=>days<=LEAVES_NOW?' last':days<=LEAVES_SOON?' soon':'';
 const pawn=worker=>`<span class="pawn" data-worker="${worker.id}" title="${worker.name}">${faceArt(worker)}</span>`;
 function seatsHtml(post,rules){
   return `<span class="seats">${Array.from({length:Math.max(rules.seats,post.crew.length)},(_,i)=>{
@@ -49,8 +53,8 @@ function spotHtml(post){
   // The reward grows with the workers standing here.
   const {gains,risk}=post.plan||postPlan(post,post.crew.map(workerById));
   const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
-  const danger=rules.tier&&!post.left?`<span class="chip danger">${art('hurt')}${Math.round(risk*100)}%</span>`:'';
-  const stays=post.crew.length?'':`<span class="stays${post.stay<=LEAVES_SOON?' soon':''}">${art('time')}${mapRows(post.stay)}</span>`;
+  const danger=rules.tier&&!post.left?`<span class="chip danger">${isDeadly(rules)?painted('kills'):''}${art('hurt')}${Math.round(risk*100)}%</span>`:'';
+  const stays=post.crew.length?'':`<span class="stays${leaveTone(post)}">${clockSign}${mapRows(post.stay)}</span>`;
   return `<button type="button" class="spot${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-rarity="${rarity}" data-land="${camp().lands[post.slot]}" aria-label="${rules.name}, ${RARITY_NAMES[rarity].toLowerCase()}">
     <span class="medal">${spotArt(post)}${lock}${stays}${danger}</span>${rarity||campFind||post.leaving||isNew(post)?`<span class="tags">${campFind?`<em class="where">${regionAt(post.slot).name}</em>`:''}${post.leaving?'<em class="gone">Leaving</em>':isNew(post)?'<em class="new">New</em>':''}${rarity?`<em class="rarity">${RARITY_NAMES[rarity]}</em>`:''}</span>`:''}<strong>${rules.name}</strong>
     <span class="chips">${chips}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
@@ -147,7 +151,7 @@ function drawBoard(place,shape){
   spots.classList.toggle('finding',!village&&!!campFind);
   if(village){
     const layout=BOARD_LAYOUTS[shape];
-    for(const part of parts)fill(spots.querySelector(`[data-area=${part.id}] .token`),part.plots.map(plot=>plotHtml(plot,layout)).join(''));
+    for(const part of parts)fill(spots.querySelector(`[data-area=${part.id}] .token`),part.plots.map(plot=>plotHtml(plot,layout)).join('')+(part.id==='village'?trophiesHtml(shape):''));
     fitAreas();
     return;
   }
@@ -340,7 +344,7 @@ campBox.onclick=event=>{
   }
   if(button.disabled)return;
   hideTip();
-  const {view,area,find,choose,by,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay,workshop,talent,news,goto,rest,clear,open,hands,group,sheet,key,forget}=button.dataset;
+  const {view,area,find,choose,by,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay,workshop,talent,news,goto,rest,clear,open,hands,group,sheet,key,forget,trophy,mourn}=button.dataset;
   if(view){openPage(view);playSound('click');return;}
   if(area){openArea(area);playSound('click');return;}
   if(workshop!==undefined){playSound('click');showWorkshop();return;}
@@ -349,6 +353,8 @@ campBox.onclick=event=>{
   let done=true,sound='guard';
   if(find!==undefined){campFind=campFind===find?'':find;campPick=null;sound='click';}
   else if(news!==undefined){campNews=[];sound='click';}
+  else if(mourn!==undefined){for(const lost of camp().fallen)lost.mourned=true;sound='click';}
+  else if(trophy){campPick=campPick==='trophy:'+trophy?null:'trophy:'+trophy;if(profile.trophies?.[trophy])delete profile.trophies[trophy].fresh;sound='click';}
   else if(hands!==undefined){campAllHands=!campAllHands;sound='click';}
   else if(group){crewClosed[group]=!crewClosed[group];sound='click';}
   else if(sheet!==undefined){campSheet=false;if(campView==='people')campWorker=null;sound='click';}

@@ -30,6 +30,8 @@ function game(noise){
     openScreen=()=>({appendChild(){},append(){}});
     sleep=async()=>{};
     profile.unlocked=Object.keys(CLASSES);
+    // A shop never offers a worker with a name that lives here, so both villages start alike.
+    Object.assign(camp().workers[0],{name:'Pip',face:0});
     // Always the first move that clears something. Cards are played when there is mana.
     async function playFight(moves){
       const seen=[];
