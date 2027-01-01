@@ -422,6 +422,7 @@ function travelToNode(id){
   currentMapDepth=node.layer;
   document.getElementById('screen-map').classList.remove('active');
   document.getElementById('screen-game').classList.add('active');
+  globalThis.scrollTo?.(0,0);   // the map may be scrolled far down
   floor=currentMapDepth+1;
   if(floor>=UNLOCK_ROW)unlockHero('sentinel');
 

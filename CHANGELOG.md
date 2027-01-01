@@ -55,7 +55,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 ### Fixed
 
 - Cards at the edge of your mouse no longer jump up and down.
-- The Menu button on the map is back in place on a phone.
+- On a phone, the Menu button on the map is back in place, and a fight starts at the top of the screen.
 - A worker with little energy or food left can move to another spot before leaving, for free.
 - Signs for the skill a spot needs are visible again.
 - Some villagers had a face that did not fit their name.
