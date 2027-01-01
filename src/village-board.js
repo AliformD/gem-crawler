@@ -42,7 +42,12 @@ function seatsHtml(post,rules){
     return worker?pawn(worker):`<i class="seat${i<rules.need?'':' extra'}"></i>`;}).join('')}</span>`;
 }
 const spotArt=post=>post.foe?foeFace(foeOf(post)):painted(post.type);
-const clockHtml=post=>post.left?`<span class="clock">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:'';
+// How long the work takes, as soon as the group is complete, and how far it is once they left.
+function clockHtml(post){
+  if(!post.crew.length||postRules(post).stay||!post.left&&!crewReady(post))return '';
+  const days=daysText(post.left||postPlan(post,post.crew.map(workerById)).rows);
+  return `<span class="clock">${clockSign}<b>${days}${post.left?' left':''}</b>${post.left?`<span class="clock-bar">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:''}</span>`;
+}
 const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 // Spots found since the village was last closed. Their numbers only go up.

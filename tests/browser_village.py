@@ -121,7 +121,15 @@ with sync_playwright() as pw:
         shot(page, width, 'too-few')
         page.locator('#camp-info .go').click()
         assert 'Ready to go' in info.inner_text() and page.locator('.worker[data-mood=wait]').count() == 0
+        # The spot itself shows how long the work takes, then how much of it is left.
+        days = page.evaluate("postPlan(postByKey('spot7'), postByKey('spot7').crew.map(workerById)).rows")
+        assert spot('spot7').locator('.clock').inner_text().strip() == f'{days} days'
+        draw("window.before = JSON.stringify(profile.camp); campStep()")
+        assert spot('spot7').locator('.clock').inner_text().strip() == ('1 day left' if days == 2 else f'{days - 1} days left')
+        assert spot('spot7').locator('.clock i.done').count() == 1
+        draw("profile.camp = JSON.parse(before)")
         page.locator('#camp-info [data-back]').first.click()
+        assert spot('spot7').locator('.clock').count() == 0
         close()
         page.locator('#camp-close').click()
         assert crew(page, 'spot7') == [] and 'came home. Rich Berry Grove needs 1 more worker.' in page.locator('.toast').inner_text()

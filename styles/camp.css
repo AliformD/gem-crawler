@@ -107,12 +107,16 @@
 .chip.raised{color:#c9f59a;border-color:#8fc45e}
 .chip.danger .painted{flex:none}.chip.danger{position:absolute;width:max-content;left:calc(100% - 20px);bottom:-3px;padding:1px 6px;font-size:.8rem;color:#ffb8ac;border-color:#c4483d}.chip.danger .art{color:#ff8a7a}
 .seats{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+/* The line below the faces leans on them, so the last row still fits on the land. */
+.spot :is(.clock,.lacks){margin-top:-4px;z-index:2}
+.spot:has(.clock,.lacks){translate:0 -13px}
 .spot .lacks{padding:1px 10px;border-radius:9px;color:#fff;background:#b3261e;border:1px solid #ffb8ac;font:700 .8rem/1.5 system-ui}
 .seat,.pawn{display:block;width:30px;aspect-ratio:1;border-radius:50%}
 .seat{border:2px dashed #fff0c8;background:#1c120a99}.seat.extra{opacity:.6}
 .pawn{overflow:hidden;border:2px solid #ffe29e;background:#c9a26a;box-shadow:0 3px 6px #0008;touch-action:none;cursor:grab}
-.clock{display:flex;gap:3px;padding:3px 6px;border-radius:7px;background:#1c120ae0;border:1px solid #b98a4d}
-.clock i{width:13px;height:7px;border-radius:3px;background:#5a4630}.clock i.done{background:#ffd98c}
+.clock{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 9px;border-radius:9px;color:#ffe9b8;background:#1c120aee;border:1px solid #b98a4d;font:700 .84rem/1.5 system-ui;white-space:nowrap}
+.clock .art{width:16px;height:16px;fill:#ffd98c}.clock-bar{display:flex;gap:3px}
+.clock i{width:13px;height:8px;border-radius:3px;background:#5a4630}.clock i.done{background:#ffd98c}
 #camp-menu .spot:is(:hover,:focus-visible){scale:1.05;z-index:3}
 .spot.good .medal{box-shadow:0 4px 0 #3a2415,0 0 0 4px #9df0a8,0 0 22px #9df0a8!important}
 .spot.picked .medal{box-shadow:0 4px 0 #3a2415,0 0 0 4px #ffe29e,0 0 22px #ffe29e!important}

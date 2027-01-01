@@ -54,6 +54,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - A spot that needs a skill first takes a worker who has it. After that anyone can join for extra help.
 - Workers on a spot that can't start yet show as Waiting, and the spot says in red what it still needs.
 - Groups that are too small come home with their energy and food when you leave the village, and you are told why.
+- A spot with workers shows right below their faces how many days the work takes, and then how many are left.
 - Drag a worker to a spot that can't take them, and the village tells you why.
 - Spots that need a group now say "Needs any 3 workers" in words, without the straw hat picture.
 
