@@ -480,7 +480,8 @@ function moveDrag(event){
     hideTip();
     scrollDrag();
   }
-  campDrag.ghost.style.transform=`translate(${event.clientX}px,${event.clientY}px) translate(-50%,-70%)`;
+  const spot=pointOnPage(event);
+  campDrag.ghost.style.transform=`translate(${spot.x}px,${spot.y}px) translate(-50%,-70%)`;
   const under=document.elementFromPoint(event.clientX,event.clientY),target=under?.closest('#camp-spots [data-post]');
   dragOverTab(under?.closest('#camp-regions [data-area]'));
   if(target!==campDrag.target){

@@ -59,7 +59,7 @@ function showDeepClear(groups,depth){
   const glow=12+Math.min(6,depth)*5;
   grid.animate([{boxShadow:`0 0 0 0 ${color}`},{boxShadow:`0 0 ${glow}px ${glow/4}px ${color}`,offset:.25},{boxShadow:`0 0 0 0 ${color}00`}],{duration:time+paced(FALL_TIME)});
   const cells=uniqueCells(groups).map(([r,c])=>centerOf(grid.children[r*COLS+c]));
-  const box=grid.getBoundingClientRect();
+  const box=boxOnPage(grid);
   const middle={x:cells.reduce((sum,p)=>sum+p.x,0)/cells.length,y:Math.min(...cells.map(p=>p.y))-cells[0].size*.9};
   const point={x:Math.max(box.left+110,Math.min(box.right-110,middle.x)),y:Math.max(box.top+34,middle.y)};
   const size=1.5+Math.min(6,depth)*.22;
@@ -131,7 +131,7 @@ function showBlast(clusters,cells){
     const reach=unit*(pair?4.2:3.6);
     add('blast-flash',{left:x-reach/2+'px',top:y-reach/2+'px',width:reach+'px',height:reach+'px'},
       [{transform:'scale(.2)',opacity:1},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.25)',opacity:0}],BLAST_TIME);
-    const box=grid.getBoundingClientRect(),point={x:box.left+grid.clientLeft+x,y:box.top+grid.clientTop+y,size:unit};
+    const box=boxOnPage(grid),point={x:box.left+grid.clientLeft+x,y:box.top+grid.clientTop+y,size:unit};
     setTimeout(()=>burst(point,'#ff9a3c',18,unit*2.6),delay);
     spark('cascade-call',{x:Math.max(box.left+80,Math.min(box.right-80,point.x)),y:Math.max(box.top+30,point.y-unit*1.4)},{'--glow':'#ff7a2c','font-size':'2.3rem'},[
       {transform:'translate(-50%,-50%) scale(.3) rotate(-4deg)',opacity:0},

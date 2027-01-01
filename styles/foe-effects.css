@@ -22,7 +22,7 @@
 /* An old gem that waits for its replacement. */
 .gem.foe-old{position:absolute;pointer-events:none;z-index:2}
 /* A small hit outside an attack should not hide the board. */
-.big-dmg-number.small{font-size:clamp(1.8rem,5vw,3rem)}
+.big-dmg-number.small{font-size:clamp(1.8rem,calc(5vw/var(--ui)),3rem)}
 
 /* An attack: the foe's face, then what the hit did. */
 .hit-call{position:fixed;z-index:270;pointer-events:none;display:flex;align-items:center;gap:16px;padding:12px 30px 12px 14px;border-radius:99px;white-space:nowrap;

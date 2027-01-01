@@ -1,5 +1,5 @@
 /* ── Village storage and packing for a run ── */
-#store-menu{width:min(960px,96vw);background:linear-gradient(#161c3a,#0b1024);border:1px solid #a88a57}
+#store-menu{width:min(960px,calc(96vw/var(--ui)));background:linear-gradient(#161c3a,#0b1024);border:1px solid #a88a57}
 #store-menu[open]{display:flex;flex-direction:column}
 #store-menu h2,#store-menu>p{flex:none}
 #store-menu h2{margin:0}
@@ -32,8 +32,8 @@
 .store-actions button{flex:1 1 140px}
 .store-actions [hidden]{display:none}
 @media(min-width:701px){
-  #store-menu.packing{width:min(1180px,96vw)}
-  .packing #store-body{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:62dvh;overflow:hidden}
+  #store-menu.packing{width:min(1180px,calc(96vw/var(--ui)))}
+  .packing #store-body{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:calc(62dvh/var(--ui));overflow:hidden}
   .packing .store-shelf{overflow:auto}
 }
 @media(max-width:700px){

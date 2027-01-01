@@ -245,8 +245,9 @@ function showNodeTip(node,event){
   tip.innerHTML=getNodeTooltip(node);
   tip.style.display='block';
   // Keep the whole box on screen near the right and bottom edges.
-  tip.style.left=Math.max(4,Math.min(event.clientX+14,innerWidth-tip.offsetWidth-4))+'px';
-  tip.style.top=Math.max(4,Math.min(event.clientY-10,innerHeight-tip.offsetHeight-4))+'px';
+  const {x,y}=pointOnPage(event);
+  tip.style.left=Math.max(4,Math.min(x+14,viewWidth()-tip.offsetWidth-4))+'px';
+  tip.style.top=Math.max(4,Math.min(y-10,viewHeight()-tip.offsetHeight-4))+'px';
   return tip;
 }
 

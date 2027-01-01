@@ -49,10 +49,10 @@ function showTip(element){
   tipBox.hidden=false;
   // An open dialog covers the page, so the box has to move inside it.
   (element.closest('dialog')||document.body).append(tipBox);
-  const place=element.getBoundingClientRect();
+  const place=boxOnPage(element);
   const left=place.left+place.width/2-tipBox.offsetWidth/2;
   const above=place.top-tipBox.offsetHeight-8;
-  tipBox.style.left=Math.max(6,Math.min(left,innerWidth-tipBox.offsetWidth-6))+'px';
+  tipBox.style.left=Math.max(6,Math.min(left,viewWidth()-tipBox.offsetWidth-6))+'px';
   tipBox.style.top=(above>6?above:place.bottom+8)+'px';
 }
 function hideTip(){
