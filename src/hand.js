@@ -125,7 +125,7 @@ function handCard(card){
 // Ink already in the card, out of what the next rank takes.
 const inkTag=card=>card.ink?`${card.ink} / ${inkPrice(card)} ink`:`${inkPrice(card)} ink`;
 // Not enough ink for the next rank: says that before and after the ink goes in.
-const inkShort=card=>holding('ink')<inkLeft(card)?`<b class="ink-short">Not enough for rank ${card.rank+1} yet</b>`:'';
+const inkShort=card=>holding('ink')<inkLeft(card)?`<span class="ink-short">Not enough for rank ${card.rank+1} yet</span>`:'';
 const inkNews=card=>`${CARDS[card.id].name} is still rank ${card.rank}. It has ${card.ink} of the ${inkPrice(card)} ink it needs for rank ${card.rank+1}.`;
 
 const growsWithCombo=card=>['attack','guard','heal'].includes(CARDS[card.id].kind)||!!CARDS[card.id].grows;

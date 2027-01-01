@@ -121,11 +121,11 @@
 #ov-grid .rn{font:700 1.06rem/1.2 Georgia,serif;color:#fff1d7;margin:0}
 #ov-grid .rd{font:500 .9rem/1.4 system-ui;color:#d8dff8}
 .offer-tag{font:600 .84rem system-ui;color:#c9d3f3}
-.offer-tag b{
+.offer-tag .offer-price{
   display:inline-block;padding:3px 10px;margin-left:3px;border-radius:20px;color:#2a1a08;
   background:linear-gradient(#ffe08c,#e0a63e);text-shadow:none;
 }
-#ov-grid .reward-card:disabled .offer-tag b{background:#4a4f6a;color:#dfe3f5}
+#ov-grid .reward-card:disabled .offer-tag .offer-price{background:#4a4f6a;color:#dfe3f5}
 #ov-grid .world-card{width:min(156px,46%);overflow:hidden}
 .world-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c102466,#0c1024e0 62%),var(--art) var(--framing)}
 #ov-grid .world-card{background:none;isolation:isolate}

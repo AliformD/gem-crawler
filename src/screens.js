@@ -97,7 +97,7 @@ function offerCard(item){
     dressCard(card,item.card);
     meetCard(item.card);
     card.innerHTML=`<span class="deck-card">${cardFace(item.card)}</span>`+(item.tag||item.cost?
-      `<div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`:'');
+      `<div class="offer-tag">${item.tag||''}${item.cost?` <b class="offer-price">${art('gold')} ${item.cost}</b>`:''}</div>`:'');
   }else{
     if(item.tone)card.dataset.tone=item.tone;
     if(item.look){   // 'relic', 'pouch' for things that are used up, 'worker', 'pack' or 'hero'
@@ -105,7 +105,7 @@ function offerCard(item){
       card.dataset.item=item.id;
     }
     card.innerHTML=`${offerTop(item)}
-    <div class="rd">${item.desc}${item.hero?`<span class="hire-kit">${heroKit(item.hero)}</span>`:''}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`;
+    <div class="rd">${item.desc}${item.hero?`<span class="hire-kit">${heroKit(item.hero)}</span>`:''}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b class="offer-price">${art('gold')} ${item.cost}</b>`:''}</div>`;
   }
   if(item.gain||item.cost){
     const show=gain=>renderHeroPanel(document.getElementById('ov-hero'),gain);
