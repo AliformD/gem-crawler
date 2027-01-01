@@ -14,6 +14,9 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Pick cards for a run straight from your Card Binder on the packing screen.
 - Things you pack now fly from your storage to your bag, and cards from the binder to your deck.
 - The Card Binder has a search box. It finds a card by name or by what it does, even with a typo.
+- Rest the mouse on a gem for 4 seconds and every gem of that kind lights up, while the others turn a little gray.
+- On a phone, hold a gem for 2 seconds to light up its kind. Hold it again to stop.
+- The F key lights up a kind of gem right away. You can pick another key or controller button in Settings.
 - Look at the map from a shop without leaving it, to see what comes next.
 - Choose the color of the panels in Settings: blue, purple, dark or the color of your hero.
 - Villagers have many more names and faces, mixed by chance, so every village has its own people.

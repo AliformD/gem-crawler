@@ -23,7 +23,8 @@ const ACTIONS=[
   {id:'trade',name:'Trade',where:'camp',pad:11,key:'t',run:()=>{if(!campPart('trade').hidden)inCamp(showTrade,menuElement('trade-menu'));}},
   {id:'board',name:'Go to the board',where:'fight',pad:6,key:'1',run:()=>jumpTo('board')},
   {id:'cards',name:'Go to your cards',where:'fight',pad:2,key:'2',run:()=>jumpTo('cards')},
-  {id:'powers',name:'Go to the board powers',where:'fight',pad:7,key:'3',run:()=>jumpTo('powers')}
+  {id:'powers',name:'Go to the board powers',where:'fight',pad:7,key:'3',run:()=>jumpTo('powers')},
+  {id:'find',name:'Highlight this kind of gem',where:'fight',pad:10,key:'f',run:()=>toggleFinding()}
 ];
 const GROUPS={always:'Everywhere',menus:'Menus and map',camp:'In the village',fight:'In a fight'};
 const BUTTONS_KEY='gc_buttons';
@@ -31,6 +32,8 @@ const LAST_BUTTON=11;                       // after these come the D-pad and th
 const FIXED_KEYS=['Enter',' ','Tab','Escape','Shift','Control','Alt','AltGraph','Meta','CapsLock','Dead','Process','Unidentified'];
 const canBeKey=key=>!FIXED_KEYS.includes(key)&&!key.startsWith('Arrow');
 
+// Two actions that can't share a button.
+const meet=(one,other)=>one.where===other.where||one.where==='always'||other.where==='always';
 const startButtons=()=>Object.fromEntries(ACTIONS.map(({id,pad,key})=>[id,{pad,key}]));
 let bindings=startButtons();
 try{
@@ -39,13 +42,18 @@ try{
     if(Number.isInteger(saved[id]?.pad)&&saved[id].pad>=0&&saved[id].pad<=LAST_BUTTON)bindings[id].pad=saved[id].pad;
     if(key&&typeof saved[id]?.key==='string'&&canBeKey(saved[id].key))bindings[id].key=saved[id].key;
   }
+  // An action added after the player chose buttons must not take one of theirs.
+  for(const action of ACTIONS)if(Object.keys(saved).length&&!saved[action.id])for(const [kind,free] of
+    [['pad',[...Array(LAST_BUTTON+1).keys()]],['key',action.key?[...'fghjklmnxyzabcdeiopqrstuvw']:[]]]){
+    const taken=value=>ACTIONS.some(other=>other!==action&&meet(action,other)&&bindings[other.id][kind]===value);
+    if(taken(bindings[action.id][kind]))bindings[action.id][kind]=free.find(value=>!taken(value))??bindings[action.id][kind];
+  }
 }catch{/* Use the starting buttons. */}
 function saveButtons(){
   try{localStorage.setItem(BUTTONS_KEY,JSON.stringify(bindings));}
   catch{/* They still work until the game is closed. */}
 }
 
-const meet=(one,other)=>one.where===other.where||one.where==='always'||other.where==='always';
 // If the button is taken, the two actions trade, so nothing is ever left without one.
 function bind(id,kind,value){
   const action=ACTIONS.find(item=>item.id===id),old=bindings[id][kind];
