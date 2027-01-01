@@ -8,7 +8,7 @@
   position:sticky;top:0;z-index:6;width:min(1240px,100%);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
   padding:9px 16px;border:1px solid #6d5f7e;border-radius:16px;background:#0d1229f2;box-shadow:0 8px 24px #0008;
 }
-.map-head h1{font:700 clamp(1.15rem,3vw,1.9rem)/1.1 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px #000;text-align:center;grid-column:2;grid-row:1}
+.map-head h1{font:700 clamp(1.15rem,calc(3vw/var(--ui)),1.9rem)/1.1 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px #000;text-align:center;grid-column:2;grid-row:1}
 .map-head small{text-align:left!important;font:700 .95rem system-ui;color:#c9d6fb}
 #screen-map .map-head .pause-button{margin:0;justify-self:end}
 .map-layout{width:min(1240px,100%);display:grid;grid-template-columns:270px minmax(0,1fr) 270px;gap:20px;align-items:start;margin-top:16px}
@@ -48,12 +48,12 @@
 }
 .map-node .foe-face{width:100%;height:100%}
 .stop-badge{
-  width:100%;height:100%;display:grid;place-items:center;border-radius:50%;font-size:clamp(1.15rem,4.6vw,1.75rem);
+  width:100%;height:100%;display:grid;place-items:center;border-radius:50%;font-size:clamp(1.15rem,calc(4.6vw/var(--ui)),1.75rem);
   background:radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--tone) 62%,#1c2346),#0c1024 82%);
 }
 .map-node.elite{width:15%}
 .map-node.boss{width:27%;box-shadow:0 0 0 4px #1a1330,0 0 0 7px #ff9f43,0 0 40px #ff7a3c88}
-.map-node i{position:absolute;right:-9%;bottom:-7%;width:44%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#171230;border:2px solid var(--tone);font:normal clamp(.7rem,2.4vw,.95rem) system-ui}
+.map-node i{position:absolute;right:-9%;bottom:-7%;width:44%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#171230;border:2px solid var(--tone);font:normal clamp(.7rem,calc(2.4vw/var(--ui)),.95rem) system-ui}
 .map-node.boss i{width:32%;top:-14%;right:34%;bottom:auto;font-size:1.3rem}
 .map-node:not(.open):not(.done):not(.here):not(.boss){filter:brightness(.72)}
 .map-node.done:not(.here){opacity:.6;filter:grayscale(.75)}
@@ -91,7 +91,7 @@
 
 /* What waits on a square, for touch screens. */
 #screen-map>#map-look{
-  position:fixed;z-index:20;left:50%;bottom:max(10px,env(safe-area-inset-bottom));translate:-50% 0;width:min(520px,calc(100vw - 16px));box-sizing:border-box;margin:0;
+  position:fixed;z-index:20;left:50%;bottom:max(10px,env(safe-area-inset-bottom));translate:-50% 0;width:min(520px,calc(100vw/var(--ui) - 16px));box-sizing:border-box;margin:0;
   display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 14px;padding:14px;border:2px solid var(--tone);border-radius:18px;
   background:#10152bfa;box-shadow:0 -4px 34px #000c,0 0 22px color-mix(in srgb,var(--tone) 45%,transparent);color:#dbe2fb;text-align:left;animation:look-comes .2s ease-out;
 }
@@ -110,3 +110,7 @@
 #screen-map .look-shut{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;border:0;background:none;color:#dbe2fb;font:700 1.15rem system-ui;cursor:pointer}
 .map-node.looked{outline:3px solid #fff;outline-offset:5px}
 .kit-pair{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:12px}
+
+/* A look at the map from the shop: nothing to press but the way back. */
+#screen-map:not(.peek) #map-back,#screen-map.peek :is(.map-head .pause-button:not(#map-back),#map-deck,#map-binder,#map-camp,#map-bag){display:none}
+#screen-map.peek .map-node{cursor:help}

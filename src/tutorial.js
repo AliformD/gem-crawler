@@ -61,6 +61,7 @@ async function startTutorial(first=0){
   box.setAttribute('aria-label','Tutorial');
   const mine=tutorial={kept:{profile,classKey},box};
   inTutorial=true;
+  placePanels();
   profile=freshProfile();
   daily='';
   runSeed='tutorial';
@@ -109,6 +110,7 @@ function leaveTutorial(finished=false){
   classKey=kept.classKey;
   gcMeta=loadMeta();
   inTutorial=false;
+  placePanels();
   overlayMode='';
   menuElement('overlay').style.display='none';
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');
@@ -249,7 +251,7 @@ function stepArea(){
   const {step}=tutorial;
   const spots=[...findAll(step.press??step.show??step.keep),...step.swap||step.lit||step.free&&!step.keep?[boardElement]:[]].filter(isShown);
   if(!spots.length)return null;
-  const boxes=spots.map(element=>element.getBoundingClientRect());
+  const boxes=spots.map(element=>boxOnPage(element));
   const left=Math.min(...boxes.map(box=>box.left)),top=Math.min(...boxes.map(box=>box.top));
   return {first:spots[0],left,top,right:Math.max(...boxes.map(box=>box.right)),bottom:Math.max(...boxes.map(box=>box.bottom))};
 }
@@ -263,39 +265,40 @@ function placeCoach(layer){
   const {box}=tutorial;
   if(box.parentElement!==layer)layer.append(box);
   const fight=fightLayer(layer);
-  let area=stepArea()??(fight?boardElement.getBoundingClientRect():null);
-  const wide=innerWidth>=900;
+  let area=stepArea()??(fight?boxOnPage(boardElement):null);
+  const wide=viewWidth()>=900;
   const {offsetWidth:width,offsetHeight:height}=box;
   if(area){
     // Bring the spot into view, on a phone above the box.
-    const room=innerHeight-(wide?0:height+COACH_GAP*2),tall=area.bottom-area.top;
+    const room=viewHeight()-(wide?0:height+COACH_GAP*2),tall=area.bottom-area.top;
     const goal=Math.max(wide?COACH_GAP:70,(room-tall)/2);
     const fixed=area.first?.closest('#map-look,.up-bar');   // a panel at the bottom of the screen stays where it is
-    const whole=tutorial.step.free&&tall>innerHeight;   // it can't be shown at once, so the player scrolls
+    const whole=tutorial.step.free&&tall>viewHeight();   // it can't be shown at once, so the player scrolls
     if(!fixed&&!whole&&(area.top<goal&&area.top<70||area.bottom>room-COACH_GAP)){
-      scrollBox(area.first??boardElement).scrollBy({top:area.top-goal,behavior:'instant'});
-      area=stepArea()??boardElement.getBoundingClientRect();
+      const scroller=scrollBox(area.first??boardElement);   // only the page itself scrolls in screen pixels
+      scroller.scrollBy({top:(area.top-goal)*(scroller===document.scrollingElement?uiScale:1),behavior:'instant'});
+      area=stepArea()??boxOnPage(boardElement);
     }
   }
   const middle=(low,high,size,limit)=>Math.max(COACH_GAP,Math.min((low+high-size)/2,limit-size-COACH_GAP));
-  const at=area??{left:innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:innerHeight/2};
-  const across=middle(at.left,at.right,width,innerWidth),down=middle(at.top,at.bottom,height,innerHeight);
-  const low={left:across,top:innerHeight-height-COACH_GAP},high={left:across,top:COACH_GAP};
-  const places=!area?[{left:across,top:down}]:wide?[{left:Math.min(area.right+COACH_GAP*2,innerWidth-width-COACH_GAP),top:down},
+  const at=area??{left:viewWidth()/2,right:viewWidth()/2,top:viewHeight()/2,bottom:viewHeight()/2};
+  const across=middle(at.left,at.right,width,viewWidth()),down=middle(at.top,at.bottom,height,viewHeight());
+  const low={left:across,top:viewHeight()-height-COACH_GAP},high={left:across,top:COACH_GAP};
+  const places=!area?[{left:across,top:down}]:wide?[{left:Math.min(area.right+COACH_GAP*2,viewWidth()-width-COACH_GAP),top:down},
     {left:Math.max(COACH_GAP,area.left-width-COACH_GAP*2),top:down},low,high]:[low,high];
   // In a fight there is a free place beside the board, over the battle log.
   if(fight&&wide){
-    const side=boardElement.getBoundingClientRect();
-    places.unshift({left:Math.min(side.right+COACH_GAP*2,innerWidth-width-COACH_GAP),top:middle(side.top,side.bottom,height,innerHeight)});
+    const side=boxOnPage(boardElement);
+    places.unshift({left:Math.min(side.right+COACH_GAP*2,viewWidth()-width-COACH_GAP),top:middle(side.top,side.bottom,height,viewHeight())});
   }
   const covers=({left,top},spot)=>!spot?0:Math.max(0,Math.min(left+width,spot.right)-Math.max(left,spot.left))*Math.max(0,Math.min(top+height,spot.bottom)-Math.max(top,spot.top));
   // In a free step each part counts alone, so the box may stand in a gap between them.
-  const parts=tutorial.step.free?findAll(tutorial.step.keep).filter(isShown).map(part=>part.getBoundingClientRect()):[];
+  const parts=tutorial.step.free?findAll(tutorial.step.keep).filter(isShown).map(part=>boxOnPage(part)):[];
   if(parts.length&&wide){
-    const right=innerWidth-width-COACH_GAP;
+    const right=viewWidth()-width-COACH_GAP;
     places.push({left:right,top:down},{left:right,top:low.top},{left:COACH_GAP,top:low.top});
   }
-  const hides=place=>(parts.length?parts.reduce((sum,part)=>sum+covers(place,part),0):covers(place,area))*10+(fight&&wide?covers(place,boardElement.getBoundingClientRect()):0);
+  const hides=place=>(parts.length?parts.reduce((sum,part)=>sum+covers(place,part),0):covers(place,area))*10+(fight&&wide?covers(place,boxOnPage(boardElement)):0);
   const best=places.reduce((one,other)=>hides(other)<hides(one)?other:one);
   box.style.left=best.left+'px';
   box.style.top=best.top+'px';

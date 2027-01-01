@@ -15,7 +15,6 @@
 const freshStore=()=>({shards:0,gold:0,items:[],cards:[],gear:[]});
 // Older saves have no storage yet.
 const store=()=>profile.store??=freshStore();
-const PACK_GOLD=100;   // the most one run can bring
 const PACK_ITEMS=6;    // the Great Monument adds more
 const packItems=()=>Math.min(BAG_SIZE,PACK_ITEMS+Math.min(4,buildingLevel('monument')));
 const GEAR={plate:ORDERS.plate,coat:ORDERS.coat,rainbow_setting:ORDERS.rainbow_setting};
@@ -61,15 +60,15 @@ function bringHome(items=[],gold=0){
 
 // ── PACKING FOR A RUN ────────────────────────────────
 const sameThing=(kind,key)=>thing=>(kind==='cards'?`${thing.id} ${thing.rank}`:thing)===key;
-// How much of this could still go along. Shards need no limit, because the hero
+// How much of this could still go along. Gold needs no limit, because a shop only has so
+// much to sell and most of what is left over is lost. Shards need none, because the hero
 // keeps them, and the village never holds more gear than one run can use.
 function packRoom(pack,kind){
-  if(kind==='gold')return PACK_GOLD-pack.gold;
   if(kind==='items')return packItems()-pack.items.length;
   if(kind==='cards')return cardSlots()-pack.cards.length;
   return Infinity;
 }
-// Moves gold or shards all at once and everything else one by one.
+// Moves as much gold or shards as there is room for, and everything else one by one.
 function moveThing(from,to,kind,key,room=Infinity){
   if(room<=0)return false;
   if(kind==='gold'||kind==='shards'){
@@ -99,10 +98,6 @@ function thingsIn(box){
 // Some cards are only for one hero (`only`).
 const packable=hero=>({...structuredClone(store()),cards:madeList().filter(({id})=>!hero||!CARDS[id].only||CARDS[id].only===hero)});
 const isEmpty=box=>!thingsIn(box).length;
-function packAll(from,pack){
-  for(const {kind,key,amount} of thingsIn(from))
-    for(let i=0;i<amount&&moveThing(from,pack,kind,key,packRoom(pack,kind));i++);
-}
 
 // Hands the pack to the run that just started. Whatever is not in the storage is left out.
 function unpack(pack){

@@ -69,8 +69,8 @@
   // Under the portrait. On a phone that can be scrolled away, so then it is above the turn track.
   function showBubble(text){
     hush();
-    const face=byId('e-art').getBoundingClientRect();
-    const near=face.top>=0&&face.bottom<innerHeight-60;
+    const face=boxOnPage(byId('e-art'));
+    const near=face.top>=0&&face.bottom<viewHeight()-60;
     bubble=document.createElement('div');
     bubble.className='foe-bubble'+(near?'':' loose');
     bubble.setAttribute('aria-hidden','true');   // the battle log has the same words
@@ -80,9 +80,9 @@
     bubble.append(words);
     if(near)byId('e-art').closest('.portrait').append(bubble);
     else{
-      const below=byId('turn-badge').parentElement.getBoundingClientRect();
+      const below=boxOnPage(byId('turn-badge').parentElement);
       document.body.append(bubble);
-      bubble.style.top=Math.max(8,Math.min(innerHeight-120,below.top-bubble.offsetHeight-8))+'px';
+      bubble.style.top=Math.max(8,Math.min(viewHeight()-120,below.top-bubble.offsetHeight-8))+'px';
     }
     fading=gameDelay(()=>{
       bubble?.classList.add('gone');

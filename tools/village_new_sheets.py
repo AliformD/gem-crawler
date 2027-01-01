@@ -378,6 +378,71 @@ def cut_towns(file):
         sheet.resize((256, 256), Image.LANCZOS, (x + 16, y + 16, x + 496, y + 496)).save(ART / f'town-{town}.webp', quality=86, method=6)
 
 
+# In the order of the worlds.
+TROPHIES = {
+    'dragon': "Dragon: the head of a red dragon with big dark curved horns, a golden throat and its mouth a little open so the teeth show. Main color: deep red",
+    'basalt': "Basalt King: the head of a giant king of black basalt columns, with a stone beard and a stone crown. Its cracks are only a faint dull orange now. Main color: black and ember orange",
+    'tide': "Tide Queen: the head of a sea queen like a ship's figurehead, with pale blue skin, long purple hair, fin ears and a tall golden crown with pearls. Main color: pale blue and purple",
+    'briar': "Briar Wyrm: the head and short neck of a green wyrm with a hooked snout, wrapped in thorny vines with three big red roses. Main color: leaf green",
+    'yeti': "Yeti: the head of a white shaggy yeti with a dark blue face and two thick curved horns covered in ice. Main color: snow white and ice blue",
+    'tyrant': "Old Tyrant: the huge head of an old T-Rex from the side, rust red, with scars and long teeth. Main color: rust red and bone",
+    'vampire': "Vampire Lord: a statue head of a pale vampire with long black hair, two fangs and a very high dark red collar with gold trim. Main color: black and wine red",
+    'star': "The Hollow Star: a round ball of dark violet rock with long spikes, with one big orange eye, half closed, held by four iron claws on the post. Main color: violet and orange",
+}
+
+
+def trophies_prompt():
+    return f"""Create one new image: a sheet of 8 boss monuments for the village in my dark fantasy gem game. When a player beats a big boss, its head is put up in the village as a proud trophy.
+
+I attached two pictures:
+- Picture 1 shows the 8 bosses, in the same order as the list below. Each head must clearly be that same creature.
+- Picture 2 shows finished things from my village. It shows HOW to paint. Look closely at the lion statue on its stone steps. The new monuments will stand right beside these things, so they must look like the same artist painted them on the same day. Do not copy or repeat any of them.
+
+Match picture 2:
+{PAINT}
+- The same camera: we look down at an angle, from the same side and the same height. We see the front, one side and a little of the top of every block of stone, so that it looks solid and heavy. Never flat and never straight from the front.
+- Each monument stands on its own small, roughly oval patch of dark earth with a few stones and tufts of grass, like the lion. The monument darkens the earth right beside it, so that it stands firmly on the ground.
+- Warm main light from the upper left, deep shadow on the right side, and a thin cool violet blue light along the edges.
+
+How every monument is built, from bottom to top:
+- Two wide, low, square steps of white marble with grey veins, chipped corners and a little moss.
+- A thick, square pillar of the same marble with carved edges and one plain gold band. It is short and strong, never a thin column.
+- A heavy block of dark carved oak with iron corners on top of the pillar. It carries the head.
+- The head of the boss, big and round, with real depth. It is the star of the picture: nearly half of the whole height and wider than the pillar. It is calm and beaten, its eyes are dull and do not glow. No blood and no cut neck: fur, scales, hair or a collar cover the place where it meets the wood.
+- The same stone and wood each time. One or two small things from the boss's world lie at the foot of the pillar, for example scales, lava stones, shells, roses, ice, bones, candles or star rocks.
+
+Layout:
+- One landscape image, 1536 x 1024, as large and sharp as you can make it.
+- An even grid of 4 columns and 2 rows, all cells the same size, one monument in the middle of each cell.
+- Fill the grid from left to right, top to bottom, in the order of the list.
+- All 8 monuments are equally tall, nearly as tall as their cell, and turned the same way.
+- Keep a clear empty gap around everything, also around horns and spikes. Nothing touches the next cell or the edge of the image.
+- They are shown small in the game, so each head needs a strong clear outline and its own main color.
+- The whole background is one plain, very dark navy blue, almost black. Nothing around the monuments but that: no sky, no glow and no shadow on the background.
+- No people, no lines between the cells, no frames, no text, no letters, no numbers.
+
+The 8 heads, from left to right, top to bottom:
+{numbered(text + '.' for text in TROPHIES.values())}
+"""
+
+
+def cut_trophies(file):
+    """Eight monuments on the same floor in one sheet. Then the village starts to show them."""
+    from PIL import Image
+    wide, high = 320, 480
+    cut = see_through(Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS))
+    found = list(things_on(cut, 4, 2))
+    grow = min(min((wide - 8) / piece.width, (high - 8) / piece.height) for piece in found)
+    sheet = Image.new('RGBA', (wide * 4, high * 2))
+    for number, piece in enumerate(found):
+        piece = piece.resize((round(piece.width * grow), round(piece.height * grow)), Image.LANCZOS)
+        sheet.alpha_composite(piece, (number % 4 * wide + (wide - piece.width) // 2, (number // 4 + 1) * high - 4 - piece.height))
+    sheet.save(ART / 'trophies.webp', quality=90, method=6)
+    for file, old, new in ((ART.parent.parent / 'src' / 'trophies.js', 'let trophiesPainted=false', 'let trophiesPainted=true'),
+                           (ART.parent / 'camp.css', 'background:0 0/400% 200%', 'background:url(village/trophies.webp) 0 0/400% 200%')):
+        file.write_text(file.read_text(encoding='utf-8').replace(old, new), encoding='utf-8')
+
+
 def scene_prompt(name):
     _, what, things, columns, rows, shape = SCENES[name]
     return f"""Create one new image: a sheet of {what}, for the village in my dark fantasy gem game.
@@ -562,6 +627,8 @@ def prompt(name):
         return towns_prompt()
     if name == 'letter':
         return LETTER
+    if name == 'trophies':
+        return trophies_prompt()
     return (scene_prompt if name in SCENES else icon_prompt if name in ICONS else ground_prompt)(name)
 
 
@@ -692,7 +759,7 @@ def guide(file):
 
 
 if __name__ == '__main__':
-    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), 'letter': ('The letter of a big order',), **GROUNDS}
+    everything = {**SCENES, **ICONS, 'towns': ('Neighbor villages',), 'trophies': ('Monuments of beaten bosses',), 'letter': ('The letter of a big order',), **GROUNDS}
     task, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ('', [])
     if task == 'list':
         print('\n'.join(f'{name}: {sheet[0]}' for name, sheet in everything.items()))
@@ -702,6 +769,8 @@ if __name__ == '__main__':
         guide(rest[0])
     elif task == 'cut' and len(rest) == 2 and rest[0] == 'letter':
         cut_letter(rest[1])
+    elif task == 'cut' and len(rest) == 2 and rest[0] == 'trophies':
+        cut_trophies(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] == 'towns':
         cut_towns(rest[1])
     elif task == 'cut' and len(rest) == 2 and rest[0] in everything:

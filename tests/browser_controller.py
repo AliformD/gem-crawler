@@ -33,6 +33,7 @@ def check(browser, width, height, shots):
     page.route('https://**', lambda route: route.abort())
     page.add_init_script(PAD)
     page.goto('http://127.0.0.1:8765/')
+    page.evaluate("chooseLayout('cards')")   # the hand lies below the board
 
     def frames(count):
         page.evaluate(FRAMES, count)

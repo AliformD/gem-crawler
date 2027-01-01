@@ -1,0 +1,63 @@
+/* ── The look of the fight screen, for every other screen ──
+   Ready to use on anything new:
+     .frame        a box of stone with brass corners
+     .frame.grand  the same with purple gems, for a whole window
+     .plate        a title on a dark sign
+     .btn          a button (.main is the gold one, .danger the red one)
+     .tile         something to pick, which lights up (.on = picked)
+     .ring         a round holder for a face or an icon
+   Every window (.panel-menu) and .pause-button already look like this.
+   Change --fill to change the color inside all boxes. */
+:root{
+  --fill:linear-gradient(130deg,#1d2944f5,#111931f5 68%,#10182af5);
+  --frame:url(fight/panel.webp) 48/16px round;
+  --frame-grand:url(fight/board.webp) 72/26px round;
+  --plate:url(fight/heading.webp) 0 80 fill/0 1.6em stretch;
+  --btn:url(fight/power.webp) 40 fill/13px stretch;
+  --btn-on:url(fight/power-ready.webp) 40 fill/13px stretch;
+  --btn-main:url(binder/arrow.webp) 32 fill/14px stretch;
+  --btn-danger:url(fight/turn-enemy.webp) 0 70 fill/0 22px stretch;
+}
+
+/* The player's choice in Settings. */
+[data-panels=purple]{--fill:linear-gradient(130deg,#2e2147f5,#1b1331f5 68%,#1d1535f5)}
+[data-panels=dark]{--fill:linear-gradient(130deg,#1d1e24f5,#101116f5 68%,#14151bf5)}
+[data-panels=hero]{--hue:#6d7fb5;--fill:linear-gradient(130deg,color-mix(in srgb,var(--hue) 24%,#121523f5),color-mix(in srgb,var(--hue) 10%,#0d101df5) 68%,color-mix(in srgb,var(--hue) 13%,#0f1220f5))}
+[data-hero=R]{--hue:#ff6b62!important}[data-hero=G]{--hue:#53e2a0!important}[data-hero=B]{--hue:#58b4ff!important}
+[data-hero=Y]{--hue:#ffd04a!important}[data-hero=P]{--hue:#c78bff!important}[data-hero=W]{--hue:#ff9f43!important}
+
+/* ── Boxes ── */
+.frame,.hero-panel,.panel-menu,.run-summary,#map-kit,#map-boss,.map-key,#map-bag,.map-head,#screen-map #map-graph,#hero-side,.toast,#tip,#screen-map>#map-look{
+  border:8px solid transparent;border-radius:6px;border-image:var(--frame);
+  background:var(--fill) border-box;
+}
+.frame.grand,.panel-menu,#game-menu{
+  border:15px solid transparent;border-radius:10px;border-image:var(--frame-grand);background:var(--fill) border-box;
+}
+.ring{position:relative;display:grid;place-items:center;border-radius:50%}
+.ring::after{content:"";position:absolute;inset:-9%;background:url(fight/portrait.webp) center/100% no-repeat;pointer-events:none}
+
+/* ── Titles ── */
+.plate,.overlay .ov-title,#game-menu h2,.panel-menu>h2,.title-row h1,.map-head h1{
+  width:fit-content;max-width:100%;margin-inline:auto;padding:.34em 2em .4em;box-sizing:border-box;border-image:var(--plate);
+  font:700 clamp(1.25rem,calc(2.6vw/var(--ui)),2rem)/1.15 'Cinzel Decorative',Georgia,serif;text-align:center;color:#ffe2a5;text-shadow:0 2px 4px #000;
+  font-variant-ligatures:none;
+}
+.title-row h1{flex:0 1 auto}
+
+/* ── Buttons ── */
+.btn,.pause-button,.btn-main,#game-menu button,.panel-menu button,.title-page button,.guide-more,.more-medals,#meta-overlay>button,#screen-map #map-go{
+  min-height:42px;padding:8px 18px;border:0;border-radius:8px;border-image:var(--btn);background:none;box-shadow:none;cursor:pointer;
+  font:600 1rem/1.3 system-ui;color:#f5e8bf;text-shadow:0 1px 2px #000;
+}
+:is(.btn,.pause-button,.btn-main,#game-menu button,.panel-menu button,.title-page button,.guide-more,.more-medals,#meta-overlay>button):enabled:is(:hover,:focus-visible){border-image:var(--btn-on);filter:brightness(1.14)}
+.btn.main,.btn-main,#game-menu :is(#resume,#keep-playing),.panel-menu button.main,.title-page button.big,.title-page #continue-run,#screen-map #map-go{
+  border-image:var(--btn-main)!important;background:none;color:#fff6dc;font-weight:700;text-shadow:0 1px 2px #3a1c00,0 0 7px #3a1c00;
+}
+.btn.danger,#game-menu #end-run,.panel-menu button.danger{border-image:var(--btn-danger)!important;background:none;color:#ffe0da;padding-inline:26px}
+:is(.btn,.pause-button,.btn-main,.panel-menu button):disabled{filter:saturate(.3) brightness(.62);cursor:default}
+
+/* ── Things to pick ── */
+.tile{border:6px solid transparent;border-radius:6px;border-image:url(fight/panel.webp) 48/12px round;background:var(--fill) border-box;color:#e6ebff;cursor:pointer;transition:transform .14s,filter .14s}
+.tile:enabled:is(:hover,:focus-visible){transform:translateY(-4px);outline:none;filter:brightness(1.15) drop-shadow(0 0 10px #ffcf6988)}
+.tile.on{filter:drop-shadow(0 0 9px #ffcf69)}

@@ -61,6 +61,15 @@ const nextPress=()=>{
       return JSON.stringify(profile);
     });
     const go=({at})=>phone?page.touchscreen.tap(...at):page.mouse.click(...at);
+    // The spots of a step that is ready. While the board or the box still moves, there are none.
+    const spotsNow=async()=>{
+      for(let tries=0;tries<200;tries++){
+        const {spots}=await page.evaluate(look);
+        if(spots)return spots;
+        await page.waitForTimeout(50);
+      }
+      throw new Error(`${name}: the step never got ready`);
+    };
     await page.click('#open-play');
     await page.click('#open-tutorial');
     await page.click(`#tutorial-list button:nth-child(${first+1})`);
@@ -87,6 +96,8 @@ const nextPress=()=>{
           if(now.over||now.id&&now.id!==step.id)break;
           const press=await page.evaluate(nextPress);
           if(!press){await page.waitForTimeout(30);continue;}
+          // Right after a match the step may be about to end. Keys pressed now would land in the next step.
+          if(keys){await page.waitForTimeout(80);if((await page.evaluate(look)).id!==step.id)continue;}
           if(!press.free){covered=press.top;await page.waitForTimeout(40);continue;}
           covered='';
           if(keys&&press.cell){
@@ -94,7 +105,8 @@ const nextPress=()=>{
             const [fromR,fromC]=await page.evaluate(()=>{boardElement.focus({preventScroll:true});return [cursorRow,cursorCol];});
             for(let i=0;i<Math.abs(r-fromR);i++)await page.keyboard.press(r>fromR?'ArrowDown':'ArrowUp');
             for(let i=0;i<Math.abs(c-fromC);i++)await page.keyboard.press(c>fromC?'ArrowRight':'ArrowLeft');
-            await page.keyboard.press('Enter');
+            // The step can end while the keys are pressed. Then Enter would press the next step's button.
+            if((await page.evaluate(look)).id===step.id)await page.keyboard.press('Enter');
           }else await go(press);
           await page.waitForTimeout(50);
           if(shots&&tries===3)await page.screenshot({path:`${shots}/${name}-${step.id}-busy.png`});
@@ -119,7 +131,7 @@ const nextPress=()=>{
       else for(const spot of step.spots){await go(spot);await page.waitForTimeout(40);}
       // On a phone a stop on the map opens a panel first, with a button to go there.
       if(phone&&await page.isVisible('#map-go'))await page.tap('#map-go');
-      if(phone&&/Heavy Strikes once/.test(step.text)){await page.waitForTimeout(100);await go((await page.evaluate(look)).spots[0]);}
+      if(phone&&/Heavy Strikes once/.test(step.text)){await page.waitForTimeout(100);await go((await spotsNow())[0]);}
     }
     const total=await page.evaluate(first=>LESSONS.slice(first).reduce((sum,{steps})=>sum+steps.filter(step=>!step.when||step.when()).length,0),first);
     assert.equal(seen.length,total,`${name} stopped after ${seen.at(-1)}`);
@@ -132,9 +144,7 @@ const nextPress=()=>{
     // Leaving in the middle of a cascade, then playing the real run.
     await page.evaluate(()=>{startTutorial(1);});
     await page.click('#coach .next');
-    let {spots}=await page.evaluate(look);
-    for(let i=0;!spots&&i<60;i++){await page.waitForTimeout(50);({spots}=await page.evaluate(look));}   // the box is still moving
-    for(const spot of spots)await go(spot);
+    for(const {at} of await spotsNow())await go({at});
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.click('#ask-yes');

@@ -3,7 +3,7 @@
 #screen-title[data-page=start] [data-page=start],#screen-title[data-page=play] [data-page=play]{display:grid}
 #screen-title[data-page=heroes] [data-page=heroes]{display:flex;flex-direction:column;align-items:center;width:100%}
 #screen-title .game-title{margin-bottom:26px}
-#screen-title[data-page=start] .game-title{font-size:clamp(2rem,9.4vw,5.4rem);margin-bottom:34px}
+#screen-title[data-page=start] .game-title{font-size:clamp(2rem,calc(9.4vw/var(--ui)),5.4rem);margin-bottom:34px}
 #screen-title[data-page=heroes] :is(.title-gems,.game-title){display:none}
 
 /* Buttons in one column */
@@ -12,7 +12,7 @@
   font:600 1.05rem/1.3 system-ui;color:#f5e8bf;background:linear-gradient(#293554f2,#171e38f2);
 }
 .title-page button:hover{border-color:#f3ce83;filter:brightness(1.17)}
-.title-page[data-page=start]{gap:12px;width:min(330px,86vw)}
+.title-page[data-page=start]{gap:12px;width:min(330px,calc(86vw/var(--ui)))}
 .title-page[data-page=start] button{min-height:52px;font:700 1.2rem Georgia,serif}
 .title-page button.big,.title-page #continue-run{border-color:#ffe2a5;background:linear-gradient(#f5d99d,#cf9a4e);color:#2a1a2c}
 .title-page[data-page=start] #open-play{min-height:68px;font-size:1.7rem;letter-spacing:.06em}
@@ -23,7 +23,7 @@
 .title-page[data-page=start] #continue-run:not([hidden])+#open-play{min-height:52px;font-size:1.3rem;border-color:#857255;background:linear-gradient(#293554f2,#171e38f2);color:#f5e8bf}
 
 /* What to play */
-.title-page[data-page=play]{grid-template-columns:1fr 1fr;gap:12px;width:min(760px,94vw)}
+.title-page[data-page=play]{grid-template-columns:1fr 1fr;gap:12px;width:min(760px,calc(94vw/var(--ui)))}
 .play-choice:nth-child(6){grid-column:1/-1}
 .title-page .play-choice{display:flex;align-items:center;gap:14px;min-height:78px;text-align:left}
 .play-choice.big{grid-column:1/-1;min-height:96px}
@@ -39,8 +39,8 @@
 nav[data-page=play] .title-row{grid-column:1/-1;justify-content:space-between}
 
 /* The heroes */
-.title-page header.title-row{width:min(1240px,96vw);margin-bottom:14px}
-.title-row h1{flex:1;text-align:center;font:700 clamp(1.3rem,3vw,2rem)/1.2 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px #000}
+.title-page header.title-row{width:min(1240px,calc(96vw/var(--ui)));margin-bottom:14px}
+.title-row h1{flex:1;text-align:center;font:700 clamp(1.3rem,calc(3vw/var(--ui)),2rem)/1.2 'Cinzel Decorative',Georgia,serif;color:#ffe2a5;text-shadow:0 2px 6px #000}
 .title-note{margin:0;padding:5px 12px;border-radius:10px;background:#070919cc;color:#fff1cb;text-align:center;font-size:.94rem}
 .cc[aria-disabled=true] :is(.cc-desc,.cc-kit){display:none}
 .cc[aria-disabled=true] .cc-name{opacity:.8}
@@ -55,7 +55,7 @@ nav[data-page=play] .title-row{grid-column:1/-1;justify-content:space-between}
   }
 }
 #hero-side .guide-locked{grid-column:1/-1;grid-row:1/-1;justify-content:center}
-#hero-page .guide-locked{padding:12vh 0}
+#hero-page .guide-locked{padding:calc(12vh/var(--ui)) 0}
 
 @media(hover:hover) and (min-width:1000px){
   #hero-side.short{grid-template-columns:260px minmax(0,1fr);align-content:center;gap:16px 34px;padding:26px 34px}

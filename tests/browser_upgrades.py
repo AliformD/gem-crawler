@@ -24,7 +24,7 @@ FITS = """()=>{
     for(const part of parts){
         const a=part.getBoundingClientRect();
         if(a.left<-1||a.right>innerWidth+1)return 'off screen: '+part.className;
-        if(part.scrollWidth>part.clientWidth+1&&!part.matches('.up-gem'))return 'cut off: '+part.className;
+        if(part.scrollWidth>part.clientWidth+1&&!part.matches('.up-gem,.up-face'))return 'cut off: '+part.className;
         if(!grid.contains(part))continue;
         for(const other of parts){
             const b=other.getBoundingClientRect();

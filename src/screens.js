@@ -37,6 +37,8 @@ function renderHeroPanel(element,gain={}){
   if(!element)return;
   const left=(cur,max,extra)=>Math.min(extra||0,Math.max(0,Math.round(max-cur)));
   element.dataset.c=classData.color;
+  const page=document.documentElement;
+  if(page?.dataset)page.dataset.hero=classData.color;   // the panels can take this color
   element.innerHTML=`<div class="hero-face" aria-hidden="true">${art(classKey)}</div>
     <div class="hero-name">${classData.name}<small>Level ${player.level}</small></div>
     <div class="hero-meters">
@@ -77,6 +79,13 @@ function screenText(text){
   renderHeroPanel(document.getElementById('ov-hero'));
 }
 
+// What stands at the top of an offer. Most show an icon and their name.
+const OFFER_TOPS={
+  worker:({worker,name})=>`<div class="worker-offer">${faceBox(worker)}<div class="rn">${name}</div><span class="skills">${skillList(worker).map(([skill,rank])=>skillChip(skill,rank)).join('')}</span></div>`,
+  pack:({name})=>`<div class="pack-offer" aria-hidden="true"><i></i><i></i><i></i></div><div class="rn">${name}</div>`
+};
+const offerTop=item=>OFFER_TOPS[item.look]?.(item)??`<div class="ri">${itemArt(item)}</div><div class="rn">${item.name}</div>`;
+
 // One choice. Hovering or focusing it previews the change on the hero's bars.
 function offerCard(item){
   const card=document.createElement('button');
@@ -90,11 +99,11 @@ function offerCard(item){
       `<div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`:'');
   }else{
     if(item.tone)card.dataset.tone=item.tone;
-    if(item.look){   // 'relic', 'pouch' for things that are used up, or 'hero'
+    if(item.look){   // 'relic', 'pouch' for things that are used up, 'worker', 'pack' or 'hero'
       card.dataset.look=item.look;
       card.dataset.item=item.id;
     }
-    card.innerHTML=`<div class="ri">${itemArt(item)}</div><div class="rn">${item.name}</div>
+    card.innerHTML=`${offerTop(item)}
     <div class="rd">${item.desc}${item.hero?`<span class="hire-kit">${heroKit(item.hero)}</span>`:''}</div><div class="offer-tag">${item.tag||''}${item.cost?` <b>${art('gold')} ${item.cost}</b>`:''}</div>`;
   }
   if(item.gain||item.cost){

@@ -15,7 +15,20 @@ The pictures in `styles/caves` were painted in ChatGPT, with the 16 original por
 | `world-7` | Haunted manor | World 7 |
 | `world-8` | Alien wreck | World 8 |
 
-Fights have no picture, so that the gems stay easy to read.
+Fights show the picture of their world too, in a dark copy. `styles/fight-scene.css` holds the darkness and `src/effects/fight-scene.js` the light.
+
+- For a picture made only for fights, save it as `styles/caves/fight-1.webp` and add `#fight-scene[data-cave=warlord]{--scene:url(caves/fight-1.webp)}` to that css file. `data-cave` is the `cave` of the world file.
+- `lightScene(point,color,power)` makes one flash, `shedSparks(points,color,count)` lets sparks fall off the board. Every `burst()` with more than 8 pieces already lights the scene.
+- Both share one small canvas that is hidden while nothing glows. The player can turn it off in Settings (`preferences.lights`).
+
+## Keeping a fight smooth
+
+Measured with a big cascade on a 3822 by 2122 window, before and after January 1, 2027. Drawing took 7.2 and then 2.1 seconds of processor time, finding out what to paint 0.8 and 0.3, and the scripts 0.85 and 0.25. Making new gems ahead of time would not help: four new rows and the search for matches take about 0.3 thousandths of a second.
+
+- Gems come from one picture, `styles/gems.webp`. `tools/gem_sheet.cjs` makes it from `stone-cuts.svg`. Before, the browser drew hundreds of little shapes for every gem that moved.
+- In an animation only change `transform`, `opacity` and `filter`. A changing `box-shadow`, `clip-path` or size repaints everything around it on every frame.
+- `#board` has `isolation:isolate`, so lights with `mix-blend-mode` mix with the board and not with the whole page. That alone halves the drawing.
+- Do not ask for `clientWidth` or `getBoundingClientRect` on every frame.
 
 ## The layout
 

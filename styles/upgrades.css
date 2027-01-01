@@ -3,7 +3,7 @@
   position:fixed;inset:0;z-index:500;display:none;flex-direction:column;align-items:center;gap:12px;
   padding:18px 20px;overflow:hidden;background:#070a1b;color:#e2e6fa;font:15px/1.4 system-ui;
 }
-#meta-overlay>h1{font:900 clamp(1.7rem,3.4vw,2.6rem)/1.1 'Cinzel Decorative',Georgia,serif;color:#ffdf9a;text-shadow:0 2px 0 #4a2a04,0 0 22px #ffb43c77}
+#meta-overlay>h1{font:900 clamp(1.7rem,calc(3.4vw/var(--ui)),2.6rem)/1.1 'Cinzel Decorative',Georgia,serif;color:#ffdf9a;text-shadow:0 2px 0 #4a2a04,0 0 22px #ffb43c77}
 #meta-overlay,.up-tab{--tone:#ff6b62}
 :is(#meta-overlay,.up-tab)[data-c=G]{--tone:#53e2a0}:is(#meta-overlay,.up-tab)[data-c=B]{--tone:#58b4ff}
 :is(#meta-overlay,.up-tab)[data-c=Y]{--tone:#ffd04a}:is(#meta-overlay,.up-tab)[data-c=P]{--tone:#c78bff}:is(#meta-overlay,.up-tab)[data-c=W]{--tone:#ff9f43}
@@ -20,7 +20,7 @@
 
 #meta-grid{
   flex:1;min-height:0;width:min(100%,1180px);overflow:hidden auto;padding:6px;
-  display:grid;grid-template-columns:1fr 300px 1fr;grid-template-rows:repeat(3,minmax(136px,176px));align-content:center;gap:8px 26px;
+  display:grid;grid-template-columns:1fr 300px 1fr;grid-template-rows:repeat(3,minmax(max-content,176px));align-content:safe center;gap:8px 26px;
 }
 
 /* The hero */
@@ -106,7 +106,6 @@
   .hero-upgrade:nth-of-type(odd) :is(.up-text,.up-price){grid-column:1}
   .hero-upgrade:nth-of-type(odd) .up-price{justify-self:end}
 }
-@media(min-width:1700px) and (min-height:940px){#meta-grid{zoom:1.25}}
 @media(max-width:900px){
   #meta-overlay{padding:12px 8px;gap:9px}
   #up-heroes{max-width:100%;gap:2px;padding:4px}

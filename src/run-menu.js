@@ -116,7 +116,7 @@ function showDaily(){
   menuElement('daily-body').innerHTML=`<p class="daily-day">${dayName(plan.day)}</p>
     <div class="daily-match" data-c="${CLASSES[plan.hero].color}">
       <div><span class="hero-face">${art(plan.hero)}</span><strong>${CLASSES[plan.hero].name}</strong></div>
-      <div>${foeFace(boss)}<strong>${boss.name}</strong><small>World ${plan.world}</small></div>
+      <div>${foeFace(boss)}<strong>${boss.name}</strong><small>${WORLDS[plan.world].name}</small></div>
     </div>
     <h3>Today's upgrades</h3><ul class="daily-upgrades">${upgrades}</ul>
     <p>Everyone gets the same hero, upgrades and gems. Your own upgrades and village are not used.</p>

@@ -4,11 +4,11 @@
   --muted:#aebddc;
   --brass:#ecc885;
   --line:#394765;
-  --panel-face:linear-gradient(130deg,#1d2944,#111931 68%,#10182a);
+  --panel-face:var(--fill);
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
-  --gs:max(30px,min(46px,calc((100vw - var(--frame) - 52px) / var(--columns,13) - var(--gap)),calc((100dvh - 400px) / var(--columns,13) - var(--gap))));
+  --gs:max(30px,min(46px,calc((100vw/var(--ui) - var(--frame) - 52px) / var(--columns,13) - var(--gap)),calc((100dvh/var(--ui) - 400px) / var(--columns,13) - var(--gap))));
   --game-width:calc(2 * var(--side) + 32px + (var(--gs) + var(--gap)) * var(--columns,13) - var(--gap) + 46px);
   padding:18px 16px;
   gap:16px;
@@ -30,7 +30,7 @@
   display:grid;grid-template-columns:repeat(6,1fr) auto;
   padding:11px 0;gap:0;
   border-top-color:#977d58;
-  background:linear-gradient(#222d46,#131b30);
+  background:var(--fill);
 }
 .top-bar .ts{
   display:grid;grid-template-columns:auto auto;gap:0 11px;
@@ -160,7 +160,7 @@
   .top-bar .ts .lbl{font-size:9px}
 }
 @media (max-width:700px){
-  #screen-game{--gs:min(40px,calc((100vw - 46px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
+  #screen-game{--gs:min(40px,calc((100vw/var(--ui) - 46px + var(--gap)) / var(--columns,13) - var(--gap)));padding:9px;gap:9px}
   #screen-game .top-bar,#screen-game .main-area{width:100%;max-width:560px}
   #screen-game .top-bar{grid-template-columns:repeat(3,1fr) auto;padding:6px 0;row-gap:6px}
   .sound-dial{grid-column:4;grid-row:1/3;flex-direction:column;padding:0 9px}

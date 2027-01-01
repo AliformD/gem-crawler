@@ -8,12 +8,16 @@ const MOODS={free:'Free',low:'Low energy',tired:'Tired',hurt:'Hurt',rest:'Restin
 const crewClosed={};             // groups the player folded away
 let peopleSort='level',peopleSkill='',campSheet=false;   // campSheet: details are open on a phone
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
-const energyHtml=(worker,most=maxEnergy(worker))=>`<span class="energy" aria-label="Energy ${worker.energy} of ${most}">${Array.from({length:most},(_,i)=>`<i class="${i<worker.energy?'on':''}"></i>`).join('')}</span>`;
+// What the next trip will take is still there until the group leaves, so it only looks paler.
+function energyHtml(worker,most=maxEnergy(worker)){
+  const planned=worker.energy+costBack(worker).energy;
+  return `<span class="energy" aria-label="Energy ${planned} of ${most}">${Array.from({length:most},(_,i)=>`<i class="${i<worker.energy?'on':i<planned?'planned':''}"></i>`).join('')}</span>`;
+}
 const topLevel=worker=>worker.level>=WORKER_TOP;
 const xpHtml=worker=>topLevel(worker)?'<span class="worker-xp"><i style="width:100%"></i><b>Top level</b></span>'
   :`<span class="worker-xp"><i style="width:${Math.min(100,worker.done/xpNeeded(worker)*100)}%"></i><b>${worker.done} / ${xpNeeded(worker)} XP</b></span>`;
 function workerState(worker){
-  if(worker.hurt)return 'Hurt';
+  if(worker.hurt)return `Healing · ${daysText(healSteps(worker))}`;
   const post=postOf(worker.id);
   if(!post)return MOODS[workerMood(worker)];
   const {name,stay}=postRules(post);
@@ -24,7 +28,7 @@ const waitsToLeave=worker=>{const post=postOf(worker.id);return post&&(!post.lef
 
 // ── THE TRAY ─────────────────────────────────────────
 function workerCard(worker){
-  const chosen=worker.id===campWorker,mood=workerMood(worker),busy=mood==='work'||mood==='rest';
+  const chosen=worker.id===campWorker,mood=workerMood(worker),busy=mood==='work'||mood==='rest'||mood==='hurt';
   return `<div class="worker${chosen?' chosen':''}" data-mood="${mood}" data-worker="${worker.id}">
     <button type="button" class="worker-main" data-choose="${worker.id}" aria-pressed="${chosen}" aria-label="${worker.name}, ${workerState(worker)}">
       ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong>${energyHtml(worker)}${busy?`<small>${workerState(worker)}</small>`:''}</span>
@@ -41,7 +45,7 @@ function trayHtml(){
   const worker=chosenWorker();
   const picked=worker?`<div class="crew-picked" data-mood="${workerMood(worker)}">${faceBox(worker)}<div><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>skillChip(skill,rank)).join('')}</span>${xpHtml(worker)}</div>
     <span class="crew-buttons">${waitsToLeave(worker)?`<button type="button" data-back="${worker.id}">Call back</button>`:''}<button type="button" data-view="people">Details</button></span></div>`:'';
-  return `<h3>Workers <small>${workers.length} / ${workerRoom()}</small></h3>${picked}<div class="crew-list">${Object.entries(groups).filter(([,group])=>group.length).map(([mood,group])=>
+  return `${mournHtml()}<h3>Workers <small>${workers.length} / ${workerRoom()}</small></h3>${picked}<div class="crew-list">${Object.entries(groups).filter(([,group])=>group.length).map(([mood,group])=>
     `<section class="crew-group" data-mood="${mood}"><h4><button type="button" data-group="${mood}" aria-expanded="${!crewClosed[mood]}">${MOODS[mood]} <b>${group.length}</b></button>${(mood==='tired'||mood==='low')&&beds?'<button type="button" class="to-inn" data-rest="all">To the inn</button>':''}</h4>${crewClosed[mood]?'':`<div>${group.map(workerCard).join('')}</div>`}</section>`).join('')}</div>`;
 }
 function drawCrew(){
@@ -69,7 +73,27 @@ function peopleHtml(){
     <label>Skill <select data-skill><option value="">Any</option>${Object.keys(SKILLS).filter(skill=>known.has(skill)).map(skill=>`<option value="${skill}"${skill===peopleSkill?' selected':''}>${SKILLS[skill].name}</option>`).join('')}</select></label>
     <label>Sort <select data-sort>${Object.entries(PEOPLE_SORTS).map(([id,[name]])=>`<option value="${id}"${id===peopleSort?' selected':''}>${name}</option>`).join('')}</select></label></div>
     <div class="people">${people.map(worker=>`<button type="button" class="person${worker.id===campWorker?' chosen':''}" data-choose="${worker.id}" data-mood="${workerMood(worker)}" aria-pressed="${worker.id===campWorker}">
-      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}${pips(rank)}</i>`).join('')}</span>${energyHtml(worker)}<small>${workerState(worker)}</small></span>${xpHtml(worker)}</button>`).join('')}</div>`;
+      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong><span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}${pips(rank)}</i>`).join('')}</span>${energyHtml(worker)}<small>${workerState(worker)}</small></span>${xpHtml(worker)}</button>`).join('')}${fallenHtml()}</div>`;
+}
+// ── THE DEAD ─────────────────────────────────────────
+const fallenCard=lost=>`<div class="fallen"><span class="worker-face">${faceArt(lost)}<b>${lost.level}</b></span><div><strong>${lost.name}</strong><p>${fallenText(lost)}</p><small>${whenText(lost.at)}</small></div></div>`;
+// Stays above the workers until the player closes it.
+function mournHtml(){
+  const lost=(camp().fallen||[]).filter(({mourned})=>!mourned);
+  return lost.length?`<section class="crew-mourn" role="alert"><button type="button" class="close" data-mourn aria-label="Close">×</button><h3>${painted('kills')} ${lost.length>1?'Workers':'A worker'} died</h3>${lost.map(fallenCard).join('')}</section>`:'';
+}
+const fallenHtml=()=>camp().fallen?.length?`<section class="fallen-list"><h3>${painted('kills')} Fallen</h3><div>${camp().fallen.toReversed().map(fallenCard).join('')}</div></section>`:'';
+// On the map, as soon as it happened.
+function tellDeaths(){
+  if(daily)return;
+  const lost=(profile.camp?.fallen||[]).filter(({told})=>!told),box=document.getElementById('fallen-menu');
+  if(!lost.length||box.open)return;
+  for(const one of lost)one.told=true;
+  saveMeta();
+  document.getElementById('fallen-heading').textContent=lost.length>1?`${lost.map(({name})=>name).join(' and ')} are dead`:`${lost[0].name} is dead`;
+  document.getElementById('fallen-list').innerHTML=lost.map(fallenCard).join('');
+  playSound('hit');
+  box.showModal();
 }
 const gainText=level=>{
   const {share,energy,skills}=levelGains(level);
@@ -87,5 +111,5 @@ function detailHtml(worker){
     ${post?`<p class="now"><b>${workerState(worker)}</b>${jobXp(post)&&!postRules(post).stay?` · +${jobXp(post)} XP`:''}</p>`:''}
     <h4>Skills <small>${known.length} / ${room}</small></h4><ul class="skill-list">${skills}${empty}</ul>
     ${worker.quirk?`<h4>${QUIRKS[worker.quirk].name}</h4><p>${QUIRKS[worker.quirk].desc}</p>`:''}
-    <div class="crew-buttons">${post?`<button type="button" data-goto="${worker.id}">Show on the map</button>`:''}${waitsToLeave(worker)?`<button type="button" data-back="${worker.id}">Call back</button>`:''}${beds?`<button type="button" data-rest="${worker.id}">To the inn</button>`:''}${!post&&camp().workers.length>1?`<button type="button" class="quiet" data-dismiss="${worker.id}">Dismiss</button>`:''}</div></div>`;
+    <div class="crew-buttons">${post?`<button type="button" data-goto="${worker.id}">Show on the map</button>`:''}${waitsToLeave(worker)?`<button type="button" data-back="${worker.id}">Call back</button>`:''}${beds?`<button type="button" data-rest="${worker.id}">To the inn</button>`:''}${(!post||mood==='rest')&&camp().workers.length>1?`<button type="button" class="quiet" data-dismiss="${worker.id}">Dismiss</button>`:''}</div></div>`;
 }

@@ -21,6 +21,7 @@ const heatOf=depth=>HEAT[Math.min(HEAT.length-1,depth-SLOW_FROM)];
 
 // Draws the board, then lets every gem fall in from where it was seen last.
 // `spawned` holds the new gems. They wait above the board.
+let fallTimer=null;
 function drawFall(spawned=new Set()){
   const drops=new Map(fallen);
   fallen.clear();
@@ -32,7 +33,9 @@ function drawFall(spawned=new Set()){
   const grid=document.getElementById('board');
   const step=grid.children[COLS].offsetTop-grid.children[0].offsetTop;
   const time=paced(FALL_TIME);
-  grid.animate([{clipPath:'inset(0 -60px -60px -60px)'},{clipPath:'inset(0 -60px -60px -60px)'}],{duration:time});
+  grid.classList.add('falling');
+  clearTimeout(fallTimer);
+  fallTimer=setTimeout(()=>grid.classList.remove('falling'),time);
   for(const [key,rows] of drops){
     const [r,c]=key.split(',').map(Number),gem=grid.children[r*COLS+c];
     if(board[r][c]===null)continue;
@@ -57,9 +60,14 @@ function showDeepClear(groups,depth){
   grid.append(shade);
   shade.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.7},{opacity:0}],{duration:time,fill:'both'});
   const glow=12+Math.min(6,depth)*5;
-  grid.animate([{boxShadow:`0 0 0 0 ${color}`},{boxShadow:`0 0 ${glow}px ${glow/4}px ${color}`,offset:.25},{boxShadow:`0 0 0 0 ${color}00`}],{duration:time+paced(FALL_TIME)});
+  const halo=document.createElement('div');
+  halo.className='board-glow';
+  halo.style.boxShadow=`0 0 ${glow}px ${glow/4}px ${color}`;
+  grid.append(halo);
+  const lit=time+paced(FALL_TIME);
+  halo.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:lit,fill:'both'});
   const cells=uniqueCells(groups).map(([r,c])=>centerOf(grid.children[r*COLS+c]));
-  const box=grid.getBoundingClientRect();
+  const box=boxOnPage(grid);
   const middle={x:cells.reduce((sum,p)=>sum+p.x,0)/cells.length,y:Math.min(...cells.map(p=>p.y))-cells[0].size*.9};
   const point={x:Math.max(box.left+110,Math.min(box.right-110,middle.x)),y:Math.max(box.top+34,middle.y)};
   const size=1.5+Math.min(6,depth)*.22;
@@ -131,8 +139,8 @@ function showBlast(clusters,cells){
     const reach=unit*(pair?4.2:3.6);
     add('blast-flash',{left:x-reach/2+'px',top:y-reach/2+'px',width:reach+'px',height:reach+'px'},
       [{transform:'scale(.2)',opacity:1},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1.25)',opacity:0}],BLAST_TIME);
-    const box=grid.getBoundingClientRect(),point={x:box.left+grid.clientLeft+x,y:box.top+grid.clientTop+y,size:unit};
-    setTimeout(()=>burst(point,'#ff9a3c',18,unit*2.6),delay);
+    const box=boxOnPage(grid),point={x:box.left+grid.clientLeft+x,y:box.top+grid.clientTop+y,size:unit};
+    setTimeout(()=>{burst(point,'#ff9a3c',18,unit*2.6);lightScene(point,'#ff8a3c',1.1);shedSparks([point],'#ffb04a',14);},delay);
     spark('cascade-call',{x:Math.max(box.left+80,Math.min(box.right-80,point.x)),y:Math.max(box.top+30,point.y-unit*1.4)},{'--glow':'#ff7a2c','font-size':'2.3rem'},[
       {transform:'translate(-50%,-50%) scale(.3) rotate(-4deg)',opacity:0},
       {transform:'translate(-50%,-50%) scale(1.25) rotate(-4deg)',opacity:1,offset:.2},

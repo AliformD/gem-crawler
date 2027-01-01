@@ -70,16 +70,16 @@ const setup=()=>{
     await page.evaluate(()=>showTitlePage('heroes'));
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
-    const pick=key=>page.click(`[data-shelf=left] .thing[data-key="${key}"]`);
+    const pick=key=>page.click(`[data-from=left][data-key="${key}"]`);
     await pick('drawn_bow 2');
     await pick('masterwork 1');
     assert.equal(await page.evaluate('packing.pack.cards.map(card=>card.id).join()'),'fireball,mend,iron_wall,drawn_bow,masterwork');
     // Too few cards: the button says what to do.
-    await page.click('[data-shelf=pack] .thing[data-key="mend 1"]');
-    await page.click('[data-shelf=pack] .thing[data-key="masterwork 1"]');
+    await page.click('[data-from=pack][data-key="mend 1"]');
+    await page.click('[data-from=pack][data-key="masterwork 1"]');
     assert.ok(await page.isDisabled('#pack-start'));
     assert.match(await page.textContent('#pack-start'),/Pick 1 more card/);
-    assert.match(await page.textContent('#store-note'),/World 1 needs a deck of at least 6 cards/);
+    assert.match(await page.textContent('#pack-size'),/5 of at least 6 cards/);
     await shot('too-few');
     await pick('masterwork 1');
     await shot('packing');
@@ -92,7 +92,7 @@ const setup=()=>{
     await page.evaluate(()=>showTitlePage('heroes'));
     await page.locator('.cc[data-c=R]').first().click();
     if(await page.locator('#hero-play').isVisible())await page.locator('#hero-play').click();
-    assert.equal(await page.locator('[data-shelf=pack] .thing-card').count(),4);
+    assert.equal(await page.locator('[data-from=pack].thing-card').count(),4);
     assert.deepEqual(errors,[]);
     console.log(name,'ok');
   }));

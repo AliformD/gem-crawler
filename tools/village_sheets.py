@@ -3,6 +3,7 @@
     python tools/village_sheets.py prompt villagers     # the words to paste: villagers, buildings or land
     python tools/village_sheets.py shapes out_folder    # the shape sheets to attach for buildings and land
     python tools/village_sheets.py cut villagers sheet.png   # cuts the villagers into the game
+    python tools/village_sheets.py cut villagers-2 sheet.png # cuts the 15 faces of the second sheet into the game
     python tools/village_sheets.py cut land sheet.png        # cuts the pieces of land into the game
     python tools/village_sheets.py cut buildings sheet.png   # cuts the buildings into the game
 
@@ -204,6 +205,19 @@ def cut_villagers(sheet):
     faces.save(ART / 'faces.webp', quality=90, method=6)
 
 
+def cut_more_villagers(sheet):
+    """The second sheet: 15 faces, 5 by 3, for styles/village/faces-2.webp."""
+    from PIL import Image
+    picture = Image.open(sheet).convert('RGB')
+    wide, high = picture.width / 5, picture.height / 3
+    side = min(wide, high) * .92
+    faces = Image.new('RGB', (5 * FACE_SIZE, 3 * FACE_SIZE))
+    for n in range(15):
+        left, top = n % 5 * wide + (wide - side) / 2, n // 5 * high + (high - side) * .4
+        faces.paste(picture.resize((FACE_SIZE, FACE_SIZE), Image.LANCZOS, (left, top, left + side, top + side)), (n % 5 * FACE_SIZE, n // 5 * FACE_SIZE))
+    faces.save(ART / 'faces-2.webp', quality=90, method=6)
+
+
 def without_background(picture):
     """Clears the plain dark blue, also inside gates and between branches, and keeps soft edges."""
     import cv2
@@ -310,6 +324,8 @@ if __name__ == '__main__':
         shapes(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'villagers']:
         cut_villagers(sys.argv[3])
+    elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'villagers-2']:
+        cut_more_villagers(sys.argv[3])
     elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'land']:
         cut_land(sys.argv[3])
     elif len(sys.argv) == 4 and sys.argv[1:3] == ['cut', 'buildings']:

@@ -16,17 +16,26 @@ const WRATH_TURNS=6;
 const countGems=color=>board.flat().filter(gem=>baseGem(gem)===color).length;
 const allStones=()=>board.flat().filter(gem=>gem==='S').length;
 
+// Shard gems and what a boss put on the board do not burn.
+const canBurn=([r,c])=>typeof board[r][c]==='string'&&board[r][c]!=='D';
+// Call it after the gems left `board`. The page still shows them, and now they burn.
+async function showFire(cells){
+  const time=cardEffect('fire',{cells});
+  playSound('bomb');
+  if(time)await sleep(time);
+}
+
 const DROPPED_CARDS={
   // ── Dragon ──
   dragon_breath:{boss:'dragon',rarity:3,icon:'🐲',name:'Dragon Breath',cost:[20,28,35,42],v:[100,200,300,415],kind:'board',
     aim:{hint:'Pick a gem in the row or column.',area:lineCells,choices:LINE_CHOICES},
     text:v=>`Pick a row or column and burn it away. Deal ${cardDamage(v)} damage.`,
     play:async(v,card,{r,c,choice})=>{
-      // Shard gems do not burn.
-      const cells=lineCells(r,c,v,choice).filter(([y,x])=>typeof board[y][x]==='string'&&board[y][x]!=='D');
+      const cells=lineCells(r,c,v,choice).filter(canBurn);
       const stones=cells.filter(isStone);
       for(const [y,x] of cells)board[y][x]=null;
-      cardEffect('smash',{cells});
+      resolving=true;
+      await showFire(cells);
       stonesBroken(stones);
       deal(v);
       if(enemy.hp>0)await settleAfterPower();

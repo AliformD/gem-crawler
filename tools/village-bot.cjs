@@ -24,7 +24,8 @@ function wantWithHome(hero) {
 function villageBot(want, color, craft = true) {
   const madeCount = (villageBot.made ||= {});
   const place = camp();
-  const free = () => place.workers.filter((w) => !w.hurt && !postOf(w.id));
+  // Somebody in bed can go to work too.
+  const free = () => place.workers.filter((w) => !w.hurt && (postOf(w.id)?.order ?? 'rest') === 'rest');
   const bySkill = (skill) => free().sort((x, y) => (y.skills[skill] || 0) - (x.skills[skill] || 0));
   const order = (id) => bySkill(ORDERS[id].skill).some((w) => startWork(ORDERS[id].at, id, w.id));
   // Keepers can go somewhere better.
@@ -179,6 +180,6 @@ function villageBot(want, color, craft = true) {
     if (post.order) startWork(post.key, post.order, crew.shift());
     if (!crew.map((id) => placeWorker(id, post.key)).every(Boolean)) break;
   }
-  for (const w of free().sort((x, y) => x.energy - y.energy)) if (w.energy < 4) copyKeys('lodge').some((key) => startWork(key, 'rest', w.id));
+  for (const w of free().sort((x, y) => x.energy - y.energy)) if (w.energy < 4 && !postOf(w.id)) copyKeys('lodge').some((key) => startWork(key, 'rest', w.id));
 }
 module.exports = { WANT, wantWithHome, villageBot };

@@ -75,7 +75,7 @@ function heroGuideHtml(key){
   return `<div class="guide-who">
       <div class="guide-face" data-cave="${key}">${art(key)}</div>
       <h2>${name}</h2><p class="guide-motto">${motto}</p>
-      <p class="guide-save">💎 ${shards}${bestWorld?` · World ${bestWorld} cleared`:''}</p>
+      <p class="guide-save">${art('shards')} ${shards}${bestWorld?` · World ${bestWorld} cleared`:''}</p>
       ${more?`<ul class="guide-stats">${heroNumbers(key)}</ul>`:''}
     </div>
     <div class="guide-words"><p>${story}</p><h3>How to play</h3><p>${tips}</p></div>

@@ -1,0 +1,228 @@
+/* ── Painted looks of single screens ── The shared boxes and buttons are in frames.css. */
+/* A small box inside a big one. */
+.build-card,.save-slot,.daily-match>div,.purse,.spoil,.spoil-item,.run-medals>div,.new-power,.guide-skills li{
+  border:0;border-radius:8px;border-image:var(--btn);background:none;box-shadow:none;
+}
+:is(.build-card,.save-slot){padding:12px 16px}
+.save-slot.current,.medal-card.earned,.spoil-item{border-image:var(--btn-on)}
+.game-menu h3,#game-menu h3,#career-body h3,.run-summary h3{
+  display:flex;align-items:center;gap:12px;margin:20px 0 10px;font:700 1.12rem Georgia,serif;color:#ffe2a5;
+}
+:is(#game-menu,#career-body,.run-summary) h3::after,.run-summary h3::before{content:"";flex:1;height:2px;background:linear-gradient(90deg,#c48a3c,#c48a3c00)}
+.run-summary h3::before{background:linear-gradient(270deg,#c48a3c,#c48a3c00)}
+
+/* ── Hero panel ── */
+.hero-panel{padding:9px 14px;background:radial-gradient(ellipse 60% 130% at 0 50%,color-mix(in srgb,var(--tone) 24%,#0000),#0000) border-box,var(--fill) border-box}
+.purse{min-width:84px;padding:8px 13px}
+
+/* ── Level up ── */
+#ov-skill{max-width:880px;gap:18px}
+.overlay .ov-title{padding-inline:2.4em}
+.talent-path{background:linear-gradient(#0000,#6b4a1e 30%,#e2b15c 50%,#6b4a1e 70%,#0000) center/95% 6px no-repeat}
+.talent-path span{
+  position:relative;width:clamp(30px,calc(6vw/var(--ui)),46px);border:0;background:radial-gradient(circle,#232c4a,#0a0e1f 66%,#0000 67%);color:#aab4d6;font:700 1rem Georgia,serif;
+}
+.talent-path span::after{content:"";position:absolute;inset:-5%;background:url(fight/good.webp) center/100% no-repeat;filter:saturate(.25) brightness(.75)}
+.talent-path .learned{color:#f0dcff;background:radial-gradient(circle,#7a48b8,#2b1650 66%,#0000 67%);box-shadow:none}
+.talent-path .learned::after{filter:none}
+.talent-path .current{color:#2a1400;background:radial-gradient(circle,#ffe9a0,#d08f2c 66%,#0000 67%);box-shadow:0 0 18px 2px #ffb84788;scale:1.16}
+.talent-path .current::after{filter:brightness(1.25)}
+#ov-skill .skill-row{gap:16px;align-items:stretch}
+#ov-skill .skill-card{
+  position:relative;padding:20px 14px 18px;gap:10px;border:8px solid transparent;border-radius:6px;border-image:var(--frame);
+  background:radial-gradient(ellipse 85% 55% at 50% 12%,color-mix(in srgb,var(--kind,#c98bff) 34%,#0000),#0000) border-box,var(--fill) border-box;
+  box-shadow:0 10px 22px #0009;transition:transform .16s,filter .16s;
+}
+#ov-skill .skill-card:is(:hover,:focus-visible){transform:scale(1.03);box-shadow:0 14px 26px #000a,0 0 26px color-mix(in srgb,var(--kind,#ffcf69) 55%,#0000);filter:brightness(1.12)}
+#ov-skill .skill-card .sk-icon{
+  position:relative;flex:none;display:grid;place-items:center;width:104px;height:104px;margin:2px 0 4px;border-radius:50%;font-size:3.3rem;
+  background:radial-gradient(circle at 42% 32%,color-mix(in srgb,var(--kind,#c98bff) 46%,#141a33),#080b18 72%);background-clip:content-box;padding:9px;
+}
+#ov-skill .skill-card .sk-icon::after{content:"";position:absolute;inset:-5px;background:url(fight/portrait.webp) center/100% no-repeat}
+#ov-skill .sk-kind{padding:3px 14px;border:0;border-radius:0;background:color-mix(in srgb,var(--kind) 20%,#0a0d1c);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);font-weight:700}
+#ov-skill .sk-name{align-self:stretch;margin:0;padding:.42em 1.7em .5em;border-image:var(--plate);font:700 1.12rem/1.2 Georgia,serif;color:#ffe2a5;text-shadow:0 1px 2px #000}
+.new-power{padding:14px 20px;border-image:var(--btn-on)}
+.talent-build{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;font:600 .98rem system-ui;color:#dfe3fa}
+
+/* ── Pause, settings, stats and achievements ── */
+#game-menu{width:min(880px,calc(96vw/var(--ui)))}#career-menu{width:min(980px,calc(96vw/var(--ui)))}
+#menu-tabs,.tab-row{gap:6px;border:0;margin:12px 0 6px}
+#game-menu #menu-tabs button,.panel-menu .tab-row button{flex:1;padding:9px 6px;border-image:var(--btn);background:none;color:#c6cde6;border-radius:8px}
+#game-menu #menu-tabs [aria-selected=true],.panel-menu .tab-row [aria-selected=true]{border-image:var(--btn-on);background:none;color:#ffe2a5;filter:brightness(1.25)}
+#game-menu label{border-bottom:1px solid #c48a3c33}
+.menu-actions{background:linear-gradient(#0008,#0008),var(--fill);border-top:2px solid #c48a3c66}
+.build-card>span{position:relative;width:60px;height:60px;border:0;border-radius:50%;background:radial-gradient(circle at 42% 30%,color-mix(in srgb,var(--tone) 55%,#161c38),#080b18 66%,#0000 67%)}
+.build-card>span::after{content:"";position:absolute;inset:-3px;background:url(fight/good.webp) center/100% no-repeat}
+.medal-card:not(.earned)>span::after{filter:saturate(.2) brightness(.7)}
+.medal-card:not(.earned)>span .painted{filter:saturate(.5) brightness(.8)}
+.medal-bar{height:12px;border-radius:3px;background:#05070f;box-shadow:inset 0 0 0 1.5px #5d5f6b}
+.medal-bar i{border-radius:3px;background:linear-gradient(#ffffff55,#fff0 45%,#0004),linear-gradient(90deg,#713cba,#c98aff)}
+.stat-list div{border-bottom:1px solid #c48a3c2e}
+:is(#game-menu,.panel-menu) input[type=checkbox]{
+  appearance:none;flex:none;display:grid;place-items:center;width:30px;height:30px;margin:0;cursor:pointer;border-image:url(fight/power.webp) 40 fill/10px stretch;
+}
+:is(#game-menu,.panel-menu) input[type=checkbox]:checked{border-image-source:url(fight/power-ready.webp)}
+:is(#game-menu,.panel-menu) input[type=checkbox]:checked::before{content:"";width:14px;height:14px;rotate:45deg;border-radius:3px;background:linear-gradient(135deg,#fff0b0,#f0b93f 46%,#a8660f 50%);box-shadow:0 0 9px #ffc34d}
+#game-menu input[type=range]{
+  appearance:none;height:30px;cursor:pointer;
+  background:linear-gradient(#fff5,#fff0 45%,#0004) 0 50%/var(--value,50%) 10px no-repeat,linear-gradient(90deg,#a8660f,#ffd06a) 0 50%/var(--value,50%) 10px no-repeat,linear-gradient(#05070f,#1a2036) 0 50%/100% 10px no-repeat;
+}
+#game-menu input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;rotate:45deg;border:2px solid #d9a24a;border-radius:4px;background:linear-gradient(135deg,#f0d3ff,#a24be8 46%,#5a1f93 50%);box-shadow:0 1px 5px #000}
+#game-menu input[type=range]::-moz-range-thumb{width:16px;height:16px;rotate:45deg;border:2px solid #d9a24a;border-radius:4px;background:linear-gradient(135deg,#f0d3ff,#a24be8 46%,#5a1f93 50%)}
+#game-menu select,.panel-menu select{min-height:40px;padding:6px 14px;border:0;border-image:var(--btn);background:none;color:#f5e8bf}
+:is(#game-menu,.panel-menu) option{background:#151b30}
+
+/* ── Title and heroes ── */
+.play-choice>i{border:0;border-radius:50%;background:radial-gradient(circle,#232c4a,#090c1a 64%,#0000 65%);position:relative;width:58px;height:58px}
+.play-choice>i::after{content:"";position:absolute;inset:-3px;background:url(fight/good.webp) center/100% no-repeat}
+.play-choice.big :is(strong,small){color:#fff6dc}
+.title-page .play-choice{padding:10px 20px}
+.cc{border:8px solid transparent;border-radius:6px;border-image:var(--frame);background:radial-gradient(ellipse 90% 60% at 50% 0,color-mix(in srgb,var(--tone) 30%,#0000),#0000) border-box,var(--fill) border-box;box-shadow:0 7px 17px #0006}
+.cc::before{display:none}
+.hero-stage .cc.chosen{filter:brightness(1.15) drop-shadow(0 0 11px color-mix(in srgb,var(--tone) 85%,#0000))}
+.hero-progress .art,.guide-save .art{width:1.35em;height:1.35em;vertical-align:-.32em}
+.guide-face{position:relative;border:0;box-shadow:0 0 34px color-mix(in srgb,var(--tone) 50%,#0000)}
+.guide-face::after{content:"";position:absolute;inset:-11%;background:url(fight/portrait.webp) center/100% no-repeat}
+#hero-side{background:radial-gradient(ellipse at 12% 0,color-mix(in srgb,var(--tone) 26%,#0000),#0000 55%) border-box,var(--fill) border-box}
+.guide-skills li{padding:10px 13px}
+@media(hover:hover) and (min-width:1000px){
+  .hero-stage{grid-template-columns:330px minmax(0,1fr)}
+  .cc.chosen[aria-disabled=false] .hero-progress::after{padding:8px 16px;background:none;border-image:var(--btn-main);color:#fff6dc;text-shadow:0 1px 2px #3a1c00,0 0 7px #3a1c00}
+}
+
+/* ── Choose a world ── A window into each world, with its boss in the ring. */
+.overlay[data-scene=world] .ov-sub{max-width:900px}
+.overlay[data-scene=world] #ov-grid{width:min(100%,1200px);max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+#ov-grid .world-card{
+  position:relative;width:auto;min-height:0;padding:0 8px 12px;gap:4px;overflow:visible;border:8px solid transparent;border-radius:6px;border-image:var(--frame);
+  background:var(--fill) border-box;box-shadow:0 10px 24px #000a;
+}
+.world-card::before{
+  position:static;align-self:stretch;z-index:0;flex:none;height:clamp(84px,calc(17vh/var(--ui)),180px);margin:0 -8px;
+  background:linear-gradient(#0000 55%,#101830),var(--art) var(--framing);background-size:auto,cover;
+}
+.world-card .foe-face{width:88px;margin-top:-62px;box-shadow:none;z-index:1}
+.world-card .foe-face::after{content:"";position:absolute;inset:-10%;background:url(fight/portrait.webp) center/100% no-repeat}
+.world-card .foe-face{position:relative}
+.world-card .world-number{
+  position:absolute;left:-10px;top:-10px;z-index:2;width:44px;height:44px;display:grid;place-items:center;font:700 1.25rem Georgia,serif;color:#ffe9b8;text-shadow:0 1px 3px #000;
+  background:url(fight/good.webp) center/100% no-repeat,radial-gradient(circle,#4a2a74,#150b2a 62%,#0000 63%);
+}
+#ov-grid .world-card .rn{align-self:stretch;margin:2px -2px 2px;padding:.42em 1.4em .5em;border-image:var(--plate);font-size:1.12rem;color:#ffe2a5}
+#ov-grid .world-card .rd{font-size:.95rem}
+#ov-grid .world-card.newest{border-color:transparent;box-shadow:0 0 26px #ffc34d88,0 10px 24px #000a}
+#ov-grid .world-card:disabled{opacity:1}
+#ov-grid .world-card:disabled::before,.world-card:disabled .foe-face{filter:grayscale(.9) brightness(.42)}
+.world-card:disabled .foe-face{background-image:radial-gradient(circle,#1a2038,#05070f)!important}
+.world-card .world-lock{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:1;width:42px;height:42px;fill:#d9c08a}
+
+/* ── Map ── */
+.map-head{padding:2px 12px}
+.map-head h1{font-size:clamp(1.05rem,calc(2.4vw/var(--ui)),1.6rem)}
+.map-side{top:80px}
+#map-boss{background:radial-gradient(ellipse 90% 50% at 50% 12%,#7a2a2a88,transparent) border-box,var(--fill) border-box}
+#map-boss .foe-face{position:relative;margin:8px;box-shadow:none}
+#map-boss .foe-face::after{content:"";position:absolute;inset:-10%;background:url(fight/portrait.webp) center/100% no-repeat}
+#screen-map #map-graph{background:radial-gradient(ellipse at 50% 4%,#7b2f1f66,transparent 26%) border-box,linear-gradient(#0c1328d9,#0b1024b8) border-box!important}
+#screen-map>#map-look{border-width:10px;padding:10px;background:radial-gradient(ellipse at 20% 0,color-mix(in srgb,var(--tone) 30%,#0000),#0000 60%) border-box,#111830 border-box}
+
+/* ── Things offered in shops, at stops and after fights ── */
+#ov-grid .reward-card:not(.game-card,.world-card){
+  position:relative;min-height:214px;padding:10px 10px 8px;border:8px solid transparent;border-radius:6px;border-image:var(--frame);
+  background:radial-gradient(ellipse 90% 52% at 50% 14%,color-mix(in srgb,var(--brew,var(--tone)) 36%,#0000),#0000) border-box,var(--fill) border-box;box-shadow:0 9px 20px #0009;
+}
+#ov-grid .reward-card:not(.game-card){width:min(200px,46%)}
+.overlay[data-scene=world] #ov-grid .reward-card{width:auto}
+#ov-grid .reward-card:not(.game-card):enabled:not(.still):is(:hover,:focus-visible){border-color:transparent;filter:brightness(1.1)}
+#ov-grid .reward-card:not(.game-card,.world-card) .ri{
+  position:relative;flex:none;width:100px;height:100px;margin:2px 0 8px;padding:9px;border:0;border-radius:50%;font-size:3.5rem;
+  background:radial-gradient(circle at 42% 30%,color-mix(in srgb,var(--tone) 52%,#1a2040),#080b18 74%) content-box;
+}
+#ov-grid .reward-card:not(.game-card,.world-card) .ri::after{content:"";position:absolute;inset:-4px;background:url(fight/portrait.webp) center/100% no-repeat;pointer-events:none}
+#ov-grid .reward-card .rn{color:#ffe2a5;font-size:1.14rem}
+.offer-tag b{padding:5px 14px;margin:5px 0 0 3px;border-radius:6px;background:none;border-image:var(--btn-main);color:#fff6dc;text-shadow:0 1px 2px #3a1c00,0 0 5px #3a1c00}
+#ov-grid .reward-card:disabled .offer-tag b{background:none;filter:saturate(.25) brightness(.7)}
+#ov-grid .reward-card:not(.game-card) .offer-tag{display:grid;justify-items:center}
+
+/* For the bag: a leather slot like the ones of the bag itself. */
+#ov-grid .reward-card[data-look=pouch] .ri{
+  width:112px;height:112px;padding:0;border-radius:8px;font-size:4.3rem;overflow:visible;
+  background:radial-gradient(circle,color-mix(in srgb,var(--brew) 62%,#180c06),#120a08 72%) center/78% 78% no-repeat;box-shadow:0 6px 12px #0008;
+}
+#ov-grid .reward-card[data-look=pouch] .ri::after{inset:0;background:url(fight/item.webp) center/100% 100% no-repeat}
+
+/* A worker: the face, the level and what they are good at. */
+#ov-grid .reward-card[data-look=worker]{--tone:#e0b469}
+.worker-offer{display:grid;justify-items:center;gap:8px;width:100%}
+.worker-offer .worker-face{width:112px;height:112px;margin:5px}
+.worker-offer .worker-face .face-art{width:100%;height:100%;border:0;box-shadow:none}
+.worker-offer .worker-face::after{content:"";position:absolute;inset:-11%;background:url(fight/portrait.webp) center/100% no-repeat;pointer-events:none}
+.worker-offer .worker-face b{z-index:1;right:0;bottom:0;min-width:32px;font-size:1.05rem;line-height:28px;border-radius:16px;border:2px solid #5a3809}
+.worker-offer .rn{align-self:stretch;justify-self:stretch;margin:0;padding:.38em 1.4em .46em;border-image:var(--plate)}
+.worker-offer .skills{justify-content:center;gap:7px}
+.worker-offer .skill{padding:5px 8px 3px;border:0;border-radius:6px;border-image:url(fight/power.webp) 40 fill/10px stretch;background:none;color:#ffe2a5}
+.worker-offer .skill .art,.worker-offer .skill .painted{width:36px;height:36px}
+.worker-offer .skill .pips{font-size:.6rem}
+.worker-offer .rd small{color:#ffcf8a;font-size:.88rem}
+
+/* A pack: card backs, tied together. */
+#ov-grid .reward-card[data-look=pack]{--tone:#b06ef3}
+.pack-offer{position:relative;flex:none;width:150px;height:122px;margin:4px 0 6px}
+.pack-offer i{position:absolute;left:50%;top:4px;width:78px;height:109px;margin-left:-39px;border-radius:5px;background:url(binder/back.webp) center/100% 100%;box-shadow:0 4px 9px #000a;transform-origin:50% 120%;transition:rotate .2s}
+.pack-offer i:nth-child(1){rotate:-15deg}.pack-offer i:nth-child(3){rotate:15deg}
+.pack-offer i:nth-child(2){z-index:0}.pack-offer i:nth-child(3){z-index:-1}
+.reward-card:enabled:is(:hover,:focus-visible) .pack-offer i:nth-child(1){rotate:-22deg}.reward-card:enabled:is(:hover,:focus-visible) .pack-offer i:nth-child(3){rotate:22deg}
+
+.overlay[data-scene=shop] #ov-grid{width:min(100%,1300px);align-items:stretch}
+/* A new hero: a row of its own. */
+#ov-grid .reward-card[data-look=hero]{
+  --tone:#ffc84a;order:-1;width:min(100%,680px);margin-inline:max(0px,(100% - 680px)/2);min-height:0;padding:6px 20px 6px 10px;
+  display:grid;grid-template:auto 1fr/132px 1fr auto;gap:2px 22px;justify-items:start;align-items:center;text-align:left;border:15px solid transparent;border-image:var(--frame-grand);
+  background:linear-gradient(90deg,#0b071000,#0c1226f2 46%) border-box,url(caves/merchant.webp) 0 40%/120% border-box,#0c1226;box-shadow:0 0 34px #ffb43c4d,0 14px 28px #000b;
+}
+#ov-grid .reward-card[data-look=hero] .ri{grid-row:1/3;justify-self:center;width:128px;height:128px;margin:2px;padding:12px;font-size:4.8rem}
+[data-look=hero]>:not(.ri){grid-column:2}
+#ov-grid [data-look=hero] .offer-tag{grid-area:1/3/3;align-self:center;margin:0;padding:0}
+#ov-grid .reward-card[data-look=hero] .rn{font:700 1.45rem/1.15 'Cinzel Decorative',Georgia,serif;padding:.4em 1.5em .48em;border-image:var(--plate)}
+#ov-grid [data-look=hero] .rd{font-size:1.04rem;color:#fff1d6}
+.hire-kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#ov-grid [data-look=hero] .offer-tag{font-size:1rem;color:#ffe9bd}
+#ov-grid [data-look=hero] .offer-tag b{font-size:1.15rem;padding:7px 20px}
+
+@media(max-width:900px){.overlay[data-scene=world] #ov-grid{grid-template-columns:1fr 1fr;gap:12px 10px}}
+@media(max-width:700px){
+  .frame,.hero-panel,.run-summary,#map-kit,#map-boss,.map-key,#map-bag,.map-head,#screen-map #map-graph,#ov-skill .skill-card,.cc,#ov-grid .reward-card:not(.game-card){border-width:6px;border-image-width:12px}
+  .panel-menu,#game-menu{border-width:10px;border-image-width:17px}
+  .map-head{padding:0 6px;grid-template-columns:1fr auto}#world-summary{display:none}.map-head h1{justify-self:start;grid-column:1}.map-head .pause-button{grid-column:2}.map-head h1{padding:.3em 1.5em .36em;font-size:.95rem}
+  .hero-panel{padding:5px 8px}.map-side .hero-panel{top:54px}
+  .hero-panel .hero-face{width:44px;height:44px;font-size:1.75rem}
+  .purse{min-width:0;padding:5px 11px 5px 8px;gap:0 5px}.purse small{font-size:.58rem}
+  .overlay .ov-title{padding-inline:1.9em}
+  #ov-skill .skill-card{width:100%;grid-template-columns:72px 1fr;padding:8px 10px;gap:5px 12px;justify-items:start;align-items:center}
+  #ov-skill .skill-card .sk-icon,#ov-skill .skill-card[data-kind] .sk-icon{width:72px;height:72px;padding:6px;font-size:2.2rem;grid-row:1/4}
+  #ov-skill .sk-name{padding:.3em 1.5em .36em;justify-self:stretch;text-align:center}
+  .talent-path span{width:30px;font-size:.84rem}
+  #ov-grid .reward-card:not(.game-card,.world-card){min-height:190px;padding:10px 6px}
+  #ov-grid .reward-card:not(.game-card){width:calc(50% - 5px)}
+  #ov-grid .reward-card:not(.game-card,.world-card) .ri{width:78px;height:78px;padding:7px;font-size:2.7rem}
+  #ov-grid .reward-card[data-look=pouch] .ri{width:88px;height:88px;padding:0;font-size:3.3rem}
+  .worker-offer .worker-face{width:86px;height:86px}
+  #ov-grid .world-card .rn{padding-inline:1em;font-size:1rem}#ov-grid .world-card .rd{font-size:.86rem}
+  .world-card .foe-face{width:72px;margin-top:-50px}
+  #ov-grid [data-look=hero] .offer-tag{grid-area:3/2}
+  #ov-grid .reward-card[data-look=hero]{width:100%;margin:0;grid-template-columns:104px 1fr;gap:5px 12px;padding:8px;border-width:10px;border-image-width:17px}
+  #ov-grid .reward-card[data-look=hero] .ri{width:100px;height:100px;margin:0;padding:9px;font-size:3.7rem;grid-row:1/4}
+  #ov-grid .reward-card[data-look=hero] .rn{font-size:1rem;padding-inline:1.2em}
+  .hire-kit .kit-tile{width:30px;height:30px;font-size:1.15rem}
+  .cc{padding:6px 4px}
+}
+
+/* ── Shard upgrades ── */
+#meta-overlay>h1{width:fit-content;padding:.3em 2.1em .38em;border-image:var(--plate);font-size:clamp(1.25rem,calc(2.6vw/var(--ui)),2rem);font-variant-ligatures:none}
+#up-heroes{border:8px solid transparent;border-radius:6px;border-image:var(--frame);background:var(--fill) border-box}
+#meta-overlay .up-tab{border:0;border-radius:8px}
+#meta-overlay .up-tab[aria-selected=true]{border-image:var(--btn-on);background:none}
+.up-face{position:relative;border:0;box-shadow:0 0 44px color-mix(in srgb,var(--tone) 55%,#0000)}
+.up-face::after{content:"";position:absolute;inset:-10%;background:url(fight/portrait.webp) center/100% no-repeat}
+#meta-overlay .hero-claim{border:0;border-image:var(--btn-main);background:none;color:#fff6dc;text-shadow:0 1px 2px #3a1c00,0 0 7px #3a1c00}
+#meta-overlay .hero-claim:disabled,#meta-overlay .hero-refund{border:0;border-image:var(--btn);background:none;color:#d3daf2}

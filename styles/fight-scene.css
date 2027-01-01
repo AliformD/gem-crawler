@@ -1,0 +1,40 @@
+/* The world's picture behind a fight, see src/effects/fight-scene.js. It is a dark copy:
+   the middle is darkest because the board and the panels are there. --scene is the place
+   for a picture made for fights. Until one exists, the map picture of the world is used. */
+#fight-scene{position:fixed;inset:0;z-index:-1;display:none;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse 62% 90% at 50% 46%,#060816f2 25%,#060816b0 62%,#06081670),
+    linear-gradient(#06081640,#0608161f 40%,#06081680),var(--scene,var(--art)) var(--framing);
+}
+#screen-game.active~#fight-scene{display:block}
+#fight-scene canvas[hidden]{display:none}
+#fight-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-aspect-ratio:1/1){
+  #fight-scene{background:linear-gradient(#060816b8,#060816d8 50%,#060816b0),var(--scene,var(--art)) var(--framing)}
+}
+
+/* The end of a fight, see src/effects/fight-end.js */
+.end-shade{position:absolute;inset:calc(-1*var(--rim,0px));z-index:9;border-radius:inherit;background:radial-gradient(circle,#050716b8,#050716e8)}
+.end-words{position:absolute;left:0;right:0;z-index:12;text-align:center;padding:0 12px;
+  font:900 2.5rem/1.12 Georgia,serif;color:#ffe9b8;-webkit-text-stroke:5px #1d0d14;paint-order:stroke fill;text-shadow:0 0 22px #ff9a3c}
+.end-stage{position:absolute;inset:0;z-index:10;display:grid;grid-template:100%/100%;place-items:center}
+.end-stage>*{grid-area:1/1}
+.end-face,.end-half{width:min(56%,300px);aspect-ratio:1}
+.end-half .foe-face,.end-face .foe-face{width:100%;height:100%;display:block;border-radius:50%;border:4px solid #c08a45;box-shadow:0 0 30px #000}
+.end-face,.end-half{position:relative}
+.end-half:nth-child(odd){clip-path:polygon(0 0,58% 0,44% 30%,57% 52%,40% 74%,50% 100%,0 100%)}
+.end-half:nth-child(even){clip-path:polygon(58% 0,100% 0,100% 100%,50% 100%,40% 74%,57% 52%,44% 30%)}
+.end-crack{width:min(56%,300px);aspect-ratio:1;background:#fff;filter:drop-shadow(0 0 12px #ffd27a);
+  clip-path:polygon(56.5% 0,59.5% 0,46% 30%,59% 52%,42% 74%,51.5% 100%,48.5% 100%,38.5% 74%,55% 52%,42.5% 30%)}
+.end-rays{width:min(150%,760px);aspect-ratio:1;border-radius:50%;
+  background:repeating-conic-gradient(#ffdf9ac0 0 5deg,#0000 9deg 21deg);
+  -webkit-mask:radial-gradient(circle,#000 12%,#0000 62%);mask:radial-gradient(circle,#000 12%,#0000 62%)}
+.end-flash{width:min(95%,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ffd88a 34%,#ff7a2c80 52%,#0000 70%)}
+.end-orb{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;z-index:11;background:radial-gradient(circle,#fff 22%,var(--glow) 50%,#0000 72%)}
+.end-number{z-index:12;font:900 4.2rem/1 Georgia,serif;color:#fff3cf;-webkit-text-stroke:7px #6a0f1a;paint-order:stroke fill;text-shadow:0 0 26px #ff5a3a}
+
+/* Dragon fire that runs along a row or column */
+.fire-run{position:absolute;z-index:6;pointer-events:none}
+.fire-run.across{background:linear-gradient(#0000,#ff5a14 20%,#ffe08a 50%,#ff5a14 80%,#0000)}
+.fire-run.down{background:linear-gradient(90deg,#0000,#ff5a14 20%,#ffe08a 50%,#ff5a14 80%,#0000)}
+.fire-puff{position:absolute;z-index:7;pointer-events:none;border-radius:50% 50% 45% 45%;
+  background:radial-gradient(circle at 50% 68%,#fff6c8 0 14%,#ffb52e 34%,#ff4a0c 58%,#b3140000 74%)}

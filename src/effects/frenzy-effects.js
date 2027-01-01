@@ -60,9 +60,15 @@ function burnFrenzy(fire){
   requestAnimationFrame(()=>burnFrenzy(fire));
   const {canvas,bits}=fire,now=performance.now(),step=Math.min(.05,(now-fire.last)/1000);
   fire.last=now;
-  const width=canvas.clientWidth,height=canvas.clientHeight;
+  // Asking the page for a size makes it lay everything out again, so not on every frame.
+  if(!(now-fire.measured<500)||!fire.width){
+    fire.measured=now;
+    fire.width=canvas.clientWidth;
+    fire.height=canvas.clientHeight;
+  }
+  const {width,height}=fire;
   if(!width)return;
-  const sharp=Math.min(2,devicePixelRatio||1);
+  const sharp=Math.min(2,(devicePixelRatio||1)*uiScale);
   if(canvas.width!==Math.round(width*sharp)||canvas.height!==Math.round(height*sharp)){
     canvas.width=Math.round(width*sharp);
     canvas.height=Math.round(height*sharp);
