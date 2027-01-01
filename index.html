@@ -289,7 +289,7 @@
     <small id="world-summary">World 1</small>
     <h1 id="world-title">Choose Your Path</h1>
     <button class="pause-button" onclick="openGameMenu()">Ⅱ Menu</button>
-    <button class="pause-button" id="map-back" onclick="endPeek()">Back to the shop</button>
+    <button class="pause-button" id="map-back" onclick="endPeek()" aria-label="Back to the shop">Back</button>
   </header>
   <div class="map-layout">
     <aside class="map-side" aria-label="Your hero">
@@ -423,8 +423,8 @@
     </section>
     <section class="pack-box pack-deck"><h3>Your deck <small id="pack-size"></small></h3><div id="pack-cards"></div></section>
   </div>
-  <p id="store-look" role="status"></p>
   <div class="store-actions">
+    <p id="store-look" role="status"></p>
     <button type="button" onclick="this.closest('dialog').close()">Back</button>
     <button type="button" class="main" id="pack-start">Start run</button>
   </div>

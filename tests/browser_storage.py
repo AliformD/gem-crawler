@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         page.route('https://**', lambda route: route.abort())
         page.goto('http://127.0.0.1:8765/')
         menu = page.locator('#store-menu')
-        thing = lambda side, key: page.locator(f'[data-shelf={side}] .thing[data-key="{key}"]')
+        thing = lambda side, key: page.locator(f'#store-body [data-from={side}][data-key="{key}"]').last
         fits = lambda: page.evaluate("(()=>{const d=document.querySelector('#store-menu'),b=document.querySelector('#store-body');return d.scrollWidth<=d.clientWidth+1&&b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth;})()")
 
         # With only the simple cards a run starts right away.
@@ -49,7 +49,8 @@ with sync_playwright() as pw:
         assert fits()
         shot(page, f'storage-{name}')
         before = page.evaluate('JSON.stringify([bag, store()])')
-        expect(thing('left', 'tonic')).to_be_disabled()
+        thing('left', 'tonic').click()
+        expect(page.locator('#store-look')).to_contain_text('Heal 20 health')
         assert page.evaluate('JSON.stringify([bag, store()])') == before
         page.locator('#store-menu button', has_text='Back').click()
         shot(page, f'village-{name}')
@@ -76,6 +77,20 @@ with sync_playwright() as pw:
             thing('left', key).click()
         thing('pack', 'tonic').click()
         assert fits()
+        # Empty places show how much still fits, and the hero's own cards stand in the deck.
+        assert page.evaluate("[document.querySelectorAll('.bag-slot').length,document.querySelectorAll('.bag-slot .thing').length,document.querySelectorAll('.thing-card.own').length].join()") == '6,2,2'
+        # The slider sets any amount of gold, without a limit.
+        page.locator('#pack-gold').evaluate("slider=>{slider.value=100;slider.dispatchEvent(new Event('input',{bubbles:true}));}")
+        assert page.evaluate('[packing.pack.gold,packing.left.gold].join()') == '130,0'
+        page.locator('#pack-gold').evaluate("slider=>{slider.value=77;slider.dispatchEvent(new Event('input',{bubbles:true}));}")
+        assert page.evaluate('[packing.pack.gold,packing.left.gold].join()') == '100,30'
+        # The search finds a card in spite of a typo.
+        page.locator('#store-search').fill('ambsh')
+        expect(page.locator('.card-pocket')).to_have_count(1)
+        expect(thing('left', 'ambush 1')).to_be_visible()
+        page.locator('#store-search').press('Escape')
+        expect(menu).to_be_visible()
+        expect(page.locator('.card-pocket')).to_have_count(7)
         shot(page, f'packing-{name}')
         page.locator('#pack-start').click()
         expect(page.locator('#screen-map')).to_be_visible()
@@ -89,12 +104,14 @@ with sync_playwright() as pw:
         assert page.evaluate(got) == 'tonic,smoke 100 46 fireball2,mend1,iron_wall1,masterwork2,war_council1 1 10'
         assert page.evaluate('store().items.length') == 11
 
-        # "Pack all that fits" stops at the limits, for a run code and a run played again too.
+        # A full bag and a full deck take nothing more, for a run played again too.
         page.evaluate('finishRun(false)')
         page.locator('.run-again button', has_text='Play this run again').click()
-        page.locator('#pack-all').click()
-        assert page.evaluate('[packing.pack.items.length, packing.pack.cards.length, packing.pack.gold].join()') == '6,5,55'
-        expect(thing('left', 'herb')).to_be_disabled()
+        for _ in range(7):
+            thing('left', 'herb').click()
+        expect(page.locator('#store-look')).to_contain_text('full')
+        thing('left', 'ambush 1').click()
+        assert page.evaluate("[packing.pack.items.length, packing.pack.cards.length, packing.pack.cards.some(({id})=>id==='ambush')].join()") == '6,5,true'
         page.keyboard.press('Escape')
         expect(page.locator('.run-again')).to_be_visible()
         page.evaluate("leaveEndScreen();document.getElementById('overlay').style.display='none'")
