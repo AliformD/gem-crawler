@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="styles/fight-scene.css">
 <link rel="stylesheet" href="styles/frames.css">
 <link rel="stylesheet" href="styles/screen-art.css">
+<link rel="stylesheet" href="styles/fight-layout.css">
 </head>
 <body>
 <div id="save-status" role="status" hidden></div>
@@ -200,7 +201,7 @@
   <div class="main-area">
     <!-- LEFT -->
     <div class="left-col">
-      <div class="card" id="enemy-card">
+      <div class="card" id="enemy-card" data-panel-id="enemy">
         <div class="card-title">Enemy</div>
         <div class="portrait"><div class="e-art" id="e-art">👹</div></div>
         <div class="e-name" id="e-name">Goblin</div>
@@ -221,7 +222,7 @@
         </div>
         <div class="states" id="foe-states" role="group" aria-label="Effects on the enemy"></div>
       </div>
-      <div class="card">
+      <div class="card" data-panel-id="hero">
         <div class="card-title">Hero</div>
         <div class="class-badge" id="p-class-badge">Warlord</div>
         <div class="bar-row"><span><i class="painted" data-sheet="powers" style="--x:0;--y:3" aria-hidden="true"></i>Health</span><span id="p-hp-v">100/100</span></div>
@@ -236,7 +237,7 @@
         <div class="bar-track"><div class="bar-fill bf-xp" id="p-xp-bar" style="width:0%"></div></div>
         <div class="states" id="hero-states" role="group" aria-label="Effects on you"></div>
       </div>
-      <div class="card">
+      <div class="card" data-panel-id="relics">
         <div class="card-title">Relics</div>
         <div class="relics" id="relic-list"></div>
       </div>
@@ -259,23 +260,25 @@
         </button>
       </div>
       <div class="board" id="board" tabindex="0" role="group" aria-label="Board. Arrow keys move, Enter or Space selects a gem."></div>
-      <div class="hand-area">
-        <div class="hand-row">
-          <div class="piles"><div class="pile" id="draw-pile"></div><div class="pile" id="used-pile"></div></div>
-          <div id="hand" role="group" aria-label="Your hand"></div>
+      <div id="fight-below">
+        <div class="hand-area" data-panel-id="cards">
+          <div class="hand-row">
+            <div class="piles"><div class="pile" id="draw-pile"></div><div class="pile" id="used-pile"></div></div>
+            <div id="hand" role="group" aria-label="Your hand"></div>
+          </div>
+          <div class="hand-foot"><span id="hand-hint" role="status"></span></div>
         </div>
-        <div class="hand-foot"><span id="hand-hint" role="status"></span></div>
       </div>
     </div>
 
     <!-- RIGHT -->
     <div class="right-col">
-      <div class="card">
+      <div class="card" data-panel-id="powers">
         <div class="card-title">Board Powers <span>Match gems to charge</span></div>
         <div id="bp-list"></div>
         <div id="bag" class="bag"></div>
       </div>
-      <div class="card log-card">
+      <div class="card log-card" data-panel-id="log">
         <div class="card-title">Battle Log <button type="button" id="save-log" onclick="saveLog()" hidden>Save or copy</button></div>
         <div class="log-box" id="log-box" role="log" tabindex="0" aria-label="Battle log"></div>
       </div>
@@ -358,6 +361,8 @@
       <label>Menu sounds <input id="set-menus" type="range" min="0" max="100"><output id="set-menus-value"></output></label>
       <h3>Screen</h3>
       <label>Size of everything <select id="set-size"></select></label>
+      <label>Fight screen <select id="set-layout"></select></label>
+      <button type="button" class="pause-button" id="move-panels">Move the panels</button>
       <h3>Picture</h3>
       <label>Graphics <select id="set-graphics">
         <option value="high">High</option>
@@ -700,6 +705,7 @@
 <script src="src/bootstrap.js"></script>
 <script src="src/hud.js"></script>
 <script src="src/menu.js"></script>
+<script src="src/fight-layout.js"></script>
 <script src="src/title-menu.js"></script>
 <script src="src/run-menu.js"></script>
 <script src="src/save-files.js"></script>

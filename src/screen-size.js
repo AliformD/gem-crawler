@@ -11,7 +11,7 @@
 //    in style.left, style.top or translate(). Use boxOnPage(), pointOnPage(),
 //    viewWidth() and viewHeight() below.
 const DESIGN={width:1440,height:900};   // the window size the screens were drawn for
-const LEAST_ROOM={width:1180,height:700};   // enlarging stops when the game would get less room than this
+const LEAST_ROOM={width:1180,height:750};   // enlarging stops when the game would get less room than this
 const SIZES=[80,90,100,110,120,130,150];
 let uiScale=1;
 

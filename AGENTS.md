@@ -38,6 +38,13 @@ Anything random that affects a run uses `chance()` (or `gemChance()` for new gem
 ## Gems that change
 A card, power or talent that puts new gems on the board never picks a gem that already is that kind. After writing `board`, it awaits `showChange(cells)` from `src/matching.js`, so the player sees the spots before the swap. `node tests/browser_gem_change.cjs` checks it.
 
+## Screen size
+The whole page is enlarged on big screens (`src/screen-size.js`).
+- In styles write a part of the window as `calc(50vw/var(--ui))`, never plain `vw`, `vh` or `dvh`, except inside `@media`. A test checks it.
+- In scripts, a place from `getBoundingClientRect`, `clientX`, `innerWidth` or `innerHeight` goes through `boxOnPage()`, `pointOnPage()`, `viewWidth()` or `viewHeight()` before it is used in `style.left`, `style.top` or `translate()`.
+- Panels of a fight can stand anywhere (`src/fight-layout.js`). Find them by `data-panel-id`, not by their column.
+- Look at 3823 by 2123 pixels, 1366 by 768 and 390 by 844.
+
 ## Agent coordination
 Use dedicated subagents if the environment actually supports them. Lead agent owns integration and resolves shared contracts. Suggested roles: architecture, matching/board rules, combat/progression, balance/simulation, visual/UI, and independent QA. Parallelize read-only audits first and implementation only across disjoint file ownership. Give each agent its exact base SHA, scope, dependencies, tests, expected deliverables and prohibited edits. Agents report evidence, risks and changed files; do not allow parallel edits to the same path. If subagents are unavailable, disclose and execute sequentially.
 

@@ -1,0 +1,88 @@
+/* ── The fight screen on a computer: panels stand left, right or below the board ──
+   src/fight-layout.js puts .free-layout on #screen-game when the window is wide
+   enough, and .has-below when something stands below the board. */
+#fight-below{width:100%}
+.free-layout #fight-below{max-width:var(--game-width)}
+#screen-game.free-layout{
+  --below:0px;--frame-room:46px;
+  /* The board is as big as the window allows after the bars above it and the panels below it. */
+  --gs:max(30px,min(70px,
+    calc((100dvh/var(--ui) - 226px - var(--below))/var(--columns,12) - var(--gap)),
+    calc((100vw/var(--ui) - 560px - var(--frame-room))/var(--columns,12) - var(--gap))));
+  --board-wide:calc((var(--gs) + var(--gap))*var(--columns,12) - var(--gap) + var(--frame-room));
+  --side:max(232px,min(500px,calc((100vw/var(--ui) - 64px - var(--board-wide))/2)));
+  --game-width:calc(var(--board-wide) + 2*var(--side) + 32px);
+  padding-block:12px;gap:10px;
+}
+#screen-game.free-layout.has-below{--below:204px}
+#screen-game.free-layout.has-below:not(:has(#fight-below .hand-area)){--below:180px}
+.free-layout .board-col{flex:0 0 var(--board-wide)}
+.free-layout :is(.left-col,.right-col){position:relative;z-index:1;container:side/inline-size}
+.free-layout #fight-below{display:flex;gap:12px;height:calc(var(--below) - 10px)}
+.free-layout:not(.has-below,.moving-panels) #fight-below{display:none}
+.free-layout #fight-below>*{flex:1 1 0;min-width:0}
+.free-layout #fight-below>.card{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+#screen-game.free-layout #fight-below>.log-card{min-height:0;overflow:hidden}
+#screen-game.free-layout #fight-below .log-box{min-height:0}
+#screen-game.free-layout :is(.left-col,.right-col) .log-card{min-height:150px}
+#screen-game.free-layout :is(.left-col,.right-col) .log-box{min-height:60px}
+.free-layout .hand-area .hand-foot{margin-top:6px}
+
+/* ── Cards beside the board: as many rows as needed ── */
+.free-layout :is(.left-col,.right-col) .hand-area{padding:10px 6px 6px}
+.free-layout :is(.left-col,.right-col) .hand-row{align-items:flex-start;gap:14px}
+.free-layout :is(.left-col,.right-col) #hand{flex-wrap:wrap;gap:13px 10px;justify-content:flex-start;container-type:normal}
+.free-layout :is(.left-col,.right-col) .hand-card{flex:0 0 86px;margin:0!important}
+.free-layout :is(.left-col,.right-col) .empty-hand{align-self:center}
+
+/* ── Wide columns: the face stands beside the words ── */
+@container side (min-width:270px){
+  #enemy-card::after{content:"";display:block;clear:both}
+  #screen-game #enemy-card .portrait{float:left;margin:4px 14px 8px 4px}
+  #enemy-card :is(.e-name,.e-type-badge,.e-tip,.e-intent){text-align:left;padding-left:0}
+  #screen-game #enemy-card .e-name{padding-top:8px}
+  #enemy-card .e-intent~.bar-row:first-of-type,#enemy-card .e-intent+.bar-row{clear:both}
+  /* It speaks over its name, so its next hit and its health stay in sight. */
+  #enemy-card .portrait .foe-bubble{left:calc(100% + 12px);top:12px;translate:none;max-width:max(150px,calc(100cqw - 190px));transform-origin:0 24px}
+  #enemy-card .portrait .foe-bubble p::before{left:-8px;top:16px;margin:0;border-width:0 0 2px 2px}
+}
+/* With enough height too, words and pictures grow. */
+@container side (min-width:330px){
+  #screen-game.roomy .portrait{width:132px;height:132px;padding:17px}
+  #screen-game.roomy :is(.e-name,.class-badge){font-size:24px}
+  #screen-game.roomy .e-tip{font-size:15px}
+  #screen-game.roomy .e-type-badge{font-size:12px}
+  #screen-game.roomy .e-intent{font-size:16px}
+  #screen-game.roomy .bar-row{font-size:15px}
+  #screen-game.roomy .card-title{font-size:15px}
+  #screen-game.roomy .card-title span{font-size:13px!important}
+  #screen-game.roomy .bp-btn{font-size:15px;min-height:48px}
+  #screen-game.roomy .bp-charge{font-size:13px}
+  #screen-game.roomy .log-box .ll{font-size:15px}
+  #screen-game.roomy .state strong{font-size:15px}#screen-game.roomy .state small{font-size:13.5px}
+  #screen-game.roomy .hand-foot{font-size:15px}
+  #screen-game.roomy .relics:empty::before{font-size:14px}
+  .roomy .hand-card{flex-basis:96px!important;height:142px}
+  .roomy .hand-card .card-name{font-size:11.5px}.roomy .card-brief{font-size:12.5px}
+}
+.free-layout:not(.moving-panels) [data-panel-id=relics]:has(.relics:empty){display:none}
+
+/* ── Moving the panels ── */
+.free-layout .card-title{user-select:none}
+#move-bar{position:fixed;z-index:30;left:50%;top:8px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:4px 12px;width:max-content;max-width:calc(98vw/var(--ui));font:600 15px system-ui}
+#move-bar[hidden]{display:none}
+#move-bar strong{margin-right:8px;color:#ffe2a5;font:700 17px Georgia,serif}
+#move-bar [aria-pressed=true]{border-image:var(--btn-on)}
+.moving-panels .top-bar{visibility:hidden}
+.moving-panels [data-panel-id]{position:relative;cursor:grab;touch-action:none;outline:2px dashed #ffdf93;outline-offset:-3px;user-select:none}
+.moving-panels [data-panel-id]>*{pointer-events:none;opacity:.35}
+.moving-panels [data-panel-id]::after{
+  content:attr(data-grip);position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+  font:700 22px Georgia,serif;color:#ffe9b8;text-shadow:0 2px 6px #000,0 0 12px #000;
+}
+.moving-panels [data-panel-id]:is(:hover,:focus-visible){outline-style:solid}
+.moving-panels .dragged{z-index:20;cursor:grabbing;opacity:.85;pointer-events:none;filter:drop-shadow(0 14px 22px #000)}
+.moving-panels .board{opacity:.45;pointer-events:none}
+.moving-panels:not(.has-below) #fight-below{position:fixed;bottom:6px;height:56px;width:calc(97vw/var(--ui));z-index:2;border:2px dashed #ffdf9388;border-radius:8px;background:#0b1024d9}
+.drop-line{flex:none;height:6px;border-radius:3px;background:#ffe29e;box-shadow:0 0 14px 3px #ffcf69}
+#fight-below .drop-line{flex:0 0 6px;height:auto}
