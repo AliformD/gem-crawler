@@ -4,7 +4,7 @@
 #binder-menu{
   --prop:.42;width:min(1320px,calc(98vw/var(--ui)));height:min(940px,calc(97dvh/var(--ui)));max-height:none;padding:8px 18px 4px;border:0;color:#ffe9c4;overflow:hidden;
   background:#170a03;border-image:url(binder/table.webp) 240 340 160 260 fill/calc(240px*var(--prop)) calc(340px*var(--prop)) calc(160px*var(--prop)) calc(260px*var(--prop));
-  box-shadow:0 0 0 2px #a9793f,0 0 60px #000;
+  border-radius:0;box-shadow:0 0 0 2px #2a1206,0 0 0 4px #a9793f,0 0 0 5px #1a0a02,0 0 60px #000;
 }
 #binder-menu[open]{display:flex;flex-direction:column;gap:6px}
 /* The candle stands on its left, the ink pot on its right. */
@@ -24,7 +24,7 @@
 #binder-tabs{grid-row:1;display:flex;flex-direction:column;gap:9px;width:178px;padding:46px 0 0;z-index:1}
 #binder-menu #binder-tabs button{
   --dye:#7a4b2a;position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:59px;padding:6px 8px 6px 13px;text-align:left;border:0;border-radius:14px 0 0 14px;
-  font:700 .9rem/1.15 Georgia,serif;color:#fff0cf;text-shadow:0 1px 2px #000,0 0 5px #000a;background:none;box-shadow:none;filter:drop-shadow(-1px 3px 3px #000a);margin-left:14px;transition:margin .15s;
+  font:700 .9rem/1.15 Georgia,serif;color:#fff0cf;text-shadow:0 1px 2px #000,0 0 5px #000a;background:none;box-shadow:none;filter:drop-shadow(-1px 3px 3px #000a);margin-left:14px;transition:margin .15s,filter .15s;
 }
 /* One pale painted tab, dyed in six colors. */
 #binder-tabs button::before{
@@ -34,6 +34,7 @@
 #binder-tabs [data-part=mine]{--dye:#b07a1d!important}#binder-tabs [data-part=heroes]{--dye:#8d2f2f!important}#binder-tabs [data-part=found]{--dye:#2f7046!important}
 #binder-tabs [data-part=earned]{--dye:#6a3f9a!important}#binder-tabs [data-part=drops]{--dye:#33425e!important}#binder-tabs [data-part=handmade]{--dye:#2a5f8d!important}
 #binder-menu #binder-tabs button[aria-selected=true]{margin-left:0;filter:brightness(1.3) drop-shadow(-1px 3px 3px #000a)}
+#binder-menu #binder-tabs button:is(:hover,:focus-visible):not([aria-selected=true]){margin-left:4px;outline:none;filter:brightness(1.22) drop-shadow(-2px 5px 5px #000c)}
 #binder-tabs .art{flex:none;width:26px;height:26px}#binder-tabs small{display:block;margin-top:3px;font:600 .8rem system-ui;color:#fff0cfd9}
 .binder-book{position:relative;min-width:0;min-height:0}
 #binder-pages{position:relative;height:100%;display:flex;perspective:2200px}
@@ -41,11 +42,12 @@
   flex:1;min-width:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:7px;padding:17px 18px;
   border-image:url(binder/page.webp) 46 fill/30px;filter:drop-shadow(0 5px 5px #000a);
 }
-/* Three brass rings hold the pages. */
-.binder-rings{flex:none;position:relative;z-index:2;width:14px}
+/* Three brass rings go through a hole in each page. They end before the pockets start,
+   so a card that lifts never slides under them. */
+.binder-rings{flex:none;position:relative;z-index:2;width:30px}
 .binder-rings::before{
-  content:"";position:absolute;inset:0 -21px;filter:drop-shadow(0 4px 3px #000b);
-  background:url(binder/ring.webp) 50% 12%/56px no-repeat,url(binder/ring.webp) 50% 50%/56px no-repeat,url(binder/ring.webp) 50% 88%/56px no-repeat;
+  content:"";position:absolute;inset:0 -15px;
+  background:url(binder/ring.svg) 50% 11%/58px no-repeat,url(binder/ring.svg) 50% 50%/58px no-repeat,url(binder/ring.svg) 50% 89%/58px no-repeat;
 }
 /* A pocket, and a shine over the card. */
 #binder-menu .pocket{

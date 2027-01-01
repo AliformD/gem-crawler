@@ -44,7 +44,7 @@
   position:relative;z-index:2;margin:-3px calc(var(--edge)*-.45) 0;display:grid;place-items:center;
   background:var(--strip) 50%/142% 100% no-repeat;filter:drop-shadow(0 2px 2px #0009);font-family:Georgia,serif;font-weight:700;color:#2c1a0c;
 }
-.hand-area{width:100%;padding:12px 10px 8px;border:1px solid #394765;border-radius:14px;background:linear-gradient(130deg,#1d2944,#111931 68%,#10182a);box-shadow:inset 0 1px #ffffff12,0 5px 16px #0004}
+.hand-area{width:100%;padding:12px 10px 8px;border:1px solid #394765;border-radius:14px;background:var(--fill);box-shadow:inset 0 1px #ffffff12,0 5px 16px #0004}
 .hand-row{display:flex;align-items:center;justify-content:center;gap:12px}
 #hand{flex:1;min-width:0;min-height:112px;display:flex;align-items:center;justify-content:center;gap:8px}
 .empty-hand{font:500 14px/1.45 system-ui;color:#d3dcf5;text-align:center;max-width:260px}

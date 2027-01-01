@@ -17,7 +17,7 @@
 .state[data-tone=foe]{--tone:#ff9a62}
 .state:is([data-tone=bad],[data-tone=foe]){border-radius:9px}
 .state[data-tone=calm]{--tone:#8fa0c8;background:none}
-.state[data-item]{--tone:var(--fill)}
+.state[data-item]{--tone:var(--brew)}
 .state[data-tone=good].loud{box-shadow:0 0 0 1px var(--tone),0 0 12px color-mix(in srgb,var(--tone) 55%,transparent)}
 .state[data-state=frenzy].loud{--tone:#ff5a4a}
 

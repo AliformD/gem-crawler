@@ -100,7 +100,7 @@ def play(page, expected_outcome):
     if expected_outcome == 'victory':
         assert stops and fights + shops + stops == 15
         assert page.evaluate("overlayMode === 'victory' && isHeroUnlocked('arcanist') && isHeroUnlocked('sentinel')")
-        assert page.locator('#ov-title').inner_text() == 'World 1 cleared'
+        assert page.locator('#ov-title').inner_text() == 'Ember Hollow cleared'
         page.locator('#ov-btn').click()
     else:
         assert page.evaluate('overlayMode') == 'death'

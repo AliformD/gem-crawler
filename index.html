@@ -51,6 +51,7 @@
 <link rel="stylesheet" href="styles/world-8.css">
 <link rel="stylesheet" href="styles/frenzy.css">
 <link rel="stylesheet" href="styles/frames.css">
+<link rel="stylesheet" href="styles/screen-art.css">
 </head>
 <body>
 <div id="save-status" role="status" hidden></div>
@@ -286,7 +287,7 @@
 <!-- MAP -->
 <div id="screen-map" class="screen">
   <header class="map-head">
-    <small id="world-summary">World 1</small>
+    <small id="world-summary"></small>
     <h1 id="world-title">Choose Your Path</h1>
     <button class="pause-button" onclick="openGameMenu()">Ⅱ Menu</button>
   </header>
@@ -359,6 +360,12 @@
         <option value="high">High</option>
         <option value="medium">Medium: fewer particles</option>
         <option value="low">Low: fastest, no particles</option>
+      </select></label>
+      <label>Panel color <select id="set-panels">
+        <option value="blue">Blue</option>
+        <option value="purple">Purple</option>
+        <option value="dark">Dark</option>
+        <option value="hero">Your hero's color</option>
       </select></label>
       <label>Screen shake <input type="checkbox" id="set-shake"></label>
       <label>Reduce motion <input type="checkbox" id="motion"></label>

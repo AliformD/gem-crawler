@@ -62,8 +62,8 @@ function winWorld(){
   recordBossWin(world);
   if(world===1)unlockHero('arcanist');
   const card=firstWin&&!everythingOpen()&&cardOpenedBy(classKey,world);
-  const opened=firstWin&&world<LAST_WORLD?` World ${world+1} is now open!`:'';
-  finishRun(true,`World ${world} cleared`,`Boss prize: ${prize} shards.${opened}`,dropBossCard(bossForWorld(world).id),card);
+  const opened=firstWin&&world<LAST_WORLD?` ${WORLDS[world+1].name} is now open!`:'';
+  finishRun(true,`${WORLDS[world].name} cleared`,`Boss prize: ${prize} shards.${opened}`,dropBossCard(bossForWorld(world).id),card);
 }
 
 function cardReward(card,tag){
@@ -184,7 +184,7 @@ function finishRun(won,title='You Fell...',news='',drop=null,heroCard=null){
   dropToasts();
   openScreen({mode:won?'victory':'death',scene:won?'victory':'death',title,hero:false,
     foe:enemy,button:'Main Menu',
-    text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in World ${world}.`});
+    text:news||`${row>=8?'So close. ':''}You reached row ${row} of 15 in ${WORLDS[world].name}.`});
   document.getElementById('ov-extra').innerHTML=runSummary({shards,xp,stats,heroes:heroesFound,medals:runAchievements,drop,home,heroCard});
   addRunAgain();
   const more=document.getElementById('more-medals');
