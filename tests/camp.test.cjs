@@ -65,13 +65,22 @@ test('a spot can need a skill, a rank or a second pair of hands',()=>{
   run(board+`camp().food=20;put('den',[{kind:'shards',amount:10}])`);
   assert.equal(run(`placeWorker(1,'den')`),false,'nobody can fight');
   run(`add({fighting:2})`);
-  assert.equal(run(`placeWorker(1,'den')`),true,'a fighter can still join');
+  assert.equal(run(`placeWorker(1,'den')`),false,'the fighter goes first');
+  assert.equal(run(`placeProblem(workerById(1),postByKey('den'))`),'First send a worker with fighting rank 2');
+  assert.equal(run(`placeWorker(2,'den')`),true);
   assert.equal(run('camp().food'),18,'two meals for a long trip');
-  run('steps(1)');
-  assert.equal(run(`postByKey('den').left`),0,'one worker waits for help');
-  run(`placeWorker(2,'den');steps(1)`);
+  assert.equal(run(`crewLacks(postByKey('den'))+workerMood(workerById(2))`),'1 more workerwait');
+  assert.match(run('steps(1)'),/Mora came home. Epic .*needs 1 more worker|Mora came home. Monster Den needs 1 more worker/);
+  assert.equal(run(`[postByKey('den').left,postByKey('den').crew.length,camp().food].join()`),'0,0,20','nobody waits at a place that can not start');
+  run(`placeWorker(2,'den');placeWorker(1,'den')`);
+  assert.equal(run(`workerMood(workerById(1))`),'work');
+  // Without the fighter the others can't stay either.
+  run('takeBack(2)');
+  assert.equal(run(`crewLacks(postByKey('den'))`),'a worker with fighting rank 2');
+  assert.equal(run(`sendShortHome().length+','+postByKey('den').crew.length`),'1,0');
+  run(`placeWorker(2,'den');placeWorker(1,'den');steps(1)`);
   assert.equal(run(`postByKey('den').left`),4);
-  assert.match(run('runShardPay=1;Math.random=()=>.99;steps(4)'),/Pip and Mora won against Monster Den and brought \d+ shards/);
+  assert.match(run('runShardPay=1;Math.random=()=>.99;steps(4)'),/Mora and Pip won against Monster Den and brought \d+ shards/);
 });
 
 test('shards from village work follow the runs in which the work was done',()=>{
@@ -329,8 +338,8 @@ test('every region is good for something, and far ones hurt more',()=>{
 test('a rich place waits for three workers',()=>{
   const {run}=fixture();
   run(board+`const a=add(),b=add();put('berries',[{kind:'food',amount:9}],{rare:true});camp().food=0;placeWorker(1,'berries');placeWorker(a,'berries');steps(1)`);
-  assert.equal(run(`postByKey('berries').left`),0);
-  assert.equal(run(`placeWorker(b,'berries')`),true);
+  assert.equal(run(`postByKey('berries').crew.length`),0,'two are not enough, so they come home');
+  assert.equal(run(`[1,a,b].every(id=>placeWorker(id,'berries'))`),true,'any three workers will do');
   assert.match(run('Math.random=()=>.99;steps(2)'),/back with \d+ food/);
 });
 
@@ -432,9 +441,9 @@ test('an enemy in the wilds can leave its own card until its blueprint is known'
 test('fishing needs a fisher, and some work needs a skill from everyone',()=>{
   const {run}=fixture();
   run(board+`const f=add({fishing:1});workerById(1).energy=9;workerById(f).energy=9`);
-  assert.equal(run(`placeProblem(workerById(1),put('lake',[]))===''`),true,'a helper may join a fisher');
+  assert.equal(run(`placeProblem(workerById(1),put('lake',[]))`),'First send a worker with fishing');
+  assert.equal(run(`placeProblem(workerById(1),put('lake',[],{crew:[f]}))`),'','a helper may join a fisher');
   run('camp().workers.pop()');
-  assert.equal(run(`placeProblem(workerById(1),put('lake',[]))`),'Needs fishing');
   run(`JOB_TYPES.lake.everyone='fishing';add({fishing:1})`);
   assert.equal(run(`placeProblem(workerById(1),put('lake',[]))`),'Everyone needs fishing');
 });
@@ -446,8 +455,8 @@ test('fights need a fighter, hurt far more often than gathering, and teach more'
   run(board+`const f=add({fighting:2});camp().food=20;const risk=(type,extra)=>postPlan(put(type,[],extra),[workerById(f)]).risk;`);
   const [gather,foe,rare,epic]=JSON.parse(run(`JSON.stringify([Math.max(...Object.entries(JOB_TYPES).filter(([,job])=>!job.tier).map(([id])=>risk(id))),risk('foe',{foe:'slime'}),risk('rare_foe',{foe:'goblin'}),risk('den',{foe:'vampire'})])`));
   assert.ok(gather*2<foe&&foe<rare&&rare<epic);
-  assert.equal(run(`placeWorker(1,put('foe',[],{foe:'slime'}).key)`),true,'a fighter may still join');
-  run(`takeBack(1);put('foe',[{kind:'gold',amount:6},{kind:'loot',amount:1,chance:.1}],{foe:'slime'});placeWorker(f,'foe');Math.random=()=>.99`);
+  assert.equal(run(`placeWorker(1,put('foe',[],{foe:'slime'}).key)`),false,'a fighter goes first');
+  run(`put('foe',[{kind:'gold',amount:6},{kind:'loot',amount:1,chance:.1}],{foe:'slime'});placeWorker(f,'foe');Math.random=()=>.99`);
   assert.match(run('steps(2)'),/^Mora won against Green Slime and brought \d+ gold\.$/,'nothing rare on a bad roll');
   assert.equal(run('workerById(f).done'),4);
 });
@@ -617,7 +626,7 @@ test('only an epic fight can kill, the dead are remembered, and somebody always 
   const {run}=fixture();
   assert.equal(run(`Object.keys(JOB_TYPES).filter(type=>isDeadly(postRules({type,slot:0}))).join()`),'den');
   const go=run;
-  go(board+`const ids=[1,add({fighting:3}),add({fighting:3})];camp().food=50;camp().spots=[];for(const id of ids)workerById(id).energy=9;
+  go(board+`const ids=[1,add({fighting:3}),add({fighting:3})];camp().food=50;camp().spots=[];workerById(1).skills={fighting:3};for(const id of ids)workerById(id).energy=9;
     const den=put('den',[{kind:'shards',amount:9}],{foe:'vampire'});for(const id of ids)placeWorker(id,'den');runShardPay=1;steps(1);Math.random=()=>0;fillSpots=()=>{};
     const news=steps(4);`);
   assert.equal(go('camp().workers.length'),1,'even on the worst day one comes home');
