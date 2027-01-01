@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     one.locator('.cc[data-c=R]').click()
     if one.locator('#hero-play').is_visible():   # a touch or narrow screen shows the hero first
         one.locator('#hero-play').click()
-    one.locator('.map-head .pause-button').click()
+    one.locator('.map-head .pause-button:not(#map-back)').click()
     code = one.locator('#menu-code strong').inner_text()
     one.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     one.locator('#menu-code button').click()
