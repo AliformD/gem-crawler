@@ -105,7 +105,7 @@
 #ov-grid .reward-card:nth-child(4){animation-delay:.18s}#ov-grid .reward-card:nth-child(n+5){animation-delay:.24s}
 @keyframes deal-in{from{opacity:0;transform:translateY(34px) rotate(-3deg) scale(.92)}}
 #ov-grid .reward-card:enabled:not(.still):is(:hover,:focus-visible){
-  border-color:#ffe29e;transform:translateY(-6px);
+  border-color:#ffe29e;transform:scale(1.03);
   box-shadow:0 14px 28px #000a,0 0 24px color-mix(in srgb,var(--tone) 55%,transparent);
 }
 .reward-card{--tone:#8f9bd0}

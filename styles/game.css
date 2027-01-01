@@ -32,7 +32,7 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
   cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;
   text-align:center;position:relative;overflow:hidden}
 .cc::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
-.cc:hover{transform:translateY(-4px)}
+.cc:hover{transform:scale(1.02)}
 .cc:hover::before{opacity:1}
 .cc[data-c="R"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(232,69,69,.12),transparent 70%)}
 .cc[data-c="G"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(78,203,113,.12),transparent 70%)}
@@ -231,21 +231,21 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .reward-grid{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:800px}
 .reward-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;
   padding:22px 18px;cursor:pointer;text-align:center;transition:all .14s;width:195px}
-.reward-card:hover{border-color:var(--purple);transform:translateY(-3px);
+.reward-card:hover{border-color:var(--purple);transform:scale(1.03);
   box-shadow:0 8px 24px rgba(176,110,243,.2)}
 .ri{font-size:2.4rem;margin-bottom:8px}.rn{font-size:1rem;font-weight:600;color:#e8d5b0;margin-bottom:5px}
 .rd{font-size:.82rem;color:#adbce0;line-height:1.5}
 .btn-main{background:linear-gradient(135deg,#1a2555,#4a9eff);border:none;border-radius:8px;
   color:#fff;font-family:'Cinzel Decorative',serif;font-size:.88rem;letter-spacing:.1em;
   padding:14px 34px;cursor:pointer;transition:all .14s}
-.btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,158,255,.4)}
+.btn-main:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(74,158,255,.4)}
 
 /* SKILL TREE overlay */
 .skill-tree-grid{display:flex;flex-direction:column;gap:10px;max-width:520px;width:100%}
 .skill-row{display:flex;gap:10px;justify-content:center}
 .skill-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;
   padding:14px 12px;cursor:pointer;text-align:center;transition:all .14s;width:200px;flex:1}
-.skill-card:hover{border-color:var(--purple);transform:translateY(-2px)}
+.skill-card:hover{border-color:var(--purple);transform:scale(1.03)}
 .skill-card.taken{opacity:.5;cursor:not-allowed;border-color:var(--border)!important}
 .sk-icon{font-size:1.6rem;margin-bottom:5px}
 .sk-name{font-size:.75rem;font-weight:600;color:#e8d5b0;margin-bottom:3px}

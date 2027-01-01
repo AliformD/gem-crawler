@@ -11,14 +11,27 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Things you pack now fly from your storage to your bag, and cards from the binder to your deck.
 - The Card Binder has a search box. It finds a card by name or by what it does, even with a typo.
 - Look at the map from a shop without leaving it, to see what comes next.
+- Choose the color of the panels in Settings: blue, purple, dark or the color of your hero.
 
 ### Changed
 
 - Bring as much gold on a run as you like. A slider sets how much.
+- Every screen now has the stone frames, signs and buttons of the fight screen.
+- Choosing a world shows big picture cards with the boss of each world.
+- Worlds go by their name on the map, in messages and in your run history.
+- The level up screen got new talent cards, a clearer level track and the talents you already know.
+- A worker for hire now shows a face, a level and skill icons. Card packs and items look new too.
+- The Merchant has a proper offer in the shop, with the powers you would get.
+- The Card Binder has new metal rings that no longer cover the cards, and table corners that fit.
 
 ### Removed
 
 - The button that packed everything at once is gone.
+
+### Fixed
+
+- Cards at the edge of your mouse no longer jump up and down.
+- The Menu button on the map is back in place on a phone.
 
 ## [2026.12.31] - 2026-12-31
 
