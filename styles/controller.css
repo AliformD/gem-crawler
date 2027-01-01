@@ -7,7 +7,7 @@
 .controller #board:focus .cursor{outline:3px solid #fff;outline-offset:1px;z-index:5;border-radius:18%;box-shadow:0 0 0 5px #000a,0 0 16px 6px #fff9}
 .controller #board:focus .cursor.sel{outline-color:#ffce4c}
 #pad-guide{
-  position:fixed;inset:auto auto 8px 8px;margin:0;padding:5px 14px;gap:16px;max-width:96vw;
+  position:fixed;inset:auto auto 8px 8px;margin:0;padding:5px 14px;gap:16px;max-width:calc(96vw/var(--ui));
   border:1px solid #857255;border-radius:20px;background:#0c1127e8;color:#e2e6fa;font:600 13px/1.4 system-ui;pointer-events:none;
 }
 #pad-guide:popover-open{display:flex}
@@ -23,7 +23,7 @@
 /* Changing buttons and keys. */
 #pad-guide:empty{display:none}
 #open-keys{display:block;width:100%;margin:10px 0}
-#keys-menu{width:min(600px,96vw);padding-block:18px}
+#keys-menu{width:min(600px,calc(96vw/var(--ui)));padding-block:18px}
 #keys-news{min-height:1.5em;margin:0;color:#ffe2a5}
 .keys-head,.keys-row{display:grid;grid-template-columns:1fr 120px 120px;gap:4px 10px;align-items:center;text-align:center}
 .keys-head :first-child,.keys-row>:first-child{text-align:left}

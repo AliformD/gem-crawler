@@ -4,10 +4,11 @@
   --red:#e84545;--blue:#4a9eff;--green:#4ecb71;--yellow:#f5c842;
   --purple:#b06ef3;--wild:#ff9f43;--white:#d0e8ff;--stone:#6878a8;
   --gs:44px;--gap:3px;
+  --ui:1;   /* how much the page is enlarged, set by src/screen-size.js */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
-  min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
+  min-height:calc(100vh/var(--ui));display:flex;flex-direction:column;align-items:center;overflow-x:hidden;
   background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(74,158,255,.05) 0%,transparent 65%);}
 
 /* SCREENS */
@@ -15,13 +16,13 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .screen.active{display:flex;flex-direction:column;align-items:center}
 
 /* TITLE */
-#screen-title{min-height:100vh;justify-content:center;padding:40px 20px;
+#screen-title{min-height:calc(100vh/var(--ui));justify-content:center;padding:40px 20px;
   background-image:radial-gradient(ellipse 80% 50% at 50% 30%,rgba(176,110,243,.08) 0%,transparent 70%)}
 .title-gems{display:flex;gap:8px;margin-bottom:28px;animation:titleFloat 4s ease-in-out infinite}
 @keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .tg{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;
   font-size:1.3rem;border:1px solid rgba(255,255,255,.1)}
-.game-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,6vw,3.6rem);
+.game-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,calc(6vw/var(--ui)),3.6rem);
   background:linear-gradient(135deg,#f5c842 0%,#e84545 40%,#b06ef3 80%);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   letter-spacing:.1em;margin-bottom:6px}
@@ -225,8 +226,8 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .overlay{position:fixed;inset:0;background:rgba(3,4,10,.93);display:flex;
   flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:14px;
   backdrop-filter:blur(6px)}
-.ov-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,5vw,3.4rem);text-align:center}
-.ov-sub{color:#6878a8;font-style:italic;font-size:clamp(.95rem,2vw,1.15rem);max-width:560px;text-align:center;line-height:1.6}
+.ov-title{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,calc(5vw/var(--ui)),3.4rem);text-align:center}
+.ov-sub{color:#6878a8;font-style:italic;font-size:clamp(.95rem,calc(2vw/var(--ui)),1.15rem);max-width:560px;text-align:center;line-height:1.6}
 .reward-grid{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:800px}
 .reward-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;
   padding:22px 18px;cursor:pointer;text-align:center;transition:all .14s;width:195px}
@@ -273,12 +274,12 @@ body{background:var(--bg);color:#c0c8e8;font-family:'Crimson Pro',Georgia,serif;
 .gem.ext-tgt{box-shadow:0 0 0 2px rgba(255,159,67,.55)!important;
   animation:extP2 .65s ease-in-out infinite alternate}
 @keyframes extP2{from{box-shadow:0 0 0 2px rgba(255,159,67,.3)}to{box-shadow:0 0 12px 3px rgba(255,159,67,.7)}}
-#screen-map{min-height:100vh}
+#screen-map{min-height:calc(100vh/var(--ui))}
 .big-dmg-number{
   position:fixed;top:38%;left:50%;
   transform:translate(-50%,-50%);
   font-family:'Cinzel Decorative',serif;
-  font-size:clamp(3rem,8vw,6rem);font-weight:900;
+  font-size:clamp(3rem,calc(8vw/var(--ui)),6rem);font-weight:900;
   color:#ff2222;
   text-shadow:0 0 40px rgba(255,30,30,.9),0 0 80px rgba(255,30,30,.5),0 4px 12px rgba(0,0,0,.9);
   pointer-events:none;z-index:500;
@@ -313,7 +314,7 @@ body{touch-action:manipulation}
 }
 
 @media(max-width:700px){
-  :root{--gs:min(36px,calc((100vw - 44px + var(--gap)) / var(--columns,13) - var(--gap)));--gap:2px}
+  :root{--gs:min(36px,calc((100vw/var(--ui) - 44px + var(--gap)) / var(--columns,13) - var(--gap)));--gap:2px}
   .main-area{flex-direction:column;align-items:center}
   .left-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
   .right-col{width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}
@@ -341,11 +342,11 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
 .game-title{
   background-image:linear-gradient(#fffae2 18%,#ffd58c 62%,#d59045);
   text-transform:uppercase;font-weight:900;filter:drop-shadow(0 3px 1px #321d2d);
-  text-align:center;font-size:clamp(1.55rem,7vw,3.65rem)
+  text-align:center;font-size:clamp(1.55rem,calc(7vw/var(--ui)),3.65rem)
 }
-.title-gems{margin-bottom:14px;gap:clamp(4px,1vw,10px);align-items:center}
-.tg{position:relative;width:clamp(27px,6vw,38px);height:auto;aspect-ratio:1;font-size:1.1rem}
-.tg:nth-child(4){width:clamp(36px,8vw,49px);box-shadow:0 0 25px #ffca575c}
+.title-gems{margin-bottom:14px;gap:clamp(4px,calc(1vw/var(--ui)),10px);align-items:center}
+.tg{position:relative;width:clamp(27px,calc(6vw/var(--ui)),38px);height:auto;aspect-ratio:1;font-size:1.1rem}
+.tg:nth-child(4){width:clamp(36px,calc(8vw/var(--ui)),49px);box-shadow:0 0 25px #ffca575c}
 .class-grid{max-width:922px;gap:16px;margin-bottom:15px}
 .cc,.card,.skill-card,.reward-card{
   background:linear-gradient(155deg,#1a203d,#0c1024 74%);
@@ -392,11 +393,11 @@ body{background:#070a1b url(grotto.svg) center/100% 100% fixed no-repeat}
 .overlay>*{flex-shrink:0}
 .ov-sub{color:#bac7ef}
 @media(min-width:701px){
-  :root{--gs:min(44px,calc((100vw - 460px) / var(--columns,13) - var(--gap)))}
+  :root{--gs:min(44px,calc((100vw/var(--ui) - 460px) / var(--columns,13) - var(--gap)))}
   .board-col{max-width:calc(100% - 408px)}
 }
 @media(min-width:701px) and (max-width:900px){
-  :root{--gs:min(44px,calc((100vw - 260px) / var(--columns,13) - var(--gap)))}
+  :root{--gs:min(44px,calc((100vw/var(--ui) - 260px) / var(--columns,13) - var(--gap)))}
   .board-col{max-width:calc(100% - 205px)}
   .right-col{width:100%;flex-flow:row wrap;align-items:flex-start}
   .right-col .card{flex:1;min-width:180px}

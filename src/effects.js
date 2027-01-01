@@ -12,11 +12,11 @@ function calmScreen(){
     matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 function centerOf(element){
-  const box=element?.getBoundingClientRect();
+  const box=element&&boxOnPage(element);
   if(!box?.width)return null;
   return {x:box.left+box.width/2,y:box.top+box.height/2,size:box.width};
 }
-const onScreen=point=>point&&point.x>-40&&point.y>-40&&point.x<innerWidth+40&&point.y<innerHeight+40;
+const onScreen=point=>point&&point.x>-40&&point.y>-40&&point.x<viewWidth()+40&&point.y<viewHeight()+40;
 const byId=id=>document.getElementById(id);
 
 // Drop a decoration on the page, play it once, then remove it.
@@ -139,7 +139,7 @@ function overhealEffect(amount){
     playSound('overheal');
     if(calmScreen())return;
     const hero=byId('p-class-badge')?.closest('.card'),health=centerOf(byId('p-hp-bar')?.parentElement);
-    const box=hero?.getBoundingClientRect();
+    const box=hero&&boxOnPage(hero);
     // The hero may be scrolled away on a phone. Then the shield rises over the board.
     const spot=box&&onScreen({x:box.left+box.width/2,y:box.top+box.height/2})?{x:box.left+box.width/2,y:box.top+box.height/2}:centerOf(byId('board'));
     if(!onScreen(spot))return;
@@ -232,8 +232,8 @@ function popDamage(amount,color='#ff7a3c'){
 }
 function hitNumber(point,total,force){
   // On a phone the enemy may be scrolled away. Then the number waits at the top edge.
-  const seen=point.y>30&&point.y<innerHeight-30;
-  const x=seen?Math.min(innerWidth-46,point.x+point.size*.62):innerWidth/2;
+  const seen=point.y>30&&point.y<viewHeight()-30;
+  const x=seen?Math.min(viewWidth()-46,point.x+point.size*.62):viewWidth()/2;
   const y=(seen?point.y-point.size*.12:44)-hitCount++%3*30;
   const still=calmScreen();
   spark('hit-number',{x,y},{'font-size':1.7+force*1.5+'rem'},still?[{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%)'}]:[

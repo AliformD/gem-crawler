@@ -39,7 +39,7 @@ function playClearEffects(groups, cascadeDepth=0){
   const height=Math.min(grid.clientHeight,Math.max(...ys)+margin)-top;
   const canvas=document.createElement('canvas');
   const high=preferences.graphics==='high';
-  const scale=Math.min(window.devicePixelRatio,high?2:1);
+  const scale=Math.min(window.devicePixelRatio*uiScale,high?2:1);
   canvas.width=Math.ceil(width*scale);
   canvas.height=Math.ceil(height*scale);
   canvas.className='clear-effects';

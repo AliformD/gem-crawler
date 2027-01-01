@@ -11,7 +11,7 @@
 .talent-path span{
   display:grid;
   place-items:center;
-  width:clamp(24px,6vw,34px);
+  width:clamp(24px,calc(6vw/var(--ui)),34px);
   aspect-ratio:1;
   border:1px solid #52466c;
   background:#101124;

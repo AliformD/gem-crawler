@@ -50,8 +50,8 @@ let FOE_SHOWS;
   // The portrait can be scrolled away on a phone. The name plate is always in view.
   function foeSpot(){
     const face=enemySpot();
-    if(face&&face.y>0&&face.y<innerHeight)return face;
-    const box=byId('board').getBoundingClientRect();
+    if(face&&face.y>0&&face.y<viewHeight())return face;
+    const box=boxOnPage(byId('board'));
     return {x:box.left+box.width/2,y:Math.max(24,box.top),size:40};
   }
   const quietScreen=()=>typeof document==='undefined'||!document.body?.animate;
@@ -60,7 +60,7 @@ let FOE_SHOWS;
   // The foe's face with a few words, on the top edge of the board.
   let platesUntil=0,plates=0;
   function namePlate(text){
-    const box=byId('board').getBoundingClientRect();
+    const box=boxOnPage(byId('board'));
     if(!box.width)return;
     const now=performance.now();
     plates=now<platesUntil?plates+1:0;
@@ -398,12 +398,12 @@ let FOE_SHOWS;
   function strike(damage){
     if(quietScreen())return 0;
     closeHit();
-    const box=byId('board').getBoundingClientRect();
+    const box=boxOnPage(byId('board'));
     if(!box.width)return 0;
     const panel=hitPanel=document.createElement('div');
     panel.className='hit-call';
     panel.setAttribute('aria-hidden','true');
-    const middle=Math.max(150,Math.min(innerHeight-150,box.top+box.height*.4));
+    const middle=Math.max(150,Math.min(viewHeight()-150,box.top+box.height*.4));
     panel.style.left=box.left+box.width/2+'px';
     panel.style.top=middle+'px';
     panel.style.setProperty('--rise',Math.max(44,box.top+18)-middle+'px');
@@ -433,8 +433,8 @@ let FOE_SHOWS;
     return true;
   }
   function clawMarks(){
-    const box=byId('board').getBoundingClientRect(),size=Math.min(box.width,420);
-    for(let i=0;i<3;i++)spark('foe-claw',{x:box.left+box.width/2+(i-1)*size*.24,y:Math.max(160,Math.min(innerHeight-160,box.top+box.height*.4))},{'--size':size+'px'},[
+    const box=boxOnPage(byId('board')),size=Math.min(box.width,420);
+    for(let i=0;i<3;i++)spark('foe-claw',{x:box.left+box.width/2+(i-1)*size*.24,y:Math.max(160,Math.min(viewHeight()-160,box.top+box.height*.4))},{'--size':size+'px'},[
       {transform:'translate(-50%,-50%) rotate(24deg) scaleY(0)',opacity:1},{transform:'translate(-50%,-50%) rotate(24deg) scaleY(1)',opacity:1,offset:.3},
       {transform:'translate(-50%,-50%) rotate(24deg) scaleY(1.05)',opacity:0}],{duration:620,delay:i*50,easing:'ease-out'});
   }

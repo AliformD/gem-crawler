@@ -3,7 +3,7 @@
 .card-reveal{position:relative;display:flex;justify-content:center;gap:var(--gap);--gap:26px;padding:12px 10px 4px;perspective:1100px}
 .reveal-card{position:relative;width:226px;flex:none}
 .reveal-source{
-  position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;opacity:0;font-size:min(230px,54vw);line-height:1;
+  position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;opacity:0;font-size:min(230px,calc(54vw/var(--ui)));line-height:1;
   filter:drop-shadow(0 6px 18px #000);
 }
 .reveal-back{position:absolute;inset:0;border-radius:9px;background:url(binder/back.webp) 50%/100% 100%;opacity:0}
@@ -45,6 +45,6 @@
 
 @media(max-width:700px){
   .card-reveal{--gap:16px;padding-inline:0}
-  .reveal-card{width:min(186px,43vw)}
-  .card-reveal::before{width:min(460px,96vw)}
+  .reveal-card{width:min(186px,calc(43vw/var(--ui)))}
+  .card-reveal::before{width:min(460px,calc(96vw/var(--ui)))}
 }

@@ -25,9 +25,18 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
 const SWITCHES=['motion','shake','hints','taunts'];
+// Only the sizes that change something in this window. 100 always fits it.
+function listSizes(){
+  const at=size=>scaleFor(innerWidth,innerHeight,size);
+  const list=SIZES.filter((size,index)=>size===100||(size<100?at(size)<at(SIZES[index+1]):at(size)>at(SIZES[index-1])));
+  const select=menuElement('set-size');
+  select.innerHTML=list.map(size=>`<option value="${size}">${size===100?'Fits the screen':size+'%'}</option>`).join('');
+  select.value=list.includes(preferences.size)?preferences.size:preferences.size>100?list.at(-1):list[0];
+  select.closest('label').hidden=list.length<2;
+}
 function applyPreferences(){
   changeVolume(preferences.volume);
   for(const [id,group] of Object.entries(SLIDERS)){
@@ -38,6 +47,8 @@ function applyPreferences(){
   }
   for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).checked=preferences[id];
   menuElement('set-graphics').value=preferences.graphics;
+  sizeScreen(preferences.size);
+  listSizes();
   const page=document.documentElement.classList;
   page.toggle('no-particles',preferences.graphics==='low');
   page.toggle('low-graphics',preferences.graphics==='low');
@@ -69,6 +80,11 @@ menuElement('set-graphics').onchange=event=>{
   preferences.graphics=event.target.value;
   savePreferences();
 };
+menuElement('set-size').onchange=event=>{
+  preferences.size=Number(event.target.value);
+  savePreferences();
+};
+addEventListener('resize',listSizes);
 // The small volume control in a fight changes the same master volume.
 function keepSliderVolume(){
   preferences.volume=Number(volumeSlider.value);
