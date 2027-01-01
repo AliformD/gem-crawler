@@ -75,9 +75,9 @@ function villageArea(place,shape,working,district){
 }
 
 // ── FACES ────────────────────────────────────────────
-// The first names have a painted face each, in the order of WORKER_NAMES, 5 cells across.
-const FACE_COLUMNS=5,FACE_ROWS=4;
+// Two sheets, 5 faces across: the first has 4 rows and the second 3.
+const FACE_COLUMNS=5,FIRST_FACES=20;
 function faceArt(worker){
-  const known=WORKER_NAMES.indexOf(worker.name),cell=known<0?worker.look%FACES:known%FACES;
-  return `<span class="face-art${worker.hurt?' hurt':''}" aria-hidden="true" style="background-position:${cell%FACE_COLUMNS/(FACE_COLUMNS-1)*100}% ${Math.floor(cell/FACE_COLUMNS)/(FACE_ROWS-1)*100}%"></span>`;
+  const face=worker.face||0,second=face>=FIRST_FACES,cell=second?face-FIRST_FACES:face,rows=second?3:4;
+  return `<span class="face-art${second?' second':''}${worker.hurt?' hurt':''}" aria-hidden="true" style="background-position:${cell%FACE_COLUMNS/(FACE_COLUMNS-1)*100}% ${Math.floor(cell/FACE_COLUMNS)/(rows-1)*100}%"></span>`;
 }

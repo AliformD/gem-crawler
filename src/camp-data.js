@@ -41,14 +41,26 @@ const QUIRKS={
   lucky:{name:'Lucky',desc:'Sometimes brings back double.'},
   hardy:{name:'Hardy',desc:'Heals twice as fast.'}
 };
-// The first 20 names have their own face in styles/village/faces.webp, in this order.
-// The others borrow one.
-const FACES=20;
-const WORKER_NAMES=['Pip','Mora','Bram','Tilly','Osk','Wren','Dag','Fenna','Rook','Isla','Gus','Nell','Hob','Yara','Finn','Greta','Milo','Sunna','Tam','Edda',
-  'Alba','Birk','Cora','Dorin','Elke','Falk','Gerda','Hale','Ivo','Juna','Kasper','Lotta','Marn','Nils','Odette','Perrin','Quill','Runa','Sten','Thea',
-  'Ulf','Vera','Wim','Ylva','Zeno','Ada','Bodo','Clover','Dell','Ember','Fitz','Ginny','Hugo','Ines','Jory','Kit','Linnea','Moss','Nora','Otto'];
+// A name and a face are drawn apart from each other, but from the same list. Even faces are
+// men and odd ones women. The first 20 are in styles/village/faces.webp, the rest in faces-2.webp.
+const FACES=35;
+const faceKind=face=>face%2?'women':'men';
+const WORKER_NAMES={
+  men:['Pip','Bram','Osk','Dag','Rook','Gus','Hob','Finn','Milo','Tam','Birk','Dorin','Falk','Hale','Ivo','Kasper','Marn','Nils','Perrin','Quill','Sten',
+    'Ulf','Wim','Zeno','Bodo','Dell','Fitz','Hugo','Jory','Kit','Moss','Otto','Alder','Anselm','Arlo','Bastian','Bertil','Corin','Cyrus','Darragh',
+    'Edric','Emeric','Florian','Garrick','Gideon','Halvar','Henrik','Idris','Jarek','Joss','Kian','Lorcan','Ludo','Magnus','Matteo','Nico','Odo','Osric',
+    'Piers','Rafe','Roan','Rufus','Soren','Silas','Tobin','Torvald','Uri','Viggo','Walt','Yusuf'],
+  women:['Mora','Tilly','Wren','Fenna','Isla','Nell','Yara','Greta','Sunna','Edda','Alba','Cora','Elke','Gerda','Juna','Lotta','Odette','Runa','Thea','Vera',
+    'Ylva','Ada','Clover','Ember','Ginny','Ines','Linnea','Nora','Amina','Anouk','Astrid','Beatrix','Bryn','Celia','Dagny','Delia','Eira','Esme','Freya',
+    'Gwen','Hanna','Hilda','Imke','Ingrid','Josie','Kaya','Keziah','Liv','Maeve','Marta','Mina','Nadia','Nessa','Odile','Petra','Pia','Romy','Rosalind',
+    'Saga','Selma','Signe','Sybil','Tamsin','Una','Willa','Zora']
+};
+// In older villages these had a face each, in this order.
+const OLD_FACES=['Pip','Mora','Bram','Tilly','Osk','Wren','Dag','Fenna','Rook','Isla','Gus','Nell','Hob','Yara','Finn','Greta','Milo','Sunna','Tam','Edda'];
 const HURT_ROWS=4;
 const START_ENERGY=3;
+// The chance for each worker to die in a fight of the highest rarity.
+const DEATH_RISK=.01,FALLEN_KEPT=30;
 
 // ── LEVELS ───────────────────────────────────────────
 // A level is slow to reach. It makes a worker bring LEVEL_SHARE more from all work.

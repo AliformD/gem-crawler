@@ -94,17 +94,18 @@
 .spot.fight>strong{color:#ffe9dc;background:linear-gradient(#8f2f2b,#5c1a18);border-color:#f0a08c}
 .spot[data-land=forest]{--land:#3f8a4f}.spot[data-land=hills]{--land:#8a7f8f}.spot[data-land=water]{--land:#3b86bd}.spot[data-land=plains]{--land:#c39a34}.spot[data-land=ruins]{--land:#9a5a52}
 .medal .art{fill:#fff6e0;filter:drop-shadow(0 2px 2px #0008)}
-.stays,.lock{position:absolute;top:-6px;display:flex;align-items:center;gap:2px;padding:1px 6px;border-radius:9px;font:700 .8rem/1.4 system-ui}
+.stays,.lock{position:absolute;top:-6px;width:max-content;display:flex;align-items:center;gap:2px;padding:1px 6px;border-radius:9px;font:700 .8rem/1.4 system-ui}
 .stays{right:calc(100% - 20px);color:#fff3d8;background:#1c120ae8;border:1px solid #b98a4d}
-.stays.soon{color:#2a1a10;background:#ffb04d;border-color:#6d3a0c}
-.stays .art{width:18px;height:18px;fill:currentColor;filter:none}
+.stays.soon{border-color:#ff9a2e;color:#ffd9a3}.stays.now{border-color:#ff5a4a;color:#fff;background:#6b1512f2}
+.stays .art{flex:none;width:17px;height:17px;filter:none}
+.stays .art,.gone-in .art{fill:#d9a05b}.stays.soon .art{fill:#ff9a2e}.stays.now .art{fill:#ff7566}
 .lock{left:calc(100% - 20px);color:#fff;background:#8f2f2b;border:1px solid #ffd2a8}
-.lock .art{width:22px;height:22px}.lock .pips{font-size:.55em;letter-spacing:0}
+.lock .art{flex:none;width:22px;height:22px}.lock .pips{font-size:.55em;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:8px;color:#fff3d8;background:#1c120ae8;border:1px solid #b98a4d;font:700 .9rem system-ui}
 .chip .art{width:1.2em;height:1.2em;color:#f0cd96}
 .chip.raised{color:#c9f59a;border-color:#8fc45e}
-.chip.danger{position:absolute;left:calc(100% - 20px);bottom:-3px;padding:1px 6px;font-size:.8rem;color:#ffb8ac;border-color:#c4483d}.chip.danger .art{color:#ff8a7a}
+.chip.danger .painted{flex:none}.chip.danger{position:absolute;width:max-content;left:calc(100% - 20px);bottom:-3px;padding:1px 6px;font-size:.8rem;color:#ffb8ac;border-color:#c4483d}.chip.danger .art{color:#ff8a7a}
 .seats{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .seat,.pawn{display:block;width:30px;aspect-ratio:1;border-radius:50%}
 .seat{border:2px dashed #fff0c8;background:#1c120a99}.seat.extra{opacity:.6}
@@ -145,6 +146,7 @@
 #camp-info h3 .art{width:28px;height:28px;flex:none;color:#8a4b28}
 #camp-info h3 :is(.painted,.foe-face){width:48px;height:48px;flex:none}
 #camp-info h3 small{display:flex;align-items:center;gap:5px;margin-top:4px;font:600 .82rem system-ui;color:#6d4727}#camp-info h3 small .art{width:20px;height:20px}
+#camp-info h3 .gone-in{display:flex;align-items:center;gap:4px}#camp-info .gone-in .art{width:17px;height:17px;fill:#96602b}#camp-info .gone-in.soon{color:#a34d00}#camp-info .gone-in.soon .art{fill:#d96a00}#camp-info .gone-in.now{color:#b3261e}#camp-info .gone-in.now .art{fill:#c9261c}
 #camp-info .rarity{padding:0 8px;margin-right:5px;border-radius:7px;font-weight:700;color:#5b4427;background:#dcc08a}
 #camp-info .rarity:not([data-rarity="0"]){color:#fff;background:var(--deep)}
 #camp-info p{margin:4px 0;color:inherit}
@@ -214,7 +216,7 @@
 .skills i{display:grid;justify-items:center;font-style:normal;color:#b9c0dc;line-height:1}.skills i .art{width:21px;height:21px;fill:currentColor}
 .skills i[data-rank="2"]{color:#ffd98c}.skills i[data-rank="3"]{color:#ffb52e}
 .energy{display:flex;gap:2px;min-width:0}dd>.energy{flex:1;max-width:120px}
-.energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}
+.energy i{flex:0 1 11px;height:6px;border-radius:2px;transform:skewX(-18deg);background:#0009;border:1px solid #6d5a3a}.energy i.on{background:linear-gradient(#ffe77a,#f0a52e)}.energy i.planned{background:#f0a52e55;border-color:#ffd873}
 .worker-xp{position:relative;display:block;height:17px;border-radius:9px;overflow:hidden;background:#0009;border:1px solid #6b5a9a}
 .worker-xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a77bf0,#6d43bd)}
 .worker-xp b{position:relative;display:block;font:700 .72rem/15px system-ui;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
@@ -261,6 +263,29 @@
 .skill-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#0005;border:1px solid #4c5680}
 .skill-list li>span{flex:1}.skill-list strong,.skill-list small{display:block}.skill-list small{color:#b9c0dc}
 .skill-list .art{width:34px;height:34px;fill:#ffe2a5}.skill-list .empty{border-style:dashed;color:#9aa4cc}.skill-list .seat{width:26px;border-color:#59639a;background:none}
+/* Workers who died. */
+.crew-mourn,.fallen-list,#fallen-menu{--edge:#a8453d}
+.crew-mourn{position:relative;flex:none;padding:10px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(#3a1216,#1d0b12);max-height:45%;overflow:auto}
+.crew-mourn h3,.fallen-list h3{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#ffc2b5;font:700 1.05rem Georgia,serif}
+#camp-menu .crew-mourn .close{position:absolute;top:2px;right:3px;color:#ffc2b5}
+.fallen{display:flex;align-items:center;gap:11px;padding:6px 0;text-align:left}
+.fallen .worker-face{flex:none;width:52px;height:52px;--mood:#8d8796}.fallen .face-art{filter:grayscale(1) brightness(.85)}
+.fallen strong{font:700 1.05rem Georgia,serif;color:#ffe9dc}.fallen p{margin:1px 0;color:#e3cdd0;font-size:.9rem;line-height:1.35}.fallen small{color:#b39aa2}
+.fallen-list{margin:14px 10px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:#1d0b12cc}
+.fallen-list>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px}
+#fallen-menu{width:min(480px,92vw);border:2px solid var(--edge);background:linear-gradient(#3a1216,#150911 70%);box-shadow:0 0 60px #a8453d88}
+#fallen-menu h2{color:#ffc2b5}#fallen-menu .fallen{padding:10px 4px;gap:16px}#fallen-menu .fallen .worker-face{width:104px;height:104px}
+#fallen-menu .fallen strong{font-size:1.3rem}#fallen-menu .fallen p{font-size:1.02rem}#fallen-menu form button{width:100%;margin-top:12px}
+
+/* Monuments of beaten bosses. */
+#camp-menu .trophy{position:absolute;translate:-50% -94%;width:calc(var(--unit)*62);aspect-ratio:80/130;padding:0;border:0;background:none;cursor:pointer;transition:scale .15s;transform-origin:bottom}
+[data-shape=tall] .trophy{min-width:40px}
+.trophy svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 3px #0009)}
+.trophy .foe-face{position:absolute;left:21%;top:10%;width:58%;height:auto;aspect-ratio:1;border:max(1.5px,calc(var(--unit)*2)) solid #c79a52;border-radius:50%;box-shadow:inset 0 0 6px #000}
+#camp-menu .trophy:is(:hover,:focus-visible,.picked){scale:1.1;z-index:3;filter:drop-shadow(0 0 7px #ffe29e)}
+.trophy.fresh{filter:drop-shadow(0 0 9px #ffd873)}
+.trophy-card{display:grid;justify-items:center;text-align:center;gap:2px}.trophy-card .foe-face{width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 4px #6b4023,0 0 0 6px #c79a52;margin:8px 0 10px}
+.trophy-card p{margin:2px 0}.trophy-won{display:flex;align-items:center;gap:7px}.trophy-won .art{width:30px;height:30px}
 #map-camp b{margin-left:8px;padding:1px 9px;border-radius:9px;font:700 12px system-ui;color:#1d1530;background:#ffd98c}
 #map-camp,#map-deck,#map-binder{width:100%}
 
