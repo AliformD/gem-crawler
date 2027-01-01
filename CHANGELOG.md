@@ -24,6 +24,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Matches, bombs and cascades light up the place behind the board, and sparks fall off the board into it.
 - A switch in Settings turns off the light and sparks behind the board.
 - The Dragon Boss breathes fire: every second attack burns away a row or column and hurts you a little.
+- Each world boss you beat for the first time gets a monument in your village. Press it to see who won and when.
 
 ### Changed
 
@@ -43,10 +44,13 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Tired workers go to the Hearth Inn on their own when a bed is free, and you can send them to work from there.
 - Energy a worker will spend on a trip looks paler until the trip begins.
 - Hurt workers show how many days they still need to heal.
-- The shard gem has a new look: purple shards inside a clear prism, with a faint rainbow running through it.
 - The last blow against a boss plays in slow motion, and the boss breaks apart.
 - Fights no longer end all at once: you see the enemy fall before the next screen comes up.
 - The Dragon Breath card now sends real fire along the row or column you pick.
+- Newly painted pictures for every talent and nearly every relic.
+- The Merchant has a portrait in the shop, and 15 new villager faces are painted.
+- Every fight has its own painted place, and it shows through the panels a little.
+- The shard gem is painted new: glowing purple shards inside a prism with a rainbow rim.
 
 ### Removed
 

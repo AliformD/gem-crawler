@@ -17,7 +17,8 @@ const shots=process.argv[2];
     await page.waitForFunction(()=>document.getElementById('screen-game').classList.contains('active')&&document.querySelector('.hand-card'));
     return {page,errors};
   };
-  const fits=page=>page.evaluate(()=>document.documentElement.scrollHeight<=document.documentElement.clientHeight+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth);
+  // The board takes its size a moment after the panels moved.
+  const fits=page=>page.waitForFunction(()=>document.documentElement.scrollHeight<=document.documentElement.clientHeight+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth,null,{timeout:4000}).then(()=>true,()=>false);
   await Promise.all([[3823,2123],[2549,1415],[1920,950],[1366,768]].map(async([width,height])=>{
     const {page,errors}=await open(width,height);
     for(const layout of ['big','cards','log']){

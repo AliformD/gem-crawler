@@ -180,7 +180,7 @@
   display:grid;grid-template:auto 1fr/132px 1fr auto;gap:2px 22px;justify-items:start;align-items:center;text-align:left;border:15px solid transparent;border-image:var(--frame-grand);
   background:linear-gradient(90deg,#0b071000,#0c1226f2 46%) border-box,url(caves/merchant.webp) 0 40%/120% border-box,#0c1226;box-shadow:0 0 34px #ffb43c4d,0 14px 28px #000b;
 }
-#ov-grid .reward-card[data-look=hero] .ri{grid-row:1/3;justify-self:center;width:128px;height:128px;margin:2px;padding:12px;font-size:4.8rem}
+#ov-grid .reward-card[data-look=hero] .ri{grid-row:1/3;justify-self:center;width:128px;height:128px;margin:2px;background:url(merchant.webp) center/cover}
 [data-look=hero]>:not(.ri){grid-column:2}
 #ov-grid [data-look=hero] .offer-tag{grid-area:1/3/3;align-self:center;margin:0;padding:0}
 #ov-grid .reward-card[data-look=hero] .rn{font:700 1.45rem/1.15 'Cinzel Decorative',Georgia,serif;padding:.4em 1.5em .48em;border-image:var(--plate)}
@@ -211,7 +211,7 @@
   .world-card .foe-face{width:72px;margin-top:-50px}
   #ov-grid [data-look=hero] .offer-tag{grid-area:3/2}
   #ov-grid .reward-card[data-look=hero]{width:100%;margin:0;grid-template-columns:104px 1fr;gap:5px 12px;padding:8px;border-width:10px;border-image-width:17px}
-  #ov-grid .reward-card[data-look=hero] .ri{width:100px;height:100px;margin:0;padding:9px;font-size:3.7rem;grid-row:1/4}
+  #ov-grid .reward-card[data-look=hero] .ri{width:100px;height:100px;margin:0;grid-row:1/4}
   #ov-grid .reward-card[data-look=hero] .rn{font-size:1rem;padding-inline:1.2em}
   .hire-kit .kit-tile{width:30px;height:30px;font-size:1.15rem}
   .cc{padding:6px 4px}

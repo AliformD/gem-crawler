@@ -283,7 +283,7 @@
 /* Monuments of beaten bosses. */
 #camp-menu .trophy{position:absolute;translate:-50% -94%;width:calc(var(--unit)*84);aspect-ratio:2/3;padding:0;border:0;background:none;cursor:pointer;transition:scale .15s;transform-origin:bottom}
 [data-shape=tall] .trophy{min-width:40px}
-.trophy-face{display:block;width:100%;aspect-ratio:2/3;background:0 0/400% 200%}
+.trophy-face{display:block;width:100%;aspect-ratio:2/3;background:url(village/trophies.webp) 0 0/400% 200%}
 #camp-menu .trophy:is(:hover,:focus-visible,.picked){scale:1.1;z-index:3;filter:drop-shadow(0 0 7px #ffe29e)}
 .trophy.fresh{filter:drop-shadow(0 0 9px #ffd873)}
 .trophy-card{display:grid;justify-items:center;text-align:center;gap:2px}.trophy-card .trophy-face{width:180px}

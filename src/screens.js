@@ -82,7 +82,8 @@ function screenText(text){
 // What stands at the top of an offer. Most show an icon and their name.
 const OFFER_TOPS={
   worker:({worker,name})=>`<div class="worker-offer">${faceBox(worker)}<div class="rn">${name}</div><span class="skills">${skillList(worker).map(([skill,rank])=>skillChip(skill,rank)).join('')}</span></div>`,
-  pack:({name})=>`<div class="pack-offer" aria-hidden="true"><i></i><i></i><i></i></div><div class="rn">${name}</div>`
+  pack:({name})=>`<div class="pack-offer" aria-hidden="true"><i></i><i></i><i></i></div><div class="rn">${name}</div>`,
+  hero:({name})=>`<div class="ri"></div><div class="rn">${name}</div>`   // his portrait comes from the style
 };
 const offerTop=item=>OFFER_TOPS[item.look]?.(item)??`<div class="ri">${itemArt(item)}</div><div class="rn">${item.name}</div>`;
 

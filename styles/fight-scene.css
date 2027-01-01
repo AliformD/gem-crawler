@@ -1,15 +1,23 @@
 /* The world's picture behind a fight, see src/effects/fight-scene.js. It is a dark copy:
    the middle is darkest because the board and the panels are there. --scene is the place
-   for a picture made for fights. Until one exists, the map picture of the world is used. */
+   for the painted picture of a fight, which has its details left and right. */
+#fight-scene[data-cave=warlord]{--scene:url(caves/fight-1.webp)}
+#fight-scene[data-cave=world-2]{--scene:url(caves/fight-2.webp)}
+#fight-scene[data-cave=templar]{--scene:url(caves/fight-3.webp)}
+#fight-scene[data-cave=sentinel]{--scene:url(caves/fight-4.webp)}
+#fight-scene[data-cave=frost]{--scene:url(caves/fight-5.webp)}
+#fight-scene[data-cave=world-6]{--scene:url(caves/fight-6.webp)}
+#fight-scene[data-cave=world-7]{--scene:url(caves/fight-7.webp)}
+#fight-scene[data-cave=world-8]{--scene:url(caves/fight-8.webp)}
 #fight-scene{position:fixed;inset:0;z-index:-1;display:none;overflow:hidden;pointer-events:none;
-  background:radial-gradient(ellipse 62% 90% at 50% 46%,#060816f2 25%,#060816b0 62%,#06081670),
-    linear-gradient(#06081640,#0608161f 40%,#06081680),var(--scene,var(--art)) var(--framing);
+  background:radial-gradient(ellipse 60% 95% at 50% 46%,#060816d8 25%,#06081670 65%,#06081618),
+    linear-gradient(#06081620,#06081600 40%,#06081630),var(--scene) center/cover;
 }
 #screen-game.active~#fight-scene{display:block}
 #fight-scene canvas[hidden]{display:none}
 #fight-scene canvas{position:absolute;inset:0;width:100%;height:100%}
 @media(max-aspect-ratio:1/1){
-  #fight-scene{background:linear-gradient(#060816b8,#060816d8 50%,#060816b0),var(--scene,var(--art)) var(--framing)}
+  #fight-scene{background:linear-gradient(#060816b8,#060816d8 50%,#060816b0),var(--scene) 8% center/cover}
 }
 
 /* The end of a fight, see src/effects/fight-end.js */
