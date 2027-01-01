@@ -30,7 +30,7 @@
   display:grid;grid-template-columns:repeat(6,1fr) auto;
   padding:11px 0;gap:0;
   border-top-color:#977d58;
-  background:linear-gradient(#222d46,#131b30);
+  background:var(--fill);
 }
 .top-bar .ts{
   display:grid;grid-template-columns:auto auto;gap:0 11px;

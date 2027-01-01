@@ -25,8 +25,9 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',panels:'blue',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
+const PICKS={graphics:['high','medium','low'],panels:['blue','purple','dark','hero']};
 const SWITCHES=['motion','shake','hints','taunts'];
 // Only the sizes that change something in this window. 100 always fits it.
 function listSizes(){
@@ -49,6 +50,8 @@ function applyPreferences(){
   menuElement('set-graphics').value=preferences.graphics;
   sizeScreen(preferences.size);
   listSizes();
+  menuElement('set-panels').value=preferences.panels;
+  document.documentElement.dataset.panels=preferences.panels;
   const page=document.documentElement.classList;
   page.toggle('no-particles',preferences.graphics==='low');
   page.toggle('low-graphics',preferences.graphics==='low');
@@ -64,7 +67,7 @@ try{
   const saved=JSON.parse(localStorage.getItem('gc_settings')||'{}');
   if(saved.particles===false)saved.graphics='low';   // the old particles switch
   for(const [id,value] of Object.entries(preferences)){
-    if(typeof saved[id]===typeof value&&(id!=='graphics'||['high','medium','low'].includes(saved[id])))preferences[id]=saved[id];
+    if(typeof saved[id]===typeof value&&(!PICKS[id]||PICKS[id].includes(saved[id])))preferences[id]=saved[id];
   }
 }catch{/* Use the defaults. */}
 applyPreferences();
@@ -76,8 +79,8 @@ for(const id of SWITCHES)(id==='motion'?motion:menuElement(`set-${id}`)).onchang
   preferences[id]=event.target.checked;
   savePreferences();
 };
-menuElement('set-graphics').onchange=event=>{
-  preferences.graphics=event.target.value;
+for(const id of Object.keys(PICKS))menuElement(`set-${id}`).onchange=event=>{
+  preferences[id]=event.target.value;
   savePreferences();
 };
 menuElement('set-size').onchange=event=>{

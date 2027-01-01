@@ -478,7 +478,7 @@ const SHOP_OFFERS={
     const {name,rarity}=CARDS[card.id];
     return {card,name,cost:CARD_PRICE[rarity]+(card.rank-1)*18-shopDiscount(),grant:()=>{deck.push(card);}};
   },
-  pack:()=>({id:'pack',icon:'🎴',tone:'card',look:'pack',face:'<div class="pack-offer" aria-hidden="true"><i></i><i></i><i></i></div><div class="rn">Card Pack</div>',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
+  pack:()=>({id:'pack',icon:'🎴',tone:'card',look:'pack',name:'Card Pack',tag:'Surprise',cost:38,desc:'Get 2 random cards.',
     grant:()=>{
       const cards=randomCards(2,[1,1,2,2,3]);
       deck.push(...cards);
@@ -496,11 +496,8 @@ const SHOP_OFFERS={
   worker:()=>{
     if(daily||camp().workers.length>=workerRoom())return null;
     const recruit=newWorker();
-    const skills=skillList(recruit).map(([skill,rank])=>skillChip(skill,rank)).join('');
-    const quirk=recruit.quirk?`<small data-tip="${QUIRKS[recruit.quirk].name}|${QUIRKS[recruit.quirk].desc}">${QUIRKS[recruit.quirk].name}</small>`:'';
-    return {id:'worker_hire',icon:'👷',tone:'gold',look:'worker',name:recruit.name,tag:'Worker for hire',
-      face:`<div class="worker-offer">${faceBox(recruit)}<div class="rn">${recruit.name}</div><span class="skills">${skills}</span></div>`,cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
-      desc:quirk,grant:()=>{hire(camp(),recruit);return `${recruit.name} moved into your village.`;}};
+    return {id:'worker_hire',icon:'👷',tone:'gold',look:'worker',worker:recruit,name:recruit.name,tag:'Worker for hire',cost:35+15*skillList(recruit).reduce((sum,[,rank])=>sum+rank,0),
+      desc:recruit.quirk?QUIRKS[recruit.quirk].name:'',grant:()=>{hire(camp(),recruit);return `${recruit.name} moved into your village.`;}};
   },
   gamble:()=>{
     const bet=genMysteryBag();

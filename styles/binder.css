@@ -46,8 +46,8 @@
    so a card that lifts never slides under them. */
 .binder-rings{flex:none;position:relative;z-index:2;width:30px}
 .binder-rings::before{
-  content:"";position:absolute;inset:0 -13px;
-  background:url(binder/ring.svg) 50% 11%/56px no-repeat,url(binder/ring.svg) 50% 50%/56px no-repeat,url(binder/ring.svg) 50% 89%/56px no-repeat;
+  content:"";position:absolute;inset:0 -15px;
+  background:url(binder/ring.svg) 50% 11%/58px no-repeat,url(binder/ring.svg) 50% 50%/58px no-repeat,url(binder/ring.svg) 50% 89%/58px no-repeat;
 }
 /* A pocket, and a shine over the card. */
 #binder-menu .pocket{
