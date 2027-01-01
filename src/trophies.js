@@ -7,7 +7,7 @@
 // They stand in the corners, where no building ever is.
 const TROPHY_SPOTS={
   wide:[[78,112],[1122,112],[166,108],[1034,108],[74,508],[1128,508],[142,578],[1058,578]],
-  tall:[[76,965],[684,965],[166,965],[594,965],[76,1064],[684,1064],[166,1064],[594,1064]]
+  tall:[[76,985],[684,985],[166,985],[594,985],[76,1080],[684,1080],[166,1080],[594,1080]]
 };
 const whenText=at=>at?new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Long ago';
 // Every beaten boss. Wins from before the monuments have no date, and a hero only when it
