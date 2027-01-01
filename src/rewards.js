@@ -162,7 +162,10 @@ function showRelics(){
   document.getElementById('relic-list').innerHTML=relics.map(relic=>kitTile(relic,'relic')).join('');
 }
 
-function playerDied(){finishRun(false);}
+function playerDied(){
+  if(inTutorial)lessonLost();
+  else finishRun(false);
+}
 
 function finishRun(won,title='You Fell...',news='',drop=null,heroCard=null){
   clearTimeout(stuckTimer);

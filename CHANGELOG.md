@@ -19,6 +19,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - Battle Rhythm: a new card that draws a card every 9 hits.
 - The Warlord can learn to heal with every hit of a card, and the Templar to gain mana.
 - Three new relics give gold, shield or XP for every hit of a card.
+- The tutorial now lets you try things yourself: your own matches, combos and bombs, with no wrong moves.
+- In the tutorial you fight a whole fight on your own, and can try again if you lose.
+- In the tutorial you choose what to buy, which card to upgrade, where to send a worker and what to build.
+- Stuck in the tutorial? Press Show me and it points at something you can do.
 
 ### Changed
 

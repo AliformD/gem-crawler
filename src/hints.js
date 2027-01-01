@@ -8,7 +8,14 @@ const HINT_WAIT=45000;
 let hintStep=null;
 let shownHint=null;   // the last suggested move
 
-function findHint(){
+// What a move is worth. It is asked while the two gems are swapped.
+function hintScore(groups){
+  const cells=uniqueCells(groups);
+  const low=cells.some(([row])=>row>=ROWS*2/3);
+  return (cells.length>=4?1000:0)+(low?100:0)+cells.length;
+}
+// Another `worth` finds another kind of move. Moves worth 0 are never picked.
+function findHint(worth=hintScore){
   let best=null,bestScore=0;
   const movable=tile=>typeof tile==='string'&&tile!=='S'&&tile!=='K';
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -17,11 +24,8 @@ function findHint(){
       if(!movable(from)||!movable(to)||from===to||isHeld(r,c)||isHeld(y,x))continue;
       board[r][c]=to;board[y][x]=from;
       const groups=findTriggeredGroups(new Set([`${r},${c}`,`${y},${x}`]));
+      const score=groups.length?worth(groups):0;
       board[r][c]=from;board[y][x]=to;
-      if(!groups.length)continue;
-      const cells=uniqueCells(groups);
-      const low=cells.some(([row])=>row>=ROWS*2/3);
-      const score=(cells.length>=4?1000:0)+(low?100:0)+cells.length;
       if(score>bestScore){bestScore=score;best=[[r,c],[y,x]];}
     }
   }

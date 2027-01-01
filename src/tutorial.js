@@ -15,6 +15,14 @@
 //   lit     squares to point at, as [row, column]
 //   before  runs when the step begins
 //   done    must be true before the step ends
+//
+// In a free step the player chooses what to do. The box offers "Show me" for who is stuck.
+//   free    what may be used, as a selector or a function that gets the element
+//   done    when the step is over
+//   have,of how far the player is, and how far to go
+//   calm    true: the enemy waits, so there is time to try things
+//   help    what "Show me" points at: {cells} on the board or {find}, see findAll
+//   keep    what the box must not cover. Without it, that is the board
 // A step with nothing to swap or press has a Next button. `button` gives it another name.
 let tutorial=null;   // {kept, chapter, step, moving, box, quit} while it is open
 
@@ -23,6 +31,9 @@ const stepCells=()=>{
   const {step,board:name}=tutorial;
   return step?.swap?LESSON_BOARDS[name].swap:step?.lit??[];
 };
+const freeOnBoard=step=>typeof step.free==='string'&&step.free.includes('#board');
+// How often something happened since the step began.
+const sinceStart=stat=>(runStats[stat]||0)-(tutorial.from[stat]||0);
 const isTutorialBusy=()=>resolving||tutorial.moving&&transitioning&&!tutorial.won;
 
 // ── OPEN AND CLOSE ───────────────────────────────────
@@ -54,6 +65,7 @@ async function startTutorial(first=0){
   daily='';
   runSeed='tutorial';
   world=1;
+  mapData=null;   // a run the player left is not part of a lesson
   for(const [type,guard] of TUTORIAL_GUARDS)addEventListener(type,guard,true);
   titleScreen.classList.remove('active');
   requestAnimationFrame(watchTutorial);
@@ -115,13 +127,13 @@ async function askToLeave(){
 function playStep(step){
   return new Promise(finish=>{
     unmark();
-    Object.assign(tutorial,{step,finish,moving:false,clicked:false,placed:null});
+    Object.assign(tutorial,{step,finish,moving:false,clicked:false,placed:null,help:null,acted:false,from:{...runStats}});
     step.before?.();
     if(step.board)layLesson(step.board);
     if(step.swap){
       [cursorRow,cursorCol]=LESSON_BOARDS[tutorial.board].swap[0];
       tutorial.partners=swapPartners();
-    }
+    }else if(step.free)[cursorRow,cursorCol]=[ROWS/2,COLS/2];
     writeCoach();
   });
 }
@@ -146,15 +158,62 @@ function layLesson(name){
   setTimeout(()=>boardElement.classList.remove('dealt'),500);
 }
 
+// A board for a free step. Only the `kinds` of gems named here are on it and fall in later.
+const FALLING=60;   // gems that wait above each column
+function layFree(kinds,ready=()=>true){
+  openDice(`lesson free ${kinds}`);
+  const gem=()=>pickOne([...kinds],gemChance),bare=()=>pickOne([...'RGBYP'],gemChance);
+  squares={};
+  selected=null;
+  waitingGems=null;
+  for(let tries=0;tries<60;tries++){
+    board=Array.from({length:ROWS},()=>Array.from({length:COLS},gem));
+    for(let stale=findMatches();stale.length;stale=findMatches())for(const [r,c] of stale)board[r][c]=bare();
+    if(hasLegalSwap(1)&&ready())break;
+  }
+  waitingGems=board[0].map(()=>Array.from({length:FALLING},gem));
+  combo=0;
+  movesLeft=3;
+  enemy.hp=enemy.maxHp;
+  updateComboBadge();
+  renderAll();
+  setTurn('your');
+}
+
+const stepText=({say})=>typeof say==='function'?say():say;
+const tallyHtml=({have,of})=>{
+  const now=Math.min(of,Math.floor(have()));
+  return `<span aria-label="${now} of ${of}">${'●'.repeat(now)}${'○'.repeat(of-now)}</span>`;
+};
+// In a free step the text and the count change while the player is busy.
+function updateCoach(){
+  const {box,step}=tutorial,parts={'.say':stepText(step),...(step.of?{'.tally':tallyHtml(step)}:{})};
+  for(const [part,html] of Object.entries(parts)){
+    const element=box.querySelector(part);
+    if(element.drawn===html)continue;
+    element.drawn=html;
+    element.innerHTML=html;
+  }
+}
+function showHelp(){
+  tutorial.help=tutorial.step.help();
+}
+
 function writeCoach(){
   const {box,step,chapter}=tutorial;
-  const text=typeof step.say==='function'?step.say():step.say;
-  const waits=step.swap||step.press;
+  const text=stepText(step);
+  const waits=step.swap||step.press||step.free;
   const steps=chapter.steps.filter(item=>item===step||!item.when||item.when());
   box.innerHTML=`<header><strong>${chapter.name}</strong><button type="button" class="leave">Quit</button></header>
     <progress max="${steps.length}" value="${steps.indexOf(step)+1}" aria-label="Progress"></progress>
     <div class="say" role="status">${text}</div>
+    ${step.free?`<div class="try">${step.of?'<div class="tally" role="status"></div>':''}<button type="button" class="help">Show me</button></div>`:''}
     ${waits?'':`<button type="button" class="next">${step.button??'Next'}</button>`}`;
+  box.classList.toggle('free',!!step.free);
+  if(step.free){
+    box.querySelector('.help').onclick=showHelp;
+    updateCoach();
+  }
   box.querySelector('.leave').onclick=askToLeave;
   const next=box.querySelector('.next');
   if(next)next.onclick=endStep;
@@ -176,18 +235,19 @@ function swapPartners(){
   return cells.map(([r,c])=>`cell-${r}-${c}`);
 }
 function markStep(){
-  const {step,moving}=tutorial,cells=moving?[]:stepCells();
-  boardElement.classList.toggle('lesson',cells.length>0);
+  const {step,moving,help}=tutorial,cells=moving?[]:help?.cells??stepCells();
+  boardElement.classList.toggle('lesson',cells.length>0&&!step.free);
   // The gems that will clear stay bright, so the player sees what the swap completes.
   const partners=new Set(step.swap&&!moving?tutorial.partners:[]);
   for(const gem of boardElement.querySelectorAll('.gem'))gem.classList.toggle('partner',partners.has(gem.id));
-  const wanted=new Set(moving?[]:[...findAll(step.press??step.show),...cells.map(([r,c])=>menuElement(`cell-${r}-${c}`))]);
+  const wanted=new Set(moving?[]:[...findAll(help?.find??step.press??step.show),...cells.map(([r,c])=>menuElement(`cell-${r}-${c}`))]);
   for(const element of document.querySelectorAll('.coached'))if(!wanted.has(element))element.classList.remove('coached');
   for(const element of wanted)element?.classList.add('coached');
 }
 // What the box must not cover.
 function stepArea(){
-  const spots=[...findAll(tutorial.step.press??tutorial.step.show),...tutorial.step.swap||tutorial.step.lit?[boardElement]:[]].filter(isShown);
+  const {step}=tutorial;
+  const spots=[...findAll(step.press??step.show??step.keep),...step.swap||step.lit||step.free&&!step.keep?[boardElement]:[]].filter(isShown);
   if(!spots.length)return null;
   const boxes=spots.map(element=>element.getBoundingClientRect());
   const left=Math.min(...boxes.map(box=>box.left)),top=Math.min(...boxes.map(box=>box.top));
@@ -211,7 +271,8 @@ function placeCoach(layer){
     const room=innerHeight-(wide?0:height+COACH_GAP*2),tall=area.bottom-area.top;
     const goal=Math.max(wide?COACH_GAP:70,(room-tall)/2);
     const fixed=area.first?.closest('#map-look,.up-bar');   // a panel at the bottom of the screen stays where it is
-    if(!fixed&&(area.top<goal&&area.top<70||area.bottom>room-COACH_GAP)){
+    const whole=tutorial.step.free&&tall>innerHeight;   // it can't be shown at once, so the player scrolls
+    if(!fixed&&!whole&&(area.top<goal&&area.top<70||area.bottom>room-COACH_GAP)){
       scrollBox(area.first??boardElement).scrollBy({top:area.top-goal,behavior:'instant'});
       area=stepArea()??boardElement.getBoundingClientRect();
     }
@@ -228,7 +289,13 @@ function placeCoach(layer){
     places.unshift({left:Math.min(side.right+COACH_GAP*2,innerWidth-width-COACH_GAP),top:middle(side.top,side.bottom,height,innerHeight)});
   }
   const covers=({left,top},spot)=>!spot?0:Math.max(0,Math.min(left+width,spot.right)-Math.max(left,spot.left))*Math.max(0,Math.min(top+height,spot.bottom)-Math.max(top,spot.top));
-  const hides=place=>covers(place,area)*10+(fight&&wide?covers(place,boardElement.getBoundingClientRect()):0);
+  // In a free step each part counts alone, so the box may stand in a gap between them.
+  const parts=tutorial.step.free?findAll(tutorial.step.keep).filter(isShown).map(part=>part.getBoundingClientRect()):[];
+  if(parts.length&&wide){
+    const right=innerWidth-width-COACH_GAP;
+    places.push({left:right,top:down},{left:right,top:low.top},{left:COACH_GAP,top:low.top});
+  }
+  const hides=place=>(parts.length?parts.reduce((sum,part)=>sum+covers(place,part),0):covers(place,area))*10+(fight&&wide?covers(place,boardElement.getBoundingClientRect()):0);
   const best=places.reduce((one,other)=>hides(other)<hides(one)?other:one);
   box.style.left=best.left+'px';
   box.style.top=best.top+'px';
@@ -243,15 +310,27 @@ function watchTutorial(){
   const {step,box}=tutorial;
   if(tutorial.clicked&&step.swap&&resolving)tutorial.moving=true;
   box.classList.toggle('busy',tutorial.moving);
+  if(step.free){
+    if(resolving){
+      tutorial.help=null;
+      tutorial.acted=true;
+    }else if(step.calm)movesLeft=3;
+    updateCoach();
+  }
+  box.classList.toggle('slim',!!step.free&&tutorial.acted);
   markStep();
-  const layer=padLayer(),place=`${layer.id} ${innerWidth} ${innerHeight} ${menuElement('map-look').hidden}`;
+  const layer=padLayer(),place=`${layer.id} ${innerWidth} ${innerHeight} ${menuElement('map-look').hidden} ${menuElement('camp-info').hidden} ${box.classList.contains('slim')} ${findAll(step.keep)[0]?.id}`;
   if(tutorial.placed!==place){
     placeCoach(layer);
     tutorial.placed=place;
     const next=box.querySelector('.next');
     if(next)next.focus({preventScroll:true});
-    else if(padOn)highlight(findAll(step.press)[0]??boardElement);
-    else if(step.swap)boardElement.focus({preventScroll:true});
+    else if(padOn)highlight(findAll(step.press)[0]??(step.keep?findAll(step.keep).flatMap(part=>part.matches('button')?[part]:[...part.querySelectorAll('button')]).find(isShown):null)??boardElement);
+    else if(step.swap||freeOnBoard(step)&&!tutorial.acted)boardElement.focus({preventScroll:true});
+  }
+  if(step.free){
+    if(!isTutorialBusy()&&!(transitioning&&!tutorial.won)&&step.done())endStep();
+    return;
   }
   if(!tutorial.clicked||isTutorialBusy()||step.swap&&!tutorial.moving||step.done&&!step.done())return;
   endStep();
@@ -262,12 +341,16 @@ function tutorialAllows(element){
   if(!element?.closest)return false;
   if(element.closest('#coach,#ask-menu,#mute,#vol-slider'))return true;
   if(!tutorial.finish||tutorial.moving||resolving)return false;
+  const {free}=tutorial.step;
+  if(free)return typeof free==='function'?free(element):!!element.closest(free);
   const gem=element.closest('#board .gem');
   if(gem)return !!tutorial.step.swap&&stepCells().some(([r,c])=>gem.id===`cell-${r}-${c}`);
   return findAll(tutorial.step.press).some(target=>target.contains(element));
 }
 const stopEvent=event=>{event.preventDefault();event.stopImmediatePropagation();};
 function guardClick(event){
+  if(event.target===campBox&&!event.isTrusted)return;   // the end of a drag in the village
+  if(tutorial.finish&&tutorial.step.look?.(event))return;
   if(!tutorialAllows(event.target)){
     stopEvent(event);
     tutorial.box.classList.remove('nudge');
@@ -333,9 +416,36 @@ function lessonFight({hp,atk=24,cards=[],deck:pile=[]}){
 }
 // Called when the enemy of the last lesson is beaten.
 function lessonWon(){
+  if(tutorial.step.calm){   // there is more to try, so it gets up again
+    enemy.hp=enemy.maxHp;
+    resolving=transitioning=false;
+    dropGems();
+    fillBoard();
+    renderAll();
+    setTurn('your');
+    return;
+  }
   playSound('defeat');
   tutorial.won=true;
   resolving=false;
+}
+// The fight the player plays alone. Here everything is as in a real one.
+function ownFight(){
+  lessonFight({hp:OWN_FIGHT.hp,atk:OWN_FIGHT.atk,cards:['fireball','war_cry'],deck:['heavy_strike','mend','iron_wall','focus']});
+  player.mp=10;
+  movesLeft=3;
+  waitingGems=null;
+  openDice('lesson own fight');
+  buildBoard();
+  renderAll();
+  setTurn('your');
+}
+// Called when the hero falls in it.
+function lessonLost(){
+  ownFight();
+  tutorial.lost=true;
+  tutorial.acted=false;
+  tutorial.help=null;
 }
 // Each square is 'column type exits', and * marks the road the hero came along.
 function lessonMap(){

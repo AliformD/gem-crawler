@@ -48,6 +48,67 @@ test('the row clear stops at the stone, and the falling bomb takes the stone wit
   assert.deepEqual([...JSON.parse(await run("playBoard('bombs',0)")).left].filter(gem=>'SK'.includes(gem)),[]);
 });
 
+const fs=require('node:fs'),path=require('node:path');
+const freeGame=()=>{
+  const run=game();
+  run('document.addEventListener=()=>{};var menuElement=id=>document.getElementById(id),campBox={};');
+  run(fs.readFileSync(path.join(__dirname,'../src/hints.js'),'utf8'));
+  run(`inTutorial=true;tutorial={step:{}};runSeed='tutorial';setTurn=restartHint=()=>{};lessonFight({hp:1000});
+    const freeSteps=LESSONS.flatMap(({steps})=>steps).filter(({free})=>freeOnBoard({free}));
+    async function playFree(step,limit,pick){
+      Object.assign(tutorial,{step,from:{...runStats},won:false});
+      step.before();
+      if(!findHint())return 'no move at the start';
+      for(let moves=0;moves<limit;moves++){
+        if(step.calm)movesLeft=3;
+        if(step.done())return 'done';
+        const [from,to]=pick?.()??findHint();
+        await doSwap(...from,...to);
+        if(board.flat().includes(null))return 'a hole in the board';
+      }
+      return step.done()?'done':'not done';
+    }`);
+  return run;
+};
+test('every free board can be finished by following the help, and the enemy never acts on the calm ones',async()=>{
+  const run=freeGame();
+  const results=await run(`(async()=>{
+    const out=[];
+    for(const step of freeSteps.filter(({calm})=>calm)){
+      const turns=enemy.turnsAlive,ended=await playFree(step,40,()=>step.help().cells);
+      out.push(ended,enemy.turnsAlive-turns);
+    }
+    return JSON.stringify(out);
+  })()`);
+  assert.deepEqual(JSON.parse(results),Array(5).fill(['done',0]).flat());
+});
+test('the board with bombs starts with a move that sets one off',async()=>{
+  const run=freeGame();
+  assert.equal(await run(`(async()=>{
+    const step=freeSteps.find(({help})=>help===showBomb);
+    Object.assign(tutorial,{step,from:{...runStats}});
+    step.before();
+    await doSwap(...bombMove()[0],...bombMove()[1]);
+    return sinceStart('bombs')>0;
+  })()`),true);
+});
+test('an enemy that falls on a calm board gets up again, and a lost fight starts over',()=>{
+  const run=freeGame();
+  const [calm,lost]=JSON.parse(run(`{
+    tutorial.step={calm:true};
+    enemy.hp=0;transitioning=true;board[3][3]=null;
+    enemyDefeated();
+    const calm=[enemy.hp,transitioning,board.flat().includes(null),!!tutorial.won];
+    tutorial.step={};
+    ownFight();
+    player.hp=0;transitioning=true;movesLeft=0;
+    playerDied();
+    JSON.stringify([calm,[player.hp>0,enemy.hp===enemy.maxHp,movesLeft,transitioning,tutorial.lost,hand.length]]);
+  }`));
+  assert.deepEqual(calm,[1000,false,false,false]);
+  assert.deepEqual(lost,[true,true,3,false,true,2]);
+});
+
 test('every step of the tutorial has a text and a board that exists', () => {
   const steps=JSON.parse(game()(`JSON.stringify(LESSONS.map(({steps})=>steps.map(step=>({say:!!step.say,swap:!!step.swap,board:step.board??null}))))`));
   const boards=JSON.parse(game()('JSON.stringify(Object.keys(LESSON_BOARDS))'));
