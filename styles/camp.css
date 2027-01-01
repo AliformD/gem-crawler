@@ -1,7 +1,7 @@
 /* ── The village screen: head, areas with spots or plots, card, workers ── */
 #camp-menu{
   --free:#a5e59a;--low:#f3cf47;--tired:#ea5548;--work:#a8733f;--rest:#7fb4ea;
-  width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:10px;overflow:hidden;border:0;border-radius:0;box-shadow:none;user-select:none;-webkit-user-select:none;
+  width:calc(100vw/var(--ui));max-width:none;height:calc(100dvh/var(--ui));max-height:none;margin:0;padding:10px;overflow:hidden;border:0;border-radius:0;box-shadow:none;user-select:none;-webkit-user-select:none;
   background:linear-gradient(#070a1c99,#070a1c44 22%,#070a1c44 80%,#070a1c99),url(village/backdrop.webp) center top/cover;
 }
 #camp-menu[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
@@ -265,13 +265,11 @@
 #map-camp,#map-deck,#map-binder{width:100%}
 
 
-/* On a very large screen everything around the board grows too. */
-@media(min-width:2500px){.camp-head,.camp-bar,.area-name,#camp-info,#camp-news,#camp-moving,#camp-crew,#camp-people{zoom:1.35}.camp-table{grid-template-columns:minmax(0,1fr) 370px}[data-page=people] .camp-table{grid-template-columns:minmax(0,1fr) 450px}}
 @media(max-width:1330px) and (min-width:701px){
   .camp-head{flex-wrap:wrap}#camp-stock{order:3;flex:1 0 100%;justify-content:space-around}#camp-store{margin-left:auto}
 }
 /* With every kind of gem in stock, the goods get a row of their own. */
-@media(max-width:2300px) and (min-width:701px){
+@media(min-width:701px){
   .camp-head:has(#camp-stock span:nth-child(12)){flex-wrap:wrap}.camp-head:has(#camp-stock span:nth-child(12)) #camp-stock{order:3;flex:1 0 100%;justify-content:space-around}.camp-head:has(#camp-stock span:nth-child(12)) #camp-store{margin-left:auto}
 }
 @media(max-width:1000px) and (min-width:701px){.camp-table{grid-template-columns:minmax(0,1fr) 224px}.worker-main .skills{display:none}}
@@ -296,7 +294,7 @@
   #camp-menu .spot{font-size:.84rem}.medal{width:56px}.seat,.pawn{width:28px}
   #camp-news ul{max-height:4.4em}
   .area-name{font-size:.95rem;margin-top:6px}
-  #camp-info,#camp-info.left{position:fixed;left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:66dvh;z-index:20}
+  #camp-info,#camp-info.left{position:fixed;left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:calc(66dvh/var(--ui));z-index:20}
   #camp-news{left:6px;right:6px;bottom:6px;width:auto}
   .hands:not(.choose){display:grid;grid-template-columns:repeat(5,1fr)}.hands:not(.choose) .hand-pick{width:auto!important}
   /* The workers lie in one row that slides sideways. */
@@ -315,6 +313,6 @@
   .people-bar{gap:5px;padding:7px}.people-bar select{min-width:0;flex:1}.people-bar label{flex:1 1 45%}.people-bar .mood{padding:0 7px;font-size:.74rem}.people-bar label:first-of-type{margin-left:0}
   .people{grid-template-columns:1fr 1fr;gap:6px;padding:7px}#camp-menu .person{padding:7px;gap:6px 9px}.person .worker-face{width:44px;height:44px}
   [data-page=people] #camp-crew{display:none}
-  [data-page=people] #camp-crew.sheet{display:flex;position:fixed;left:6px;right:6px;bottom:6px;max-height:80dvh;padding:14px;z-index:20;border-color:#f0c36c;background:#141936}
+  [data-page=people] #camp-crew.sheet{display:flex;position:fixed;left:6px;right:6px;bottom:6px;max-height:calc(80dvh/var(--ui));padding:14px;z-index:20;border-color:#f0c36c;background:#141936}
   #camp-menu #camp-crew.sheet .close{display:block;color:#ffe9b8}
 }

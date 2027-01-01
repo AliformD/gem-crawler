@@ -62,7 +62,7 @@ function burnFrenzy(fire){
   fire.last=now;
   const width=canvas.clientWidth,height=canvas.clientHeight;
   if(!width)return;
-  const sharp=Math.min(2,devicePixelRatio||1);
+  const sharp=Math.min(2,(devicePixelRatio||1)*uiScale);
   if(canvas.width!==Math.round(width*sharp)||canvas.height!==Math.round(height*sharp)){
     canvas.width=Math.round(width*sharp);
     canvas.height=Math.round(height*sharp);

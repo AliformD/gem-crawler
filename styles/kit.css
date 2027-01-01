@@ -42,7 +42,7 @@
 .ov-extra{flex-flow:row wrap;justify-content:center}
 
 #tip{
-  position:fixed;z-index:1200;width:max-content;max-width:min(270px,88vw);padding:10px 14px;pointer-events:none;
+  position:fixed;z-index:1200;width:max-content;max-width:min(270px,calc(88vw/var(--ui)));padding:10px 14px;pointer-events:none;
   border:1px solid #a88a57;border-radius:12px;background:#0b1024f7;box-shadow:0 8px 26px #000c;
   font:500 14px/1.45 system-ui;color:#dfe6fb;text-align:left;animation:tip-in .14s ease-out;
 }
@@ -100,7 +100,7 @@
 .bag-item.new{border-color:#ffe29e;animation:new-item 1.3s ease-in-out infinite alternate}
 .bag-item em{position:absolute;left:50%;top:-9px;translate:-50% 0;padding:1px 6px;border-radius:8px;font:700 10px/1.4 system-ui;color:#241300;background:#ffd35c}
 @keyframes new-item{to{box-shadow:0 0 16px 3px #ffd35c99}}
-.spoils{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:12px;max-width:min(860px,96vw);margin:2px auto 4px}
+.spoils{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:12px;max-width:min(860px,calc(96vw/var(--ui)));margin:2px auto 4px}
 .spoil{display:grid;grid-template-columns:auto auto;align-items:center;align-content:center;gap:0 10px;padding:9px 18px;border:1px solid #4e5988;border-radius:14px;background:#0f142bf0}
 .spoil span{grid-row:span 2;font-size:2rem;line-height:1}
 .spoil strong{font:700 1.4rem/1.1 Georgia,serif;color:#ffe2a5}

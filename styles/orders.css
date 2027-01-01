@@ -1,6 +1,6 @@
 /* ── A big order from a neighbor ── */
 #order-menu{
-  width:100vw;max-width:none;height:100dvh;max-height:none;padding:0 10px 10px;border:0;border-radius:0;
+  width:calc(100vw/var(--ui));max-width:none;height:calc(100dvh/var(--ui));max-height:none;padding:0 10px 10px;border:0;border-radius:0;
   background:linear-gradient(#0b102acc,#0b102af2),url(village/backdrop.webp) center/cover;
 }
 #order-menu[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px}
@@ -12,7 +12,7 @@
   background:linear-gradient(#0000 55%,#120a0566),url(trade/scene-wide.webp) 50% 50%/cover;box-shadow:inset 0 0 0 2px #2c1a0d,0 0 0 1px #a9793f;
 }
 #order-keeper{align-self:end;display:flex;flex-direction:column;align-items:center}
-#order-keeper .trader{flex:none;width:min(24vw,360px);height:min(24vw,360px)}
+#order-keeper .trader{flex:none;width:min(calc(24vw/var(--ui)),360px);height:min(calc(24vw/var(--ui)),360px)}
 /* The letter hangs in front of the shelves. */
 #order-letter{
   justify-self:center;display:grid;justify-items:center;gap:12px;width:min(100%,940px);padding:62px 70px 54px;text-align:center;color:#40250f;
