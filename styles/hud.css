@@ -4,7 +4,7 @@
   --muted:#aebddc;
   --brass:#ecc885;
   --line:#394765;
-  --panel-face:linear-gradient(130deg,#1d2944,#111931 68%,#10182a);
+  --panel-face:var(--fill);
   --side:224px;
   --frame:calc(2 * var(--side) + 64px);
   /* Leave room under the board for the hand of cards. */
