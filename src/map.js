@@ -421,6 +421,7 @@ function travelToNode(id){
     talentShield(plateShield());
     if(relics.some(r=>r.id==='spring'))player.mp=Math.min(player.maxMp,player.mp+8);
     spawnEnemy(node.type, node.layer, node.enemyId||null);
+    if(typeof showScene==='function'){showScene();clearEnd();}
     buildBoard();
     const before=foeShow('photo');
     startFightPerks();

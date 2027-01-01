@@ -34,10 +34,10 @@ function renderBoard(){
     } else {
       g.textContent = isCharged(t) ? BP_DATA[HERO_GEMS[classKey].power].icon : GEM_ICONS[baseGem(t)] || '?';
     }
-    if(isShiny(t)){
-      g.dataset.shiny='';
+    if(isShiny(t))g.dataset.shiny='';
+    if(isShiny(t)||t==='D'){
       // The board is drawn again after every step, so the light starts where it was.
-      g.insertAdjacentHTML('beforeend',`<i class="gem-shine" style="--at:-${Math.round(performance.now())%3600}ms"></i>`);
+      g.insertAdjacentHTML('beforeend',`<i class="gem-shine${t==='D'?' prism':''}" style="--at:-${Math.round(performance.now())%3600}ms"></i>`);
     }
     // Marks on the gem and covers on its square, from src/worlds/
     const mark=markOf(t),cover=coverAt(r,c);

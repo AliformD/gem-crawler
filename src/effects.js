@@ -49,6 +49,7 @@ function fly(from,to,color,{size=15,delay=0,time=460,landed}={}){
 }
 function burst(point,color,count=12,reach=60){
   if(!onScreen(point))return;
+  if(count>8)lightScene(point,color,Math.min(1.2,reach/110));
   spark('ring',point,{'--glow':color},[
     {transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:0}
   ],{duration:420,easing:'ease-out'}).style.setProperty('--size',reach*2+'px');
@@ -111,6 +112,8 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
       if(!onScreen(point))return;
       setTimeout(()=>burst(point,GLOW[color]||'#aab6dd',cells.length>9?4:9,point.size*1.1),i*12);
     });
+  }else if(kind==='fire'){
+    return fireBreath(cells);
   }else if(kind==='slide'){
     // The board is already in its new order, so each gem glides in from its old place.
     for(const [[r,c],[y,x]] of moves){
@@ -124,6 +127,41 @@ function cardEffect(kind,{cells=[],moves=[],color,card}={}){
   }else if(kind==='trick'){
     glowBox(byId('hand'),'#cb9dff');
   }
+}
+
+// Dragon fire runs along a row or column and burns its gems away. `cells` are in order.
+// Returns how long that takes. The gems stay gone until the board is drawn again.
+const FIRE_STEP=48;
+function fireBreath(cells){
+  if(calmScreen()||!cells.length)return 0;
+  const grid=byId('board'),gems=cells.map(([r,c])=>grid.children[r*COLS+c]),unit=gems[0].offsetWidth;
+  const across=cells.length<2||cells[0][0]===cells[1][0],first=gems[0],last=gems.at(-1);
+  const run=document.createElement('div'),time=cells.length*FIRE_STEP;
+  run.className='fire-run '+(across?'across':'down');
+  Object.assign(run.style,{left:first.offsetLeft-(across?unit*.5:unit*.1)+'px',top:first.offsetTop-(across?unit*.1:unit*.5)+'px',
+    width:last.offsetLeft-first.offsetLeft+unit*(across?2:1.2)+'px',height:last.offsetTop-first.offsetTop+unit*(across?1.2:2)+'px',transformOrigin:across?'0 50%':'50% 0'});
+  grid.append(run);
+  const grown=size=>across?`scaleX(${size})`:`scaleY(${size})`,thin=across?'scaleY(.1)':'scaleX(.1)';
+  run.animate([{transform:grown(0),opacity:1},{transform:'none',opacity:1,offset:.68},{transform:thin,opacity:0}],{duration:time*1.5,fill:'both',easing:'linear'}).onfinish=()=>run.remove();
+  gems.forEach((gem,i)=>{
+    gem.animate([{transform:'none',filter:'none',opacity:1},{transform:'scale(1.18)',filter:'brightness(2.6) sepia(1) saturate(4)',opacity:1,offset:.3},
+      {transform:'scale(.9)',filter:'brightness(.15)',opacity:1,offset:.65},{transform:'scale(.4)',filter:'brightness(0)',opacity:0}],{duration:420,delay:i*FIRE_STEP,fill:'forwards'});
+    for(let n=0;n<(preferences.graphics==='high'?3:1);n++){
+      const puff=document.createElement('div'),size=unit*(.7+Math.random()*.6);
+      puff.className='fire-puff';
+      Object.assign(puff.style,{left:gem.offsetLeft+unit/2-size/2+(Math.random()-.5)*unit*.7+'px',top:gem.offsetTop+unit/2-size*.7+'px',width:size+'px',height:size*1.25+'px'});
+      grid.append(puff);
+      puff.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:`translate(${(Math.random()-.5)*16}px,${-unit*(.6+Math.random()*.7)}px) scale(.25)`,opacity:0}],
+        {duration:420+Math.random()*220,delay:i*FIRE_STEP+n*60,fill:'both',easing:'ease-out'}).onfinish=()=>puff.remove();
+    }
+  });
+  for(const i of [0,Math.floor(cells.length/2),cells.length-1])setTimeout(()=>{
+    const point=centerOf(gems[i]);
+    lightScene(point,'#ff7a2c',.95);
+    if(point)shedSparks([point],'#ff9a3c',9);
+  },i*FIRE_STEP);
+  if(preferences.shake)grid.animate([{transform:'none'},{transform:'translate(-3px,2px)'},{transform:'translate(3px,-2px)'},{transform:'none'}],{duration:time/2,iterations:2});
+  return time+420;
 }
 
 // ── HEALING THAT BECOMES SHIELD ──────────────────────
@@ -229,6 +267,14 @@ function popDamage(amount,color='#ff7a3c'){
     hitNumber(point,total,force);
     if(!calmScreen()&&onScreen(point))blast(point,force,color);
   },110);
+}
+// The last hit on a boss gets a show of its own.
+function takeLastHit(){
+  const total=Math.round(hitTotal);
+  clearTimeout(hitTimer);
+  hitTimer=null;
+  hitTotal=0;
+  return total;
 }
 function hitNumber(point,total,force){
   // On a phone the enemy may be scrolled away. Then the number waits at the top edge.

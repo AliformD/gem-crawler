@@ -2,6 +2,26 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2027.1.1] - 2027-01-01
+
+### Added
+
+- Every fight now takes place in its world: a fortress, a volcano, a drowned cathedral and five more.
+- Matches, bombs and cascades light up the place behind the board, and sparks fall off the board into it.
+- A switch in Settings turns off the light and sparks behind the board.
+- The Dragon Boss breathes fire: every second attack burns away a row or column and hurts you a little.
+
+### Changed
+
+- The shard gem has a new look: purple shards inside a clear prism, with a faint rainbow running through it.
+- The last blow against a boss plays in slow motion, and the boss breaks apart.
+- Fights no longer end all at once: you see the enemy fall before the next screen comes up.
+- The Dragon Breath card now sends real fire along the row or column you pick.
+
+### Fixed
+
+- Big cascades run much smoother, most of all on large screens.
+
 ## [2026.12.31] - 2026-12-31
 
 ### Added

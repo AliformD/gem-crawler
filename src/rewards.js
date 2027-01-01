@@ -5,11 +5,16 @@
 const BOSS_PRIZE={first:60,repeat:10};   // shards, multiplied by the world number
 
 function enemyDefeated(){
+  leaveFight();
+  if(typeof easeIntoScreen==='function')easeIntoScreen();
+}
+function leaveFight(){
   if(inTutorial){lessonWon();return;}
   resolving=false;
   openDice(`prize ${currentNodeId}`);
   combo=0;   // cards on the next screens show their plain numbers
-  killCount++;playSound('defeat');
+  killCount++;
+  if(typeof defeatPlayed!=='function'||!defeatPlayed())playSound('defeat');
   count('wins');
   if(player.hp<=10)count('closeWins');
   if(!(runStats.hurt>hurtBefore))count('cleanWins');
@@ -165,6 +170,7 @@ function showRelics(){
 function playerDied(){
   if(inTutorial)lessonLost();
   else finishRun(false);
+  if(typeof easeIntoScreen==='function')easeIntoScreen();
 }
 
 function finishRun(won,title='You Fell...',news='',drop=null,heroCard=null){

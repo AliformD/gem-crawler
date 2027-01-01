@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="styles/world-7.css">
 <link rel="stylesheet" href="styles/world-8.css">
 <link rel="stylesheet" href="styles/frenzy.css">
+<link rel="stylesheet" href="styles/fight-scene.css">
 <link rel="stylesheet" href="styles/frames.css">
 </head>
 <body>
@@ -281,7 +282,8 @@
   </div>
 </div>
 
-<!-- HIT VIGNETTE -->
+<!-- The place behind the fight -->
+<div id="fight-scene" aria-hidden="true"><canvas hidden></canvas></div>
 
 <!-- MAP -->
 <div id="screen-map" class="screen">
@@ -360,6 +362,7 @@
         <option value="medium">Medium: fewer particles</option>
         <option value="low">Low: fastest, no particles</option>
       </select></label>
+      <label>Light and sparks behind the board <input type="checkbox" id="set-lights"></label>
       <label>Screen shake <input type="checkbox" id="set-shake"></label>
       <label>Reduce motion <input type="checkbox" id="motion"></label>
       <label>Enemies taunt you <input type="checkbox" id="set-taunts"></label>
@@ -652,6 +655,8 @@
 <script src="src/bombs.js"></script>
 <script src="src/clear-effects.js"></script>
 <script src="src/effects.js"></script>
+<script src="src/effects/fight-scene.js"></script>
+<script src="src/effects/fight-end.js"></script>
 <script src="src/effects/gem-change.js"></script>
 <script src="src/effects/foe-effects.js"></script>
 <script src="src/effects/talk-effects.js"></script>

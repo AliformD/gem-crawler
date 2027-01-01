@@ -25,9 +25,9 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,lights:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
-const SWITCHES=['motion','shake','hints','taunts'];
+const SWITCHES=['motion','lights','shake','hints','taunts'];
 // Only the sizes that change something in this window. 100 always fits it.
 function listSizes(){
   const at=size=>scaleFor(innerWidth,innerHeight,size);
