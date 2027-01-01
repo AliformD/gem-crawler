@@ -20,7 +20,7 @@
 
 #meta-grid{
   flex:1;min-height:0;width:min(100%,1180px);overflow:hidden auto;padding:6px;
-  display:grid;grid-template-columns:1fr 300px 1fr;grid-template-rows:repeat(3,minmax(136px,176px));align-content:center;gap:8px 26px;
+  display:grid;grid-template-columns:1fr 300px 1fr;grid-template-rows:repeat(3,minmax(max-content,176px));align-content:safe center;gap:8px 26px;
 }
 
 /* The hero */

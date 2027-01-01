@@ -32,8 +32,9 @@ const shots=process.argv[2];
     // A clear lights it up, unless the player turned that off, and it goes dark again.
     const glow=async on=>{
       await page.evaluate(on=>{preferences.lights=on;sceneClear([{color:'R',cells:[[4,1],[4,2],[4,3],[4,4]]}],3);},on);
-      await page.waitForTimeout(150);
-      return lit();
+      // The light grows over a few pictures. A busy computer needs longer for those.
+      for(let tries=0;tries<(on&&!calm?12:2);tries++){await page.waitForTimeout(75);if(await lit())return true;}
+      return false;
     };
     assert.equal(await glow(false),false);
     assert.equal(await glow(true),!calm);
