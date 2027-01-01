@@ -342,6 +342,10 @@ def close(cut, sheet, wide):
     return full
 
 
+# The pictures on cards are also shown big, in the Card Binder and on a 4K screen.
+CARD_ICON = 240   # pixels for one card picture, close to what the painted sheet holds
+
+
 def cut(name, file):
     """Every sign and picture fills its place. All coins are equally big."""
     import cv2
@@ -351,7 +355,8 @@ def cut(name, file):
     sheet = Image.open(file).convert('RGB').resize((1536, 1024), Image.LANCZOS)
     solid, soft, light = without_background(sheet), np.asarray(sheets.see_through(sheet)), np.asarray(sheets.as_light(sheet))
     owner, cell = whole_things(solid)
-    picture = Image.new('RGBA', (sheets.ICON * 6, sheets.ICON * 4))
+    size = CARD_ICON if name.startswith('cards-') else sheets.ICON
+    picture = Image.new('RGBA', (size * 6, size * 4))
     for number, face in enumerate(PICTURES[name][2]):
         x, y = number % 6 * 256 - 32, number // 6 * 256 - 32
 
@@ -382,10 +387,10 @@ def cut(name, file):
             paint = np.dstack([part(np.asarray(sheet)), np.asarray(ring.resize((320, 320), Image.LANCZOS))])
         icon = Image.fromarray(paint)
         icon = icon.crop(icon.getchannel('A').point(lambda a: 255 * (a > 60)).getbbox())
-        grow = sheets.ICON * .97 / max(icon.size)
+        grow = size * .97 / max(icon.size)
         icon = icon.convert('RGBa').resize((round(icon.width * grow), round(icon.height * grow)), Image.LANCZOS).convert('RGBA')
-        place = [(sheets.ICON - side) // 2 for side in icon.size]
-        picture.alpha_composite(icon, (number % 6 * sheets.ICON + place[0], number // 6 * sheets.ICON + place[1]))
+        place = [(size - side) // 2 for side in icon.size]
+        picture.alpha_composite(icon, (number % 6 * size + place[0], number // 6 * size + place[1]))
     picture.save(sheets.ART / f'icons-{name}.webp', quality=88, method=6)
 
 

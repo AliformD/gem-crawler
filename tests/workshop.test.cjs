@@ -7,7 +7,7 @@ const vm=require('node:vm');
 
 // The real rules without the screens. `saved` is what the browser remembers.
 const root=path.join(__dirname,'..');
-const SCREEN_ONLY=/bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|storage-screen|workshop-screen|\/effects|clear-effects/;
+const SCREEN_ONLY=/fight-layout|bootstrap|hud|controller|menu|dev|tips|hints|audio|music|village-|storage-screen|workshop-screen|\/effects|clear-effects/;
 const files=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/src="(src\/[^"]+)"/g)].map(match=>match[1]).filter(file=>!SCREEN_ONLY.test(file)||/gem-effects/.test(file));
 function game(saved={}){
   const noop=()=>{};

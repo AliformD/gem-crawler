@@ -2,6 +2,22 @@
 
 What is new in Gem Crawler, newest day first. Older changes are in [docs/older-changes.md](docs/older-changes.md).
 
+## [2027.01.01] - 2027-01-01
+
+### Added
+
+- The whole game now grows to fit a big screen, with larger text, buttons and pictures.
+- Settings has a new group called Screen, where you can make everything smaller or bigger.
+- Pick how a fight looks: a big board, cards below the board, or the battle log along the bottom.
+- Build your own fight screen: click a panel title three times, then drag the panels where you want them.
+
+### Changed
+
+- Fights use the full width of the screen, and the board is as big as it can be.
+- Enemy and hero panels, cards and the battle log are wider and easier to read.
+- The Card Binder fills the height of the screen.
+- Card pictures are sharper when shown big.
+
 ## [2026.12.31] - 2026-12-31
 
 ### Added

@@ -61,6 +61,7 @@ async function startTutorial(first=0){
   box.setAttribute('aria-label','Tutorial');
   const mine=tutorial={kept:{profile,classKey},box};
   inTutorial=true;
+  placePanels();
   profile=freshProfile();
   daily='';
   runSeed='tutorial';
@@ -109,6 +110,7 @@ function leaveTutorial(finished=false){
   classKey=kept.classKey;
   gcMeta=loadMeta();
   inTutorial=false;
+  placePanels();
   overlayMode='';
   menuElement('overlay').style.display='none';
   for(const id of ['screen-game','screen-map'])menuElement(id).classList.remove('active');

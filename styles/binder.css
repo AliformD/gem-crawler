@@ -2,7 +2,7 @@
 /* The painted pieces come from tools/binder_sheets.py. The table and the pages keep their
    corners and stretch in the middle, so one picture fits every screen. */
 #binder-menu{
-  --prop:.42;width:min(1320px,calc(98vw/var(--ui)));height:min(940px,calc(97dvh/var(--ui)));max-height:none;padding:8px 18px 4px;border:0;color:#ffe9c4;overflow:hidden;
+  --prop:.42;width:min(calc(141dvh/var(--ui)),calc(99vw/var(--ui)));height:calc(98.5dvh/var(--ui));max-height:none;padding:8px 18px 4px;border:0;color:#ffe9c4;overflow:hidden;
   background:#170a03;border-image:url(binder/table.webp) 240 340 160 260 fill/calc(240px*var(--prop)) calc(340px*var(--prop)) calc(160px*var(--prop)) calc(260px*var(--prop));
   box-shadow:0 0 0 2px #a9793f,0 0 60px #000;
 }

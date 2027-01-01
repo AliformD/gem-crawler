@@ -33,7 +33,7 @@
 /* ── Titles ── */
 .plate,.overlay .ov-title,#game-menu h2,.panel-menu>h2,.title-row h1,.map-head h1{
   width:fit-content;max-width:100%;margin-inline:auto;padding:.34em 2em .4em;box-sizing:border-box;border-image:var(--plate);
-  font:700 clamp(1.25rem,2.6vw,2rem)/1.15 'Cinzel Decorative',Georgia,serif;text-align:center;color:#ffe2a5;text-shadow:0 2px 4px #000;
+  font:700 clamp(1.25rem,calc(2.6vw/var(--ui)),2rem)/1.15 'Cinzel Decorative',Georgia,serif;text-align:center;color:#ffe2a5;text-shadow:0 2px 4px #000;
 }
 
 /* ── Buttons ── */

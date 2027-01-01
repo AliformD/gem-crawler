@@ -196,11 +196,14 @@ function backAction(layer=padLayer()){
   if(layer.id==='meta-overlay')return ()=>{layer.style.display='none';};
   if(layer.id==='overlay')return ['deck','world','pack'].includes(overlayMode)?()=>menuElement('ov-btn').click():null;
   if(!fightLayer(layer))return null;
+  if(movingPanels)return stopMoving;
   if(baState.mode==='aim')return cancelAim;
   if(baState.mode)return ()=>{setPowerTarget(null);renderBoard();updateBPUI();};
   if(selected)return ()=>{selected=null;renderBoard();updateUI();};
   return onBoard()?null:()=>highlight(boardElement);
 }
+// The panels of a fight can stand anywhere, so they are found by their own names.
+const FIGHT_AREAS=['.board','#hand','[data-panel-id=powers]',':is([data-panel-id=enemy],[data-panel-id=hero],[data-panel-id=relics])'];
 // Tabs on most screens. In a fight: the board, the hand and the powers.
 function padStops(layer){
   const targets=padTargets(layer);
@@ -208,12 +211,12 @@ function padStops(layer){
     const tabs=targets.filter(element=>element.matches('[role=tab]')),areas=tabs.filter(element=>element.closest('#camp-regions'));
     return areas.length?areas:tabs;
   }
-  return [boardElement,...['#hand','.right-col','.left-col'].map(area=>targets.find(element=>element.closest(area)&&element.id!=='log-box'))].filter(Boolean);
+  return [boardElement,...FIGHT_AREAS.slice(1).map(area=>targets.find(element=>element.closest(area)))].filter(Boolean);
 }
 function switchStop(step){
   const layer=padLayer(),stops=padStops(layer);
   if(stops.length<2)return;
-  const fight=fightLayer(layer),area=element=>element.closest('.board,#hand,.right-col,.left-col');
+  const fight=fightLayer(layer),area=element=>FIGHT_AREAS.findIndex(name=>element.closest(name));
   const here=stops.findIndex(stop=>fight?area(stop)===area(document.activeElement):stop.getAttribute('aria-selected')==='true');
   const next=stops[(Math.max(0,here)+step+stops.length)%stops.length];
   highlight(next);

@@ -25,7 +25,7 @@ function cancelStep(step){
 }
 
 // ── SETTINGS ─────────────────────────────────────────
-const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100};
+const preferences={volume:40,music:45,effects:100,menus:60,graphics:'high',motion:motion.checked,shake:true,hints:true,taunts:true,allAreas:false,heroDetails:false,size:100,fightLayout:'big'};
 const SLIDERS={volume:'master',music:'music',effects:'effects',menus:'menus'};
 const SWITCHES=['motion','shake','hints','taunts'];
 // Only the sizes that change something in this window. 100 always fits it.
@@ -48,6 +48,7 @@ function applyPreferences(){
   menuElement('set-graphics').value=preferences.graphics;
   sizeScreen(preferences.size);
   listSizes();
+  if(typeof placePanels==='function'){placePanels();listLayouts();}   // from the next script
   const page=document.documentElement.classList;
   page.toggle('no-particles',preferences.graphics==='low');
   page.toggle('low-graphics',preferences.graphics==='low');
@@ -159,6 +160,7 @@ function openGameMenu(){
     menuElement('leave-warning').textContent=
       'End this run for good? Your hero keeps its shards. Levels, gold, cards and relics from this run will be lost.';
   }
+  listLayouts();
   hideTip();
   showLeavePrompt(false);
   gameMenu.showModal();
