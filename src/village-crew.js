@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════
 // The tray beside the board stays small enough for fifty workers. The Workers page
 // has room for everything about one of them.
-const MOODS={free:'Free',low:'Low energy',tired:'Tired',hurt:'Hurt',rest:'Resting',work:'Working'};
+const MOODS={free:'Free',low:'Low energy',tired:'Tired',hurt:'Hurt',rest:'Resting',wait:'Waiting',work:'Working'};
 const crewClosed={};             // groups the player folded away
 let peopleSort='level',peopleSkill='',campSheet=false;   // campSheet: details are open on a phone
 const skillChip=(skill,rank)=>`<span class="skill" data-rank="${rank}" data-tip="${SKILLS[skill].name}|${RANK_NAMES[rank]}">${art('sk_'+skill)}${pips(rank)}</span>`;
@@ -21,17 +21,17 @@ function workerState(worker){
   const post=postOf(worker.id);
   if(!post)return MOODS[workerMood(worker)];
   const {name,stay}=postRules(post);
-  return stay?name:post.left?`${name} · ${daysText(post.left)}`:crewReady(post)?`${name} · leaving`:`${name} · needs help`;
+  return stay?name:post.left?`${name} · ${daysText(post.left)}`:crewReady(post)?`${name} · leaving`:`${name} · needs ${crewLacks(post)}`;
 }
 const faceBox=worker=>`<span class="worker-face">${faceArt(worker)}<b>${worker.level}</b></span>`;
 const waitsToLeave=worker=>{const post=postOf(worker.id);return post&&(!post.left||postRules(post).stay);};
 
 // ── THE TRAY ─────────────────────────────────────────
 function workerCard(worker){
-  const chosen=worker.id===campWorker,mood=workerMood(worker),busy=mood==='work'||mood==='rest'||mood==='hurt';
+  const chosen=worker.id===campWorker,mood=workerMood(worker),busy=['work','wait','rest','hurt'].includes(mood);
   return `<div class="worker${chosen?' chosen':''}" data-mood="${mood}" data-worker="${worker.id}">
     <button type="button" class="worker-main" data-choose="${worker.id}" aria-pressed="${chosen}" aria-label="${worker.name}, ${workerState(worker)}">
-      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong>${energyHtml(worker)}${busy?`<small>${workerState(worker)}</small>`:''}</span>
+      ${faceBox(worker)}<span class="worker-text"><strong>${worker.name}</strong>${energyHtml(worker)}${busy?`<small>${mood==='wait'?`Needs ${crewLacks(postOf(worker.id))}`:workerState(worker)}</small>`:''}</span>
       <span class="skills">${skillList(worker).map(([skill,rank])=>`<i data-rank="${rank}">${art('sk_'+skill)}</i>`).join('')}</span></button></div>`;
 }
 function byMood(){

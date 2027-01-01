@@ -166,7 +166,7 @@ function villageBot(want, color, craft = true) {
       const first = Object.keys(rules.needs || {})[0] || rules.skill;
       for (const w of bySkill(first)) {
         if (crew.length >= rules.seats) break;
-        if (w.energy < rules.energy || placeProblem(w, post)) continue;
+        if (w.energy < rules.energy || placeProblem(w, { ...post, crew: crew.map((other) => other.id) })) continue;
         crew.push(w);
         if (crew.length < rules.need || !meetsNeeds(crew, rules.needs)) continue;
         const plan = postPlan(post, crew);

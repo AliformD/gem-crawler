@@ -10,6 +10,7 @@ const campArea={village:'village',wilds:'land'};   // the part shown on each pag
 let campWorker=null;    // the worker the player chose, or null
 let campPick=null;      // key of the spot or building that is picked, "plot:" and a name for an empty plot
 let campMoving=null,campFind='';
+let campWhy='';         // why the last dragged worker was turned away
 const campBox=document.getElementById('camp-menu');
 const campPart=id=>document.getElementById('camp-'+id);
 const goodName=key=>key==='gold'?'gold':key in GEMS?GEMS[key].name+'s':(GOODS[key]||MATERIALS[key]).toLowerCase();
@@ -41,7 +42,12 @@ function seatsHtml(post,rules){
     return worker?pawn(worker):`<i class="seat${i<rules.need?'':' extra'}"></i>`;}).join('')}</span>`;
 }
 const spotArt=post=>post.foe?foeFace(foeOf(post)):painted(post.type);
-const clockHtml=post=>post.left?`<span class="clock">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:'';
+// How long the work takes, as soon as the group is complete, and how far it is once they left.
+function clockHtml(post){
+  if(!post.crew.length||postRules(post).stay||!post.left&&!crewReady(post))return '';
+  const days=daysText(post.left||postPlan(post,post.crew.map(workerById)).rows);
+  return `<span class="clock">${clockSign}<b>${days}${post.left?' left':''}</b>${post.left?`<span class="clock-bar">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:''}</span>`;
+}
 const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 // Spots found since the village was last closed. Their numbers only go up.
@@ -55,9 +61,10 @@ function spotHtml(post){
   const chips=gains.map((gain,i)=>rewardChip(gain,gain.amount>post.pay[i].amount||gain.chance>post.pay[i].chance)).join('');
   const danger=rules.tier&&!post.left?`<span class="chip danger">${isDeadly(rules)?painted('kills'):''}${art('hurt')}${Math.round(risk*100)}%</span>`:'';
   const stays=post.crew.length?'':`<span class="stays${leaveTone(post)}">${clockSign}${mapRows(post.stay)}</span>`;
+  const lacks=post.crew.length&&!post.left?crewLacks(post):'';
   return `<button type="button" class="spot${rules.tier?' fight':''}${post.left?' away':''}${spotFit(post,chosenWorker())}${campPick===post.key?' picked':''}" data-post="${post.key}" data-rarity="${rarity}" data-land="${camp().lands[post.slot]}" aria-label="${rules.name}, ${RARITY_NAMES[rarity].toLowerCase()}">
     <span class="medal">${spotArt(post)}${lock}${stays}${danger}</span>${rarity||campFind||post.leaving||isNew(post)?`<span class="tags">${campFind?`<em class="where">${regionAt(post.slot).name}</em>`:''}${post.leaving?'<em class="gone">Leaving</em>':isNew(post)?'<em class="new">New</em>':''}${rarity?`<em class="rarity">${RARITY_NAMES[rarity]}</em>`:''}</span>`:''}<strong>${rules.name}</strong>
-    <span class="chips">${chips}</span>${seatsHtml(post,rules)}${clockHtml(post)}</button>`;
+    <span class="chips">${chips}</span>${seatsHtml(post,rules)}${lacks?`<span class="lacks">Needs ${lacks}</span>`:''}${clockHtml(post)}</button>`;
 }
 
 // ── PLOTS AND BUILDINGS ──────────────────────────────
@@ -249,12 +256,13 @@ function renderCamp(){
   drawCrew();
   campPart('moving').hidden=!campMoving;
   if(campMoving)fill(campPart('moving'),`Where should the ${buildingOf(campMoving).name} go? <button type="button" data-stay>Cancel</button>`);
-  fill(campPart('news'),campNews.length?`<button type="button" class="close" data-news aria-label="Close">×</button><ul>${campNews.map(line=>`<li>${line}</li>`).join('')}</ul>`:'');
+  const lines=campWhy?[campWhy]:campNews;
+  fill(campPart('news'),lines.length?`<button type="button" class="close" data-news aria-label="Close">×</button><ul>${lines.map(line=>`<li>${line}</li>`).join('')}</ul>`:'');
   if(name&&!campBox.contains(document.activeElement))[...campBox.querySelectorAll('button,select')].find(element=>padName(element)===name&&!element.disabled)?.focus({preventScroll:true});
 }
 function showCamp(){
   campPick=campMoving=campWorker=null;
-  campFind='';
+  campFind=campWhy='';
   campSheet=false;
   campSeen=camp().seen??camp().nextSpot;
   if(!campBox.open){campBox.showModal();campBox.focus();}
@@ -262,7 +270,9 @@ function showCamp(){
   showTop();
 }
 function closeCamp(){
+  const home=sendShortHome();
   campBox.close();
+  if(home.length)toast(art('camp'),'Village',home.join(' '));
   campNews=[];
   hideTip();
   if(document.getElementById('screen-map').classList.contains('active'))renderMap();
@@ -344,6 +354,8 @@ campBox.onclick=event=>{
   }
   if(button.disabled)return;
   hideTip();
+  const why=campWhy;
+  campWhy='';
   const {view,area,find,choose,by,back,dismiss,post,send,order,build,train,sell,close,plot,move,stay,workshop,talent,news,goto,rest,clear,open,hands,group,sheet,key,forget,trophy,mourn}=button.dataset;
   if(view){openPage(view);playSound('click');return;}
   if(area){openArea(area);playSound('click');return;}
@@ -352,7 +364,7 @@ campBox.onclick=event=>{
   const worker=by?workerById(Number(by)):chosenWorker();
   let done=true,sound='guard';
   if(find!==undefined){campFind=campFind===find?'':find;campPick=null;sound='click';}
-  else if(news!==undefined){campNews=[];sound='click';}
+  else if(news!==undefined){if(!why)campNews=[];sound='click';}
   else if(mourn!==undefined){for(const lost of camp().fallen)lost.mourned=true;sound='click';}
   else if(trophy){campPick=campPick==='trophy:'+trophy?null:'trophy:'+trophy;if(profile.trophies?.[trophy])delete profile.trophies[trophy].fresh;sound='click';}
   else if(hands!==undefined){campAllHands=!campAllHands;sound='click';}
@@ -426,7 +438,11 @@ function dropWorker(id,target){
   }
   if(inns().includes(key))return toBed(id,key);
   const site=postByKey(key);
-  if(site)return placeWorker(id,key);
+  if(site){
+    const why=!site.crew.includes(id)&&placeProblem(workerById(id),site);
+    if(why)campWhy=`${postRules(site).name}: ${why}.`;
+    return placeWorker(id,key);
+  }
   // A building without work: start the only thing it can do, or show the choices.
   campWorker=id;
   campPick=key;
@@ -496,6 +512,7 @@ function endDrag(event){
   clearTimeout(wait);
   campDrag=null;
   if(!ghost)return;
+  campWhy='';
   ghost.remove();
   campBox.classList.remove('dragging');
   const picked=campPick,done=event.type==='pointerup'&&dropWorker(id,target);

@@ -97,8 +97,8 @@ test('a giant vein takes four jewelers and pays in big and giant gems of one col
   assert.equal(run(`placeWorker(novice,'great_vein')`),false);
   assert.match(run(`placeProblem(workerById(novice),vein)`),/Everyone needs jewelcraft/);
   run(`for(const id of crew)placeWorker(id,'great_vein');steps(1)`);
-  assert.equal(run('vein.left'),0,'three wait for a fourth');
-  run(`workerById(novice).skills.jewels=1;workerById(novice).energy=9;placeWorker(novice,'great_vein')`);
+  assert.equal(run('vein.left+vein.crew.length'),0,'three are not enough, so they come home');
+  run(`for(const id of crew)placeWorker(id,'great_vein');workerById(novice).skills.jewels=1;workerById(novice).energy=9;placeWorker(novice,'great_vein')`);
   const color=run('vein.pay[0].color');
   assert.match(run('steps(6)'),/giant \w+ gems? and \d+ big \w+ gems?/);
   assert.ok(run(`gems('${color}3')`)>=3);
