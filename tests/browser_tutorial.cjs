@@ -96,6 +96,8 @@ const nextPress=()=>{
           if(now.over||now.id&&now.id!==step.id)break;
           const press=await page.evaluate(nextPress);
           if(!press){await page.waitForTimeout(30);continue;}
+          // Right after a match the step may be about to end. Keys pressed now would land in the next step.
+          if(keys){await page.waitForTimeout(80);if((await page.evaluate(look)).id!==step.id)continue;}
           if(!press.free){covered=press.top;await page.waitForTimeout(40);continue;}
           covered='';
           if(keys&&press.cell){
@@ -103,7 +105,8 @@ const nextPress=()=>{
             const [fromR,fromC]=await page.evaluate(()=>{boardElement.focus({preventScroll:true});return [cursorRow,cursorCol];});
             for(let i=0;i<Math.abs(r-fromR);i++)await page.keyboard.press(r>fromR?'ArrowDown':'ArrowUp');
             for(let i=0;i<Math.abs(c-fromC);i++)await page.keyboard.press(c>fromC?'ArrowRight':'ArrowLeft');
-            await page.keyboard.press('Enter');
+            // The step can end while the keys are pressed. Then Enter would press the next step's button.
+            if((await page.evaluate(look)).id===step.id)await page.keyboard.press('Enter');
           }else await go(press);
           await page.waitForTimeout(50);
           if(shots&&tries===3)await page.screenshot({path:`${shots}/${name}-${step.id}-busy.png`});
