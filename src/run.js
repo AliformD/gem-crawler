@@ -11,7 +11,7 @@ function resetRun(cls){
   document.getElementById('log-box').innerHTML='';
   floor=1;score=0;combo=0;resolving=false;transitioning=false;selected=null;enemy=null;
   poisonStacks=0;playerPoison=0;manaDrainTurns=0;
-  frenzyCount=0;frenzyReady=false;manaFullTurns=0;tripleTurns=0;
+  frenzyCount=0;frenzyReady=false;frenzyStored=0;manaFullTurns=0;tripleTurns=0;
   spellChainBonus=false;rerollAvail=true;
   pShield=0;relics=[];skillsTaken=new Set();lasting={};lastClear={};cardGrowth={};
   skillPoints=0;pendingSkillTiers=[];

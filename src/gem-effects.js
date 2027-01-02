@@ -154,6 +154,15 @@ function warlordGains(gems,big,frenzy){
   if(frenzy&&has('w_council'))drawCards(TALENT.council);
 }
 
+// A Frenzy that comes while one is ready waits for the red match after that one.
+function addFrenzy(){
+  if(frenzyReady)frenzyStored++;
+  frenzyReady=true;
+}
+function nextFrenzy(){
+  frenzyReady=frenzyStored>0;
+  if(frenzyReady)frenzyStored--;
+}
 function applyRedGems(tally, dmgMult){
   if(!tally.R) return;
   const gems=worthOf(tally,'R');
@@ -169,8 +178,8 @@ function applyRedGems(tally, dmgMult){
   if(classKey === 'warlord'){
     const threshold = skillsTaken.has('w_frenzy2') ? 3 : 4;
     frenzyCount++;
-    if(frenzyCount % threshold === 0){ frenzyReady = true; addLog('😤 Frenzy charged!','sys'); }
-    if(frenzyReady){ dmg *= frenzyPower()*(1+homeValue('wl_ready')/100); frenzyReady = false; frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
+    if(frenzyCount % threshold === 0){ addFrenzy(); addLog('😤 Frenzy charged!','sys'); }
+    if(frenzyReady){ dmg *= frenzyPower()*(1+homeValue('wl_ready')/100); nextFrenzy(); frenzyFired = true; addLog('⚡ FRENZY!','shape'); floatTxt('FRENZY!','#e84545'); }
     if(skillsTaken.has('w_berserker') && player.hp / player.maxHp < 0.5) dmg = Math.floor(dmg * 1.5);
   }
   if(tally.R >= 5 && skillsTaken.has('w_critmass')) dmg *= 1.5;

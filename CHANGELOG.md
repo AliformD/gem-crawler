@@ -6,6 +6,7 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Added
 
+- Every board power has its own animation, from a hammer that smashes stones to lightning that makes Storm Gems.
 - The whole game now grows to fit a big screen, with larger text, buttons and pictures.
 - Settings has a new group called Screen, where you can make everything smaller or bigger.
 - Pick how a fight looks: a big board, cards below the board, or the battle log along the bottom.
@@ -35,6 +36,10 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 
 ### Changed
 
+- Board powers keep the clears you have left over. Save up enough and you can use one twice in a row.
+- A board power shows how many times you can use it right now.
+- Gravity slams a gem down 4 spaces and knocks the gem it lands on off the board. The column above drops by one.
+- Bloodrage needs 8 clears instead of 5. Use it twice, or with a charged Frenzy, for two Frenzies in a row.
 - Fights use the full width of the screen, and the board is as big as it can be.
 - Enemy and hero panels, cards and the battle log are wider and easier to read.
 - The Card Binder fills the height of the screen.

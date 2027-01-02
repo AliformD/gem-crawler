@@ -142,10 +142,11 @@ function playAimed(target){
 }
 const showsReach=()=>(baState.mode==='aim'||baState.mode==='gravity')&&!baState.pick&&!baState.ask;
 function markAim(r,c,choice){
-  document.querySelectorAll('#board .aimed').forEach(gem=>gem.classList.remove('aimed'));
+  document.querySelectorAll('#board .aimed').forEach(gem=>gem.classList.remove('aimed','struck'));
   if(baState.mode==='gravity'){
-    // Shows how far the gem would fall.
-    for(const [y,x] of pullPath(r,c).slice(1))document.getElementById(`cell-${y}-${x}`)?.classList.add('aimed');
+    // Shows how far the gem would fall, and which gem it knocks off the board.
+    const way=pullPath(r,c).slice(1);
+    way.forEach(([y,x],i)=>document.getElementById(`cell-${y}-${x}`)?.classList.add('aimed',...(i===way.length-1?['struck']:[])));
     return;
   }
   if(baState.mode!=='aim')return;

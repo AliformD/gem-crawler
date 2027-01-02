@@ -746,3 +746,17 @@ Share of fights won by the planner bot, half of its moves at random, 14 runs per
 | Bringing Coin Toss, Small Bomb, Ember Aura and Quick Draw | 83% | 44% | 5% |
 
 The bot does not plan to play Whetstone before the cards with many hits, so a person gets more out of them.
+
+## Saved charge for board powers
+
+A board power now takes only its price, so charge above it pays for the next use. A second Frenzy waits behind the first. Planner bot, half of its moves at random, moves per 1,000 enemy health. World 4: Strength 5, Attunement 3, Health 4, rank 2 cards.
+
+| Warlord, 150 runs each | World 1 | World 4 |
+| --- | ---: | ---: |
+| Before, Bloodrage at 5 | 8.4 | 2.2 |
+| Saved charge, at 5 | 7.3 | 2.1 |
+| Saved charge, at 6 | 7.5 | 2.2 |
+| Saved charge, at 7 | 7.8 | 2.2 |
+| Saved charge, at 8 | 8.4 | 2.2 |
+
+At 8 the Warlord is as fast as before. The other five heroes (26 to 160 runs each) stayed within chance of their old results: the Arcanist won 63% of 160 runs in World 1, before 62%. The bot uses a power as soon as it can and never saves one for a good moment, and it does not use Gravity. A person gains more.
