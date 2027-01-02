@@ -32,7 +32,7 @@ function spotGems(cells){
   const grid=byId('board');
   cells.forEach(([r,c],i)=>{
     const gem=grid.children[r*COLS+c];
-    if(i<MOST_LIGHTS)fly(handSpot(),centerOf(gem),tintOf([r,c]),{size:12,delay:i*8,time:SPOT_TIME-120});
+    if(i<MOST_LIGHTS&&!powerActs())fly(handSpot(),centerOf(gem),tintOf([r,c]),{size:12,delay:i*8,time:SPOT_TIME-120});
     gem.animate([{transform:'none',filter:'none'},{transform:'scale(1.1)',filter:'brightness(1.35)'},{transform:'none',filter:'none'}],{duration:SPOT_TIME});
   });
   return SPOT_TIME;

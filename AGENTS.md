@@ -38,6 +38,9 @@ Anything random that affects a run uses `chance()` (or `gemChance()` for new gem
 ## Gems that change
 A card, power or talent that puts new gems on the board never picks a gem that already is that kind. After writing `board`, it awaits `showChange(cells)` from `src/matching.js`, so the player sees the spots before the swap. `node tests/browser_gem_change.cjs` checks it.
 
+## Board powers
+A power pays with `spendPower(id)`, never by setting its charge to 0, because what is left over counts for the next use. `powerUses(id)` says how often it can be used now. Every power has its own picture in `src/effects/power-effects.js`: a new one needs an entry in `POWER_LOOKS`. `node tests/browser_powers.cjs` checks all of them.
+
 ## Screen size
 The whole page is enlarged on big screens (`src/screen-size.js`).
 - In styles write a part of the window as `calc(50vw/var(--ui))`, never plain `vw`, `vh` or `dvh`, except inside `@media`. A test checks it.

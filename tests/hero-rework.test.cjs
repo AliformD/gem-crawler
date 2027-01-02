@@ -276,16 +276,47 @@ test('Detonate sets off a random bomb for 15 charges, and waits when there is no
   await run("activateBP('detonate')");
   assert.equal(run('bpCharges.detonate+":"+board.flat().includes("K")+":"+resolving'),'0:false:false');
 });
-test('Gravity pulls a gem down 4 spaces, less above a stone, and costs no move',async()=>{
+test('Gravity slams a gem onto the one 4 below, which leaves the board, and costs no move',async()=>{
   const run=game();
   run("bpUnlocked.add('gravity');bpCharges.gravity=15;settleAfterPower=async()=>{};lay('R','B','G','Y','P','N')");
   run("activateBP('gravity');clickGem(ROWS-1,0)");
   assert.equal(run('bpCharges.gravity'),15);                // the last row can't fall
   await run('handleBPTarget(ROWS-6,0)');
-  assert.equal(run('board.slice(-6).map(row=>row[0]).join("")'),'BGYPRN');
+  assert.equal(run('board.slice(-6).map(row=>row[0]||"-").join("")'),'-BGYRN');
   assert.equal(run('bpCharges.gravity+":"+movesLeft'),'0:3');
   run("lay('R','B','S','Y')");
   assert.equal(run('pullPath(ROWS-4,0).length'),2);
+});
+test('after Gravity the gems above drop by one and one new gem comes in',async()=>{
+  const run=game();
+  run("for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)board[r][c]='RBGYP'[(c+2*r)%5];bpUnlocked.add('gravity');bpCharges.gravity=15;randGem=()=>'S'");
+  const before=run('board.map(row=>row[3]).join("")');
+  run("activateBP('gravity')");
+  await run('handleBPTarget(5,3)');
+  assert.equal(run('board.map(row=>row[3]).join("")'),'S'+before.slice(0,5)+before.slice(6,9)+before[5]+before.slice(10));
+});
+test('a board power only takes its price, so saved charge pays for another use',async()=>{
+  const run=game();
+  run("bpUnlocked.add('detonate');bpCharges.detonate=40;settleAfterPower=async()=>{};lay('GKR')");
+  await run("activateBP('detonate')");
+  assert.equal(run('bpCharges.detonate+":"+powerUses("detonate")'),'25:1');
+  run("lay('GKR')");
+  await run("activateBP('detonate')");
+  assert.equal(run('bpCharges.detonate+":"+powerUses("detonate")'),'10:0');
+  run("lay('GKR')");
+  await run("activateBP('detonate')");
+  assert.equal(run('bpCharges.detonate+":"+board.flat().includes("K")'),'10:true');
+});
+test('two Bloodrages give two Frenzies in a row, and one behind a charged Frenzy is not lost',()=>{
+  const run=game('warlord');
+  run("enemy.hp=enemy.maxHp=99999;frenzyCount=0;frenzyReady=false;bpCharges.rage=2*BP_DATA.rage.threshold;activateBP('rage');activateBP('rage')");
+  assert.equal(run('bpCharges.rage+":"+heroStates()[0].left'),'0:Next 2 red matches: ×3');
+  const hit=()=>run("(()=>{const old=enemy.hp;applyRedGems({R:3},1);return old-enemy.hp;})()");
+  const [first,second,third]=[hit(),hit(),hit()];
+  assert.equal(first,second);
+  assert.equal(first,3*third);
+  run("bpCharges.rage=BP_DATA.rage.threshold;activateBP('rage')");
+  assert.deepEqual([hit(),hit(),hit()],[first,first,third]);   // the 4th red match has its own
 });
 
 test('a run saved with the old hero cards gets the new ones, and their ink is kept',()=>{

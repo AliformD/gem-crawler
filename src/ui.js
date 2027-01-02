@@ -374,9 +374,9 @@ function buildBPList(){
     if(!bpUnlocked.has(id))continue;   // powers stay a secret until they are learned
     const btn=document.createElement('button');
     btn.className='bp-btn';btn.id='bp-'+id;btn.onclick=()=>{
+      // On a phone the board may be off the screen, and every power shows or needs something on it.
+      if(id==='delete'?!purgeBlocked():powerUses(id))document.getElementById('board').scrollIntoView({block:'nearest'});
       activateBP(id);
-      // On a phone the board may be off the screen, and most powers need a place on it.
-      if(baState.mode===id)document.getElementById('board').scrollIntoView({block:'nearest'});
     };
     const isDelete=(id==='delete');
     const prog=document.createElement('div');prog.className='bp-progress';prog.id='bp-prog-'+id;
@@ -426,6 +426,7 @@ function updateBPUI(){
     } else {
       const c=bpCharges[id]||0;const t=bp.threshold;
       if(chg)chg.textContent=active?'Cancel':`${c} / ${t}`;
+      if(chg&&!active&&powerUses(id)>1)chg.insertAdjacentHTML('afterbegin',`<b class="bp-uses">×${powerUses(id)}</b> `);
       if(prog)prog.style.width=(Math.min(c/t,1)*100)+'%';
       btn.setAttribute('aria-disabled',c<t||id==='detonate'&&!bombsOnBoard().length);   // still reachable, so its tip can be read
       btn.classList.toggle('ready',c>=t&&!active);

@@ -22,10 +22,10 @@ function heroHabit(resting=false){
   if(classKey==='warlord'){
     const need=skillsTaken.has('w_frenzy2')?3:4,missing=need-frenzyCount%need;
     const ready=frenzyReady||missing===1;
-    const hits='×'+frenzyPower();
+    const hits='×'+frenzyPower(),many=frenzyStored+1;
     return {id:'frenzy',art:'frenzy',name:'Frenzy',heat:ready?3:Math.round(3*(need-missing)/(need-1)),badge:ready?hits:missing,tone:ready?'good':'calm',loud:ready,
-      left:ready?`Next red match: ${hits}`:`${missing} more red matches`,
-      tip:`${ready?'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} ${frenzyPower()} times damage.`};
+      left:ready?`Next ${many>1?many+' red matches':'red match'}: ${hits}`:`${missing} more red matches`,
+      tip:`${ready?many>1?`Your next ${many} red matches each deal`:'Your next red match deals':`Every ${need===3?'3rd':'4th'} red match deals`} ${frenzyPower()} times damage.`};
   }
   if(classKey==='arcanist')return {id:'triple',art:'triple',name:'Triple Cast',badge:tripleTurns?`×${castTimes()}`:castWait()-manaFullTurns,
     tone:tripleTurns?'good':'calm',loud:tripleTurns>0,

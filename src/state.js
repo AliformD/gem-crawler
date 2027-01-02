@@ -16,6 +16,7 @@ let poisonStacks=0;           // stacks on ENEMY
 let playerPoison=0;           // stacks on PLAYER (Poison Lizard)
 let manaDrainTurns=0;         // player mana drain turns remaining
 let frenzyCount=0, frenzyReady=false;
+let frenzyStored=0;      // Frenzies that wait behind the ready one
 let manaFullTurns=0, tripleTurns=0;
 let spellChainBonus=false;    // arcanist chain skill
 let rerollAvail=true;         // wildcard reroll skill

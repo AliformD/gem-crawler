@@ -700,7 +700,8 @@ async function play(seed, cls, o) {
         freshNotes();
         const ehp = enemy.maxHp;
         while (!transitioning && enemy.hp > 0 && player.hp > 0 && a < 400) {
-          if (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold && !frenzyReady)
+          // Frenzies that wait are not lost, so there is no reason to hold Bloodrage back.
+          while (bpUnlocked.has('rage') && bpCharges.rage >= BP_DATA.rage.threshold)
             activateBP('rage');
           const heroGem = HERO_GEMS[cls].power;
           if (bpUnlocked.has(heroGem) && bpCharges[heroGem] >= BP_DATA[heroGem].threshold && player.hp > player.maxHp * 0.3)
@@ -734,7 +735,7 @@ async function play(seed, cls, o) {
             if (s.length) {
               const [r, c] = planner ? s.map((cell) => [worth(null, [cell]) + (cell[0] + 1) * (cls === 'sentinel' ? 3 : 0.1), cell]).sort((x, y) => y[0] - x[0])[0][1] : pickOne(s);
               board[r][c] = stoneLeaves();
-              bpCharges.smash = 0;
+              bpCharges.smash -= BP_DATA.smash.threshold;
               stonesBroken([[r, c]]);
               checkEnemyDead();
               if (transitioning) break;
@@ -771,7 +772,7 @@ async function play(seed, cls, o) {
           notes.redOnBoard += board.flat().filter((g) => baseGem(g) === 'R').length;
           const reach = o.tricks && bpUnlocked.has('extend') && bpCharges.extend >= BP_DATA.extend.threshold;
           const mv = choose(reach ? 3 : undefined);
-          if (reach) bpCharges.extend = 0;
+          if (reach) bpCharges.extend -= BP_DATA.extend.threshold;
           if (!mv) break;
           if (combo >= 2) useElixirs(mv);
           await doSwap(...mv);

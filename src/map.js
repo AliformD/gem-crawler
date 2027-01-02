@@ -432,7 +432,7 @@ function travelToNode(id){
     else showStopScreen();
   } else {
     poisonStacks=0;playerPoison=0;manaDrainTurns=0;playerHitsThisFight=0;
-    deletePurgeAvail=1;purgeRest=0;bpCharges=freshCharges();
+    deletePurgeAvail=1;purgeRest=0;bpCharges=freshCharges();frenzyStored=0;
     baState={mode:null,extSrc:null};
     // Shields are earned fresh each fight, but a Sentinel keeps half.
     pShield=classKey==='sentinel'?Math.floor(pShield/2):0;

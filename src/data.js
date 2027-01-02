@@ -34,8 +34,8 @@ const BP_DATA={
   inject: {icon:'💉',name:'Inject Color',   threshold:7,  desc:'Paint 3 gems in a 3 by 3 square any color you pick'},
   delete: {icon:'💥',name:'Color Purge',    threshold:0,  desc:'Remove all of the most common color (1/fight)'},
   detonate:{icon:'🧨',name:'Detonate',      threshold:15, desc:'Set off a random bomb on the board'},
-  gravity:{icon:'🪐',name:'Gravity',        threshold:15, desc:'Pull a gem you pick down 4 spaces'},
-  rage:   {icon:'😤',name:'Bloodrage',      threshold:5,  desc:'Your next ⚔️ match sets off Frenzy'},
+  gravity:{icon:'🪐',name:'Gravity',        threshold:15, desc:'Slam a gem you pick down 4 spaces. The gem it lands on leaves the board'},
+  rage:   {icon:'😤',name:'Bloodrage',      threshold:8,  desc:'Your next ⚔️ match sets off Frenzy. Use it twice for two in a row'},
   // One per hero, learned at POWER_LEVEL. See HERO_GEMS.
   blood:  {icon:'🩸',name:'Blood Gems',     threshold:20, desc:'Turn 5 red gems into Blood Gems. Each deals triple damage but costs you 3 health'},
   thorn:  {icon:'🌹',name:'Thorn Gems',     threshold:20, desc:'Turn 5 green gems into Thorn Gems. Each also deals 10 damage and gives 4 shield'},
