@@ -27,7 +27,9 @@ const daysText=steps=>{const days=mapRows(steps);return days===1?'1 day':days+' 
 const everyDays=()=>rowsPerStep()===1?'day':rowsPerStep()+' days';
 const pips=(rank,top=TOP_RANK)=>`<i class="pips">${'●'.repeat(rank)}${'○'.repeat(top-rank)}</i>`;
 // Somebody in bed can go to work at any time.
-const freeWorker=worker=>worker&&!worker.hurt&&(postOf(worker.id)?.order??'rest')==='rest';
+const freeWorker=worker=>worker&&!worker.hurt&&(!postOf(worker.id)||postOf(worker.id).order==='rest');
+// The player may also pick somebody on a spot who has not left yet, and send them elsewhere.
+const canSend=worker=>freeWorker(worker)||!!worker&&!worker.hurt&&!!postOf(worker.id)?.type&&!postOf(worker.id).left;
 const chosenWorker=()=>camp().workers.find(worker=>worker.id===campWorker);
 
 // ── SPOTS ────────────────────────────────────────────
@@ -48,7 +50,7 @@ function clockHtml(post){
   const days=daysText(post.left||postPlan(post,post.crew.map(workerById)).rows);
   return `<span class="clock">${clockSign}<b>${days}${post.left?' left':''}</b>${post.left?`<span class="clock-bar">${Array.from({length:post.rows},(_,i)=>`<i class="${i<post.rows-post.left?'done':''}"></i>`).join('')}</span>`:''}</span>`;
 }
-const spotFit=(post,worker)=>!freeWorker(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
+const spotFit=(post,worker)=>!canSend(worker)?'':placeProblem(worker,post)?' blocked':worker.skills[postRules(post).skill]?' good':'';
 const spotAt=(x,y,layout)=>`left:${x/layout.w*100}%;top:${y/layout.h*100}%`;
 // Spots found since the village was last closed. Their numbers only go up.
 let campSeen=0;

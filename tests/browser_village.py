@@ -102,6 +102,24 @@ with sync_playwright() as pw:
         assert worker(2).get_attribute('data-mood') == 'tired' and worker(1).get_attribute('data-mood') == 'free'
         draw('workerById(2).energy = 5')
 
+        # Only who has nothing to do counts as free, on the map and for the Send button. Who was picked by hand can still move.
+        draw("window.kept = JSON.stringify(profile.camp); const c = camp(); c.food = 50; hire(c, {name: 'Bram', skills: {}}); for (const w of c.workers) w.energy = 5; placeWorker(1, 'spot1'); startWork('hall', 'recruit', 2)")
+        badge = lambda: page.locator('#map-camp').text_content().strip()
+        page.locator('#camp-close').click()
+        assert badge() == 'Village 1 free', badge()
+        page.locator('#map-camp').click()
+        spot('spot3').click()
+        page.locator('#camp-info .go').click()
+        assert crew(page, 'spot1') == [1] and len(crew(page, 'spot3')) == 1
+        assert page.locator('#camp-info .go').inner_text() == 'Every worker is busy'
+        draw("campWorker = 1")
+        assert page.locator('#camp-info .go').inner_text() == 'Add Pip'
+        draw("campWorker = null; campPick = null; campStep()")
+        page.locator('#camp-close').click()
+        assert badge() == 'Village', badge()
+        page.locator('#map-camp').click()
+        draw("profile.camp = JSON.parse(kept)")
+
         # A place that asks for a skill takes only those who have it, until one is there.
         draw("window.kept = JSON.stringify(profile.camp); camp().food = 50; for (const name of ['Bram', 'Tilly']) hire(camp(), {name, skills: {}}); camp().spots.push(spot(6, 'lake', 4, 'food', 8), spot(7, 'berries', 1, 'food', 20, {rare: true})); workerById(2).skills.fishing = 1")
         drag(page, worker(1), spot('spot6'))

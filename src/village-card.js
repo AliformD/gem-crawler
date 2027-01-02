@@ -18,11 +18,11 @@ function handsFor(post){
 // The worker the player chose, or the best one for this when nobody is chosen or can't go.
 function workerFor(post){
   const chosen=chosenWorker();
-  return freeWorker(chosen)&&!placeProblem(chosen,post)?chosen:handsFor(post)[0]||null;
+  return canSend(chosen)&&!placeProblem(chosen,post)?chosen:handsFor(post)[0]||null;
 }
 function whyNobody(post){
   const chosen=chosenWorker(),free=camp().workers.filter(freeWorker);
-  if(freeWorker(chosen))return placeProblem(chosen,post);
+  if(canSend(chosen))return placeProblem(chosen,post);
   if(!free.length)return 'Every worker is busy';
   const reasons=free.map(worker=>placeProblem(worker,post));
   return reasons.find(reason=>!free.some(({name})=>reason.startsWith(name)))||(reasons.length>1?'Everyone is too tired':reasons[0]);

@@ -83,6 +83,8 @@ What is new in Gem Crawler, newest day first. Older changes are in [docs/older-c
 - The words that tell you how much ink a card still needs are easy to read again on the upgrade screen.
 - The gold labels and numbers below a card no longer get a button painted over them.
 - On a phone, the title of the upgrade screen no longer hides behind the Menu button.
+- The Village button on the map counts free workers right again. Workers on a spot are no longer counted.
+- The green Send button no longer takes a worker away from another spot.
 
 ## [2026.12.31] - 2026-12-31
 
