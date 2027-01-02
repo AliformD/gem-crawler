@@ -30,6 +30,7 @@ Open [Make a release](https://github.com/AliformD/gem-crawler/actions/workflows/
 - `styles/game.css`: base presentation. The other stylesheets cover the HUD, scenery and effects.
 - `src/worlds/`: one file per world with its enemies and boss. [docs/worlds.md](docs/worlds.md) explains how to add to one.
 - `docs/ROADMAP.md`: agreed goals and dependency order.
+- `docs/art/official-art.png`: the official art of the game, "Arcane Gems Against the Crimson Dragon" (3840 by 2160). The game does not load it. It is kept for the launcher background and maybe a credits screen later.
 - Keep the archived original unchanged. Keep refactoring, bug fixes, visual changes and tuning separate. Test before merging.
 
 ## Checks
